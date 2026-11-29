@@ -11,7 +11,7 @@ import { scheduled as runScheduled } from "./scheduled";
 
 const API = "/api";
 /** First-party analytics ingest endpoints (see corsHeaders "ingest"). */
-const INGEST_PATHS = new Set([`${API}/public/pageview`, `${API}/public/traffic-source`, `${API}/public/store-click`]);
+const INGEST_PATHS = new Set([`${API}/public/pageview`, `${API}/public/traffic-source`, `${API}/public/store-click`, `${API}/public/toolkit-install-click`]);
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

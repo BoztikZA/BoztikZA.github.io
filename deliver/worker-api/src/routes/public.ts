@@ -4,7 +4,7 @@
 import type { Env } from "../types";
 import { HttpError } from "../types";
 import { optionalSession } from "../lib/auth";
-import { getDelivery, getDeliveryFile, getDeliveryFiles, iso, nowSec, parseJson, recordDownload, recordPageView, recordShare, recordStoreClick, recordTrafficSourceVisit, recordView, STORE_CLICK_DESTINATIONS } from "../lib/db";
+import { getDelivery, getDeliveryFile, getDeliveryFiles, iso, nowSec, parseJson, recordDownload, recordPageView, recordShare, recordStoreClick, recordToolkitInstallClick, TOOLKIT_BROWSERS, TOOLKIT_STORES, TOOLKIT_PLACEMENTS, TOOLKIT_SOURCES, recordTrafficSourceVisit, recordView, STORE_CLICK_DESTINATIONS } from "../lib/db";
 import type { StoreClickDestination } from "../lib/db";
 import { timingSafeEqual } from "../lib/ids";
 import { validateTrafficSourceVisit } from "../lib/traffic-sources";
@@ -39,6 +39,8 @@ export function handlePublic(request: Request, path: string, env: Env, ctx: Exec
         return trafficSourceVisit(request, env);
       case "store-click":
         return recordStoreClickVisit(request, env);
+      case "toolkit-install-click":
+        return toolkitInstallClick(request, env);
       default:
         return error("Not found", 404);
     }
@@ -334,4 +336,32 @@ async function recordStoreClickVisit(request: Request, env: Env): Promise<Respon
   if (session_id && !/^[a-f0-9]{32}$/.test(session_id)) throw new HttpError(422, "invalid_session", "Invalid session id.");
   const counted = await recordStoreClick(env, { event_id, destination: destination as StoreClickDestination, source_placement, session_id, event_version: event_version >= 1 ? event_version : 1 });
   return json({ ok: true, counted }, 200, { "Cache-Control": "no-store" });
+}
+
+
+/** Records an outbound Creative Toolkit store referral. Aggregate-only: no visitor ID,
+ * IP, raw user-agent, URL, query string or file data is written to D1. */
+async function toolkitInstallClick(request: Request, env: Env): Promise<Response> {
+  checkPublicRate(request, env, "toolkit-install", 2);
+  if (request.method !== "POST") return error("Method not allowed", 405);
+  if (!request.headers.get("Origin")) throw new HttpError(403, "missing_origin", "An approved site origin is required.");
+  assertSameSiteOrigin(request, env);
+  if (env.PAGE_ANALYTICS_ALLOWED !== "1") return json({ ok: true, counted: false });
+  requireIngestBody(request);
+  const b = await readJson(request, 512);
+  const browser = typeof b.browser === "string" ? b.browser : "";
+  const store = typeof b.store === "string" ? b.store : "";
+  const placement = typeof b.placement === "string" ? b.placement : "";
+  const source = typeof b.source === "string" ? b.source : "";
+  if (!TOOLKIT_BROWSERS.includes(browser as typeof TOOLKIT_BROWSERS[number])) throw new HttpError(422, "invalid_browser", "Unknown browser category.");
+  if (!TOOLKIT_STORES.includes(store as typeof TOOLKIT_STORES[number])) throw new HttpError(422, "invalid_store", "Unknown extension store.");
+  if (!TOOLKIT_PLACEMENTS.includes(placement as typeof TOOLKIT_PLACEMENTS[number])) throw new HttpError(422, "invalid_placement", "Unknown page placement.");
+  if (!TOOLKIT_SOURCES.includes(source as typeof TOOLKIT_SOURCES[number])) throw new HttpError(422, "invalid_source", "Unknown traffic source.");
+  await recordToolkitInstallClick(env, {
+    browser: browser as typeof TOOLKIT_BROWSERS[number],
+    store: store as typeof TOOLKIT_STORES[number],
+    placement: placement as typeof TOOLKIT_PLACEMENTS[number],
+    source: source as typeof TOOLKIT_SOURCES[number],
+  });
+  return json({ ok: true, counted: true }, 200, { "Cache-Control": "no-store" });
 }

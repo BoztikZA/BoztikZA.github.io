@@ -9,6 +9,15 @@ on:
       - "deliver-v3/js/analytics/**"
       - "deliver-v3/js/analytics-report.js"
       - "deliver-v3/js/site-analytics.js"
+      - "deliver-v3/js/command-centre.js"
+      - "deliver-v3/js/toolkit-analytics.js"
+      - "deliver-v3/js/analytics/client.js"
+      - "deliver-v3/dashboard.html"
+      - "deliver-v3/css/analytics.css"
+      - "js/toolkit-install-analytics.js"
+      - "index.html"
+      - "creative-toolkit.html"
+      - "privacy.html"
       - "deliver-v3/js/spotlight-manager.js"
       - "spotlight/**/*.js"
       - ".github/workflows/worker-check.yml"
@@ -20,6 +29,15 @@ on:
       - "deliver-v3/js/analytics/**"
       - "deliver-v3/js/analytics-report.js"
       - "deliver-v3/js/site-analytics.js"
+      - "deliver-v3/js/command-centre.js"
+      - "deliver-v3/js/toolkit-analytics.js"
+      - "deliver-v3/js/analytics/client.js"
+      - "deliver-v3/dashboard.html"
+      - "deliver-v3/css/analytics.css"
+      - "js/toolkit-install-analytics.js"
+      - "index.html"
+      - "creative-toolkit.html"
+      - "privacy.html"
       - "deliver-v3/js/spotlight-manager.js"
       - "spotlight/**/*.js"
       - ".github/workflows/worker-check.yml"
@@ -49,6 +67,8 @@ jobs:
         run: |
           for file in learning/js/*.js; do node --input-type=module --check < "$file"; done
           node --input-type=module --check < deliver-v3/js/spotlight-invitation.js
+          node --input-type=module --check < deliver-v3/js/toolkit-analytics.js
+          node --check < js/toolkit-install-analytics.js
           node --input-type=module --check < deliver-v3/js/spotlight-manager.js
           node --input-type=module --check < spotlight/spotlight.js
           node --input-type=module --check < spotlight/media.js

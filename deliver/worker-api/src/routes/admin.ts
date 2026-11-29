@@ -6,7 +6,7 @@ import {
 } from "../lib/cleanup";
 import {
   createDeliveryFromUploads, getAdminDelivery, getDelivery, getDeliveryDailySeries, getDeliveryFile, getDeliveryFiles,
-  getAnalyticsHealth, getAnalyticsSummary, getAnalyticsTrend, getOverview, getPageAnalytics, getPageFlow, getShareAnalytics, getStoreClickSummary, getTimeseries, getTopDeliveries, getTrafficSourceSummary, getVisitorFlow, getWebsiteTimeseries, listDeliveriesForAdmin, nowSec, parseJson, resolveWindow, updateDeliveryFields,
+  getAnalyticsHealth, getAnalyticsSummary, getAnalyticsTrend, getOverview, getPageAnalytics, getPageFlow, getShareAnalytics, getStoreClickSummary, getToolkitInstallSummary, getTimeseries, getTopDeliveries, getTrafficSourceSummary, getVisitorFlow, getWebsiteTimeseries, listDeliveriesForAdmin, nowSec, parseJson, resolveWindow, updateDeliveryFields,
 } from "../lib/db";
 import { newDeliveryId, newFileId, newUploadId, displayFileName, r2KeyFor, sanitizeFilename } from "../lib/ids";
 import { deleteObject, headObject, readHead } from "../lib/r2";
@@ -499,6 +499,7 @@ async function routeAnalytics(request: Request, seg: string[], env: Env): Promis
   if (section === "summary") return json({ ok: true, ...(await getAnalyticsSummary(env, windowOf(request, env))) });
   if (section === "traffic-sources") return json({ ok: true, ...(await getTrafficSourceSummary(env, windowOf(request, env))) });
   if (section === "store-clicks") return json({ ok: true, ...(await getStoreClickSummary(env, windowOf(request, env))) });
+  if (section === "toolkit-installs") return json({ ok: true, ...(await getToolkitInstallSummary(env, windowOf(request, env))) });
   return error("Not found", 404);
 }
 

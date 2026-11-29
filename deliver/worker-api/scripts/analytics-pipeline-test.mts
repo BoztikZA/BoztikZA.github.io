@@ -578,5 +578,81 @@ console.log("browser tracker contract (real beacon path)");
   });
 }
 
+
+console.log("Creative Toolkit store-referral analytics");
+{
+  const db = freshDb(); const d1: any = new SqliteD1(db);
+  const env: any = {
+    DB: { prepare: (sql: string) => d1.prepare(sql), batch: (s: any[]) => d1.batch(s.map((x: any) => ({ sql: x.sql, params: x.params }))) },
+    PAGE_ANALYTICS_ALLOWED: "1", RATE_LIMIT_PUBLIC_PER_MINUTE: "120",
+    PUBLIC_ORIGIN: "https://www.boztik.com", ALLOWED_ORIGINS: "https://www.boztik.com,https://boztik.com",
+    ANALYTICS_UTC_OFFSET_MINUTES: "120",
+  };
+  await check("daily aggregate stores browser, store, placement and source without visitor identifiers", async () => {
+    await dbm.recordToolkitInstallClick(env, { browser: "chrome", store: "chrome_web_store", placement: "homepage", source: "reddit" });
+    await dbm.recordToolkitInstallClick(env, { browser: "chrome", store: "chrome_web_store", placement: "homepage", source: "reddit" });
+    await dbm.recordToolkitInstallClick(env, { browser: "brave", store: "chrome_web_store", placement: "creative_toolkit", source: "google" });
+    await dbm.recordToolkitInstallClick(env, { browser: "edge", store: "edge_addons", placement: "support", source: "direct" });
+    const rows = db.prepare("SELECT * FROM toolkit_install_daily ORDER BY browser").all() as any[];
+    assert.equal(rows.length, 3);
+    assert.equal(rows.reduce((n, row) => n + row.clicks, 0), 4);
+    assert.ok(!("session_id" in rows[0]) && !("event_id" in rows[0]) && !("ip" in rows[0]) && !("user_agent" in rows[0]));
+  });
+  await check("report returns accurate aggregate breakdowns and a daily series", async () => {
+    const r = await dbm.getToolkitInstallSummary(env, "all");
+    assert.equal(r.total, 4);
+    assert.deepEqual(Object.fromEntries(r.by_browser.map((x: any) => [x.browser, x.clicks])), { chrome: 2, brave: 1, edge: 1 });
+    assert.deepEqual(r.by_store.map((x: any) => [x.store, x.clicks]), [["chrome_web_store", 3], ["edge_addons", 1]]);
+    assert.deepEqual(Object.fromEntries(r.by_placement.map((x: any) => [x.placement, x.clicks])), { homepage: 2, creative_toolkit: 1, support: 1 });
+    assert.equal(r.series.reduce((n: number, x: any) => n + x.clicks, 0), 4);
+    assert.equal(r.data_since, "2026-10-25");
+  });
+  await check("public ingest validates categories and records no raw visitor data", async () => {
+    const body = JSON.stringify({ browser: "edge", store: "edge_addons", placement: "about", source: "direct" });
+    const good = await pub.handlePublic(new Request("https://api.test/api/public/toolkit-install-click", { method: "POST", headers: { Origin: "https://www.boztik.com", "Content-Type": "text/plain" }, body }), "toolkit-install-click", env, {} as any);
+    assert.equal(good.status, 200);
+    const bad = await pub.handlePublic(new Request("https://api.test/api/public/toolkit-install-click", { method: "POST", headers: { Origin: "https://www.boztik.com", "Content-Type": "text/plain" }, body: JSON.stringify({ browser: "unknown", store: "edge_addons", placement: "about", source: "direct" }) }), "toolkit-install-click", env, {} as any);
+    assert.equal(bad.status, 422);
+    const missingOrigin = await pub.handlePublic(new Request("https://api.test/api/public/toolkit-install-click", { method: "POST", headers: { "Content-Type": "text/plain" }, body }), "toolkit-install-click", env, {} as any);
+    assert.equal(missingOrigin.status, 403);
+    const summary = await dbm.getToolkitInstallSummary(env, "all");
+    assert.equal(summary.total, 5);
+  });
+}
+
+
+await check("Creative Toolkit referral tracker records a store click with coarse browser and source only", () => {
+  const sent: any[] = [];
+  const listeners = new Map<string, (e?: any) => void>();
+  class FakeBlob { parts: string[]; opts: { type: string }; constructor(parts: string[], opts: { type: string }) { this.parts = parts; this.opts = opts; } }
+  const ctx: any = {
+    navigator: { userAgent: "Mozilla/5.0 Chrome/130.0.0.0", sendBeacon: (url: string, blob: FakeBlob) => { sent.push({ url, type: blob.opts.type, body: blob.parts.join("") }); return true; } },
+    Blob: FakeBlob, URL,
+    window: {},
+    document: { cookie: "", referrer: "https://www.reddit.com/r/chrome_extensions/", addEventListener: (n: string, l: any) => listeners.set(n, l) },
+    location: { pathname: "/creative-toolkit.html", hostname: "www.boztik.com", protocol: "https:" },
+    fetch: () => { throw new Error("beacon should be used"); },
+  };
+  vm.runInNewContext(readFileSync(new URL("../../../js/toolkit-install-analytics.js", import.meta.url), "utf8"), ctx);
+  const link = { getAttribute: (name: string) => ({ "data-toolkit-store": "chrome_web_store", "data-toolkit-placement": "creative_toolkit" } as any)[name] ?? null };
+  listeners.get("click")!({ type: "click", target: { closest: (selector: string) => selector === "a[data-toolkit-store]" ? link : null } });
+  assert.equal(sent.length, 1); assert.match(sent[0].type, /^text\/plain/);
+  assert.equal(sent[0].url, "https://deliver-api.boztik.com/api/public/toolkit-install-click");
+  assert.deepEqual(JSON.parse(sent[0].body), { browser: "chrome", store: "chrome_web_store", placement: "creative_toolkit", source: "reddit" });
+});
+await check("Creative Toolkit referral tracker honours opt-out, DNT and GPC", () => {
+  for (const opts of [{ cookie: "boztik_analytics_optout=1" }, { dnt: "1" }, { gpc: true }]) {
+    const listeners = new Map<string, any>();
+    const ctx: any = {
+      navigator: { userAgent: "Chrome", doNotTrack: opts.dnt, globalPrivacyControl: opts.gpc },
+      window: { doNotTrack: opts.dnt },
+      document: { cookie: opts.cookie || "", referrer: "", addEventListener: (n: string, l: any) => listeners.set(n, l) },
+      location: { pathname: "/", hostname: "www.boztik.com", protocol: "https:" },
+    };
+    vm.runInNewContext(readFileSync(new URL("../../../js/toolkit-install-analytics.js", import.meta.url), "utf8"), ctx);
+    assert.equal(listeners.size, 0);
+  }
+});
+
 Date.now = realNow;
 console.log(`\nAll ${checks} analytics pipeline checks passed.`);

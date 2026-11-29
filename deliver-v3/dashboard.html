@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="../styles-premium.css?v=20261128a">
   <link rel="stylesheet" href="css/deliver.css?v=13">
   <link rel="stylesheet" href="css/command-centre.css?v=4">
-  <link rel="stylesheet" href="css/analytics.css?v=an8">
+  <link rel="stylesheet" href="css/analytics.css?v=an9">
   <link rel="stylesheet" href="css/spotlight-manager.css?v=18">
   <link rel="stylesheet" href="css/learning-manager.css?v=1">
   <link rel="stylesheet" href="css/deliver-animations.css?v=1">
@@ -1783,6 +1783,29 @@
 
         </div>
 
+        <article class="cc-card tk-an-card" aria-labelledby="cc-toolkit-analytics-title">
+          <header class="cc-card-head">
+            <div>
+              <span class="cc-eyebrow">Creative Toolkit · Store referrals</span>
+              <h2 id="cc-toolkit-analytics-title">How people reach the extension stores</h2>
+              <p class="cc-card-desc">Measured clicks from Boztik pages to the Chrome Web Store and Microsoft Edge Add-ons, with browser, page placement and traffic-source breakdowns.</p>
+            </div>
+            <div class="tk-an-controls">
+              <label for="cc-toolkit-period">Reporting period</label>
+              <select id="cc-toolkit-period">
+                <option value="today">Today</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d" selected>Last 30 days</option>
+                <option value="90d">Last 90 days</option>
+                <option value="all">All time</option>
+              </select>
+              <button type="button" class="cc-btn" id="cc-toolkit-refresh">Refresh</button>
+            </div>
+          </header>
+          <p id="cc-toolkit-analytics-status" class="cc-muted" role="status"></p>
+          <div id="cc-toolkit-analytics-data" aria-live="polite"><p class="cc-muted">Creative Toolkit analytics will appear here when the new tracker is live.</p></div>
+        </article>
+
                 <article class="cc-card" aria-labelledby="cc-table-title">
           <header class="cc-card-head"><div><span class="cc-eyebrow">Every delivery</span><h2 id="cc-table-title">Delivery performance</h2><p class="cc-card-desc">Sorted by all-time views.</p></div></header>
           <div class="cc-table-wrap">
@@ -2698,7 +2721,7 @@
 
   <script
     type="module"
-    src="js/dashboard.js?v=cf-7"
+    src="js/dashboard.js?v=cf-8"
   ></script>
   <script type="module" src="js/promotions.js"></script>
   <script type="module" src="js/spotlight-manager.js?v=27"></script>

@@ -960,6 +960,76 @@ export async function recordStoreClick(env: Env, click: StoreClickInput): Promis
   return (result.meta.changes ?? 0) > 0;
 }
 
+/* -----------------------------------------------------------------------------
+   Creative Toolkit store referrals (aggregate-only; no visitor/session rows)
+   ----------------------------------------------------------------------------- */
+export const TOOLKIT_BROWSERS = ["chrome", "edge", "brave", "other"] as const;
+export type ToolkitBrowser = (typeof TOOLKIT_BROWSERS)[number];
+export const TOOLKIT_STORES = ["chrome_web_store", "edge_addons"] as const;
+export type ToolkitStore = (typeof TOOLKIT_STORES)[number];
+export const TOOLKIT_PLACEMENTS = ["homepage", "creative_toolkit", "about", "support", "other"] as const;
+export type ToolkitPlacement = (typeof TOOLKIT_PLACEMENTS)[number];
+export const TOOLKIT_SOURCES = ["direct", "boztik_internal", "google", "bing", "reddit", "facebook", "instagram", "linkedin", "x", "youtube", "other_referral"] as const;
+export type ToolkitSource = (typeof TOOLKIT_SOURCES)[number];
+
+export interface ToolkitInstallClick {
+  browser: ToolkitBrowser;
+  store: ToolkitStore;
+  placement: ToolkitPlacement;
+  source: ToolkitSource;
+}
+
+export async function recordToolkitInstallClick(env: Env, click: ToolkitInstallClick): Promise<void> {
+  const day = localDay(env);
+  const ts = nowSec();
+  await env.DB.prepare(
+    `INSERT INTO toolkit_install_daily (day, browser, store, placement, source, clicks, updated_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6)
+     ON CONFLICT(day, browser, store, placement, source)
+     DO UPDATE SET clicks = clicks + 1, updated_at = excluded.updated_at`,
+  ).bind(day, click.browser, click.store, click.placement, click.source, ts).run();
+}
+
+export interface ToolkitInstallSummary {
+  period: { key: SummaryPeriod | "custom"; since: string | null; until: string };
+  total: number;
+  by_browser: Array<{ browser: ToolkitBrowser; clicks: number }>;
+  by_store: Array<{ store: ToolkitStore; clicks: number }>;
+  by_placement: Array<{ placement: ToolkitPlacement; clicks: number }>;
+  by_source: Array<{ source: ToolkitSource; clicks: number }>;
+  series: Array<{ day: string; clicks: number }>;
+  data_since: string | null;
+  last_event_at: string | null;
+}
+
+export async function getToolkitInstallSummary(env: Env, input: WindowInput | PeriodWindow): Promise<ToolkitInstallSummary> {
+  const w = asWindow(env, input);
+  const where = w.since === null ? "day <= ?1" : "day >= ?1 AND day <= ?2";
+  const bind = w.since === null ? [w.until] : [w.since, w.until];
+  const [total, browsers, stores, placements, sources, series, first, last] = await Promise.all([
+    env.DB.prepare(`SELECT COALESCE(SUM(clicks), 0) AS n FROM toolkit_install_daily WHERE ${where}`).bind(...bind).first<{ n: number }>(),
+    env.DB.prepare(`SELECT browser, SUM(clicks) AS clicks FROM toolkit_install_daily WHERE ${where} GROUP BY browser ORDER BY clicks DESC`).bind(...bind).all<{ browser: ToolkitBrowser; clicks: number }>(),
+    env.DB.prepare(`SELECT store, SUM(clicks) AS clicks FROM toolkit_install_daily WHERE ${where} GROUP BY store ORDER BY clicks DESC`).bind(...bind).all<{ store: ToolkitStore; clicks: number }>(),
+    env.DB.prepare(`SELECT placement, SUM(clicks) AS clicks FROM toolkit_install_daily WHERE ${where} GROUP BY placement ORDER BY clicks DESC`).bind(...bind).all<{ placement: ToolkitPlacement; clicks: number }>(),
+    env.DB.prepare(`SELECT source, SUM(clicks) AS clicks FROM toolkit_install_daily WHERE ${where} GROUP BY source ORDER BY clicks DESC`).bind(...bind).all<{ source: ToolkitSource; clicks: number }>(),
+    env.DB.prepare(`SELECT day, SUM(clicks) AS clicks FROM toolkit_install_daily WHERE ${where} GROUP BY day ORDER BY day ASC`).bind(...bind).all<{ day: string; clicks: number }>(),
+    env.DB.prepare("SELECT MIN(day) AS day FROM toolkit_install_daily").first<{ day: string | null }>(),
+    env.DB.prepare(`SELECT MAX(updated_at) AS ts FROM toolkit_install_daily WHERE ${where}`).bind(...bind).first<{ ts: number | null }>(),
+  ]);
+  return {
+    period: { key: w.key, since: w.since, until: w.until },
+    total: Number(total?.n ?? 0),
+    by_browser: browsers.results,
+    by_store: stores.results,
+    by_placement: placements.results,
+    by_source: sources.results,
+    series: series.results,
+    data_since: first?.day ?? null,
+    last_event_at: last?.ts != null ? iso(last.ts) : null,
+  };
+}
+
+
 
 // -----------------------------------------------------------------------------
 // Reporting windows, visitor flow and data health (Command Centre → Analytics)

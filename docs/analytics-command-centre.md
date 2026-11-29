@@ -40,7 +40,7 @@ Computed on **completed** buckets only (the in-progress day/hour is excluded), a
 Rule-based, each with its evidence and basis: like-for-like change ≥ 25 %, a day ≥ 2.5× the median (and ≥ 15 views), page/source concentration ≥ 60 %, three completed zero days after real traffic, store page views with no outbound clicks, Deliver views with no downloads, and coverage caveats. No signal states a cause.
 
 ## Not implementable honestly (and therefore absent)
-Unique visitors / users, sessions-per-user, engagement time, bounce rate, new vs returning, countries/devices, conversion rate, revenue, ad revenue, and any “other action” click (Chrome Web Store, PayPal, email…). These need GA4 (not connected) or data the site deliberately does not collect. Shown as *Not available*, never zero.
+Unique visitors / users, sessions-per-user, engagement time, bounce rate, new vs returning, countries/devices, confirmed extension installs or downloads, conversion rate, revenue, ad revenue, and uninstrumented actions such as PayPal or email clicks. These need GA4 (not connected) or data the site deliberately does not collect. Creative Toolkit store-link activations are now tracked separately as aggregate clicks; they are not completed installs. Shown as *Not available*, never zero.
 
 ## Export
 `Export CSV` and `Generate Analysis Report` read the same view-model as the screen (`analytics/model.js`), so the numbers match by construction. CSV: unmeasured = empty cell; cells starting `= + - @` are prefixed with `'` to block spreadsheet formula injection.
@@ -61,3 +61,9 @@ python3 -m http.server 8000                    # from the repo root, then open /
 3. **Then push the frontend** (GitHub Pages deploys on push to `main`). Cache chain: `dashboard.html → dashboard.js?v=cf-4 → command-centre.js?v=an2 → site-analytics.js?v=an2 → analytics/views.js?v=an2 + css/analytics.css?v=an2`. `api.js` is untouched.
 4. Rollback: revert the frontend commit (instant for new loads; allow ~10 min cache). The Worker change is backwards compatible, so it can stay; if it must go, `wrangler rollback`.
 If the frontend ships before the Worker, the tab degrades per section (“needs the updated Worker”), shows fixed 30-day page views in a labelled limited mode, and never presents a different range as the one selected.
+
+
+## Creative Toolkit store referrals
+The Command Centre has a separate Creative Toolkit section backed by `toolkit_install_daily`. It records clicks that leave Boztik for the Chrome Web Store or Microsoft Edge Add-ons, grouped by SAST day, coarse browser family (Chrome, Edge, Brave, other), store, page placement and broad referrer category. The collector stores aggregate counts only: no event rows, visitor/session IDs, raw IP addresses, raw user-agent strings, full referrer URLs, query strings or files. It honours Do Not Track, Global Privacy Control and the existing `boztik_analytics_optout=1` preference.
+
+**Important measurement boundary:** these are store-link activations, not confirmed installs or downloads. The extension stores do not provide Boztik's website with a reliable install-completion callback. Actual install totals must come from the respective store publisher dashboards if available. No install conversion rate is inferred from link clicks.
