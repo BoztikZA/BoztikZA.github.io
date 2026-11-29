@@ -14,3 +14,14 @@ admin-hash.txt
 # Environment files
 .env
 .env.*
+# Root-level scratch audit snapshots and generated reports (not application source)
+/_audit_*.txt
+/_slot_audit_*.txt
+/_listing.txt
+/_tmp_*.txt
+/_tree.txt
+/audit_slots.txt
+/cli_*.txt
+/sitemap_debug.xml
+/sitemap_status_check.txt
+/wordcount.txt
