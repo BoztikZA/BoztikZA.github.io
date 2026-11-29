@@ -49,3 +49,6 @@ export const fetchHealth = o => get(`${A}/health`, o);
 export const fetchOverview = o => get(`${A}/overview`, o);
 /** Spotlight profile performance and moderation status for the selected reporting window. */
 export const fetchSpotlight = (range, o) => get(`/api/admin/spotlight/analytics?${rangeQuery(range)}`, o);
+
+/** Aggregate-only Creative Toolkit referrals; store-link activations are not confirmed installs. */
+export const fetchToolkitInstalls = (range = "30d", o) => get(`${A}/toolkit-installs?${rangeQuery(range)}`, o);

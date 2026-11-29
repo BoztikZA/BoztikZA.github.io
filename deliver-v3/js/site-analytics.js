@@ -11,7 +11,7 @@
 //   * the report, CSV and screen all read the same view-model (analytics/model.js)
 // The public exports (initSiteAnalytics, refreshSiteAnalytics) are unchanged: command-centre.js calls them as before.
 import { fetchPageAnalytics } from "./api.js";
-import { fetchSummary, fetchTrend, fetchSources, fetchFlow, fetchStore, fetchHealth, fetchSpotlight, AnalyticsError } from "./analytics/client.js?v=an5";
+import { fetchSummary, fetchTrend, fetchSources, fetchFlow, fetchStore, fetchHealth, fetchSpotlight, AnalyticsError } from "./analytics/client.js?v=an6";
 import { PRESETS, DEFAULT_RANGE, normalizeRange, rangeId, rangeLabel, validateCustom, windowMatches, addDays, MIN_CUSTOM_DAY } from "./analytics/range.js?v=an2";
 import { buildAnalyticsModel, metricPoints, METRICS } from "./analytics/model.js?v=an3";
 import { buildSignals } from "./analytics/signals.js?v=an2";
