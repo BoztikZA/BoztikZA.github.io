@@ -29,9 +29,11 @@ Confirm that production has applied the expected migrations in order. If product
 
 Migration `0026_learning_exam_email_limits.sql` adds learner-linked verified-email records, short-lived verification challenges, a pseudonymous attempt ledger, learner reapplications, administrator-granted extra-attempt allowances and a certificate wording snapshot. It is additive; it does not rewrite existing learner progress, attempts or issued certificates.
 
-No time-based retention period for the pseudonymous identity and attempt ledger has been approved. The code does not automatically purge those records. This must be reviewed and documented before production activation.
+The keyed email identity and attempt ledger are retained for up to **24 months after last use**. Successful verification, assessment starts and reapplication requests refresh the last-used timestamp. Scheduled Worker cleanup then removes expired identities and their linked learner-email mappings, attempt ledger, reapplications and additional-attempt allowances. Deleting a learner session removes the profile and plaintext email but preserves the pseudonymous identifier and attempt count for the remainder of this period. This identifier remains pseudonymous personal data, not anonymous data.
 
-After the SQL and retention policy have been reviewed and explicitly approved, apply only the pending migration:
+The 24-month period is a practical balance between preventing immediate attempt-limit resets and avoiding indefinite retention. The public privacy notice must be published with this disclosure before learners use email verification.
+
+After the migration SQL and privacy disclosure have been reviewed, apply only the pending migration:
 
 ```bash
 npx wrangler d1 migrations list boztik-deliver --remote
