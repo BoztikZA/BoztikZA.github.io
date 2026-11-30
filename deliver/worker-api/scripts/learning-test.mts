@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import worker from "../src/index.ts";
 import { createSession } from "../src/lib/auth.ts";
 import { bankFor } from "../src/learning/exam.ts";
+import { hashLearningEmail } from "../src/learning/core.ts";
 import { buildPractical } from "../src/learning/practical-data.ts";
 import { computeUsage } from "../src/learning/usage.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
@@ -15,13 +16,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ORIGIN = "https://www.boztik.com";
 const AI = "practical-ai-productivity";
 const DATA = "data-analysis-spreadsheets";
+const WORKPLACE = "advanced-workplace-productivity";
+const MARKETING = "digital-marketing-social-media";
+const PROJECT = "project-management-coordination";
 
 function makeEnv(extra: Record<string, string> = {}) {
   return {
     DB: new SqliteD1() as any, BUCKET: {} as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
     MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
     RATE_LIMIT_PUBLIC_PER_MINUTE: "1000000", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x",
-    AUTH_TOKEN_SALT: "learning-test-salt", ...extra,
+    AUTH_TOKEN_SALT: "learning-test-salt", LEARNING_EMAIL_HMAC_KEY: "test-learning-email-hmac-key-that-is-long-enough", ...extra,
   } as any;
 }
 const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
@@ -194,6 +198,95 @@ await test("a learner cannot read or submit another learner's attempt", async ()
   const id = (await call("POST", `/api/learning/courses/${AI}/attempts`, { token: a.token })).data.attempt.attemptId;
   assert.equal((await call("GET", `/api/learning/attempts/${id}`, { token: b.token })).status, 404);
   assert.equal((await call("POST", `/api/learning/attempts/${id}/submit`, { token: b.token, body: {} })).status, 404);
+});
+
+await test("Courses 4–6 draw 30 balanced questions and enforce three attempts per verified email", async () => {
+  for (const slug of [WORKPLACE, MARKETING, PROJECT]) {
+    const email = slug + "@example.com";
+    const l = await enrol(slug, "Course Test Learner", { email });
+    await completeAll(l.token, slug);
+    assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token })).status, 403, "email must be verified before the assessment");
+    const emailHash = await hashLearningEmail(env, "email:v1:" + email);
+    const now = Math.floor(Date.now() / 1000);
+    env.DB.raw.prepare("INSERT OR IGNORE INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(emailHash, "c***@example.com", now, now, now);
+    const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(l.ref).id;
+    env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(learnerId, emailHash, now);
+
+    assert.equal(bankFor(slug).length, 64, "each new course has its full 64-question private bank");
+    let started = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
+    assert.equal(started.status, 200, JSON.stringify(started.data));
+    assert.equal(started.data.attempt.questions.length, 30);
+    const bank = new Map(bankFor(slug).map((q) => [q.id, q]));
+    const counts: Record<string, number> = {};
+    for (const q of started.data.attempt.questions) {
+      const moduleId = bank.get(q.id)!.module;
+      counts[moduleId] = (counts[moduleId] || 0) + 1;
+    }
+    assert.equal(Object.keys(counts).length, 8, "all eight modules are represented");
+    assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), 30);
+    assert.ok(Object.values(counts).every((n) => n === 3 || n === 4), "module draw is balanced");
+
+    if (slug === WORKPLACE) {
+      // Abandoned/expired attempts count. Creating another private learner link with the same email cannot reset the cap.
+      for (let n = 0; n < 3; n++) {
+        if (n > 0) {
+          started = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
+          assert.equal(started.status, 200);
+        }
+        env.DB.raw.prepare("UPDATE learning_attempts SET status='expired' WHERE id=?").run(started.data.attempt.attemptId);
+      }
+      const fourth = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
+      assert.equal(fourth.status, 429);
+      const second = await enrol(slug, "Second Private Link", { email });
+      await completeAll(second.token, slug);
+      const secondId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(second.ref).id;
+      env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(secondId, emailHash, now);
+      assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: second.token })).status, 429);
+    }
+  }
+});
+
+await test("email verification is single-use, expires in 15 minutes, locks after five wrong codes and fails closed", async () => {
+  env = makeEnv({ EMAIL_PROVIDER_URL: "https://email.example.test/send", NOTIFY_EMAIL_FROM: "learning@example.com", EMAIL_PROVIDER_KEY: "test-key" });
+  const originalFetch = globalThis.fetch;
+  let sentText = "";
+  globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    const payload = JSON.parse(String(init?.body || "{}"));
+    sentText = String(payload.text || "");
+    return new Response("{}", { status: 200 });
+  }) as typeof fetch;
+  try {
+    const l = await enrol(WORKPLACE, "Email Test Learner", { email: "verify@example.com" });
+    const sent = await call("POST", "/api/learning/email/send", { token: l.token, body: { email: "verify@example.com" } });
+    assert.equal(sent.status, 200, JSON.stringify(sent.data));
+    const code = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1];
+    assert.ok(code, "provider receives a six-digit code");
+    const wrong = code === "999999" ? "000000" : "999999";
+    for (let i = 0; i < 5; i++) {
+      const bad = await call("POST", "/api/learning/email/confirm", { token: l.token, body: { email: "verify@example.com", code: wrong } });
+      assert.equal(bad.status, i === 4 ? 429 : 400);
+    }
+    const sentAgain = await call("POST", "/api/learning/email/send", { token: l.token, body: { email: "verify@example.com" } });
+    assert.equal(sentAgain.status, 200);
+    const code2 = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1];
+    assert.ok(code2);
+    assert.equal((await call("POST", "/api/learning/email/confirm", { token: l.token, body: { email: "verify@example.com", code: code2 } })).status, 200);
+    assert.equal((await call("GET", "/api/learning/me", { token: l.token })).data.learner.emailVerified, true);
+    assert.equal((await call("POST", "/api/learning/email/confirm", { token: l.token, body: { email: "verify@example.com", code: code2 } })).status, 400, "a code cannot be reused");
+
+    const expired = await enrol(WORKPLACE, "Expired Code Learner");
+    await call("POST", "/api/learning/email/send", { token: expired.token, body: { email: "expired@example.com" } });
+    const expiredId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(expired.ref).id;
+    env.DB.raw.prepare("UPDATE learning_email_verifications SET expires_at=0 WHERE learner_id=?").run(expiredId);
+    const expiredCode = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1] || "000000";
+    assert.equal((await call("POST", "/api/learning/email/confirm", { token: expired.token, body: { email: "expired@example.com", code: expiredCode } })).status, 410);
+
+    env = makeEnv();
+    const noProvider = await enrol(WORKPLACE, "No Provider Learner");
+    assert.equal((await call("POST", "/api/learning/email/send", { token: noProvider.token, body: { email: "no-provider@example.com" } })).status, 503);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 await test("attempts are limited per day, expired attempts cannot be submitted", async () => {
@@ -457,7 +550,7 @@ await test("exam answers are not present anywhere in the public site tree", asyn
   const files: string[] = [];
   (function walk(d: string) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } })(root);
   const blob = files.filter((f) => /\.(json|html|js|css|csv|txt|svg)$/.test(f)).map((f) => readFileSync(f, "utf8")).join("\n");
-  for (const slug of [AI, "cybersecurity-digital-safety", DATA]) for (const q of bankFor(slug)) assert.ok(!blob.includes(q.prompt), `exam prompt leaked publicly: ${q.id}`);
+  for (const slug of [AI, "cybersecurity-digital-safety", DATA, WORKPLACE, MARKETING, PROJECT]) for (const q of bankFor(slug)) assert.ok(!blob.includes(q.prompt), `exam prompt leaked publicly: ${q.id}`);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
