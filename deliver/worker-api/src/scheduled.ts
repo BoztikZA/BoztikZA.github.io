@@ -2,6 +2,16 @@ import type { Env } from "./types";
 import { rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
 import { computeUsage } from "./learning/usage";
 
+/** Remove expired one-time codes and stale pseudonymous email/attempt records. */
+export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Date.now() / 1000)): Promise<void> {
+  const retentionCutoff = now - 730 * 24 * 60 * 60; // 24 months since last use
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(now),
+    // Foreign-key cascades remove learner links, attempt ledger rows, reapplications and allowances.
+    env.DB.prepare("DELETE FROM learning_verified_emails WHERE last_used_at < ?").bind(retentionCutoff)
+  ]);
+}
+
 /** The minute cron rotates Spotlight; the 10-minute cron runs heavier maintenance. */
 export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
   if (event.cron === "* * * * *" && new Date(event.scheduledTime).getUTCMinutes() % 10 !== 0) {
@@ -24,13 +34,7 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     env.DB.prepare("DELETE FROM spotlight_impressions WHERE created_at < ?").bind(cutoff),
     env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff)
   ]);
-  const learningNow = Math.floor(Date.now() / 1000);
-  // Verification challenges contain no plaintext code and are short-lived; remove them after their 15-minute expiry.
-  // The hashed email identity and attempt ledger have no time-based purge until the owner approves a retention policy.
-  try {
-    await env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(learningNow).run();
-  } catch (error) {
-    console.error("[learning] expired verification cleanup failed", error);
-  }
+  try { await cleanupLearningEmailRecords(env); }
+  catch (error) { console.error("[learning] email retention cleanup failed", error); }
   console.log("maintenance", JSON.stringify(report));
 }
