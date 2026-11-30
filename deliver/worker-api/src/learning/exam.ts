@@ -11,11 +11,17 @@ import type { CourseRules, ExamQuestion } from "./types";
 import * as aiExam from "./exams/practical-ai-productivity";
 import * as cyberExam from "./exams/cybersecurity-digital-safety";
 import * as dataExam from "./exams/data-analysis-spreadsheets";
+import * as workplaceExam from "./exams/advanced-workplace-productivity";
+import * as marketingExam from "./exams/digital-marketing-social-media";
+import * as projectExam from "./exams/project-management-coordination";
 
 const BANKS: Record<string, ExamQuestion[]> = {
   "practical-ai-productivity": aiExam.questions,
   "cybersecurity-digital-safety": cyberExam.questions,
   "data-analysis-spreadsheets": dataExam.questions,
+  "advanced-workplace-productivity": workplaceExam.questions,
+  "digital-marketing-social-media": marketingExam.questions,
+  "project-management-coordination": projectExam.questions,
 };
 export function bankFor(slug: string): ExamQuestion[] {
   const bank = BANKS[slug];
@@ -121,9 +127,29 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
   }
   const seed = randomCode(20);
   const rand = mulberry32(fnv1a(seed));
-  const order = shuffled(bank.map((q) => q.id), rand);
+  // New courses draw a balanced 30-question sample from the larger private bank.
+  // Existing courses have no questionsPerAttempt override and retain their original full-bank exam.
+  let order: string[];
+  if (course.questionsPerAttempt) {
+    const perModule = Math.floor(course.questionsPerAttempt / course.moduleIds.length);
+    const remainder = course.questionsPerAttempt % course.moduleIds.length;
+    const moduleOrder = shuffled(course.moduleIds, rand);
+    const selected: string[] = [];
+    for (let i = 0; i < moduleOrder.length; i++) {
+      const moduleId = moduleOrder[i]!;
+      const candidates = shuffled(bank.filter((q) => q.module === moduleId), rand);
+      const take = perModule + (i < remainder ? 1 : 0);
+      if (candidates.length < take) throw new HttpError(500, "exam_bank_invalid", "The assessment question bank is not configured correctly.");
+      selected.push(...candidates.slice(0, take).map((q) => q.id));
+    }
+    order = shuffled(selected, rand);
+  } else {
+    order = shuffled(bank.map((q) => q.id), rand);
+  }
+  const selectedIds = new Set(order);
   const optionOrders: Record<string, number[]> = {};
   for (const q of bank) {
+    if (!selectedIds.has(q.id)) continue;
     const idx = q.options.map((_, i) => i);
     optionOrders[q.id] = q.kind === "truefalse" ? idx : shuffled(idx, rand); // True/False keep their natural order
   }

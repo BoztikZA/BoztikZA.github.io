@@ -17,7 +17,7 @@ const V = "20261126b";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const catalogue = JSON.parse(readFileSync(join(ROOT, "learning/data/courses.json"), "utf8")).courses as any[];
-const ILLUSTRATION: Record<string, string> = { "practical-ai-productivity": "ai", "cybersecurity-digital-safety": "cyber", "data-analysis-spreadsheets": "data" };
+const ILLUSTRATION: Record<string, string> = { "practical-ai-productivity": "ai", "cybersecurity-digital-safety": "cyber", "data-analysis-spreadsheets": "data", "advanced-workplace-productivity": "workplace", "digital-marketing-social-media": "marketing", "project-management-coordination": "project" };
 
 const CATEGORY_TEXT: Record<string, { name: string; blurb: string }> = {
   "ai-emerging-technology": { name: "AI & Emerging Technology", blurb: "Use AI tools well, check what they produce and stay ahead of new technology." },
@@ -184,7 +184,7 @@ add({
       <div class="lh-wrap">
         <span class="lh-eyebrow">Featured courses</span>
         <h2 class="bz-section-title" style="margin:10px 0 8px">Start with a course that pays off quickly</h2>
-        <p class="lh-lead" style="margin-bottom:28px">Each course has ten short modules, knowledge checks as you go, and a final assessment. Every course is free.</p>
+        <p class="lh-lead" style="margin-bottom:28px">Courses are organised into short modules, with knowledge checks as you go and a final assessment. Every course is free.</p>
         <div class="lh-grid lh-grid--3">
       ${catalogue.map(card).join("\n      ")}
         </div>
@@ -282,7 +282,7 @@ for (const c of catalogue) {
     description: c.summary,
     script: "/learning/js/course.js",
     analytics: true,
-    ogImage: `${ORIGIN}/learning/assets/img/course-${ILLUSTRATION[c.slug]}.svg`,
+    ogImage: `${ORIGIN}/learning/assets/img/course-${ILLUSTRATION[c.slug] ?? "ai"}.svg`,
     jsonld: [
       {
         "@context": "https://schema.org", "@type": "Course", name: c.title, description: course.description, url: `${ORIGIN}/learning/courses/${c.slug}/`,
