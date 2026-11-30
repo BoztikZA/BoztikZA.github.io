@@ -1,3 +1,5 @@
+> **Historical runbook — reference only.** This document was written for the PR #55 / `feature/spotlight-video-showcase` release and its migration state. Those branch, PR and migration assumptions are no longer current. Do **not** execute its checkout, migration or merge commands for a present-day release. Before any production change, inspect the current `main` branch, verify the live D1 migration history, take a fresh backup, and follow the runbook attached to the specific current change. The 30-day listing and 24-hour featured rotation policy described below remains the current intended Spotlight lifecycle.
+
 # Spotlight deployment runbook
 
 Applies to PR #55 and the Spotlight work that follows it. The Worker, D1 and the static site must go live in a
