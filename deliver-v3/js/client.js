@@ -161,10 +161,6 @@ const els = {
   supportNudgeClose:
     $("deliver-support-nudge-close"),
 
-  /* Tip jar shown on the expired page (kept outside #deliver-active). */
-  expiredSupport:
-    $("deliver-expired-support"),
-
   footerSupport:
     $("deliver-footer-support"),
 
@@ -188,7 +184,6 @@ function applyPhotoshopBattlesPresentation() {
 
   hide(els.supportTop);
   hide(els.supportDetails);
-  hide(els.expiredSupport);
   hide(els.support);
   hide(els.privateRequests);
   // Keep the footer visible on every delivery type; the support column
@@ -573,13 +568,6 @@ function state(
   // The persistent support card replaces the duplicate post-download nudge.
   if (els.supportNudge) {
     els.supportNudge.hidden = true;
-  }
-
-  /* Expired page keeps the existing Ko-fi / PayPal tip jar (the link may have
-     been shared publicly). PhotoshopBattles keeps its non-commercial
-     presentation whenever the page can tell it is one. */
-  if (els.expiredSupport) {
-    els.expiredSupport.hidden = name !== "expired" || isPhotoshopBattlesDelivery;
   }
 
   if (name === "expired") {
