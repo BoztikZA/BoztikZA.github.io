@@ -3,7 +3,7 @@
 // shuffled option strings for an in-progress attempt, and later a percentage breakdown — never the answer key.
 import type { Env } from "../types";
 import { HttpError } from "../types";
-import { ATTEMPT_TIME_LIMIT_SEC, MAX_SUBMITTED_ATTEMPTS_PER_DAY, getCourse, newRowId, nowSec, randomCode, type Learner } from "./core";
+import { ATTEMPT_TIME_LIMIT_SEC, MAX_SUBMITTED_ATTEMPTS_PER_DAY, getCourse, hashLearningEmail, newRowId, nowSec, randomCode, type Learner } from "./core";
 import { buildPractical, markPractical } from "./practical-data";
 import type { CourseRules, ExamQuestion } from "./types";
 
@@ -113,6 +113,14 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
     throw new HttpError(409, "lessons_incomplete", `Finish the remaining ${remaining} lesson${remaining === 1 ? "" : "s"} to unlock the assessment.`, { remaining });
   }
   const now = nowSec();
+  let verifiedEmailHash: string | null = null;
+  if (course.attemptPolicy?.requireVerifiedEmail) {
+    if (!learner.email) throw new HttpError(403, "email_verification_required", "Verify an email address before starting this assessment.");
+    verifiedEmailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
+    const verified = await env.DB.prepare("SELECT 1 AS x FROM learning_verified_emails WHERE email_hash = ?")
+      .bind(verifiedEmailHash).first();
+    if (!verified) throw new HttpError(403, "email_verification_required", "Verify an email address before starting this assessment.");
+  }
   // Resume an open attempt rather than creating a second one.
   const open = await env.DB.prepare("SELECT * FROM learning_attempts WHERE learner_id = ? AND course_slug = ? AND status = 'in_progress' ORDER BY started_at DESC LIMIT 1")
     .bind(learner.id, slug).first<AttemptRow>();
@@ -155,10 +163,34 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
   }
   const practicalSeed = course.practicalPassMark != null ? randomCode(14) : null;
   const id = newRowId();
-  await env.DB.prepare(
-    `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
-     VALUES (?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9)`,
-  ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed).run();
+  if (verifiedEmailHash && course.attemptPolicy) {
+    // D1 batch is transactional: the guarded attempt insert and its email ledger row commit together.
+    // Expired and abandoned attempts still consume an allowance, so creating fresh private links cannot reset the cap.
+    const writes = await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
+         SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9
+         WHERE (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?10 AND course_slug = ?3) < ?11`,
+      ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, verifiedEmailHash, course.attemptPolicy.maxAttempts),
+      env.DB.prepare(
+        `INSERT INTO learning_exam_ledger (email_hash, course_slug, attempt_id, started_at)
+         SELECT ?1, ?2, ?3, ?4
+         WHERE EXISTS (SELECT 1 FROM learning_attempts WHERE id = ?3 AND learner_id = ?5 AND course_slug = ?2)`,
+      ).bind(verifiedEmailHash, slug, id, now, learner.id),
+      env.DB.prepare(
+        "UPDATE learning_verified_emails SET last_used_at = ? WHERE email_hash = ? AND EXISTS (SELECT 1 FROM learning_exam_ledger WHERE attempt_id = ?)",
+      ).bind(now, verifiedEmailHash, id),
+    ]);
+    if ((writes[0]?.meta?.changes ?? 0) !== 1) {
+      throw new HttpError(429, "attempt_limit", "You have used all " + course.attemptPolicy.maxAttempts + " assessment attempts allowed for this course with this verified email. Please contact Boztik if you believe this is an error.");
+    }
+    if ((writes[1]?.meta?.changes ?? 0) !== 1) throw new HttpError(500, "attempt_ledger_failed", "We could not safely record this assessment attempt. Please try again.");
+  } else {
+    await env.DB.prepare(
+      `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
+       VALUES (?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9)`,
+    ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed).run();
+  }
   const row = await env.DB.prepare("SELECT * FROM learning_attempts WHERE id = ?").bind(id).first<AttemptRow>();
   return viewOf(row!, course);
 }

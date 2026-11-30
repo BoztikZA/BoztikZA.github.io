@@ -31,7 +31,7 @@ export interface CourseRules {
   questionCount: number;
   /** When set, each attempt is a module-balanced random draw of this many questions from the bank. */
   questionsPerAttempt?: number;
-  /** When set, attempts are limited per VERIFIED EMAIL per course (see migration 0025). Absent = legacy daily cap only. */
+  /** When set, attempts are limited per VERIFIED EMAIL per course (see migration 0026). Absent = legacy daily cap only. */
   attemptPolicy?: { maxAttempts: number; requireVerifiedEmail: true };
   /** Wording printed on the certificate. Absent = the original "achievement" wording (existing certificates never change). */
   certificateWording?: "completion";
