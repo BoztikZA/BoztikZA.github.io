@@ -1,7 +1,6 @@
 # Boztik Learning Hub — deployment runbook
 
-The Learning Hub and its first public resource library have been merged to `main`. Cloudflare Pages publishes the static site from `main`; the Learning API is deployed separately as a Worker.
-This resource release adds **no D1 migration**. It adds the public analytics key `learning_resource`, so the Worker must be redeployed before resource-page views will be accepted by production analytics.
+The Learning Hub is published as static Pages from `main`; the Learning API is deployed separately as a Worker. This release adds Courses 4–6, verified-email assessment controls, reapplications/admin allowances and course-specific completion certificates. The existing three courses remain unchanged.
 
 For future releases, order matters: **validate → inspect remote D1 state → apply only genuinely pending migrations → deploy Worker → verify API → publish Pages → smoke test**.
 Stop at the first failure. Never apply or roll back database migrations just because a page or Worker changed.
@@ -23,20 +22,42 @@ npm run db:migrate:local                     # validate local migration chain
 npx wrangler d1 migrations list boztik-deliver --remote   # inspect production state; read-only
 ```
 
-The Learning Hub baseline migration is `0023_learning_hub.sql`. The resource-library release does not add or change any migration.
-Confirm that production has already applied the expected Learning Hub migration. If production differs from repository history, stop and investigate before deploying.
+The Learning Hub baseline migration is `0023_learning_hub.sql`. Migration `0025_toolkit_install_analytics.sql` is already used by Creative Toolkit analytics. This Learning Hub release adds `0026_learning_exam_email_limits.sql`.
+Confirm that production has applied the expected migrations in order. If production differs from repository history, stop and investigate before deploying.
 
 ## 1. Database state
 
-There is **no remote migration to apply for this resource release**. Do not run `npm run db:migrate:remote` unless the read-only migration listing proves a separate, approved migration is pending.
+Migration `0026_learning_exam_email_limits.sql` adds learner-linked verified-email records, short-lived verification challenges, a pseudonymous attempt ledger, learner reapplications, administrator-granted extra-attempt allowances and a certificate wording snapshot. It is additive; it does not rewrite existing learner progress, attempts or issued certificates.
 
-The original `0023_learning_hub.sql` migration creates the nine Learning tables. It is not part of this release's change set.
+No time-based retention period for the pseudonymous identity and attempt ledger has been approved. The code does not automatically purge those records. This must be reviewed and documented before production activation.
 
-## 2. Deploy the Worker
+After the SQL and retention policy have been reviewed and explicitly approved, apply only the pending migration:
 
 ```bash
-npx wrangler deploy
+npx wrangler d1 migrations list boztik-deliver --remote
+npx wrangler d1 migrations apply boztik-deliver --remote
+npx wrangler d1 migrations list boztik-deliver --remote
 ```
+
+Do not apply migration 0026 from this chat. No production migration is part of this development work.
+
+## 2. Configure email verification and deploy the Worker
+
+Courses 4–6 require a stable HMAC secret and the existing outbound-email provider configuration. Email is optional for learning the lessons; it is required before starting these assessments.
+
+1. Confirm the existing Worker settings are configured: `EMAIL_PROVIDER_URL`, `NOTIFY_EMAIL_FROM`, and (if the provider requires authentication) `EMAIL_PROVIDER_KEY`. The provider endpoint must accept the existing JSON shape `{ from, to, subject, text }` over HTTPS.
+2. Generate a dedicated random secret of at least 32 characters and set it as a Worker secret:
+   ```bash
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   npx wrangler secret put LEARNING_EMAIL_HMAC_KEY
+   ```
+   Paste the generated value only into Wrangler's secret prompt. Never commit it or share it in chat. Keep it stable; rotating it without a coordinated migration invalidates email identity matching.
+3. Only after migration 0026 has been approved and applied, deploy:
+   ```bash
+   npx wrangler deploy
+   ```
+
+If email verification is not configured, Courses 4–6 remain readable but their assessments fail closed. The original three courses are unaffected.
 
 Bundle is about 1.26 MiB (323 KiB gzip). No new bindings, no R2 use, no new cron triggers; the existing cron refreshes Learning usage.
 Verify:
@@ -50,11 +71,11 @@ curl -s -o /dev/null -w "%{http_code}\n" https://deliver-api.boztik.com/api/admi
 
 The resource-library PR is already merged. Confirm that the latest Cloudflare Pages production deployment has completed before treating the public pages as live. Check:
 
-- https://www.boztik.com/learning/ (8 categories, 3 courses, free resources feature)
+- https://www.boztik.com/learning/ (8 categories, 6 courses, free resources feature)
 - https://www.boztik.com/learning/resources/ and each article URL; confirm canonical, Article schema, source links and course CTAs.
 - A course page, then enrol with a test name, finish a lesson, open the private link from another browser.
 - `/guides/` and the main nav still work; "Courses" appears in the nav.
-- `/deliver-v3/dashboard.html` → sign in → **Learning** tab loads overview, courses, certificates, learner sessions, contributions & storage.
+- `/deliver-v3/dashboard.html` → sign in → **Learning** tab loads overview, courses, certificates, learner sessions, reapplications, contributions & storage. Test approving one reapplication with a single extra attempt, then confirm the allowance applies to the same verified email across a second private link.
 - `https://www.boztik.com/sitemap.xml` includes the Learning URLs; private pages (`/learning/learn/`, `/exam/`, `/dashboard/`, `/resume/`, `/thanks/`) are `noindex`.
 
 Then run one full pass as a test learner (AI course is quickest), claim the certificate, download the PDF, open the verification URL

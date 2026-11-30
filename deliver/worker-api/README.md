@@ -112,7 +112,9 @@ renamed to `deliver/` later without changing the Worker.
 
 ## Verified-email assessment policy (Courses 4–6)
 
-The three new intermediate courses require a verified email before the final assessment. Each verified email receives **three started attempts per course**; an abandoned or timed-out attempt counts. A learner must verify the address on each private learner session, even when the same email has previously been verified on another session. Verification codes are six digits, HMAC-hashed, single-use, expire after 15 minutes and allow five incorrect entries. The resend endpoint has a 60-second cooldown and per-session/IP throttles. Email delivery or HMAC configuration failure is fail-closed: the learner can continue lessons, but cannot start the assessment.
+The three new intermediate courses require a verified email before the final assessment. Each verified email receives **three included started attempts per course**; an abandoned or timed-out attempt counts. A new private link or browser cannot reset the allowance. The learner must verify the address on each private learner session, even when the same email has been verified on another session. Verification codes are six digits, HMAC-hashed, single-use, expire after 15 minutes and allow five incorrect entries. The resend endpoint has a 60-second cooldown and per-session/IP throttles. Email delivery or HMAC configuration failure is fail-closed: the learner can continue lessons, but cannot start the assessment.
+
+After the included attempts are exhausted, the learner can submit a reapplication with a reason. Command Centre → Learning → Reapplications lets an administrator approve or decline it. An approval grants 1–3 additional starts to that same verified email and course; the grant is audited and applies across private links. No extra attempt is granted automatically.
 
 ### Required production secret
 

@@ -233,11 +233,16 @@ await test("Courses 4–6 draw 30 balanced questions and enforce three attempts 
           started = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
           assert.equal(started.status, 200);
         }
+        if (n === 0) {
+          const earlyRequest = await call("POST", `/api/learning/courses/${slug}/reapplication`, { token: l.token, body: { reason: "I need another attempt after using my full allowance." } });
+          assert.equal(earlyRequest.status, 409, "a reapplication is unavailable while attempts remain");
+        }
         env.DB.raw.prepare("UPDATE learning_attempts SET status='expired' WHERE id=?").run(started.data.attempt.attemptId);
       }
       const fourth = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
       assert.equal(fourth.status, 429);
       assert.equal((await call("POST", `/api/learning/courses/${slug}/reapplication`, { token: l.token, body: { reason: "I experienced a connection failure during the assessment and would like another opportunity." } })).status, 201);
+      assert.equal((await call("POST", `/api/learning/courses/${slug}/reapplication`, { token: l.token, body: { reason: "I would like to request another assessment opportunity." } })).status, 409, "only one pending request is allowed");
       const pending = await call("GET", `/api/learning/courses/${slug}`, { token: l.token });
       assert.equal(pending.data.attemptPolicy.reapplicationStatus, "pending");
       const second = await enrol(slug, "Second Private Link", { email });
@@ -248,6 +253,8 @@ await test("Courses 4–6 draw 30 balanced questions and enforce three attempts 
       const admin = await createSession(env, "admin@boztik.test");
       const review = await call("POST", `/api/admin/learning/reapplications/${(await call("GET", "/api/admin/learning/reapplications", { token: admin.token })).data.requests[0].id}/approve`, { token: admin.token, body: { extraAttempts: 2, reason: "Reviewed the documented connection issue." } });
       assert.equal(review.status, 200, JSON.stringify(review.data));
+      const auditEntries = (await call("GET", "/api/admin/learning/audit", { token: admin.token })).data.entries;
+      assert.equal(auditEntries[0].action, "reapplication.approve", "administrator decisions are audited");
       const allowance = (await call("GET", `/api/learning/courses/${slug}`, { token: second.token })).data.attemptPolicy;
       assert.equal(allowance.maxAttempts, 5);
       assert.equal(allowance.attemptsRemaining, 2);
