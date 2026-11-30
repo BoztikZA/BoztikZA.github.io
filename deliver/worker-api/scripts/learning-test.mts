@@ -672,7 +672,7 @@ await test("expired verification codes are removed without imposing an unapprove
   const learner = await enrol(WORKPLACE, "Code Expiry Learner", { email: "expired-code@example.com" });
   const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref).id;
   env.DB.raw.prepare("INSERT INTO learning_email_verifications (id,learner_id,email_hash,email_hint,code_hash,sent_at,expires_at,failed_attempts,created_at) VALUES (?,?,?,?,?,?,?,?,?)")
-    .run("expiredcode123456", learnerId, oldHash, "o***@example.com", "hmac-code", now - 1000, now - 1, 0, now - 1000);
+    .run("expiredcode123456", learnerId, oldHash, "o***@example.com", "a".repeat(64), now - 1000, now - 1, 0, now - 1000);
   await cleanupLearningEmailRecords(env, now);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_email_verifications WHERE id=?").get("expiredcode123456").n, 0, "expired one-time codes are purged");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(oldHash).n, 1, "old identity is retained until a retention period is approved");
