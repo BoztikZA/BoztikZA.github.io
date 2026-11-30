@@ -5,7 +5,9 @@ the bucket stays private, the browser never receives an R2 credential/URL, and a
 (no Cloudflare Access). Frontend: `../../deliver-v3/`. The former Supabase backend and the older
 `deliver-v2`/`deliver/worker` transition versions were removed from the repository during the v3 cleanup.
 
-## Guarantees (all covered by `npm run test:e2e`)
+## Operational guarantees
+
+These are enforced by the Worker and covered by dedicated regression tests and the API E2E suite; `npm test` and `npm run test:e2e` are separate commands.
 - **3 GB hard cap**, compiled in (`HARD_CAP_BYTES`); config can only lower it. Admission is one atomic SQL
   statement (`used + reserved + incoming <= limit`) evaluated BEFORE any byte is written; fail-closed if the
   ledger is uncertain or R2 is unreachable. Levels: 70 / 85 / 95 / 100 %.
@@ -21,7 +23,9 @@ cd deliver/worker-api
 npm ci
 npx wrangler login
 npx wrangler d1 list                      # copy the id of `boztik-deliver` into wrangler.toml (database_id)
-npm run db:migrate:remote                 # applies 0001 + 0002
+npx wrangler d1 migrations list boztik-deliver --remote  # inspect migration history first
+# Back up an existing database and confirm its migration history before applying anything.
+npm run db:migrate:remote                 # applies every migration still pending, in order
 node scripts/hash-password.mjs            # prompts for a >=12 char password, prints ADMIN_PASSWORD_HASH
 node scripts/hash-password.mjs --salt     # prints AUTH_TOKEN_SALT
 npx wrangler secret put ADMIN_USERNAME
@@ -61,11 +65,11 @@ npm run test:spotlight-email                                                    
 ```
 Note: under `wrangler dev` signed URLs carry the route hostname (`deliver-api.boztik.com`); the tests rewrite it.
 
-Spotlight lifecycle and upload changes require migration `0018_spotlight_lifecycle.sql`. Apply it with
-`npm run db:migrate:local` in development and the normal reviewed remote migration process before deploying
-the Worker. Public applications move through new, under-review, approved, and published states; new
-applications awaiting a decision and approved profiles have a 72-hour window, and published listings expire
-after 72 hours.
+Spotlight lifecycle and upload behaviour is defined by migrations `0018_spotlight_lifecycle.sql` through
+`0022_spotlight_rotation.sql`. Apply migrations locally for development and use a reviewed, backed-up remote
+migration process before deploying a Worker that depends on them. Public applications move through new,
+under-review, approved and published states. The review/approval window is 72 hours; published listings last
+30 days. The homepage featured slot rotates every 24 hours and is independent of the listing's 30-day term.
 Review decisions and decline reasons are retained with the profile. Expired images are removed with R2-first
 cleanup; a failed deletion keeps its database references and triggers storage reconciliation.
 
@@ -88,16 +92,17 @@ Metrics & spacing: **views** every 1,000 · **downloads** every 10 · **shares**
 - First run per metric records a baseline — already-passed thresholds are marked as sent **without emailing**, so
   existing production data never triggers a flood of historical emails.
 - Master switch: var `MILESTONE_EMAILS_ENABLED` (default `"1"`; set `"0"` to disable without touching code).
-- Secrets (see `src/types.ts`): `NOTIFY_EMAIL_TO`, `NOTIFY_EMAIL_FROM`, `EMAIL_PROVIDER_URL`,
-  `EMAIL_PROVIDER_KEY` (optional bearer key) — set with `npx wrangler secret put …`.
+- Worker variables: `EMAIL_PROVIDER_URL` and `NOTIFY_EMAIL_FROM`.
+- Worker secrets: `NOTIFY_EMAIL_TO` and `EMAIL_PROVIDER_KEY` (when the provider requires bearer authentication).
+  Use Cloudflare's variable settings for non-secret values and `npx wrangler secret put NAME` for secrets.
 
 Spotlight owner and applicant notifications use a JSON POST with `from`, `to`, `subject`,
 and `text`. An idempotent D1 outbox retries temporary provider failures from the ten-minute maintenance
 trigger. For Resend, set `EMAIL_PROVIDER_URL` to
 `https://api.resend.com/emails`, `EMAIL_PROVIDER_KEY` to the Resend API key,
 `NOTIFY_EMAIL_FROM` to a sender verified with Resend, and
-`NOTIFY_EMAIL_TO` to the inbox that should receive submissions. Configure
-these as Worker secrets (never in frontend code or committed files). The
+`NOTIFY_EMAIL_TO` to the inbox that should receive submissions. Configure the URL and sender as Worker
+variables, and the API key and inbox as Worker secrets (never in frontend code or committed files). The
 profile is stored before notification is attempted; the submit page reports whether the owner alert was
 sent, and the queued profile remains available in Command Centre for manual review even if email is
 temporarily unavailable.
@@ -107,8 +112,7 @@ temporarily unavailable.
 ## Cutover
 Completed: the active frontend lives in `deliver-v3/` and talks only to this Worker. The legacy Supabase
 backend (`deliver/`, `supabase/`) and the intermediate `deliver-v2` / `deliver/worker` builds were removed
-from the repository. Public delivery links are built from the page's own directory, so `deliver-v3/` can be
-renamed to `deliver/` later without changing the Worker.
+from the repository. Public delivery links are built from the page's own directory, so the frontend and Worker can be maintained independently.
 
 ### Shared outbound email provider (Learning Hub, Spotlight and milestone alerts)
 
