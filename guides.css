@@ -405,3 +405,7 @@
 .gd-share-button:focus-visible { outline:2px solid var(--g-neon); outline-offset:3px; }
 .gd-share-status { color:var(--g-muted); font-size:.78rem; }
 @media (max-width:640px) { .gh-library-divider { padding-top:18px; } .gd-share-status { flex-basis:100%; } }
+
+.gh-library-divider__path { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px !important; color:var(--g-muted); font-size:.88rem; }
+.gh-library-divider__path a { color:var(--g-neon); text-decoration:none; font-weight:700; }
+.gh-library-divider__path a:hover { text-decoration:underline; text-underline-offset:3px; }
