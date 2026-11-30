@@ -4,9 +4,10 @@ import type { Env } from "../types";
 import { HttpError } from "../types";
 import { assertSameSiteOrigin, checkPublicRate, clientIp, error, json, readJson, requireJson, segments, wrap } from "../routes/util";
 import {
-  createLearner, getCourse, listCourses, nowSec, recoverLearner, requireLearner, throttleCount, type Learner,
+  createLearner, getCourse, hashLearningEmail, listCourses, nowSec, recoverLearner, requireLearner, throttleCount, type Learner,
 } from "./core";
 import { getOpenAttempt, getResult, listAttempts, startAttempt, submitAttempt } from "./exam";
+import { confirmLearningEmailCode, sendLearningEmailCode } from "./email-verification";
 import { certificatePdf, claimCertificate, listCertificates, setCertificateConsent, verifyCertificate } from "./certificates";
 import { contributionStatus, createContribution, handlePaypalWebhook, publicContributionConfig } from "./paypal";
 import { assertCapacityForNewLearner } from "./usage";
@@ -108,6 +109,22 @@ export async function handleLearning(request: Request, path: string, env: Env): 
     const mutating = method !== "GET" && method !== "HEAD";
     if (mutating) assertSameSiteOrigin(request, env);
 
+    if (a === "email" && b === "send" && !c && method === "POST") {
+      requireJson(request);
+      const body = await readJson(request, 2048);
+      await throttleCount(env, "learning-email-send:" + learner.id, 4, 60 * 60);
+      await throttleCount(env, "learning-email-send-ip:" + ip, 12, 60 * 60);
+      return json({ ok: true, ...(await sendLearningEmailCode(env, learner, body.email)) });
+    }
+
+    if (a === "email" && b === "confirm" && !c && method === "POST") {
+      requireJson(request);
+      const body = await readJson(request, 2048);
+      await throttleCount(env, "learning-email-confirm:" + learner.id, 12, 60 * 60);
+      await throttleCount(env, "learning-email-confirm-ip:" + ip, 30, 60 * 60);
+      return json({ ok: true, ...(await confirmLearningEmailCode(env, learner, body.email, body.code)) });
+    }
+
     if (a === "me" && !b && method === "GET") {
       const rows = await env.DB.prepare("SELECT course_slug FROM learning_enrolments WHERE learner_id = ? ORDER BY enrolled_at").bind(learner.id).all<{ course_slug: string }>();
       const courses = [];
@@ -125,7 +142,7 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       const body = await readJson(request, 512);
       if (body.confirm !== true) throw new HttpError(400, "confirmation_required", "Send {\"confirm\": true} to delete your session and data.");
       const alsoCerts = body.alsoDeleteCertificates === true;
-      await env.DB.batch([
+      const deletion = [
         env.DB.prepare("DELETE FROM learning_progress WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_enrolments WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_attempts WHERE learner_id = ?").bind(learner.id),
@@ -134,8 +151,14 @@ export async function handleLearning(request: Request, path: string, env: Env): 
           ? env.DB.prepare("DELETE FROM learning_certificates WHERE learner_id = ?").bind(learner.id)
           // Kept certificates stay verifiable by ID; make sure they stop exposing the name publicly.
           : env.DB.prepare("UPDATE learning_certificates SET public_details = 0 WHERE learner_id = ?").bind(learner.id),
-        env.DB.prepare("DELETE FROM learning_learners WHERE id = ?").bind(learner.id),
-      ]);
+      ];
+      if (learner.email && env.LEARNING_EMAIL_HMAC_KEY?.trim()) {
+        const emailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
+        // The verified identity and its attempt ledger are personal data too; deletion cascades to its ledger.
+        deletion.push(env.DB.prepare("DELETE FROM learning_verified_emails WHERE email_hash = ?").bind(emailHash));
+      }
+      deletion.push(env.DB.prepare("DELETE FROM learning_learners WHERE id = ?").bind(learner.id));
+      await env.DB.batch(deletion);
       return json({ ok: true, deleted: true, certificatesDeleted: alsoCerts });
     }
 
