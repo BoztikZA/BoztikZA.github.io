@@ -82,5 +82,7 @@ jobs:
         run: npx wrangler d1 migrations apply boztik-deliver --local
       - name: Type-check Worker
         run: npm run typecheck
+      - name: Build generated Learning Hub assets
+        run: npm run learning:build && npm run learning:pages
       - name: Run existing unit and analytics tests
         run: npm test
