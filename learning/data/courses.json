@@ -45,6 +45,57 @@
       "passMark": 75,
       "practicalPassMark": 75,
       "questionCount": 30
+    },
+    {
+      "slug": "advanced-workplace-productivity",
+      "title": "Advanced Workplace Productivity & Digital Collaboration",
+      "subtitle": "Manage your workload, work well with others online and build a complete digital productivity system.",
+      "category": "computer-digital-skills",
+      "level": "Intermediate",
+      "summary": "Practical skills to manage workloads, collaborate digitally, organise workplace operations and use modern productivity tools, including AI, safely and well.",
+      "estimatedHours": "6–8 hours",
+      "modules": 8,
+      "lessons": 18,
+      "minutes": 215,
+      "passMark": 70,
+      "practicalPassMark": null,
+      "questionCount": 64,
+      "questionsPerAttempt": 30,
+      "maxAttempts": 3
+    },
+    {
+      "slug": "digital-marketing-social-media",
+      "title": "Digital Marketing & Social Media Strategy",
+      "subtitle": "Plan, run and measure an honest digital marketing campaign for a business, organisation or personal brand.",
+      "category": "business-entrepreneurship",
+      "level": "Intermediate",
+      "summary": "Develop, run and evaluate digital marketing strategies: audience research, social media, content, SEO basics, campaigns, analytics and conversion improvement.",
+      "estimatedHours": "6–8 hours",
+      "modules": 8,
+      "lessons": 21,
+      "minutes": 239,
+      "passMark": 70,
+      "practicalPassMark": null,
+      "questionCount": 64,
+      "questionsPerAttempt": 30,
+      "maxAttempts": 3
+    },
+    {
+      "slug": "project-management-coordination",
+      "title": "Project Management & Professional Coordination",
+      "subtitle": "Plan, schedule, coordinate and report on projects, and build a complete project management portfolio.",
+      "category": "career-professional-skills",
+      "level": "Intermediate",
+      "summary": "Practical skills to plan, coordinate, monitor and evaluate projects at work: scope, schedules, risk, teams, reporting and lessons learned.",
+      "estimatedHours": "6–8 hours",
+      "modules": 8,
+      "lessons": 24,
+      "minutes": 292,
+      "passMark": 70,
+      "practicalPassMark": null,
+      "questionCount": 64,
+      "questionsPerAttempt": 30,
+      "maxAttempts": 3
     }
   ]
 }
