@@ -279,7 +279,7 @@ await test("email verification is single-use, expires in 15 minutes, locks after
 
     const concurrent = await enrol(WORKPLACE, "Concurrent Code Learner");
     await call("POST", "/api/learning/email/send", { token: concurrent.token, body: { email: "concurrent@example.com" } });
-    const concurrentCode = sentText.match(/(?:^|\\n)(\\d{6})(?:\\n|$)/m)?.[1];
+    const concurrentCode = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1];
     assert.ok(concurrentCode);
     const confirmations = await Promise.all([
       call("POST", "/api/learning/email/confirm", { token: concurrent.token, body: { email: "concurrent@example.com", code: concurrentCode } }),
