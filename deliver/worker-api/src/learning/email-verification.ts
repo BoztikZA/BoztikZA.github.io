@@ -114,13 +114,20 @@ export async function confirmLearningEmailCode(env: Env, learner: Learner, email
     throw new HttpError(400, "verification_code_invalid", "That code is not correct. " + (MAX_CODE_FAILURES - next) + " attempt(s) remaining.");
   }
   const hint = maskEmail(email);
+  // Atomically consume the one-time code first. Two concurrent confirmations cannot both succeed.
+  // If the following identity write fails, the learner can request a fresh code; the old code stays consumed.
+  const consumed = await env.DB.prepare(
+    "DELETE FROM learning_email_verifications WHERE id = ? AND learner_id = ? AND code_hash = ? AND expires_at > ? AND failed_attempts < ?",
+  ).bind(row.id, learner.id, row.code_hash, now, MAX_CODE_FAILURES).run();
+  if ((consumed.meta?.changes ?? 0) !== 1) {
+    throw new HttpError(400, "verification_code_invalid", "That code has already been used or is no longer valid. Request a new one.");
+  }
   const result = await env.DB.batch([
     env.DB.prepare("INSERT OR IGNORE INTO learning_verified_emails (email_hash, email_hint, verified_at, last_used_at, created_at) VALUES (?, ?, ?, ?, ?)").bind(emailHash, hint, now, now, now),
     env.DB.prepare("UPDATE learning_verified_emails SET last_used_at = ? WHERE email_hash = ?").bind(now, emailHash),
     env.DB.prepare("INSERT OR IGNORE INTO learning_learner_emails (learner_id, email_hash, verified_at) VALUES (?, ?, ?)").bind(learner.id, emailHash, now),
     env.DB.prepare("UPDATE learning_learners SET email = ? WHERE id = ?").bind(email, learner.id),
-    env.DB.prepare("DELETE FROM learning_email_verifications WHERE id = ?").bind(row.id),
   ]);
-  if ((result[3]?.meta?.changes ?? 0) !== 1) throw new HttpError(409, "learner_session_changed", "Your learning session changed. Refresh the page and try again.");
+  if ((result[3]?.meta?.changes ?? 0) !== 1) throw new HttpError(409, "learner_session_changed", "Your learning session changed. Refresh the page and request a new code.");
   return { verified: true, emailHint: hint };
 }
