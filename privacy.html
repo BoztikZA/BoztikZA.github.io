@@ -735,6 +735,10 @@ is not specified here.
 </p>
 
 <p>
+For Learning Hub courses that require assessment eligibility checks, Boztik uses an email address to send a one-time verification code. The address is stored with the learner's private learning session and sent to the configured email delivery provider solely to deliver that code. A keyed, pseudonymous email identifier and masked email hint are used to enforce the per-course assessment attempt limit and manage reapplication requests. The identifier and linked attempt records are retained for up to 24 months after last use, then removed through scheduled cleanup. Deleting a learner session removes the profile and plaintext email but may leave the pseudonymous identifier and attempt count for the remainder of that retention period. This identifier is pseudonymous personal data, not anonymous data. The email is not used for marketing.
+</p>
+
+<p>
 For Boztik Spotlight, application details and moderation history are held in
 the Cloudflare D1 database, while uploaded profile images are held in the
 private Cloudflare R2 bucket. Published listings expire after 30 days. The
