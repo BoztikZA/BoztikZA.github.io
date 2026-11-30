@@ -64,6 +64,8 @@ jobs:
           cache-dependency-path: deliver/worker-api/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Audit Worker dependencies
+        run: npm audit --audit-level=moderate
       - name: Check browser JavaScript syntax
         working-directory: .
         run: |
