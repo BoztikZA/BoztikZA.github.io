@@ -10,6 +10,7 @@ import { bankFor } from "../src/learning/exam.ts";
 import { hashLearningEmail } from "../src/learning/core.ts";
 import { buildPractical } from "../src/learning/practical-data.ts";
 import { computeUsage } from "../src/learning/usage.ts";
+import { cleanupLearningEmailRecords } from "../src/scheduled.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -603,6 +604,22 @@ await test("learner deletion removes personal session data but preserves the pse
   const replacementId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(replacement.ref).id;
   env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(replacementId, emailHash, now);
   assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: replacement.token })).status, 429, "a replacement private link cannot reset the verified-email cap");
+});
+
+await test("verified-email identities and attempt ledgers expire after 24 months of inactivity", async () => {
+  const oldHash = await hashLearningEmail(env, "email:v1:old-identity@example.com");
+  const currentHash = await hashLearningEmail(env, "email:v1:current-identity@example.com");
+  const now = Math.floor(Date.now() / 1000);
+  const old = now - 731 * 24 * 60 * 60;
+  for (const [hash, hint, used] of [[oldHash, "o***@example.com", old], [currentHash, "c***@example.com", now]] as const) {
+    env.DB.raw.prepare("INSERT INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(hash, hint, used, used, used);
+    env.DB.raw.prepare("INSERT INTO learning_exam_ledger (email_hash,course_slug,attempt_id,started_at) VALUES (?,?,?,?)").run(hash, WORKPLACE, hash.slice(0, 16), used);
+  }
+  await cleanupLearningEmailRecords(env, now);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(oldHash).n, 0);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(oldHash).n, 0, "attempt history cascades with expired pseudonymous identity");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(currentHash).n, 1, "recently used identity remains");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(currentHash).n, 1);
 });
 
 await test("exam answers are not present anywhere in the public site tree", async () => {
