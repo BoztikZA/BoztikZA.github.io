@@ -30,9 +30,9 @@ Confirm that production has applied the expected migrations in order. If product
 
 Migration `0026_learning_exam_email_limits.sql` adds learner-linked verified-email records, short-lived verification challenges, a pseudonymous attempt ledger, learner reapplications, administrator-granted extra-attempt allowances and a certificate wording snapshot. It is additive; it does not rewrite existing learner progress, attempts or issued certificates.
 
-The keyed email identity and attempt ledger are retained for up to **24 months after last use**. Successful verification, assessment starts and reapplication requests refresh the last-used timestamp. Scheduled Worker cleanup then removes expired identities and their linked learner-email mappings, attempt ledger, reapplications and additional-attempt allowances. Deleting a learner session removes the profile and plaintext email but preserves the pseudonymous identifier and attempt count for the remainder of this period. This identifier remains pseudonymous personal data, not anonymous data.
+No time-based retention period has been selected or approved for the keyed email identity and attempt ledger. The Worker does not automatically purge those records. Deleting a learner session removes the profile and plaintext email but preserves the pseudonymous identifier and attempt count so a new private link cannot reset the three-attempt limit. This identifier remains pseudonymous personal data, not anonymous data. Expired one-time verification codes are removed after their 15-minute validity window.
 
-The 24-month period is a practical balance between preventing immediate attempt-limit resets and avoiding indefinite retention. The public privacy notice must be published with this disclosure before learners use email verification.
+The retention period, deletion process and public privacy notice must be reviewed and approved before migration 0026 is applied to production.
 
 After the migration SQL and privacy disclosure have been reviewed:
 

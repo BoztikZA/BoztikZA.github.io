@@ -2,14 +2,9 @@ import type { Env } from "./types";
 import { rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
 import { computeUsage } from "./learning/usage";
 
-/** Remove expired one-time codes and stale pseudonymous email/attempt records. */
+/** Remove expired one-time codes. The owner has not approved a time-based retention period for attempt identities. */
 export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Date.now() / 1000)): Promise<void> {
-  const retentionCutoff = now - 730 * 24 * 60 * 60; // 24 months since last use
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(now),
-    // Foreign-key cascades remove learner links, attempt ledger rows, reapplications and allowances.
-    env.DB.prepare("DELETE FROM learning_verified_emails WHERE last_used_at < ?").bind(retentionCutoff)
-  ]);
+  await env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(now).run();
 }
 
 /** The minute cron rotates Spotlight; the 10-minute cron runs heavier maintenance. */
@@ -35,6 +30,6 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff)
   ]);
   try { await cleanupLearningEmailRecords(env); }
-  catch (error) { console.error("[learning] email retention cleanup failed", error); }
+  catch (error) { console.error("[learning] expired verification cleanup failed", error); }
   console.log("maintenance", JSON.stringify(report));
 }
