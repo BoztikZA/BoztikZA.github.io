@@ -4,7 +4,7 @@ import type { Env } from "../types";
 import { HttpError } from "../types";
 import { assertSameSiteOrigin, checkPublicRate, clientIp, error, json, readJson, requireJson, segments, wrap } from "../routes/util";
 import {
-  createLearner, getCourse, hashLearningEmail, listCourses, nowSec, recoverLearner, requireLearner, throttleCount, type Learner,
+  createLearner, getCourse, hashLearningEmail, listCourses, newRowId, nowSec, recoverLearner, requireLearner, throttleCount, type Learner,
 } from "./core";
 import { getOpenAttempt, getResult, listAttempts, startAttempt, submitAttempt } from "./exam";
 import { confirmLearningEmailCode, sendLearningEmailCode } from "./email-verification";
@@ -31,6 +31,38 @@ async function courseProgress(env: Env, learner: Learner, slug: string) {
   const completed = (done.results ?? []).map((r) => r.lesson_id).filter((id) => valid.has(id));
   const attempts = await listAttempts(env, learner, slug);
   const certs = (await listCertificates(env, learner)).filter((c) => c.courseSlug === slug);
+  let attemptPolicy: null | {
+    baseAttempts: number; maxAttempts: number; extraAttempts: number; verifiedEmail: boolean;
+    attemptsUsed: number; attemptsRemaining: number | null; verificationAvailable: boolean; reapplicationStatus: string | null;
+  } = null;
+  if (course.attemptPolicy) {
+    const verificationAvailable = Boolean(env.LEARNING_EMAIL_HMAC_KEY?.trim() && env.EMAIL_PROVIDER_URL?.trim() && env.NOTIFY_EMAIL_FROM?.trim());
+    let verifiedEmail = false, attemptsUsed = 0, extraAttempts = 0;
+    let reapplicationStatus: string | null = null;
+    if (verificationAvailable && learner.email) {
+      const emailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
+      const link = await env.DB.prepare("SELECT 1 AS x FROM learning_learner_emails WHERE learner_id = ? AND email_hash = ?")
+        .bind(learner.id, emailHash).first();
+      verifiedEmail = Boolean(link);
+      if (verifiedEmail) {
+        const counts = await env.DB.prepare(
+          "SELECT (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?1 AND course_slug = ?2) AS used, " +
+          "(SELECT COALESCE(SUM(extra_attempts), 0) FROM learning_exam_allowances WHERE email_hash = ?1 AND course_slug = ?2) AS extra",
+        ).bind(emailHash, slug).first<{ used: number; extra: number }>();
+        attemptsUsed = counts?.used ?? 0;
+        extraAttempts = counts?.extra ?? 0;
+        const latest = await env.DB.prepare("SELECT status FROM learning_reapplications WHERE email_hash = ? AND course_slug = ? ORDER BY requested_at DESC LIMIT 1")
+          .bind(emailHash, slug).first<{ status: string }>();
+        reapplicationStatus = latest?.status ?? null;
+      }
+    }
+    const maxAttempts = course.attemptPolicy.maxAttempts + extraAttempts;
+    attemptPolicy = {
+      baseAttempts: course.attemptPolicy.maxAttempts, maxAttempts, extraAttempts, verifiedEmail, attemptsUsed,
+      attemptsRemaining: verifiedEmail ? Math.max(0, maxAttempts - attemptsUsed) : null,
+      verificationAvailable, reapplicationStatus,
+    };
+  }
   return {
     enrolled: true as const,
     courseSlug: slug,
@@ -44,6 +76,7 @@ async function courseProgress(env: Env, learner: Learner, slug: string) {
     passed: en.completed_at != null,
     completedAt: en.completed_at,
     attempts,
+    attemptPolicy,
     certificates: certs.filter((c) => !c.revoked).map((c) => c.certificateId),
   };
 }
@@ -191,6 +224,40 @@ export async function handleLearning(request: Request, path: string, env: Env): 
           await env.DB.prepare("UPDATE learning_enrolments SET last_activity_at = ?3, last_lesson_id = ?4 WHERE learner_id = ?1 AND course_slug = ?2").bind(learner.id, course.slug, now, d).run();
         } else throw new HttpError(404, "not_found", "Not found.");
         return json({ ok: true, ...(await courseProgress(env, learner, course.slug)) });
+      }
+      if (c === "reapplication" && !d && method === "POST") {
+        requireJson(request);
+        if (!course.attemptPolicy?.requireVerifiedEmail) throw new HttpError(404, "not_found", "Not found.");
+        const body = await readJson(request, 2048);
+        const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+        if (reason.length < 20 || reason.length > 1000) throw new HttpError(400, "reason_required", "Explain why you need another attempt (20–1,000 characters).");
+        const progress = await courseProgress(env, learner, course.slug);
+        if (!progress.enrolled || !progress.assessmentUnlocked) throw new HttpError(409, "assessment_locked", "Complete every lesson before requesting another assessment opportunity.");
+        if (!learner.email) throw new HttpError(403, "email_verification_required", "Verify an email address before requesting another attempt.");
+        const emailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
+        const verified = await env.DB.prepare("SELECT 1 AS x FROM learning_learner_emails WHERE learner_id = ? AND email_hash = ?")
+          .bind(learner.id, emailHash).first();
+        if (!verified) throw new HttpError(403, "email_verification_required", "Verify an email address before requesting another attempt.");
+        const totals = await env.DB.prepare(
+          "SELECT (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?1 AND course_slug = ?2) AS used, " +
+          "(SELECT COALESCE(SUM(extra_attempts), 0) FROM learning_exam_allowances WHERE email_hash = ?1 AND course_slug = ?2) AS extra",
+        ).bind(emailHash, course.slug).first<{ used: number; extra: number }>();
+        if ((totals?.used ?? 0) < course.attemptPolicy.maxAttempts + (totals?.extra ?? 0)) {
+          throw new HttpError(409, "attempts_remaining", "You still have assessment attempts available for this verified email.");
+        }
+        const pending = await env.DB.prepare("SELECT id FROM learning_reapplications WHERE email_hash = ? AND course_slug = ? AND status = 'pending'")
+          .bind(emailHash, course.slug).first();
+        if (pending) throw new HttpError(409, "reapplication_pending", "Your reapplication is already awaiting review.");
+        await throttleCount(env, "reapplication:" + learner.id + ":" + course.slug, 3, 86400);
+        const id = newRowId();
+        try {
+          await env.DB.prepare("INSERT INTO learning_reapplications (id, learner_id, email_hash, course_slug, reason, status, requested_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)")
+            .bind(id, learner.id, emailHash, course.slug, reason, nowSec()).run();
+        } catch (error) {
+          if (String(error).includes("UNIQUE")) throw new HttpError(409, "reapplication_pending", "Your reapplication is already awaiting review.");
+          throw error;
+        }
+        return json({ ok: true, reapplication: { id, status: "pending" } }, 201);
       }
       if (c === "attempts" && !d && method === "POST") {
         return json({ ok: true, attempt: await startAttempt(env, learner, course.slug) });

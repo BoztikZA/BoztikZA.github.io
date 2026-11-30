@@ -4,7 +4,7 @@ import type { Env } from "../types";
 import { HttpError } from "../types";
 import { requireSession } from "../lib/auth";
 import { error, json, readJson, requireJson, segments, wrap } from "../routes/util";
-import { ACTIVE_SESSION_WINDOW_SEC, CERT_ID_RE, PUBLIC_REF_RE, audit, listCourses, nowSec } from "./core";
+import { ACTIVE_SESSION_WINDOW_SEC, CERT_ID_RE, PUBLIC_REF_RE, audit, listCourses, newRowId, nowSec } from "./core";
 import { getUsage } from "./usage";
 import { paypalConfig } from "./paypal";
 
@@ -138,6 +138,60 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
     if (a === "audit" && method === "GET") {
       const rows = await env.DB.prepare("SELECT id, at, actor, action, target, detail FROM learning_audit ORDER BY id DESC LIMIT 100").all();
       return json({ ok: true, entries: rows.results ?? [] });
+    }
+
+    if (a === "reapplications") {
+      if (!b && method === "GET") {
+        const status = url.searchParams.get("status") || "pending";
+        if (!["pending", "approved", "declined", "all"].includes(status)) throw new HttpError(400, "invalid_status", "Choose pending, approved, declined or all.");
+        const rows = await env.DB.prepare(
+          `SELECT r.id, r.course_slug, r.reason, r.status, r.requested_at, r.reviewed_at, r.reviewed_by, r.review_note,
+                  l.public_ref AS learner_ref, l.name AS learner_name, ve.email_hint,
+                  COALESCE((SELECT SUM(extra_attempts) FROM learning_exam_allowances x WHERE x.reapplication_id = r.id), 0) AS granted_attempts
+             FROM learning_reapplications r
+             LEFT JOIN learning_learners l ON l.id = r.learner_id
+             JOIN learning_verified_emails ve ON ve.email_hash = r.email_hash
+            WHERE (?1 = 'all' OR r.status = ?1)
+            ORDER BY CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END, r.requested_at DESC
+            LIMIT 100`,
+        ).bind(status).all();
+        return json({ ok: true, requests: rows.results ?? [] });
+      }
+      if (b && (c === "approve" || c === "decline") && method === "POST") {
+        requireJson(request);
+        if (!/^[a-z0-9]{16}$/.test(b)) throw new HttpError(404, "reapplication_not_found", "Reapplication not found.");
+        const body = await readJson(request, 2048);
+        const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
+        if (reason.length < 5) throw new HttpError(400, "reason_required", "Give a review reason (at least 5 characters). It is kept in the audit log.");
+        const now = nowSec();
+        if (c === "decline") {
+          const result = await env.DB.prepare("UPDATE learning_reapplications SET status = 'declined', reviewed_at = ?, reviewed_by = ?, review_note = ? WHERE id = ? AND status = 'pending'")
+            .bind(now, admin, reason, b).run();
+          if (result.meta?.changes !== 1) throw new HttpError(409, "reapplication_not_pending", "This request is no longer pending.");
+          await audit(env, admin, "reapplication.decline", b, { reason });
+          return json({ ok: true, id: b, status: "declined" });
+        }
+        const extraAttempts = Number(body.extraAttempts ?? 1);
+        if (!Number.isInteger(extraAttempts) || extraAttempts < 1 || extraAttempts > 3) throw new HttpError(400, "invalid_allowance", "Grant between one and three extra attempts.");
+        const allowanceId = newRowId();
+        const writes = await env.DB.batch([
+          env.DB.prepare(
+            `INSERT INTO learning_exam_allowances (id, email_hash, course_slug, extra_attempts, granted_by, reason, created_at, reapplication_id)
+             SELECT ?1, email_hash, course_slug, ?2, ?3, ?4, ?5, id
+               FROM learning_reapplications
+              WHERE id = ?6 AND status = 'pending'
+                AND NOT EXISTS (SELECT 1 FROM learning_exam_allowances WHERE reapplication_id = ?6)`,
+          ).bind(allowanceId, extraAttempts, admin, reason, now, b),
+          env.DB.prepare(
+            "UPDATE learning_reapplications SET status = 'approved', reviewed_at = ?, reviewed_by = ?, review_note = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM learning_exam_allowances WHERE reapplication_id = ?)",
+          ).bind(now, admin, reason, b, b),
+        ]);
+        if ((writes[0]?.meta?.changes ?? 0) !== 1 || (writes[1]?.meta?.changes ?? 0) !== 1) {
+          throw new HttpError(409, "reapplication_not_pending", "This request is no longer pending or already has an allowance.");
+        }
+        await audit(env, admin, "reapplication.approve", b, { extraAttempts, reason });
+        return json({ ok: true, id: b, status: "approved", extraAttempts });
+      }
     }
 
     if (a === "certificates") {

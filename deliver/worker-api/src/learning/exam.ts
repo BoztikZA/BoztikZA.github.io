@@ -170,7 +170,8 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
       env.DB.prepare(
         `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
          SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9
-         WHERE (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?10 AND course_slug = ?3) < ?11
+         WHERE (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?10 AND course_slug = ?3)
+               < ?11 + COALESCE((SELECT SUM(extra_attempts) FROM learning_exam_allowances WHERE email_hash = ?10 AND course_slug = ?3), 0)
            AND EXISTS (SELECT 1 FROM learning_learner_emails WHERE learner_id = ?12 AND email_hash = ?10)`,
       ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, verifiedEmailHash, course.attemptPolicy.maxAttempts, learner.id),
       env.DB.prepare(

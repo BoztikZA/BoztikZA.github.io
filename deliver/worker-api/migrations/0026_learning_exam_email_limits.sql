@@ -41,8 +41,45 @@ CREATE INDEX IF NOT EXISTS idx_learning_email_verifications_expiry ON learning_e
 CREATE TABLE IF NOT EXISTS learning_exam_ledger (
   email_hash  TEXT NOT NULL REFERENCES learning_verified_emails(email_hash) ON DELETE CASCADE,
   course_slug TEXT NOT NULL,
-  attempt_id  TEXT NOT NULL UNIQUE REFERENCES learning_attempts(id) ON DELETE CASCADE,
+  -- The random attempt ID remains as a pseudonymous count marker after a learner session is deleted.
+  -- It is deliberately not a foreign key to learning_attempts.
+  attempt_id  TEXT NOT NULL UNIQUE,
   started_at  INTEGER NOT NULL,
   PRIMARY KEY (email_hash, course_slug, attempt_id)
 );
 CREATE INDEX IF NOT EXISTS idx_learning_exam_ledger_email_course ON learning_exam_ledger(email_hash, course_slug, started_at);
+
+
+-- Learners who use all three included attempts can request a review.
+-- The request remains tied to the verified email identity, not to one private link.
+CREATE TABLE IF NOT EXISTS learning_reapplications (
+  id           TEXT PRIMARY KEY,
+  learner_id   TEXT REFERENCES learning_learners(id) ON DELETE SET NULL,
+  email_hash   TEXT NOT NULL REFERENCES learning_verified_emails(email_hash) ON DELETE CASCADE,
+  course_slug  TEXT NOT NULL,
+  reason       TEXT NOT NULL CHECK (length(reason) BETWEEN 20 AND 1000),
+  status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'declined')),
+  requested_at INTEGER NOT NULL,
+  reviewed_at  INTEGER,
+  reviewed_by  TEXT,
+  review_note  TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_learning_reapplications_status ON learning_reapplications(status, requested_at);
+CREATE INDEX IF NOT EXISTS idx_learning_reapplications_email_course ON learning_reapplications(email_hash, course_slug, requested_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_learning_reapplications_one_pending
+  ON learning_reapplications(email_hash, course_slug) WHERE status = 'pending';
+
+-- Each approved request grants a recorded number of extra starts to the same email/course identity.
+-- The grant survives a learner-link deletion and is removed only with the verified identity record.
+CREATE TABLE IF NOT EXISTS learning_exam_allowances (
+  id               TEXT PRIMARY KEY,
+  email_hash       TEXT NOT NULL REFERENCES learning_verified_emails(email_hash) ON DELETE CASCADE,
+  course_slug      TEXT NOT NULL,
+  extra_attempts   INTEGER NOT NULL CHECK (extra_attempts BETWEEN 1 AND 3),
+  granted_by       TEXT NOT NULL,
+  reason           TEXT NOT NULL CHECK (length(reason) BETWEEN 5 AND 300),
+  created_at       INTEGER NOT NULL,
+  reapplication_id TEXT UNIQUE REFERENCES learning_reapplications(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_learning_exam_allowances_email_course
+  ON learning_exam_allowances(email_hash, course_slug, created_at);
