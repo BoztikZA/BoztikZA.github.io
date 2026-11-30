@@ -84,6 +84,9 @@ function selectPromo(allowSupport = false) {
         [queue[0], queue[1]] = [queue[1], queue[0]];
       }
     }
+    // Existing visitors may still have a saved five-item queue from before
+    // the support card was introduced. Add it so it joins the next rotation.
+    if (!queue.includes("support")) queue.push("support");
     // The support invitation is a homepage-only discovery card. Keep it in
     // the shared rotation queue, but do not show it on the Support or Deliver pages.
     let eligible = queue.filter(id => allowSupport || id !== "support");
