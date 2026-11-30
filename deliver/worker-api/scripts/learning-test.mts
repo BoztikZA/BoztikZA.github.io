@@ -288,6 +288,17 @@ await test("email verification is single-use, expires in 15 minutes, locks after
     assert.equal(confirmations.filter((x) => x.status === 200).length, 1, "only one concurrent confirmation may consume the code");
     assert.equal(confirmations.filter((x) => x.status === 400).length, 1, "the replay must be rejected");
 
+    const guessRace = await enrol(WORKPLACE, "Concurrent Guess Learner");
+    await call("POST", "/api/learning/email/send", { token: guessRace.token, body: { email: "guess-race@example.com" } });
+    const guessCode = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1];
+    assert.ok(guessCode);
+    const wrongGuess = guessCode === "999999" ? "000000" : "999999";
+    const guesses = await Promise.all(Array.from({ length: 5 }, () =>
+      call("POST", "/api/learning/email/confirm", { token: guessRace.token, body: { email: "guess-race@example.com", code: wrongGuess } })
+    ));
+    assert.ok(guesses.every((x) => x.status === 400 || x.status === 429), "all concurrent incorrect guesses are rejected");
+    assert.equal((await call("POST", "/api/learning/email/confirm", { token: guessRace.token, body: { email: "guess-race@example.com", code: guessCode } })).status, 400, "concurrent guesses cannot bypass the five-attempt lock");
+
     const expired = await enrol(WORKPLACE, "Expired Code Learner");
     await call("POST", "/api/learning/email/send", { token: expired.token, body: { email: "expired@example.com" } });
     const expiredId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(expired.ref).id;
