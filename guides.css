@@ -341,3 +341,71 @@
   .gh-tool-learning__index { grid-template-columns: 1fr; }
   .gd-share-row { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* =================== CONTEXTUAL GUIDE PROMOTION ===================
+   Non-modal, compact and fixed to the lower corner. Never blocks reading. */
+.guide-promo {
+  position: fixed;
+  z-index: 110;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: min(360px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid rgba(142,255,61,.34);
+  border-radius: 17px;
+  background: linear-gradient(145deg, rgba(13,22,15,.98), rgba(7,12,9,.98));
+  color: #f6fff4;
+  box-shadow: 0 18px 55px rgba(0,0,0,.42), 0 0 28px rgba(142,255,61,.08);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
+}
+.guide-promo.is-visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.guide-promo__top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:9px; }
+.guide-promo__eyebrow { color:#8eff3d; font-size:.68rem; font-weight:800; letter-spacing:.13em; }
+.guide-promo__close {
+  display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px;
+  border:1px solid rgba(246,255,244,.16); border-radius:50%;
+  background:rgba(246,255,244,.06); color:#f6fff4; font:inherit; font-size:1.35rem;
+  line-height:1; cursor:pointer;
+}
+.guide-promo__close:hover { border-color:rgba(142,255,61,.6); background:rgba(142,255,61,.1); }
+.guide-promo__title { margin:0 34px 7px 0; color:#f6fff4; font:700 1.08rem/1.3 Inter, sans-serif; }
+.guide-promo__message { margin:0 0 13px; color:#c8d5c5; font-size:.88rem; line-height:1.55; }
+.guide-promo__action {
+  display:flex; min-height:43px; align-items:center; justify-content:center;
+  padding:9px 14px; border:1px solid #8eff3d; border-radius:10px;
+  background:#8eff3d; color:#071108; font-size:.88rem; font-weight:800;
+  text-align:center; text-decoration:none; transition:background .18s ease, transform .18s ease;
+}
+.guide-promo__action:hover { background:#a7ff6b; transform:translateY(-1px); }
+.guide-promo__foot { display:block; margin-top:9px; color:#91a18e; font-size:.7rem; line-height:1.4; }
+.guide-promo--support { border-color:rgba(142,255,61,.26); }
+@media (max-width: 600px) {
+  .guide-promo { right:12px; bottom:max(12px, env(safe-area-inset-bottom)); width:calc(100vw - 24px); padding:15px; }
+  .guide-promo__title { font-size:1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-promo, .guide-promo__action { transition:none; }
+  .guide-promo { transform:none; }
+}
+
+/* Guide library section markers and per-article share control. */
+.gh-library-divider { grid-column:1 / -1; list-style:none; margin:clamp(20px,3vw,34px) 0 0; padding:22px 0 2px; border-top:1px solid rgba(142,255,61,.24); }
+.gh-library-divider > div { max-width:720px; }
+.gh-library-divider h3 { margin:12px 0 7px; color:var(--g-text); font-size:clamp(1.35rem,2.5vw,1.9rem); letter-spacing:-.025em; }
+.gh-library-divider p { margin:0; color:var(--g-muted); line-height:1.65; }
+.gh-library-divider[hidden] { display:none !important; }
+.gh-card__media--logo { background:#09120c; }
+.gh-card__media--logo img { width:100%; height:100%; object-fit:cover; }
+.gd-share-button { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:6px 11px; border:1px solid rgba(142,255,61,.4); border-radius:9px; background:rgba(142,255,61,.06); color:var(--g-text); font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+.gd-share-button:hover { border-color:var(--g-neon); background:rgba(142,255,61,.12); }
+.gd-share-button:focus-visible { outline:2px solid var(--g-neon); outline-offset:3px; }
+.gd-share-status { color:var(--g-muted); font-size:.78rem; }
+@media (max-width:640px) { .gh-library-divider { padding-top:18px; } .gd-share-status { flex-basis:100%; } }
+
+.gh-library-divider__path { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px !important; color:var(--g-muted); font-size:.88rem; }
+.gh-library-divider__path a { color:var(--g-neon); text-decoration:none; font-weight:700; }
+.gh-library-divider__path a:hover { text-decoration:underline; text-underline-offset:3px; }

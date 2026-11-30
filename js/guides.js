@@ -104,6 +104,16 @@
           }
         }
       });
+      // Keep section dividers visible only when their section has matching results.
+      [].forEach.call(grid.querySelectorAll('[data-guide-divider]'), function (divider) {
+        var section = divider.getAttribute('data-guide-divider');
+        var sectionCards = cards.filter(function (card) {
+          if (section === 'logo-development') return card.getAttribute('data-category') === 'logo-development';
+          if (section === 'photo-workflows') return card.hasAttribute('data-new-photo-workflow');
+          return false;
+        });
+        divider.hidden = !sectionCards.some(function (card) { return !card.hidden; });
+      });
       // The featured layout only applies while the featured guide is the first visible card.
       var first = cards.filter(function (c) { return !c.hidden; })[0];
       cards.forEach(function (c) { c.classList.toggle('gh-card--feature', c === first && c.hasAttribute('data-feature') && category === 'all' && !q); });
