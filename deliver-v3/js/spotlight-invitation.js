@@ -9,6 +9,15 @@ const AUTO_HIDE_MS = 15000;
 const EXIT_MS = 360;
 const PROMOS = [
   {
+    id: "support",
+    eyebrow: "Support Boztik · Independent development",
+    title: "Help keep useful things growing.",
+    description: "Boztik is independently built. If the tools, learning resources or creative work have helped you, optional support helps fund ongoing improvements.",
+    action: "Ways to support Boztik",
+    href: "https://www.boztik.com/support.html",
+    icon: '<path d="M20.8 8.6c0 5.1-8.8 10.1-8.8 10.1S3.2 13.7 3.2 8.6A4.1 4.1 0 0 1 10.6 6l1.4 1.5L13.4 6a4.1 4.1 0 0 1 7.4 2.6Z"/>'
+  },
+  {
     id: "spotlight",
     eyebrow: "Boztik Spotlight · Creator discovery",
     title: "Your next discovery could start here.",
@@ -56,23 +65,38 @@ const PROMOS = [
   }
 ];
 
-function selectPromo() {
+function selectPromo(allowSupport = false) {
   try {
     const saved = JSON.parse(localStorage.getItem(ROTATION_KEY) || "null");
     let queue = Array.isArray(saved?.queue)
       ? saved.queue.filter(id => PROMOS.some(promo => promo.id === id))
       : [];
-    if (!queue.length) {
-      queue = PROMOS.map(promo => promo.id);
-      for (let i = queue.length - 1; i > 0; i--) {
+    const shuffle = items => {
+      for (let i = items.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [queue[i], queue[j]] = [queue[j], queue[i]];
+        [items[i], items[j]] = [items[j], items[i]];
       }
+      return items;
+    };
+    if (!queue.length) {
+      queue = shuffle(PROMOS.map(promo => promo.id));
       if (queue.length > 1 && queue[0] === saved?.last) {
         [queue[0], queue[1]] = [queue[1], queue[0]];
       }
     }
-    const id = queue.shift();
+    // Existing visitors may still have a saved five-item queue from before
+    // the support card was introduced. Add it so it joins the next rotation.
+    if (!queue.includes("support")) queue.push("support");
+    // The support invitation is a homepage-only discovery card. Keep it in
+    // the shared rotation queue, but do not show it on the Support or Deliver pages.
+    let eligible = queue.filter(id => allowSupport || id !== "support");
+    if (!eligible.length) {
+      queue = shuffle(PROMOS.filter(promo => allowSupport || promo.id !== "support").map(promo => promo.id));
+      eligible = queue.slice();
+    }
+    const id = eligible[0];
+    queue.splice(queue.indexOf(id), 1);
+    if (!allowSupport && !queue.includes("support")) queue.push("support");
     localStorage.setItem(ROTATION_KEY, JSON.stringify({ queue, last: id }));
     return PROMOS.find(promo => promo.id === id) || PROMOS[0];
   } catch {
@@ -248,7 +272,7 @@ export function initSpotlightInvitation(delivery, options = {}) {
       showTimer = window.setTimeout(show, 5000);
       return;
     }
-    const promo = selectPromo();
+    const promo = selectPromo(isHomePage);
     sequence.shown = true;
     saveSequence(sequence);
     addStyles();
