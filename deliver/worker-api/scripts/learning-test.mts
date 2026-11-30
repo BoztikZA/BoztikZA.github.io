@@ -269,6 +269,27 @@ await test("Courses 4–6 draw 30 balanced questions and enforce three attempts 
   }
 });
 
+await test("simultaneous assessment starts across private links allow only one active attempt", async () => {
+  const email = "parallel-start@example.com";
+  const first = await enrol(WORKPLACE, "First Private Link", { email });
+  const second = await enrol(WORKPLACE, "Second Private Link", { email });
+  await Promise.all([completeAll(first.token, WORKPLACE), completeAll(second.token, WORKPLACE)]);
+  const emailHash = await hashLearningEmail(env, "email:v1:" + email);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare("INSERT INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(emailHash, "p***@example.com", now, now, now);
+  for (const learner of [first, second]) {
+    const id = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref).id;
+    env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(id, emailHash, now);
+  }
+  const results = await Promise.all([
+    call("POST", `/api/learning/courses/${WORKPLACE}/attempts`, { token: first.token }),
+    call("POST", `/api/learning/courses/${WORKPLACE}/attempts`, { token: second.token })
+  ]);
+  assert.equal(results.filter((r) => r.status === 200).length, 1, "exactly one private link starts the attempt");
+  assert.equal(results.filter((r) => r.status === 409 && r.data.code === "assessment_in_progress_elsewhere").length, 1, "the competing private link is blocked");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=? AND course_slug=?").get(emailHash, WORKPLACE).n, 1, "only one start is recorded");
+});
+
 await test("email verification is single-use, expires in 15 minutes, locks after five wrong codes and fails closed", async () => {
   env = makeEnv({ EMAIL_PROVIDER_URL: "https://email.example.test/send", NOTIFY_EMAIL_FROM: "learning@example.com", EMAIL_PROVIDER_KEY: "test-key" });
   const originalFetch = globalThis.fetch;
