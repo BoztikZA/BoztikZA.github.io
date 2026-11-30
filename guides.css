@@ -391,3 +391,17 @@
   .guide-promo, .guide-promo__action { transition:none; }
   .guide-promo { transform:none; }
 }
+
+/* Guide library section markers and per-article share control. */
+.gh-library-divider { grid-column:1 / -1; list-style:none; margin:clamp(20px,3vw,34px) 0 0; padding:22px 0 2px; border-top:1px solid rgba(142,255,61,.24); }
+.gh-library-divider > div { max-width:720px; }
+.gh-library-divider h3 { margin:12px 0 7px; color:var(--g-text); font-size:clamp(1.35rem,2.5vw,1.9rem); letter-spacing:-.025em; }
+.gh-library-divider p { margin:0; color:var(--g-muted); line-height:1.65; }
+.gh-library-divider[hidden] { display:none !important; }
+.gh-card__media--logo { background:#09120c; }
+.gh-card__media--logo img { width:100%; height:100%; object-fit:cover; }
+.gd-share-button { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:6px 11px; border:1px solid rgba(142,255,61,.4); border-radius:9px; background:rgba(142,255,61,.06); color:var(--g-text); font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+.gd-share-button:hover { border-color:var(--g-neon); background:rgba(142,255,61,.12); }
+.gd-share-button:focus-visible { outline:2px solid var(--g-neon); outline-offset:3px; }
+.gd-share-status { color:var(--g-muted); font-size:.78rem; }
+@media (max-width:640px) { .gh-library-divider { padding-top:18px; } .gd-share-status { flex-basis:100%; } }
