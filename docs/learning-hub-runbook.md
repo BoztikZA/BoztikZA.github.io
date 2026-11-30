@@ -11,8 +11,9 @@ Start at the repository root for the Git commands below, then run npm and Wrangl
 ## 0. Pre-flight (read-only)
 
 ```bash
-git checkout main
-git pull
+git checkout feat/learning-courses-4-6
+git pull --ff-only origin feat/learning-courses-4-6
+git status --short
 cd deliver/worker-api
 npm ci
 npm run learning:pages                      # regenerate committed static pages from source
@@ -65,13 +66,15 @@ Bundle is about 1.26 MiB (323 KiB gzip). No new bindings, no R2 use, no new cron
 Verify:
 
 ```bash
-curl -s https://deliver-api.boztik.com/api/learning/config | head -c 400     # 3 courses + contribution config, no learner data
+curl -s https://deliver-api.boztik.com/api/learning/config | head -c 400     # 6 courses + contribution config, no learner data
 curl -s -o /dev/null -w "%{http_code}\n" https://deliver-api.boztik.com/api/admin/learning/overview   # 401 without admin login
 ```
 
-## 3. Verify the published Pages
+## 3. Publish and verify the static course pages
 
-The resource-library PR is already merged. Confirm that the latest Cloudflare Pages production deployment has completed before treating the public pages as live. Check:
+Only after the Worker API smoke checks above pass should the Learning Hub pull request be reopened, marked ready for review and merged to `main`. GitHub Pages then deploys automatically from `main`. This staged order prevents the public catalogue from advertising Courses 4–6 before their API routes and D1 tables are live.
+
+After the Pages deployment completes, check:
 
 - https://www.boztik.com/learning/ (8 categories, 6 courses, free resources feature)
 - https://www.boztik.com/learning/resources/ and each article URL; confirm canonical, Article schema, source links and course CTAs.
