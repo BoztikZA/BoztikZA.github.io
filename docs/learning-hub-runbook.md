@@ -1,139 +1,159 @@
-# Boztik Learning Hub — deployment runbook
+# Boztik Learning Hub — production release runbook
 
-The Learning Hub is published as static Pages from `main`; the Learning API is deployed separately as a Worker. This release adds Courses 4–6, verified-email assessment controls, reapplications/admin allowances and course-specific completion certificates. The existing three courses remain unchanged.
+The Learning Hub static pages are published by GitHub Pages from main. The Learning API is deployed separately as the Cloudflare Worker boztik-deliver-api, backed by the existing D1 database boztik-deliver.
 
-For future releases, order matters: **validate → inspect remote D1 state → apply only genuinely pending migrations → deploy Worker → verify API → publish Pages → smoke test**.
-Stop at the first failure. Never apply or roll back database migrations just because a page or Worker changed.
+The Courses 4–6 release and verified-email assessment controls have already been merged into main (PR #94). Do not recreate, reopen or merge that PR again. The additive database migration is 0026_learning_exam_email_limits.sql.
 
-Prerequisites: `npx wrangler login` (or `CLOUDFLARE_API_TOKEN` with Workers + D1 edit) for Worker `boztik-deliver-api` and D1 `boztik-deliver`.
-Start at the repository root for the Git commands below, then run npm and Wrangler commands from `deliver/worker-api`.
+## Release gates
 
-## 0. Pre-flight (read-only)
+The production release is complete only when:
+1. A production D1 backup exists outside the repository.
+2. Production migration history is confirmed: 0001–0025 applied, 0026 pending, no unexpected gaps.
+3. The local source is current with origin/main and contains migration 0026.
+4. Email provider configuration and the stable LEARNING_EMAIL_HMAC_KEY are ready.
+5. Migration 0026 is applied once to remote D1.
+6. The Worker is deployed and API smoke tests pass.
+7. GitHub Pages deployment is complete and public course pages are smoke-tested.
+8. Learner, assessment, certificate and Command Centre flows are checked end to end.
 
-```bash
-git checkout feat/learning-courses-4-6
-git pull --ff-only origin feat/learning-courses-4-6
-git status --short
-cd deliver/worker-api
-npm ci
-npm run learning:build && npm run learning:pages  # rebuild catalogue, Worker manifest, pages and sitemap
-npm run learning:check                      # manifest, courses.json, pages and sitemap must be in sync
-npm run typecheck && npm test               # full regression suite, including resource and analytics tests
-npm run db:migrate:local                     # validate local migration chain
-npx wrangler d1 migrations list boztik-deliver --remote   # inspect production state; read-only
-```
+Stop at the first failure. Do not retry a migration blindly, rotate the HMAC key, or deploy the Worker against an unconfirmed schema.
 
-The Learning Hub baseline migration is `0023_learning_hub.sql`. Migration `0025_toolkit_install_analytics.sql` is already used by Creative Toolkit analytics. This Learning Hub release adds `0026_learning_exam_email_limits.sql`.
-Confirm that production has applied the expected migrations in order. If production differs from repository history, stop and investigate before deploying.
+## 1. Source and validation
 
-## 1. Database state
+From PowerShell:
 
-Migration `0026_learning_exam_email_limits.sql` adds learner-linked verified-email records, short-lived verification challenges, a pseudonymous attempt ledger, learner reapplications, administrator-granted extra-attempt allowances and a certificate wording snapshot. It is additive; it does not rewrite existing learner progress, attempts or issued certificates.
+    Set-Location "D:\Boztik Website"
+    git status --short --branch
+    git fetch origin
+    git log -1 --oneline origin/main
+    git pull --ff-only origin main
+    Set-Location "D:\Boztik Website\deliver\worker-api"
+    Test-Path ".\migrations\0026_learning_exam_email_limits.sql"
 
-Verified-email identities use a 12-month inactivity retention period. The scheduled Worker cleanup deletes identities whose `last_used_at` is at least 365 days old. The identity is the parent record for learner-email links, the pseudonymous attempt ledger, reapplications and administrator-granted allowances; deleting it cascades to those records. Before deleting the identity, cleanup clears the linked plaintext email from any surviving learner session. Issued certificates and their public verification records are separate and are preserved. Expired one-time verification codes are removed after their 15-minute validity window. Activity that successfully uses or verifies the identity refreshes `last_used_at`.
+The final command must return True. If the working tree is not clean, stop before pulling and review local changes rather than overwriting them.
 
-The identifier and linked assessment history are pseudonymous personal data, not anonymous data. After 12 months without activity, the assessment cap history is deleted; a learner who returns later and verifies an email may establish a new assessment identity. The public privacy notice describes this policy.
+Then validate locally:
 
-The migration, retention implementation, tests and public privacy disclosure have been reviewed and approved by the owner:
+    npm ci
+    npm run learning:build
+    npm run learning:pages
+    npm run learning:check
+    npm run typecheck
+    npm test
+    npm run db:migrate:local
 
-1. Export a production backup to a secure location **outside the repository**. It contains personal learner data; do not commit or share it.
-2. Confirm migration 0025 is applied and 0026 is the only pending Learning Hub migration.
-3. Apply 0026 and confirm it appears as applied.
+The Learning Hub CI quality and Worker API checks passed on the merged PR head. Run the commands above against the current main checkout before release; earlier PR checks do not prove that the production Worker has been deployed.
 
-```bash
-npx wrangler d1 export boztik-deliver --remote --output "$HOME/boztik-deliver-before-0026.sql"
-npx wrangler d1 migrations list boztik-deliver --remote
-npx wrangler d1 migrations apply boztik-deliver --remote
-npx wrangler d1 migrations list boztik-deliver --remote
-```
+## 2. Production D1 verification and backup
 
-Do not apply migration 0026 from this chat. No production migration is part of this development work.
+The Learning Hub baseline is migration 0023. Migration 0024 adds Spotlight downloads; 0025 adds Creative Toolkit install analytics; 0026 adds verified-email assessment controls, the pseudonymous attempt ledger, reapplications, admin allowances and certificate wording.
 
-## 2. Configure email verification and deploy the Worker
+Before any production write:
+- Export a fresh D1 backup to a secure location outside the repository.
+- Inspect remote migration history and the d1_migrations table.
+- Confirm migrations 0001–0025 are present in order and 0026 is the only pending migration.
+- If history differs, stop and investigate. Never repair migration history by inserting rows manually.
 
-Courses 4–6 require a stable HMAC secret and the existing outbound-email provider configuration. Email is optional for learning the lessons; it is required before starting these assessments.
+PowerShell commands, run from deliver/worker-api:
 
-1. Confirm the existing Worker settings are configured: `EMAIL_PROVIDER_URL`, `NOTIFY_EMAIL_FROM`, and (if the provider requires authentication) `EMAIL_PROVIDER_KEY`. The provider endpoint must accept the existing JSON shape `{ from, to, subject, text }` over HTTPS.
-2. Inspect the configured secret names:
-   ```bash
-   npx wrangler secret list
-   ```
-   If `LEARNING_EMAIL_HMAC_KEY` already exists, **keep it unchanged**. Otherwise generate a dedicated random secret of at least 32 characters and set it:
-   ```bash
-   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-   npx wrangler secret put LEARNING_EMAIL_HMAC_KEY
-   ```
-   Paste the generated value only into Wrangler's secret prompt. Never commit it or share it in chat. Keep it stable; rotating it without a coordinated migration invalidates email identity matching.
-3. Only after migration 0026 has been approved and applied, deploy:
-   ```bash
-   npx wrangler deploy
-   ```
+    npx wrangler d1 migrations list boztik-deliver --remote
+    npx wrangler d1 execute boztik-deliver --remote --command "SELECT * FROM d1_migrations ORDER BY id;"
+    npx wrangler d1 export boztik-deliver --remote --output "$env:USERPROFILE\boztik-deliver-before-0026.sql"
 
-If email verification is not configured, Courses 4–6 remain readable but their assessments fail closed. The original three courses are unaffected.
+Apply only after the backup, source and migration history have all been checked:
 
-Bundle is about 1.26 MiB (323 KiB gzip). No new bindings, no R2 use, no new cron triggers; the existing cron refreshes Learning usage.
-Verify:
+    npx wrangler d1 migrations apply boztik-deliver --remote
+    npx wrangler d1 migrations list boztik-deliver --remote
 
-```bash
-curl -s https://deliver-api.boztik.com/api/learning/config | head -c 400     # 6 courses + contribution config, no learner data
-curl -s -o /dev/null -w "%{http_code}\n" https://deliver-api.boztik.com/api/admin/learning/overview   # 401 without admin login
-```
+Confirm 0026 appears exactly once as applied. Do not run apply again if it is already recorded as applied.
 
-## 3. Publish and verify the static course pages
+### Retention and privacy
 
-Only after the Worker API smoke checks above pass should the Learning Hub pull request be reopened, marked ready for review and merged to `main`. GitHub Pages then deploys automatically from `main`. This staged order prevents the public catalogue from advertising Courses 4–6 before their API routes and D1 tables are live.
+Verified-email identities are retained for 12 months of inactivity (implemented as 365 days). Cleanup removes expired verification challenges and deletes inactive verified-email identities. Deleting an identity cascades to linked email mappings, pseudonymous assessment ledger entries, reapplications and allowances; plaintext email is cleared from any surviving learner session before identity deletion. Issued certificates and public verification records are preserved. Successful identity activity refreshes last_used_at.
 
-After the Pages deployment completes, check:
+The attempt ledger is pseudonymous personal data, not anonymous data. The public privacy notice describes the retention policy. Never export learner data into the repository or share backup links.
 
-- https://www.boztik.com/learning/ (8 categories, 6 courses, free resources feature)
-- https://www.boztik.com/learning/resources/ and each article URL; confirm canonical, Article schema, source links and course CTAs.
-- A course page, then enrol with a test name, finish a lesson, open the private link from another browser.
-- `/guides/` and the main nav still work; "Courses" appears in the nav.
-- `/deliver-v3/dashboard.html` → sign in → **Learning** tab loads overview, courses, certificates, learner sessions, reapplications, contributions & storage. Test approving one reapplication with a single extra attempt, then confirm the allowance applies to the same verified email across a second private link.
-- `https://www.boztik.com/sitemap.xml` includes the Learning URLs; private pages (`/learning/learn/`, `/exam/`, `/dashboard/`, `/resume/`, `/thanks/`) are `noindex`.
+## 3. Email configuration and Worker deployment
 
-Then run one full pass as a test learner (AI course is quickest), claim the certificate, download the PDF, open the verification URL
-printed on it, revoke it from the Command Centre, and confirm verification shows "revoked". Delete the test learner via their dashboard.
+Courses 4–6 require outbound email verification. Lessons remain readable if email is unavailable, but assessment start must fail closed.
 
-## 4. Optional: PayPal contributions (off until all of this is done)
+In Cloudflare Dashboard → Workers & Pages → boztik-deliver-api → Settings → Variables and Secrets, confirm:
+- EMAIL_PROVIDER_URL: HTTPS endpoint accepting the Worker JSON payload { from, to, subject, text }.
+- NOTIFY_EMAIL_FROM: verified sender address accepted by that provider.
+- EMAIL_PROVIDER_KEY: only if the provider requires bearer-token authentication.
 
-Contributions are inert by default. Certificates never depend on them.
+Do not invent a provider endpoint or paste credentials into chat. If the provider is not configured, stop and configure a real transactional email provider first. Without it, Courses 4–6 assessments will not work.
 
-1. In the PayPal developer dashboard create a **sandbox** REST app and a webhook pointing at
-   `https://deliver-api.boztik.com/api/learning/paypal/webhook` subscribed to `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`,
-   `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.DECLINED`, `PAYMENT.CAPTURE.REFUNDED`.
-2. Set secrets (never commit them):
-   ```bash
-   npx wrangler secret put PAYPAL_CLIENT_ID
-   npx wrangler secret put PAYPAL_CLIENT_SECRET
-   npx wrangler secret put PAYPAL_WEBHOOK_ID
-   ```
-3. Add vars in `wrangler.toml` (or the dashboard): `LEARNING_CONTRIBUTIONS_ENABLED = "1"`; leave `PAYPAL_ENV` unset (= sandbox). Redeploy.
-4. Test end to end in sandbox. The Command Centre lists sandbox payments separately and never counts them as income.
-5. To go live: create a **live** app + live webhook, replace the three secrets with live values, set `PAYPAL_ENV = "live"`, redeploy, and test one real $5 payment.
+Check secret names:
 
-If any secret is missing the Worker reports contributions as unavailable and the learner flow continues normally.
+    npx wrangler secret list
 
-### Two support modes (after a learner passes)
-The completion screen always offers optional support; which path it uses depends on the config above.
-- **Default (Orders API not configured):** a **PayPal.Me redirect** to `https://paypal.me/angry5p1c3/<amount>USD` ($2 / $5 / $10 / $20 or a custom $1–$500). This is *not* a verified payment: Boztik cannot see whether the learner paid, and the UI never says a payment was received.
-- **Verified (all PayPal secrets set + `LEARNING_CONTRIBUTIONS_ENABLED=1`):** server-created PayPal order, confirmed only by PayPal's signed webhook ($5–$500).
-Either way nothing gates results or certificates, "Maybe later" is remembered per course in the browser, and the destination must stay `paypal.me/angry5p1c3` (`npm run test:learning-support` fails if any other PayPal.Me address appears).
+If LEARNING_EMAIL_HMAC_KEY already exists, keep it unchanged. If absent, generate a dedicated random key locally and set it directly through Wrangler:
 
-## 5. Ongoing
+    node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+    npx wrangler secret put LEARNING_EMAIL_HMAC_KEY
 
-- Storage: Command Centre → Learning → Contributions & storage shows use of the separate 1.5 GB allocation (warnings at 70/85/95%; new learners pause at 100%). It is an estimate.
-- Adding a course: add content under `learning/courses/<slug>/`, an exam bank, an entry in `learning/courses/rules.json`, then `npm run learning:build && npm run learning:pages` and commit the generated files.
-- Editorial resources: maintain article content in `deliver/worker-api/scripts/learning-resources.mts`. The `learning:pages` generator creates the resource hub, article pages, homepage feature cards, course cross-links and sitemap entries. After editing resources, run `npm run learning:pages`, `npm run learning:check` and `npm test`, then commit the generated HTML and `sitemap.xml`. The Learning Hub quality workflow also regenerates and validates these pages.
-- Local preview with no production access: `npm run learning:dev` → http://localhost:8080/learning/ (in-memory data).
-- Optional browser checks (Playwright is not a repo dependency): `scripts/learning-e2e.mts` (learner journey) and `scripts/learning-admin-e2e.mts` (Command Centre panel).
+Copy the generated value only into the Wrangler secret prompt. Never paste it into chat, commit it, or put it in wrangler.toml. Keep it stable: changing it without a coordinated data migration breaks matching to existing verified-email identities.
+
+Only after migration 0026 is confirmed applied and email configuration and key are present:
+
+    npx wrangler deploy
+
+### Worker smoke tests
+
+    Invoke-RestMethod "https://deliver-api.boztik.com/api/health"
+    Invoke-RestMethod "https://deliver-api.boztik.com/api/learning/config"
+    curl.exe -s -o NUL -w "%{http_code}" "https://deliver-api.boztik.com/api/admin/learning/overview"
+
+Expected:
+- /api/health returns JSON with status: ok.
+- /api/learning/config returns the six-course catalogue and contribution configuration without learner-private data.
+- Unauthenticated /api/admin/learning/overview returns HTTP 401, not 200 or 500.
+
+If any result differs, stop and inspect Worker logs before proceeding.
+
+## 4. GitHub Pages and end-to-end checks
+
+A push to main triggers GitHub Pages deployment automatically. Check the latest Deploy GitHub Pages workflow run in GitHub Actions; do not assume the site has published just because source is merged.
+
+After Pages deployment succeeds, check:
+- https://www.boztik.com/learning/: catalogue displays all six courses and eight categories.
+- https://www.boztik.com/learning/resources/ and article URLs load with correct canonical URLs and course links.
+- Course 4–6 pages are readable; enrolment, private learner link, lesson progress and recovery work.
+- Private learner, exam, dashboard, resume and thanks routes are noindex.
+- https://www.boztik.com/sitemap.xml includes public Learning Hub URLs but excludes private learner URLs.
+- /deliver-v3/dashboard.html → sign in → Learning tab loads overview, courses, certificates, learner sessions, reapplications, contributions and storage.
+
+Run a controlled test learner journey:
+1. Enrol in a course that requires verified email.
+2. Request a verification code and confirm delivery, expiry and single-use behaviour.
+3. Complete lessons, start and pass the assessment, and claim the certificate.
+4. Download the certificate and open its public verification URL.
+5. Test administrator revocation and confirm public verification reports the certificate as revoked.
+6. Test a reapplication and a one-attempt admin allowance; confirm the allowance applies to the same verified email identity.
+7. Delete the test learner and confirm no test learner data remains, while intended certificate/revocation audit behaviour remains correct.
+
+Do not use a real learner's email for test traffic. Keep test data minimal and remove it after verification.
+
+## 5. Optional PayPal contributions — keep disabled during this release
+
+Contributions are optional and must never gate lessons, results or certificates. Leave the existing contribution feature disabled until all core Learning Hub checks above pass.
+
+If enabled in a later, separately tested release, use PayPal sandbox credentials and webhook first. Do not switch to live payment credentials as part of this release.
+
+## Ongoing operational notes
+
+- Learning storage has its own 1.5 GiB allocation, separate from the Deliver 3 GiB cap. Usage is an estimate.
+- No new R2 bucket, binding or cron trigger is required for this release.
+- The existing scheduled Worker performs expiry cleanup and Learning usage refresh.
+- Adding or editing course content requires regenerating the catalogue/pages and running npm run learning:check and npm test.
+- Contributions remain optional; certificates are never conditional on payment.
 
 ## Known limitations
 
-- Certificate names are Latin-script only (PDF standard fonts). Other scripts are rejected with a clear message.
-- No email recovery: a lost private link is recovered with the one-time recovery code shown at enrolment.
-- No QR code on the certificate; the verification URL and certificate ID are printed.
-- A name typo after issuance cannot be self-corrected; an admin can revoke, and the learner can re-claim.
-- PayPal refund handling depends on PayPal including the order id in the refund webhook.
-- Storage figure is an estimate, not a Cloudflare billing number.
-- Learning pages carry no third-party analytics or ads. Public catalogue, course overview and resource pages use the existing privacy-first first-party counter; private learner pages are excluded.
+- Certificate names are Latin-script only (PDF standard fonts).
+- There is no email-based recovery; the recovery code is shown at enrolment.
+- Certificates print a verification URL and ID but no QR code.
+- A name typo after issuance cannot be self-corrected; an administrator can revoke and the learner can re-claim.
+- Storage usage is an estimate, not a Cloudflare billing measurement.
+- Learning pages are ad-free and private learner pages are excluded from public indexing.
