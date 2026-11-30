@@ -660,25 +660,36 @@ await test("learner deletion removes personal session data but preserves the pse
   assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: replacement.token })).status, 429, "a replacement private link cannot reset the verified-email cap");
 });
 
-await test("expired verification codes are removed without imposing an unapproved retention period", async () => {
+await test("expired codes are purged and 12-month inactive identities cascade-delete linked attempt controls", async () => {
   const oldHash = await hashLearningEmail(env, "email:v1:old-identity@example.com");
   const currentHash = await hashLearningEmail(env, "email:v1:current-identity@example.com");
   const now = Math.floor(Date.now() / 1000);
-  const old = now - 731 * 24 * 60 * 60;
+  const old = now - 366 * 24 * 60 * 60;
   for (const [hash, hint, used] of [[oldHash, "o***@example.com", old], [currentHash, "c***@example.com", now]] as const) {
     env.DB.raw.prepare("INSERT INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(hash, hint, used, used, used);
     env.DB.raw.prepare("INSERT INTO learning_exam_ledger (email_hash,course_slug,attempt_id,started_at) VALUES (?,?,?,?)").run(hash, WORKPLACE, hash.slice(0, 16), used);
   }
+  const oldLearner = await enrol(WORKPLACE, "Old Identity Learner", { email: "old-identity@example.com" });
+  const oldLearnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(oldLearner.ref).id;
+  env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(oldLearnerId, oldHash, old);
+  env.DB.raw.prepare("INSERT INTO learning_reapplications (id,learner_id,email_hash,course_slug,reason,requested_at) VALUES (?,?,?,?,?,?)")
+    .run("oldreapplication01", oldLearnerId, oldHash, WORKPLACE, "I would like another opportunity to complete this course.", old);
+  env.DB.raw.prepare("INSERT INTO learning_exam_allowances (id,email_hash,course_slug,extra_attempts,granted_by,reason,created_at,reapplication_id) VALUES (?,?,?,?,?,?,?,?)")
+    .run("oldallowance00001", oldHash, WORKPLACE, 1, "admin", "Approved retake", old, "oldreapplication01");
   const learner = await enrol(WORKPLACE, "Code Expiry Learner", { email: "expired-code@example.com" });
   const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref).id;
   env.DB.raw.prepare("INSERT INTO learning_email_verifications (id,learner_id,email_hash,email_hint,code_hash,sent_at,expires_at,failed_attempts,created_at) VALUES (?,?,?,?,?,?,?,?,?)")
     .run("expiredcode123456", learnerId, oldHash, "o***@example.com", "a".repeat(64), now - 1000, now - 1, 0, now - 1000);
   await cleanupLearningEmailRecords(env, now);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_email_verifications WHERE id=?").get("expiredcode123456").n, 0, "expired one-time codes are purged");
-  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(oldHash).n, 1, "old identity is retained until a retention period is approved");
-  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(oldHash).n, 1, "attempt history remains to enforce the cap");
-  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(currentHash).n, 1);
-  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(currentHash).n, 1);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(oldHash).n, 0, "inactive identity is purged after 12 months");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(oldHash).n, 0, "attempt ledger cascades with identity");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_learner_emails WHERE email_hash=?").get(oldHash).n, 0, "learner identity link cascades");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_reapplications WHERE id=?").get("oldreapplication01").n, 0, "reapplication history cascades");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_allowances WHERE id=?").get("oldallowance00001").n, 0, "unused allowances cascade");
+  assert.equal(env.DB.raw.prepare("SELECT email FROM learning_learners WHERE id=?").get(oldLearnerId).email, null, "plaintext email is cleared from surviving learner session");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(currentHash).n, 1, "active identity remains");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(currentHash).n, 1, "active attempt history remains");
 });
 
 await test("exam answers are not present anywhere in the public site tree", async () => {
