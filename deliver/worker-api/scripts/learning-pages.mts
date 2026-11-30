@@ -17,7 +17,7 @@ const V = "20261126b";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const catalogue = JSON.parse(readFileSync(join(ROOT, "learning/data/courses.json"), "utf8")).courses as any[];
-const ILLUSTRATION: Record<string, string> = { "practical-ai-productivity": "ai", "cybersecurity-digital-safety": "cyber", "data-analysis-spreadsheets": "data", "advanced-workplace-productivity": "workplace", "digital-marketing-social-media": "marketing", "project-management-coordination": "project" };
+const ILLUSTRATION: Record<string, string> = { "practical-ai-productivity": "ai", "cybersecurity-digital-safety": "cyber", "data-analysis-spreadsheets": "data", "advanced-workplace-productivity": "ai", "digital-marketing-social-media": "data", "project-management-coordination": "data" };
 
 const CATEGORY_TEXT: Record<string, { name: string; blurb: string }> = {
   "ai-emerging-technology": { name: "AI & Emerging Technology", blurb: "Use AI tools well, check what they produce and stay ahead of new technology." },
