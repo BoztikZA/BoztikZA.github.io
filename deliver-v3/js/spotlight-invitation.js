@@ -100,7 +100,10 @@ function selectPromo(allowSupport = false) {
     localStorage.setItem(ROTATION_KEY, JSON.stringify({ queue, last: id }));
     return PROMOS.find(promo => promo.id === id) || PROMOS[0];
   } catch {
-    return PROMOS[Math.floor(Math.random() * PROMOS.length)];
+    // Storage can be unavailable in private or restricted browsing contexts.
+    // Preserve the homepage-only rule even when rotation persistence fails.
+    const fallbackPromos = PROMOS.filter(promo => allowSupport || promo.id !== "support");
+    return fallbackPromos[Math.floor(Math.random() * fallbackPromos.length)] || PROMOS[0];
   }
 }
 
