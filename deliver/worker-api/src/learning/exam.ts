@@ -183,7 +183,13 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
          SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9
          WHERE (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?10 AND course_slug = ?3)
                < ?11 + COALESCE((SELECT SUM(extra_attempts) FROM learning_exam_allowances WHERE email_hash = ?10 AND course_slug = ?3), 0)
-           AND EXISTS (SELECT 1 FROM learning_learner_emails WHERE learner_id = ?12 AND email_hash = ?10)`,
+           AND EXISTS (SELECT 1 FROM learning_learner_emails WHERE learner_id = ?12 AND email_hash = ?10)
+           AND NOT EXISTS (
+             SELECT 1 FROM learning_exam_ledger l
+               JOIN learning_attempts a ON a.id = l.attempt_id
+              WHERE l.email_hash = ?10 AND l.course_slug = ?3
+                AND a.status = 'in_progress' AND a.expires_at + 15 * 60 > ?7
+           )`,
       ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, verifiedEmailHash, course.attemptPolicy.maxAttempts, learner.id),
       env.DB.prepare(
         `INSERT INTO learning_exam_ledger (email_hash, course_slug, attempt_id, started_at)
@@ -195,6 +201,15 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
       ).bind(now, verifiedEmailHash, id),
     ]);
     if ((writes[0]?.meta?.changes ?? 0) !== 1) {
+      // Re-check after the atomic insert guard: another private link may have won the race
+      // between the earlier friendly pre-check and this transaction.
+      const active = await env.DB.prepare(
+        `SELECT 1 AS x FROM learning_exam_ledger l
+           JOIN learning_attempts a ON a.id = l.attempt_id
+          WHERE l.email_hash = ? AND l.course_slug = ? AND a.status = 'in_progress'
+            AND a.expires_at + 15 * 60 > ? LIMIT 1`,
+      ).bind(verifiedEmailHash, slug, now).first();
+      if (active) throw new HttpError(409, "assessment_in_progress_elsewhere", "An assessment is already in progress for this verified email in another private session. Resume it there or wait for it to expire.");
       throw new HttpError(429, "attempt_limit", "You have used all " + course.attemptPolicy.maxAttempts + " assessment attempts allowed for this course with this verified email. Please contact Boztik if you believe this is an error.");
     }
     if ((writes[1]?.meta?.changes ?? 0) !== 1) throw new HttpError(500, "attempt_ledger_failed", "We could not safely record this assessment attempt. Please try again.");
