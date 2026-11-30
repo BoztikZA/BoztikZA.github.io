@@ -22,6 +22,12 @@ const TABLES: { name: string; textCols: string[] }[] = [
   { name: "learning_contributions", textCols: ["id", "learner_id", "course_slug", "paypal_order_id", "status"] },
   { name: "learning_webhook_events", textCols: ["event_id", "event_type"] },
   { name: "learning_audit", textCols: ["actor", "action", "target", "detail"] },
+  { name: "learning_verified_emails", textCols: ["email_hash", "email_hint"] },
+  { name: "learning_learner_emails", textCols: ["learner_id", "email_hash"] },
+  { name: "learning_email_verifications", textCols: ["id", "learner_id", "email_hash", "email_hint", "code_hash"] },
+  { name: "learning_exam_ledger", textCols: ["email_hash", "course_slug", "attempt_id"] },
+  { name: "learning_reapplications", textCols: ["id", "learner_id", "email_hash", "course_slug", "reason", "status", "reviewed_by", "review_note"] },
+  { name: "learning_exam_allowances", textCols: ["id", "email_hash", "course_slug", "granted_by", "reason", "reapplication_id"] },
 ];
 
 export interface LearningUsage {

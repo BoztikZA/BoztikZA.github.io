@@ -623,6 +623,14 @@ await test("storage: Learning allocation is tracked separately and pauses only N
   assert.equal(l0.status, 503); assert.equal(l0.data.code, "learning_full");
 });
 
+await test("Learning storage accounting includes every new email and exam-policy table", async () => {
+  const u = await computeUsage(env);
+  for (const name of [
+    "learning_verified_emails", "learning_learner_emails", "learning_email_verifications",
+    "learning_exam_ledger", "learning_reapplications", "learning_exam_allowances"
+  ]) assert.ok(Object.prototype.hasOwnProperty.call(u.tables, name), `usage accounting missing ${name}`);
+});
+
 await test("learner deletion removes personal session data but preserves the pseudonymous attempt cap", async () => {
   const email = "retained-limit@example.com", slug = WORKPLACE;
   const l = await enrol(slug, "Deletion Test Learner", { email });
