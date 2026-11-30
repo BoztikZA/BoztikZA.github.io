@@ -27,8 +27,13 @@ function msg(text, href, label) {
 async function intro() {
   let p;
   try { p = await api("GET", `courses/${slug}`); } catch (e) { return msg(e.message, "/learning/dashboard/", "My learning"); }
+  let learnerInfo = null;
+  if (meta.maxAttempts) {
+    try { learnerInfo = (await api("GET", "me")).learner; } catch { /* remain locked if verification state cannot be checked */ }
+  }
   clear(app);
   const locked = !p.assessmentUnlocked;
+  const emailVerified = !meta.maxAttempts || learnerInfo?.emailVerified === true;
   app.append(h("div", { class: "lh-narrow", style: "display:grid;gap:20px;margin-inline:auto" },
     h("span", { class: "lh-eyebrow", text: "Assessment" }), h("h1", { text: course.title }),
     h("div", { class: "lh-panel" },
@@ -41,9 +46,59 @@ async function intro() {
         h("li", { text: meta.maxAttempts ? `A maximum of ${meta.maxAttempts} attempts per verified email applies to this course within the rolling eligibility period.` : "If you do not pass, review the lessons and retake it. Your certificate is only issued once you pass, and never depends on a payment." }))),
     locked ? h("div", { class: "lh-note lh-note--warn" }, `Finish all ${p.lessonsTotal} lessons to unlock the assessment — you have completed ${p.completedLessons.length}.`) : null,
     p.attempts.some((a) => a.status === "submitted") ? h("div", { class: "lh-panel" }, h("h3", { style: "margin-bottom:10px", text: "Your previous attempts" }), h("ul", { style: "list-style:none;display:grid;gap:8px" }, p.attempts.filter((a) => a.status === "submitted").map((a) => h("li", {}, h("a", { href: `?a=${a.attemptId}&view=result`, text: `${fmtDate(a.submittedAt)} — ${a.writtenPercent}%${a.practicalPercent != null ? ` written, ${a.practicalPercent}% practical` : ""} — ${a.passed ? "passed" : "not passed"}` }))))) : null,
+    locked ? null : !emailVerified ? emailVerificationPanel(learnerInfo?.email || "") : meta.maxAttempts
+      ? h("div", { class: "lh-note", text: "Email verified. This course allows " + meta.maxAttempts + " attempts per verified email. Attempts are counted when an assessment starts, including abandoned attempts." })
+      : null,
     h("div", { class: "lh-btnrow" },
-      locked ? h("a", { class: "lh-btn lh-btn--primary", href: `/learning/learn/?c=${slug}`, text: "Back to the lessons" }) : h("button", { class: "lh-btn lh-btn--primary", id: "begin", type: "button", text: p.attempts.some((a) => a.status === "in_progress") ? "Resume my attempt" : "Begin the assessment", onclick: start }),
-      h("a", { class: "lh-btn lh-btn--quiet", href: `/learning/courses/${slug}/`, text: "Course page" }))));
+      locked ? h("a", { class: "lh-btn lh-btn--primary", href: "/learning/learn/?c=" + slug, text: "Back to the lessons" })
+        : !emailVerified ? null
+        : h("button", { class: "lh-btn lh-btn--primary", id: "begin", type: "button", text: p.attempts.some((a) => a.status === "in_progress") ? "Resume my attempt" : "Begin the assessment", onclick: start }),
+      h("a", { class: "lh-btn lh-btn--quiet", href: "/learning/courses/" + slug + "/", text: "Course page" }))));
+}
+
+function emailVerificationPanel(currentEmail) {
+  const panel = h("div", { class: "lh-panel lh-panel--neon" });
+  const email = h("input", { type: "email", autocomplete: "email", maxlength: 254, required: true, value: currentEmail, placeholder: "you@example.com" });
+  const code = h("input", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, pattern: "[0-9]{6}", placeholder: "6-digit code", hidden: true });
+  const status = h("p", { class: "lh-muted", role: "status", "aria-live": "polite" });
+  const error = h("p", { class: "lh-error", role: "alert" });
+  const send = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Send verification code" });
+  const verify = h("button", { class: "lh-btn", type: "button", text: "Verify email", hidden: true });
+  const change = h("button", { class: "lh-btn lh-btn--quiet", type: "button", text: "Change email", hidden: true });
+  panel.append(
+    h("h2", { style: "font-size:1.2rem;margin-bottom:8px", text: "Verify your email before the assessment" }),
+    h("p", { class: "lh-muted", text: "A verified email helps protect the assessment from repeated attempts. We send only this one-time verification code — no marketing." }),
+    h("div", { class: "lh-field", style: "margin-top:14px" }, h("label", { text: "Email address" }), email),
+    h("div", { class: "lh-field" }, h("label", { text: "Verification code" }), code),
+    status, error, h("div", { class: "lh-btnrow" }, send, verify, change)
+  );
+  send.addEventListener("click", async () => {
+    error.textContent = ""; status.textContent = "";
+    if (!email.value.trim()) { error.textContent = "Enter your email address."; return; }
+    send.disabled = true;
+    try {
+      const result = await api("POST", "email/send", { email: email.value.trim() });
+      if (result.verified) { await intro(); return; }
+      email.disabled = true; code.hidden = false; verify.hidden = false; change.hidden = false;
+      status.textContent = "We sent a code to " + result.emailHint + ". It expires in 15 minutes.";
+      code.focus();
+    } catch (e) { error.textContent = e.message; }
+    finally { send.disabled = false; }
+  });
+  verify.addEventListener("click", async () => {
+    error.textContent = ""; status.textContent = ""; verify.disabled = true;
+    try {
+      await api("POST", "email/confirm", { email: email.value.trim(), code: code.value.trim() });
+      status.textContent = "Email verified. Unlocking your assessment…";
+      await intro();
+    } catch (e) { error.textContent = e.message; verify.disabled = false; }
+  });
+  change.addEventListener("click", () => {
+    email.disabled = false; code.value = ""; code.hidden = true;
+    verify.hidden = true; change.hidden = true; status.textContent = ""; error.textContent = "";
+    email.focus();
+  });
+  return panel;
 }
 
 async function start() {
