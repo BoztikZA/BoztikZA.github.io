@@ -182,24 +182,30 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       const body = await readJson(request, 512);
       if (body.confirm !== true) throw new HttpError(400, "confirmation_required", "Send {\"confirm\": true} to delete your session and data.");
       const alsoCerts = body.alsoDeleteCertificates === true;
+      const identities = await env.DB.prepare("SELECT email_hash FROM learning_learner_emails WHERE learner_id = ?")
+        .bind(learner.id).all<{ email_hash: string }>();
       const deletion = [
         env.DB.prepare("DELETE FROM learning_progress WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_enrolments WHERE learner_id = ?").bind(learner.id),
-        env.DB.prepare("DELETE FROM learning_exam_ledger WHERE attempt_id IN (SELECT id FROM learning_attempts WHERE learner_id = ?)").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_email_verifications WHERE learner_id = ?").bind(learner.id),
+        // Keep the pseudonymous attempt ledger so deleting and recreating a private link cannot reset the email's allowance.
+        env.DB.prepare("UPDATE learning_reapplications SET learner_id = NULL, reason = 'Learner session deleted', review_note = CASE WHEN review_note IS NULL THEN NULL ELSE 'Learner session deleted' END WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_attempts WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("UPDATE learning_contributions SET learner_id = NULL WHERE learner_id = ?").bind(learner.id),
         alsoCerts
           ? env.DB.prepare("DELETE FROM learning_certificates WHERE learner_id = ?").bind(learner.id)
           // Kept certificates stay verifiable by ID; make sure they stop exposing the name publicly.
           : env.DB.prepare("UPDATE learning_certificates SET public_details = 0 WHERE learner_id = ?").bind(learner.id),
+        env.DB.prepare("DELETE FROM learning_learner_emails WHERE learner_id = ?").bind(learner.id),
       ];
-      deletion.push(env.DB.prepare("DELETE FROM learning_learner_emails WHERE learner_id = ?").bind(learner.id));
+      for (const identity of identities.results ?? []) {
+        deletion.push(env.DB.prepare(
+          "UPDATE learning_verified_emails SET email_hint = 'deleted' WHERE email_hash = ? AND NOT EXISTS (SELECT 1 FROM learning_learner_emails WHERE email_hash = ?)",
+        ).bind(identity.email_hash, identity.email_hash));
+      }
       deletion.push(env.DB.prepare("DELETE FROM learning_learners WHERE id = ?").bind(learner.id));
-      // Keep a shared email's ledger while another learner still uses it; otherwise delete the orphan identity and its ledger.
-      deletion.push(env.DB.prepare("DELETE FROM learning_verified_emails WHERE NOT EXISTS (SELECT 1 FROM learning_learner_emails m WHERE m.email_hash = learning_verified_emails.email_hash) AND NOT EXISTS (SELECT 1 FROM learning_exam_ledger l WHERE l.email_hash = learning_verified_emails.email_hash)"));
       await env.DB.batch(deletion);
-      return json({ ok: true, deleted: true, certificatesDeleted: alsoCerts });
+      return json({ ok: true, deleted: true, certificatesDeleted: alsoCerts, retainedPseudonymousAttemptRecord: identities.results?.length > 0 });
     }
 
     if (a === "courses" && b) {

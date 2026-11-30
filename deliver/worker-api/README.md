@@ -125,8 +125,8 @@ npx wrangler secret put LEARNING_EMAIL_HMAC_KEY
 
 The key must remain stable. Rotating it without a coordinated identity/ledger migration would make existing email hashes unrecognisable and could reset attempt limits. Email delivery also requires the existing `EMAIL_PROVIDER_URL`, `NOTIFY_EMAIL_FROM` and, where the provider requires it, `EMAIL_PROVIDER_KEY` settings. The Worker fails closed if the provider or HMAC key is unavailable.
 
-### Data retention proposal — requires owner approval before production migration
+### Data retention — owner decision still required
 
-The current branch proposes retaining the keyed email identity and attempt ledger for **24 months after last verification or assessment activity**, then deleting the identity (which cascades to its ledger and learner verification links). This lets an inactive learner re-verify after two years. The learner profile's email remains until the learner deletes their session. The retention period and final migration SQL must be reviewed and approved before applying migration `0026_learning_exam_email_limits.sql` to production.
+No time-based retention period has been selected or approved for the keyed email identity and attempt ledger. The Worker does not automatically purge those records. Deleting a learner session removes the profile, plaintext email, private link and learner-to-email mapping, but keeps the keyed pseudonymous identifier and attempt count so a new private link cannot reset the three-attempt limit. The masked email hint is replaced with `deleted` when no other learner session uses that address. This identifier remains pseudonymous personal data, not fully anonymous data.
 
-Apply migration 0026 only after approval: `npm run db:migrate:remote`. Do not apply it from a local or preview environment against production by accident.
+The retention period, privacy wording and final migration SQL must be reviewed and approved before migration `0026_learning_exam_email_limits.sql` is applied to production.

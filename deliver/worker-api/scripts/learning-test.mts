@@ -559,15 +559,33 @@ await test("storage: Learning allocation is tracked separately and pauses only N
   assert.equal(l0.status, 503); assert.equal(l0.data.code, "learning_full");
 });
 
-await test("learner can delete their data (POPIA); kept certificates stop exposing the name", async () => {
-  const { l, id } = await passCourse();
-  const cert = (await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: { publicDetails: true } })).data.certificate;
-  assert.equal((await call("DELETE", "/api/learning/me", { token: l.token, body: {} })).status, 400);
-  assert.equal((await call("DELETE", "/api/learning/me", { token: l.token, body: { confirm: true } })).status, 200);
+await test("learner deletion removes personal session data but preserves the pseudonymous attempt cap", async () => {
+  const email = "retained-limit@example.com", slug = WORKPLACE;
+  const l = await enrol(slug, "Deletion Test Learner", { email });
+  await completeAll(l.token, slug);
+  const emailHash = await hashLearningEmail(env, "email:v1:" + email);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare("INSERT OR IGNORE INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(emailHash, "r***@example.com", now, now, now);
+  const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(l.ref).id;
+  env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(learnerId, emailHash, now);
+  for (let i = 0; i < 3; i++) {
+    const started = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
+    assert.equal(started.status, 200);
+    env.DB.raw.prepare("UPDATE learning_attempts SET status='expired' WHERE id=?").run(started.data.attempt.attemptId);
+  }
+  const deleted = await call("DELETE", "/api/learning/me", { token: l.token, body: { confirm: true } });
+  assert.equal(deleted.status, 200);
+  assert.equal(deleted.data.retainedPseudonymousAttemptRecord, true);
   assert.equal((await call("GET", "/api/learning/me", { token: l.token })).status, 401);
-  const v = (await call("GET", `/api/learning/verify/${cert.certificateId}`, { origin: null })).data;
-  assert.equal(v.valid, true); assert.ok(!("learnerName" in v));
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_learners").get().n, 0);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(emailHash).n, 3);
+  assert.equal(env.DB.raw.prepare("SELECT email_hint FROM learning_verified_emails WHERE email_hash=?").get(emailHash).email_hint, "deleted");
+
+  const replacement = await enrol(slug, "Replacement Link Learner", { email });
+  await completeAll(replacement.token, slug);
+  const replacementId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(replacement.ref).id;
+  env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(replacementId, emailHash, now);
+  assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: replacement.token })).status, 429, "a replacement private link cannot reset the verified-email cap");
 });
 
 await test("exam answers are not present anywhere in the public site tree", async () => {

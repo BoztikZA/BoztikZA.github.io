@@ -38,7 +38,7 @@ export async function sendLearningEmailCode(env: Env, learner: Learner, emailInp
   if (verified) {
     await env.DB.batch([
       env.DB.prepare("UPDATE learning_learners SET email = ? WHERE id = ?").bind(email, learner.id),
-      env.DB.prepare("UPDATE learning_verified_emails SET last_used_at = ? WHERE email_hash = ?").bind(now, emailHash),
+      env.DB.prepare("UPDATE learning_verified_emails SET email_hint = ?, last_used_at = ? WHERE email_hash = ?").bind(hint, now, emailHash),
     ]);
     return { sent: false, verified: true, emailHint: hint };
   }
@@ -130,7 +130,7 @@ export async function confirmLearningEmailCode(env: Env, learner: Learner, email
   }
   const result = await env.DB.batch([
     env.DB.prepare("INSERT OR IGNORE INTO learning_verified_emails (email_hash, email_hint, verified_at, last_used_at, created_at) VALUES (?, ?, ?, ?, ?)").bind(emailHash, hint, now, now, now),
-    env.DB.prepare("UPDATE learning_verified_emails SET last_used_at = ? WHERE email_hash = ?").bind(now, emailHash),
+    env.DB.prepare("UPDATE learning_verified_emails SET email_hint = ?, last_used_at = ? WHERE email_hash = ?").bind(hint, now, emailHash),
     env.DB.prepare("INSERT OR IGNORE INTO learning_learner_emails (learner_id, email_hash, verified_at) VALUES (?, ?, ?)").bind(learner.id, emailHash, now),
     env.DB.prepare("UPDATE learning_learners SET email = ? WHERE id = ?").bind(email, learner.id),
   ]);

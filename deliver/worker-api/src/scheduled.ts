@@ -25,16 +25,12 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff)
   ]);
   const learningNow = Math.floor(Date.now() / 1000);
-  // Proposed privacy retention: purge verified identities and their attempt ledgers after 24 months without activity.
-  // last_used_at is refreshed on verification and every assessment start. This cleanup must never block other maintenance.
-  const learningEmailRetentionCutoff = learningNow - 730 * 24 * 60 * 60;
+  // Verification challenges contain no plaintext code and are short-lived; remove them after their 15-minute expiry.
+  // The hashed email identity and attempt ledger have no time-based purge until the owner approves a retention policy.
   try {
-    await env.DB.batch([
-      env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(learningNow),
-      env.DB.prepare("DELETE FROM learning_verified_emails WHERE last_used_at < ?").bind(learningEmailRetentionCutoff)
-    ]);
+    await env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(learningNow).run();
   } catch (error) {
-    console.error("[learning] email retention cleanup failed", error);
+    console.error("[learning] expired verification cleanup failed", error);
   }
   console.log("maintenance", JSON.stringify(report));
 }
