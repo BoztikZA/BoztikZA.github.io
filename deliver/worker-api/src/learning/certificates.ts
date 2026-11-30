@@ -6,7 +6,7 @@ import { renderCertificatePdf } from "./certificate-pdf";
 
 interface CertRow {
   id: string; certificate_id: string; learner_id: string; course_slug: string; attempt_id: string; learner_name: string;
-  course_title: string; score_percent: number; practical_percent: number | null; pass_mark: number; issued_at: number;
+  course_title: string; score_percent: number; practical_percent: number | null; pass_mark: number; certificate_wording: 'achievement' | 'completion'; issued_at: number;
   public_details: number; revoked_at: number | null; revoked_reason: string | null; download_count: number; verify_count: number;
 }
 
@@ -15,12 +15,12 @@ export const verifyUrlFor = (env: Env, certificateId: string): string => `${site
 
 export interface CertificateSummary {
   certificateId: string; courseSlug: string; courseTitle: string; learnerName: string; scorePercent: number;
-  practicalPercent: number | null; passMark: number; issuedAt: number; publicDetails: boolean; revoked: boolean; verifyUrl: string;
+  practicalPercent: number | null; passMark: number; certificateWording: 'achievement' | 'completion'; issuedAt: number; publicDetails: boolean; revoked: boolean; verifyUrl: string;
 }
 function summary(env: Env, r: CertRow): CertificateSummary {
   return {
     certificateId: r.certificate_id, courseSlug: r.course_slug, courseTitle: r.course_title, learnerName: r.learner_name,
-    scorePercent: r.score_percent, practicalPercent: r.practical_percent, passMark: r.pass_mark, issuedAt: r.issued_at,
+    scorePercent: r.score_percent, practicalPercent: r.practical_percent, passMark: r.pass_mark, certificateWording: r.certificate_wording, issuedAt: r.issued_at,
     publicDetails: r.public_details === 1, revoked: r.revoked_at != null, verifyUrl: verifyUrlFor(env, r.certificate_id),
   };
 }
@@ -43,9 +43,9 @@ export async function claimCertificate(env: Env, learner: Learner, attemptId: un
     const certificateId = newCertificateId();
     try {
       await env.DB.prepare(
-        `INSERT INTO learning_certificates (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, practical_percent, pass_mark, issued_at, public_details)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`,
-      ).bind(newRowId(), certificateId, learner.id, course.slug, attempt.id, name, course.title, attempt.written_percent ?? 0, attempt.practical_percent, course.passMark, now, consent).run();
+        `INSERT INTO learning_certificates (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, practical_percent, pass_mark, issued_at, public_details, certificate_wording)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`,
+      ).bind(newRowId(), certificateId, learner.id, course.slug, attempt.id, name, course.title, attempt.written_percent ?? 0, attempt.practical_percent, course.passMark, now, consent, course.certificateWording ?? "achievement").run();
       break;
     } catch (e) {
       // Concurrent claim for the same attempt → return the winner; id collision → retry.
@@ -84,7 +84,7 @@ export async function certificatePdf(env: Env, learner: Learner, certificateId: 
   const bytes = await renderCertificatePdf({
     certificateId: row.certificate_id, learnerName: row.learner_name, courseTitle: row.course_title, issuedAt: row.issued_at,
     scorePercent: row.score_percent, passMark: row.pass_mark, practicalPercent: row.practical_percent, practicalPassMark: course.practicalPassMark,
-    verifyUrl: verifyUrlFor(env, row.certificate_id),
+    verifyUrl: verifyUrlFor(env, row.certificate_id), certificateWording: row.certificate_wording,
   });
   await env.DB.prepare("UPDATE learning_certificates SET download_count = download_count + 1 WHERE id = ?").bind(row.id).run();
   return { bytes, filename: `Boztik-Learning-Certificate-${row.certificate_id}.pdf` };

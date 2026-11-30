@@ -20,6 +20,7 @@ export interface CertificateData {
   practicalPercent: number | null;
   practicalPassMark: number | null;
   verifyUrl: string;
+  certificateWording?: 'achievement' | 'completion';
 }
 
 const PAPER = rgb(0.984, 0.980, 0.965);
@@ -101,7 +102,8 @@ function cornerBracket(page: PDFPage, x: number, y: number, dx: number, dy: numb
 
 export async function renderCertificatePdf(c: CertificateData): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`Boztik Learning — Certificate of Achievement — ${c.certificateId}`);
+  const certificateLabel = c.certificateWording === "completion" ? "Certificate of Completion" : "Certificate of Achievement";
+  pdf.setTitle(`Boztik Learning — ${certificateLabel} — ${c.certificateId}`);
   pdf.setAuthor("Boztik Learning");
   pdf.setSubject(c.courseTitle);
   pdf.setProducer("Boztik Learning Hub");
@@ -124,7 +126,7 @@ export async function renderCertificatePdf(c: CertificateData): Promise<Uint8Arr
   // Header
   drawEmblem(page, cx, H - 78, 26);
   drawSpacedCentered(page, "BOZTIK LEARNING", cx, H - 124, sansBold, 10.5, 4.2);
-  drawSpacedCentered(page, "CERTIFICATE OF ACHIEVEMENT", cx, H - 168, serifBold, 25, 3.2);
+  drawSpacedCentered(page, c.certificateWording === "completion" ? "CERTIFICATE OF COMPLETION" : "CERTIFICATE OF ACHIEVEMENT", cx, H - 168, serifBold, 25, 3.2);
   page.drawLine({ start: { x: cx - 38, y: H - 180 }, end: { x: cx + 38, y: H - 180 }, thickness: 1.2, color: NEON_DEEP });
 
   drawCentered(page, "This certifies that", cx, H - 205, serifItalic, 13, MUTED);
