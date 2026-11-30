@@ -39,7 +39,7 @@ async function courseProgress(env: Env, learner: Learner, slug: string) {
     const verificationAvailable = Boolean(env.LEARNING_EMAIL_HMAC_KEY?.trim() && env.EMAIL_PROVIDER_URL?.trim() && env.NOTIFY_EMAIL_FROM?.trim());
     let verifiedEmail = false, attemptsUsed = 0, extraAttempts = 0;
     let reapplicationStatus: string | null = null;
-    if (verificationAvailable && learner.email) {
+    if (env.LEARNING_EMAIL_HMAC_KEY?.trim() && learner.email) {
       const emailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
       const link = await env.DB.prepare("SELECT 1 AS x FROM learning_learner_emails WHERE learner_id = ? AND email_hash = ?")
         .bind(learner.id, emailHash).first();

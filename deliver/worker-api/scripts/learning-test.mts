@@ -237,11 +237,21 @@ await test("Courses 4–6 draw 30 balanced questions and enforce three attempts 
       }
       const fourth = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
       assert.equal(fourth.status, 429);
+      assert.equal((await call("POST", `/api/learning/courses/${slug}/reapplication`, { token: l.token, body: { reason: "I experienced a connection failure during the assessment and would like another opportunity." } })).status, 201);
+      const pending = await call("GET", `/api/learning/courses/${slug}`, { token: l.token });
+      assert.equal(pending.data.attemptPolicy.reapplicationStatus, "pending");
       const second = await enrol(slug, "Second Private Link", { email });
       await completeAll(second.token, slug);
       const secondId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(second.ref).id;
       env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(secondId, emailHash, now);
       assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: second.token })).status, 429);
+      const admin = await createSession(env, "admin@boztik.test");
+      const review = await call("POST", `/api/admin/learning/reapplications/${(await call("GET", "/api/admin/learning/reapplications", { token: admin.token })).data.requests[0].id}/approve`, { token: admin.token, body: { extraAttempts: 2, reason: "Reviewed the documented connection issue." } });
+      assert.equal(review.status, 200, JSON.stringify(review.data));
+      const allowance = (await call("GET", `/api/learning/courses/${slug}`, { token: second.token })).data.attemptPolicy;
+      assert.equal(allowance.maxAttempts, 5);
+      assert.equal(allowance.attemptsRemaining, 2);
+      assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: second.token })).status, 200, "admin allowance applies to the same verified email across private links");
     }
   }
 });
@@ -495,7 +505,7 @@ await test("PayPal: amount rules, hosted checkout URL, webhook-only confirmation
 await test("Command Centre API: existing admin auth only; metrics, definitions, revoke with audit", async () => {
   const { l, id } = await passCourse();
   const cert = (await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: {} })).data.certificate;
-  for (const p of ["overview", "courses", "certificates", "learners", "usage", "contributions", "audit"]) {
+  for (const p of ["overview", "courses", "certificates", "learners", "reapplications", "usage", "contributions", "audit"]) {
     assert.equal((await call("GET", `/api/admin/learning/${p}`)).status, 401, p + " requires admin");
     assert.equal((await call("GET", `/api/admin/learning/${p}`, { token: l.token })).status, 401, p + " rejects a learner token");
   }

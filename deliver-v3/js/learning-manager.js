@@ -28,11 +28,11 @@ function init() {
     return d;
   }
 
-  const views = { overview, courses, certificates, learners, money: contributionsAndStorage };
+  const views = { overview, courses, certificates, learners, reapplications, money: contributionsAndStorage };
   const nav = h("div", { class: "lm-nav", role: "tablist", "aria-label": "Learning sections" });
   const body = h("div", { class: "lm-body", "aria-live": "polite" });
   let active = "overview", signedIn = false;
-  [["overview", "Overview"], ["courses", "Courses"], ["certificates", "Certificates"], ["learners", "Learner sessions"], ["money", "Contributions & storage"]].forEach(([id, label]) =>
+  [["overview", "Overview"], ["courses", "Courses"], ["certificates", "Certificates"], ["learners", "Learner sessions"], ["reapplications", "Reapplications"], ["money", "Contributions & storage"]].forEach(([id, label]) =>
     nav.append(h("button", { type: "button", class: "dash-btn lm-tab", role: "tab", "data-v": id, "aria-selected": id === active ? "true" : "false", onclick: () => go(id), text: label })));
   root.replaceChildren(nav, body);
 
@@ -123,6 +123,49 @@ function init() {
       try { await api(`learners/${encodeURIComponent(l.ref)}/${l.revoked_at ? "restore" : "revoke"}`, { method: "POST", body: JSON.stringify(body) }); await load(); } catch (e) { alert(e.message); }
     };
     body.replaceChildren(card("Learner sessions", h("form", { class: "lm-toolbar", onsubmit: (e) => { e.preventDefault(); load(); } }, q, h("button", { class: "dash-btn dash-btn-primary", type: "submit", text: "Search" })), out)); await load();
+  }
+
+  async function reapplications() {
+    const filter = h("select", { "aria-label": "Filter reapplication requests", onchange: () => load().catch((e) => out.replaceChildren(h("p", { class: "lm-error", text: e.message }))) },
+      h("option", { value: "pending", text: "Pending review" }),
+      h("option", { value: "approved", text: "Approved" }),
+      h("option", { value: "declined", text: "Declined" }),
+      h("option", { value: "all", text: "All requests" }));
+    const out = h("div");
+    const load = async () => {
+      const d = await api(`reapplications?status=${encodeURIComponent(filter.value)}`);
+      out.replaceChildren(
+        h("p", { class: "cc-muted", text: "Requests are tied to the verified email and course, not to one private learner link. Approvals grant additional starts and are recorded in the audit log." }),
+        table(["Requested", "Learner", "Verified email", "Course", "Reason", "Status", "Granted", "Decision"], d.requests.map((r) => h("tr", {},
+          h("td", { text: when(r.requested_at) }),
+          h("td", { text: r.learner_name ? `${r.learner_name} (${r.learner_ref})` : "Deleted session" }),
+          h("td", { text: r.email_hint || "—" }),
+          h("td", { text: r.course_slug }),
+          h("td", { text: r.reason }),
+          h("td", { text: r.status }),
+          h("td", { text: r.granted_attempts || "—" }),
+          h("td", {}, r.status === "pending"
+            ? h("div", { class: "lm-actions" },
+                h("button", { class: "dash-btn dash-compact", type: "button", text: "Approve", onclick: () => decide(r, "approve") }),
+                h("button", { class: "dash-btn dash-compact lm-danger", type: "button", text: "Decline", onclick: () => decide(r, "decline") }))
+            : r.review_note || "—")
+        )))
+      );
+    };
+    const decide = async (r, action) => {
+      const reason = prompt(action === "approve" ? "Review reason (required and recorded in the audit log):" : "Reason for declining (required and recorded in the audit log):");
+      if (!reason || reason.trim().length < 5) return;
+      const body = { reason: reason.trim() };
+      if (action === "approve") {
+        const raw = prompt("How many extra assessment starts should be granted? Enter 1, 2 or 3.", "1");
+        if (raw == null) return;
+        body.extraAttempts = Number(raw);
+      }
+      try { await api(`reapplications/${encodeURIComponent(r.id)}/${action}`, { method: "POST", body: JSON.stringify(body) }); await load(); }
+      catch (e) { alert(e.message); }
+    };
+    body.replaceChildren(card("Assessment reapplication requests", h("div", { class: "lm-toolbar" }, filter), out));
+    await load();
   }
 
   async function contributionsAndStorage() {
