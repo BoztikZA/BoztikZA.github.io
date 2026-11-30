@@ -256,9 +256,13 @@ export async function handleLearning(request: Request, path: string, env: Env): 
         if (pending) throw new HttpError(409, "reapplication_pending", "Your reapplication is already awaiting review.");
         await throttleCount(env, "reapplication:" + learner.id + ":" + course.slug, 3, 86400);
         const id = newRowId();
+        const requestedAt = nowSec();
         try {
-          await env.DB.prepare("INSERT INTO learning_reapplications (id, learner_id, email_hash, course_slug, reason, status, requested_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)")
-            .bind(id, learner.id, emailHash, course.slug, reason, nowSec()).run();
+          await env.DB.batch([
+            env.DB.prepare("UPDATE learning_verified_emails SET last_used_at = ? WHERE email_hash = ?").bind(requestedAt, emailHash),
+            env.DB.prepare("INSERT INTO learning_reapplications (id, learner_id, email_hash, course_slug, reason, status, requested_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)")
+              .bind(id, learner.id, emailHash, course.slug, reason, requestedAt)
+          ]);
         } catch (error) {
           if (String(error).includes("UNIQUE")) throw new HttpError(409, "reapplication_pending", "Your reapplication is already awaiting review.");
           throw error;
