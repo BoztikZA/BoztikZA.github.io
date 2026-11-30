@@ -33,11 +33,11 @@ async function courseProgress(env: Env, learner: Learner, slug: string) {
   const certs = (await listCertificates(env, learner)).filter((c) => c.courseSlug === slug);
   let attemptPolicy: null | {
     baseAttempts: number; maxAttempts: number; extraAttempts: number; verifiedEmail: boolean;
-    attemptsUsed: number; attemptsRemaining: number | null; verificationAvailable: boolean; reapplicationStatus: string | null;
+    attemptsUsed: number; attemptsRemaining: number | null; verificationAvailable: boolean; reapplicationStatus: string | null; activeElsewhere: boolean;
   } = null;
   if (course.attemptPolicy) {
     const verificationAvailable = Boolean(env.LEARNING_EMAIL_HMAC_KEY?.trim() && env.EMAIL_PROVIDER_URL?.trim() && env.NOTIFY_EMAIL_FROM?.trim());
-    let verifiedEmail = false, attemptsUsed = 0, extraAttempts = 0;
+    let verifiedEmail = false, attemptsUsed = 0, extraAttempts = 0, activeElsewhere = false;
     let reapplicationStatus: string | null = null;
     if (env.LEARNING_EMAIL_HMAC_KEY?.trim() && learner.email) {
       const emailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
@@ -54,13 +54,20 @@ async function courseProgress(env: Env, learner: Learner, slug: string) {
         const latest = await env.DB.prepare("SELECT status FROM learning_reapplications WHERE email_hash = ? AND course_slug = ? ORDER BY requested_at DESC LIMIT 1")
           .bind(emailHash, slug).first<{ status: string }>();
         reapplicationStatus = latest?.status ?? null;
+        const active = await env.DB.prepare(
+          `SELECT 1 AS x FROM learning_exam_ledger l
+             JOIN learning_attempts a ON a.id = l.attempt_id
+            WHERE l.email_hash = ? AND l.course_slug = ? AND a.status = 'in_progress'
+              AND a.learner_id <> ? AND a.expires_at + 15 * 60 > ? LIMIT 1`,
+        ).bind(emailHash, slug, learner.id, nowSec()).first();
+        activeElsewhere = Boolean(active);
       }
     }
     const maxAttempts = course.attemptPolicy.maxAttempts + extraAttempts;
     attemptPolicy = {
       baseAttempts: course.attemptPolicy.maxAttempts, maxAttempts, extraAttempts, verifiedEmail, attemptsUsed,
       attemptsRemaining: verifiedEmail ? Math.max(0, maxAttempts - attemptsUsed) : null,
-      verificationAvailable, reapplicationStatus,
+      verificationAvailable, reapplicationStatus, activeElsewhere,
     };
   }
   return {
@@ -251,10 +258,17 @@ export async function handleLearning(request: Request, path: string, env: Env): 
         if ((totals?.used ?? 0) < course.attemptPolicy.maxAttempts + (totals?.extra ?? 0)) {
           throw new HttpError(409, "attempts_remaining", "You still have assessment attempts available for this verified email.");
         }
+        const active = await env.DB.prepare(
+          `SELECT 1 AS x FROM learning_exam_ledger l
+             JOIN learning_attempts a ON a.id = l.attempt_id
+            WHERE l.email_hash = ? AND l.course_slug = ? AND a.status = 'in_progress'
+              AND a.expires_at + 15 * 60 > ? LIMIT 1`,
+        ).bind(emailHash, course.slug, nowSec()).first();
+        if (active) throw new HttpError(409, "attempt_in_progress", "Finish the active assessment or wait for it to expire before requesting another attempt.");
         const pending = await env.DB.prepare("SELECT id FROM learning_reapplications WHERE email_hash = ? AND course_slug = ? AND status = 'pending'")
           .bind(emailHash, course.slug).first();
         if (pending) throw new HttpError(409, "reapplication_pending", "Your reapplication is already awaiting review.");
-        await throttleCount(env, "reapplication:" + learner.id + ":" + course.slug, 3, 86400);
+        await throttleCount(env, "reapplication:" + emailHash + ":" + course.slug, 3, 86400);
         const id = newRowId();
         const requestedAt = nowSec();
         try {

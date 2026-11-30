@@ -228,6 +228,15 @@ await test("Courses 4–6 draw 30 balanced questions and enforce three attempts 
     assert.ok(Object.values(counts).every((n) => n === 3 || n === 4), "module draw is balanced");
 
     if (slug === WORKPLACE) {
+      // A verified email cannot run parallel assessments through multiple private links.
+      const second = await enrol(slug, "Second Private Link", { email });
+      await completeAll(second.token, slug);
+      const secondId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(second.ref).id;
+      env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(secondId, emailHash, now);
+      const parallel = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: second.token });
+      assert.equal(parallel.status, 409);
+      assert.equal(parallel.data.code, "assessment_in_progress_elsewhere");
+
       // Abandoned/expired attempts count. Creating another private learner link with the same email cannot reset the cap.
       for (let n = 0; n < 3; n++) {
         if (n > 0) {
@@ -246,10 +255,6 @@ await test("Courses 4–6 draw 30 balanced questions and enforce three attempts 
       assert.equal((await call("POST", `/api/learning/courses/${slug}/reapplication`, { token: l.token, body: { reason: "I would like to request another assessment opportunity." } })).status, 409, "only one pending request is allowed");
       const pending = await call("GET", `/api/learning/courses/${slug}`, { token: l.token });
       assert.equal(pending.data.attemptPolicy.reapplicationStatus, "pending");
-      const second = await enrol(slug, "Second Private Link", { email });
-      await completeAll(second.token, slug);
-      const secondId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(second.ref).id;
-      env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(secondId, emailHash, now);
       assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: second.token })).status, 429);
       const admin = await createSession(env, "admin@boztik.test");
       const review = await call("POST", `/api/admin/learning/reapplications/${(await call("GET", "/api/admin/learning/reapplications", { token: admin.token })).data.requests[0].id}/approve`, { token: admin.token, body: { extraAttempts: 2, reason: "Reviewed the documented connection issue." } });

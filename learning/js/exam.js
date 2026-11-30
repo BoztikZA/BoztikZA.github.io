@@ -36,6 +36,7 @@ async function intro() {
   const emailVerified = !meta.maxAttempts || learnerInfo?.emailVerified === true;
   const canResume = p.attempts.some((a) => a.status === "in_progress");
   const attemptsExhausted = Boolean(meta.maxAttempts && emailVerified && p.attemptPolicy?.attemptsRemaining === 0 && !canResume);
+  const assessmentBusyElsewhere = Boolean(meta.maxAttempts && p.attemptPolicy?.activeElsewhere);
   const reapplicationPending = p.attemptPolicy?.reapplicationStatus === "pending";
   app.append(h("div", { class: "lh-narrow", style: "display:grid;gap:20px;margin-inline:auto" },
     h("span", { class: "lh-eyebrow", text: "Assessment" }), h("h1", { text: course.title }),
@@ -52,6 +53,8 @@ async function intro() {
     locked ? null : meta.maxAttempts && !emailVerified && !p.attemptPolicy?.verificationAvailable
       ? h("div", { class: "lh-note lh-note--warn", text: "Email verification is not configured on this service yet. You can continue learning, but this assessment is temporarily unavailable." })
       : !emailVerified ? emailVerificationPanel(learnerInfo?.email || "")
+      : assessmentBusyElsewhere
+        ? h("div", { class: "lh-note lh-note--warn", text: "An assessment is already in progress for this verified email in another private session. Resume it there or wait for it to expire." })
       : attemptsExhausted
         ? reapplicationPending
           ? h("div", { class: "lh-note lh-note--warn", text: "Your request for another assessment opportunity is awaiting review. We will update this page when it has been reviewed." })
@@ -61,7 +64,7 @@ async function intro() {
           : null,
     h("div", { class: "lh-btnrow" },
       locked ? h("a", { class: "lh-btn lh-btn--primary", href: "/learning/learn/?c=" + slug, text: "Back to the lessons" })
-        : !emailVerified || attemptsExhausted ? null
+        : !emailVerified || assessmentBusyElsewhere || attemptsExhausted ? null
         : h("button", { class: "lh-btn lh-btn--primary", id: "begin", type: "button", text: canResume ? "Resume my attempt" : "Begin the assessment", onclick: start }),
       h("a", { class: "lh-btn lh-btn--quiet", href: "/learning/courses/" + slug + "/", text: "Course page" }))));
 }

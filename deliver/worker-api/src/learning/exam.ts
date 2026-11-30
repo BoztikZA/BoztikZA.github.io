@@ -128,6 +128,17 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
     if (open.expires_at + 15 * 60 > now) return viewOf(open, course);
     await env.DB.prepare("UPDATE learning_attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'").bind(open.id).run();
   }
+  if (verifiedEmailHash) {
+    const otherOpen = await env.DB.prepare(
+      `SELECT a.learner_id FROM learning_exam_ledger l
+         JOIN learning_attempts a ON a.id = l.attempt_id
+        WHERE l.email_hash = ? AND l.course_slug = ? AND a.status = 'in_progress' AND a.expires_at + 15 * 60 > ?
+        LIMIT 1`,
+    ).bind(verifiedEmailHash, slug, now).first<{ learner_id: string }>();
+    if (otherOpen && otherOpen.learner_id !== learner.id) {
+      throw new HttpError(409, "assessment_in_progress_elsewhere", "An assessment is already in progress for this verified email in another private session. Resume it there or wait for it to expire.");
+    }
+  }
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM learning_attempts WHERE learner_id = ? AND course_slug = ? AND started_at > ? AND status <> 'expired'")
     .bind(learner.id, slug, now - 86400).first<{ n: number }>();
   if ((recent?.n ?? 0) >= MAX_SUBMITTED_ATTEMPTS_PER_DAY) {
