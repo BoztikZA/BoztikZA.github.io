@@ -107,11 +107,17 @@ export async function confirmLearningEmailCode(env: Env, learner: Learner, email
   }
   const expected = await hashLearningEmail(env, "verification-code:v1:" + emailHash + ":" + codeInput.trim());
   if (!timingSafeEqual(row.code_hash, expected)) {
-    const next = row.failed_attempts + 1;
-    if (next >= MAX_CODE_FAILURES) await env.DB.prepare("DELETE FROM learning_email_verifications WHERE id = ?").bind(row.id).run();
-    else await env.DB.prepare("UPDATE learning_email_verifications SET failed_attempts = ? WHERE id = ? AND code_hash = ?").bind(next, row.id, row.code_hash).run();
-    if (next >= MAX_CODE_FAILURES) throw new HttpError(429, "verification_attempts_exhausted", "Too many incorrect codes. Request a new one.");
-    throw new HttpError(400, "verification_code_invalid", "That code is not correct. " + (MAX_CODE_FAILURES - next) + " attempt(s) remaining.");
+    // Increment in SQL rather than read/modify/write in application code so concurrent guesses
+    // cannot all observe the same counter and bypass the five-guess limit.
+    const updated = await env.DB.prepare(
+      "UPDATE learning_email_verifications SET failed_attempts = failed_attempts + 1 WHERE id = ? AND code_hash = ? AND expires_at > ? AND failed_attempts < ? RETURNING failed_attempts",
+    ).bind(row.id, row.code_hash, now, MAX_CODE_FAILURES).first<{ failed_attempts: number }>();
+    if (!updated) throw new HttpError(400, "verification_code_invalid", "That code has already been used or is no longer valid. Request a new one.");
+    if (updated.failed_attempts >= MAX_CODE_FAILURES) {
+      await env.DB.prepare("DELETE FROM learning_email_verifications WHERE id = ?").bind(row.id).run();
+      throw new HttpError(429, "verification_attempts_exhausted", "Too many incorrect codes. Request a new one.");
+    }
+    throw new HttpError(400, "verification_code_invalid", "That code is not correct. " + (MAX_CODE_FAILURES - updated.failed_attempts) + " attempt(s) remaining.");
   }
   const hint = maskEmail(email);
   // Atomically consume the one-time code first. Two concurrent confirmations cannot both succeed.
