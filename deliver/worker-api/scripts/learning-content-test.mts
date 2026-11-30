@@ -21,6 +21,9 @@ const BANNED = [
 const EMOJI = /\p{Extended_Pictographic}/u;
 const BLOCKS = new Set(["p", "h", "list", "callout", "steps", "table", "code", "exercise", "check"]);
 const slugFilter = process.env.COURSE?.trim();
+// Per-course shape. Courses without overrides keep the original contract: 10 modules, a 30-question bank, 3 per module.
+interface ShapeRule { moduleCount?: number; questionsPerAttempt?: number; minBankQuestions?: number }
+const RULES = JSON.parse(readFileSync(join(COURSES_DIR, "rules.json"), "utf8")) as Record<string, ShapeRule>;
 
 let failures = 0;
 let passed = 0;
@@ -85,8 +88,11 @@ for (const slug of slugs) {
     assert.ok(Array.isArray(course.furtherLearning) && course.furtherLearning.length >= 2 && course.furtherLearning.length <= 4, "furtherLearning must list 2–4 items");
   });
 
-  await test("exactly 10 modules m01–m10, 2–3 lessons each, with objectives", () => {
-    assert.equal(course.modules.length, 10, "must have 10 modules");
+  const shape = RULES[slug] ?? {};
+  const expectedModules = shape.moduleCount ?? 10;
+  const drawn = shape.questionsPerAttempt != null; // new-style course: bank larger than one attempt
+  await test(`exactly ${expectedModules} modules m01–m${String(expectedModules).padStart(2, "0")}, 2–3 lessons each, with objectives`, () => {
+    assert.equal(course.modules.length, expectedModules, `must have ${expectedModules} modules`);
     course.modules.forEach((m: any, i: number) => {
       const id = `m${String(i + 1).padStart(2, "0")}`;
       assert.equal(m.id, id, `module ${i + 1} must have id ${id}`);
@@ -178,15 +184,23 @@ for (const slug of slugs) {
   if (!existsSync(examPath)) continue;
   const questions: ExamQuestion[] = (await import(pathToFileURL(examPath).href)).questions;
 
-  await test("exam: exactly 30 questions, 3 per module, unique ids with one prefix", () => {
-    assert.equal(questions.length, 30, `has ${questions.length} questions`);
+  await test(drawn ? `exam: ≥${shape.minBankQuestions} questions, balanced across modules, unique ids with one prefix` : "exam: exactly 30 questions, 3 per module, unique ids with one prefix", () => {
+    if (drawn) {
+      assert.ok(questions.length >= (shape.minBankQuestions ?? 60), `has ${questions.length} questions`);
+      assert.ok(questions.length <= 99, "ids use two digits: at most 99 questions");
+      assert.ok(questions.length >= (shape.questionsPerAttempt as number) * 2 - 1, "bank must be about twice one attempt so retakes see different questions");
+    } else assert.equal(questions.length, 30, `has ${questions.length} questions`);
     const ids = new Set(questions.map((q) => q.id));
-    assert.equal(ids.size, 30, "duplicate question ids");
+    assert.equal(ids.size, questions.length, "duplicate question ids");
     const prefixes = new Set(questions.map((q) => q.id.replace(/-\d+$/, "")));
     assert.equal(prefixes.size, 1, `ids must share one prefix (found ${[...prefixes].join(", ")})`);
     questions.forEach((q, i) => assert.match(q.id, new RegExp(`^${[...prefixes][0]}-${String(i + 1).padStart(2, "0")}$`), `question ${i + 1} id should be ${[...prefixes][0]}-${String(i + 1).padStart(2, "0")}`));
     const moduleIds = course.modules.map((m: any) => m.id);
-    for (const mid of moduleIds) assert.equal(questions.filter((q) => q.module === mid).length, 3, `module ${mid} must have exactly 3 questions`);
+    for (const mid of moduleIds) {
+      const n = questions.filter((q) => q.module === mid).length;
+      if (drawn) assert.ok(n >= 6 && n <= 12, `module ${mid} must have 6–12 questions (has ${n}) so every attempt can draw a balanced set and retakes differ`);
+      else assert.equal(n, 3, `module ${mid} must have exactly 3 questions`);
+    }
     assert.ok(questions.every((q) => moduleIds.includes(q.module)), "a question references an unknown module");
   });
 
@@ -209,10 +223,11 @@ for (const slug of slugs) {
 
   await test("exam: kind mix and answer-position spread are healthy", () => {
     const count = (k: string) => questions.filter((q) => q.kind === k).length;
-    assert.ok(count("single") >= 14, `needs ≥14 single (has ${count("single")})`);
-    assert.ok(count("scenario") >= 5, `needs ≥5 scenario (has ${count("scenario")})`);
-    assert.ok(count("multi") >= 2, `needs ≥2 multi (has ${count("multi")})`);
-    assert.ok(count("truefalse") >= 2, `needs ≥2 truefalse (has ${count("truefalse")})`);
+    const scale = Math.max(1, Math.floor(questions.length / 30)); // the original thresholds are for 30 questions
+    assert.ok(count("single") >= 14 * scale, `needs ≥${14 * scale} single (has ${count("single")})`);
+    assert.ok(count("scenario") >= 5 * scale, `needs ≥${5 * scale} scenario (has ${count("scenario")})`);
+    assert.ok(count("multi") >= 2 * scale, `needs ≥${2 * scale} multi (has ${count("multi")})`);
+    assert.ok(count("truefalse") >= 2 * scale, `needs ≥${2 * scale} truefalse (has ${count("truefalse")})`);
     const singles = questions.filter((q) => q.kind === "single" || q.kind === "scenario");
     const byPos: Record<number, number> = {};
     for (const q of singles) byPos[q.correct[0] as number] = (byPos[q.correct[0] as number] ?? 0) + 1;
