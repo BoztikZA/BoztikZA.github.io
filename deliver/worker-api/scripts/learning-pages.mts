@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "../../..");
 const ORIGIN = "https://www.boztik.com";
 const check = process.argv.includes("--check");
-const V = "20261126b";
+const V = "20261130a";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const catalogue = JSON.parse(readFileSync(join(ROOT, "learning/data/courses.json"), "utf8")).courses as any[];
@@ -60,7 +60,7 @@ const NAV = `<header>
 const FOOTER = `<footer>
     <img src="/learning/assets/brand/boztik-learning-mark.svg" alt="Boztik Learning" class="footer-logo" width="96" height="96">
     <h3>BOZTIK LEARNING HUB</h3>
-    <p>The learning pillar of Boztik: free, practical, independently developed courses. Not formally accredited; certificates are certificates of completion.</p>
+    <p>The learning pillar of Boztik: free, practical, independently developed courses. Not formally accredited; certificates record completion or achievement.</p>
     <div class="footer-links">
       <a href="/index.html">Boztik Home</a>
       <a href="/learning/">All courses</a>
@@ -153,7 +153,7 @@ const liveCats = new Set(catalogue.map((c) => c.category));
 add({
   path: "/learning/",
   title: "Boztik Learning Hub | Free Practical Courses with Certificates",
-  description: "Free online courses and practical guides in AI, cybersecurity and data analysis. Build useful skills and earn a Boztik certificate of achievement.",
+  description: "Free online courses and practical guides in AI, cybersecurity and digital skills. Build useful skills and earn a Boztik certificate by passing.",
   script: "/learning/js/home.js",
   analytics: true,
   jsonld: [
@@ -224,9 +224,9 @@ add({
         <span class="lh-eyebrow">How it works</span>
         <h2 class="bz-section-title" style="margin:10px 0 24px">Four steps, no account</h2>
         <ol class="lh-steps lh-steps--row">
-          <li><h3>Pick a course</h3><p class="lh-muted">Read the outline first. Enrol with your name — email and country are optional.</p></li>
+          <li><h3>Pick a course</h3><p class="lh-muted">Read the outline first. Enrol with your name — email and country are optional. Some intermediate assessments require a verified email.</p></li>
           <li><h3>Learn at your pace</h3><p class="lh-muted">Short lessons with examples, exercises and knowledge checks. Progress saves on our server.</p></li>
-          <li><h3>Pass the assessment</h3><p class="lh-muted">Marked on our server. Not passed yet? Review the lessons and retake it.</p></li>
+          <li><h3>Pass the assessment</h3><p class="lh-muted">Marked on our server. Review your feedback and use any remaining attempts.</p></li>
           <li><h3>Claim your certificate</h3><p class="lh-muted">A print-ready PDF with a unique ID that anyone can verify.</p></li>
         </ol>
       </div>
@@ -237,7 +237,7 @@ add({
         <div>
           <span class="lh-eyebrow">Certificates</span>
           <h2 class="bz-section-title" style="margin:10px 0 14px">A certificate you actually earn</h2>
-          <p class="lh-muted">Pass the assessment and you can claim a Certificate of Achievement showing your name, the course, completion date, your score and the pass mark, with a unique ID and a public verification page.</p>
+          <p class="lh-muted">Pass the assessment and you can claim a Boztik certificate showing your name, course, completion date, score and pass mark, with a unique ID and public verification page. Certificate wording varies by course.</p>
           <ul class="lh-outcomes" style="margin:18px 0;grid-template-columns:1fr">
             <li>Printed and downloadable as a PDF</li>
             <li>Anyone can verify it by ID — and it shows only what you consent to share</li>
@@ -409,6 +409,9 @@ add({
       <p class="lh-muted">You also get a one-time recovery code. With your reference and that code you can get a new private link; the old one then stops working. If you lose both, we cannot recover your session, because we have no email-based recovery.</p>
       <h2>What we store</h2>
       <ul class="lh-outcomes" style="grid-template-columns:1fr"><li>Your full name (required, printed on your certificate)</li><li>Your email and country, only if you provide them</li><li>Which lessons you completed, your assessment attempts and scores, and your certificates</li><li>For optional contributions: the amount, status and PayPal order reference. PayPal hosts checkout; we never see or store card details</li></ul>
+      <h2>Email verification for selected assessments</h2>
+      <p class="lh-muted">Some intermediate courses require you to verify an email address before you can start the final assessment. A six-digit code is sent only for this purpose; it expires after 15 minutes, is single-use and is locked after five incorrect entries. We do not use it for marketing. A separate keyed HMAC identifier links attempts for the same verified email without storing a second plain-text copy. The assessment limit is three started attempts per verified email and course; abandoned and timed-out attempts count too.</p>
+      <p class="lh-muted">The verification identifier and its assessment ledger are retained for up to 24 months after the last verification or assessment activity, then automatically deleted. Your email on your learner profile remains until you delete your learning session. Deleting a session removes its link to the verification record; a shared email record remains only while another learner session still uses it.</p>
       <h2>Certificate verification</h2>
       <p class="lh-muted">A certificate can be checked by its ID. By default the verification page confirms the course and completion date only. It shows your name and score only if you tick “show my details”, and you can change that later. A person holding your certificate can type the name printed on it to confirm it matches, without the page revealing a name it was not given.</p>
       <h2>Your choices</h2>

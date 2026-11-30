@@ -18,12 +18,17 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
   // Keep idempotency records bounded; daily aggregate metrics remain for reporting.
   const cutoff = Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
   const submissionLimitCutoff = Math.floor(Date.now() / 1000) - 24 * 60 * 60;
+  const learningNow = Math.floor(Date.now() / 1000);
+  // Proposed privacy retention: purge verified identities and their attempt ledgers after 24 months without activity.
+  // last_used_at is refreshed on verification and every assessment start.
+  const learningEmailRetentionCutoff = learningNow - 730 * 24 * 60 * 60;
   await env.DB.batch([
     env.DB.prepare("DELETE FROM spotlight_events WHERE created_at < ?").bind(cutoff),
     env.DB.prepare("DELETE FROM spotlight_visitors WHERE created_at < ?").bind(cutoff),
     env.DB.prepare("DELETE FROM spotlight_impressions WHERE created_at < ?").bind(cutoff),
     env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff),
-    env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(Math.floor(Date.now() / 1000))
+    env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(learningNow),
+    env.DB.prepare("DELETE FROM learning_verified_emails WHERE last_used_at < ?").bind(learningEmailRetentionCutoff)
   ]);
   console.log("maintenance", JSON.stringify(report));
 }
