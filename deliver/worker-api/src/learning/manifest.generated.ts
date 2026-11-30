@@ -150,5 +150,146 @@ export const COURSE_RULES: CourseRules[] = [
       "m10-l02",
       "m10-l03"
     ]
+  },
+  {
+    "slug": "advanced-workplace-productivity",
+    "title": "Advanced Workplace Productivity & Digital Collaboration",
+    "category": "computer-digital-skills",
+    "passMark": 70,
+    "practicalPassMark": null,
+    "questionCount": 64,
+    "questionsPerAttempt": 30,
+    "attemptPolicy": {
+      "maxAttempts": 3,
+      "requireVerifiedEmail": true
+    },
+    "certificateWording": "completion",
+    "moduleIds": [
+      "m01",
+      "m02",
+      "m03",
+      "m04",
+      "m05",
+      "m06",
+      "m07",
+      "m08"
+    ],
+    "lessonIds": [
+      "m01-l01",
+      "m01-l02",
+      "m02-l01",
+      "m02-l02",
+      "m03-l01",
+      "m03-l02",
+      "m04-l01",
+      "m04-l02",
+      "m05-l01",
+      "m05-l02",
+      "m06-l01",
+      "m06-l02",
+      "m06-l03",
+      "m07-l01",
+      "m07-l02",
+      "m08-l01",
+      "m08-l02",
+      "m08-l03"
+    ]
+  },
+  {
+    "slug": "digital-marketing-social-media",
+    "title": "Digital Marketing & Social Media Strategy",
+    "category": "business-entrepreneurship",
+    "passMark": 70,
+    "practicalPassMark": null,
+    "questionCount": 64,
+    "questionsPerAttempt": 30,
+    "attemptPolicy": {
+      "maxAttempts": 3,
+      "requireVerifiedEmail": true
+    },
+    "certificateWording": "completion",
+    "moduleIds": [
+      "m01",
+      "m02",
+      "m03",
+      "m04",
+      "m05",
+      "m06",
+      "m07",
+      "m08"
+    ],
+    "lessonIds": [
+      "m01-l01",
+      "m01-l02",
+      "m02-l01",
+      "m02-l02",
+      "m03-l01",
+      "m03-l02",
+      "m04-l01",
+      "m04-l02",
+      "m04-l03",
+      "m05-l01",
+      "m05-l02",
+      "m05-l03",
+      "m06-l01",
+      "m06-l02",
+      "m06-l03",
+      "m07-l01",
+      "m07-l02",
+      "m07-l03",
+      "m08-l01",
+      "m08-l02",
+      "m08-l03"
+    ]
+  },
+  {
+    "slug": "project-management-coordination",
+    "title": "Project Management & Professional Coordination",
+    "category": "career-professional-skills",
+    "passMark": 70,
+    "practicalPassMark": null,
+    "questionCount": 64,
+    "questionsPerAttempt": 30,
+    "attemptPolicy": {
+      "maxAttempts": 3,
+      "requireVerifiedEmail": true
+    },
+    "certificateWording": "completion",
+    "moduleIds": [
+      "m01",
+      "m02",
+      "m03",
+      "m04",
+      "m05",
+      "m06",
+      "m07",
+      "m08"
+    ],
+    "lessonIds": [
+      "m01-l01",
+      "m01-l02",
+      "m01-l03",
+      "m02-l01",
+      "m02-l02",
+      "m02-l03",
+      "m03-l01",
+      "m03-l02",
+      "m03-l03",
+      "m04-l01",
+      "m04-l02",
+      "m04-l03",
+      "m05-l01",
+      "m05-l02",
+      "m05-l03",
+      "m06-l01",
+      "m06-l02",
+      "m06-l03",
+      "m07-l01",
+      "m07-l02",
+      "m07-l03",
+      "m08-l01",
+      "m08-l02",
+      "m08-l03"
+    ]
   }
 ];

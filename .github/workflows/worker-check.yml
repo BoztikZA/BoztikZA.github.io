@@ -2,7 +2,7 @@ name: Worker API checks
 
 on:
   push:
-    branches: [main, feature/boztik-spotlight]
+    branches: [main, feature/boztik-spotlight, feat/learning-courses-4-6]
     paths:
       - "deliver/worker-api/**"
       - "learning/**"
@@ -19,6 +19,8 @@ on:
       - "creative-toolkit.html"
       - "privacy.html"
       - "deliver-v3/js/spotlight-manager.js"
+      - "deliver-v3/js/learning-manager.js"
+      - ".github/workflows/deploy-pages.yml"
       - "spotlight/**/*.js"
       - ".github/workflows/worker-check.yml"
   pull_request:
@@ -70,6 +72,7 @@ jobs:
           node --input-type=module --check < deliver-v3/js/toolkit-analytics.js
           node --check < js/toolkit-install-analytics.js
           node --input-type=module --check < deliver-v3/js/spotlight-manager.js
+          node --input-type=module --check < deliver-v3/js/learning-manager.js
           node --input-type=module --check < spotlight/spotlight.js
           node --input-type=module --check < spotlight/media.js
           node --input-type=module --check < spotlight/showcase.js
@@ -82,5 +85,7 @@ jobs:
         run: npx wrangler d1 migrations apply boztik-deliver --local
       - name: Type-check Worker
         run: npm run typecheck
+      - name: Build generated Learning Hub assets
+        run: npm run learning:build && npm run learning:pages
       - name: Run existing unit and analytics tests
         run: npm test

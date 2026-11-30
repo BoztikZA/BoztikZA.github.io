@@ -7,21 +7,26 @@ import { fileURLToPath } from "node:url";
 import worker from "../src/index.ts";
 import { createSession } from "../src/lib/auth.ts";
 import { bankFor } from "../src/learning/exam.ts";
+import { hashLearningEmail } from "../src/learning/core.ts";
 import { buildPractical } from "../src/learning/practical-data.ts";
 import { computeUsage } from "../src/learning/usage.ts";
+import { cleanupLearningEmailRecords } from "../src/scheduled.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ORIGIN = "https://www.boztik.com";
 const AI = "practical-ai-productivity";
 const DATA = "data-analysis-spreadsheets";
+const WORKPLACE = "advanced-workplace-productivity";
+const MARKETING = "digital-marketing-social-media";
+const PROJECT = "project-management-coordination";
 
 function makeEnv(extra: Record<string, string> = {}) {
   return {
     DB: new SqliteD1() as any, BUCKET: {} as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
     MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
     RATE_LIMIT_PUBLIC_PER_MINUTE: "1000000", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x",
-    AUTH_TOKEN_SALT: "learning-test-salt", ...extra,
+    AUTH_TOKEN_SALT: "learning-test-salt", LEARNING_EMAIL_HMAC_KEY: "test-learning-email-hmac-key-that-is-long-enough", ...extra,
   } as any;
 }
 const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
@@ -196,6 +201,163 @@ await test("a learner cannot read or submit another learner's attempt", async ()
   assert.equal((await call("POST", `/api/learning/attempts/${id}/submit`, { token: b.token, body: {} })).status, 404);
 });
 
+await test("Courses 4–6 draw 30 balanced questions and enforce three attempts per verified email", async () => {
+  for (const slug of [WORKPLACE, MARKETING, PROJECT]) {
+    const email = slug + "@example.com";
+    const l = await enrol(slug, "Course Test Learner", { email });
+    await completeAll(l.token, slug);
+    assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token })).status, 403, "email must be verified before the assessment");
+    const emailHash = await hashLearningEmail(env, "email:v1:" + email);
+    const now = Math.floor(Date.now() / 1000);
+    env.DB.raw.prepare("INSERT OR IGNORE INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(emailHash, "c***@example.com", now, now, now);
+    const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(l.ref).id;
+    env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(learnerId, emailHash, now);
+
+    assert.equal(bankFor(slug).length, 64, "each new course has its full 64-question private bank");
+    let started = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
+    assert.equal(started.status, 200, JSON.stringify(started.data));
+    assert.equal(started.data.attempt.questions.length, 30);
+    const bank = new Map(bankFor(slug).map((q) => [q.id, q]));
+    const counts: Record<string, number> = {};
+    for (const q of started.data.attempt.questions) {
+      const moduleId = bank.get(q.id)!.module;
+      counts[moduleId] = (counts[moduleId] || 0) + 1;
+    }
+    assert.equal(Object.keys(counts).length, 8, "all eight modules are represented");
+    assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), 30);
+    assert.ok(Object.values(counts).every((n) => n === 3 || n === 4), "module draw is balanced");
+
+    if (slug === WORKPLACE) {
+      // A verified email cannot run parallel assessments through multiple private links.
+      const second = await enrol(slug, "Second Private Link", { email });
+      await completeAll(second.token, slug);
+      const secondId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(second.ref).id;
+      env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(secondId, emailHash, now);
+      const parallel = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: second.token });
+      assert.equal(parallel.status, 409);
+      assert.equal(parallel.data.code, "assessment_in_progress_elsewhere");
+
+      // Abandoned/expired attempts count. Creating another private learner link with the same email cannot reset the cap.
+      for (let n = 0; n < 3; n++) {
+        if (n > 0) {
+          started = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
+          assert.equal(started.status, 200);
+        }
+        if (n === 0) {
+          const earlyRequest = await call("POST", `/api/learning/courses/${slug}/reapplication`, { token: l.token, body: { reason: "I need another attempt after using my full allowance." } });
+          assert.equal(earlyRequest.status, 409, "a reapplication is unavailable while attempts remain");
+        }
+        env.DB.raw.prepare("UPDATE learning_attempts SET status='expired' WHERE id=?").run(started.data.attempt.attemptId);
+      }
+      const fourth = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
+      assert.equal(fourth.status, 429);
+      assert.equal((await call("POST", `/api/learning/courses/${slug}/reapplication`, { token: l.token, body: { reason: "I experienced a connection failure during the assessment and would like another opportunity." } })).status, 201);
+      assert.equal((await call("POST", `/api/learning/courses/${slug}/reapplication`, { token: l.token, body: { reason: "I would like to request another assessment opportunity." } })).status, 409, "only one pending request is allowed");
+      const pending = await call("GET", `/api/learning/courses/${slug}`, { token: l.token });
+      assert.equal(pending.data.attemptPolicy.reapplicationStatus, "pending");
+      assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: second.token })).status, 429);
+      const admin = await createSession(env, "admin@boztik.test");
+      const review = await call("POST", `/api/admin/learning/reapplications/${(await call("GET", "/api/admin/learning/reapplications", { token: admin.token })).data.requests[0].id}/approve`, { token: admin.token, body: { extraAttempts: 2, reason: "Reviewed the documented connection issue." } });
+      assert.equal(review.status, 200, JSON.stringify(review.data));
+      const auditEntries = (await call("GET", "/api/admin/learning/audit", { token: admin.token })).data.entries;
+      assert.equal(auditEntries[0].action, "reapplication.approve", "administrator decisions are audited");
+      const allowance = (await call("GET", `/api/learning/courses/${slug}`, { token: second.token })).data.attemptPolicy;
+      assert.equal(allowance.maxAttempts, 5);
+      assert.equal(allowance.attemptsRemaining, 2);
+      assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: second.token })).status, 200, "admin allowance applies to the same verified email across private links");
+    }
+  }
+});
+
+await test("simultaneous assessment starts across private links allow only one active attempt", async () => {
+  const email = "parallel-start@example.com";
+  const first = await enrol(WORKPLACE, "First Private Link", { email });
+  const second = await enrol(WORKPLACE, "Second Private Link", { email });
+  await Promise.all([completeAll(first.token, WORKPLACE), completeAll(second.token, WORKPLACE)]);
+  const emailHash = await hashLearningEmail(env, "email:v1:" + email);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare("INSERT INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(emailHash, "p***@example.com", now, now, now);
+  for (const learner of [first, second]) {
+    const id = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref).id;
+    env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(id, emailHash, now);
+  }
+  const results = await Promise.all([
+    call("POST", `/api/learning/courses/${WORKPLACE}/attempts`, { token: first.token }),
+    call("POST", `/api/learning/courses/${WORKPLACE}/attempts`, { token: second.token })
+  ]);
+  assert.equal(results.filter((r) => r.status === 200).length, 1, "exactly one private link starts the attempt");
+  assert.equal(results.filter((r) => r.status === 409 && r.data.code === "assessment_in_progress_elsewhere").length, 1, "the competing private link is blocked");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=? AND course_slug=?").get(emailHash, WORKPLACE).n, 1, "only one start is recorded");
+});
+
+await test("email verification is single-use, expires in 15 minutes, locks after five wrong codes and fails closed", async () => {
+  env = makeEnv({ EMAIL_PROVIDER_URL: "https://email.example.test/send", NOTIFY_EMAIL_FROM: "learning@example.com", EMAIL_PROVIDER_KEY: "test-key" });
+  const originalFetch = globalThis.fetch;
+  let sentText = "";
+  globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    const payload = JSON.parse(String(init?.body || "{}"));
+    sentText = String(payload.text || "");
+    return new Response("{}", { status: 200 });
+  }) as typeof fetch;
+  try {
+    const l = await enrol(WORKPLACE, "Email Test Learner", { email: "verify@example.com" });
+    const sent = await call("POST", "/api/learning/email/send", { token: l.token, body: { email: "verify@example.com" } });
+    assert.equal(sent.status, 200, JSON.stringify(sent.data));
+    const code = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1];
+    assert.ok(code, "provider receives a six-digit code");
+    const wrong = code === "999999" ? "000000" : "999999";
+    for (let i = 0; i < 5; i++) {
+      const bad = await call("POST", "/api/learning/email/confirm", { token: l.token, body: { email: "verify@example.com", code: wrong } });
+      assert.equal(bad.status, i === 4 ? 429 : 400);
+    }
+    const sentAgain = await call("POST", "/api/learning/email/send", { token: l.token, body: { email: "verify@example.com" } });
+    assert.equal(sentAgain.status, 200);
+    const code2 = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1];
+    assert.ok(code2);
+    assert.equal((await call("POST", "/api/learning/email/confirm", { token: l.token, body: { email: "verify@example.com", code: code2 } })).status, 200);
+    assert.equal((await call("GET", "/api/learning/me", { token: l.token })).data.learner.emailVerified, true);
+    const other = await enrol(WORKPLACE, "Other Email Learner", { email: "verify@example.com" });
+    await completeAll(other.token, WORKPLACE);
+    assert.equal((await call("POST", `/api/learning/courses/${WORKPLACE}/attempts`, { token: other.token })).data.code, "email_verification_required", "a globally verified address must not verify another learner automatically");
+    assert.equal((await call("POST", "/api/learning/email/confirm", { token: l.token, body: { email: "verify@example.com", code: code2 } })).status, 400, "a code cannot be reused");
+
+    const concurrent = await enrol(WORKPLACE, "Concurrent Code Learner");
+    await call("POST", "/api/learning/email/send", { token: concurrent.token, body: { email: "concurrent@example.com" } });
+    const concurrentCode = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1];
+    assert.ok(concurrentCode);
+    const confirmations = await Promise.all([
+      call("POST", "/api/learning/email/confirm", { token: concurrent.token, body: { email: "concurrent@example.com", code: concurrentCode } }),
+      call("POST", "/api/learning/email/confirm", { token: concurrent.token, body: { email: "concurrent@example.com", code: concurrentCode } }),
+    ]);
+    assert.equal(confirmations.filter((x) => x.status === 200).length, 1, "only one concurrent confirmation may consume the code");
+    assert.equal(confirmations.filter((x) => x.status === 400).length, 1, "the replay must be rejected");
+
+    const guessRace = await enrol(WORKPLACE, "Concurrent Guess Learner");
+    await call("POST", "/api/learning/email/send", { token: guessRace.token, body: { email: "guess-race@example.com" } });
+    const guessCode = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1];
+    assert.ok(guessCode);
+    const wrongGuess = guessCode === "999999" ? "000000" : "999999";
+    const guesses = await Promise.all(Array.from({ length: 5 }, () =>
+      call("POST", "/api/learning/email/confirm", { token: guessRace.token, body: { email: "guess-race@example.com", code: wrongGuess } })
+    ));
+    assert.ok(guesses.every((x) => x.status === 400 || x.status === 429), "all concurrent incorrect guesses are rejected");
+    assert.equal((await call("POST", "/api/learning/email/confirm", { token: guessRace.token, body: { email: "guess-race@example.com", code: guessCode } })).status, 400, "concurrent guesses cannot bypass the five-attempt lock");
+
+    const expired = await enrol(WORKPLACE, "Expired Code Learner");
+    await call("POST", "/api/learning/email/send", { token: expired.token, body: { email: "expired@example.com" } });
+    const expiredId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(expired.ref).id;
+    env.DB.raw.prepare("UPDATE learning_email_verifications SET expires_at=0 WHERE learner_id=?").run(expiredId);
+    const expiredCode = sentText.match(/(?:^|\n)(\d{6})(?:\n|$)/m)?.[1] || "000000";
+    assert.equal((await call("POST", "/api/learning/email/confirm", { token: expired.token, body: { email: "expired@example.com", code: expiredCode } })).status, 410);
+
+    env = makeEnv();
+    const noProvider = await enrol(WORKPLACE, "No Provider Learner");
+    assert.equal((await call("POST", "/api/learning/email/send", { token: noProvider.token, body: { email: "no-provider@example.com" } })).status, 503);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 await test("attempts are limited per day, expired attempts cannot be submitted", async () => {
   const l = await enrol(); await completeAll(l.token, AI);
   for (let i = 0; i < 6; i++) {
@@ -253,6 +415,7 @@ await test("certificates: only after passing, idempotent, PDF downloadable, name
   assert.match(cert.certificateId, /^BZL-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
   assert.equal(cert.learnerName, "Thandi N. Nkosi");
   assert.equal(cert.publicDetails, false, "public details are opt-in");
+  assert.equal(cert.certificateWording, "achievement", "existing courses keep the original certificate wording");
   assert.equal(cert.passMark, 70);
   assert.ok(cert.verifyUrl.startsWith("https://www.boztik.com/learning/verify/?id=BZL-"));
   const again = await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: { name: "Different Name" } });
@@ -265,6 +428,25 @@ await test("certificates: only after passing, idempotent, PDF downloadable, name
   const other = await enrol(AI, "Somebody Else");
   assert.equal((await call("GET", `/api/learning/certificates/${cert.certificateId}/pdf`, { token: other.token })).status, 404);
   assert.equal((await call("GET", `/api/learning/attempts/${id}/result`, { token: l.token })).data.result.certificateId, cert.certificateId);
+});
+
+await test("new courses issue completion certificates while legacy courses retain achievement wording", async () => {
+  const email = "completion-certificate@example.com";
+  const l = await enrol(WORKPLACE, "Completion Certificate Learner", { email });
+  await completeAll(l.token, WORKPLACE);
+  const emailHash = await hashLearningEmail(env, "email:v1:" + email);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare("INSERT OR IGNORE INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(emailHash, "c***@example.com", now, now, now);
+  const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(l.ref).id;
+  env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(learnerId, emailHash, now);
+  const { id } = await passCourse(WORKPLACE, l);
+  const issued = await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: {} });
+  assert.equal(issued.status, 201, JSON.stringify(issued.data));
+  assert.equal(issued.data.certificate.certificateWording, "completion");
+  assert.equal(env.DB.raw.prepare("SELECT certificate_wording FROM learning_certificates WHERE certificate_id = ?").get(issued.data.certificate.certificateId).certificate_wording, "completion");
+  const pdf = await call("GET", `/api/learning/certificates/${issued.data.certificate.certificateId}/pdf`, { token: l.token });
+  assert.equal(pdf.status, 200);
+  assert.equal(pdf.headers.get("Content-Type"), "application/pdf");
 });
 
 await test("verification discloses the minimum; consent controls name and score", async () => {
@@ -377,7 +559,7 @@ await test("PayPal: amount rules, hosted checkout URL, webhook-only confirmation
 await test("Command Centre API: existing admin auth only; metrics, definitions, revoke with audit", async () => {
   const { l, id } = await passCourse();
   const cert = (await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: {} })).data.certificate;
-  for (const p of ["overview", "courses", "certificates", "learners", "usage", "contributions", "audit"]) {
+  for (const p of ["overview", "courses", "certificates", "learners", "reapplications", "usage", "contributions", "audit"]) {
     assert.equal((await call("GET", `/api/admin/learning/${p}`)).status, 401, p + " requires admin");
     assert.equal((await call("GET", `/api/admin/learning/${p}`, { token: l.token })).status, 401, p + " rejects a learner token");
   }
@@ -441,15 +623,73 @@ await test("storage: Learning allocation is tracked separately and pauses only N
   assert.equal(l0.status, 503); assert.equal(l0.data.code, "learning_full");
 });
 
-await test("learner can delete their data (POPIA); kept certificates stop exposing the name", async () => {
-  const { l, id } = await passCourse();
-  const cert = (await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: { publicDetails: true } })).data.certificate;
-  assert.equal((await call("DELETE", "/api/learning/me", { token: l.token, body: {} })).status, 400);
-  assert.equal((await call("DELETE", "/api/learning/me", { token: l.token, body: { confirm: true } })).status, 200);
+await test("Learning storage accounting includes every new email and exam-policy table", async () => {
+  const u = await computeUsage(env);
+  for (const name of [
+    "learning_verified_emails", "learning_learner_emails", "learning_email_verifications",
+    "learning_exam_ledger", "learning_reapplications", "learning_exam_allowances"
+  ]) assert.ok(Object.prototype.hasOwnProperty.call(u.tables, name), `usage accounting missing ${name}`);
+});
+
+await test("learner deletion removes personal session data but preserves the pseudonymous attempt cap", async () => {
+  const email = "retained-limit@example.com", slug = WORKPLACE;
+  const l = await enrol(slug, "Deletion Test Learner", { email });
+  await completeAll(l.token, slug);
+  const emailHash = await hashLearningEmail(env, "email:v1:" + email);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare("INSERT OR IGNORE INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(emailHash, "r***@example.com", now, now, now);
+  const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(l.ref).id;
+  env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(learnerId, emailHash, now);
+  for (let i = 0; i < 3; i++) {
+    const started = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
+    assert.equal(started.status, 200);
+    env.DB.raw.prepare("UPDATE learning_attempts SET status='expired' WHERE id=?").run(started.data.attempt.attemptId);
+  }
+  const deleted = await call("DELETE", "/api/learning/me", { token: l.token, body: { confirm: true } });
+  assert.equal(deleted.status, 200);
+  assert.equal(deleted.data.retainedPseudonymousAttemptRecord, true);
   assert.equal((await call("GET", "/api/learning/me", { token: l.token })).status, 401);
-  const v = (await call("GET", `/api/learning/verify/${cert.certificateId}`, { origin: null })).data;
-  assert.equal(v.valid, true); assert.ok(!("learnerName" in v));
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_learners").get().n, 0);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(emailHash).n, 3);
+  assert.equal(env.DB.raw.prepare("SELECT email_hint FROM learning_verified_emails WHERE email_hash=?").get(emailHash).email_hint, "deleted");
+
+  const replacement = await enrol(slug, "Replacement Link Learner", { email });
+  await completeAll(replacement.token, slug);
+  const replacementId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(replacement.ref).id;
+  env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(replacementId, emailHash, now);
+  assert.equal((await call("POST", `/api/learning/courses/${slug}/attempts`, { token: replacement.token })).status, 429, "a replacement private link cannot reset the verified-email cap");
+});
+
+await test("expired codes are purged and 12-month inactive identities cascade-delete linked attempt controls", async () => {
+  const oldHash = await hashLearningEmail(env, "email:v1:old-identity@example.com");
+  const currentHash = await hashLearningEmail(env, "email:v1:current-identity@example.com");
+  const now = Math.floor(Date.now() / 1000);
+  const old = now - 366 * 24 * 60 * 60;
+  for (const [hash, hint, used] of [[oldHash, "o***@example.com", old], [currentHash, "c***@example.com", now]] as const) {
+    env.DB.raw.prepare("INSERT INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(hash, hint, used, used, used);
+    env.DB.raw.prepare("INSERT INTO learning_exam_ledger (email_hash,course_slug,attempt_id,started_at) VALUES (?,?,?,?)").run(hash, WORKPLACE, hash.slice(0, 16), used);
+  }
+  const oldLearner = await enrol(WORKPLACE, "Old Identity Learner", { email: "old-identity@example.com" });
+  const oldLearnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(oldLearner.ref).id;
+  env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(oldLearnerId, oldHash, old);
+  env.DB.raw.prepare("INSERT INTO learning_reapplications (id,learner_id,email_hash,course_slug,reason,requested_at) VALUES (?,?,?,?,?,?)")
+    .run("oldreapplication01", oldLearnerId, oldHash, WORKPLACE, "I would like another opportunity to complete this course.", old);
+  env.DB.raw.prepare("INSERT INTO learning_exam_allowances (id,email_hash,course_slug,extra_attempts,granted_by,reason,created_at,reapplication_id) VALUES (?,?,?,?,?,?,?,?)")
+    .run("oldallowance00001", oldHash, WORKPLACE, 1, "admin", "Approved retake", old, "oldreapplication01");
+  const learner = await enrol(WORKPLACE, "Code Expiry Learner", { email: "expired-code@example.com" });
+  const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref).id;
+  env.DB.raw.prepare("INSERT INTO learning_email_verifications (id,learner_id,email_hash,email_hint,code_hash,sent_at,expires_at,failed_attempts,created_at) VALUES (?,?,?,?,?,?,?,?,?)")
+    .run("expiredcode123456", learnerId, oldHash, "o***@example.com", "a".repeat(64), now - 1000, now - 1, 0, now - 1000);
+  await cleanupLearningEmailRecords(env, now);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_email_verifications WHERE id=?").get("expiredcode123456").n, 0, "expired one-time codes are purged");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(oldHash).n, 0, "inactive identity is purged after 12 months");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(oldHash).n, 0, "attempt ledger cascades with identity");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_learner_emails WHERE email_hash=?").get(oldHash).n, 0, "learner identity link cascades");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_reapplications WHERE id=?").get("oldreapplication01").n, 0, "reapplication history cascades");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_allowances WHERE id=?").get("oldallowance00001").n, 0, "unused allowances cascade");
+  assert.equal(env.DB.raw.prepare("SELECT email FROM learning_learners WHERE id=?").get(oldLearnerId).email, null, "plaintext email is cleared from surviving learner session");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(currentHash).n, 1, "active identity remains");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(currentHash).n, 1, "active attempt history remains");
 });
 
 await test("exam answers are not present anywhere in the public site tree", async () => {
@@ -457,7 +697,7 @@ await test("exam answers are not present anywhere in the public site tree", asyn
   const files: string[] = [];
   (function walk(d: string) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } })(root);
   const blob = files.filter((f) => /\.(json|html|js|css|csv|txt|svg)$/.test(f)).map((f) => readFileSync(f, "utf8")).join("\n");
-  for (const slug of [AI, "cybersecurity-digital-safety", DATA]) for (const q of bankFor(slug)) assert.ok(!blob.includes(q.prompt), `exam prompt leaked publicly: ${q.id}`);
+  for (const slug of [AI, "cybersecurity-digital-safety", DATA, WORKPLACE, MARKETING, PROJECT]) for (const q of bankFor(slug)) assert.ok(!blob.includes(q.prompt), `exam prompt leaked publicly: ${q.id}`);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

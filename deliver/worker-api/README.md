@@ -109,3 +109,26 @@ Completed: the active frontend lives in `deliver-v3/` and talks only to this Wor
 backend (`deliver/`, `supabase/`) and the intermediate `deliver-v2` / `deliver/worker` builds were removed
 from the repository. Public delivery links are built from the page's own directory, so `deliver-v3/` can be
 renamed to `deliver/` later without changing the Worker.
+
+## Verified-email assessment policy (Courses 4–6)
+
+The three new intermediate courses require a verified email before the final assessment. Each verified email receives **three included started attempts per course**; an abandoned or timed-out attempt counts. A new private link or browser cannot reset the allowance. The learner must verify the address on each private learner session, even when the same email has been verified on another session. Verification codes are six digits, HMAC-hashed, single-use, expire after 15 minutes and allow five incorrect entries. The resend endpoint has a 60-second cooldown and per-session/IP throttles. Email delivery or HMAC configuration failure is fail-closed: the learner can continue lessons, but cannot start the assessment.
+
+After the included attempts are exhausted, the learner can submit a reapplication with a reason. Command Centre → Learning → Reapplications lets an administrator approve or decline it. An approval grants 1–3 additional starts to that same verified email and course; the grant is audited and applies across private links. No extra attempt is granted automatically.
+
+### Required production secret
+
+Generate a dedicated random secret of at least 32 characters and set it in Cloudflare Workers **without sharing it in chat or committing it**:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+npx wrangler secret put LEARNING_EMAIL_HMAC_KEY
+```
+
+The key must remain stable. Rotating it without a coordinated identity/ledger migration would make existing email hashes unrecognisable and could reset attempt limits. Email delivery also requires the existing `EMAIL_PROVIDER_URL`, `NOTIFY_EMAIL_FROM` and, where the provider requires it, `EMAIL_PROVIDER_KEY` settings. The Worker fails closed if the provider or HMAC key is unavailable.
+
+### Data retention
+
+No time-based retention period has been selected or approved for the keyed email identity and attempt ledger. The Worker does not automatically purge those records. Deleting a learner session removes the profile, plaintext email, private link and learner-to-email mapping, but retains the keyed pseudonymous identifier and minimal course-specific attempt ledger (course, random attempt reference and start time), plus any approved allowance, so a new private link cannot reset the three-attempt limit. The masked email hint is replaced with `deleted` when no other learner session uses that address. This identifier remains pseudonymous personal data, not fully anonymous data. Expired one-time verification codes are deleted after their 15-minute validity window.
+
+The retention period, deletion process and public privacy notice must be reviewed and approved before migration `0026_learning_exam_email_limits.sql` is applied to production.

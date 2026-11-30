@@ -1,0 +1,2821 @@
+{
+  "slug": "project-management-coordination",
+  "title": "Project Management & Professional Coordination",
+  "subtitle": "Plan, schedule, coordinate and report on projects, and build a complete project management portfolio.",
+  "category": "career-professional-skills",
+  "level": "Intermediate",
+  "summary": "Practical skills to plan, coordinate, monitor and evaluate projects at work: scope, schedules, risk, teams, reporting and lessons learned.",
+  "description": "This course teaches how to turn an idea into a managed project: writing a charter and scope, breaking work down, finding the critical path, assigning responsibilities, scoring risks, running a task board and reporting honestly to stakeholders. Predictive, agile and hybrid approaches are compared so you can choose between them. You build a complete project management portfolio around one running fictional project as your final project.",
+  "estimatedHours": "6–8 hours",
+  "outcomes": [
+    "Distinguish projects from operations and choose between predictive, agile and hybrid approaches for a given piece of work",
+    "Write a project charter, measurable objectives and a scope statement with deliverables and acceptance criteria",
+    "Build a work breakdown structure, estimate with the three-point formula and find the critical path of a small network",
+    "Plan milestones, buffers, a RACI matrix, a task allocation plan and a cost baseline with a visible contingency",
+    "Identify, score and respond to risks using avoid, mitigate, transfer and accept, with triggers and owners",
+    "Run a task board, meeting rhythm and project logs that keep decisions and changes on record",
+    "Communicate with stakeholders and write progress reports, using basic earned value measures to report cost and schedule performance",
+    "Close a project, write a completion report and capture lessons learned that others can use"
+  ],
+  "audience": [
+    "Office staff, administrators and team leaders who are asked to coordinate projects without formal training",
+    "Graduates and early-career professionals who want a practical project management portfolio",
+    "Small business owners and community or school leaders who run events, rollouts and refurbishments",
+    "Anyone moving into a coordinator or project support role"
+  ],
+  "prerequisites": "Basic computer skills and some experience of working in a team; no prior project management knowledge or specific software is required.",
+  "skills": [
+    "Project coordination",
+    "Project planning",
+    "Risk management",
+    "Resource allocation",
+    "Stakeholder communication",
+    "Project reporting",
+    "Milestone management"
+  ],
+  "finalProject": {
+    "title": "A complete project management portfolio",
+    "summary": "You will build one connected portfolio around a single mid-sized project, adding a document at the end of each module and assembling and reviewing the whole portfolio in the final module. The course uses a fictional municipal records office relocation with a rand budget, and you may substitute a real project you are allowed to plan. The result is a portfolio piece that shows how you plan, coordinate, report on and close a project.",
+    "deliverables": [
+      {
+        "title": "Project charter",
+        "description": "A one to two page document with purpose, measurable objectives, scope summary, budget, milestones, top risks and the project manager's authority."
+      },
+      {
+        "title": "Scope definition",
+        "description": "A scope statement with deliverables, acceptance criteria, exclusions, assumptions, constraints and a change request process."
+      },
+      {
+        "title": "Project timeline",
+        "description": "A work breakdown structure, three-point estimates, dependencies, a calculated critical path, a visible buffer and a baseline with milestones."
+      },
+      {
+        "title": "Task allocation plan",
+        "description": "A RACI matrix, task allocation plan, workload check and cost baseline showing who does what, when and at what cost."
+      },
+      {
+        "title": "Risk register",
+        "description": "At least ten risks written as cause, event and effect, scored, with responses, triggers, owners and a contingency plan."
+      },
+      {
+        "title": "Progress report",
+        "description": "A one-page report with a RAG status, milestones, earned value calculations, risks and decisions needed, plus a stakeholder communication plan."
+      },
+      {
+        "title": "Project completion report",
+        "description": "A closure report comparing baseline and actual results, explaining variances and recording lessons learned and open items."
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "m01",
+      "title": "Project management principles and methodologies",
+      "summary": "Understand what makes work a project, how a project moves from idea to closure, and which management approach fits which kind of work.",
+      "objectives": [
+        "Distinguish a project from routine operations and describe the main project phases",
+        "Explain how scope, time, cost and quality pull against each other",
+        "Compare predictive, agile (Scrum and Kanban) and hybrid approaches and say when each fits",
+        "Define the main project roles and draft a one-page project charter"
+      ],
+      "lessons": [
+        {
+          "id": "m01-l01",
+          "title": "What a project is and how it unfolds",
+          "minutes": 10,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A project is a temporary effort that creates something specific: a new building, a rolled-out system, a finished event. It has a start, an end and a result that did not exist before. Running a municipal records office every day is **operations**. Moving that office to a new building by a fixed date is a **project**."
+            },
+            {
+              "type": "p",
+              "text": "The difference matters because the two kinds of work need different management. Operations repeat, so you refine a routine. A project is done once, so you must plan the path, watch it closely and close it down when the result is delivered."
+            },
+            {
+              "type": "table",
+              "caption": "Projects compared with operations",
+              "headers": [
+                "Feature",
+                "Project",
+                "Operations"
+              ],
+              "rows": [
+                [
+                  "Duration",
+                  "Has a planned end date",
+                  "Continues indefinitely"
+                ],
+                [
+                  "Output",
+                  "A unique result or change",
+                  "Repeated products or services"
+                ],
+                [
+                  "Team",
+                  "Assembled for the work, often borrowed from other duties",
+                  "Stable teams in set roles"
+                ],
+                [
+                  "Main risk",
+                  "Not finishing on time, within budget and to the agreed standard",
+                  "Falling output quality or efficiency over time"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "The life of a project"
+            },
+            {
+              "type": "p",
+              "text": "Most projects pass through the same four stages, whatever the industry. The names change between organisations, but the logic holds."
+            },
+            {
+              "type": "steps",
+              "title": "The project life cycle",
+              "items": [
+                {
+                  "title": "Initiate",
+                  "text": "Confirm that the project is worth doing, name a sponsor and write a charter that authorises the work."
+                },
+                {
+                  "title": "Plan",
+                  "text": "Define scope, build the schedule, estimate cost, assign people and identify risks."
+                },
+                {
+                  "title": "Execute and monitor",
+                  "text": "Do the work while tracking progress, spending and risks against the plan, and correcting course."
+                },
+                {
+                  "title": "Close",
+                  "text": "Confirm that the result is accepted, hand it over, release the team and record what was learned."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Monitoring is not a separate phase that happens after the work. It runs alongside execution from the first week. A project manager who only checks progress at the end finds out about problems when they can no longer be fixed cheaply."
+            },
+            {
+              "type": "h",
+              "text": "Pulling in different directions"
+            },
+            {
+              "type": "p",
+              "text": "Every project balances **scope** (what will be delivered), **time** (when), **cost** (how much) and **quality** (how well). Change one and at least one other feels it. Add extra shelving bays to the plan and cost rises or the date slips. Cut the budget and either scope or quality must give. Experienced coordinators say this out loud when a sponsor asks for more, faster and cheaper all at once."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "The running project in this course",
+              "text": "Throughout this course you will plan one fictional project: relocating the Records Office of the Mbali Local Municipality from an old annex to a renovated library building. The approved budget is R1 850 000, the office serves the public daily, and about 640 archive boxes and 38 filing cabinets must move without losing a single file. Every portfolio checkpoint builds on this project, and you can swap in a real project from your own workplace or school if you prefer."
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Success is more than finishing",
+              "text": "A project that is delivered on time and on budget but that nobody can use has failed. Judge success by whether the result delivers the benefit the sponsor wanted, as well as by the date and the budget."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c1",
+              "kind": "single",
+              "prompt": "A school wants to run its yearly timetable, which is built the same way every January. Which description fits best?",
+              "options": [
+                "A project, because it has a deadline each year",
+                "Operations, because it is a repeated routine with no unique end result",
+                "A project, because several teachers are involved",
+                "Operations, because it costs less than a major purchase"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Repeating the same routine each cycle is operations. A deadline or a team alone does not make work a project; a temporary effort that creates something unique does."
+            }
+          ]
+        },
+        {
+          "id": "m01-l02",
+          "title": "Predictive, agile and hybrid approaches",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A **methodology** is a way of organising the work. No single approach suits every project. The honest question is not which approach is best but which one fits the kind of work, the level of certainty and the people involved."
+            },
+            {
+              "type": "h",
+              "text": "Predictive (waterfall)"
+            },
+            {
+              "type": "p",
+              "text": "A predictive approach plans most of the work up front and then executes in order: requirements, design, build, test, hand over. It suits projects where the result is well understood and change is costly, such as constructing a building, moving an office or installing equipment. Its strength is clarity about cost and dates. Its weakness is that late changes are expensive and feedback comes late."
+            },
+            {
+              "type": "h",
+              "text": "Agile: Scrum and Kanban"
+            },
+            {
+              "type": "p",
+              "text": "Agile approaches deliver in small increments and adjust based on feedback. They suit work where the requirements are uncertain and users can react to working versions, such as software, websites or a new service design."
+            },
+            {
+              "type": "p",
+              "text": "**Scrum** organises work into fixed short cycles called sprints, commonly one to four weeks. A product owner orders a backlog of work by value. The team takes a slice of the backlog into the sprint, meets briefly each day, shows the finished work at a sprint review and discusses how to improve at a retrospective. A Scrum Master helps the team follow the process and removes obstacles."
+            },
+            {
+              "type": "p",
+              "text": "**Kanban** has no fixed cycles. Work items sit on a board with columns such as To do, Doing and Done, and the team limits how many items can be in Doing at once. Limits expose bottlenecks, because a full column forces people to finish work before starting more. Kanban suits a steady flow of varied requests, such as an IT support queue."
+            },
+            {
+              "type": "h",
+              "text": "Hybrid"
+            },
+            {
+              "type": "p",
+              "text": "A hybrid approach mixes methods. A common pattern is a predictive frame (fixed budget, major milestones, formal approvals) with agile working inside parts of it, such as two-week sprints to configure a booking system within a construction-style budget. Hybrid is not a compromise to avoid choosing. It is a deliberate decision to match each part of the project to the way that part is best managed."
+            },
+            {
+              "type": "table",
+              "caption": "Choosing an approach",
+              "headers": [
+                "Situation",
+                "Likely fit",
+                "Why"
+              ],
+              "rows": [
+                [
+                  "Office relocation with a fixed date and fixed cost",
+                  "Predictive",
+                  "Requirements are clear and rework is costly"
+                ],
+                [
+                  "A community hall booking app whose users have not seen one before",
+                  "Agile (Scrum)",
+                  "Feedback on early versions will shape what is built"
+                ],
+                [
+                  "A steady stream of small support requests",
+                  "Kanban",
+                  "Work arrives continuously, so flow matters more than cycles"
+                ],
+                [
+                  "A school registration rollout with a fixed term-start date but uncertain parent behaviour",
+                  "Hybrid",
+                  "Fixed date and budget, with iterative improvement of forms and help sessions"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Common mistakes",
+              "text": "Calling a project agile because nobody wrote a plan is not agility, it is a lack of planning. Applying a rigid predictive plan to a problem nobody understands yet is just as risky. Choose the approach on purpose and write down why."
+            },
+            {
+              "type": "p",
+              "text": "Even a predictive project can borrow agile habits. The records office relocation will use a Kanban board to coordinate daily tasks, while its major gates stay predictive."
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c1",
+              "kind": "single",
+              "prompt": "A team is building a web tool for a user group that is unsure what it needs, and the sponsor accepts that features may change as users react. Which approach fits most naturally?",
+              "options": [
+                "Predictive, with a locked specification signed at the start",
+                "Agile, delivering small working increments and adjusting after feedback",
+                "No method at all, to keep things flexible",
+                "Operations management, because the tool will be used every day"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Uncertain requirements and willingness to change favour short increments with feedback. A locked specification suits work where requirements are well understood."
+            }
+          ]
+        },
+        {
+          "id": "m01-l03",
+          "title": "Roles, governance and the project charter",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Projects fail through confusion about who decides as often as through technical problems. Before planning detailed work, settle the roles and the authority behind the project."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Sponsor:** the senior person who wants the result, owns the business case, releases funds and clears blockers. Usually this person is not in the day-to-day work.",
+                "**Project manager (or coordinator):** plans, coordinates, monitors and reports. Responsible for delivery but often without line authority over team members.",
+                "**Team members:** do the work. Often they report to a different manager in their normal job, which is why agreements on their time matter.",
+                "**Stakeholders:** anyone affected by the project or able to affect it, from the public who use the counter to the finance office that pays invoices."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "**Governance** means the rules for decisions: who approves changes, who may spend what, how problems are escalated, and how often a steering group meets. For a small project it can be as simple as one line: the PM decides anything under R10 000 and within the plan; the sponsor decides everything else."
+            },
+            {
+              "type": "h",
+              "text": "The project charter"
+            },
+            {
+              "type": "p",
+              "text": "The **charter** is a short document that formally authorises the project and gives the PM the authority to start. It is signed by the sponsor, and it answers the questions everyone will ask later: why, what, by when, for how much, who, and what could go wrong. Keep it to one or two pages. If it needs ten, the thinking is not finished."
+            },
+            {
+              "type": "code",
+              "label": "Template: project charter",
+              "text": "PROJECT CHARTER\nProject name:\nSponsor:                        Project manager:\nDate prepared:                  Version:\n\n1. Background and purpose (why is this project needed?)\n2. Objectives (what will be true when it succeeds? make them measurable)\n3. High-level scope: in scope / out of scope\n4. Key deliverables\n5. Major milestones and target completion date\n6. Budget summary (approved amount, contingency)\n7. Team and key stakeholders\n8. Main assumptions and constraints\n9. Top risks (3-5)\n10. Success measures and how acceptance will be decided\n11. Authority: what the PM may decide, what needs sponsor approval\n\nApproval:\nSponsor signature / date:\nProject manager signature / date:"
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Charter extract for the Records Office relocation",
+              "text": "Purpose: the annex has a failing roof and limited space, and public service must continue. Objective: reopen the Records Office at the library building by the end of week 9, with all 640 boxes and 38 cabinets located and indexed, and no more than 3 working days of closed counter service. Budget: R1 850 000 including R150 000 contingency. Authority: the PM may move money between budget lines up to R20 000; larger changes go to the Director of Corporate Services."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Write the charter with the sponsor, not for the sponsor",
+              "text": "A charter drafted alone and emailed for signature often hides disagreements. Sit down with the sponsor, read the objectives aloud and ask: if we delivered exactly this, would you call it a success?"
+            },
+            {
+              "type": "exercise",
+              "title": "Portfolio checkpoint: draft your project charter",
+              "intro": "Start the portfolio you will build across this course. Use the running Records Office project, or a real project from your workplace, school or community that you are allowed to plan.",
+              "tasks": [
+                "Copy the charter template into a document and fill in the project name, sponsor and your role.",
+                "Write the purpose in three sentences or fewer: the problem, who is affected, and what changes when the project succeeds.",
+                "Write three measurable objectives, each with a number or a date.",
+                "List in-scope and out-of-scope items, five of each at most.",
+                "Add a budget figure in rand, a target end date, and three assumptions you are making.",
+                "List the top three risks and the decisions you, as project manager, may make without approval."
+              ],
+              "reflection": "Which statement in your charter would the sponsor be most likely to dispute, and what could you do now to resolve it?"
+            },
+            {
+              "type": "check",
+              "id": "m01-l03-c1",
+              "kind": "multi",
+              "prompt": "Which items belong in a project charter? Select all that apply.",
+              "options": [
+                "Measurable objectives and a target completion date",
+                "The authority the project manager has to make decisions",
+                "A daily list of tasks for every team member",
+                "Top risks and the budget summary"
+              ],
+              "correct": [
+                0,
+                1,
+                3
+              ],
+              "explain": "A charter is a short authorising document covering purpose, objectives, scope, budget, risks and authority. Daily task lists belong in the detailed plan, not the charter."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "title": "Project objectives, scope and deliverables",
+      "summary": "Turn a vague request into clear objectives, a written scope and deliverables with acceptance criteria, then protect that scope as the project runs.",
+      "objectives": [
+        "Write objectives that are specific, measurable and time-bound, and separate outputs from outcomes",
+        "Draft a scope statement with inclusions, exclusions, assumptions and constraints",
+        "Define deliverables with acceptance criteria that two people would judge the same way",
+        "Handle a change request through a simple change-control process"
+      ],
+      "lessons": [
+        {
+          "id": "m02-l01",
+          "title": "From a vague request to clear objectives",
+          "minutes": 10,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Most projects begin as a sentence from a manager: 'We need to sort out the records office.' That sentence is a wish, not an objective. Your first job is to turn it into statements that a team can aim at and a sponsor can judge."
+            },
+            {
+              "type": "h",
+              "text": "Outputs and outcomes"
+            },
+            {
+              "type": "p",
+              "text": "An **output** is a thing the project produces: a moved archive, a trained team, a new booking form. An **outcome** is the change in the world that the output is meant to cause: residents get their records faster, the school registers learners without queues. Sponsors care about outcomes, project teams control outputs. Good objectives link the two, so the team knows why each output matters."
+            },
+            {
+              "type": "p",
+              "text": "A useful test for any objective is the **SMART** check: it should be specific, measurable, achievable with the resources you have, relevant to the sponsor's need and bound by a date. Do not treat the letters as a ritual. Treat them as questions you ask until the answers are written down."
+            },
+            {
+              "type": "table",
+              "caption": "Weak and strong objectives",
+              "headers": [
+                "Weak objective",
+                "Problem",
+                "Stronger version"
+              ],
+              "rows": [
+                [
+                  "Improve the records move",
+                  "No measure, no date",
+                  "Reopen the Records Office at the library building by the end of week 9"
+                ],
+                [
+                  "Keep files safe",
+                  "Cannot be judged",
+                  "Locate and index 100% of 640 archive boxes in the register before the move, and reconcile them after it"
+                ],
+                [
+                  "Minimise downtime",
+                  "'Minimise' has no limit",
+                  "Close the public counter for no more than 3 working days"
+                ],
+                [
+                  "Make staff happy",
+                  "Not within project control",
+                  "Train all 12 staff on the new layout and access rules before reopening"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Why the third row matters",
+              "text": "A sponsor who hears 'minimise downtime' will expect zero. The project team will understand 'a few days'. Both are disappointed on day four. Writing '3 working days' forces the argument to happen in planning, when it is cheap, and makes the trade-off visible: a shorter closure usually costs more, for example weekend overtime for the removal crew."
+            },
+            {
+              "type": "h",
+              "text": "A short method for drafting objectives"
+            },
+            {
+              "type": "steps",
+              "title": "Drafting objectives",
+              "items": [
+                {
+                  "title": "Start from the problem",
+                  "text": "Write one sentence on what is wrong or missing today and who feels it."
+                },
+                {
+                  "title": "Ask what success looks like",
+                  "text": "Ask the sponsor to describe a good outcome one month after delivery. Note any numbers or dates they mention."
+                },
+                {
+                  "title": "Write three to five objectives",
+                  "text": "Each should pass the SMART questions. Keep the list short, because ten objectives means none is a priority."
+                },
+                {
+                  "title": "Rank them",
+                  "text": "Ask which objective wins when two conflict. Record the answer in the charter."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Success criteria",
+              "text": "For each objective add a **success criterion**: how and by whom it will be checked. 'Register reconciled by the Records Manager, signed off by the Director' is checkable. 'Looks complete' is not."
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c1",
+              "kind": "single",
+              "prompt": "Which of these is an outcome, rather than an output?",
+              "options": [
+                "A completed list of all archive boxes",
+                "A signed removal contract",
+                "Residents receive requested records faster than before",
+                "A trained team of twelve staff"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "An outcome is a change in the world that the outputs are meant to cause, here faster service to residents. The list, the contract and the training are outputs the project produces."
+            }
+          ]
+        },
+        {
+          "id": "m02-l02",
+          "title": "Scope statements and deliverables",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Scope** is the boundary around the work. It says what the project will deliver, and just as importantly what it will not. The **scope statement** is the written description of that boundary. Deliverables are the specific things inside it."
+            },
+            {
+              "type": "p",
+              "text": "Teams often argue about scope in month three because nobody wrote down in week one that the Records Office would not digitise old files. The result is a dispute, not because anybody lied, but because everybody assumed something different."
+            },
+            {
+              "type": "h",
+              "text": "What a scope statement contains"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Project description:** a short summary of the result.",
+                "**Deliverables:** the tangible products or services handed over.",
+                "**Acceptance criteria:** how each deliverable will be judged complete.",
+                "**Exclusions:** what is deliberately out, stated plainly.",
+                "**Assumptions and constraints:** what you believe to be true, and the fixed limits on the project."
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Deliverables and acceptance criteria"
+            },
+            {
+              "type": "p",
+              "text": "A deliverable needs an acceptance criterion that two different people would apply the same way. 'Shelving installed' is vague. 'All 24 shelving bays installed, load-tested to the supplier specification and signed off by the Facilities Coordinator' leaves little room for argument. Write the criterion before the work starts, since agreeing on it afterwards is much harder."
+            },
+            {
+              "type": "code",
+              "label": "Template: scope statement",
+              "text": "SCOPE STATEMENT\nProject:                         Version / date:\n\nDescription (2-3 sentences):\n\nDeliverables and acceptance criteria\nID   Deliverable                  Acceptance criterion                 Accepted by\nD1\nD2\nD3\n\nIn scope:\n-\n-\nOut of scope:\n-\n-\nAssumptions (we believe these are true):\n-\nConstraints (fixed limits: date, budget, rules, people):\n-\nDependencies on other teams or suppliers:\n-"
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Records Office relocation: scope extract",
+              "text": "D1: 24 shelving bays installed at the library building. Criterion: load-tested to supplier specification and signed off by the Facilities Coordinator. D2: 640 boxes and 38 cabinets moved and shelved. Criterion: 100% of items reconciled against the register within 5 working days of the move, with discrepancies logged. D3: Public counter reopened. Criterion: first resident served from the new counter, confirmed by the Records Manager. Out of scope: digitising old files, changes to retention rules, decorating the public waiting area."
+            },
+            {
+              "type": "p",
+              "text": "Notice that the exclusions are as specific as the inclusions. Digitising old files is a perfectly good project, but it is a different one with a different budget."
+            },
+            {
+              "type": "exercise",
+              "title": "Portfolio checkpoint: write your scope definition",
+              "intro": "Continue your portfolio using the same project as your charter. The scope definition must agree with the charter. If you find a conflict, fix the charter and note the change.",
+              "tasks": [
+                "Copy the scope statement template and write a two-sentence project description.",
+                "List between four and eight deliverables, each with an ID and an acceptance criterion that two people could apply the same way.",
+                "Write at least five items under out of scope, including one that a stakeholder would reasonably expect to be in.",
+                "List four assumptions and three constraints, with the date, budget and one other limit among the constraints.",
+                "Name who accepts each deliverable."
+              ],
+              "reflection": "Which deliverable has the weakest acceptance criterion, and how would a disagreement about it show up late in the project?"
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c1",
+              "kind": "single",
+              "prompt": "Which acceptance criterion is best written?",
+              "options": [
+                "The cabinets are moved properly",
+                "All 38 cabinets are in place in the new room and the Records Manager has confirmed they are locked and labelled",
+                "The move is finished soon after the weekend",
+                "Staff are satisfied with the cabinets"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A good criterion can be checked by two people with the same result: it has a count, a place, a condition and a named person. The others are open to opinion."
+            }
+          ]
+        },
+        {
+          "id": "m02-l03",
+          "title": "Protecting scope and handling change",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Scope rarely stays still. A councillor asks for a wheelchair ramp on the new counter. A supplier substitutes a different product. A team member suggests that while the cabinets are being moved, they might as well be repainted. Each request sounds small. Together they are called **scope creep**: the slow growth of the work without a matching change in time, budget or approval."
+            },
+            {
+              "type": "p",
+              "text": "The answer is not to refuse every change. Some changes are necessary, and a ramp may be a legal or ethical requirement. The answer is to make change a decision, with its consequences visible, rather than something that just happens."
+            },
+            {
+              "type": "steps",
+              "title": "A simple change-control process",
+              "items": [
+                {
+                  "title": "Record the request",
+                  "text": "Write it down: who asked, what changes, and why. Verbal requests count too."
+                },
+                {
+                  "title": "Assess the impact",
+                  "text": "Estimate the effect on scope, schedule, cost, quality and risk. Involve the people who know the work."
+                },
+                {
+                  "title": "Decide",
+                  "text": "Compare the impact to the PM's authority in the charter. Small changes within authority are approved by the PM. Others go to the sponsor or steering group."
+                },
+                {
+                  "title": "Update the plan",
+                  "text": "If approved, change the scope statement, schedule and budget, and re-issue them with a new version number."
+                },
+                {
+                  "title": "Tell people",
+                  "text": "Inform everyone who is affected, including those whose work does not change but who rely on the date."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "label": "Template: change request",
+              "text": "CHANGE REQUEST\nReference: CR-001            Date raised:\nRequested by:                Raised via (meeting/email/call):\n\nDescription of the change:\nReason (what problem or opportunity does it address?):\n\nImpact assessment\nScope:\nSchedule (days added or removed):\nCost (rand):\nQuality / risk:\n\nOptions considered:\nRecommendation:\n\nDecision:  Approved / Rejected / Deferred     Decided by:      Date:\nPlan documents updated (list versions):"
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "A ramp request, handled",
+              "text": "In week 4 the Mayoral Committee asks for a ramp at the new public counter. Impact: R38 000, plus 3 working days because the joinery order can only be placed after the design is changed. Cost exceeds the PM's R20 000 authority, so the sponsor decides. She approves it, drawing R38 000 from the contingency reserve and moving the shelving installation start by 3 days, which the PM checks against the critical path before agreeing. The scope statement becomes version 1.1."
+            },
+            {
+              "type": "h",
+              "text": "Assumptions and constraints"
+            },
+            {
+              "type": "p",
+              "text": "A **constraint** is a fixed limit: the budget ceiling, the date the old lease ends, the rules your organisation must follow. An **assumption** is something you treat as true without proof: that the contractor can start in week 3, that the building's electricity supply will be ready. Assumptions are quiet risks. Record each one, name who will confirm it and by when. When an assumption turns out false, it moves from your scope statement to your risk register, and your plan changes."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Gold plating",
+              "text": "Scope creep can come from inside the team too. Adding unrequested extras, known as gold plating, consumes time and budget and adds things that must be tested and maintained. Deliver to the agreed criteria. If you see a worthwhile extra, propose it as a change request."
+            },
+            {
+              "type": "check",
+              "id": "m02-l03-c1",
+              "kind": "single",
+              "prompt": "A team member suggests adding a small extra feature to the work because it would 'only take a day'. What should the project manager do?",
+              "options": [
+                "Approve it quietly, since one day makes no difference",
+                "Refuse it, because all change requests are harmful",
+                "Record it as a change request and assess its effect on scope, time, cost and risk before deciding",
+                "Ask the team member to do it in the evening so the schedule is untouched"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Small changes still need to be visible and assessed. Some will be worth doing, but the decision should be explicit and the plan updated if it is approved."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "title": "Project planning and scheduling",
+      "summary": "Break the scope into a work breakdown structure, estimate durations, find the critical path and build a schedule with sensible buffers.",
+      "objectives": [
+        "Build a work breakdown structure that covers the whole scope and nothing more",
+        "Estimate activity durations using analogous, bottom-up and three-point techniques",
+        "Calculate earliest and latest dates, float and the critical path for a small network",
+        "Build a baseline timeline with milestones and sensible buffers"
+      ],
+      "lessons": [
+        {
+          "id": "m03-l01",
+          "title": "Work breakdown and estimating",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A schedule is only as good as the list of work behind it. The standard way to build that list is a **work breakdown structure (WBS)**: you divide the scope into major groups of deliverables, then divide each group into smaller pieces until each piece can be estimated, assigned and tracked."
+            },
+            {
+              "type": "p",
+              "text": "A good WBS follows the **100% rule**: the pieces at each level add up to the whole scope above them, with nothing missing and nothing extra. If the scope statement says the counter reopens, then somewhere in the WBS there must be work that makes the counter reopen. A WBS organises deliverables and work packages, not dates. Sequencing comes later."
+            },
+            {
+              "type": "code",
+              "label": "Example: WBS outline for the Records Office relocation",
+              "text": "1 Project management\n  1.1 Charter, scope and plan\n  1.2 Monitoring and reporting\n  1.3 Closure\n2 Facility readiness\n  2.1 Order and deliver shelving\n  2.2 Install shelving and power points\n  2.3 Install network and access control\n3 Procurement\n  3.1 Appoint removal contractor\n4 Records preparation\n  4.1 Audit and index boxes and cabinets\n  4.2 Label and pack\n5 Move\n  5.1 Move and shelve records\n  5.2 Reconcile against the register\n6 Reopening\n  6.1 Staff training\n  6.2 Public notice and signage\n  6.3 Counter reopening and handover"
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "How small is small enough?",
+              "text": "Stop dividing when a piece has one owner, a clear finished state and an estimate you could defend. A common practitioner guide is work that takes from a day to a couple of weeks. Much smaller and you will spend more time tracking than working."
+            },
+            {
+              "type": "h",
+              "text": "Estimating durations"
+            },
+            {
+              "type": "table",
+              "caption": "Estimation techniques",
+              "headers": [
+                "Technique",
+                "How it works",
+                "Best used when"
+              ],
+              "rows": [
+                [
+                  "Analogous",
+                  "Use the actual duration of a similar past task",
+                  "Early planning, with little detail and good records of past work"
+                ],
+                [
+                  "Bottom-up",
+                  "Estimate each small task and add them",
+                  "Detailed planning, when the work is well understood"
+                ],
+                [
+                  "Expert judgement",
+                  "Ask the people who will do the work",
+                  "Always, as a check on other methods"
+                ],
+                [
+                  "Three-point",
+                  "Estimate optimistic, most likely and pessimistic times and combine them",
+                  "Uncertain tasks where the range is wide"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "**Three-point estimation** accepts that one number hides the uncertainty. You ask for an optimistic time (O), a most likely time (M) and a pessimistic time (P), then compute a weighted average: **Expected = (O + 4M + P) / 6**. A rough measure of the spread is **(P - O) / 6**."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: installing the shelving",
+              "text": "The supplier's installer says: best case 4 days, most likely 5 days, worst case 12 days if the floor needs levelling. Expected duration = (4 + 4 x 5 + 12) / 6 = 36 / 6 = 6 days. The spread is (12 - 4) / 6 = 1.3 days, so the plan uses 6 days and notes that the task carries more uncertainty than a task with a narrow range."
+            },
+            {
+              "type": "p",
+              "text": "Ask the person doing the work, and ask for the range before the single number. People asked for one number tend to give the figure they hope for, and then feel bound to defend it."
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c1",
+              "kind": "single",
+              "prompt": "A task has an optimistic estimate of 2 days, a most likely estimate of 5 days and a pessimistic estimate of 14 days. What is the three-point expected duration?",
+              "options": [
+                "5 days",
+                "6 days",
+                "7 days",
+                "8 days"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Expected = (2 + 4 x 5 + 14) / 6 = 36 / 6 = 6 days. The simple average of the three numbers would be 7, and the most likely value alone would be 5, so both ignore the weighting."
+            }
+          ]
+        },
+        {
+          "id": "m03-l02",
+          "title": "Dependencies and the critical path",
+          "minutes": 14,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Once activities have durations, you decide their order. A **dependency** is a rule about which activity must happen before which. The most common type is finish-to-start: shelving cannot be installed until it has been delivered. Others exist, such as start-to-start, where two activities begin together, but finish-to-start covers most office-level planning."
+            },
+            {
+              "type": "p",
+              "text": "Dependencies come in three flavours worth naming. **Logical** ones follow from the work itself (you cannot move records onto shelves that do not exist). **Resource** ones arise because the same person or crew cannot do two things at once. **External** ones depend on someone outside the project, such as a supplier's delivery date or a municipal approval. External dependencies deserve extra attention because you cannot control them."
+            },
+            {
+              "type": "h",
+              "text": "The critical path"
+            },
+            {
+              "type": "p",
+              "text": "The **critical path** is the longest chain of dependent activities from start to finish. It sets the shortest possible project duration. Any delay to an activity on it delays the whole project unless something else is fixed. Activities off the critical path have **float**, also called slack: time they can slip without moving the end date."
+            },
+            {
+              "type": "table",
+              "caption": "Simplified move chain from the Records Office project (durations in working days)",
+              "headers": [
+                "ID",
+                "Activity",
+                "Days",
+                "Depends on"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "Sign off scope and budget",
+                  "3",
+                  "None"
+                ],
+                [
+                  "B",
+                  "Appoint removal contractor",
+                  "12",
+                  "A"
+                ],
+                [
+                  "C",
+                  "Order and deliver shelving",
+                  "15",
+                  "A"
+                ],
+                [
+                  "D",
+                  "Install shelving and power points",
+                  "6",
+                  "C"
+                ],
+                [
+                  "E",
+                  "Audit and label records",
+                  "14",
+                  "A"
+                ],
+                [
+                  "F",
+                  "Install network and access control",
+                  "5",
+                  "D"
+                ],
+                [
+                  "G",
+                  "Pack and move",
+                  "4",
+                  "B, E, F"
+                ],
+                [
+                  "H",
+                  "Unpack, verify and reopen",
+                  "3",
+                  "G"
+                ]
+              ]
+            },
+            {
+              "type": "steps",
+              "title": "Finding the critical path",
+              "items": [
+                {
+                  "title": "Forward pass",
+                  "text": "Starting from day 0, calculate each activity's earliest start (the latest earliest-finish of its predecessors) and earliest finish (start plus duration)."
+                },
+                {
+                  "title": "Backward pass",
+                  "text": "Starting from the project end, calculate each activity's latest finish (the earliest of its successors' latest starts) and latest start (latest finish minus duration)."
+                },
+                {
+                  "title": "Calculate float",
+                  "text": "Float = latest start - earliest start. Activities with zero float are critical."
+                },
+                {
+                  "title": "Read the chain",
+                  "text": "Link the zero-float activities. That chain is the critical path."
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "caption": "Results",
+              "headers": [
+                "ID",
+                "Earliest start",
+                "Earliest finish",
+                "Latest finish",
+                "Float"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "0",
+                  "3",
+                  "3",
+                  "0"
+                ],
+                [
+                  "B",
+                  "3",
+                  "15",
+                  "29",
+                  "14"
+                ],
+                [
+                  "C",
+                  "3",
+                  "18",
+                  "18",
+                  "0"
+                ],
+                [
+                  "D",
+                  "18",
+                  "24",
+                  "24",
+                  "0"
+                ],
+                [
+                  "E",
+                  "3",
+                  "17",
+                  "29",
+                  "12"
+                ],
+                [
+                  "F",
+                  "24",
+                  "29",
+                  "29",
+                  "0"
+                ],
+                [
+                  "G",
+                  "29",
+                  "33",
+                  "33",
+                  "0"
+                ],
+                [
+                  "H",
+                  "33",
+                  "36",
+                  "36",
+                  "0"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The paths are A-B-G-H at 22 days, A-E-G-H at 24 days and A-C-D-F-G-H at 36 days. The longest, A-C-D-F-G-H, is the critical path: 3 + 15 + 6 + 5 + 4 + 3 = 36 working days. Activity G cannot start until F ends on day 29, even though the contractor and the records audit are ready by days 15 and 17."
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "What the critical path tells you",
+              "text": "Put your attention and your best people on the critical path, because a day lost there is a day lost for the whole project. Floating activities can be scheduled to even out workload, but once their float is used up they become critical. Here, the contractor appointment (float 14 days) can slip two weeks and nothing changes, but a 3-day delay to the shelving delivery delays reopening by 3 days."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "The critical path moves",
+              "text": "Suppose you found a way to cut 14 days from the shelving chain. The project would shorten by only 12 days, because the audit path (A-E-G-H, 24 days) would become the longest. The critical path shifts and further savings on the old chain gain nothing. Recalculate after every significant change."
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c1",
+              "kind": "single",
+              "prompt": "In the example network, the contractor appointment (activity B) has 14 days of float. What happens if it takes 20 days instead of 12?",
+              "options": [
+                "The project finishes 8 days later",
+                "The project finishes 6 days later",
+                "Nothing changes to the end date, because the 8-day slip is less than the float",
+                "The critical path switches to include activity B immediately"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "B can slip by up to 14 days without delaying anything. An 8-day slip uses part of its float, so the end date holds, but the float remaining falls to 6 days."
+            }
+          ]
+        },
+        {
+          "id": "m03-l03",
+          "title": "Building a schedule with buffers",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "With the WBS, estimates and dependencies in hand, you can assemble the schedule. Most people present it as a **Gantt chart**: bars on a calendar, one per activity, with milestones as diamonds and arrows for dependencies. A spreadsheet, a whiteboard or a project tool can all do this. The tool matters less than the logic behind it."
+            },
+            {
+              "type": "h",
+              "text": "Turning working days into dates"
+            },
+            {
+              "type": "p",
+              "text": "The critical path above is counted in working days. Convert to calendar dates by counting only the days your team actually works, then remove public holidays and any shutdown periods. South African planners also note school holidays when training involves teachers, and the financial year-end when procurement is slow. Write the working calendar at the top of the schedule so readers know what the days mean."
+            },
+            {
+              "type": "h",
+              "text": "Buffers and contingency"
+            },
+            {
+              "type": "p",
+              "text": "Estimates are never exact, so a realistic schedule has room to absorb surprises. There are two common ways to hold that room."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Padding each task:** every owner adds a little. This works badly, because people tend to use whatever time they are given, so the padding disappears.",
+                "**A visible project buffer:** estimates stay honest and a separate block of time, often at the end or before a hard deadline, is reserved and managed by the project manager. Everyone can see when it is being consumed."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Money works the same way: keep the **contingency reserve** (R150 000 in the running project) as an explicit line that the PM controls, not hidden inside each budget line."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Buffers on the Records Office timeline",
+              "text": "The critical chain takes 36 working days from the start. The PM adds a visible 5-day buffer before reopening, covering load-shedding on move days, a possible late shelving delivery and a re-check of the register. Reopening is planned for day 41, inside the week 9 target in the charter, which leaves a few spare days for public holidays. If the buffer is half used by the end of the shelving installation, that is the signal to look for recovery options."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Plan for what you already know",
+              "text": "Supplier lead times, public notice periods for a service closure and approval cycles are all known delays. Add them as activities in the schedule rather than as hopeful footnotes. For load-shedding, schedule the move on days with generator support, or add a half-day allowance per move day for interrupted lifting equipment."
+            },
+            {
+              "type": "h",
+              "text": "Fix the baseline"
+            },
+            {
+              "type": "p",
+              "text": "When the sponsor approves the schedule, save it as the **baseline**. All later progress is compared with this fixed version. If you quietly adjust the plan each week, you can never show how the project drifted. Changes go through change control, and the baseline is re-issued with a version number."
+            },
+            {
+              "type": "exercise",
+              "title": "Portfolio checkpoint: build your project timeline",
+              "intro": "Using the scope definition from Module 2, create the schedule for your project in a spreadsheet or a free planning tool.",
+              "tasks": [
+                "Write a WBS outline with at least 12 work packages, checking each against the scope statement.",
+                "Estimate each work package, using the three-point formula for at least three uncertain ones. Show your arithmetic.",
+                "List the dependencies and mark any that are external.",
+                "Calculate earliest start, earliest finish, latest finish and float for each activity, and highlight the critical path.",
+                "Add a visible buffer and at least four milestones, with dates based on a stated working calendar.",
+                "Save the result as version 1.0 and label it Baseline."
+              ],
+              "reflection": "Which external dependency worries you most, and what early action could reduce the risk?"
+            },
+            {
+              "type": "check",
+              "id": "m03-l03-c1",
+              "kind": "single",
+              "prompt": "Why do many practitioners prefer a visible project buffer to padding every task?",
+              "options": [
+                "A visible buffer makes the schedule shorter on paper",
+                "It removes the need to estimate individual tasks",
+                "Padding is illegal in public-sector projects",
+                "Task owners tend to use all the time they are given, so hidden padding disappears, while a managed buffer shows how much protection remains"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Hidden padding is usually consumed by the task it was added to. A visible buffer is controlled by the PM and its consumption is a clear early warning."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "title": "Milestones, resources and responsibilities",
+      "summary": "Mark progress with clear milestones, assign every piece of work to a named person, and balance people, time and money so the plan can actually be carried out.",
+      "objectives": [
+        "Write milestones as verifiable events and use them as decision points",
+        "Assign responsibility with a RACI matrix so that every task has exactly one accountable person",
+        "Check workload against availability and resolve overloaded people",
+        "Build a budget by cost line and manage it with a contingency reserve"
+      ],
+      "lessons": [
+        {
+          "id": "m04-l01",
+          "title": "Milestones and decision points",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A **milestone** is a significant point in the project, marked by an event that either has happened or has not. It has no duration. It is not a task. 'Shelving installation' is a task that takes six days. 'Shelving installed and signed off' is the milestone that closes it."
+            },
+            {
+              "type": "p",
+              "text": "A weak milestone is a vague phase name such as 'Preparation'. A strong milestone is a state you can check: 'Removal contractor appointed, contract signed by both parties'. If two people could disagree about whether it has been reached, rewrite it."
+            },
+            {
+              "type": "h",
+              "text": "What milestones are for"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Tracking:** a few clear dates are easier to monitor than dozens of tasks, and a missed milestone is an early warning.",
+                "**Communication:** sponsors and the public want to know when the counter reopens, not what happens on Tuesday.",
+                "**Decisions:** a milestone can be a **gate**, a point where the sponsor decides to go ahead, change direction or stop, based on evidence.",
+                "**Payments and acceptance:** many contracts link payments to milestones, so the definition must be precise."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "A good rule of thumb is one milestone every two to four weeks on a project of this size. Fewer and you lose early warning. More and the list turns into a task list."
+            },
+            {
+              "type": "table",
+              "caption": "Milestones for the Records Office relocation",
+              "headers": [
+                "No.",
+                "Milestone",
+                "Target day",
+                "Evidence of completion",
+                "Gate?"
+              ],
+              "rows": [
+                [
+                  "M1",
+                  "Charter and budget approved",
+                  "3",
+                  "Charter signed by the Director of Corporate Services",
+                  "Yes"
+                ],
+                [
+                  "M2",
+                  "Removal contractor appointed",
+                  "15",
+                  "Contract signed, insurance cover confirmed",
+                  "No"
+                ],
+                [
+                  "M3",
+                  "Records audited and labelled",
+                  "17",
+                  "Register shows 640 boxes and 38 cabinets located",
+                  "No"
+                ],
+                [
+                  "M4",
+                  "Shelving delivered and installed",
+                  "24",
+                  "Facilities Coordinator sign-off on all 24 bays",
+                  "Yes"
+                ],
+                [
+                  "M5",
+                  "Network and access control working",
+                  "29",
+                  "IT test sheet passed",
+                  "No"
+                ],
+                [
+                  "M6",
+                  "Records moved and shelved",
+                  "33",
+                  "Records Manager confirms 640 boxes and 38 cabinets shelved; reconciliation begins",
+                  "Yes"
+                ],
+                [
+                  "M7",
+                  "Counter reopened",
+                  "41",
+                  "First resident served, confirmed by Records Manager",
+                  "Yes"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "A gate in action",
+              "text": "At M4 the sponsor asks one question: is the room safe and ready to receive records? If the load test failed on two bays, she can approve a limited move of the lighter cabinets only, or hold the move. Without the gate, 640 boxes might arrive at shelving that cannot carry them."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Milestones that depend on other people",
+              "text": "Mark milestones that rest on an external party, such as the supplier delivery. Ask that party to confirm the date in writing and set a check-in one week before. An external milestone that nobody confirms is a hope, not a plan."
+            },
+            {
+              "type": "p",
+              "text": "Present milestones in order, with the dates matching your baseline schedule from the previous module. If a milestone date moves, the change goes through change control, just as scope changes do."
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c1",
+              "kind": "single",
+              "prompt": "Which entry is written as a proper milestone?",
+              "options": [
+                "Shelving work in progress",
+                "Training phase",
+                "Staff training: week 7",
+                "All 12 staff trained and attendance register signed"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A milestone is a verifiable event. 'All 12 staff trained and attendance register signed' can be checked. The other entries are tasks, phase names or loose descriptions of effort."
+            }
+          ]
+        },
+        {
+          "id": "m04-l02",
+          "title": "Who does what: roles, RACI and task allocation",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Plans fail quietly when a task belongs to everyone, which means it belongs to no one. Every task needs a name next to it. In projects, people also need to know who must be consulted and who must simply be told. The **RACI matrix** sets this out in a simple grid."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Responsible (R):** does the work. There can be several.",
+                "**Accountable (A):** owns the result and signs it off. There must be **exactly one** A per task.",
+                "**Consulted (C):** gives input before the work or decision. Two-way communication.",
+                "**Informed (I):** is told the outcome. One-way communication."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The strict rule that each task has one A is what makes the tool useful. Two accountable people means each assumes the other will chase it. If a task has an A but no R, nobody is actually doing it. If everyone is C, decisions take forever."
+            },
+            {
+              "type": "table",
+              "caption": "RACI extract for the Records Office relocation",
+              "headers": [
+                "Task",
+                "Project manager",
+                "Records Manager",
+                "Facilities Coordinator",
+                "IT Officer",
+                "Sponsor"
+              ],
+              "rows": [
+                [
+                  "Approve scope and budget",
+                  "R",
+                  "C",
+                  "C",
+                  "I",
+                  "A"
+                ],
+                [
+                  "Install shelving",
+                  "C",
+                  "I",
+                  "A/R",
+                  "I",
+                  "I"
+                ],
+                [
+                  "Audit and label records",
+                  "C",
+                  "A/R",
+                  "I",
+                  "I",
+                  "I"
+                ],
+                [
+                  "Install network and access control",
+                  "C",
+                  "I",
+                  "C",
+                  "A/R",
+                  "I"
+                ],
+                [
+                  "Pack and move",
+                  "A",
+                  "R",
+                  "C",
+                  "I",
+                  "I"
+                ],
+                [
+                  "Reconcile register after move",
+                  "I",
+                  "A/R",
+                  "I",
+                  "I",
+                  "I"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Notice that the project manager is accountable for the move, not for installing shelving. The PM coordinates and holds people to their commitments, while the people with the technical knowledge own their own deliverables. That is typical in a project where the PM does not manage the team in their day jobs."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Borrowed people",
+              "text": "Team members often have a normal job as well. Their line manager must agree to the hours you need. Get that agreement in writing or by email, with the dates, before you promise the work. A willing person whose manager pulls them off the project in week 6 is a risk you created."
+            },
+            {
+              "type": "h",
+              "text": "The task allocation plan"
+            },
+            {
+              "type": "p",
+              "text": "The RACI matrix says who is involved. A **task allocation plan** goes further: for each work package it lists the owner, planned start and finish, effort in person-days, and the deliverable or milestone it supports. It is the document a team member reads to know what is expected of them this week."
+            },
+            {
+              "type": "code",
+              "label": "Template: task allocation plan",
+              "text": "TASK ALLOCATION PLAN        Version / date:\nID   Work package           Owner          Support      Start  Finish  Effort (days)  Milestone  Status\n2.1  Order shelving         Facilities     Procurement  d3     d18     4              M4\n2.2  Install shelving       Supplier       Facilities   d18    d24     12 (2 people)  M4\n4.1  Audit boxes/cabinets   Records Mgr    2 temps      d3     d17     28             M3\n...\nNotes: leave agreements with line managers are filed at (location)."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Spotting the empty box",
+              "text": "While drawing the RACI grid, the PM sees that nobody is Responsible for the public notice about the closure. It sat between the Records Manager, who thought communications would do it, and the Communications Office, who had not been asked. The PM assigns it to the Records Manager as A, with the Communications Office as R, and adds it to the schedule with a deadline of day 20."
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c1",
+              "kind": "single",
+              "prompt": "In a RACI matrix, what is the rule about the Accountable role?",
+              "options": [
+                "Each task should have exactly one accountable person",
+                "Each task needs at least three accountable people, for safety",
+                "The project manager must be accountable for every task",
+                "Accountable people only receive information after the work is done"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "One accountable person owns the result and signs it off. More than one blurs ownership. Receiving information is the Informed role, and the PM is not accountable for everything."
+            }
+          ]
+        },
+        {
+          "id": "m04-l03",
+          "title": "Resources, workload and the project budget",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Resources are the people, equipment, space and money the project consumes. A schedule that looks correct on paper fails if the same person is assigned 60 hours of work in a 40 hour week. Resource planning checks the plan against reality."
+            },
+            {
+              "type": "h",
+              "text": "Checking workload"
+            },
+            {
+              "type": "steps",
+              "title": "A simple resource check",
+              "items": [
+                {
+                  "title": "List the people",
+                  "text": "For each, write the hours per week they can give to the project after normal duties, leave and training."
+                },
+                {
+                  "title": "Add the demand",
+                  "text": "Sum the effort from the task allocation plan week by week for each person."
+                },
+                {
+                  "title": "Compare",
+                  "text": "Mark weeks where demand exceeds capacity."
+                },
+                {
+                  "title": "Resolve",
+                  "text": "Move tasks within their float, add help, extend the duration, narrow the scope or accept the risk and record it."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "The records audit",
+              "text": "The audit needs 28 person-days of effort, and the Records Manager can give about 20 hours a week, which is 2.5 days. Alone, she would need over 11 weeks, far beyond the 14 working days planned and the 12 days of float. With two temporary clerks working full time (10 days a week between them) plus her 2.5 days, the team delivers 12.5 days a week and finishes in a little over two weeks. The R120 000 for temps is already a budget line, so the plan is realistic."
+            },
+            {
+              "type": "p",
+              "text": "Overloading is the hidden cause of many late projects. When the schedule is fixed, the usual choices are more people, fewer tasks or a later date, and each has a cost the sponsor should hear about. Pushing for 'a little extra effort' from the same few people is not a plan."
+            },
+            {
+              "type": "h",
+              "text": "Building the budget"
+            },
+            {
+              "type": "p",
+              "text": "A **project budget** estimates the cost of each work package, adds them into cost lines and sets a contingency reserve for uncertainty. Include internal staff time if your organisation counts it, and say clearly what the figures cover. The approved budget, once signed, becomes the **cost baseline**."
+            },
+            {
+              "type": "table",
+              "caption": "Budget baseline for the Records Office relocation",
+              "headers": [
+                "Cost line",
+                "Amount (R)"
+              ],
+              "rows": [
+                [
+                  "Shelving supply and installation",
+                  "620 000"
+                ],
+                [
+                  "Removal contractor",
+                  "310 000"
+                ],
+                [
+                  "Network and access control",
+                  "280 000"
+                ],
+                [
+                  "Electrical work and power points",
+                  "150 000"
+                ],
+                [
+                  "Records audit and labelling (temporary clerks)",
+                  "120 000"
+                ],
+                [
+                  "Training, signage and public notices",
+                  "70 000"
+                ],
+                [
+                  "Transit security and insurance",
+                  "60 000"
+                ],
+                [
+                  "Project administration",
+                  "90 000"
+                ],
+                [
+                  "Subtotal, base budget",
+                  "1 700 000"
+                ],
+                [
+                  "Contingency reserve",
+                  "150 000"
+                ],
+                [
+                  "Total approved budget",
+                  "1 850 000"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Who controls the contingency",
+              "text": "The contingency reserve is for identified risks and unexpected needs, and it is released by a stated rule, such as the PM up to R20 000 and the sponsor above that. Track what has been drawn and what remains. In week 4 the approved ramp took R38 000, and the PM updated the balance in the budget the same day."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Do not hide the reserve",
+              "text": "If each cost line has its own quiet margin, the total looks higher than it needs to be and the true reserve cannot be seen or managed. Estimate honestly by line and hold risk money in one visible place."
+            },
+            {
+              "type": "exercise",
+              "title": "Portfolio checkpoint: your task allocation plan",
+              "intro": "Extend your portfolio. The task allocation plan connects your work breakdown, milestones, people and budget.",
+              "tasks": [
+                "List between five and seven milestones, each with a target date and evidence of completion, and mark the gates.",
+                "Draw a RACI matrix for at least eight tasks, with exactly one Accountable per row.",
+                "Complete the task allocation plan template for at least twelve work packages, using the owners, dates and effort from your schedule.",
+                "Make a weekly workload check for each named person and mark any week where demand exceeds their available hours. Describe how you resolve each.",
+                "Write a budget baseline by cost line that adds up to the amount in your charter, including a visible contingency."
+              ],
+              "reflection": "Who on your list is the most heavily loaded, and what is your agreed plan if they fall ill for a week?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l03-c1",
+              "kind": "single",
+              "prompt": "A team member is available for 15 hours a week, but the plan gives her 24 hours of work in week 3. Which response is best?",
+              "options": [
+                "Leave the plan, since she will manage somehow",
+                "Resolve the overload by moving tasks within their float, adding help or adjusting the dates, and record the decision",
+                "Remove her name from the plan and give the work to the whole team",
+                "Reduce the estimated hours so they fit her availability"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "An overload should be resolved with a visible decision: shift work using float, add capacity or change the plan. Shrinking estimates on paper does not change how long the work takes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "title": "Risk identification and mitigation",
+      "summary": "Find what could go wrong before it does, score each risk, choose a response, and keep a risk register that people actually use.",
+      "objectives": [
+        "Distinguish a risk from an issue and write a clear risk statement",
+        "Score risks by probability and impact and rank them",
+        "Choose among avoid, mitigate, transfer and accept, and define triggers and owners",
+        "Maintain a risk register and review it on a regular rhythm"
+      ],
+      "lessons": [
+        {
+          "id": "m05-l01",
+          "title": "Identifying and scoring risks",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A **risk** is an uncertain event that, if it happens, affects the project's objectives. The key word is uncertain. It has not happened yet. When it does happen it becomes an **issue**: a problem you must deal with now. 'The shelving supplier may deliver late' is a risk. 'The shelving is two weeks late' is an issue."
+            },
+            {
+              "type": "p",
+              "text": "Risk management is the habit of dealing with the first kind while you still have choices. After the damage is done, your options shrink and cost more."
+            },
+            {
+              "type": "h",
+              "text": "Writing a clear risk statement"
+            },
+            {
+              "type": "p",
+              "text": "A vague risk such as 'supplier problems' cannot be scored or managed. State the cause, the event and the effect in one sentence: **Because of [cause], [event] may happen, resulting in [effect].**"
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "From vague to usable",
+              "text": "Vague: 'Load-shedding.' Clear: 'Because the library building is on a municipal schedule with up to four hours of load-shedding on some days, power may fail during the network cutover, resulting in corrupted configuration and a delay of one to three days to reopening.' The clear version tells you what to protect and when."
+            },
+            {
+              "type": "h",
+              "text": "Finding risks"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Ask the people who have done it before.** A removal contractor knows what goes wrong on moves better than any template.",
+                "**Walk through the work breakdown structure.** For each package, ask what could stop it, delay it or make it cost more.",
+                "**Review your assumptions.** Each assumption in the scope statement is a risk if it is wrong.",
+                "**Check past projects.** Lessons learned from earlier work are free information.",
+                "**Look at external dependencies.** Suppliers, approvals, weather and utilities are common sources."
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Scoring"
+            },
+            {
+              "type": "p",
+              "text": "Rate each risk on **probability** and **impact**, each from 1 (very low) to 5 (very high), and multiply. The **score** ranks the risks so attention goes where it matters. Define the scale before you start, for example: impact 1 is under R10 000 or under one day, impact 5 is over R200 000 or more than two weeks. Without defined scales, people rate by mood."
+            },
+            {
+              "type": "table",
+              "caption": "Risk scores for the Records Office relocation",
+              "headers": [
+                "Risk",
+                "Probability",
+                "Impact",
+                "Score",
+                "Band"
+              ],
+              "rows": [
+                [
+                  "Shelving delivered late by the supplier",
+                  "4",
+                  "4",
+                  "16",
+                  "High"
+                ],
+                [
+                  "Records damaged or lost in transit",
+                  "2",
+                  "5",
+                  "10",
+                  "Medium"
+                ],
+                [
+                  "Power cut interrupts network cutover or move day",
+                  "4",
+                  "2",
+                  "8",
+                  "Medium"
+                ],
+                [
+                  "Floor needs levelling before shelving install",
+                  "3",
+                  "3",
+                  "9",
+                  "Medium"
+                ],
+                [
+                  "Removal contractor under-performs",
+                  "2",
+                  "4",
+                  "8",
+                  "Medium"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Here the bands are: 1 to 5 low, 6 to 11 medium, 12 to 25 high. Use your own thresholds, but agree them with the sponsor and keep them stable."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "A rough money value",
+              "text": "For major risks you can estimate **expected monetary value**: probability multiplied by cost. A 30% chance of R40 000 in overtime is R12 000. Treat it as an input for sizing contingency, not as a forecast. The probabilities are judgement, so be wary of false precision."
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c1",
+              "kind": "single",
+              "prompt": "Which statement is a risk rather than an issue?",
+              "options": [
+                "The generator for the move day has not arrived",
+                "The contractor's truck broke down this morning",
+                "The supplier might not deliver the cabinets by the agreed date",
+                "The floor was found to be uneven yesterday"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A risk is uncertain and in the future. The other statements describe things that have already happened, so they are issues that need action now."
+            }
+          ]
+        },
+        {
+          "id": "m05-l02",
+          "title": "Responding to risk: avoid, mitigate, transfer, accept",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Once a risk is scored, decide what to do about it. There are four standard responses for threats. A single risk can have more than one."
+            },
+            {
+              "type": "table",
+              "caption": "Four responses to a threat",
+              "headers": [
+                "Response",
+                "What you do",
+                "Example from the project"
+              ],
+              "rows": [
+                [
+                  "Avoid",
+                  "Change the plan so the risk cannot occur",
+                  "Move the records on dates outside the month-end billing peak, so a busy counter cannot clash with the move"
+                ],
+                [
+                  "Mitigate",
+                  "Reduce the probability, the impact or both",
+                  "Order shelving early, ask for weekly status updates and keep a second supplier quote"
+                ],
+                [
+                  "Transfer",
+                  "Shift the financial consequence to a third party, usually through contract or insurance",
+                  "Require the removal contractor to carry transit insurance and use a fixed-price contract"
+                ],
+                [
+                  "Accept",
+                  "Decide to live with it, with or without a plan",
+                  "Accept that minor scuffs on old cabinets may happen and note that the cost is covered by contingency"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Transfer moves the cost, not the problem. If the insurer pays for lost files, the files are still gone and the residents still wait. For some risks, such as service interruptions, transfer is therefore a poor answer by itself. **Accept** comes in two forms: passive, where you do nothing unless it happens, and active, where you set aside contingency or write a **contingency plan** for what you will do if it does."
+            },
+            {
+              "type": "h",
+              "text": "Triggers and owners"
+            },
+            {
+              "type": "p",
+              "text": "A **trigger** is an observable early sign that the risk is becoming real. It converts a vague worry into something you can watch for. For late delivery, a good trigger is 'no dispatch confirmation from the supplier by day 12'. Without a trigger, the first warning is the missed date."
+            },
+            {
+              "type": "p",
+              "text": "Every risk needs an **owner**: one named person who monitors it and starts the response. The owner is not always the person who would fix it. The PM owns the register, but the Facilities Coordinator is the right owner for the delivery risk, since she holds the supplier relationship."
+            },
+            {
+              "type": "code",
+              "label": "Template: risk register",
+              "text": "RISK REGISTER      Project:        Version / date:\nID  Risk statement (cause, event, effect)   P   I   Score  Response   Actions                    Trigger                 Owner     Status  Residual score\nR1  Because the supplier has a 15 day lead time, late dispatch may delay installation and reopening.\n                                            4   4   16     Mitigate   Order on day 3; weekly calls;  No dispatch notice by d12  Facilities  Open    8\n                                                              second quote held\nR2  ...\nScale: P and I from 1 to 5. Bands: 1-5 low, 6-11 medium, 12-25 high.\nContingency plan (if the trigger fires): ..."
+            },
+            {
+              "type": "p",
+              "text": "The **residual risk** is what remains after your response. If you reduce the delivery risk from 16 to 8, record both numbers so you can see the effect of the effort. Responses can create **secondary risks**: a second supplier adds cost and admin work. Write these down too."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "A transfer that did not go far enough",
+              "text": "The contractor's contract includes insurance, but it excludes damage caused by 'client's failure to provide access'. The PM reads the exclusions and finds that if the library building's side gate is locked, damage on the loading dock would not be covered. She adds a mitigation: security confirms gate access in writing before move days. The lesson is to read what the cover excludes, not just that it exists."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Do not treat the register as paperwork",
+              "text": "A register that is filled in once and filed protects nobody. Each high risk should have actions already in the schedule and budget, otherwise the response is only a sentence."
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c1",
+              "kind": "single",
+              "prompt": "The PM reschedules a move so that it does not coincide with the month-end billing peak, removing the clash entirely. Which response is this?",
+              "options": [
+                "Mitigate",
+                "Accept",
+                "Transfer",
+                "Avoid"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Changing the plan so the risk cannot occur is avoidance. Mitigation only reduces the probability or impact, and transfer shifts the financial consequence to someone else."
+            }
+          ]
+        },
+        {
+          "id": "m05-l03",
+          "title": "Running the risk process through the project",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Risks change as the project runs. Some fade after a milestone, some grow and new ones appear. A register that is not reviewed becomes fiction within a month."
+            },
+            {
+              "type": "steps",
+              "title": "A risk rhythm that works",
+              "items": [
+                {
+                  "title": "Review weekly",
+                  "text": "Spend ten minutes in the team meeting on the top five risks. Ask the owner whether the trigger is close."
+                },
+                {
+                  "title": "Re-score and update",
+                  "text": "Change scores, record actions done and add new risks raised by anyone on the team."
+                },
+                {
+                  "title": "Escalate what you cannot handle",
+                  "text": "A risk that exceeds the PM's authority, or needs money beyond contingency rules, goes to the sponsor with a recommendation."
+                },
+                {
+                  "title": "Convert and close",
+                  "text": "If a risk happens, move it to the issues log and run the contingency plan. If the window passes, close it with a date and a note."
+                },
+                {
+                  "title": "Report",
+                  "text": "Include the top risks and any changes in the progress report each period."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "A trigger fires",
+              "text": "On day 12 the supplier has not confirmed dispatch. The Facilities Coordinator, who owns R1, calls the supplier and learns that a component has run short. She tells the PM the same day. The contingency plan is to confirm the second quote, and the PM asks the sponsor to approve a part payment for air freight of the missing item, R22 000, from contingency, since it is above the PM's R20 000 limit. Because the trigger fired early, the PM could choose between options instead of apologising to the sponsor."
+            },
+            {
+              "type": "h",
+              "text": "Risks versus issues"
+            },
+            {
+              "type": "p",
+              "text": "Keep a separate **issues log** for things that have already happened: description, impact, owner, action, date due and status. When a risk happens, move it across, so that the risk register keeps looking forward and the issue log shows what is being fixed now. Mixing them hides both."
+            },
+            {
+              "type": "h",
+              "text": "Learning from the register"
+            },
+            {
+              "type": "p",
+              "text": "At the end of the project the register is a record of what you expected and what actually occurred. Compare the two. Which risks never materialised? Which came as a surprise, and why were they missed? These notes feed the lessons learned in the final module."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Make it safe to raise a risk",
+              "text": "Team members will not report risks if the first reaction is blame. Thank people who raise bad news early and ask what they would do about it. A team that hides risks is far more dangerous than a team that reports too many."
+            },
+            {
+              "type": "exercise",
+              "title": "Portfolio checkpoint: your risk register",
+              "intro": "Add the risk register to your portfolio, using your own project's charter, scope, schedule and budget as the source of risks.",
+              "tasks": [
+                "Review your assumptions, your external dependencies and your critical path activities, and list at least ten risks.",
+                "Write each risk as a cause, event and effect statement.",
+                "Define your probability and impact scales with at least two rand or time thresholds, then score each risk and mark its band.",
+                "Choose a response for each risk (at least one of each: avoid, mitigate, transfer and accept), with a specific action, a trigger and a named owner.",
+                "Record a residual score for each of your top three risks.",
+                "Write a contingency plan for your highest scoring risk and check that the budget and schedule have room for it."
+              ],
+              "reflection": "Which risk on your list would worry you least, and what would you have to see before changing your mind?"
+            },
+            {
+              "type": "check",
+              "id": "m05-l03-c1",
+              "kind": "single",
+              "prompt": "A risk on the register actually happens. What is the best next step?",
+              "options": [
+                "Delete it from the register so the register stays clean",
+                "Move it to the issues log, run the contingency plan and update the plan and report",
+                "Leave it unchanged and hope the owner remembers",
+                "Raise its probability to 5 and continue monitoring it"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Once a risk occurs it is an issue. It moves to the issues log, the contingency plan is carried out, and the schedule, budget and reporting are updated."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "title": "Project management tools and task coordination",
+      "summary": "Pick simple, fit-for-purpose tools, run a task board and a regular meeting rhythm, and keep logs that preserve decisions, changes and agreements.",
+      "objectives": [
+        "Select tools by what the project needs rather than by what is fashionable",
+        "Set up a task board with clear stages, work-in-progress limits and a definition of done",
+        "Run a short daily check-in and a weekly planning routine",
+        "Keep decision, change and issue logs and a folder structure that anyone can follow"
+      ],
+      "lessons": [
+        {
+          "id": "m06-l01",
+          "title": "Choosing tools that fit the project",
+          "minutes": 10,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A project needs a few capabilities: a place to hold the plan, a way to track tasks, shared storage for documents, and channels for communication. Many tools offer all of these. The mistake is to pick a tool first and then bend the project to fit it. Start from what the team must be able to do."
+            },
+            {
+              "type": "table",
+              "caption": "Capabilities and common tool types",
+              "headers": [
+                "Need",
+                "Tool types",
+                "What to check"
+              ],
+              "rows": [
+                [
+                  "Schedule and budget",
+                  "A spreadsheet, or a scheduling tool that draws Gantt charts",
+                  "Can the sponsor open it? Can you save dated versions?"
+                ],
+                [
+                  "Task tracking",
+                  "A Kanban board in a project tool, a shared planner or a simple spreadsheet",
+                  "Does each task show an owner, a due date and a status?"
+                ],
+                [
+                  "Documents",
+                  "A shared drive or cloud folder",
+                  "Can you control who edits and who only views, and recover older versions?"
+                ],
+                [
+                  "Discussion",
+                  "Email, a team chat app, calls",
+                  "Is it searchable? Is it where decisions are expected to be recorded?"
+                ],
+                [
+                  "Quick coordination",
+                  "A messaging group such as WhatsApp",
+                  "Who is in it, and is anything decided there that must be written elsewhere?"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Selection criteria"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Fit to size:** a six-week project with eight people does not need a tool that takes two weeks to learn.",
+                "**Access:** can everyone use it on their own devices, and does it cope with weak connections or power cuts? A team working across sites under load-shedding values tools that work on a phone and with low data use.",
+                "**Cost and approval:** free tiers often have limits, and public bodies usually must use approved software. Ask your IT department before you commit.",
+                "**Data protection:** if the tool holds personal information about residents or staff, you are responsible under the Protection of Personal Information Act (POPIA) for how that information is handled. Use tools your organisation has approved and share only what people need.",
+                "**Getting data out:** you should be able to export your plan and tasks, so the project is not trapped in one product."
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Tool choices for the Records Office relocation",
+              "text": "Schedule and budget: one spreadsheet with a tab per document, kept on the municipality's shared drive. Task board: a Kanban board in the planning tool the municipality already licenses. Decisions and approvals: email. Day-of coordination on move days: a WhatsApp group with named participants, with a rule that anything agreed there is summarised by email the same day."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Messaging groups are not a record",
+              "text": "Messages scroll away, people leave groups and phone numbers are personal. Use them for logistics, not for approvals. If a decision affects budget, scope or dates, write it in the decision log and confirm it by email."
+            },
+            {
+              "type": "p",
+              "text": "Interfaces and features change often, so this course teaches the ideas, not button locations. If your tool has a different name for a board or a card, use the equivalent. The discipline matters more than the product."
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c1",
+              "kind": "single",
+              "prompt": "Why is it risky to approve a change to the project budget only in a WhatsApp group?",
+              "options": [
+                "Messages scroll away and the group has no formal record, so the decision should be written in a log and confirmed by email",
+                "Messaging apps cannot send numbers",
+                "Budget decisions must always be made by phone",
+                "The sponsor cannot read group messages"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Informal chat is useful for logistics but is a poor record. Decisions that change scope, budget or dates belong in a log and in email, where they can be found and audited later."
+            }
+          ]
+        },
+        {
+          "id": "m06-l02",
+          "title": "Running a task board and daily coordination",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A **task board** shows all current work at a glance. Each task is a card, and cards move across columns that show where the work stands. It is the simplest and most reliable way to coordinate a small team, and it works on a wall with sticky notes as well as in software."
+            },
+            {
+              "type": "h",
+              "text": "Board columns"
+            },
+            {
+              "type": "p",
+              "text": "A useful project board has the following columns. Rename them to suit your team, but keep the idea."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Backlog:** all identified work, not yet scheduled.",
+                "**Ready:** tasks whose inputs are available and that can be started.",
+                "**In progress:** work someone is doing now.",
+                "**Blocked:** work that cannot continue, with the reason on the card.",
+                "**Review:** work finished, waiting for checking or sign-off.",
+                "**Done:** work that meets its definition of done."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Set a **work-in-progress (WIP) limit** for In progress, for example no more than two cards per person. Starting many tasks and finishing none looks busy and delivers late. A limit forces the team to finish things and exposes bottlenecks. If Review is always full, the real problem is sign-off capacity."
+            },
+            {
+              "type": "h",
+              "text": "Good cards"
+            },
+            {
+              "type": "code",
+              "label": "Template: task card",
+              "text": "Title:       Install network points in Records Hall (WBS 2.3)\nOwner:       IT Officer              Due: day 27\nLinked to:   Milestone M5 Network and access control working\nDescription: 14 data points and 2 access readers per floor plan v2\nDefinition of done: all points tested and labelled; IT test sheet signed by the IT Officer and Facilities Coordinator\nDependencies: shelving installed (WBS 2.2)\nBlocked by:  (blank unless blocked; write who or what is needed)\nNotes:       work to avoid load-shedding window 10:00-12:00 per schedule"
+            },
+            {
+              "type": "p",
+              "text": "The **definition of done** is the sentence that stops arguments about whether something is finished. It should match the acceptance criteria you wrote in the scope statement."
+            },
+            {
+              "type": "steps",
+              "title": "A daily and weekly rhythm",
+              "items": [
+                {
+                  "title": "Daily check-in (10 minutes)",
+                  "text": "Standing or on a call. Each person answers: what did I finish, what am I doing today, what is blocking me. Solve blockers afterwards in small groups, not in the meeting."
+                },
+                {
+                  "title": "Weekly planning (30 minutes)",
+                  "text": "Review the schedule and milestones, choose the cards for the coming week, check workloads and risks."
+                },
+                {
+                  "title": "Weekly report to the sponsor",
+                  "text": "A short summary, built from the board and the logs, sent on the same day each week."
+                },
+                {
+                  "title": "Monthly or milestone review",
+                  "text": "Compare progress with the baseline and decide on any changes through change control."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "A blocked card",
+              "text": "On day 22 the card 'Install shelving' shows Blocked: electrical contractor has not finished power points in Records Hall. At the daily check-in the Facilities Coordinator says the contractor needs a distribution board from the municipal stores. The PM phones the stores manager after the meeting, gets a delivery date for day 24 and updates the card. The board made a two-day risk visible while there was still time to act."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Agile habits in a predictive project",
+              "text": "Daily check-ins, a visible board and WIP limits come from agile and Kanban practice, and they work well inside a project whose milestones and budget are fixed in advance. This is the hybrid approach from the first module in practice."
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c1",
+              "kind": "single",
+              "prompt": "What is the main purpose of a work-in-progress limit on a task board?",
+              "options": [
+                "To make sure every person has at least five tasks",
+                "To stop people from marking tasks Done",
+                "To encourage the team to finish tasks before starting more, which reveals bottlenecks",
+                "To reduce the number of tasks in the backlog"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A WIP limit encourages finishing before starting. When a column is full, the team must clear it, which reveals where work is getting stuck."
+            }
+          ]
+        },
+        {
+          "id": "m06-l03",
+          "title": "Logs, version control and project records",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "When a dispute arises in month three, the project that can show what was decided, by whom and when is in a much stronger position. Good records take a few minutes a day. Without them, project memory lives in the heads of the busiest people."
+            },
+            {
+              "type": "h",
+              "text": "The logs worth keeping"
+            },
+            {
+              "type": "table",
+              "caption": "Project logs",
+              "headers": [
+                "Log",
+                "What it holds",
+                "Who updates it"
+              ],
+              "rows": [
+                [
+                  "Risk register",
+                  "Uncertain future events, scores, responses, owners",
+                  "PM, with owners"
+                ],
+                [
+                  "Issues log",
+                  "Problems that have happened, owner, action, due date",
+                  "PM, with owners"
+                ],
+                [
+                  "Decision log",
+                  "Decisions made, who decided, date, reason, alternatives",
+                  "PM"
+                ],
+                [
+                  "Change log",
+                  "Approved and rejected change requests and their effect",
+                  "PM"
+                ],
+                [
+                  "Assumptions and dependencies",
+                  "Things believed true and things needed from others, with who confirms and when",
+                  "PM, with owners"
+                ]
+              ]
+            },
+            {
+              "type": "code",
+              "label": "Template: decision log",
+              "text": "DECISION LOG\nNo.   Date   Decision                                Made by       Reason / options considered                 Effect on plan\nD-01  d12    Part payment for air freight, R22 000   Sponsor       Avoid 2 week delay; above PM limit of R20 000   Contingency now R128 000\nD-02  d18    Ramp added at public counter (CR-001)   Sponsor       Accessibility; R38 000 from contingency     Shelving start +3 days; contingency now R90 000"
+            },
+            {
+              "type": "h",
+              "text": "Version control and naming"
+            },
+            {
+              "type": "p",
+              "text": "Version problems are one of the most common sources of confusion: two people edit different copies, or someone works from last month's schedule. A simple convention helps. Keep **one master copy** in the shared location, name files with project code, document, version and date, and let only the document owner change the master."
+            },
+            {
+              "type": "code",
+              "label": "Example: folder structure and file names",
+              "text": "RO-RELOC (project folder)\n  01 Charter and scope\n  02 Schedule and budget\n  03 Task allocation\n  04 Risk and issue logs\n  05 Reports\n  06 Meeting notes\n  07 Contracts and quotes\n  08 Closure and lessons learned\nFile name pattern:  RO-RELOC_Schedule_v1.2_2026-03-14.xlsx\nRule: v1.0 is the signed baseline; drafts use v0.x; only the owner edits the master."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Personal information in project files",
+              "text": "Staff names, ID numbers and resident details do not belong in a widely shared folder. Restrict access to the people who need them and keep personal data out of reports and chats unless it is needed. Follow your organisation's policy and POPIA obligations."
+            },
+            {
+              "type": "h",
+              "text": "Meeting records"
+            },
+            {
+              "type": "p",
+              "text": "Meeting notes should be short: date, attendees, decisions and actions with owner and due date. Send them within a day. Notes that list actions with names and dates turn a talk into commitments. Notes that summarise the discussion at length are rarely read."
+            },
+            {
+              "type": "exercise",
+              "title": "Portfolio checkpoint: set up coordination for your project",
+              "intro": "Set up the tools and logs that will carry your project's day-to-day coordination, using the plan documents you have built so far.",
+              "tasks": [
+                "List the tools you will use for schedule and budget, task tracking, documents, decisions and quick coordination. Give one reason for each choice, including a data protection note.",
+                "Build a task board with at least six columns, a WIP limit and at least ten cards from your task allocation plan. Each card should show an owner, a due date and a definition of done.",
+                "Create a decision log with at least three entries, for example decisions already made in your charter, budget or scope.",
+                "Define your folder structure and a file naming rule, and apply it to the documents you have so far.",
+                "Write a one-paragraph coordination rhythm: when the check-in happens, when the weekly plan and report are produced and who attends."
+              ],
+              "reflection": "If your busiest team member left tomorrow, could someone else continue from your board and logs? What is missing?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l03-c1",
+              "kind": "single",
+              "prompt": "Which file name best supports version control?",
+              "options": [
+                "Schedule final FINAL new",
+                "RO-RELOC_Schedule_v1.2_2026-03-14.xlsx",
+                "Schedule (2)",
+                "latest schedule from Thabo"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A pattern that includes the project code, document name, version number and date makes the latest valid copy obvious and avoids duplicates with vague names."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "title": "Stakeholder communication and reporting",
+      "summary": "Identify who needs what information, write progress reports that lead to decisions, deliver bad news early, and use earned value to measure cost and schedule performance.",
+      "objectives": [
+        "Identify and prioritise stakeholders using a power and interest grid",
+        "Write a communication plan that matches message, channel and frequency to each audience",
+        "Produce a one-page progress report with a status rating, milestones, budget, risks and decisions needed",
+        "Calculate and interpret basic earned value measures"
+      ],
+      "lessons": [
+        {
+          "id": "m07-l01",
+          "title": "Stakeholders and the communication plan",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A **stakeholder** is any person or group affected by the project or able to affect it. Many project failures trace back to someone who was never asked, informed or considered: the staff who found out about the move from a notice board, the councillor who heard about the closure from a resident."
+            },
+            {
+              "type": "h",
+              "text": "Identifying and ranking stakeholders"
+            },
+            {
+              "type": "p",
+              "text": "Start by brainstorming everyone: the sponsor, the team, the end users, suppliers, regulators, other departments and the public. Then rank them on two questions. How much **power** do they have over the project's success? How much **interest** do they have in it? The answers place each stakeholder in one of four groups."
+            },
+            {
+              "type": "table",
+              "caption": "Power and interest grid",
+              "headers": [
+                "",
+                "Lower interest",
+                "Higher interest"
+              ],
+              "rows": [
+                [
+                  "Higher power",
+                  "Keep satisfied: brief them at milestones and consult before decisions that touch them",
+                  "Manage closely: involve them regularly and ask for their input"
+                ],
+                [
+                  "Lower power",
+                  "Monitor: light-touch updates, watch for changes",
+                  "Keep informed: clear, regular updates and a route for questions"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The grid is a starting point, not a verdict. Power and interest change. A resident group with little formal power can gain a lot of influence through a local newspaper or a ward councillor. Review the register as the project moves."
+            },
+            {
+              "type": "table",
+              "caption": "Stakeholders for the Records Office relocation",
+              "headers": [
+                "Stakeholder",
+                "Power",
+                "Interest",
+                "What they need",
+                "Approach"
+              ],
+              "rows": [
+                [
+                  "Director of Corporate Services (sponsor)",
+                  "High",
+                  "High",
+                  "Progress, decisions, early warning",
+                  "Manage closely"
+                ],
+                [
+                  "Records Manager and 12 staff",
+                  "Medium",
+                  "High",
+                  "Dates, layout, their role, how service continues",
+                  "Manage closely"
+                ],
+                [
+                  "Ward councillors",
+                  "High",
+                  "Medium",
+                  "Closure dates, service impact, a contact for complaints",
+                  "Keep satisfied"
+                ],
+                [
+                  "Residents who use the counter",
+                  "Low",
+                  "High",
+                  "Notice of closure, where to go, reopening date",
+                  "Keep informed"
+                ],
+                [
+                  "Shelving supplier and removal contractor",
+                  "Medium",
+                  "Medium",
+                  "Clear specifications, dates, access",
+                  "Keep satisfied"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "The communication plan"
+            },
+            {
+              "type": "p",
+              "text": "A **communication plan** says who gets what information, how often, through which channel, and who is responsible for sending it. It prevents two failures: telling nobody anything, and telling everybody everything. Match the message to the audience. The sponsor wants status, risks and decisions. Residents want dates and alternatives. The removal crew want the move-day schedule."
+            },
+            {
+              "type": "code",
+              "label": "Template: communication plan",
+              "text": "COMMUNICATION PLAN\nAudience           Information needed            Channel / format        Frequency        Sender\nSponsor            Status, risks, decisions      One page report + call  Weekly (Fri)     PM\nProject team       Tasks, blockers, changes      Board + 10 min check-in Daily            PM\nWard councillors   Closure dates, contact point  Email briefing          At M2, M6, M7    Sponsor\nPublic             Closure and reopening dates   Notices, municipal page Day 20, day 38   Records Manager\nSuppliers          Dates, access, specs          Email + call            As needed        Facilities\nFeedback route:    (who people contact with questions)"
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Public communication and consent",
+              "text": "If you collect contact details to send updates by SMS or WhatsApp, collect only what you need, say what you will use it for, and follow your organisation's policy and POPIA. Never add residents to a group chat that exposes their numbers to each other."
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c1",
+              "kind": "single",
+              "prompt": "A ward councillor has high power over the project and moderate interest. According to the power and interest grid, how should the PM treat her?",
+              "options": [
+                "Monitor with minimal effort",
+                "Keep satisfied, with briefings at key points and consultation before decisions that affect her ward",
+                "Keep informed through a daily message to the whole project channel",
+                "Ignore her until a complaint arrives"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "High power with lower interest means keep satisfied: brief at milestones and consult before relevant decisions, without flooding her with detail she has not asked for."
+            }
+          ]
+        },
+        {
+          "id": "m07-l02",
+          "title": "Progress reports that lead to decisions",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A progress report is not a diary. Its purpose is to tell the reader where the project stands against the baseline and what they need to do about it. The best reports are short. A sponsor with fifteen projects will read one page, so make that page count."
+            },
+            {
+              "type": "h",
+              "text": "What the report contains"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Overall status:** a single rating with one sentence of explanation.",
+                "**Done this period and planned next period:** a short list of concrete results, not effort.",
+                "**Milestones:** each baseline date, forecast date and status.",
+                "**Budget:** approved, spent, forecast at completion and contingency remaining.",
+                "**Top risks and issues:** the few that matter, with the action being taken.",
+                "**Decisions or support needed:** what you want from the reader, by when."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Status is often shown with a **RAG rating**: Green, Amber or Red. It only works when the colours have written meanings. A workable definition is: Green means on track; Amber means a problem exists that the PM expects to fix within authority, with a stated action; Red means the milestone, budget or scope baseline will be missed unless the sponsor decides something. Agree the definitions with the sponsor at the start."
+            },
+            {
+              "type": "code",
+              "label": "Template: one-page progress report",
+              "text": "PROGRESS REPORT   Project:                  Period ending:         Prepared by:\nOverall status: GREEN / AMBER / RED  - one sentence why\nCompleted this period:\n-\nPlanned next period:\n-\nMilestones:   No.  Milestone   Baseline date   Forecast date   Status\nBudget (R):   Approved ___  Spent ___  Forecast at completion ___  Contingency left ___\nTop risks and issues (with action and owner):\n-\nDecisions or support needed (what, from whom, by when):\n-\nChanges approved this period (change log refs):"
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "An Amber report that earns its rating",
+              "text": "Overall status: AMBER. A component shortage put the shelving delivery at risk. The sponsor approved R22 000 for air freight of the missing part, so installation should still start on day 21, the date set when the ramp change was approved. Reopening stays on day 41, with 3 of the 5 buffer days already used by that change. Decision needed: none now. If the freight misses day 21, the PM will ask the sponsor on day 22 to approve overtime for the installers."
+            },
+            {
+              "type": "h",
+              "text": "Delivering bad news"
+            },
+            {
+              "type": "p",
+              "text": "The temptation is to wait until you can fix it quietly. Resist it. Sponsors forgive a problem reported early with a plan. They rarely forgive one discovered late. Use a simple structure: what has happened, what it affects, what you have already done, the options and your recommendation, and what you need from them."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "The watermelon report",
+              "text": "A report that is Green on the outside and Red on the inside, because the team did not want to alarm anyone, destroys trust. Report the true status with an action, even when it is uncomfortable. Escalate when the problem is beyond your authority, not when it is too late."
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Check your numbers",
+              "text": "Every figure in a report should come from the schedule, the budget and the logs. If you estimate percentage complete, base it on finished deliverables, not on how hard people feel they have worked."
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c1",
+              "kind": "single",
+              "prompt": "Which RAG definition is most useful for the sponsor?",
+              "options": [
+                "Green when the team feels positive, Red when it is stressed",
+                "Colours chosen by the PM each week without explanation",
+                "Green is on track, Amber is a problem the PM expects to fix within authority, Red needs a sponsor decision to protect the baseline",
+                "Red whenever any task is late by one day"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A RAG rating is useful when the colours have agreed written meanings tied to the baseline and to who must act. Feelings and unexplained colours give the reader nothing to act on."
+            }
+          ]
+        },
+        {
+          "id": "m07-l03",
+          "title": "Earned value basics",
+          "minutes": 14,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Comparing money spent with money budgeted can mislead. A project that has spent less than planned may be behind on the work rather than efficient. **Earned value management** fixes this by measuring three things in rand on the same scale."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Planned value (PV):** the budgeted cost of the work that was scheduled to be finished by now.",
+                "**Earned value (EV):** the budgeted cost of the work actually finished by now.",
+                "**Actual cost (AC):** what has really been spent on that work so far."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "From these come the main indicators. **Cost variance** CV = EV - AC. **Schedule variance** SV = EV - PV. **Cost performance index** CPI = EV / AC. **Schedule performance index** SPI = EV / PV. A value below 1 for CPI or SPI is unfavourable, and above 1 is favourable. The budget for the whole work is the **budget at completion (BAC)**, and a common forecast of the final cost, assuming the cost efficiency so far continues, is **estimate at completion (EAC) = BAC / CPI**."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: the shelving contract",
+              "text": "The shelving work package has a BAC of R620 000. Halfway through the contract period, the baseline says 60% of the work should be done, so PV = 0.60 x 620 000 = R372 000. Inspection shows 50% is finished, so EV = 0.50 x 620 000 = R310 000. The supplier has invoiced R341 000, so AC = R341 000."
+            },
+            {
+              "type": "table",
+              "caption": "Calculations for the shelving work package",
+              "headers": [
+                "Measure",
+                "Calculation",
+                "Result",
+                "Meaning"
+              ],
+              "rows": [
+                [
+                  "Cost variance",
+                  "310 000 - 341 000",
+                  "-R31 000",
+                  "Over budget for the work done"
+                ],
+                [
+                  "Schedule variance",
+                  "310 000 - 372 000",
+                  "-R62 000",
+                  "Behind schedule, in value terms"
+                ],
+                [
+                  "CPI",
+                  "310 000 / 341 000",
+                  "0.91",
+                  "Each rand spent earned about 91 cents of planned work"
+                ],
+                [
+                  "SPI",
+                  "310 000 / 372 000",
+                  "0.83",
+                  "Progress is about 83% of what was planned"
+                ],
+                [
+                  "EAC",
+                  "620 000 / 0.909",
+                  "R682 000",
+                  "Forecast final cost if the trend continues"
+                ],
+                [
+                  "Variance at completion",
+                  "620 000 - 682 000",
+                  "-R62 000",
+                  "Expected overrun on this package"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The EAC check: BAC x AC / EV = 620 000 x 341 000 / 310 000 = R682 000, since 620 000 / 310 000 = 2. The expected overrun is R62 000, which is just over two thirds of the R90 000 contingency left after the air freight and the ramp, so this deserves attention in the progress report."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Limits of earned value",
+              "text": "The numbers are only as honest as the percentage complete behind them. Use clear rules, such as counting a work package as complete only when it meets its definition of done. EV also does not say why you are behind, and it ignores the critical path: a task off the critical path can show poor SPI without delaying the end date, and a late critical task can hide inside a good overall SPI. Read the numbers alongside the schedule."
+            },
+            {
+              "type": "exercise",
+              "title": "Portfolio checkpoint: write your progress report",
+              "intro": "Create the progress report for a reporting date partway through your project. Use your baseline from the earlier modules and invent realistic progress figures that you can justify.",
+              "tasks": [
+                "Choose a reporting date, such as the end of week 5, and list what has been completed, what is planned next and any approved changes.",
+                "Make a stakeholder register of at least five stakeholders with power, interest and approach, and a communication plan for them.",
+                "Calculate PV, EV, AC, CV, SV, CPI, SPI and EAC for the whole project or for one major work package. Show the arithmetic.",
+                "Complete the one-page progress report template, with an overall RAG rating that follows definitions you write down.",
+                "List the top three risks with current status and one decision you need from the sponsor, with a date."
+              ],
+              "reflection": "If your CPI and SPI were both below 0.85 at this stage, what would you tell the sponsor first, and what options would you offer?"
+            },
+            {
+              "type": "check",
+              "id": "m07-l03-c1",
+              "kind": "single",
+              "prompt": "A work package has BAC R200 000. At a review, PV is R100 000, EV is R80 000 and AC is R100 000. What is the SPI?",
+              "options": [
+                "0.80",
+                "1.25",
+                "0.20",
+                "1.00"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "SPI = EV / PV = 80 000 / 100 000 = 0.80, which means progress is about 80% of the plan. 1.25 inverts the ratio, and 1.00 would mean exactly on schedule."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "title": "Project evaluation and lessons learned",
+      "summary": "Close a project properly, write the completion report, learn from what happened, study real-style cases including a recovery, and assemble and review your finished portfolio.",
+      "objectives": [
+        "Complete closure activities and write a project completion report that compares results with the baseline",
+        "Run a lessons learned review that produces specific, owned recommendations",
+        "Analyse project cases, including one that went off track, and identify what recovered it",
+        "Assemble the portfolio and review it against a quality checklist"
+      ],
+      "lessons": [
+        {
+          "id": "m08-l01",
+          "title": "Closing the project and writing the completion report",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Projects do not end when the work stops. They end when the sponsor accepts the result, the money is reconciled, the team is released and the knowledge is kept. Skipping closure is the most common way for a project to leave loose ends: unpaid suppliers, missing handover documents, people still on call for a project that is over."
+            },
+            {
+              "type": "steps",
+              "title": "Closure activities",
+              "items": [
+                {
+                  "title": "Obtain acceptance",
+                  "text": "Check each deliverable against its acceptance criterion and get the named person's sign-off. Record any accepted exceptions with the actions and dates to resolve them."
+                },
+                {
+                  "title": "Hand over",
+                  "text": "Transfer the result to the people who will run it: manuals, keys, access rights, passwords held by the right owner, training records and warranty details."
+                },
+                {
+                  "title": "Close the finances",
+                  "text": "Pay or confirm all invoices, reconcile actual cost to budget, release unused contingency and close cost codes."
+                },
+                {
+                  "title": "Close contracts",
+                  "text": "Confirm that suppliers have met their obligations and that guarantees, certificates and retention amounts are handled."
+                },
+                {
+                  "title": "Release the team",
+                  "text": "Thank people, tell their line managers the project time has ended and note what skills they showed."
+                },
+                {
+                  "title": "Archive and report",
+                  "text": "Store the final versions of all documents in one place, then write the completion report."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The **project completion report** tells the sponsor and the organisation what the project achieved compared with what was planned. It is evidence that the project is finished and a record for future planners. Keep it honest: report where you missed targets as clearly as where you met them."
+            },
+            {
+              "type": "code",
+              "label": "Template: project completion report",
+              "text": "PROJECT COMPLETION REPORT\nProject:            Sponsor:            PM:            Date:\n1. Summary (3-4 sentences: what was delivered and overall result)\n2. Objectives: target, actual result, met / partly / not met\n3. Deliverables and acceptance: each deliverable, who accepted it, date\n4. Schedule: baseline vs actual dates for each milestone, reasons for variance\n5. Budget: baseline vs actual by cost line, contingency used and unspent, reasons\n6. Scope changes: approved changes and their effect\n7. Risks and issues: what occurred, how handled, what remains open\n8. Quality and acceptance exceptions still open (with owner and date)\n9. Benefits: how and when the intended outcome will be measured\n10. Lessons learned (summary, full list attached)\n11. Recommendations and handover\nApproval: sponsor signature / date"
+            },
+            {
+              "type": "table",
+              "caption": "Objectives and budget, Records Office relocation (fictional final figures)",
+              "headers": [
+                "Item",
+                "Baseline",
+                "Actual",
+                "Result"
+              ],
+              "rows": [
+                [
+                  "Counter reopening",
+                  "Day 41",
+                  "Day 43",
+                  "2 days late, inside the week 9 target"
+                ],
+                [
+                  "Closed counter service",
+                  "No more than 3 working days",
+                  "3 working days",
+                  "Met"
+                ],
+                [
+                  "Records located and reconciled",
+                  "640 boxes, 38 cabinets",
+                  "640 boxes, 38 cabinets",
+                  "Met; 2 boxes misshelved, corrected within 5 days"
+                ],
+                [
+                  "Staff trained",
+                  "12 of 12",
+                  "12 of 12",
+                  "Met"
+                ],
+                [
+                  "Total cost",
+                  "R1 850 000",
+                  "R1 791 000",
+                  "R59 000 under; contingency R150 000, R91 000 used"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Explaining the variances",
+              "text": "Shelving finished at R682 000 against R620 000, including R22 000 for air freight, matching the earned value forecast made mid-project. The ramp added R38 000 by approved change request. Other lines netted out at R9 000 under budget. The report states these causes plainly and notes that the early warning from the earned value calculation allowed the sponsor to agree the overrun before it happened."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Close open items, do not hide them",
+              "text": "If a deliverable was accepted with exceptions, such as snags in the reading room, list each one, with an owner and a date. A completion report that claims everything was perfect invites distrust."
+            },
+            {
+              "type": "exercise",
+              "title": "Portfolio checkpoint: write your project completion report",
+              "intro": "Imagine your project has reached the end. Using your baseline documents, write the completion report. Invent realistic final figures, but make them consistent with your charter, schedule, budget, risks and progress report.",
+              "tasks": [
+                "Fill in the completion report template, with a summary of no more than four sentences.",
+                "Make an objectives table with target, actual and result for each charter objective, including at least one that was only partly met.",
+                "Compare baseline and actual dates for every milestone and baseline and actual cost for every cost line, explaining each variance larger than 5%.",
+                "List the closure activities you completed, who signed off each deliverable and the open items that remain.",
+                "State how and when the benefit (the outcome) will be measured after the project."
+              ],
+              "reflection": "Which variance in your report would the sponsor ask about first, and have you already explained it?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c1",
+              "kind": "single",
+              "prompt": "Which item belongs in a project completion report?",
+              "options": [
+                "A comparison of baseline and actual milestones, budget and objectives, with reasons for the variances",
+                "Only the tasks the team found enjoyable",
+                "A fresh schedule for a different project",
+                "The personal phone numbers of every supplier"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "The completion report compares the result with the baseline and explains variances. It is a record of the project, not a list of opinions or contact lists."
+            }
+          ]
+        },
+        {
+          "id": "m08-l02",
+          "title": "Evaluating results and learning lessons",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Evaluation asks two questions. Was the project **managed** well: did it deliver the planned outputs on time, within budget and to the agreed standard? And was it **worth doing**: did the outcome the sponsor wanted actually happen? The second question usually cannot be answered on the day of closure. A project can finish cleanly and still deliver little. Plan a **benefits review** a few weeks or months later, for example by measuring how long residents wait for records."
+            },
+            {
+              "type": "h",
+              "text": "Running a lessons learned review"
+            },
+            {
+              "type": "p",
+              "text": "A lessons learned review is a structured conversation, held within two weeks of closure while memories are fresh, and ideally also at the end of major phases. Invite the team, key suppliers and a sponsor representative. Rules: focus on process and decisions, not on blaming people, and end with specific actions."
+            },
+            {
+              "type": "steps",
+              "title": "A simple review method",
+              "items": [
+                {
+                  "title": "Collect the facts",
+                  "text": "Bring the baseline, the final figures, the change log and the risk register. Start from evidence, not recollection."
+                },
+                {
+                  "title": "What went well",
+                  "text": "Ask each person for two things to repeat. Note what made them work."
+                },
+                {
+                  "title": "What did not go well",
+                  "text": "Ask each person for two problems. For each, ask why, repeatedly, until you reach a cause that the project could have influenced."
+                },
+                {
+                  "title": "Write recommendations",
+                  "text": "Turn each cause into a concrete recommendation. Name an owner for sharing it and a place where it will be kept."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "label": "Template: lessons learned entry",
+              "text": "LESSON LEARNED\nNo.:         LL-04            Phase / topic: Procurement\nWhat happened:       Shelving supplier quoted a 15 day lead time but a component was short; delivery was at risk of slipping about 3 days.\nImpact:              Threat to the critical path; R22 000 air freight protected the date.\nRoot cause:          Lead time was not confirmed in writing and no trigger date was set.\nRecommendation:      Obtain written lead-time confirmation and set a dispatch check-in one week before delivery for every critical supply item.\nOwner / audience:    Procurement office, for all municipal relocation projects.\nWhere recorded:      Corporate project library, folder 08."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Lessons that stay in a drawer",
+              "text": "A lessons report that nobody reads changes nothing. Share recommendations with the people who will plan the next project, and add them to templates and checklists. If a lesson is not going to be used, it does not belong in the report."
+            },
+            {
+              "type": "h",
+              "text": "Case study: a project that went off track and was recovered"
+            },
+            {
+              "type": "p",
+              "text": "Hillview Primary School, a fictional school, refurbishes its hall for R2 400 000 over 16 weeks, to be ready before the first event of the new term. The project starts from a supplier quote and a verbal brief. By week 7 the schedule is a spreadsheet nobody trusts, the principal has verbally added stage lighting, a kitchenette and a new sound system, the electrician cannot book the electrical certificate of compliance inspection, and an earned value check shows an SPI of about 0.70."
+            },
+            {
+              "type": "table",
+              "caption": "What went wrong and how it was recovered",
+              "headers": [
+                "Problem",
+                "Recovery action"
+              ],
+              "rows": [
+                [
+                  "No written scope or baseline",
+                  "Paused new requests for three days, wrote a scope statement and rebuilt the work breakdown with the people doing the work"
+                ],
+                [
+                  "Informal scope additions",
+                  "Logged each addition as a change request with cost and time; presented options to the school governing body"
+                ],
+                [
+                  "Unknown critical path",
+                  "Mapped dependencies and found the electrical inspection and floor curing in sequence; booked the inspection early"
+                ],
+                [
+                  "Sponsor unaware of true position",
+                  "Introduced a weekly one-page report with RAG definitions and a visible contingency balance"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The governing body chose to defer the kitchenette and the sound system to a second phase, keep the stage lighting, and add a second crew for painting and flooring in parallel, funded from contingency and a R96 000 top-up. The hall reopened six days after the original date but before the first event, at R2 496 000 in total. The recovery worked because the PM stopped, told the truth, gave the sponsor options and re-baselined through approved change control, instead of working harder inside a plan nobody believed."
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c1",
+              "kind": "single",
+              "prompt": "In the Hillview case, which action best marked the turning point from drifting to recovery?",
+              "options": [
+                "Asking the whole team to work evenings without changing the plan",
+                "Pausing new requests, rebuilding the scope and schedule, and giving the sponsor options to re-baseline",
+                "Removing the earned value report so the numbers looked better",
+                "Waiting for the new term to see whether the problem would resolve itself"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Recovery began when the PM stopped the drift, restored a trusted baseline and let the sponsor make informed choices. Extra effort without a plan, or hiding the numbers, would not have fixed the cause."
+            }
+          ]
+        },
+        {
+          "id": "m08-l03",
+          "title": "Assembling and reviewing your portfolio",
+          "minutes": 14,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "You now have seven components, built across the course: the charter, scope definition, timeline, task allocation plan, risk register, progress report and completion report. This lesson turns them into one coherent portfolio and checks it the way a sponsor or a hiring manager would."
+            },
+            {
+              "type": "steps",
+              "title": "Assembling the portfolio",
+              "items": [
+                {
+                  "title": "Create a cover sheet and index",
+                  "text": "Give the project name, your role, a one-paragraph summary and a list of the seven documents with version numbers and dates."
+                },
+                {
+                  "title": "Put the documents in order",
+                  "text": "Charter, scope, timeline, task allocation, risk register, progress report, completion report. Add the coordination board, logs and lessons learned as appendices."
+                },
+                {
+                  "title": "Reconcile the numbers",
+                  "text": "Check that the same budget, dates, names and deliverable IDs appear everywhere. Fix mismatches at the source and update version numbers."
+                },
+                {
+                  "title": "Run the checklist",
+                  "text": "Work through the quality checklist below. Note every failure and fix it."
+                },
+                {
+                  "title": "Read it as the sponsor",
+                  "text": "Read only the summary pages. Could the sponsor decide what to do next? Edit until the answer is yes."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "label": "Quality checklist for the portfolio",
+              "text": "CONSISTENCY\n[ ] Project name, sponsor, PM and dates are identical in every document\n[ ] Budget in the charter equals the budget baseline plus contingency\n[ ] Every scope deliverable has a WBS item, an owner and a milestone\n[ ] Milestone dates in the timeline, task plan and reports match\nPLAN QUALITY\n[ ] Objectives are measurable and have success criteria\n[ ] Out-of-scope list is specific; assumptions have owners\n[ ] Critical path calculation is shown and correct; buffer is visible\n[ ] Each task has exactly one accountable owner; no person is overloaded\n[ ] Every risk has a cause-event-effect statement, score, response, trigger and owner\nREPORTING\n[ ] Progress report shows RAG with definitions, milestones, budget, risks, decisions needed\n[ ] EV figures recalculate correctly from PV, EV and AC\n[ ] Completion report compares baseline and actual with reasons for each variance\nPROFESSIONAL STANDARD\n[ ] Plain language, no filler, tables where they help\n[ ] No personal data of real people; real project use is permitted by its owner\n[ ] Version numbers and a change log are present"
+            },
+            {
+              "type": "p",
+              "text": "Two further cases show how the checklist applies. Read each, then decide which items a review would have flagged."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Case 2: Kopano Digital and the unlimited website",
+              "text": "A fictional small agency agrees to build a website for R85 000, with a one-page agreement. The client adds a booking page, a members area and three languages through WhatsApp messages. No change requests are written. Seven weeks later the agency has spent R104 000 of effort and the client believes everything was included. A scope statement with exclusions, a change process and a decision log would have turned each request into a priced choice."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Case 3: a hybrid school registration rollout",
+              "text": "A fictional district office must open online registration by a fixed term-start date with a fixed budget. The PM plans predictively for the date, budget and approvals, then runs two-week cycles to test the form with parents and office staff. Early feedback shows that parents without data cannot upload documents, so the team adds a help-desk day and a paper alternative before launch. The date held because the fixed frame was protected while the details stayed flexible."
+            },
+            {
+              "type": "exercise",
+              "title": "Portfolio checkpoint: assemble and review the whole portfolio",
+              "intro": "Bring your seven components together and review them as the sponsor would. This is the final project of the course.",
+              "tasks": [
+                "Create the cover sheet and index with versions and dates, and place the documents in order with the board, logs and lessons learned as appendices.",
+                "Work through the quality checklist and note each failure with the document and the fix. Aim to find at least three problems; most first assemblies have them.",
+                "Correct the failures at their source and update version numbers and the change log.",
+                "Write a half-page lessons learned review of your own work: two things you would repeat and two you would change.",
+                "Ask a colleague, friend or mentor to read the summaries and say what decision they would take. Record what they could not understand and improve it."
+              ],
+              "reflection": "Which of the seven documents is weakest, and what would you improve first if you had one more week?"
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "What your portfolio shows",
+              "text": "Taken together, the portfolio shows that you can define a project, plan and schedule it, assign and resource the work, anticipate risk, communicate with stakeholders, report honestly and learn from the result. It shows practice, and it does not replace formal training or professional recognition. If you are job hunting, remove any confidential material and describe your own contribution clearly."
+            },
+            {
+              "type": "check",
+              "id": "m08-l03-c1",
+              "kind": "single",
+              "prompt": "While reviewing your portfolio you find that the charter says the budget is R1 850 000, but the budget baseline totals R1 790 000 with no contingency line. What should you do?",
+              "options": [
+                "Leave it, since the difference is small",
+                "Change the charter to R1 790 000 without telling anyone",
+                "Reconcile the two at the source, add the contingency line or correct the amount, and update the version numbers",
+                "Delete the budget from one of the documents"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Numbers must agree across documents. Find which figure is right, fix it at its source, and record the change with new version numbers rather than hiding the mismatch."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "furtherLearning": [
+    "Practise scheduling and budgeting in a spreadsheet, and learn a planning tool your employer already uses",
+    "Study Scrum and Kanban in more depth, and try them on a small real project with a willing team",
+    "Learn facilitation and meeting skills to run clearer planning sessions and lessons learned reviews",
+    "Read your organisation's procurement, data protection and project governance policies and ask which training it offers"
+  ]
+}

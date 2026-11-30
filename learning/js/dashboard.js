@@ -44,7 +44,7 @@ async function render(me) {
       h("p", { class: "lh-muted", style: "font-size:.92rem", text: "Open this link on another device to continue there. If you think it has been seen by someone else, recover your session with your recovery code to replace it." }),
       h("div", { class: "lh-btnrow", style: "margin-top:14px" }, h("button", { class: "lh-btn lh-btn--sm lh-btn--quiet", type: "button", onclick: () => { session.clear(); location.reload(); }, text: "Sign out on this device" })))),
     all.length ? section("Discover what to learn next", h("div", {}, h("div", { class: "lh-grid lh-grid--3" }, all.filter((c) => !mine.some((p) => p.courseSlug === c.slug)).map((c) => courseCard(c))), h("p", { class: "lh-muted", style: "margin-top:16px", text: `More categories are on the way: ${COMING_SOON}` }))) : null,
-    section("Your data", h("div", { class: "lh-panel" }, h("p", { class: "lh-muted", text: "You can delete your session and everything saved with it: progress, attempts, name, email and country." }), h("div", { class: "lh-btnrow", style: "margin-top:14px" }, h("button", { class: "lh-btn lh-btn--sm lh-btn--danger", type: "button", onclick: del, text: "Delete my data…" }))))));
+    section("Your data", h("div", { class: "lh-panel" }, h("p", { class: "lh-muted", text: "You can delete your private session, profile, plain-text email, country and saved progress. To prevent a new private link from resetting a course attempt limit, a keyed pseudonymous email identifier and a minimal course-specific attempt record (course, random attempt reference and start time) are retained; this is not a fully anonymous record." }), h("div", { class: "lh-btnrow", style: "margin-top:14px" }, h("button", { class: "lh-btn lh-btn--sm lh-btn--danger", type: "button", onclick: del, text: "Delete my data…" }))))));
 }
 const section = (title, body) => h("section", {}, h("h2", { style: "font-size:1.4rem;margin-bottom:16px", text: title }), body);
 
@@ -59,7 +59,7 @@ function certCard(c) {
 }
 
 function del() {
-  if (!confirm("Delete your Boztik Learning session and all saved progress? This cannot be undone.")) return;
+  if (!confirm("Delete your private session, profile, plain-text email and saved progress? A keyed pseudonymous email identifier and a minimal course-specific attempt record (course, random attempt reference and start time) will remain so a new private link cannot reset the assessment limit. This cannot be undone.")) return;
   const certs = confirm("Also delete your certificates? Press OK to delete them too, or Cancel to keep them (they stay verifiable by ID but will no longer show your name publicly).");
-  api("DELETE", "me", { confirm: true, alsoDeleteCertificates: certs }).then(() => { session.clear(); toast("Your data has been deleted"); setTimeout(() => (location.href = "/learning/"), 900); }).catch((e) => toast(e.message));
+  api("DELETE", "me", { confirm: true, alsoDeleteCertificates: certs }).then((result) => { session.clear(); toast(result.retainedPseudonymousAttemptRecord ? "Your session data was deleted; the pseudonymous attempt limit record remains" : "Your session data has been deleted"); setTimeout(() => (location.href = "/learning/"), 1200); }).catch((e) => toast(e.message));
 }

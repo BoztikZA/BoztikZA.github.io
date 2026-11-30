@@ -162,7 +162,7 @@ export function enrolFlow(course, { onDone } = {}) {
     const form = h("form", { novalidate: true },
       h("p", { class: "lh-muted", text: "Free. No account needed. Tell us what name to print on your certificate." }),
       h("div", { class: "lh-field" }, h("label", { for: "e-name", text: "Full name (required)" }), h("input", { id: "e-name", type: "text", name: "name", required: true, autocomplete: "name", maxlength: 80 }), h("small", { text: "This is the name on your certificate. Use letters A–Z (accents are fine)." })),
-      h("div", { class: "lh-field" }, h("label", { for: "e-email", text: "Email (optional)" }), h("input", { id: "e-email", type: "email", name: "email", autocomplete: "email", maxlength: 254 }), h("small", { text: "Not needed to learn. We do not send marketing." })),
+      h("div", { class: "lh-field" }, h("label", { for: "e-email", text: "Email (optional)" }), h("input", { id: "e-email", type: "email", name: "email", autocomplete: "email", maxlength: 254 }), h("small", { text: "Optional for learning. Selected intermediate assessments require verification before the exam. No marketing emails." })),
       h("div", { class: "lh-field" }, h("label", { for: "e-country", text: "Country (optional)" }), h("select", { id: "e-country", name: "country" }, h("option", { value: "", text: "Prefer not to say" }), ...COUNTRIES.map((c) => h("option", { value: c, text: c })))),
       explainerNote(),
       h("label", { class: "lh-check", style: "margin:14px 0" }, h("input", { type: "checkbox", name: "ack", required: true }), h("span", { text: "I understand that anyone with my private link can open my session, and I will keep it safe." })),

@@ -55,6 +55,17 @@ export const hashLearnerToken = (env: Env, token: string): Promise<string> => sh
 export const hashRecoveryCode = (env: Env, code: string): Promise<string> =>
   sha256Hex(`learn-recovery:${salt(env)}:${code.toUpperCase().replace(/[^A-Z0-9]/g, "")}`);
 
+/** Stable, domain-separated HMAC for verified-email identity and one-time code hashes. */
+export async function hashLearningEmail(env: Env, value: string): Promise<string> {
+  const secret = env.LEARNING_EMAIL_HMAC_KEY?.trim();
+  if (!secret || secret.length < 32) {
+    throw new HttpError(503, "email_verification_unavailable", "Email verification is not configured yet. Please try again later.");
+  }
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 // ---------------------------------------------------------------------------
 // Input validation
 // ---------------------------------------------------------------------------

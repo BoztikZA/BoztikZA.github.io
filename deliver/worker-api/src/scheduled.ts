@@ -2,6 +2,24 @@ import type { Env } from "./types";
 import { rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
 import { computeUsage } from "./learning/usage";
 
+/** Remove expired one-time codes and verified assessment identities inactive for 12 months.
+ * Deleting the parent identity cascades to its learner links, attempt ledger, reapplications and allowances.
+ * Clear any remaining plaintext learner email first; certificates are deliberately independent and preserved.
+ */
+export const LEARNING_EMAIL_RETENTION_SEC = 365 * 24 * 60 * 60;
+export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Date.now() / 1000)): Promise<void> {
+  const cutoff = now - LEARNING_EMAIL_RETENTION_SEC;
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(now),
+    env.DB.prepare(
+      "UPDATE learning_learners SET email = NULL WHERE id IN (" +
+      "SELECT learner_id FROM learning_learner_emails WHERE email_hash IN (" +
+      "SELECT email_hash FROM learning_verified_emails WHERE last_used_at <= ?))",
+    ).bind(cutoff),
+    env.DB.prepare("DELETE FROM learning_verified_emails WHERE last_used_at <= ?").bind(cutoff),
+  ]);
+}
+
 /** The minute cron rotates Spotlight; the 10-minute cron runs heavier maintenance. */
 export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
   if (event.cron === "* * * * *" && new Date(event.scheduledTime).getUTCMinutes() % 10 !== 0) {
@@ -24,5 +42,7 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     env.DB.prepare("DELETE FROM spotlight_impressions WHERE created_at < ?").bind(cutoff),
     env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff)
   ]);
+  try { await cleanupLearningEmailRecords(env); }
+  catch (error) { console.error("[learning] expired verification cleanup failed", error); }
   console.log("maintenance", JSON.stringify(report));
 }

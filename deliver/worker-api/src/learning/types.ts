@@ -27,7 +27,14 @@ export interface CourseRules {
   passMark: number;
   /** Percentage (0–100) required on the practical exercise, when the course has one. */
   practicalPassMark: number | null;
+  /** Size of the exam bank. Existing courses serve the whole bank; courses with `questionsPerAttempt` draw from it. */
   questionCount: number;
+  /** When set, each attempt is a module-balanced random draw of this many questions from the bank. */
+  questionsPerAttempt?: number;
+  /** When set, attempts are limited per VERIFIED EMAIL per course (see migration 0026). Absent = legacy daily cap only. */
+  attemptPolicy?: { maxAttempts: number; requireVerifiedEmail: true };
+  /** Wording printed on the certificate. Absent = the original "achievement" wording (existing certificates never change). */
+  certificateWording?: "completion";
   moduleIds: string[];
   /** Every lesson id in the course, in order. The assessment unlocks when all are complete. */
   lessonIds: string[];

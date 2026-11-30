@@ -16,7 +16,14 @@ const OUT_TS = join(here, "../src/learning/manifest.generated.ts");
 const OUT_JSON = join(ROOT, "learning/data/courses.json");
 const check = process.argv.includes("--check");
 
-const rules = JSON.parse(readFileSync(join(COURSES, "rules.json"), "utf8")) as Record<string, { passMark: number; practicalPassMark: number | null }>;
+interface RuleEntry {
+  passMark: number; practicalPassMark: number | null;
+  /** Optional per-course shape. Absent = the original contract (10 modules, whole 30-question bank per attempt). */
+  moduleCount?: number; minBankQuestions?: number; questionsPerAttempt?: number;
+  attemptPolicy?: { maxAttempts: number; requireVerifiedEmail: true };
+  certificateWording?: "completion";
+}
+const rules = JSON.parse(readFileSync(join(COURSES, "rules.json"), "utf8")) as Record<string, RuleEntry>;
 const slugs = readdirSync(COURSES, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(COURSES, d.name, "course.json"))).map((d) => d.name).sort((a, b) => { const o = Object.keys(rules); const ia = o.indexOf(a), ib = o.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); }); // display order = key order in rules.json
 
 const manifest: CourseRules[] = [];
@@ -29,15 +36,25 @@ for (const slug of slugs) {
   if (!r || !(r.passMark > 0 && r.passMark <= 100)) throw new Error(`${slug}: missing/invalid rules.json entry`);
   const exam = (await import(pathToFileURL(join(here, "../src/learning/exams", `${slug}.ts`)).href)).questions as ExamQuestion[];
   const lessons = c.modules.flatMap((m: any) => m.lessons);
+  if (r.moduleCount != null && r.moduleCount !== c.modules.length) throw new Error(`${slug}: rules.json says ${r.moduleCount} modules, course.json has ${c.modules.length}`);
+  if (r.questionsPerAttempt != null && !(Number.isInteger(r.questionsPerAttempt) && r.questionsPerAttempt >= 10 && r.questionsPerAttempt <= exam.length)) throw new Error(`${slug}: questionsPerAttempt must be an integer between 10 and the bank size (${exam.length})`);
+  if (r.attemptPolicy && !(Number.isInteger(r.attemptPolicy.maxAttempts) && r.attemptPolicy.maxAttempts >= 1 && r.attemptPolicy.maxAttempts <= 10 && r.attemptPolicy.requireVerifiedEmail === true)) throw new Error(`${slug}: invalid attemptPolicy`);
+  // Optional fields are only emitted when set, so the three existing courses generate byte-identical entries.
   manifest.push({
     slug, title: c.title, category: c.category, passMark: r.passMark, practicalPassMark: r.practicalPassMark,
-    questionCount: exam.length, moduleIds: c.modules.map((m: any) => m.id), lessonIds: lessons.map((l: any) => l.id),
+    questionCount: exam.length,
+    ...(r.questionsPerAttempt != null ? { questionsPerAttempt: r.questionsPerAttempt } : {}),
+    ...(r.attemptPolicy ? { attemptPolicy: r.attemptPolicy } : {}),
+    ...(r.certificateWording ? { certificateWording: r.certificateWording } : {}),
+    moduleIds: c.modules.map((m: any) => m.id), lessonIds: lessons.map((l: any) => l.id),
   });
   catalogue.push({
     slug, title: c.title, subtitle: c.subtitle, category: c.category, level: c.level, summary: c.summary,
     estimatedHours: c.estimatedHours, modules: c.modules.length, lessons: lessons.length,
     minutes: lessons.reduce((n: number, l: any) => n + (l.minutes || 0), 0),
     passMark: r.passMark, practicalPassMark: r.practicalPassMark, questionCount: exam.length,
+    ...(r.questionsPerAttempt != null ? { questionsPerAttempt: r.questionsPerAttempt } : {}),
+    ...(r.attemptPolicy ? { maxAttempts: r.attemptPolicy.maxAttempts } : {}),
   });
 }
 

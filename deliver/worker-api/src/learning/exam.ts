@@ -3,7 +3,7 @@
 // shuffled option strings for an in-progress attempt, and later a percentage breakdown — never the answer key.
 import type { Env } from "../types";
 import { HttpError } from "../types";
-import { ATTEMPT_TIME_LIMIT_SEC, MAX_SUBMITTED_ATTEMPTS_PER_DAY, getCourse, newRowId, nowSec, randomCode, type Learner } from "./core";
+import { ATTEMPT_TIME_LIMIT_SEC, MAX_SUBMITTED_ATTEMPTS_PER_DAY, getCourse, hashLearningEmail, newRowId, nowSec, randomCode, type Learner } from "./core";
 import { buildPractical, markPractical } from "./practical-data";
 import type { CourseRules, ExamQuestion } from "./types";
 
@@ -11,11 +11,17 @@ import type { CourseRules, ExamQuestion } from "./types";
 import * as aiExam from "./exams/practical-ai-productivity";
 import * as cyberExam from "./exams/cybersecurity-digital-safety";
 import * as dataExam from "./exams/data-analysis-spreadsheets";
+import * as workplaceExam from "./exams/advanced-workplace-productivity";
+import * as marketingExam from "./exams/digital-marketing-social-media";
+import * as projectExam from "./exams/project-management-coordination";
 
 const BANKS: Record<string, ExamQuestion[]> = {
   "practical-ai-productivity": aiExam.questions,
   "cybersecurity-digital-safety": cyberExam.questions,
   "data-analysis-spreadsheets": dataExam.questions,
+  "advanced-workplace-productivity": workplaceExam.questions,
+  "digital-marketing-social-media": marketingExam.questions,
+  "project-management-coordination": projectExam.questions,
 };
 export function bankFor(slug: string): ExamQuestion[] {
   const bank = BANKS[slug];
@@ -107,12 +113,31 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
     throw new HttpError(409, "lessons_incomplete", `Finish the remaining ${remaining} lesson${remaining === 1 ? "" : "s"} to unlock the assessment.`, { remaining });
   }
   const now = nowSec();
+  let verifiedEmailHash: string | null = null;
+  if (course.attemptPolicy?.requireVerifiedEmail) {
+    if (!learner.email) throw new HttpError(403, "email_verification_required", "Verify an email address before starting this assessment.");
+    verifiedEmailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
+    const verified = await env.DB.prepare("SELECT 1 AS x FROM learning_learner_emails WHERE learner_id = ? AND email_hash = ?")
+      .bind(learner.id, verifiedEmailHash).first();
+    if (!verified) throw new HttpError(403, "email_verification_required", "Verify an email address before starting this assessment.");
+  }
   // Resume an open attempt rather than creating a second one.
   const open = await env.DB.prepare("SELECT * FROM learning_attempts WHERE learner_id = ? AND course_slug = ? AND status = 'in_progress' ORDER BY started_at DESC LIMIT 1")
     .bind(learner.id, slug).first<AttemptRow>();
   if (open) {
     if (open.expires_at + 15 * 60 > now) return viewOf(open, course);
     await env.DB.prepare("UPDATE learning_attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'").bind(open.id).run();
+  }
+  if (verifiedEmailHash) {
+    const otherOpen = await env.DB.prepare(
+      `SELECT a.learner_id FROM learning_exam_ledger l
+         JOIN learning_attempts a ON a.id = l.attempt_id
+        WHERE l.email_hash = ? AND l.course_slug = ? AND a.status = 'in_progress' AND a.expires_at + 15 * 60 > ?
+        LIMIT 1`,
+    ).bind(verifiedEmailHash, slug, now).first<{ learner_id: string }>();
+    if (otherOpen && otherOpen.learner_id !== learner.id) {
+      throw new HttpError(409, "assessment_in_progress_elsewhere", "An assessment is already in progress for this verified email in another private session. Resume it there or wait for it to expire.");
+    }
   }
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM learning_attempts WHERE learner_id = ? AND course_slug = ? AND started_at > ? AND status <> 'expired'")
     .bind(learner.id, slug, now - 86400).first<{ n: number }>();
@@ -121,18 +146,79 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
   }
   const seed = randomCode(20);
   const rand = mulberry32(fnv1a(seed));
-  const order = shuffled(bank.map((q) => q.id), rand);
+  // New courses draw a balanced 30-question sample from the larger private bank.
+  // Existing courses have no questionsPerAttempt override and retain their original full-bank exam.
+  let order: string[];
+  if (course.questionsPerAttempt) {
+    const perModule = Math.floor(course.questionsPerAttempt / course.moduleIds.length);
+    const remainder = course.questionsPerAttempt % course.moduleIds.length;
+    const moduleOrder = shuffled(course.moduleIds, rand);
+    const selected: string[] = [];
+    for (let i = 0; i < moduleOrder.length; i++) {
+      const moduleId = moduleOrder[i]!;
+      const candidates = shuffled(bank.filter((q) => q.module === moduleId), rand);
+      const take = perModule + (i < remainder ? 1 : 0);
+      if (candidates.length < take) throw new HttpError(500, "exam_bank_invalid", "The assessment question bank is not configured correctly.");
+      selected.push(...candidates.slice(0, take).map((q) => q.id));
+    }
+    order = shuffled(selected, rand);
+  } else {
+    order = shuffled(bank.map((q) => q.id), rand);
+  }
+  const selectedIds = new Set(order);
   const optionOrders: Record<string, number[]> = {};
   for (const q of bank) {
+    if (!selectedIds.has(q.id)) continue;
     const idx = q.options.map((_, i) => i);
     optionOrders[q.id] = q.kind === "truefalse" ? idx : shuffled(idx, rand); // True/False keep their natural order
   }
   const practicalSeed = course.practicalPassMark != null ? randomCode(14) : null;
   const id = newRowId();
-  await env.DB.prepare(
-    `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
-     VALUES (?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9)`,
-  ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed).run();
+  if (verifiedEmailHash && course.attemptPolicy) {
+    // D1 batch is transactional: the guarded attempt insert and its email ledger row commit together.
+    // Expired and abandoned attempts still consume an allowance, so creating fresh private links cannot reset the cap.
+    const writes = await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
+         SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9
+         WHERE (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?10 AND course_slug = ?3)
+               < ?11 + COALESCE((SELECT SUM(extra_attempts) FROM learning_exam_allowances WHERE email_hash = ?10 AND course_slug = ?3), 0)
+           AND EXISTS (SELECT 1 FROM learning_learner_emails WHERE learner_id = ?12 AND email_hash = ?10)
+           AND NOT EXISTS (
+             SELECT 1 FROM learning_exam_ledger l
+               JOIN learning_attempts a ON a.id = l.attempt_id
+              WHERE l.email_hash = ?10 AND l.course_slug = ?3
+                AND a.status = 'in_progress' AND a.expires_at + 15 * 60 > ?7
+           )`,
+      ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, verifiedEmailHash, course.attemptPolicy.maxAttempts, learner.id),
+      env.DB.prepare(
+        `INSERT INTO learning_exam_ledger (email_hash, course_slug, attempt_id, started_at)
+         SELECT ?1, ?2, ?3, ?4
+         WHERE EXISTS (SELECT 1 FROM learning_attempts WHERE id = ?3 AND learner_id = ?5 AND course_slug = ?2)`,
+      ).bind(verifiedEmailHash, slug, id, now, learner.id),
+      env.DB.prepare(
+        "UPDATE learning_verified_emails SET last_used_at = ? WHERE email_hash = ? AND EXISTS (SELECT 1 FROM learning_exam_ledger WHERE attempt_id = ?)",
+      ).bind(now, verifiedEmailHash, id),
+    ]);
+    if ((writes[0]?.meta?.changes ?? 0) !== 1) {
+      // Re-check after the atomic insert guard: another private link may have won the race
+      // between the earlier friendly pre-check and this transaction.
+      const active = await env.DB.prepare(
+        `SELECT 1 AS x FROM learning_exam_ledger l
+           JOIN learning_attempts a ON a.id = l.attempt_id
+          WHERE l.email_hash = ? AND l.course_slug = ? AND a.status = 'in_progress'
+            AND a.expires_at + 15 * 60 > ? LIMIT 1`,
+      ).bind(verifiedEmailHash, slug, now).first();
+      if (active) throw new HttpError(409, "assessment_in_progress_elsewhere", "An assessment is already in progress for this verified email in another private session. Resume it there or wait for it to expire.");
+      throw new HttpError(429, "attempt_limit", "You have used all " + course.attemptPolicy.maxAttempts + " assessment attempts allowed for this course with this verified email. Please contact Boztik if you believe this is an error.");
+    }
+    if ((writes[1]?.meta?.changes ?? 0) !== 1) throw new HttpError(500, "attempt_ledger_failed", "We could not safely record this assessment attempt. Please try again.");
+  } else {
+    await env.DB.prepare(
+      `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
+       VALUES (?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9)`,
+    ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed).run();
+  }
   const row = await env.DB.prepare("SELECT * FROM learning_attempts WHERE id = ?").bind(id).first<AttemptRow>();
   return viewOf(row!, course);
 }
