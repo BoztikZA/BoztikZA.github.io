@@ -77,12 +77,19 @@ The attempt ledger is pseudonymous personal data, not anonymous data. The public
 
 Courses 4–6 require outbound email verification. Lessons remain readable if email is unavailable, but assessment start must fail closed.
 
-In Cloudflare Dashboard → Workers & Pages → boztik-deliver-api → Settings → Variables and Secrets, confirm:
-- EMAIL_PROVIDER_URL: HTTPS endpoint accepting the Worker JSON payload { from, to, subject, text }.
-- NOTIFY_EMAIL_FROM: verified sender address accepted by that provider.
-- EMAIL_PROVIDER_KEY: only if the provider requires bearer-token authentication.
+The Learning Hub reuses the **existing shared outbound-email integration** already used by Spotlight and milestone notifications. Do not create a second email provider or a second set of credentials.
 
-Do not invent a provider endpoint or paste credentials into chat. If the provider is not configured, stop and configure a real transactional email provider first. Without it, Courses 4–6 assessments will not work.
+In Cloudflare Dashboard → Workers & Pages → boztik-deliver-api → Settings → Variables and Secrets, configure the Production environment as follows (use the existing provider if it is already configured):
+
+- `EMAIL_PROVIDER_URL` — Worker variable. For Resend, use `https://api.resend.com/emails`.
+- `NOTIFY_EMAIL_FROM` — Worker variable containing a sender address/domain verified by the provider.
+- `EMAIL_PROVIDER_KEY` — Worker secret containing the provider API key. Required for Resend; optional only when the provider explicitly supports unauthenticated requests.
+- `NOTIFY_EMAIL_TO` — Worker secret containing the Boztik admin inbox. Required for team/owner notifications, but not for learner verification.
+- `MILESTONE_EMAILS_ENABLED` — optional variable; leave unchanged unless intentionally disabling milestone notifications.
+
+These names are shared across Learning Hub, Spotlight and milestone notifications. Reuse the same endpoint, verified sender and API key; changing them can affect existing notification features. The Resend endpoint accepts the Learning Hub's JSON payload `{ from, to, subject, text }`.
+
+Do not paste credentials into chat or commit them. If the provider settings are absent, stop before deploying and configure a real transactional email provider and verified sender first. Without `EMAIL_PROVIDER_URL`, `NOTIFY_EMAIL_FROM` and the required provider authentication, Courses 4–6 assessments cannot complete email verification.
 
 Check secret names:
 
