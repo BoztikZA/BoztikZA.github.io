@@ -16,6 +16,14 @@ CREATE TABLE IF NOT EXISTS learning_verified_emails (
 );
 CREATE INDEX IF NOT EXISTS idx_learning_verified_emails_used ON learning_verified_emails(last_used_at);
 
+CREATE TABLE IF NOT EXISTS learning_learner_emails (
+  learner_id  TEXT NOT NULL REFERENCES learning_learners(id) ON DELETE CASCADE,
+  email_hash  TEXT NOT NULL REFERENCES learning_verified_emails(email_hash) ON DELETE CASCADE,
+  verified_at INTEGER NOT NULL,
+  PRIMARY KEY (learner_id, email_hash)
+);
+CREATE INDEX IF NOT EXISTS idx_learning_learner_emails_hash ON learning_learner_emails(email_hash);
+
 CREATE TABLE IF NOT EXISTS learning_email_verifications (
   id              TEXT PRIMARY KEY,
   learner_id      TEXT NOT NULL REFERENCES learning_learners(id) ON DELETE CASCADE,

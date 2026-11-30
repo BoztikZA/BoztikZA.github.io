@@ -117,8 +117,8 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
   if (course.attemptPolicy?.requireVerifiedEmail) {
     if (!learner.email) throw new HttpError(403, "email_verification_required", "Verify an email address before starting this assessment.");
     verifiedEmailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
-    const verified = await env.DB.prepare("SELECT 1 AS x FROM learning_verified_emails WHERE email_hash = ?")
-      .bind(verifiedEmailHash).first();
+    const verified = await env.DB.prepare("SELECT 1 AS x FROM learning_learner_emails WHERE learner_id = ? AND email_hash = ?")
+      .bind(learner.id, verifiedEmailHash).first();
     if (!verified) throw new HttpError(403, "email_verification_required", "Verify an email address before starting this assessment.");
   }
   // Resume an open attempt rather than creating a second one.

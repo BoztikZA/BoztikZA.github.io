@@ -152,12 +152,10 @@ export async function handleLearning(request: Request, path: string, env: Env): 
           // Kept certificates stay verifiable by ID; make sure they stop exposing the name publicly.
           : env.DB.prepare("UPDATE learning_certificates SET public_details = 0 WHERE learner_id = ?").bind(learner.id),
       ];
-      if (learner.email && env.LEARNING_EMAIL_HMAC_KEY?.trim()) {
-        const emailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
-        // The verified identity and its attempt ledger are personal data too; deletion cascades to its ledger.
-        deletion.push(env.DB.prepare("DELETE FROM learning_verified_emails WHERE email_hash = ?").bind(emailHash));
-      }
+      deletion.push(env.DB.prepare("DELETE FROM learning_learner_emails WHERE learner_id = ?").bind(learner.id));
       deletion.push(env.DB.prepare("DELETE FROM learning_learners WHERE id = ?").bind(learner.id));
+      // Keep a shared email's ledger while another learner still uses it; otherwise delete the orphan identity and its ledger.
+      deletion.push(env.DB.prepare("DELETE FROM learning_verified_emails WHERE NOT EXISTS (SELECT 1 FROM learning_learner_emails m WHERE m.email_hash = learning_verified_emails.email_hash)"));
       await env.DB.batch(deletion);
       return json({ ok: true, deleted: true, certificatesDeleted: alsoCerts });
     }

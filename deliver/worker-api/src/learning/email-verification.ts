@@ -34,7 +34,7 @@ export async function sendLearningEmailCode(env: Env, learner: Learner, emailInp
   const emailHash = await hashLearningEmail(env, "email:v1:" + email);
   const hint = maskEmail(email);
   const now = nowSec();
-  const verified = await env.DB.prepare("SELECT email_hash FROM learning_verified_emails WHERE email_hash = ?").bind(emailHash).first<{ email_hash: string }>();
+  const verified = await env.DB.prepare("SELECT email_hash FROM learning_learner_emails WHERE learner_id = ? AND email_hash = ?").bind(learner.id, emailHash).first<{ email_hash: string }>();
   if (verified) {
     await env.DB.batch([
       env.DB.prepare("UPDATE learning_learners SET email = ? WHERE id = ?").bind(email, learner.id),
@@ -117,9 +117,10 @@ export async function confirmLearningEmailCode(env: Env, learner: Learner, email
   const result = await env.DB.batch([
     env.DB.prepare("INSERT OR IGNORE INTO learning_verified_emails (email_hash, email_hint, verified_at, last_used_at, created_at) VALUES (?, ?, ?, ?, ?)").bind(emailHash, hint, now, now, now),
     env.DB.prepare("UPDATE learning_verified_emails SET last_used_at = ? WHERE email_hash = ?").bind(now, emailHash),
+    env.DB.prepare("INSERT OR IGNORE INTO learning_learner_emails (learner_id, email_hash, verified_at) VALUES (?, ?, ?)").bind(learner.id, emailHash, now),
     env.DB.prepare("UPDATE learning_learners SET email = ? WHERE id = ?").bind(email, learner.id),
     env.DB.prepare("DELETE FROM learning_email_verifications WHERE id = ?").bind(row.id),
   ]);
-  if ((result[2]?.meta?.changes ?? 0) !== 1) throw new HttpError(409, "learner_session_changed", "Your learning session changed. Refresh the page and try again.");
+  if ((result[3]?.meta?.changes ?? 0) !== 1) throw new HttpError(409, "learner_session_changed", "Your learning session changed. Refresh the page and try again.");
   return { verified: true, emailHint: hint };
 }
