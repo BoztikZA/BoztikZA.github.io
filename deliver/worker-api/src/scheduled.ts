@@ -2,9 +2,22 @@ import type { Env } from "./types";
 import { rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
 import { computeUsage } from "./learning/usage";
 
-/** Remove expired one-time codes. The owner has not approved a time-based retention period for attempt identities. */
+/** Remove expired one-time codes and verified assessment identities inactive for 12 months.
+ * Deleting the parent identity cascades to its learner links, attempt ledger, reapplications and allowances.
+ * Clear any remaining plaintext learner email first; certificates are deliberately independent and preserved.
+ */
+export const LEARNING_EMAIL_RETENTION_SEC = 365 * 24 * 60 * 60;
 export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Date.now() / 1000)): Promise<void> {
-  await env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(now).run();
+  const cutoff = now - LEARNING_EMAIL_RETENTION_SEC;
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(now),
+    env.DB.prepare(
+      "UPDATE learning_learners SET email = NULL WHERE id IN (" +
+      "SELECT learner_id FROM learning_learner_emails WHERE email_hash IN (" +
+      "SELECT email_hash FROM learning_verified_emails WHERE last_used_at <= ?))",
+    ).bind(cutoff),
+    env.DB.prepare("DELETE FROM learning_verified_emails WHERE last_used_at <= ?").bind(cutoff),
+  ]);
 }
 
 /** The minute cron rotates Spotlight; the 10-minute cron runs heavier maintenance. */
