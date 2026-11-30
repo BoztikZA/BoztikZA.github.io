@@ -16,7 +16,7 @@ git pull --ff-only origin feat/learning-courses-4-6
 git status --short
 cd deliver/worker-api
 npm ci
-npm run learning:pages                      # regenerate committed static pages from source
+npm run learning:build && npm run learning:pages  # rebuild catalogue, Worker manifest, pages and sitemap
 npm run learning:check                      # manifest, courses.json, pages and sitemap must be in sync
 npm run typecheck && npm test               # full regression suite, including resource and analytics tests
 npm run db:migrate:local                     # validate local migration chain

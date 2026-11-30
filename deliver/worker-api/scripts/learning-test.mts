@@ -415,6 +415,7 @@ await test("certificates: only after passing, idempotent, PDF downloadable, name
   assert.match(cert.certificateId, /^BZL-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
   assert.equal(cert.learnerName, "Thandi N. Nkosi");
   assert.equal(cert.publicDetails, false, "public details are opt-in");
+  assert.equal(cert.certificateWording, "achievement", "existing courses keep the original certificate wording");
   assert.equal(cert.passMark, 70);
   assert.ok(cert.verifyUrl.startsWith("https://www.boztik.com/learning/verify/?id=BZL-"));
   const again = await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: { name: "Different Name" } });
@@ -427,6 +428,25 @@ await test("certificates: only after passing, idempotent, PDF downloadable, name
   const other = await enrol(AI, "Somebody Else");
   assert.equal((await call("GET", `/api/learning/certificates/${cert.certificateId}/pdf`, { token: other.token })).status, 404);
   assert.equal((await call("GET", `/api/learning/attempts/${id}/result`, { token: l.token })).data.result.certificateId, cert.certificateId);
+});
+
+await test("new courses issue completion certificates while legacy courses retain achievement wording", async () => {
+  const email = "completion-certificate@example.com";
+  const l = await enrol(WORKPLACE, "Completion Certificate Learner", { email });
+  await completeAll(l.token, WORKPLACE);
+  const emailHash = await hashLearningEmail(env, "email:v1:" + email);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare("INSERT OR IGNORE INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(emailHash, "c***@example.com", now, now, now);
+  const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(l.ref).id;
+  env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(learnerId, emailHash, now);
+  const { id } = await passCourse(WORKPLACE, l);
+  const issued = await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: {} });
+  assert.equal(issued.status, 201, JSON.stringify(issued.data));
+  assert.equal(issued.data.certificate.certificateWording, "completion");
+  assert.equal(env.DB.raw.prepare("SELECT certificate_wording FROM learning_certificates WHERE certificate_id = ?").get(issued.data.certificate.certificateId).certificate_wording, "completion");
+  const pdf = await call("GET", `/api/learning/certificates/${issued.data.certificate.certificateId}/pdf`, { token: l.token });
+  assert.equal(pdf.status, 200);
+  assert.equal(pdf.headers.get("Content-Type"), "application/pdf");
 });
 
 await test("verification discloses the minimum; consent controls name and score", async () => {
