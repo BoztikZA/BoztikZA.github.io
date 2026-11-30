@@ -119,7 +119,7 @@ function reapplicationPanel(courseSlug, previousStatus) {
   const submit = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Request another attempt" });
   panel.append(
     h("h2", { style: "font-size:1.2rem;margin-bottom:8px", text: "Request an additional assessment opportunity" }),
-    h("p", { class: "lh-muted", text: previousStatus === "declined" ? "Your previous request was declined. You may submit a new request with additional information." : "Your included attempts have been used. Explain your circumstances; Boztik will review the request. Additional attempts are not automatic." }),
+    h("p", { class: "lh-muted", text: (previousStatus === "declined" ? "Your previous request was declined. You may submit a new request with additional information. " : "Your included attempts have been used. Explain your circumstances; Boztik will review the request. Additional attempts are not automatic. ") + "Keep the explanation brief; do not include sensitive personal information." }),
     h("div", { class: "lh-field", style: "margin-top:14px" }, h("label", { text: "Reason for your request" }), reason),
     status, error, submit
   );
