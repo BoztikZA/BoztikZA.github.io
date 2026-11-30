@@ -34,9 +34,14 @@ The keyed email identity and attempt ledger are retained for up to **24 months a
 
 The 24-month period is a practical balance between preventing immediate attempt-limit resets and avoiding indefinite retention. The public privacy notice must be published with this disclosure before learners use email verification.
 
-After the migration SQL and privacy disclosure have been reviewed, apply only the pending migration:
+After the migration SQL and privacy disclosure have been reviewed:
+
+1. Export a production backup to a secure location **outside the repository**. It contains personal learner data; do not commit or share it.
+2. Confirm migration 0025 is applied and 0026 is the only pending Learning Hub migration.
+3. Apply 0026 and confirm it appears as applied.
 
 ```bash
+npx wrangler d1 export boztik-deliver --remote --output "$HOME/boztik-deliver-before-0026.sql"
 npx wrangler d1 migrations list boztik-deliver --remote
 npx wrangler d1 migrations apply boztik-deliver --remote
 npx wrangler d1 migrations list boztik-deliver --remote
