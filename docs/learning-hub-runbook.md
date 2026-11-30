@@ -34,7 +34,7 @@ No time-based retention period has been selected or approved for the keyed email
 
 The retention period, deletion process and public privacy notice must be reviewed and approved before migration 0026 is applied to production.
 
-After the migration SQL and privacy disclosure have been reviewed:
+After the migration SQL, a specific retention period and the public privacy disclosure have been reviewed and explicitly approved by the owner:
 
 1. Export a production backup to a secure location **outside the repository**. It contains personal learner data; do not commit or share it.
 2. Confirm migration 0025 is applied and 0026 is the only pending Learning Hub migration.
