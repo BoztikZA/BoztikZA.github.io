@@ -1,5 +1,8 @@
 {
   "practical-ai-productivity":       { "passMark": 70, "practicalPassMark": null },
   "cybersecurity-digital-safety":    { "passMark": 70, "practicalPassMark": null },
-  "data-analysis-spreadsheets":      { "passMark": 75, "practicalPassMark": 75 }
+  "data-analysis-spreadsheets":      { "passMark": 75, "practicalPassMark": 75 },
+  "advanced-workplace-productivity": { "passMark": 70, "practicalPassMark": null, "moduleCount": 8, "minBankQuestions": 60, "questionsPerAttempt": 30, "attemptPolicy": { "maxAttempts": 3, "requireVerifiedEmail": true }, "certificateWording": "completion" },
+  "digital-marketing-social-media":  { "passMark": 70, "practicalPassMark": null, "moduleCount": 8, "minBankQuestions": 60, "questionsPerAttempt": 30, "attemptPolicy": { "maxAttempts": 3, "requireVerifiedEmail": true }, "certificateWording": "completion" },
+  "project-management-coordination": { "passMark": 70, "practicalPassMark": null, "moduleCount": 8, "minBankQuestions": 60, "questionsPerAttempt": 30, "attemptPolicy": { "maxAttempts": 3, "requireVerifiedEmail": true }, "certificateWording": "completion" }
 }

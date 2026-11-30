@@ -1,0 +1,2285 @@
+{
+  "slug": "advanced-workplace-productivity",
+  "title": "Advanced Workplace Productivity & Digital Collaboration",
+  "subtitle": "Manage your workload, work well with others online and build a complete digital productivity system.",
+  "category": "computer-digital-skills",
+  "level": "Intermediate",
+  "summary": "Practical skills to manage workloads, collaborate digitally, organise workplace operations and use modern productivity tools, including AI, safely and well.",
+  "description": "This course teaches practical methods for planning your time, running shared task boards, organising files and documents in a cloud workspace, communicating clearly and reporting progress. You will also learn safe, verified use of AI assistants at work. Along the way you build a complete digital workplace productivity system as your final project.",
+  "estimatedHours": "6–8 hours",
+  "outcomes": [
+    "Audit your working time and build a weekly schedule with protected focus blocks, buffers and a disruption plan",
+    "Prioritise tasks with a written framework based on deadline, impact and who is waiting",
+    "Set up and run a shared project task board with owners, dates, definitions of done and limits on work in progress",
+    "Organise files, folders, sharing and calendars in a cloud workspace such as Microsoft 365 or an equivalent suite",
+    "Produce professional documents and clean spreadsheets using templates, styles, review cycles and basic checks",
+    "Write clear messages, run short meetings and agree team communication rules for hybrid work and power or network disruption",
+    "Use AI assistants safely, keeping confidential data out of unapproved tools and verifying every output before it is used",
+    "Map and improve a routine workflow and report progress with calculated measures and a one-page report"
+  ],
+  "audience": [
+    "Office administrators, assistants and coordinators who want to work more reliably",
+    "Small business owners and team leaders who run work through chat, email and spreadsheets",
+    "Graduates and job seekers preparing for office-based roles",
+    "Professionals moving into hybrid or remote teamwork"
+  ],
+  "prerequisites": "Basic computer skills and some experience with email, documents and spreadsheets; no specific software is required.",
+  "skills": [
+    "Digital workplace productivity",
+    "Microsoft 365 collaboration",
+    "Workflow management",
+    "Task coordination",
+    "AI-assisted productivity",
+    "Professional digital communication"
+  ],
+  "finalProject": {
+    "title": "A complete digital workplace productivity system",
+    "summary": "You will build one connected system for a real or realistic work setting, adding a component at the end of each module and assembling and reviewing the whole system in the final module. The result is a portfolio piece that shows how you plan, coordinate, document and report your work.",
+    "deliverables": [
+      {
+        "title": "Weekly work schedule",
+        "description": "A one-week plan with fixed items, focus blocks, admin slots, buffer time and an outage plan."
+      },
+      {
+        "title": "Task prioritisation framework",
+        "description": "A scoring method and written priority rules that you can explain to a manager."
+      },
+      {
+        "title": "Project task board",
+        "description": "A board with stages, at least twelve well-written tasks, owners, dates and working rules."
+      },
+      {
+        "title": "Professional shared-document workflow",
+        "description": "A template, naming convention, review cycle and tracker for the project's documents."
+      },
+      {
+        "title": "Progress tracking report",
+        "description": "A one-page report with calculated measures, status, risks and decisions needed."
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "m01",
+      "title": "Advanced time management and task prioritisation",
+      "summary": "Find out where your working hours really go, then build a weekly schedule and a clear way to decide what comes first.",
+      "objectives": [
+        "Run a short time audit and separate focused work from interruptions and admin",
+        "Build a weekly schedule with protected blocks, buffers and a plan for power or network disruption",
+        "Rank tasks using impact, urgency, effort and deadlines instead of gut feeling",
+        "Write down priority rules that colleagues and managers can understand and challenge"
+      ],
+      "lessons": [
+        {
+          "id": "m01-l01",
+          "title": "Where your working hours actually go",
+          "minutes": 10,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Most people describe their workday from memory, and memory flatters us. We remember the big report and forget the forty small interruptions around it. Advanced time management starts with evidence: a short record of what you really did, so that you plan the week you will actually have rather than the week you wish for."
+            },
+            {
+              "type": "h",
+              "text": "Run a three-day time audit"
+            },
+            {
+              "type": "p",
+              "text": "You do not need software. A notebook or a simple table is enough. Every time you switch activity, note the time, what you did and who or what caused the switch. Do this for three ordinary working days. Three days is long enough to show a pattern and short enough to finish."
+            },
+            {
+              "type": "code",
+              "label": "Time audit log (copy into a notebook or spreadsheet)",
+              "text": "Time started | Activity | Category | Who or what started it\n08:05 | Reply to leave queries | Admin | Email from HR\n08:40 | Draft monthly stock report | Focused | My own plan\n09:10 | Answer walk-in about forms | Interruption | Colleague\n\nCategories: Focused (needs thinking), Admin (routine), Meeting, Interruption, Waiting, Other"
+            },
+            {
+              "type": "p",
+              "text": "At the end of each day, total the minutes per category. The numbers are usually uncomfortable and useful in equal measure."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a municipal records office",
+              "text": "Naledi works in a municipal records office. Her audit showed that of a 7.5 hour day she had 55 minutes of unbroken focused work, 2 hours of email, 1 hour 40 minutes of interruptions at the counter and about 45 minutes waiting for a shared drive to open. She had believed she was too slow. The data showed she had almost no uninterrupted time. Her fix was not working harder. It was moving her report work to the 08:00 to 09:30 slot, before the counter opened."
+            },
+            {
+              "type": "h",
+              "text": "Focused work and shallow work"
+            },
+            {
+              "type": "p",
+              "text": "Tasks that need concentration, such as writing a report, reconciling figures or planning a project, behave differently from tasks that can be done in short gaps, such as approving a leave form or filing a document. Mixing them in one scattered day is expensive, because every switch costs recovery time before your attention settles again."
+            },
+            {
+              "type": "table",
+              "caption": "Two kinds of work need two kinds of time",
+              "headers": [
+                "",
+                "Focused work",
+                "Shallow work"
+              ],
+              "rows": [
+                [
+                  "Examples",
+                  "Budget draft, policy summary, analysis, planning",
+                  "Routine replies, filing, scheduling, quick approvals"
+                ],
+                [
+                  "Best time",
+                  "Your highest-energy hours, in long blocks",
+                  "Gaps between meetings, low-energy hours"
+                ],
+                [
+                  "Protect with",
+                  "Calendar block, closed chat, phone away",
+                  "Two or three set slots per day"
+                ],
+                [
+                  "Risk if mixed",
+                  "Slow, error-prone, never finished",
+                  "Piles up and creates stress later"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Notice your energy as well as the clock. Many people think best in the morning, others after lunch. Your audit will show when your focused work actually happened, and that is the slot to protect."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Batch the small things",
+              "text": "Check email at fixed times, for example 09:30, 12:30 and 15:30, instead of keeping the inbox open all day. If someone truly needs you urgently, they will phone. Tell colleagues your pattern so that it does not look like ignoring them."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c1",
+              "kind": "single",
+              "prompt": "Why does the lesson recommend recording a time audit before changing your schedule?",
+              "options": [
+                "It shows what really happened, so the new schedule fits real patterns and not wishful memory",
+                "It proves to a manager that you are busy",
+                "It replaces the need for any weekly plan",
+                "It lets you track colleagues who interrupt you"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Memory overlooks interruptions and small tasks. A short record gives you evidence of where time goes, which makes the redesigned schedule realistic."
+            }
+          ]
+        },
+        {
+          "id": "m01-l02",
+          "title": "Prioritising tasks and building a weekly schedule",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Once you can see your time, you need a way to decide what deserves it. Without a method, the loudest request wins, and loud is not the same as important. A good prioritisation method is simple enough to use in two minutes and clear enough to explain to a manager."
+            },
+            {
+              "type": "h",
+              "text": "Score each task on four questions"
+            },
+            {
+              "type": "p",
+              "text": "Before ranking anything, ask four things. Does a deadline exist, and how hard is it? What is the impact if it is done well or not done at all? Who is waiting on it? How much effort will it take? Impact and deadline push a task up, and effort breaks ties, so the quicker of two similar tasks goes first."
+            },
+            {
+              "type": "table",
+              "caption": "A simple priority score",
+              "headers": [
+                "Question",
+                "Low (1)",
+                "Medium (2)",
+                "High (3)"
+              ],
+              "rows": [
+                [
+                  "Deadline pressure",
+                  "No date, or weeks away",
+                  "This week",
+                  "Today, or a fixed external date such as a SARS submission"
+                ],
+                [
+                  "Impact if missed",
+                  "Minor inconvenience",
+                  "Delays others or causes rework",
+                  "Money, legal or client trust is at risk"
+                ],
+                [
+                  "People waiting",
+                  "Nobody",
+                  "One colleague",
+                  "Several people or a client"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Add the scores and sort from the highest. The numbers are not magic; they make you think about each task for ten seconds instead of reacting."
+            },
+            {
+              "type": "h",
+              "text": "Sort into four lanes"
+            },
+            {
+              "type": "p",
+              "text": "A second tool is the urgent and important grid. Urgent means it needs attention soon. Important means it matters for your goals or someone's wellbeing. The most valuable lane is often important but not urgent, such as updating a filing system or training a new colleague, because it quietly prevents tomorrow's emergencies."
+            },
+            {
+              "type": "table",
+              "caption": "Four lanes and what to do with each",
+              "headers": [
+                "Lane",
+                "Meaning",
+                "Action"
+              ],
+              "rows": [
+                [
+                  "Do now",
+                  "Urgent and important",
+                  "Schedule today, protect the time"
+                ],
+                [
+                  "Plan",
+                  "Important, not urgent",
+                  "Book a block this week, before it becomes urgent"
+                ],
+                [
+                  "Delegate or batch",
+                  "Urgent, not important",
+                  "Hand over, or do in a short admin slot"
+                ],
+                [
+                  "Drop or park",
+                  "Neither",
+                  "Decline politely, or move to a someday list"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a school office",
+              "text": "A school secretary has five tasks on Monday: send the learner-absence report to the district (due Wednesday, high impact), reply to a parent about fees (two people waiting), reorder printer paper (low impact), update the emergency contact list (important, no date) and answer a teacher's request to move a meeting (urgent to the teacher, low impact). Her scores put the district report first and the parent reply second. The contact list gets a Thursday block, and the paper order goes into the Friday admin slot."
+            },
+            {
+              "type": "h",
+              "text": "Build the week around the priorities"
+            },
+            {
+              "type": "steps",
+              "title": "How to build a weekly schedule",
+              "items": [
+                {
+                  "title": "Place fixed items",
+                  "text": "Add meetings, deadlines and recurring duties first."
+                },
+                {
+                  "title": "Protect focus blocks",
+                  "text": "Put your two or three most important tasks into long blocks during your best hours."
+                },
+                {
+                  "title": "Add admin slots",
+                  "text": "Reserve short, fixed periods for email, approvals and quick requests."
+                },
+                {
+                  "title": "Add buffer",
+                  "text": "Leave about a quarter of the week empty for surprises and overruns."
+                },
+                {
+                  "title": "Plan for disruption",
+                  "text": "Decide which tasks can run offline or on a phone if power or the network fails, and put those into the likely outage windows."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Buffer is the part most people skip, then wonder why the plan collapses on Tuesday. If your area has scheduled power cuts, treat the schedule as a fixed item and put offline work, such as reading, calls or drafting on paper, into those hours."
+            },
+            {
+              "type": "code",
+              "label": "Priority rules to share with your manager",
+              "text": "1. Anything with an external deadline (SARS, funders, district, client contract) goes first.\n2. If two tasks tie, do the one blocking the most people.\n3. New requests are added to the board and scored, not started at once.\n4. If my plan is full, I will name what moves back before I accept something new."
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: weekly work schedule and prioritisation framework",
+              "intro": "This is your first component of the final project. You will produce two items: a one-week schedule and a short set of priority rules.",
+              "tasks": [
+                "List 10 to 15 real tasks you expect in the coming week, with deadlines where they exist.",
+                "Score each task for deadline, impact and people waiting, and sort the list.",
+                "Draw a Monday to Friday schedule with fixed items, two focus blocks, daily admin slots and a quarter of the time left as buffer.",
+                "Write four to five priority rules in your own words, in the style of the template above, and note one outage plan.",
+                "Save both as one document called Weekly schedule and priority rules."
+              ],
+              "reflection": "Which task did the scoring move in a direction you did not expect, and what does that tell you about how you normally decide?"
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c1",
+              "kind": "single",
+              "prompt": "In the four-lane grid, which lane usually prevents future emergencies when it is scheduled early?",
+              "options": [
+                "Delegate or batch",
+                "Plan: important but not yet urgent work",
+                "Drop or park",
+                "Do now: urgent and important work"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Important but not urgent tasks, such as maintaining systems or training, are easy to postpone until they become crises. Booking them early is what prevents the crisis."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "title": "Digital workflow and task management",
+      "summary": "Turn loose to-do lists into clear, visible workflows that a whole team can follow on a shared task board.",
+      "objectives": [
+        "Write tasks that have an owner, a due date and a clear definition of done",
+        "Explain how a board with stages shows the state of work at a glance",
+        "Set up a project board with columns, labels, recurring tasks and limits on work in progress",
+        "Hand work between people without losing context"
+      ],
+      "lessons": [
+        {
+          "id": "m02-l01",
+          "title": "From to-do list to workflow",
+          "minutes": 10,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A to-do list tells you what exists. A workflow tells you where each piece of work is, who has it and what must happen before it moves on. The difference matters the moment two or more people share a job, because a private list cannot answer the questions a team asks every day: who is handling this, is it stuck and what is next?"
+            },
+            {
+              "type": "h",
+              "text": "What makes a task usable"
+            },
+            {
+              "type": "p",
+              "text": "Vague tasks stay on lists for weeks. 'Sort out the Soweto client' is a topic, not a task. A usable task starts with a verb, has one owner, has a date and states what finished looks like. That last part is called the definition of done."
+            },
+            {
+              "type": "table",
+              "caption": "Rewriting vague tasks",
+              "headers": [
+                "Vague entry",
+                "Usable task",
+                "Owner and date"
+              ],
+              "rows": [
+                [
+                  "Fees problem",
+                  "Phone the three parents with unpaid term fees and record each promise to pay",
+                  "Busisiwe, Thursday"
+                ],
+                [
+                  "Website",
+                  "Replace the opening hours on the contact page and check it on a phone",
+                  "Kevin, Friday noon"
+                ],
+                [
+                  "Report",
+                  "Send the draft monthly attendance summary to the principal for comment",
+                  "Zanele, Wednesday"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "One task, one owner",
+              "text": "If two people share a task, each may assume the other is doing it. Give every task a single owner. Others can help, but one name is accountable for moving it forward."
+            },
+            {
+              "type": "h",
+              "text": "The simplest workflow: three stages"
+            },
+            {
+              "type": "p",
+              "text": "Most work can be seen through three stages: To do, Doing and Done. The Kanban method, which began in manufacturing and is now widely used in offices, shows these stages as columns and each task as a card that moves from left to right. Anyone can look at the board and see the state of the whole team's work without asking."
+            },
+            {
+              "type": "p",
+              "text": "Real work usually needs a few more stages. A small agency might use Ideas, To do, Doing, Waiting for client, Review and Done. Add a stage only when work genuinely waits there. Every extra column is one more thing to maintain."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a small design agency",
+              "text": "Thandi runs a four-person agency. Previously, client requests arrived on WhatsApp and email and lived in people's heads. Twice in one month a logo revision was missed. She created a board with the columns Requests, This week, Doing, Waiting for client, Review and Done. Every request is turned into a card with an owner, a date and the client name. The Waiting for client column made a hidden problem visible: six cards were sitting there for more than a week. Her fix was a weekly Friday message to clients with pending items."
+            },
+            {
+              "type": "h",
+              "text": "Limit work in progress"
+            },
+            {
+              "type": "p",
+              "text": "A board with twenty cards in Doing shows that nobody is finishing anything. Set a limit, for example no more than two cards per person in Doing. When the limit is reached, you finish something or unblock it before you start something new. Finishing work is what the client or manager actually sees."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Capture every request on the board, even small ones, so nothing lives only in a chat thread.",
+                "Write each card as a verb phrase with an owner and a date.",
+                "Move cards when the state changes, not at the end of the week.",
+                "Review the board together briefly each week and remove cards that are no longer relevant."
+              ]
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c1",
+              "kind": "single",
+              "prompt": "Which entry is the best example of a usable task?",
+              "options": [
+                "Look at the budget",
+                "Reports and follow-ups",
+                "Email the revised Q3 budget to Mr Dlamini for sign-off by Wednesday noon",
+                "Finance things for the team"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A usable task starts with a verb, names a clear outcome and has a date. The other entries are topics that could mean many different pieces of work."
+            }
+          ]
+        },
+        {
+          "id": "m02-l02",
+          "title": "Setting up and running a shared task board",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Any common task tool can host a board: Microsoft Planner, Trello, Asana, a shared spreadsheet or even sticky notes on a wall. The tool matters less than the habits around it. This lesson teaches the setup in a way that works in any of them, so use the equivalent feature in your tool."
+            },
+            {
+              "type": "steps",
+              "title": "Set up a project board in six moves",
+              "items": [
+                {
+                  "title": "Name the project and its goal",
+                  "text": "Write one sentence describing the result, for example: 'Process all 2025 supplier invoices by 15 December.'"
+                },
+                {
+                  "title": "Create the stages",
+                  "text": "Start with To do, Doing, Waiting, Review and Done. Remove any stage nobody will use."
+                },
+                {
+                  "title": "Capture the tasks",
+                  "text": "Brain-dump every task you can think of, then rewrite each with a verb, an owner and a date."
+                },
+                {
+                  "title": "Add labels",
+                  "text": "Use labels sparingly, such as the client, the type of work or the priority, so you can filter later."
+                },
+                {
+                  "title": "Add recurring tasks",
+                  "text": "Set up repeating cards for monthly or weekly duties, such as payroll inputs or backup checks."
+                },
+                {
+                  "title": "Agree on the rules",
+                  "text": "Write down who moves cards, how often the board is reviewed and what Done means."
+                }
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Use the card, not the chat"
+            },
+            {
+              "type": "p",
+              "text": "Each card should hold what someone picking up the work needs: a short description, the checklist of steps, relevant files and a comment history. When someone asks for a status in a chat, answer with the card and not a fresh explanation. Over time, the board becomes the team's shared memory."
+            },
+            {
+              "type": "code",
+              "label": "Card template (copy into your tool's description box)",
+              "text": "Goal: what finished looks like\nOwner: one name\nDue: date\nSteps: 1) ... 2) ... 3) ...\nFiles: where the documents live (name of folder, not an email attachment)\nWaiting on: person or event, and the date I will chase\nDone when: ..."
+            },
+            {
+              "type": "h",
+              "text": "Handing work over without losing context"
+            },
+            {
+              "type": "p",
+              "text": "A handover goes wrong when the receiver has only a vague message. Before passing a card on, update its description, attach or link the files, state exactly what is left and say who to ask if there are questions. Then change the owner on the card itself. A handover that is only in a chat message will be forgotten."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Boards fail when they are decorative",
+              "text": "If people keep working from private lists or chat threads and update the board once a week, the board will be out of date and nobody will trust it. Agree that anything not on the board is not officially in progress."
+            },
+            {
+              "type": "table",
+              "caption": "Common board problems and fixes",
+              "headers": [
+                "Symptom",
+                "Likely cause",
+                "Fix"
+              ],
+              "rows": [
+                [
+                  "Cards pile up in Doing",
+                  "No limit on work in progress",
+                  "Set a per-person limit"
+                ],
+                [
+                  "Same task appears twice",
+                  "Requests captured from two channels",
+                  "Name one place where requests are logged"
+                ],
+                [
+                  "Nobody knows who has a card",
+                  "Owner left blank",
+                  "Do not move a card forward without an owner"
+                ],
+                [
+                  "Board is never opened",
+                  "No regular review",
+                  "Fifteen-minute review at a fixed time each week"
+                ]
+              ]
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: build your project task board",
+              "intro": "Create the board that will run your final project. Use any tool you can access, or a table on paper with five columns.",
+              "tasks": [
+                "Write a one-sentence goal for your project, with a finish date.",
+                "Create columns for To do, Doing, Waiting, Review and Done.",
+                "Add at least 12 tasks covering the deliverables of this course, each with a verb, an owner (use yourself or roles) and a date.",
+                "Add the card template above to your three most important tasks.",
+                "Set two rules for the board, such as a limit on Doing and a weekly review time, and write them at the top."
+              ],
+              "reflection": "After building the board, which of your tasks turned out to be too vague to write as a card, and how did you split it?"
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c1",
+              "kind": "multi",
+              "prompt": "Which habits keep a shared task board trustworthy? Select all that apply.",
+              "options": [
+                "Moving a card as soon as its state changes",
+                "Leaving owners blank until the work is nearly finished",
+                "Answering status questions by pointing to the card",
+                "Keeping the real plan in a private list and updating the board monthly"
+              ],
+              "correct": [
+                0,
+                2
+              ],
+              "explain": "A board is trusted when it is current and when it is the place people look. Blank owners and private lists make it unreliable."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "title": "Microsoft 365 productivity and collaboration",
+      "summary": "Organise files, calendars, chats and shared documents in a cloud workspace so that teams stop emailing versions around.",
+      "objectives": [
+        "Choose where a file belongs: personal cloud storage, a team site or a chat channel",
+        "Design a folder structure and naming convention a whole team can follow",
+        "Share files with the right people and the right level of access",
+        "Use calendar, chat and meeting tools to cut email volume and keep decisions findable"
+      ],
+      "lessons": [
+        {
+          "id": "m03-l01",
+          "title": "Cloud storage, file structure and sharing",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Microsoft 365 is a bundle of workplace tools that includes email and calendar (Outlook), chat and meetings (Teams), word processing and spreadsheets (Word and Excel), personal cloud storage (OneDrive) and shared team sites (SharePoint). Your employer may use a different suite, such as Google Workspace. The ideas in this lesson carry over to any of them, so read each tool name as an example and use the equivalent in your own setup."
+            },
+            {
+              "type": "h",
+              "text": "Where should a file live?"
+            },
+            {
+              "type": "p",
+              "text": "The most common workplace mistake is storing shared work in a place that belongs to one person. A document in your personal storage depends on you: if you are on leave, or you leave the company, colleagues may lose access. A team site or shared library belongs to the team and survives staff changes."
+            },
+            {
+              "type": "table",
+              "caption": "Choosing a home for a file",
+              "headers": [
+                "Location",
+                "Belongs to",
+                "Use it for"
+              ],
+              "rows": [
+                [
+                  "Personal cloud storage (such as OneDrive)",
+                  "One person",
+                  "Drafts, personal notes, work not yet shared"
+                ],
+                [
+                  "Team site or shared library (such as SharePoint)",
+                  "The team",
+                  "Final and working documents several people need"
+                ],
+                [
+                  "A chat channel's Files tab",
+                  "The channel, stored in the team's library",
+                  "Files linked to a discussion"
+                ],
+                [
+                  "Email attachment",
+                  "Nobody in particular",
+                  "Sending to people outside the organisation, when sharing a link is not allowed"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "One shared file, not many copies"
+            },
+            {
+              "type": "p",
+              "text": "When a document is emailed as an attachment, every recipient gets their own copy, and within a day you have 'Budget_v3_final_FINAL.xlsx' in six inboxes. Instead, store the file once in a shared location and send a link. Everyone then opens the same file, and the version history records who changed what and when."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a municipal housing office",
+              "text": "A housing administrator used to email an applicant register to four officials every Friday. Each official edited their own copy, and reconciling them took half a day. The team moved the register to a shared library, with one owner for the master file and edit access for the four officials. Reconciliation disappeared, and the version history showed who changed a status when a query arose."
+            },
+            {
+              "type": "h",
+              "text": "Folder structure and naming"
+            },
+            {
+              "type": "p",
+              "text": "A folder structure should let a new colleague find a file in under a minute. Keep it shallow, at most three or four levels. Organise by the way the team thinks, such as client, project or year, and use the same pattern everywhere."
+            },
+            {
+              "type": "code",
+              "label": "Naming convention (adapt to your team)",
+              "text": "Pattern: YYYY-MM-DD_Client_DocumentType_Status\nExamples:\n2026-03-14_Mokoena_Quote_Draft.docx\n2026-03-18_Mokoena_Quote_Sent.pdf\nRules: no spaces at the start, no personal initials as versions, status words limited to Draft, Review, Final"
+            },
+            {
+              "type": "h",
+              "text": "Share with care"
+            },
+            {
+              "type": "p",
+              "text": "Sharing links can be set for specific people, for anyone in the organisation or for anyone with the link. Choose the narrowest option that does the job. Also choose between view and edit access: most people who only need to read a document should not be able to change it."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Personal information and POPIA",
+              "text": "Files containing personal information, such as ID numbers, salaries or learner records, should be stored only in approved locations and shared with named individuals who need them. South Africa's Protection of Personal Information Act (POPIA) expects organisations to protect this information. Follow your employer's policy, and never share such files through open links."
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c1",
+              "kind": "single",
+              "prompt": "Why is a team's shared library usually a better home for a working document than one person's personal storage?",
+              "options": [
+                "It makes the file open faster",
+                "The file stays available to the team when one person is away or leaves",
+                "It removes the need for any naming convention",
+                "It stops anyone from editing the document"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Personal storage depends on its owner. A team library belongs to the team, so access and the files survive absences and staff changes."
+            }
+          ]
+        },
+        {
+          "id": "m03-l02",
+          "title": "Teams, Outlook and calendar habits that reduce noise",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Collaboration tools can reduce work or multiply it. If every message is a chat, every chat is an email and every meeting could have been a document, people drown. This lesson focuses on a few habits that make the tools quieter and the work easier to follow."
+            },
+            {
+              "type": "h",
+              "text": "Channels and chats"
+            },
+            {
+              "type": "p",
+              "text": "In team chat tools such as Microsoft Teams, a chat is a private conversation between named people, while a channel is a shared space organised around a subject, for example a project or a client. Discussion that others may need later belongs in a channel, where it stays searchable and new team members can read the history. Private chats are for quick questions that do not need to be recorded."
+            },
+            {
+              "type": "table",
+              "caption": "Chat, channel or email?",
+              "headers": [
+                "Situation",
+                "Best place",
+                "Reason"
+              ],
+              "rows": [
+                [
+                  "Quick question for one colleague",
+                  "Private chat",
+                  "Fast, no record needed"
+                ],
+                [
+                  "Update on a client project",
+                  "Project channel",
+                  "Team can follow and find it later"
+                ],
+                [
+                  "Formal request to someone outside the organisation",
+                  "Email",
+                  "External, creates a clear record"
+                ],
+                [
+                  "Decision that affects the whole department",
+                  "Channel post plus short email summary",
+                  "Visible and traceable"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Use mentions sparingly",
+              "text": "Mention a person only when you need that person to act. Mentioning the whole channel for routine updates trains people to ignore notifications."
+            },
+            {
+              "type": "h",
+              "text": "Calendar as a planning tool"
+            },
+            {
+              "type": "p",
+              "text": "Your calendar is not just for meetings. Put focus blocks and admin slots on it so that colleagues see when you are free. Use shared calendars for team leave, deadlines and venue bookings, so that nobody has to ask in a group chat who is off on Friday. When you invite people to a meeting, include a purpose and an agenda in the description; if you cannot write either, reconsider the meeting."
+            },
+            {
+              "type": "h",
+              "text": "Co-authoring and version history"
+            },
+            {
+              "type": "p",
+              "text": "Modern office tools let several people work in one document at the same time. Use comments for questions and suggestions, and assign a clear owner who accepts the final text. If something goes wrong, the version history lets you view or restore an earlier state, so there is no need to save copies under new names."
+            },
+            {
+              "type": "steps",
+              "title": "Running a good shared-document session",
+              "items": [
+                {
+                  "title": "Decide the owner",
+                  "text": "One person assembles the final version and resolves comments."
+                },
+                {
+                  "title": "Give a deadline for input",
+                  "text": "Tell contributors when their comments are needed, for example Thursday at 15:00."
+                },
+                {
+                  "title": "Comment, do not overwrite",
+                  "text": "Use comments or suggestion mode for changes to someone else's section."
+                },
+                {
+                  "title": "Resolve and finalise",
+                  "text": "The owner resolves every comment, then marks the document Final and shares the link again."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a small agency's weekly rhythm",
+              "text": "An agency of six staff used to run its week through one big group chat with 150 messages a day. They moved to three channels (Clients, Admin, Ideas), a shared team calendar for leave and deadlines, and a rule that decisions are summarised in the Clients channel by the person who made them. Within a fortnight, people reported that they could find a client's latest decision in seconds instead of scrolling."
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: team workspace map",
+              "intro": "Design the digital workspace for your final project. This can be a drawing or a document; you do not need admin rights to plan it.",
+              "tasks": [
+                "Sketch a folder structure with no more than three levels for your project.",
+                "Write a file naming convention with one example for each deliverable.",
+                "List two or three channels (or equivalent spaces) and say what belongs in each.",
+                "Write sharing rules: who can edit, who can only view and which files must not be shared through open links."
+              ],
+              "reflection": "Which part of your current way of working would the structure change the most, and what is your first step to move there?"
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c1",
+              "kind": "single",
+              "prompt": "You need to share a decision that affects the whole department and must be traceable later. What is the most suitable approach?",
+              "options": [
+                "Send it only in a private chat to the manager",
+                "Post it in a relevant channel and send a short email summary",
+                "Mention it in conversation at the next tea break",
+                "Post it in a personal note on your own storage"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A channel post keeps the decision visible and searchable, and the email summary creates a clear record for people who do not follow the channel."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "title": "Professional document and spreadsheet workflows",
+      "summary": "Produce documents and spreadsheets that are consistent, easy to review and safe to share, using templates, styles and clean data.",
+      "objectives": [
+        "Build reusable document templates with styles, headings and a standard structure",
+        "Run a review and approval cycle using comments, tracked changes and version control",
+        "Structure a spreadsheet so that data is clean, validated and easy to summarise",
+        "Use a few core formulas and checks to catch errors before sharing"
+      ],
+      "lessons": [
+        {
+          "id": "m04-l01",
+          "title": "Documents that are consistent, reviewable and reusable",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A professional document is one that a stranger can read, a colleague can edit and a manager can approve without confusion. Those qualities come from habits, not from fancy design. The habits are: start from a template, format with styles, review in a controlled way and keep one clearly labelled final version."
+            },
+            {
+              "type": "h",
+              "text": "Templates and styles"
+            },
+            {
+              "type": "p",
+              "text": "If you write the same type of document often, such as a quotation, a minute, a letter or a monthly report, create a template once. The template holds the layout, standard headings, your organisation's details and any fixed text. New documents start from it, so they look consistent and nobody copies an old file and forgets to change the client name."
+            },
+            {
+              "type": "p",
+              "text": "Inside the document, use the built-in heading styles instead of making text bigger and bold by hand. Styles let you change the look of every heading in one step, create an automatic table of contents and let screen readers and navigation panes understand the structure. Manual formatting looks the same on screen but breaks as soon as the document is edited."
+            },
+            {
+              "type": "table",
+              "caption": "Manual formatting versus styles",
+              "headers": [
+                "Task",
+                "Manual way",
+                "Style-based way"
+              ],
+              "rows": [
+                [
+                  "Make all headings blue",
+                  "Select and change each one",
+                  "Change the heading style once"
+                ],
+                [
+                  "Contents page",
+                  "Type titles and page numbers",
+                  "Generate automatically from heading styles"
+                ],
+                [
+                  "Jump to a section",
+                  "Scroll",
+                  "Use the navigation pane"
+                ],
+                [
+                  "Keep a team consistent",
+                  "Hope everyone copies the look",
+                  "Share a template with the styles built in"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a school office reuses one template",
+              "text": "A school office sends about thirty letters a term for events, absences and fee reminders. Each used to be written from scratch. The secretary created a letter template with the school header, a standard layout and placeholders in square brackets. Letters now take about five minutes each, and the principal needs to review only the parts in brackets."
+            },
+            {
+              "type": "h",
+              "text": "A controlled review cycle"
+            },
+            {
+              "type": "steps",
+              "title": "From draft to final",
+              "items": [
+                {
+                  "title": "Draft",
+                  "text": "The author writes in the shared location and names the file with its status, for example Draft."
+                },
+                {
+                  "title": "Review",
+                  "text": "Reviewers add comments or tracked changes. They do not edit text silently."
+                },
+                {
+                  "title": "Resolve",
+                  "text": "The author accepts or rejects each change and answers each comment, then removes anything that should not leave the building."
+                },
+                {
+                  "title": "Approve",
+                  "text": "The approver confirms in writing, for instance by a message or an approval step in your tool."
+                },
+                {
+                  "title": "Finalise",
+                  "text": "Save as Final, export to PDF if it will be sent externally and lock or archive the editable draft."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Tracked changes and comments exist so that you can see what was proposed, by whom and why. A reviewer who rewrites text silently leaves no trail and may change meaning without anyone noticing."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Check what the file contains before you send it",
+              "text": "Documents can hold hidden comments, tracked changes and personal details in their properties. Before sending a document outside your organisation, accept or delete changes, remove internal comments and consider sending a PDF."
+            },
+            {
+              "type": "code",
+              "label": "Professional document checklist",
+              "text": "Started from the correct template\nTitle, date, author and version or status shown\nHeadings use styles, and the contents list updates\nNames, numbers and dates verified against the source\nSpelling and grammar checked, and the tone fits the reader\nComments resolved and tracked changes dealt with\nFile name follows the team convention\nSaved in the shared location, link shared with the right access"
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c1",
+              "kind": "single",
+              "prompt": "Why should headings be created with the built-in heading styles instead of enlarging and bolding text by hand?",
+              "options": [
+                "Styles make the text print in colour",
+                "Manual formatting is not allowed in business documents",
+                "Styles let you change every heading at once and build contents and navigation automatically",
+                "Styles stop other people from reviewing the document"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Heading styles carry structure, so one change updates all headings and tools can generate a contents list and a navigation pane from them."
+            }
+          ]
+        },
+        {
+          "id": "m04-l02",
+          "title": "Spreadsheets for workplace tracking and checking",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Many offices run on spreadsheets: registers, stock lists, leave trackers, budgets, attendance sheets. They are powerful, and they are also where most quiet errors live, because a spreadsheet will happily calculate nonsense. Good workplace spreadsheets follow a few structural rules."
+            },
+            {
+              "type": "h",
+              "text": "Structure the data as a table"
+            },
+            {
+              "type": "p",
+              "text": "The foundation is one header row, one record per row and one fact per column. Avoid blank rows, merged cells in the data area and totals mixed into the records. A table like this can be filtered, sorted and summarised without trouble. A pretty sheet with merged titles and subtotals scattered through it cannot."
+            },
+            {
+              "type": "table",
+              "caption": "Sketch of a clean task register",
+              "headers": [
+                "Task ID",
+                "Task",
+                "Owner",
+                "Due date",
+                "Status",
+                "Amount (R)"
+              ],
+              "rows": [
+                [
+                  "T-014",
+                  "Submit VAT return",
+                  "Pieter",
+                  "2026-03-25",
+                  "Doing",
+                  "0"
+                ],
+                [
+                  "T-015",
+                  "Pay supplier invoice 8841",
+                  "Amina",
+                  "2026-03-20",
+                  "To do",
+                  "12 450"
+                ],
+                [
+                  "T-016",
+                  "Renew vehicle licences",
+                  "Pieter",
+                  "2026-04-10",
+                  "Waiting",
+                  "4 180"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Prevent bad data at the door"
+            },
+            {
+              "type": "p",
+              "text": "Most errors begin when someone types 'Done', 'done' and 'Complete' in the same column. Use data validation, a drop-down list of allowed values, for fields such as status or department. Use proper date and number formats, so the sheet can sort and calculate. Keep the allowed lists on a separate sheet so they are easy to maintain."
+            },
+            {
+              "type": "h",
+              "text": "A short list of formulas that carry most workloads"
+            },
+            {
+              "type": "table",
+              "caption": "Formulas worth knowing",
+              "headers": [
+                "Need",
+                "Formula idea",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "Total a column",
+                  "SUM",
+                  "Total amount of all tasks"
+                ],
+                [
+                  "Count items meeting a rule",
+                  "COUNTIF",
+                  "How many tasks have the status Waiting"
+                ],
+                [
+                  "Total items meeting a rule",
+                  "SUMIF",
+                  "Total rand amount for one supplier"
+                ],
+                [
+                  "Decide between two outcomes",
+                  "IF",
+                  "Show Overdue if the due date has passed and the status is not Done"
+                ],
+                [
+                  "Find a matching value",
+                  "A lookup function such as XLOOKUP or VLOOKUP",
+                  "Pull a supplier's email address from a contact list"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Function names and availability differ between spreadsheet programs and versions, so use the equivalent in your tool. The principle is stable: let formulas do the arithmetic and leave your typing for the facts."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: catching an error before it costs money",
+              "text": "A small agency's owner totals monthly expenses with a formula, but the total looks R9 000 lower than the bank statement. A quick check shows that three new rows were added below the formula's range, so they were not included. She fixes the range and adds a check cell that compares the total with the sum of the bank statement. From then on, a mismatch turns red immediately."
+            },
+            {
+              "type": "steps",
+              "title": "Four checks before you share a spreadsheet",
+              "items": [
+                {
+                  "title": "Reasonableness",
+                  "text": "Does the total look sensible against last month or another source?"
+                },
+                {
+                  "title": "Formula range",
+                  "text": "Do formulas cover every row, including new ones?"
+                },
+                {
+                  "title": "Hidden items",
+                  "text": "Are there hidden rows, columns or sheets that change the meaning?"
+                },
+                {
+                  "title": "Sensitive data",
+                  "text": "Does the file contain personal or confidential information that the recipient should not see?"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Protect the formulas, not the people",
+              "text": "Where several people edit one sheet, lock the cells that contain formulas and leave the input cells open. This reduces accidental damage without blocking anyone from doing their job."
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: professional shared-document workflow",
+              "intro": "Define how the final project documents will move from draft to approved, including a tracker built as a clean table.",
+              "tasks": [
+                "Create a template for one document you will produce in this course, for example a weekly progress note, with a header, standard headings and a status line.",
+                "Write the five steps of your own review cycle (draft, review, resolve, approve, finalise), naming who does each step.",
+                "Build a small document tracker with columns for document, owner, status (use a drop-down list), version, due date and location.",
+                "Add one formula that counts how many documents are still in Review, and a rule that flags overdue ones."
+              ],
+              "reflection": "Where in your own work do errors usually enter a document or sheet, and which check from this module would have caught the last one?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c1",
+              "kind": "single",
+              "prompt": "Which layout makes a task register easiest to filter, sort and summarise?",
+              "options": [
+                "A header row, one task per row, one fact per column and no blank rows",
+                "Merged title cells and subtotals scattered through the data",
+                "Each person's tasks in a separate coloured block with spacing between them",
+                "Several tasks typed into one cell, separated by commas"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Consistent rows and columns are what filters, sorting and formulas rely on. Merged cells, blocks and packed cells break those tools."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "title": "Digital communication and teamwork",
+      "summary": "Write clear messages, choose the right channel and run meetings and remote teamwork so that decisions and actions are not lost.",
+      "objectives": [
+        "Choose the best channel for a message and write it so that the reader can act on it",
+        "Write emails and chat messages with a clear purpose, request and deadline",
+        "Plan and run short meetings that end with recorded decisions and owners",
+        "Agree team communication rules for hybrid and remote work, including load-shedding or network disruption"
+      ],
+      "lessons": [
+        {
+          "id": "m05-l01",
+          "title": "Writing messages that people can act on",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Most workplace communication problems are not caused by rudeness. They come from messages that bury the request, miss the deadline or reach the wrong channel. A clear message answers three questions in the first lines: what do you need, from whom and by when."
+            },
+            {
+              "type": "h",
+              "text": "Lead with the point"
+            },
+            {
+              "type": "p",
+              "text": "Put the purpose and the request at the top, then give the background. Readers often see only the subject line and the first sentence on a phone, so make those count. A good subject line says what the message is about and what is needed, for example 'Approval needed by Thursday: leave roster for April'."
+            },
+            {
+              "type": "table",
+              "caption": "The same email, rewritten",
+              "headers": [
+                "Weak version",
+                "Clear version"
+              ],
+              "rows": [
+                [
+                  "Subject: Question. Body: Hi, I was looking at the roster and wondering a few things about the April dates and the Easter weekend and whether we need cover...",
+                  "Subject: Decision needed by Thursday: April roster cover. Body: Please confirm whether we need weekend cover over Easter. I suggest Sipho and Lerato. If I do not hear by Thursday noon, I will assume you agree and publish the roster."
+                ],
+                [
+                  "Subject: Invoice. Body: Hello, just checking on that thing from last week, let me know when you can.",
+                  "Subject: Payment status needed by Friday: invoice 8841 for R12 450. Body: Please confirm whether invoice 8841 has been paid. If it is scheduled, send me the payment date so I can update our records."
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Notice the second version offers a default: if there is no reply, a named action follows. Defaults save a round of back-and-forth when the matter is routine, though they should not be used for decisions that carry real risk."
+            },
+            {
+              "type": "h",
+              "text": "Choose the channel on purpose"
+            },
+            {
+              "type": "table",
+              "caption": "Channel guide",
+              "headers": [
+                "Channel",
+                "Best for",
+                "Avoid for"
+              ],
+              "rows": [
+                [
+                  "Email",
+                  "Formal requests, external contacts, anything needing a record",
+                  "Quick back-and-forth, urgent matters"
+                ],
+                [
+                  "Team chat",
+                  "Quick questions, project updates, informal coordination",
+                  "Final approvals, anything sensitive"
+                ],
+                [
+                  "Phone or video call",
+                  "Urgent matters, tangled issues, delicate conversations",
+                  "Matters that need a written trail unless you follow up in writing"
+                ],
+                [
+                  "Shared document or board comment",
+                  "Feedback on specific content or tasks",
+                  "General announcements"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Follow a call with a written note",
+              "text": "After an important call, send two lines: what was agreed, who will do what, and by when. The note takes a minute and prevents the argument about what was said."
+            },
+            {
+              "type": "h",
+              "text": "Professional use of WhatsApp groups"
+            },
+            {
+              "type": "p",
+              "text": "In many South African workplaces, WhatsApp is the real office channel. It is quick and familiar, but it also mixes personal and work messages, has no task tracking and may be outside your employer's approved tools. If your workplace uses it, agree on a few rules: one group per purpose, work topics only, no confidential or personal data about clients or colleagues unless the employer permits it, and a convention for urgent messages. Anything that becomes a decision or a task should be copied to the proper record, such as the board or a short email."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a clinic admin team",
+              "text": "A clinic's admin team ran bookings through a WhatsApp group with 40 messages a day. A patient's appointment change was lost under a thread about lunch orders. The team created two groups, one for urgent same-day changes and one for general chat, and agreed that every change is also entered in the booking sheet by the person who received it. Lost changes stopped."
+            },
+            {
+              "type": "code",
+              "label": "Action request template",
+              "text": "Subject: [Action needed by DATE] Short topic\n\nHi NAME,\nI need you to ACTION by DATE and TIME.\nBackground: one or two sentences.\nAttached or linked: where to find the file.\nIf you cannot make it, tell me by DATE so we can reassign.\nThank you, YOUR NAME"
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c1",
+              "kind": "single",
+              "prompt": "Which subject line best fits the guidance in this lesson?",
+              "options": [
+                "Hi",
+                "Quick question about something",
+                "Update",
+                "Reply needed by Friday 12:00: venue choice for staff training"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A strong subject line names the topic and what is needed from the reader, including the deadline. The others give the reader nothing to act on."
+            }
+          ]
+        },
+        {
+          "id": "m05-l02",
+          "title": "Meetings, hybrid teamwork and disruption plans",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A meeting is expensive: multiply the hours by the number of people. Run meetings only when a conversation will achieve something that a message or shared document cannot, such as resolving a disagreement, making a decision or building shared understanding. Then run them so that every minute earns its place."
+            },
+            {
+              "type": "h",
+              "text": "Before, during and after"
+            },
+            {
+              "type": "steps",
+              "title": "A short, productive meeting",
+              "items": [
+                {
+                  "title": "Set a purpose",
+                  "text": "Write one sentence stating what the meeting must produce, such as a decision on the supplier."
+                },
+                {
+                  "title": "Send an agenda",
+                  "text": "List topics with time limits and the person leading each. Share it in the invitation."
+                },
+                {
+                  "title": "Invite only who is needed",
+                  "text": "People who only need to be informed can read the notes."
+                },
+                {
+                  "title": "Record as you go",
+                  "text": "Write decisions and actions with owners and dates during the meeting, not afterwards from memory."
+                },
+                {
+                  "title": "Send notes the same day",
+                  "text": "Share a short summary and copy the actions onto the task board."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "label": "Meeting notes template",
+              "text": "Meeting: NAME | Date: DATE | Present: NAMES | Apologies: NAMES\nPurpose: one sentence\nDecisions:\n1. ...\nActions (owner, deadline):\n1. Sipho: send revised quote to client by Wednesday 12:00\nOpen questions: ...\nNext meeting: DATE (or none needed)"
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "The two-minute test",
+              "text": "If a meeting could have been a message, send the message. If you attend a meeting and have no part in it, ask the organiser before the next one whether you can receive the notes instead."
+            },
+            {
+              "type": "h",
+              "text": "Hybrid and remote work"
+            },
+            {
+              "type": "p",
+              "text": "When some people are in the office and some are elsewhere, the risk is two classes of colleague: the ones who hear things in the corridor and the ones who do not. The remedy is to write things down. Prefer asynchronous updates, a short written message that colleagues read when it suits them, for anything that does not need a live discussion. Use the live meeting for questions and decisions."
+            },
+            {
+              "type": "table",
+              "caption": "Synchronous and asynchronous work",
+              "headers": [
+                "Style",
+                "Example",
+                "Works well when"
+              ],
+              "rows": [
+                [
+                  "Synchronous",
+                  "Video meeting, phone call",
+                  "The issue is urgent, complex or delicate"
+                ],
+                [
+                  "Asynchronous",
+                  "Written status update, comment on a document, board card",
+                  "People work different hours, or the matter needs thought before answering"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Plan for disruption"
+            },
+            {
+              "type": "p",
+              "text": "In places where electricity or mobile networks are interrupted on a schedule or without warning, a team needs written agreements ahead of time. Decide how to say you are offline, who covers urgent matters, how to rejoin a meeting that dropped and which work can be done without a connection."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a hybrid team on load-shedding schedules",
+              "text": "A six-person finance team has two people working from home. They agree on core overlap hours of 10:00 to 14:00, a status line in the team chat that people update when a power cut starts ('Offline 16:00 to 18:30, back after'), a rule that anyone can phone for urgent items, and a habit of posting meeting notes within two hours so that anyone who dropped off can catch up. They plan offline tasks such as reading and drafting for the known outage periods."
+            },
+            {
+              "type": "code",
+              "label": "Team communication agreement (starter)",
+              "text": "Core hours when we are reachable: 10:00 to 14:00\nUrgent = phone call. Same day = chat. Not urgent = email or board comment\nReplies expected within: chat 4 hours, email 1 working day\nStatus line used when offline for more than 30 minutes\nBackup contact for each role during outages\nMeeting notes posted within 2 hours; actions copied to the board\nNo personal data about clients or staff in chat groups"
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: team communication agreement and meeting template",
+              "intro": "Write the communication rules for the team that will run your final project, even if the team is just you and your supervisor.",
+              "tasks": [
+                "Adapt the team communication agreement above to your workplace, including response times and an outage plan.",
+                "Write your own meeting notes template, with a field for owners and deadlines.",
+                "Rewrite one real email you have sent recently so that the request and deadline appear in the first two lines.",
+                "Add three communication-related tasks to your project board."
+              ],
+              "reflection": "Which of your present communication habits creates the most rework for others, and which rule in your agreement would change it?"
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c1",
+              "kind": "truefalse",
+              "prompt": "True or false: in a hybrid team, writing down decisions and updates helps colleagues who are not in the office to stay equally informed.",
+              "options": [
+                "True",
+                "False"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Written notes and asynchronous updates stop information being shared only to those who are physically present, which keeps remote colleagues in the loop."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "title": "AI-assisted workplace productivity",
+      "summary": "Use AI assistants for drafting, summarising and organising work safely, with approved tools, protected data and a human who checks the result.",
+      "objectives": [
+        "Match AI assistance to tasks where it helps and recognise tasks where it should not be used",
+        "Apply data rules: what never goes into a tool your employer has not approved",
+        "Write a work prompt that states the task, the audience, the format and the limits",
+        "Verify AI output against sources and keep a person accountable for what is sent"
+      ],
+      "lessons": [
+        {
+          "id": "m06-l01",
+          "title": "What AI assistants suit, and what must stay out of them",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "AI assistants that generate text can produce a first draft of an email, tidy a rough set of notes or suggest a structure for a report in seconds. Used well, they take the blank page away. Used carelessly, they can leak confidential information or put confident mistakes into documents with your name on them. This lesson sets the ground rules before any prompting technique."
+            },
+            {
+              "type": "h",
+              "text": "Tasks that fit, and tasks that do not"
+            },
+            {
+              "type": "p",
+              "text": "An assistant is good at producing language from patterns: drafting, rewording, summarising text you give it, suggesting outlines and generating options to choose from. It does not know your organisation, it cannot check facts the way a person who owns the subject can, and it can state wrong things in a fluent tone. So the rule of thumb is that it suits tasks where you can judge the result yourself."
+            },
+            {
+              "type": "table",
+              "caption": "Sorting tasks by how safe they are to assist",
+              "headers": [
+                "Task",
+                "Fit",
+                "Why"
+              ],
+              "rows": [
+                [
+                  "Rewording your own rough email more politely",
+                  "Good",
+                  "You wrote the facts and can see any change in meaning"
+                ],
+                [
+                  "Suggesting an agenda for a one-hour planning meeting",
+                  "Good",
+                  "Low risk, easy to edit"
+                ],
+                [
+                  "Summarising a public, non-sensitive article for a briefing",
+                  "Reasonable",
+                  "Check the summary against the original"
+                ],
+                [
+                  "Calculating payroll or VAT figures",
+                  "Poor",
+                  "Needs exact, auditable arithmetic from the proper system"
+                ],
+                [
+                  "Deciding whether to discipline or dismiss someone",
+                  "Not suitable",
+                  "A judgement that an accountable person must make"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "The data rule"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Do not paste confidential or personal data into tools your employer has not approved",
+              "text": "Many assistants process what you type on the provider's servers, and terms differ between products and between personal and business accounts. Unless your employer has approved a tool for that kind of information, do not enter client details, ID numbers, salaries, health or learner records, contracts, passwords or unpublished financial results. Ask your manager or IT contact which tools are approved and what they may be used for. POPIA expects personal information to be handled carefully, and a convenient shortcut does not remove that duty."
+            },
+            {
+              "type": "p",
+              "text": "Often you can still get help without exposing anything. Describe the situation in general terms, replace names and figures with placeholders such as CLIENT A and R000, and put the real details in yourself afterwards."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: removing the sensitive parts",
+              "text": "A municipal administrator wants help replying to a resident's complaint about a missed refuse collection. The original email holds the resident's name, address and account number. She asks the approved assistant instead: 'Draft a polite reply to a resident whose refuse was not collected on Tuesday. Apologise, explain that a truck breakdown caused it, and say collection will happen on Thursday.' She then adds the name and details herself after reading the draft. No personal data left her control, and the reply still saved time."
+            },
+            {
+              "type": "h",
+              "text": "Accountability stays with you"
+            },
+            {
+              "type": "p",
+              "text": "If an AI-assisted email contains a wrong date or a document includes an invented figure, the error is yours, not the tool's. Colleagues and clients will treat it as your work. Many workplaces also require you to disclose or record AI use for certain outputs, so follow your own policy."
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c1",
+              "kind": "single",
+              "prompt": "You want help drafting a reply to a client complaint that includes the client's name, account number and contract terms. Your employer has not said which AI tools are approved. What is the best step?",
+              "options": [
+                "Paste the full complaint, since the tool will only use it privately",
+                "Paste only the contract terms, since the name is the only sensitive part",
+                "Ask which tools are approved, and until then describe the situation with placeholders instead of the real details",
+                "Ask a colleague to paste it from their personal account instead"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Without confirmation that a tool is approved for that data, keep real details out of it. Placeholders and a quick question to the right person solve the problem without exposing anything."
+            }
+          ]
+        },
+        {
+          "id": "m06-l02",
+          "title": "Prompting for work tasks and checking the answer",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A vague request gets a vague answer. A good work prompt reads like a short brief to a capable new assistant who knows nothing about your office: it states the task, who the audience is, what format you want and what to avoid. The more of your own judgement you put into the brief, the less you have to repair later."
+            },
+            {
+              "type": "code",
+              "label": "Work prompt template",
+              "text": "Task: what you want produced (for example, a first draft of a two-paragraph email)\nAudience: who will read it and what they already know\nPurpose: what the reader should do or decide afterwards\nContent to include: the facts, in your own words, with placeholders for names and figures\nFormat and length: for example, three bullet points under 100 words\nTone and limits: polite and direct; do not invent dates, prices or policies"
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: from vague to usable",
+              "text": "Vague: 'Write something about the meeting.' Better: 'Draft an email to the six staff members in our office summarising Tuesday's planning meeting. Include these three decisions: the stock count moves to Friday, Lerato will order paper, and the new rota starts on 1 March. Keep it under 120 words, friendly and direct, and do not add any decisions I have not listed.' The second prompt gives the assistant the facts, so the draft is mostly formatting your own content."
+            },
+            {
+              "type": "h",
+              "text": "Verify before you use"
+            },
+            {
+              "type": "p",
+              "text": "Treat every output as a draft from someone who is quick but unreliable. Check it in layers: the facts, the figures, the names, the tone and whether anything was added that you did not supply. Sources are particularly risky. Assistants can produce references, quotations and regulations that look real but do not exist, so confirm anything you plan to rely on in the original document or with the person who owns the subject."
+            },
+            {
+              "type": "steps",
+              "title": "A five-step verification routine",
+              "items": [
+                {
+                  "title": "Read it fully",
+                  "text": "Do not skim. Read as if a colleague had written it and you must approve it."
+                },
+                {
+                  "title": "Check every fact and figure",
+                  "text": "Compare dates, amounts, names and policies with your own source documents."
+                },
+                {
+                  "title": "Look for additions",
+                  "text": "Find anything the tool added that you did not give it, and remove or confirm it."
+                },
+                {
+                  "title": "Adjust tone and detail",
+                  "text": "Make it sound like you and fit the reader, and cut padding."
+                },
+                {
+                  "title": "Decide and own it",
+                  "text": "Only send or file it when you would be comfortable defending every line."
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "caption": "Typical AI mistakes to look for",
+              "headers": [
+                "Mistake",
+                "Example",
+                "Your check"
+              ],
+              "rows": [
+                [
+                  "Invented detail",
+                  "A policy clause or deadline that does not exist",
+                  "Compare to the real policy"
+                ],
+                [
+                  "Wrong arithmetic",
+                  "A total that does not match the items",
+                  "Recalculate in your spreadsheet"
+                ],
+                [
+                  "Missing context",
+                  "Advice that ignores your local rules",
+                  "Ask whether it applies to your situation"
+                ],
+                [
+                  "Over-confident tone",
+                  "Certainty about something uncertain",
+                  "Soften or verify the claim"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Keep an AI use note",
+              "text": "For work that matters, record in one line what the tool was used for, which parts you changed and how you verified it. It protects you if a question comes up later and helps you notice which uses are worth repeating."
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c1",
+              "kind": "multi",
+              "prompt": "Which of the following belong in a good work prompt? Select all that apply.",
+              "options": [
+                "The intended audience and what they should do afterwards",
+                "The facts you want included, with placeholders for sensitive names and figures",
+                "A request for the assistant to supply any figures it thinks are suitable",
+                "The format and length you want"
+              ],
+              "correct": [
+                0,
+                1,
+                3
+              ],
+              "explain": "A strong prompt carries your facts, audience and format. Asking the tool to invent figures invites errors you then have to find."
+            }
+          ]
+        },
+        {
+          "id": "m06-l03",
+          "title": "Building AI into your workflow without losing control",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The safest way to use assistants is not to sprinkle them everywhere, but to choose a few repeatable tasks, set rules for them and review the results. That turns experimenting into a method. The aim is to save time on drafting and organising while the decisions, the checks and the accountability stay with people."
+            },
+            {
+              "type": "h",
+              "text": "Pick a few uses and test them"
+            },
+            {
+              "type": "p",
+              "text": "Start with tasks that are frequent, low risk and easy to check, for example turning meeting notes you wrote into an action list, drafting routine replies from your own facts, suggesting a clearer structure for a report or producing a first outline for a training session. Try each on a few real examples and compare the time with and without assistance, including the time spent checking."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a school office pilots one use",
+              "text": "A school secretary tests an approved assistant for turning her typed bullet notes from the weekly staff meeting into a neat action list. For three weeks she times herself. Drafting plus checking takes about ten minutes instead of twenty-five, and the checks occasionally catch a wrongly assigned owner. She keeps the use, adds a rule that every owner and date must be confirmed against her notes, and decides not to use the tool for anything involving learner details."
+            },
+            {
+              "type": "table",
+              "caption": "A simple AI use register",
+              "headers": [
+                "Task",
+                "Tool approved?",
+                "Data allowed",
+                "Check before use",
+                "Keep or stop"
+              ],
+              "rows": [
+                [
+                  "Meeting notes to action list",
+                  "Yes, employer account",
+                  "Typed notes without personal data",
+                  "Owners and dates against notes",
+                  "Keep"
+                ],
+                [
+                  "Routine email drafts",
+                  "Yes",
+                  "General facts, placeholders",
+                  "Facts, tone, names",
+                  "Keep"
+                ],
+                [
+                  "Anything with learner or client records",
+                  "No",
+                  "None",
+                  "Not applicable",
+                  "Stop"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Be open about it"
+            },
+            {
+              "type": "p",
+              "text": "Colleagues and clients are entitled to know when machine-drafted material is being relied on in ways that matter, especially in reports, applications and communications with the public. Follow any organisational policy, and if there is none, ask for one. Passing off careless output as carefully produced work damages trust, and so does hiding a perfectly legitimate use."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Use only tools your employer has approved, and only for the kinds of information they permit.",
+                "Keep personal, confidential and unpublished data out of tools that are not approved for it.",
+                "Never forward AI output unchecked, especially figures, names, dates and legal or policy statements.",
+                "Record significant uses and the checks you made.",
+                "Do not use an assistant to make decisions about people. Use your own judgement."
+              ]
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: AI-assisted drafting with a verification log",
+              "intro": "Use an approved tool, or a worked example you write yourself if none is approved, to produce part of your progress tracking report and document the checks.",
+              "tasks": [
+                "Choose one real or practice task from your project board that suits assistance, such as drafting a weekly status email from your own notes.",
+                "Write a prompt using the template in this module, with placeholders instead of any sensitive information.",
+                "Run the verification routine and record every change you made in a short log: what was wrong, what you fixed and what source you checked.",
+                "Create your own AI use register with at least three tasks, one marked as not suitable.",
+                "Add the register and one verified draft to your project folder."
+              ],
+              "reflection": "What did the draft get wrong or add that you would have missed if you had skimmed it?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l03-c1",
+              "kind": "truefalse",
+              "prompt": "True or false: if an AI-assisted report contains an invented figure, the responsibility lies with the tool and not with the person who sent the report.",
+              "options": [
+                "True",
+                "False"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "The person who sends or signs the work is accountable for its accuracy, whatever tool helped draft it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "title": "Workflow optimisation and reporting",
+      "summary": "Map a routine process, remove waiting and rework, and report progress with a few honest measures that help decisions.",
+      "objectives": [
+        "Map a routine process from start to finish and mark waiting, handovers and rework",
+        "Improve a workflow with templates, checklists, standard rules and sensible automation",
+        "Choose a small set of measures and calculate them correctly",
+        "Write a short progress report that states status, risks and the decisions needed"
+      ],
+      "lessons": [
+        {
+          "id": "m07-l01",
+          "title": "Mapping and improving a routine process",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Every office has processes that run on habit: how an invoice gets paid, how a leave request is approved, how a client enquiry is answered. Because nobody designed them, they often contain waiting, repeated typing and steps that exist only because they always have. Optimising a workflow means drawing it, finding where time is lost and changing the smallest thing that removes the loss."
+            },
+            {
+              "type": "steps",
+              "title": "Map a process in five moves",
+              "items": [
+                {
+                  "title": "Name the start and end",
+                  "text": "For example, an invoice arrives and the supplier is paid."
+                },
+                {
+                  "title": "List every step in order",
+                  "text": "Write what actually happens, not what the procedure says should happen."
+                },
+                {
+                  "title": "Mark who does each step",
+                  "text": "Each change of person is a handover, where delay and misunderstanding creep in."
+                },
+                {
+                  "title": "Record time for each step",
+                  "text": "Separate the working time from the waiting time before the step begins."
+                },
+                {
+                  "title": "Circle the problems",
+                  "text": "Look for waiting, repeated entry, rework caused by missing information and unnecessary approvals."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: paying a supplier invoice",
+              "text": "An agency's invoice process has five steps: the invoice arrives by email, the owner checks it against the order, the bookkeeper captures it, the owner approves it and the bookkeeper pays it. The hands-on work adds up to 35 minutes. Yet an invoice takes six working days from arrival to payment. At 7.5 hours per day, that is 2 700 minutes. The share of time spent working on it is 35 divided by 2 700, which is about 1.3 percent. The other 98.7 percent is waiting, mostly for the owner to find a gap to approve. The fix is a standing approval slot every Tuesday and Thursday, and invoices arriving in a shared inbox instead of a personal one."
+            },
+            {
+              "type": "h",
+              "text": "Common improvements and what they fix"
+            },
+            {
+              "type": "table",
+              "caption": "Matching the fix to the problem",
+              "headers": [
+                "Problem found",
+                "Practical fix",
+                "Caution"
+              ],
+              "rows": [
+                [
+                  "Same information typed several times",
+                  "A template, or a shared sheet that feeds the others",
+                  "Keep one master copy"
+                ],
+                [
+                  "Rework due to missing details",
+                  "A checklist or form with required fields",
+                  "Ask only for what is needed"
+                ],
+                [
+                  "Long waits for approval",
+                  "A fixed approval slot, or a rule that small items need no approval",
+                  "Keep a record of approvals"
+                ],
+                [
+                  "Tasks forgotten",
+                  "Recurring tasks and reminders on the board",
+                  "Review reminders regularly"
+                ],
+                [
+                  "Repetitive copying between tools",
+                  "A built-in rule or automation if your tool offers one",
+                  "Test it on a few items first"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Automation is tempting, but fix the process before you automate it. Automating a confused process produces confusion faster. Also keep a person responsible for anything that involves money, personal data or external communication, and check automated steps occasionally to confirm they still do what you expect."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Change one thing at a time",
+              "text": "If you change three parts of a workflow at once, you cannot tell which change helped. Make one change, run it for two or three weeks and compare against your earlier timings."
+            },
+            {
+              "type": "code",
+              "label": "Process improvement worksheet",
+              "text": "Process name:\nStart event / end event:\nSteps (who, working minutes, waiting minutes):\n1. \nBiggest delay:\nCause:\nOne change to try:\nHow I will measure the result (for example, days from start to end):\nReview date:"
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c1",
+              "kind": "single",
+              "prompt": "In the invoice example, why is the share of time spent working on the invoice so small?",
+              "options": [
+                "The bookkeeper works slowly on each step",
+                "Most of the six days is waiting between steps, not work on the invoice",
+                "Invoices need many more steps than were listed",
+                "The 35 minutes was measured wrongly"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Thirty-five minutes of work spread across 2 700 minutes of elapsed time shows that nearly all of the time is spent waiting, so the improvement should target the waits."
+            }
+          ]
+        },
+        {
+          "id": "m07-l02",
+          "title": "Tracking progress and reporting honestly",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A progress report answers one question for its reader: do I need to do anything? If it takes a manager five minutes to work that out, the report has failed. Good reporting uses a few measures that come straight from your board or tracker, stated plainly, with the bad news not hidden."
+            },
+            {
+              "type": "h",
+              "text": "Four measures that most teams can calculate"
+            },
+            {
+              "type": "table",
+              "caption": "Simple progress measures",
+              "headers": [
+                "Measure",
+                "How to calculate",
+                "What it tells you"
+              ],
+              "rows": [
+                [
+                  "Completion rate",
+                  "Tasks done divided by tasks planned, times 100",
+                  "How much of the plan is finished"
+                ],
+                [
+                  "Overdue tasks",
+                  "Count of open tasks past their due date",
+                  "Where the plan is slipping"
+                ],
+                [
+                  "Average cycle time",
+                  "Total days from start to done, divided by the number of tasks finished",
+                  "How long work usually takes"
+                ],
+                [
+                  "Blocked items",
+                  "Count of tasks waiting on someone or something",
+                  "Where help is needed"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked example: a fortnight on the board",
+              "text": "A team planned 24 tasks for the fortnight. By Friday, 18 are done, 4 are in progress and 2 are overdue. Completion rate is 18 divided by 24, which is 0.75, so 75 percent. Four tasks finished this week took 2, 5, 3 and 6 days. Their total is 16 days, so the average cycle time is 16 divided by 4, which is 4 days. Of the two overdue tasks, one is blocked because a supplier has not sent a quote. That is the item the manager must hear about."
+            },
+            {
+              "type": "p",
+              "text": "Numbers need context. A completion rate of 75 percent means nothing without the date and the plan it was measured against. Compare against the plan or the previous period, and say what you did about the gap."
+            },
+            {
+              "type": "h",
+              "text": "Avoid measures that only look good"
+            },
+            {
+              "type": "p",
+              "text": "Counting emails sent or hours logged is easy but rarely tells you whether work moved forward. Prefer measures tied to outcomes: tasks finished, deadlines met, errors found after delivery. If a measure can be improved without improving the work, treat it with suspicion."
+            },
+            {
+              "type": "code",
+              "label": "One-page progress report template",
+              "text": "Project: NAME | Period: DATE to DATE | Prepared by: NAME\nOverall status: On track / At risk / Off track (one sentence why)\nProgress: X of Y tasks done (Z percent); overdue: N; blocked: N\nDone this period: three to five bullet points\nPlanned next period: three to five bullet points\nRisks and issues: what, how serious, what is being done\nDecisions or help needed: what, from whom, by when"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Do not hide problems in the middle",
+              "text": "Put the status and the help you need at the top. A reader who has to dig through three paragraphs to find a warning may miss it, and a surprise later costs more trust than a clear early warning."
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: progress tracking report",
+              "intro": "Produce a progress report for your project using the template above and the figures from your own board.",
+              "tasks": [
+                "Count tasks planned, done, in progress, overdue and blocked on your project board as it stands today.",
+                "Calculate completion rate and average cycle time, showing the arithmetic in your notes.",
+                "Choose an overall status and write the one-sentence reason.",
+                "Complete the one-page template, ending with the decision or help you need.",
+                "Save it in the shared location using your file naming convention."
+              ],
+              "reflection": "Which number in your report would a manager most likely question, and how could you show where it came from?"
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c1",
+              "kind": "single",
+              "prompt": "A team planned 40 tasks and has finished 30. Which statement is correct?",
+              "options": [
+                "The completion rate is 30 percent",
+                "The completion rate is 75 percent",
+                "The completion rate is 133 percent",
+                "The completion rate cannot be calculated without cycle times"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Completion rate equals tasks done divided by tasks planned: 30 divided by 40 is 0.75, or 75 percent."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "title": "Practical workplace applications and case studies",
+      "summary": "Assemble your five project components into one working productivity system, review it against a checklist and test it on realistic workplace cases.",
+      "objectives": [
+        "Assemble the schedule, priority framework, task board, document workflow and report into one system",
+        "Review the system against a quality checklist and fix the weakest parts",
+        "Apply the course methods to realistic cases from offices, schools, agencies and hybrid teams",
+        "Plan how to keep the system running after the first month"
+      ],
+      "lessons": [
+        {
+          "id": "m08-l01",
+          "title": "Assembling your digital workplace productivity system",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Seven modules produced seven separate pieces. A system only exists when they connect: the schedule is fed by the priority rules, the priority rules sort the tasks on the board, the board reveals what needs documents, the documents follow a controlled workflow, and the report reads its numbers from the board. This lesson shows you how to join them and test the joins."
+            },
+            {
+              "type": "table",
+              "caption": "How the five deliverables fit together",
+              "headers": [
+                "Deliverable",
+                "Built in",
+                "Depends on",
+                "Feeds"
+              ],
+              "rows": [
+                [
+                  "Weekly work schedule",
+                  "Module 1",
+                  "Priority rules, board tasks",
+                  "Daily plan and focus blocks"
+                ],
+                [
+                  "Task prioritisation framework",
+                  "Module 1",
+                  "Your own task list",
+                  "Order of cards, schedule"
+                ],
+                [
+                  "Project task board",
+                  "Module 2",
+                  "Framework",
+                  "Schedule and report"
+                ],
+                [
+                  "Shared-document workflow",
+                  "Modules 3 and 4",
+                  "Workspace map, board tasks",
+                  "Documents linked from cards"
+                ],
+                [
+                  "Progress tracking report",
+                  "Module 7",
+                  "Board counts",
+                  "Manager, team"
+                ]
+              ]
+            },
+            {
+              "type": "steps",
+              "title": "Assemble the system in six steps",
+              "items": [
+                {
+                  "title": "Gather",
+                  "text": "Put all five components, plus your communication agreement and AI use register, into one folder named for the project."
+                },
+                {
+                  "title": "Use one task list",
+                  "text": "Make sure the schedule, the board and the report all refer to the same tasks, with the same names."
+                },
+                {
+                  "title": "Link the documents",
+                  "text": "Add the location of each document to its board card so that nobody searches for files."
+                },
+                {
+                  "title": "Run one full week",
+                  "text": "Plan the week from the schedule, work from the board, move cards as states change, and keep notes."
+                },
+                {
+                  "title": "Produce the report",
+                  "text": "At the end of the week, count the board and write the one-page report."
+                },
+                {
+                  "title": "Review and repair",
+                  "text": "Use the quality checklist below, and fix every item that failed."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "label": "System quality checklist",
+              "text": "SCHEDULE: has fixed items, two focus blocks, admin slots, buffer and an outage plan\nPRIORITIES: written rules, tie-breaker stated, reviewed with a manager or colleague\nBOARD: every task has a verb, one owner, a date and a definition of done\nBOARD: work in progress is limited and cards were moved when states changed\nDOCUMENTS: template, naming convention, tracker, review cycle and final location defined\nSHARING: narrowest access used; no personal data in open links\nCOMMUNICATION: agreement written; actions from meetings copied to the board\nAI USE: register exists; nothing sensitive entered into unapproved tools; checks logged\nREPORT: status first, figures calculated correctly, risks and decisions stated\nCONSISTENCY: task names, dates and owners match across all five components"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Test the joins",
+              "text": "Most weaknesses sit between components, not inside them. Pick any task on the board and trace it: is it in the schedule, does it have a document with a location, and is it counted in the report? Fix every break."
+            },
+            {
+              "type": "exercise",
+              "title": "Capstone: assemble and run your system",
+              "intro": "This is the final stage of the project. Combine everything you built into one complete, working system and run it for a full working week, or a realistic simulation of one.",
+              "tasks": [
+                "Create the project folder and place the weekly work schedule, task prioritisation framework, project task board, shared-document workflow and progress tracking report inside, together with the communication agreement and AI use register.",
+                "Trace three tasks from schedule to board to document to report, and correct any mismatch in names, dates or owners.",
+                "Run the week, moving cards as work progresses and logging problems as they arise.",
+                "Complete the quality checklist honestly, marking each item as passed or needing work, and repair the weakest three items.",
+                "Write a half-page summary of what the system does, who uses it and what you would change next."
+              ],
+              "reflection": "Which component turned out to be the weakest link when you ran the week, and what did the problem reveal about your earlier assumptions?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c1",
+              "kind": "single",
+              "prompt": "After assembling your system, what is the most effective way to find weaknesses between components?",
+              "options": [
+                "Re-read each component on its own until you are satisfied",
+                "Trace a single task through the schedule, the board, its document and the report",
+                "Ask a colleague to admire the formatting",
+                "Add more columns to the board"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Tracing one task across all components shows breaks in names, dates, owners and links that a review of each component alone would not reveal."
+            }
+          ]
+        },
+        {
+          "id": "m08-l02",
+          "title": "Case studies: an office, a school and a small agency",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The following cases are fictional but typical. For each, decide which course ideas apply before reading the suggested approach. There is rarely one right answer, so the skill is to give reasons."
+            },
+            {
+              "type": "h",
+              "text": "Case 1: a municipal office administrator"
+            },
+            {
+              "type": "p",
+              "text": "Nomsa administers building plan applications for a municipal office. Applications arrive by hand, email and from councillors' offices, and the status is tracked on a paper register and several private spreadsheets. Applicants phone daily to ask where their application is, which interrupts the three officials who process them. Deadlines for responses are set by internal procedure, and some applications have been lost between desks."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Suggested approach",
+              "text": "Nomsa runs a three-day time audit and finds that phone enquiries consume nearly two hours daily. She moves the register to one shared spreadsheet with a header row, a drop-down status and a due date for each application, adds a board with columns Received, Checking, With official, Waiting for applicant and Done, and sets a daily status slot for phone queries. She scores new applications by deadline and number of people waiting, and prepares a weekly one-page report with overdue counts for her supervisor. No personal data goes into unapproved tools, and the shared register is limited to the four officials."
+            },
+            {
+              "type": "h",
+              "text": "Case 2: a school office"
+            },
+            {
+              "type": "p",
+              "text": "The school secretary manages fee reminders, learner absence reports, circulars to parents and staff meeting minutes, with a part-time assistant. Tasks arrive from the principal, teachers and parents through WhatsApp, paper notes and email. Letters are written from scratch each time. Deadlines for the district report are fixed, while teachers' requests feel urgent but vary in importance."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Suggested approach",
+              "text": "She sorts requests with the four-lane grid, keeping the district report in Do now and moving printer paper to a Friday admin slot. A letter template with square-bracket placeholders cuts letter time sharply, and a shared board lets the assistant see who has what. Learner records remain in the approved school system, and she tests an approved assistant only for general letter wording, with placeholders for names and amounts. She checks every draft before sending."
+            },
+            {
+              "type": "h",
+              "text": "Case 3: a small agency owner"
+            },
+            {
+              "type": "p",
+              "text": "Thabo owns a five-person marketing agency with eight active clients. Requests come through WhatsApp, email and calls, and each client has files in someone's personal storage. Two deliverables were late last month, and a client received an outdated quote because several versions circulated."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Suggested approach",
+              "text": "Thabo creates a client folder structure on the team site with a naming convention, and moves current files from personal storage into it. He builds a board with a Waiting for client column and a limit of two cards per person in Doing. Quotes follow a draft, review, approve, final cycle and only PDFs are sent out. He reports weekly using completion rate and overdue count, and he notices that most late work is blocked waiting for client feedback, so he adds a feedback deadline to every client message."
+            },
+            {
+              "type": "table",
+              "caption": "Which course ideas did each case use most?",
+              "headers": [
+                "Case",
+                "Main problem",
+                "Strongest fix"
+              ],
+              "rows": [
+                [
+                  "Municipal office",
+                  "Hidden status and phone interruptions",
+                  "Shared register and a daily status slot"
+                ],
+                [
+                  "School office",
+                  "Competing requests and repeated writing",
+                  "Priority grid and templates"
+                ],
+                [
+                  "Small agency",
+                  "Versions and late deliverables",
+                  "Shared library, board and review cycle"
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c1",
+              "kind": "single",
+              "prompt": "In the agency case, why did Thabo add a feedback deadline to every client message?",
+              "options": [
+                "Most late work was waiting for client feedback, so the delay needed a date",
+                "It made the messages look more formal",
+                "Clients prefer shorter emails",
+                "It replaced the need for a board"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "His own report showed that blocked items were mostly waiting on clients. A stated deadline for feedback addresses the actual source of delay."
+            }
+          ]
+        },
+        {
+          "id": "m08-l03",
+          "title": "Case study: a hybrid team, and keeping the system alive",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "h",
+              "text": "Case 4: a hybrid team working around load-shedding"
+            },
+            {
+              "type": "p",
+              "text": "A seven-person finance team has three people working from home. Power cuts hit the home workers and the office at different times, and meetings often collapse when someone drops off. Decisions made in calls are not recorded, so people argue about what was agreed. Month-end reporting sometimes slips because of the disruptions."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Suggested approach",
+              "text": "The team publishes core hours, adds a status line used at the start of a power cut and names a backup person for each month-end task. Month-end tasks go on a shared board, with offline-friendly work such as reviewing printed reconciliations placed in the known outage windows. Every meeting ends with decisions and actions with owners, posted within two hours. A weekly one-page report lists tasks done, overdue and blocked, and the finance manager reads only that. Sensitive financial data stays in approved storage and tools."
+            },
+            {
+              "type": "h",
+              "text": "Keeping the system alive"
+            },
+            {
+              "type": "p",
+              "text": "A system that works in week one can still decay by month three. Boards go stale, folders sprawl and the report becomes a chore. Build in small habits that keep it healthy, and treat the system as something you improve, not something you finish."
+            },
+            {
+              "type": "table",
+              "caption": "Maintenance rhythm",
+              "headers": [
+                "When",
+                "Habit",
+                "Time"
+              ],
+              "rows": [
+                [
+                  "Daily",
+                  "Check the board, update cards, plan tomorrow's focus block",
+                  "10 minutes"
+                ],
+                [
+                  "Weekly",
+                  "Review the board, archive done cards, write the progress report",
+                  "30 minutes"
+                ],
+                [
+                  "Monthly",
+                  "Review priority rules, clear old files, check sharing access and AI use register",
+                  "45 minutes"
+                ],
+                [
+                  "Quarterly",
+                  "Repeat a short time audit and adjust the schedule",
+                  "1 hour"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Judge the system by outcomes",
+              "text": "After a month, ask three questions. Did deadlines get met more often? Did you spend less time looking for things and chasing people? Did colleagues find it easier to understand what you were doing? Keep what helps, and drop what only looks organised."
+            },
+            {
+              "type": "exercise",
+              "title": "Final review: present and refine your system",
+              "intro": "Prepare to explain your system to a supervisor or colleague as if asking for their approval.",
+              "tasks": [
+                "Write a five-minute walk-through that covers each of the five deliverables and how they connect.",
+                "Choose one of the four case studies and list which three methods from the course you would apply first, with reasons.",
+                "Write a maintenance plan using the rhythm above, adapted to your own workload.",
+                "Ask a colleague or supervisor to open one component without your help and tell you what confused them, then fix that part."
+              ],
+              "reflection": "What is the first sign that tells you your system is decaying, and which habit will catch it?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l03-c1",
+              "kind": "single",
+              "prompt": "Which question best judges whether your productivity system is working after a month?",
+              "options": [
+                "Does the board contain many colourful labels?",
+                "Were deadlines met more often, and did you spend less time hunting for files and chasing people?",
+                "Did you use every feature of the tools?",
+                "Is the report longer than before?"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A system is working when work gets finished on time with less wasted effort. Features, colours and length do not show that."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "furtherLearning": [
+    "Learn more advanced spreadsheet techniques such as pivot tables, lookups and charts for management reporting",
+    "Study project coordination, including planning, risk and stakeholder communication, to scale your board into full projects",
+    "Read your employer's policies on data protection, approved tools and AI use, and ask which training they offer",
+    "Practise facilitation and writing skills to run better meetings and produce clearer reports"
+  ]
+}

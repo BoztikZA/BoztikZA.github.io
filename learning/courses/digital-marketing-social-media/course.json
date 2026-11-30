@@ -1,0 +1,2417 @@
+{
+  "slug": "digital-marketing-social-media",
+  "title": "Digital Marketing & Social Media Strategy",
+  "subtitle": "Plan, run and measure an honest digital marketing campaign for a business, organisation or personal brand.",
+  "category": "business-entrepreneurship",
+  "level": "Intermediate",
+  "summary": "Develop, run and evaluate digital marketing strategies: audience research, social media, content, SEO basics, campaigns, analytics and conversion improvement.",
+  "description": "This course teaches a practical, evidence-based approach to digital marketing for small businesses, organisations and personal brands. You will research an audience, choose platforms, plan content, apply search basics, run a campaign with a budget, measure results with clear formulas and improve what you find. You build a complete campaign pack for a fictional business as your final project.",
+  "estimatedHours": "6–8 hours",
+  "outcomes": [
+    "Write marketing objectives with a baseline, target, deadline and capacity check",
+    "Research an audience from your own records and build an evidence-based customer persona",
+    "Choose social media platforms by audience, objective, format and capacity, and write a brand voice guide",
+    "Plan content pillars and build a realistic content calendar with accessible, honest posts",
+    "Apply SEO basics and local visibility habits without promising rankings",
+    "Plan a campaign brief, a small paid test and a launch routine that respects advertising, disclosure and consent rules",
+    "Calculate and interpret reach, engagement rate, CTR, conversion rate, CPA and ROAS, separating vanity from decision metrics",
+    "Find the weakest step in a conversion funnel and plan a simple, honest test to improve it"
+  ],
+  "audience": [
+    "Small business owners and side-hustle founders who handle their own marketing",
+    "Marketing assistants and community managers who want a clear method",
+    "Non-profit, school and community-group staff who promote events or services",
+    "Students and job seekers building a portfolio of practical marketing work"
+  ],
+  "prerequisites": "Basic familiarity with social media and everyday computer use; no paid tools or marketing experience are required.",
+  "skills": [
+    "Digital marketing",
+    "Social media management",
+    "Content strategy",
+    "SEO fundamentals",
+    "Campaign coordination",
+    "Marketing analytics"
+  ],
+  "finalProject": {
+    "title": "A complete digital marketing campaign for a fictional small business",
+    "summary": "You will build one campaign pack for a single, clearly fictional small business, adding a component at the end of each module and assembling, quality-checking and improving the whole pack in the final module. The result is a portfolio piece that shows how you plan, create, run and measure a campaign.",
+    "deliverables": [
+      {
+        "title": "Marketing objectives",
+        "description": "Business goal and two or three objectives with baseline, target, deadline, budget and capacity limit."
+      },
+      {
+        "title": "Target audience profile",
+        "description": "Evidence notes, a primary and secondary persona and a journey table linking questions to content."
+      },
+      {
+        "title": "Content strategy",
+        "description": "Platform roles, brand voice guide, content pillars and response standards."
+      },
+      {
+        "title": "Social media content calendar",
+        "description": "A calendar for the whole campaign with pillar, purpose, action, owner and a contingency note."
+      },
+      {
+        "title": "Sample marketing posts",
+        "description": "At least four written posts with hook, substance, call to action, alt text and checks for claims and permissions."
+      },
+      {
+        "title": "SEO recommendations",
+        "description": "Search phrases with intent, a page plan, a local listing checklist and measures that make no ranking promises."
+      },
+      {
+        "title": "Campaign performance report",
+        "description": "A one-page report with calculated metrics, a margin check, caveats and next actions, with invented data labelled fictional."
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "m01",
+      "title": "Digital marketing strategy and planning",
+      "summary": "How to decide who you are trying to reach, what you want them to do and how you will know it worked, before you post anything.",
+      "objectives": [
+        "Explain the difference between a marketing strategy and a list of tactics",
+        "Describe owned, earned and paid channels and the stages of a customer journey",
+        "Write marketing objectives with a baseline, a target and a deadline",
+        "Check an objective against budget and real business capacity"
+      ],
+      "lessons": [
+        {
+          "id": "m01-l01",
+          "title": "Strategy before tactics",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Digital marketing means using online channels such as search engines, social media, email, messaging apps and websites to reach people, earn their attention and move them towards an action. **Strategy** is the set of choices behind that work: who you want to reach, what you want them to do, why they should pick you, and how you will know it worked. **Tactics** are the individual moves, such as a Reel, an ad or a blog post."
+            },
+            {
+              "type": "p",
+              "text": "Most struggling small-business marketing is tactics without strategy. Someone posts every day for a month, gets a few likes and cannot say whether the effort did anything. The fix is not more posting. It is deciding what each piece of work is for."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Our running example: Crumb & Coast Bakehouse",
+              "text": "Throughout this course you will build a campaign for a fictional home bakery. Naledi Mokoena bakes custom celebration cakes and boxes of 12 cupcakes from her kitchen in Durban North. Customers enquire on WhatsApp. She has about 1,200 Instagram followers, 650 Facebook page followers and receives roughly 15 enquiries a month, of which about 6 become paid orders. The business, the people and every number are invented for teaching."
+            },
+            {
+              "type": "h",
+              "text": "From questions to tactics"
+            },
+            {
+              "type": "p",
+              "text": "A strategy can be written as answers to a few plain questions. Each answer then points to tactics, and not the other way round."
+            },
+            {
+              "type": "table",
+              "caption": "Strategy questions and the tactics they lead to",
+              "headers": [
+                "Question",
+                "Crumb & Coast answer",
+                "Tactic it suggests"
+              ],
+              "rows": [
+                [
+                  "Who do we want to reach?",
+                  "Parents and office organisers in Durban North and Umhlanga",
+                  "Cake gallery posts and local community group posts"
+                ],
+                [
+                  "What should they do?",
+                  "Send a WhatsApp enquiry about a cake",
+                  "A tap-to-chat button on every profile and ad"
+                ],
+                [
+                  "Why choose us?",
+                  "Custom designs and clear lead times",
+                  "A pinned post explaining how ordering works"
+                ],
+                [
+                  "How will we know?",
+                  "Enquiries and paid orders, tracked weekly",
+                  "A simple tracking sheet kept by Naledi"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Owned, earned and paid channels"
+            },
+            {
+              "type": "p",
+              "text": "**Owned** channels are the ones you control: your website, your WhatsApp Business catalogue, your email list and your profile pages. **Earned** attention comes from other people: reviews, shares, tags and mentions. **Paid** reach is bought: ads, boosted posts and sponsored partnerships."
+            },
+            {
+              "type": "p",
+              "text": "A small business with little money usually builds owned and earned channels steadily and uses paid reach to amplify what already works. Platforms change their features, formats and rules often, so it helps to own something they cannot take away, such as a list of customers who agreed to hear from you."
+            },
+            {
+              "type": "h",
+              "text": "The customer journey"
+            },
+            {
+              "type": "p",
+              "text": "People rarely go from never having heard of you to buying in one step. The journey is a useful simplification, even though real people skip stages and loop back."
+            },
+            {
+              "type": "steps",
+              "title": "Four stages of the customer journey",
+              "items": [
+                {
+                  "title": "Awareness",
+                  "text": "A parent sees a cake photo in a community group and learns the bakery exists."
+                },
+                {
+                  "title": "Consideration",
+                  "text": "She visits the profile, reads comments, compares two bakers and saves a post."
+                },
+                {
+                  "title": "Action",
+                  "text": "She sends a WhatsApp message asking about a design and a date."
+                },
+                {
+                  "title": "Loyalty and advocacy",
+                  "text": "She reorders for the next birthday and recommends the bakery to a friend."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "The one-sentence test",
+              "text": "Before you create anything, finish this sentence: this post exists to move people from ___ to ___. If you cannot, you are probably posting out of habit."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c1",
+              "kind": "single",
+              "prompt": "Which item below is a tactic rather than part of a strategy?",
+              "options": [
+                "Deciding that the target customers are office event organisers",
+                "Scheduling a behind-the-scenes video for Thursday",
+                "Choosing enquiries as the action that matters most",
+                "Agreeing how success will be tracked each week"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Audience, desired action and measurement are strategic choices. A scheduled video is one tactic that should follow from them."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c2",
+              "kind": "truefalse",
+              "prompt": "True or false: a customer journey always moves in a straight line from awareness to loyalty.",
+              "options": [
+                "True",
+                "False"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Real customers skip stages, loop back and compare options. The journey is a planning model, not a fixed path."
+            }
+          ]
+        },
+        {
+          "id": "m01-l02",
+          "title": "Setting objectives and a one-page plan",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "An objective turns a hope into something you can check. \"Grow our social media\" is a wish. \"Raise WhatsApp enquiries from 22 to 40 in six weeks\" is an objective, because anyone can later say whether it happened."
+            },
+            {
+              "type": "p",
+              "text": "Objectives should sit under a business goal. The chain runs from business goal, to marketing objective, to the metric you track, to the target you commit to. Marketing objectives describe behaviour that marketing can influence, such as enquiries, bookings, sign-ups or visits to a page. Profit and cash flow depend on many other things."
+            },
+            {
+              "type": "table",
+              "caption": "Weak and strong objectives",
+              "headers": [
+                "Weak",
+                "Why it is weak",
+                "Stronger version"
+              ],
+              "rows": [
+                [
+                  "Get more followers",
+                  "No reason, no number, no deadline",
+                  "Collect 60 opted-in WhatsApp contacts for order reminders within six weeks"
+                ],
+                [
+                  "Go viral",
+                  "Cannot be planned or promised",
+                  "Reach 15,000 local accounts with the Spring cake series in six weeks"
+                ],
+                [
+                  "Sell more cakes",
+                  "Too broad to track",
+                  "Convert at least 40% of enquiries into paid orders during the campaign"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Baselines come first"
+            },
+            {
+              "type": "p",
+              "text": "A target means little without a starting point. Naledi's baseline is her own history: about 15 enquiries a month, so roughly 22 in six weeks, with about 40% becoming orders. If you have no records, spend two to four weeks measuring before you set a target. Prefer your own history to numbers quoted from the internet, because other businesses differ in price, location and audience."
+            },
+            {
+              "type": "steps",
+              "title": "Writing one objective",
+              "items": [
+                {
+                  "title": "State the business goal",
+                  "text": "More custom-cake orders during a quiet season."
+                },
+                {
+                  "title": "Pick the behaviour",
+                  "text": "People start a WhatsApp enquiry."
+                },
+                {
+                  "title": "Choose the metric and baseline",
+                  "text": "Enquiries per six weeks, currently about 22."
+                },
+                {
+                  "title": "Set target and deadline",
+                  "text": "40 enquiries within the six-week campaign."
+                },
+                {
+                  "title": "Check capacity and budget",
+                  "text": "Naledi can bake about 6 extra orders a week, and she has R2,400 for ads plus about 5 hours a week."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Capacity is part of the objective",
+              "text": "A campaign that brings more orders than you can fulfil damages your reputation. Always check that the target is something the business can deliver on time and at a fair profit."
+            },
+            {
+              "type": "p",
+              "text": "Once objectives are set, summarise the plan on one page. A one-page plan is easy to share with a partner or helper and easy to check against later."
+            },
+            {
+              "type": "code",
+              "label": "Template: marketing objectives sheet",
+              "text": "BUSINESS GOAL:\nCAMPAIGN LENGTH AND DATES:\nOBJECTIVE 1 (behaviour):\n  Metric / baseline / target / deadline:\nOBJECTIVE 2:\n  Metric / baseline / target / deadline:\nOBJECTIVE 3:\n  Metric / baseline / target / deadline:\nBUDGET (money): R____   TIME PER WEEK: ____ hours\nCAPACITY LIMIT (orders or bookings per week):\nHOW AND WHEN WE WILL CHECK: (day of week, who, where recorded)"
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: Marketing objectives",
+              "intro": "This is the first component of your final project. Use Crumb & Coast or invent your own clearly fictional small business and keep it for the whole course.",
+              "tasks": [
+                "Write two or three sentences describing the business: what it sells, where, to whom, and how customers contact it.",
+                "Invent realistic baseline figures such as monthly enquiries, conversion to orders and follower counts. Label them as fictional.",
+                "Write a business goal and two or three SMART marketing objectives with baseline, target and deadline.",
+                "State a campaign budget in rand, weekly time available and a capacity limit, then complete the objectives sheet."
+              ],
+              "reflection": "Which objective would you drop first if the budget were cut in half, and why?"
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c1",
+              "kind": "single",
+              "prompt": "Why should a baseline be recorded before a target is set?",
+              "options": [
+                "So the target can be compared with the current situation and judged as realistic",
+                "Because platforms require a baseline before a campaign can run",
+                "So the target can be copied from competitors instead",
+                "Because baselines remove the need for a deadline"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A target only makes sense relative to where you start. Your own history is the most reliable starting point."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "title": "Target audience research and customer personas",
+      "summary": "How to find out who your customers really are, using evidence you already hold, and turn it into a working profile.",
+      "objectives": [
+        "Gather audience evidence from your own records, platform summaries and short conversations",
+        "Segment an audience by needs and behaviour rather than guesses",
+        "Build an evidence-based persona with goals, triggers and objections",
+        "Handle customer information responsibly under POPIA principles"
+      ],
+      "lessons": [
+        {
+          "id": "m02-l01",
+          "title": "Researching your audience",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Good marketing starts with a specific picture of who you are talking to. \"Everyone who likes cake\" cannot be reached with one message. \"Parents in Durban North planning a child's birthday in the next two weeks\" can. You do not need expensive research to get there, because a small business already holds a lot of evidence."
+            },
+            {
+              "type": "h",
+              "text": "Four sources of evidence"
+            },
+            {
+              "type": "table",
+              "caption": "Where audience evidence comes from",
+              "headers": [
+                "Source",
+                "What it can tell you",
+                "Limits"
+              ],
+              "rows": [
+                [
+                  "Your own records (orders, invoices, WhatsApp chats)",
+                  "Who buys, what, when, for what occasion, and what they ask first",
+                  "Only shows people who already contacted you"
+                ],
+                [
+                  "Platform insights",
+                  "Summaries of follower locations, age ranges and active times",
+                  "Describes followers, not buyers, and is aggregated"
+                ],
+                [
+                  "Public conversations (community groups, comments on similar businesses)",
+                  "Questions, worries and wording people use",
+                  "Small and informal samples"
+                ],
+                [
+                  "Direct conversation (a 5-question message or a 10-minute call)",
+                  "Reasons for choosing you and what almost stopped them",
+                  "Customers who reply are friendlier than average"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Treat every finding from a small sample as a **hypothesis**, not a fact. Five customers cannot prove a trend, but they can tell you what to test."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Naledi reviews her last 40 orders",
+              "text": "She notes the occasion for each order. 22 were children's birthdays, 9 were office events, 5 were anniversaries or baby showers and 4 were other. Most enquiries arrived 5 to 10 days before the event. The first questions were nearly always about price, flavours, delivery and whether a cake could be nut-free. The evidence is small and invented for this course, but it already shapes the plan: lead with birthdays and offices, and answer the four common questions in advance."
+            },
+            {
+              "type": "h",
+              "text": "Segment by need, not by stereotype"
+            },
+            {
+              "type": "p",
+              "text": "Segments are groups of people who share a situation and a need. Age and area can help, but the more useful dividing lines are the occasion, the timing, the budget and the thing they worry about. A parent organising a party and an office manager ordering for a team both want cake, but they face different deadlines, ask different questions and need different proof."
+            },
+            {
+              "type": "h",
+              "text": "Collecting information responsibly"
+            },
+            {
+              "type": "p",
+              "text": "In South Africa, the Protection of Personal Information Act (POPIA) governs how organisations handle information about identifiable people. In plain terms: collect only what you need, tell people why, use it for that purpose, keep it secure and delete it when you no longer need it. Do not paste customer chats with names and numbers into public posts or shared documents, and ask before quoting someone. Laws differ elsewhere, so learners outside South Africa should check their own country's rules."
+            },
+            {
+              "type": "steps",
+              "title": "A 30-minute audience audit",
+              "items": [
+                {
+                  "title": "Open your records",
+                  "text": "List the last 20 to 40 customers, enquiries or bookings and note the occasion or reason for each."
+                },
+                {
+                  "title": "Find the repeated questions",
+                  "text": "Count which questions appear most often in messages and comments."
+                },
+                {
+                  "title": "Read platform summaries",
+                  "text": "Record follower locations and active times, remembering these describe followers only."
+                },
+                {
+                  "title": "Write three hypotheses",
+                  "text": "For example: most buyers plan 5 to 10 days ahead; price is the first question; offices need invoices."
+                },
+                {
+                  "title": "Plan one way to test each",
+                  "text": "A pinned price guide, a lead-time post or a short question to recent customers."
+                }
+              ]
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c1",
+              "kind": "single",
+              "prompt": "A bakery has five friendly customers reply to a survey. How should the owner treat the results?",
+              "options": [
+                "As proof of what all customers think",
+                "As a reason to ignore her order records",
+                "As hypotheses to test further",
+                "As a replacement for platform insights"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A small, self-selected sample can suggest ideas but cannot prove what the wider audience thinks."
+            }
+          ]
+        },
+        {
+          "id": "m02-l02",
+          "title": "Building personas and mapping the journey",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A **persona** is a short profile of a typical customer, built from your evidence. It is not a real person, and it is not a stereotype. Its job is to help you make decisions: whether a post, an offer or a platform would make sense to this person."
+            },
+            {
+              "type": "p",
+              "text": "A useful persona describes situation and behaviour more than appearance. Avoid assumptions about someone's culture, gender or income that your evidence does not support. Include what triggers a purchase, what worries them, where they spend time online and what proof they need before they commit."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Persona: Priya, the party planner",
+              "text": "Priya is a composite built from Naledi's order review. She is a parent of two children in Durban North who works full time. She plans a birthday about a week ahead, searches community groups for recommendations and messages on WhatsApp because it is quick. She worries about nut allergies, late delivery and a cake that looks different from the picture. She needs clear photos of finished work, a visible lead time and a price range before she messages."
+            },
+            {
+              "type": "code",
+              "label": "Template: persona sheet",
+              "text": "PERSONA NAME (invented) and one-line summary:\nEVIDENCE BEHIND IT (records, messages, conversations):\nSITUATION (when and why they need us):\nGOALS (what a good result looks like for them):\nTRIGGERS (what makes them start looking):\nWORRIES AND OBJECTIONS (what could stop them):\nWHERE THEY SPEND TIME ONLINE:\nHOW THEY DECIDE (who they ask, what they compare):\nPROOF THEY NEED (photos, reviews, prices, lead times):\nBEST FIRST ACTION WE CAN OFFER:\nWORDS THEY USE (copied from real messages, without names):"
+            },
+            {
+              "type": "h",
+              "text": "From persona to journey"
+            },
+            {
+              "type": "p",
+              "text": "Once you have a persona, walk her through the journey and write down what she is asking at each stage. Each question is a content opportunity."
+            },
+            {
+              "type": "table",
+              "caption": "Priya's journey and the content it calls for",
+              "headers": [
+                "Stage",
+                "Her question",
+                "Content that answers it"
+              ],
+              "rows": [
+                [
+                  "Awareness",
+                  "Who bakes nice cakes near me?",
+                  "Finished-cake photos in local groups and on Instagram"
+                ],
+                [
+                  "Consideration",
+                  "Can I trust them? What does it cost?",
+                  "Reviews shared with permission, price guide, lead-time post"
+                ],
+                [
+                  "Action",
+                  "How do I order, and is my date free?",
+                  "Tap-to-chat button and a short enquiry checklist"
+                ],
+                [
+                  "Loyalty",
+                  "Will they remember me next year?",
+                  "A thank-you message and a reminder offered with consent"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Most small businesses need two or three personas at most. A secondary persona, such as Sipho, an office manager who orders cupcake boxes for team celebrations and needs an invoice, may use different platforms and need different proof. Write each one only if it would change what you do."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Personas can go stale",
+              "text": "Review them when your offer, prices or customers change. If the sheet no longer matches the messages arriving in your inbox, the sheet is wrong, not the customers."
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: Target audience profile",
+              "intro": "Build the second component of your final project from evidence, even if the evidence is invented for your fictional business.",
+              "tasks": [
+                "Write at least five evidence notes, such as order occasions, repeated questions or comments, and label them fictional if invented.",
+                "Complete a persona sheet for your primary customer and a shorter one for a secondary customer.",
+                "Draw a four-stage journey table with the customer's question and the content that would answer it at each stage.",
+                "List three hypotheses you would test during the campaign and how you would check each."
+              ],
+              "reflection": "Which part of your persona relies most on assumption rather than evidence?"
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c1",
+              "kind": "multi",
+              "prompt": "Which details belong in a useful persona? Select all that apply.",
+              "options": [
+                "What triggers the customer to start looking",
+                "Worries that could stop them buying",
+                "Guesses about their religion or culture",
+                "The proof they need before committing"
+              ],
+              "correct": [
+                0,
+                1,
+                3
+              ],
+              "explain": "Triggers, objections and proof help make marketing decisions. Assumptions about identity that your evidence does not support add stereotype, not insight."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "title": "Social media strategy and platform selection",
+      "summary": "How to choose the few channels worth your time, give each a clear job, and run them with a consistent voice.",
+      "objectives": [
+        "Choose platforms by audience, objective, format and capacity rather than popularity",
+        "Assign each channel a clear role in the customer journey",
+        "Write a short brand voice guide and response standards",
+        "Handle comments, complaints and reviews honestly"
+      ],
+      "lessons": [
+        {
+          "id": "m03-l01",
+          "title": "Choosing platforms by role, not by hype",
+          "minutes": 9,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The question is never \"which platform is best?\" It is \"where do my customers already spend time, and what job can each place do for me?\" A bakery with one person doing everything cannot run six channels well. Two or three, each with a clear role, will outperform a scattered presence."
+            },
+            {
+              "type": "p",
+              "text": "Platforms change their features, formats, algorithms, ad tools and policies regularly. This lesson therefore teaches how to decide, not which button to press. Before you commit to a platform, read its current help pages for business accounts and advertising policies."
+            },
+            {
+              "type": "h",
+              "text": "Four questions for every platform"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Audience:** are your personas actually active there, and in what mood? People browsing for inspiration behave differently from people searching for a supplier.",
+                "**Objective:** does the platform support the action you want, such as a message, a booking or a visit to your page?",
+                "**Format:** can you produce its main content type, such as short video, photos or text, at a steady pace?",
+                "**Capacity:** can you post, reply and measure there for at least three months?"
+              ]
+            },
+            {
+              "type": "table",
+              "caption": "Channel roles for Crumb & Coast (fictional)",
+              "headers": [
+                "Channel",
+                "Role in the journey",
+                "Why it earns a place"
+              ],
+              "rows": [
+                [
+                  "Instagram",
+                  "Awareness and proof",
+                  "Cake photos and short process videos suit a visual product"
+                ],
+                [
+                  "Facebook page and local groups",
+                  "Awareness and consideration",
+                  "Parents and organisers ask for baker recommendations in community groups"
+                ],
+                [
+                  "WhatsApp Business",
+                  "Action",
+                  "Customers already enquire here; catalogue, greeting message and quick replies save time"
+                ],
+                [
+                  "Business listing and reviews on a map or search service",
+                  "Consideration",
+                  "People search for bakers near them and compare ratings"
+                ],
+                [
+                  "Short-video platform",
+                  "Not now",
+                  "Naledi cannot edit extra video each week; revisit after the campaign"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Saying no is part of strategy",
+              "text": "Deciding not to use a platform for now is a strategic choice, not a failure. Write down why, and when you will review it."
+            },
+            {
+              "type": "steps",
+              "title": "Score your platform options",
+              "items": [
+                {
+                  "title": "List candidates",
+                  "text": "Write every platform you are considering or already use."
+                },
+                {
+                  "title": "Score each from 1 to 5",
+                  "text": "Rate audience fit, objective fit, format fit and capacity fit."
+                },
+                {
+                  "title": "Total and compare",
+                  "text": "A low capacity score can veto a high audience score."
+                },
+                {
+                  "title": "Pick two or three",
+                  "text": "Give each a role and a minimum weekly routine."
+                },
+                {
+                  "title": "Set a review date",
+                  "text": "Check results after the campaign and adjust."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "label": "Template: platform decision matrix",
+              "text": "PLATFORM | AUDIENCE FIT (1-5) | OBJECTIVE FIT (1-5) | FORMAT FIT (1-5) | CAPACITY FIT (1-5) | TOTAL | ROLE | DECISION\nInstagram |  |  |  |  |  |  | \nFacebook page and groups |  |  |  |  |  |  | \nWhatsApp Business |  |  |  |  |  |  | \nBusiness listing |  |  |  |  |  |  | \nOther: |  |  |  |  |  |  | "
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c1",
+              "kind": "single",
+              "prompt": "A fashion-resale seller has a persona who mostly browses a visual feed and messages sellers directly. Which approach fits best?",
+              "options": [
+                "Open every available platform in the same week",
+                "Pick a visual platform for discovery and a messaging channel for orders",
+                "Choose only the platform with the most users worldwide",
+                "Avoid messaging so the page stays tidy"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Platform choice should follow where the persona browses and how she acts. Popularity alone does not match a channel to a job."
+            }
+          ]
+        },
+        {
+          "id": "m03-l02",
+          "title": "Profiles, brand voice and community management",
+          "minutes": 10,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A profile is a shop window. Someone who has seen one post should be able to understand within seconds what you offer, where you operate and how to order. A clear profile does more for conversions than another week of posting."
+            },
+            {
+              "type": "h",
+              "text": "Profile basics"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "A name and handle people can spell and recognise across channels.",
+                "A description that says what you sell, for whom and where, for example custom celebration cakes and cupcake boxes in Durban North.",
+                "One obvious action, such as a tap-to-chat button, with your hours and how fast you reply.",
+                "A consistent profile image and colours, with featured or pinned posts answering price, lead time and how to order."
+              ]
+            },
+            {
+              "type": "h",
+              "text": "A short voice guide"
+            },
+            {
+              "type": "p",
+              "text": "Brand voice is how you sound. It keeps posts from different days, and from different helpers, recognisably yours. Choose three adjectives and write one do and one don't for each."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Crumb & Coast voice (fictional)",
+              "text": "Warm, practical, local. Do say: \"Order 7 days ahead for custom designs; I will confirm your date on WhatsApp.\" Do not say: \"Hurry, last chance!\" when it is not true. Practical means naming real lead times and prices, and local means mentioning the suburbs she delivers to."
+            },
+            {
+              "type": "h",
+              "text": "Responding to comments, messages and complaints"
+            },
+            {
+              "type": "p",
+              "text": "Fast, polite and honest replies are part of marketing, because strangers read how you treat other people. Decide your standard once so you do not improvise under pressure. If you cannot reply within a stated time because you are baking or the power is out during load-shedding, say so in your greeting or hours."
+            },
+            {
+              "type": "steps",
+              "title": "Handling a public complaint",
+              "items": [
+                {
+                  "title": "Acknowledge",
+                  "text": "Reply promptly and politely, naming the problem without arguing."
+                },
+                {
+                  "title": "Move the detail",
+                  "text": "Invite them to a private message to share order details."
+                },
+                {
+                  "title": "Fix what you can",
+                  "text": "Offer a fair remedy such as a refund, remake or explanation."
+                },
+                {
+                  "title": "Follow up",
+                  "text": "Check they are satisfied and note what to change in your process."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Never fake it",
+              "text": "Do not buy followers, write fake reviews, delete honest criticism without cause or use someone's photo without permission. Fake signals mislead customers, break platform rules and tend to damage trust when discovered."
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: Platform plan and brand voice",
+              "intro": "Complete the first half of your content strategy: where you will show up and how you will sound.",
+              "tasks": [
+                "Fill in the platform decision matrix for at least four candidates and choose two or three, with a role for each.",
+                "Write down what you will not use for now, and when you will review that.",
+                "Write a three-adjective voice guide with one do and one don't each, plus sample wording for a greeting message.",
+                "Write your response standard: reply times, working hours, a load-shedding note, and a four-step complaint routine."
+              ],
+              "reflection": "Which platform could you stop using without hurting the objectives you set earlier, and what would you do with the time?"
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c1",
+              "kind": "truefalse",
+              "prompt": "True or false: deleting every critical comment is a good way to protect your reputation.",
+              "options": [
+                "True",
+                "False"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Removing honest criticism hides problems and erodes trust. A calm, helpful public reply usually shows other readers how you treat customers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "title": "Content creation and content calendars",
+      "summary": "How to plan content around what your audience needs, write posts that earn a response and run it all on a calendar you can sustain.",
+      "objectives": [
+        "Define content pillars and a content mix tied to the customer journey",
+        "Write posts with a clear hook, useful substance and one call to action",
+        "Make content accessible, honest and legally careful",
+        "Build and maintain a realistic content calendar with a production workflow"
+      ],
+      "lessons": [
+        {
+          "id": "m04-l01",
+          "title": "Content pillars and where ideas come from",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Content is anything you publish to help someone move along the journey: a photo, a short video, a caption, a price guide, a reply, a pinned post. The common failure is running out of ideas by the third week. The cure is not inspiration. It is a small set of **content pillars**, which are recurring themes that each answer a real customer question."
+            },
+            {
+              "type": "p",
+              "text": "Pillars come straight from your audience work. Take the questions in your persona's journey table and group them. Three to five pillars is enough for a small business, because each one needs a steady supply of posts."
+            },
+            {
+              "type": "table",
+              "caption": "Content pillars for Crumb & Coast (fictional)",
+              "headers": [
+                "Pillar",
+                "Customer question it answers",
+                "Journey stage",
+                "Example post"
+              ],
+              "rows": [
+                [
+                  "Finished work",
+                  "What will my cake look like?",
+                  "Awareness",
+                  "Photo set of a dinosaur birthday cake with the flavour and serving size in the caption"
+                ],
+                [
+                  "How ordering works",
+                  "How far ahead must I order, and what does it cost?",
+                  "Consideration and action",
+                  "A graphic showing lead times, a price range and the WhatsApp ordering steps"
+                ],
+                [
+                  "Behind the kitchen",
+                  "Can I trust this baker?",
+                  "Consideration",
+                  "A short clip of decorating, with the hygiene and allergen practices named honestly"
+                ],
+                [
+                  "Customer stories",
+                  "Did other people like it?",
+                  "Consideration",
+                  "A thank-you message shared with the customer's permission"
+                ],
+                [
+                  "Local and seasonal",
+                  "Is this relevant to my event now?",
+                  "Awareness",
+                  "A school-holiday cupcake box for classroom parties"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "A mix of purposes"
+            },
+            {
+              "type": "p",
+              "text": "Not every post should ask for a sale. A simple way to balance a calendar is to label each post with its purpose: **show** (finished work), **teach** (how ordering works, how to choose a size), **prove** (reviews, process, certificates), or **invite** (a direct offer or a reminder to enquire). Most small businesses find that a steady supply of useful or interesting posts earns the attention that makes the occasional invitation work. There is no universal ratio, so start with roughly one invitation to every three or four other posts and adjust by what your own records show."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Mining the inbox for ideas",
+              "text": "Naledi tallies a month of WhatsApp enquiries. Eleven people asked whether a cake could be nut-free, nine asked how many a 20 cm cake serves, and seven asked how late they could order. That gives her three posts in one afternoon: an honest allergen explainer, a serving guide with photos of the same cake cut up, and a lead-time reminder before long weekends. The audience wrote the brief."
+            },
+            {
+              "type": "steps",
+              "title": "A repeatable idea routine",
+              "items": [
+                {
+                  "title": "Collect questions",
+                  "text": "List repeated questions from messages, comments and community groups."
+                },
+                {
+                  "title": "Assign each to a pillar",
+                  "text": "If a question fits no pillar, decide whether it deserves a new one or should be ignored."
+                },
+                {
+                  "title": "Match to a format",
+                  "text": "A price list suits a graphic, a decorating process suits video, a thank-you suits a photo."
+                },
+                {
+                  "title": "Add a purpose and an action",
+                  "text": "Label each idea show, teach, prove or invite, and name the one action you want."
+                },
+                {
+                  "title": "Bank the ideas",
+                  "text": "Keep them in one list so a quiet week never starts from a blank page."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Reuse and refresh",
+              "text": "Content that worked once can be reused in another format: the serving guide can become a carousel, a status update and a pinned post. Reuse the substance, not the identical copy, and check that old prices and dates are still correct."
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c1",
+              "kind": "single",
+              "prompt": "Where should most content pillars for a small business originate?",
+              "options": [
+                "From whatever competitors posted last week",
+                "From the questions and worries customers actually raise",
+                "From a list of trending sounds and hashtags",
+                "From the owner's favourite things to photograph"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Pillars should answer real customer questions drawn from your evidence. Copying trends or personal preference does not connect content to the journey."
+            }
+          ]
+        },
+        {
+          "id": "m04-l02",
+          "title": "Writing posts that earn a response",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A strong post is built, not improvised. It has a **hook** that makes the right person stop, **substance** that gives them something real, and one **call to action** that tells them what to do next. If a post has three calls to action, most people will do none of them."
+            },
+            {
+              "type": "h",
+              "text": "The anatomy of a post"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Hook:** the first line or the first second. It names the situation or the benefit, for example \"Planning a party for next Saturday? Here is what we can still do.\"",
+                "**Substance:** the details that make it useful, such as size, flavour, price range, lead time or the real story behind the photo.",
+                "**Call to action:** one clear step, such as \"Tap to message us on WhatsApp with your date\".",
+                "**Proof or detail:** a real photo, a real review used with permission, or a specific number, rather than vague praise."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Write in your brand voice and in your audience's words. If customers say \"cupcake box\" and not \"assorted mini confectionery selection\", use their phrase."
+            },
+            {
+              "type": "h",
+              "text": "Accessibility and honesty are part of quality"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Add descriptive alt text to images where the platform allows it, and captions to video, because many people watch with the sound off and some cannot hear it.",
+                "Keep text on graphics large and high-contrast, and when you write hashtags with several words, capitalise each word so screen readers can read them.",
+                "Only claim what is true. A post saying a cake is \"nut-free\" when the kitchen also handles nuts is not just misleading, it can hurt someone. Say what you can do, such as \"nut-free recipe on request; our kitchen also handles nuts\".",
+                "Get permission before posting photos of customers, their children or their messages, and use music, images and fonts you are licensed to use.",
+                "If you are paid or gifted something to promote it, disclose that clearly using the platform's tools and plain wording, and check the current platform and advertising rules."
+              ]
+            },
+            {
+              "type": "code",
+              "label": "Sample posts for Crumb & Coast (fictional)",
+              "text": "POST 1 | Pillar: How ordering works | Purpose: teach | Platform: Instagram carousel and Facebook\nHook: Wondering how to order a custom cake?\nBody: Slide 1 - choose a size (serves 12, 20 or 30). Slide 2 - pick a flavour. Slide 3 - tell us your date. Custom designs need 7 days notice; simple cakes need 3. Prices start at R450 and we confirm the exact amount before you pay.\nAction: Message us on WhatsApp with your date and we will tell you if it is free.\nAlt text: Illustrated three-step ordering guide on a cream background.\n\nPOST 2 | Pillar: Finished work | Purpose: show | Platform: Instagram and community groups\nHook: A dinosaur cake for a very serious six-year-old.\nBody: Vanilla sponge, buttercream and handmade fondant. Serves 20. Made for a birthday in Durban North, shared with the family's permission.\nAction: Planning a birthday? Send us your date on WhatsApp."
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: Sample marketing posts",
+              "intro": "Write the sample posts for your final project, drawing on your pillars and persona.",
+              "tasks": [
+                "Write at least four posts for different pillars and purposes, each with a hook, substance, one call to action and a platform.",
+                "Add alt text or a caption note for each visual, and mark any claim that needs to be verified before publishing.",
+                "Check each post against your voice guide and note any permission or disclosure needed.",
+                "Describe the image or video you would use for each post, without needing to produce the media itself."
+              ],
+              "reflection": "Which post asks the reader to do the most, and could it be made simpler?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c1",
+              "kind": "multi",
+              "prompt": "Which practices make a post both accessible and honest? Select all that apply.",
+              "options": [
+                "Adding captions to video so it can be followed without sound",
+                "Capitalising each word in multi-word hashtags",
+                "Claiming allergen-free production when it has not been verified",
+                "Describing images in alt text where the platform supports it"
+              ],
+              "correct": [
+                0,
+                1,
+                3
+              ],
+              "explain": "Captions, alt text and readable hashtags make content usable by more people. Unverified allergen claims are misleading and could harm customers."
+            }
+          ]
+        },
+        {
+          "id": "m04-l03",
+          "title": "Building a content calendar you can keep",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A content calendar is a schedule that shows what will be published, where, when, by whom, with what asset and for which purpose. It does three jobs: it stops last-minute panic, it makes the content mix visible, and it gives you something to compare against results later."
+            },
+            {
+              "type": "p",
+              "text": "The most important setting is **cadence**, how often you post. Set it by capacity, not ambition. Three good posts a week for six weeks beats seven weak posts for two weeks and then silence. Platforms change how they distribute posts, so there is no number that guarantees reach. Choose a rhythm you can keep, then review it against your results."
+            },
+            {
+              "type": "h",
+              "text": "Columns that earn their place"
+            },
+            {
+              "type": "table",
+              "caption": "A practical content calendar",
+              "headers": [
+                "Column",
+                "What goes in it",
+                "Why it matters"
+              ],
+              "rows": [
+                [
+                  "Date and time",
+                  "Planned publishing slot",
+                  "Shows gaps and clashes with events and public holidays"
+                ],
+                [
+                  "Platform and format",
+                  "Instagram carousel, group post, WhatsApp status",
+                  "Each needs different assets"
+                ],
+                [
+                  "Pillar and purpose",
+                  "Finished work, show",
+                  "Keeps the mix balanced"
+                ],
+                [
+                  "Hook and caption draft",
+                  "The words, or a link to them",
+                  "Makes approval and scheduling quick"
+                ],
+                [
+                  "Asset and owner",
+                  "Photo set, who edits, who posts",
+                  "Prevents last-minute searching"
+                ],
+                [
+                  "Action and tracking",
+                  "WhatsApp tap, tagged link, expected result",
+                  "Lets you measure it later"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Production workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Batching content in four steps",
+              "items": [
+                {
+                  "title": "Plan the week or fortnight",
+                  "text": "Pick posts from your idea bank and fill the calendar."
+                },
+                {
+                  "title": "Produce in one block",
+                  "text": "Photograph, write and edit several posts in one sitting, when the kitchen is quiet and power is on."
+                },
+                {
+                  "title": "Review and schedule",
+                  "text": "Check facts, prices, dates and permissions, then schedule using the platform's tools or the equivalent."
+                },
+                {
+                  "title": "Respond and record",
+                  "text": "Reply to comments and messages and write down what happened to each post."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Plan for load-shedding and busy days",
+              "text": "Leave one or two flexible slots each week for real news, such as a finished order or a customer thank-you. Keep a few finished posts in reserve for days when the power is off, the oven is full or you are ill. Schedule important posts early in the day, and have a backup device or mobile data for publishing."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "A week for Crumb & Coast (fictional)",
+              "text": "Monday: teach, lead-time reminder as a graphic on Facebook and groups. Wednesday: show, finished-cake carousel on Instagram. Friday: prove, customer thank-you with permission, plus a WhatsApp status. One reserve slot on Saturday for a behind-the-kitchen clip if time allows. That is three planned posts and one optional extra, which fits about five hours of weekly work including replies."
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: Social media content calendar",
+              "intro": "Create the calendar for your whole campaign, using the pillars and sample posts from this module.",
+              "tasks": [
+                "Choose a cadence that fits your stated weekly hours, and justify it in one sentence.",
+                "Build a calendar covering the full campaign period with at least 12 entries, using the columns above.",
+                "Mark every post with its pillar, purpose and the action you want, and label two reserve posts.",
+                "Add a short contingency note for power cuts, illness or a late asset, and the date you will review the calendar."
+              ],
+              "reflection": "If you could only publish half of the calendar, which entries would you keep and why?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l03-c1",
+              "kind": "single",
+              "prompt": "What should decide how often a small team posts?",
+              "options": [
+                "A rule that every platform needs daily posts",
+                "The cadence the team can sustain with quality for the whole campaign",
+                "The number of posts competitors published last week",
+                "Whatever number a scheduling tool suggests by default"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A cadence you can keep, with checked and useful posts, is more valuable than an ambitious rhythm that collapses."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "title": "SEO and online visibility",
+      "summary": "How people find businesses through search, and the honest, steady habits that make your pages and listings easier to find and trust.",
+      "objectives": [
+        "Explain in plain terms how search engines find, store and rank pages",
+        "Match keywords to search intent and plan content around real searches",
+        "Apply on-page and technical basics to a simple website or landing page",
+        "Improve local visibility through listings, consistent details and reviews, without promising rankings"
+      ],
+      "lessons": [
+        {
+          "id": "m05-l01",
+          "title": "How search works and what people are really asking",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Search engine optimisation (SEO)** is the work of making your pages and listings easier for search engines to understand and for people to trust, so that they can appear when someone searches for what you offer. It is a slow, steady discipline. No one outside a search company controls rankings, and anyone who guarantees you a first-page position or a fixed timeline is promising something they cannot deliver."
+            },
+            {
+              "type": "h",
+              "text": "Crawl, index, rank"
+            },
+            {
+              "type": "p",
+              "text": "Search engines work in three broad stages. They **crawl**, which means discovering pages by following links. They **index**, which means storing and organising what they found. They **rank**, which means choosing and ordering results for each particular search. Search companies keep their ranking methods partly private and change them over time, so the sensible approach is to follow their published guidance for site owners and focus on being useful to the searcher."
+            },
+            {
+              "type": "h",
+              "text": "Keywords and search intent"
+            },
+            {
+              "type": "p",
+              "text": "A **keyword** is a word or phrase people type or speak into a search. The more useful idea is **search intent**, which is what the person actually wants to do. The same topic can come from very different needs."
+            },
+            {
+              "type": "table",
+              "caption": "Four common kinds of search intent",
+              "headers": [
+                "Intent",
+                "What the searcher wants",
+                "Example search",
+                "Content that fits"
+              ],
+              "rows": [
+                [
+                  "Informational",
+                  "To learn something",
+                  "how many does a 20 cm cake serve",
+                  "A serving guide page or post"
+                ],
+                [
+                  "Navigational",
+                  "To reach a particular business or site",
+                  "Crumb and Coast Bakehouse Durban",
+                  "A clear profile, listing and website name"
+                ],
+                [
+                  "Commercial investigation",
+                  "To compare options",
+                  "best custom birthday cakes Durban North",
+                  "Gallery, reviews and price range"
+                ],
+                [
+                  "Transactional",
+                  "To act now",
+                  "order cupcakes Umhlanga Saturday",
+                  "Order information and a one-tap enquiry"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Matching content to intent matters more than repeating a phrase. A page about cake prices that never mentions your suburb will not help the person who searches by area. A long essay will not help someone who just needs your lead time."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Keyword ideas without paid tools",
+              "text": "Naledi types the beginning of a search into a search bar and writes down the suggestions that appear. She checks the related questions shown on a results page, reads the wording in community-group requests, and lists the exact phrases from her WhatsApp enquiries: nut-free birthday cake, cupcake boxes for office, cake delivery Durban North. She now has real phrases. She does not know their search volumes, and for a local bakery she does not need to."
+            },
+            {
+              "type": "steps",
+              "title": "A simple keyword plan",
+              "items": [
+                {
+                  "title": "Collect phrases",
+                  "text": "From customer messages, search suggestions, related questions and competitors' page titles."
+                },
+                {
+                  "title": "Group by intent",
+                  "text": "Sort them into informational, comparison and ready-to-order searches."
+                },
+                {
+                  "title": "Pair each group with a page",
+                  "text": "One page or post per main purpose, so pages do not compete with each other."
+                },
+                {
+                  "title": "Pick a primary phrase per page",
+                  "text": "Use natural wording and add the place name if you serve a local area."
+                },
+                {
+                  "title": "Review with real data",
+                  "text": "Later, check which searches actually brought visitors and adjust."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Avoid keyword stuffing",
+              "text": "Repeating a phrase unnaturally, hiding text or buying links to manipulate rankings goes against search-engine guidelines, and the risk is that your site loses visibility. Write for people first."
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c1",
+              "kind": "single",
+              "prompt": "A reader searches \"how many people does a 20 cm cake serve\". Which intent does this show?",
+              "options": [
+                "Navigational, because they want a particular website",
+                "Informational, because they want to learn something",
+                "Transactional, because they will buy immediately",
+                "Branded, because it mentions a bakery"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "The searcher wants an answer to a question. A serving guide fits that need far better than a sales page."
+            }
+          ]
+        },
+        {
+          "id": "m05-l02",
+          "title": "On-page and technical basics for a small site",
+          "minutes": 10,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A small business does not need a large website to benefit from SEO. A simple site or landing page with accurate information, clear structure and fast loading on a phone is a sound base. If you do not have a website, the listing and profile work in the next lesson matters even more, and a social profile is not a replacement for an owned page."
+            },
+            {
+              "type": "h",
+              "text": "On-page elements"
+            },
+            {
+              "type": "table",
+              "caption": "On-page basics and what to check",
+              "headers": [
+                "Element",
+                "What it does",
+                "What to check"
+              ],
+              "rows": [
+                [
+                  "Page title",
+                  "Shown in search results and browser tabs",
+                  "Specific and readable, with the main phrase and place, for example Custom cakes and cupcake boxes in Durban North"
+                ],
+                [
+                  "Meta description",
+                  "A short summary that may be shown under the title",
+                  "Accurate and inviting, written for a person; search engines may use their own text instead"
+                ],
+                [
+                  "Headings",
+                  "Show the page structure",
+                  "One main heading, then subheadings that describe each section"
+                ],
+                [
+                  "Body content",
+                  "Answers the searcher's question",
+                  "Real details such as prices, lead times, areas served and how to order"
+                ],
+                [
+                  "Image alt text and file names",
+                  "Describe images to search engines and screen readers",
+                  "Plain description, not a list of keywords"
+                ],
+                [
+                  "Internal links",
+                  "Connect your own pages",
+                  "Link from the serving guide to the order page with descriptive link text"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Technical basics"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Mobile first:** most local searches happen on phones, so check the page on a phone for readable text, tappable buttons and no sideways scrolling.",
+                "**Speed:** compress large photos before uploading, because slow pages frustrate visitors, particularly on mobile data.",
+                "**Secure and working:** use a secure connection (https), fix broken links and make sure the page opens without errors.",
+                "**Findable:** give the site a clear structure, and use the free site-owner tools that search engines provide to see which pages they have found and any problems they report."
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Naledi's one-page site (fictional)",
+              "text": "She builds a single page with five sections: a gallery of finished cakes, a price range, lead times, delivery areas and a WhatsApp button. The page title is \"Custom birthday cakes and cupcake boxes, Durban North\". She adds alt text to every photo, a serving guide further down and a contact section with her business hours. It takes one weekend and costs her time, not a developer's fee."
+            },
+            {
+              "type": "p",
+              "text": "Writing for search also means keeping content fresh and accurate. An out-of-date price list or a lead-time statement that is no longer true loses trust and sales faster than any technical problem."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Measure what visitors do",
+              "text": "A visitor who lands on the page and leaves without tapping the WhatsApp button is a clue. Ask whether the page answered their question quickly, then fix the page before you chase more traffic."
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c1",
+              "kind": "single",
+              "prompt": "Why is checking a page on a phone part of on-page SEO?",
+              "options": [
+                "Because desktop pages are never indexed",
+                "Because many searchers use phones, and a page that is hard to read there loses them",
+                "Because phones guarantee higher rankings",
+                "Because mobile pages do not need titles"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Most local searchers are on phones. A page that is slow or awkward there fails the visitor, and no ranking is guaranteed by any device."
+            }
+          ]
+        },
+        {
+          "id": "m05-l03",
+          "title": "Local visibility, reviews and honest SEO",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "For a business serving one area, local search is often the highest-value work. When someone searches for a bakery near them, search and map services may show a local results panel with business listings, ratings, opening hours and photos. These come from business profiles that owners can create and manage, for example through Google Business Profile or the equivalent on other services. Check each service's current guidance, because features and verification steps change."
+            },
+            {
+              "type": "h",
+              "text": "Local visibility habits"
+            },
+            {
+              "type": "steps",
+              "title": "Claiming and tending your listing",
+              "items": [
+                {
+                  "title": "Claim or create the profile",
+                  "text": "Follow the service's verification process, which may involve a call, code or documents."
+                },
+                {
+                  "title": "Complete every field accurately",
+                  "text": "Business name, category, service area, hours, phone number, website and a short description."
+                },
+                {
+                  "title": "Keep details identical everywhere",
+                  "text": "Your name, address and phone number should match across your website, social profiles and directories."
+                },
+                {
+                  "title": "Add real photos",
+                  "text": "Finished work, the premises if customers visit, and an accurate hours update when it changes."
+                },
+                {
+                  "title": "Request and answer reviews",
+                  "text": "Ask happy customers politely after a delivered order and reply to every review calmly."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Reviews must be real",
+              "text": "Do not buy reviews, write your own, offer rewards that violate the platform's rules or ask only for positive ones. Fake reviews can lead to penalties and also break consumer-protection expectations. Respond to a negative review the way you would to a complaint: acknowledge, offer to fix, and take the details private."
+            },
+            {
+              "type": "h",
+              "text": "Earning links and mentions honestly"
+            },
+            {
+              "type": "p",
+              "text": "Other sites linking to yours can help search engines and people discover you. Earn them through real relationships: a listing in a local business directory, a mention from the school whose fete you catered, a supplier's page that features you. Avoid buying links or joining link schemes."
+            },
+            {
+              "type": "h",
+              "text": "Expectations and measurement"
+            },
+            {
+              "type": "p",
+              "text": "SEO results build over weeks and months and depend on competition, your content and factors you cannot see. Measure sensible signals, such as visits from search, clicks on your phone number or directions, WhatsApp enquiries and your listing's activity summary, and treat changes as information, not proof."
+            },
+            {
+              "type": "code",
+              "label": "Template: SEO recommendations",
+              "text": "BUSINESS AND AREA SERVED:\nPRIMARY SEARCH PHRASES (with intent): 1. ___ 2. ___ 3. ___ 4. ___\nPAGE-BY-PAGE PLAN: page / purpose / primary phrase / title / main headings\nON-PAGE FIXES: titles, descriptions, headings, alt text, internal links\nTECHNICAL CHECKS: mobile view, photo size, secure connection, broken links\nLOCAL LISTING: profile claimed? details identical on every channel? photos? hours?\nREVIEWS: how we ask, how we reply, who is responsible\nWHAT WE WILL NOT DO: buy links, buy reviews, hide text, stuff keywords\nHOW WE WILL MEASURE: signals, where recorded, review date (no ranking promises)"
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: SEO recommendations",
+              "intro": "Write a short SEO plan for your fictional business, even if it has no website yet.",
+              "tasks": [
+                "List at least six real phrases customers might search, label the intent of each and note where each phrase came from.",
+                "Sketch a one-page site or landing page: page title, headings, sections and main call to action.",
+                "Write a local listing checklist covering details, photos, hours and a review-request routine.",
+                "Complete the SEO recommendations template, including what you will not do and how you will measure without promising a ranking."
+              ],
+              "reflection": "Which recommendation could you implement in a single afternoon, and which needs weeks of steady effort?"
+            },
+            {
+              "type": "check",
+              "id": "m05-l03-c1",
+              "kind": "truefalse",
+              "prompt": "True or false: an SEO provider who guarantees a first-page result within a fixed number of weeks is giving you reliable advice.",
+              "options": [
+                "True",
+                "False"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Nobody outside the search company controls rankings. Guarantees are a warning sign, and genuine work is judged on steady, measurable signals."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "title": "Campaign planning and execution",
+      "summary": "How to turn objectives, audience and content into a time-boxed campaign with a budget, honest messaging, consent and a launch routine.",
+      "objectives": [
+        "Write a campaign brief with one message, an offer, phases, roles and a budget",
+        "Plan a small paid-advertising test with simple budget arithmetic",
+        "Apply honest-advertising, disclosure and consent rules, including POPIA for contact lists",
+        "Run a launch checklist and a short daily routine with pre-agreed decision rules"
+      ],
+      "lessons": [
+        {
+          "id": "m06-l01",
+          "title": "The campaign brief",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A **campaign** is a planned burst of marketing activity with a single theme, a defined audience, a start date, an end date and a measurable result. It differs from everyday posting because everything in it points at one objective. When people say a campaign \"didn't work\", it is often because it never had a brief that said what working meant."
+            },
+            {
+              "type": "p",
+              "text": "A brief is a short document the owner, a helper or a freelancer can read in five minutes and act on. It forces decisions before money and time are spent."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Crumb & Coast: the Spring Celebrations campaign (fictional)",
+              "text": "Objective: 40 WhatsApp enquiries in six weeks (baseline about 22), with at least 40 percent becoming paid orders. Audience: Priya the party planner and Sipho the office organiser, in Durban North and Umhlanga. Message: \"Your celebration, baked to order. Message us your date.\" Offer: a free box of 6 mini cupcakes with any custom cake ordered in the campaign period, with terms stated. Channels: Instagram, Facebook and community groups, WhatsApp Business, a small paid test. Budget: R2,400 and about 5 hours a week."
+            },
+            {
+              "type": "h",
+              "text": "The parts of a brief"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Objective and baseline:** copied from your objectives sheet.",
+                "**Audience:** the persona and the area, with the questions each one is asking.",
+                "**Single-minded message:** the one idea a person should remember. If you need two sentences to say it, it is not single-minded yet.",
+                "**Offer and terms:** what the customer gets, the conditions, the closing date and any limits. State terms in plain words, and make sure the offer is still profitable at the volume you hope for.",
+                "**Channels and content:** which platforms play which role, and which pillars feed them.",
+                "**Phases, budget and roles:** who does what, and when."
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Phases make a campaign manageable"
+            },
+            {
+              "type": "table",
+              "caption": "Four phases for a six-week campaign",
+              "headers": [
+                "Phase",
+                "Weeks",
+                "Purpose",
+                "Typical content"
+              ],
+              "rows": [
+                [
+                  "Tease",
+                  "1",
+                  "Prepare the audience and test messages",
+                  "Behind-the-kitchen posts, a countdown, first small ad test"
+                ],
+                [
+                  "Launch",
+                  "2",
+                  "Announce the offer clearly",
+                  "Offer graphic, finished work, a pinned post and WhatsApp status"
+                ],
+                [
+                  "Sustain",
+                  "3 to 5",
+                  "Keep proof and answers coming",
+                  "Customer stories, serving guide, lead-time reminders, boost the best performer"
+                ],
+                [
+                  "Close",
+                  "6",
+                  "Create honest urgency and say thank you",
+                  "Last orders for the offer's closing date, thanks, results post"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Capacity and honest urgency",
+              "text": "Deadlines in a campaign must be real. Do not claim \"only 3 left\" or \"ends tonight\" if it is not true, and do not run an offer that produces more orders than you can bake and deliver well. If demand outgrows capacity, pause the ads and say so."
+            },
+            {
+              "type": "code",
+              "label": "Template: campaign brief",
+              "text": "CAMPAIGN NAME AND DATES:\nOBJECTIVE(S) WITH BASELINE AND TARGET:\nAUDIENCE (personas, area, key questions):\nSINGLE-MINDED MESSAGE (one sentence):\nOFFER AND TERMS (what, conditions, closing date, limits):\nCHANNELS AND ROLES:\nCONTENT: pillars used and the number of posts per phase:\nBUDGET: total R____ split by phase and channel; contingency R____\nTIME: hours per week and who does what:\nCAPACITY LIMIT AND WHAT WE DO IF DEMAND IS HIGHER:\nRISKS AND WHAT WE WILL DO (power cuts, illness, bad review):\nSUCCESS MEASURES AND REVIEW DATES:"
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: Campaign brief",
+              "intro": "Write the brief that holds your final project together.",
+              "tasks": [
+                "Name your campaign and write a single-minded message in one sentence.",
+                "Describe the offer, its terms and its closing date, and test it against your capacity limit.",
+                "Plan four phases with the number of posts and the budget for each.",
+                "Complete the campaign brief template and share it with someone for a five-minute read."
+              ],
+              "reflection": "What would a stranger still be unsure about after reading your brief?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c1",
+              "kind": "single",
+              "prompt": "What is the main job of a campaign brief?",
+              "options": [
+                "To make the plan look professional for social media followers",
+                "To record decisions about objective, message, offer, budget and roles before work begins",
+                "To replace the need for any tracking later",
+                "To guarantee the campaign results"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A brief turns scattered ideas into shared decisions. It cannot guarantee results, and it should make tracking easier, not unnecessary."
+            }
+          ]
+        },
+        {
+          "id": "m06-l02",
+          "title": "Paid reach, budgets and playing fair",
+          "minutes": 12,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Paid advertising can put a message in front of people who do not follow you yet. Platforms differ in their tools, naming and rules, and those change, so check the current help pages before you spend. The principles below hold across most of them."
+            },
+            {
+              "type": "h",
+              "text": "Choosing an objective and audience"
+            },
+            {
+              "type": "p",
+              "text": "Most ad systems ask what result you want, such as awareness, visits, messages or form submissions. Pick the one that matches your campaign objective. For Crumb & Coast, that means choosing a messages or enquiry objective, not a general awareness one. Then define who sees the ads: a location, an age range if relevant, interests or behaviours the platform offers, or a custom audience built from your own contacts where you have the right to use them."
+            },
+            {
+              "type": "h",
+              "text": "A small test budget"
+            },
+            {
+              "type": "p",
+              "text": "A small budget teaches you more when you test one thing at a time. Run two versions of an ad that differ in one respect, such as the photo or the headline, give each the same budget and compare results after a pre-agreed time. Results from a few days and a few hundred rand are suggestive rather than certain."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Budget arithmetic for the campaign (fictional)",
+              "text": "Total R2,400. Weeks 1 and 2: test two ad versions at R300 each, so R600. Weeks 3 to 6: put the remaining R1,800 behind the better one, which is R450 a week or about R64 a day. If an enquiry-focused ad costs about R100 per enquiry, R2,400 would buy roughly 24 enquiries. That is an estimate, not a promise, and it shows why the objective must be checked against the budget before you start."
+            },
+            {
+              "type": "steps",
+              "title": "Setting up a first test",
+              "items": [
+                {
+                  "title": "Choose one objective",
+                  "text": "For example messages or enquiries."
+                },
+                {
+                  "title": "Define the audience",
+                  "text": "Location around Durban North and Umhlanga, and a description of Priya."
+                },
+                {
+                  "title": "Create two versions",
+                  "text": "Same offer and audience, different image or first line."
+                },
+                {
+                  "title": "Set equal budgets and dates",
+                  "text": "Do not edit the ads mid-test."
+                },
+                {
+                  "title": "Review on a set date",
+                  "text": "Compare cost per enquiry and decide which to continue."
+                }
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Playing fair: honesty, disclosure and consent"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Honest claims:** you must be able to back up what an ad says, whether about price, ingredients, speed or results. Offers need clear terms. South Africa's advertising self-regulator, the Advertising Regulatory Board, publishes a code of practice, and consumer-protection law also applies to marketing. If you are unsure, check the current rules or ask for advice.",
+                "**Disclosure:** if you pay an influencer or give free products for a post, both of you must make the relationship clear, using the platform's paid-partnership tools and plain words where available.",
+                "**Consent for messages:** under POPIA, unsolicited electronic marketing to individuals generally needs prior consent, with limited exceptions for existing customers who were offered a chance to opt out. Keep a record of who agreed, what they agreed to and when, and give people an easy way to stop. WhatsApp and other platforms add their own opt-in rules, so check them.",
+                "**Contact lists:** do not buy lists, scrape numbers or add people to groups without asking. Ask customers at the point of order if they want occasional updates, and store the answer."
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "This is not legal advice",
+              "text": "The points above summarise principles. Laws and codes have details and exceptions, so confirm current requirements for your situation or seek professional advice for anything high-stakes."
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c1",
+              "kind": "single",
+              "prompt": "Why should a small ad test change only one element between the two versions?",
+              "options": [
+                "So that any difference in results can be linked to that element",
+                "Because platforms only allow one change per ad",
+                "Because two changes cost more than one",
+                "So the ads can run without a budget"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "If several elements change, you cannot tell which one produced the difference. Changing one thing keeps the comparison interpretable."
+            }
+          ]
+        },
+        {
+          "id": "m06-l03",
+          "title": "Launching, running and adjusting the campaign",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Execution is where good plans meet a tired owner on a Tuesday. A short checklist before launch and a short routine each day protect the campaign from avoidable mistakes."
+            },
+            {
+              "type": "h",
+              "text": "Before launch"
+            },
+            {
+              "type": "code",
+              "label": "Pre-launch checklist",
+              "text": "[ ] Profiles updated: description, link, hours, pinned post showing the offer\n[ ] WhatsApp Business greeting, away message and quick replies set up and tested\n[ ] Offer terms written and checked against capacity and margin\n[ ] All posts and ads proofread: prices, dates, spelling, allergen wording\n[ ] Permissions confirmed for every photo, quote and customer story\n[ ] Links and buttons tested on a phone; tracking tags added where used\n[ ] Consent noted for any contacts being messaged\n[ ] Tracking sheet ready with baseline and daily or weekly columns\n[ ] Backup plan: spare device, mobile data, reserve posts\n[ ] Review dates in the calendar"
+            },
+            {
+              "type": "h",
+              "text": "Tracking where people come from"
+            },
+            {
+              "type": "p",
+              "text": "To know which activity brought an enquiry, add a simple tag to the links you control. Many analytics tools read **UTM parameters**, small labels added to a link such as the source (instagram), the medium (social) and the campaign name. Tag each link differently. Where tags cannot be used, such as a WhatsApp chat started from a tap, add a first auto-reply that asks how the person found you, and record the answer. Neither method is perfect, and some customers arrive through paths you cannot see, so treat the data as a good estimate."
+            },
+            {
+              "type": "steps",
+              "title": "A 15-minute daily routine during the campaign",
+              "items": [
+                {
+                  "title": "Reply first",
+                  "text": "Answer messages and comments, working through the oldest unanswered first."
+                },
+                {
+                  "title": "Record",
+                  "text": "Add the day's numbers and notable messages to the tracking sheet."
+                },
+                {
+                  "title": "Check the ads",
+                  "text": "Look at spend, enquiries and any comments that need a reply or a hidden spam removal."
+                },
+                {
+                  "title": "Apply your rules",
+                  "text": "Compare against the decision rules set before launch."
+                },
+                {
+                  "title": "Publish or schedule",
+                  "text": "Confirm tomorrow's post is ready."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Decide your rules before you launch",
+              "text": "Write rules such as: if one ad has spent R300 and produced no enquiries while the other produced three, pause it and move its budget. If enquiries exceed 12 in a week, pause new ads and update lead times. Pre-agreed rules stop panic changes and let you adjust on evidence."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Mid-campaign adjustment (fictional)",
+              "text": "After two weeks, Naledi's test shows the photo of the finished dinosaur cake costing about R80 per enquiry and the process-video version costing about R130. She has spent R600 as planned. She moves the remaining budget behind the cake photo, keeps the video as organic content and notes that a two-week test of this size suggests, but does not prove, which creative is better."
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: Launch checklist and decision rules",
+              "intro": "Prepare the operational side of your campaign.",
+              "tasks": [
+                "Adapt the pre-launch checklist to your business and add two items specific to your risks.",
+                "Choose how you will tag or record where enquiries come from, and write the first auto-reply you would use.",
+                "Write three decision rules with numbers, such as when to pause, boost or change an ad.",
+                "Describe your 15-minute daily routine and who covers it if you are unavailable."
+              ],
+              "reflection": "Which rule would be hardest for you to follow in the middle of a busy week?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l03-c1",
+              "kind": "truefalse",
+              "prompt": "True or false: decision rules should be written before launch so that changes are based on evidence rather than panic.",
+              "options": [
+                "True",
+                "False"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Pre-agreed triggers, such as spend thresholds and capacity limits, prevent reactive changes made on a single bad day."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "title": "Marketing analytics and performance measurement",
+      "summary": "How to define, calculate and interpret the metrics that matter, and report results honestly, including what the numbers cannot tell you.",
+      "objectives": [
+        "Define and calculate reach, impressions, engagement rate, click-through rate and conversion rate",
+        "Calculate cost per acquisition and return on ad spend, and explain what each does and does not show",
+        "Separate vanity metrics from decision metrics",
+        "Write a short, honest performance report with findings and next actions"
+      ],
+      "lessons": [
+        {
+          "id": "m07-l01",
+          "title": "Reach, engagement and the metrics that describe attention",
+          "minutes": 10,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Analytics is the habit of turning activity into numbers you can use. Platforms and tools label and calculate metrics differently, so always read the definition in the tool you use and write down the formula in your own report. This lesson uses plain definitions and clearly fictional numbers from the Crumb & Coast campaign."
+            },
+            {
+              "type": "table",
+              "caption": "Core attention metrics",
+              "headers": [
+                "Metric",
+                "Plain definition",
+                "Formula used in this course"
+              ],
+              "rows": [
+                [
+                  "Impressions",
+                  "How many times content was displayed, including repeat views by the same person",
+                  "Counted by the platform"
+                ],
+                [
+                  "Reach",
+                  "How many different people saw it at least once",
+                  "Counted by the platform"
+                ],
+                [
+                  "Frequency",
+                  "Average number of times each reached person saw it",
+                  "Impressions divided by reach"
+                ],
+                [
+                  "Engagement",
+                  "Actions such as likes, comments, shares and saves",
+                  "Add the actions you choose to count"
+                ],
+                [
+                  "Engagement rate",
+                  "Engagement as a share of the audience",
+                  "Engagements divided by reach, times 100 (state your base)"
+                ],
+                [
+                  "Click-through rate (CTR)",
+                  "Share of displays that led to a click",
+                  "Clicks divided by impressions, times 100"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked arithmetic: the paid ads (fictional numbers)",
+              "text": "The ads produced 48,000 impressions and reached 15,000 people. Frequency is 48,000 divided by 15,000, which is 3.2. They received 360 link clicks. CTR is 360 divided by 48,000, which is 0.0075, or 0.75 percent. An organic post reached 2,000 people and earned 140 likes, comments, saves and shares. Engagement rate by reach is 140 divided by 2,000, or 7 percent. If the same post had 2,800 impressions, engagement rate by impressions would be 140 divided by 2,800, or 5 percent. The post did not change. The base did, which is why you must always say which one you used."
+            },
+            {
+              "type": "h",
+              "text": "Reading them sensibly"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "A higher reach means more people saw it. It says nothing yet about whether they cared.",
+                "A high frequency can mean strong reinforcement or an audience that is too small and is seeing the same ad too often.",
+                "A low CTR may mean the image or first line did not make the offer clear, or it may mean the audience is wrong. Look at the other metrics before you decide.",
+                "Averages hide variation. A single post that did well tells you less than a pattern across many."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Compare each metric to your own baseline and to earlier posts, not to numbers quoted online. There is no universal good engagement rate or CTR, because they vary by platform, industry, format and audience."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Write the formula next to the number",
+              "text": "In a report, put a short note under each metric, for example CTR = clicks / impressions. A number without its definition cannot be checked or repeated by the next person."
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c1",
+              "kind": "single",
+              "prompt": "An ad was displayed 20,000 times to 8,000 people. What is the frequency?",
+              "options": [
+                "0.4",
+                "2.5",
+                "12,000",
+                "160,000,000"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Frequency is impressions divided by reach: 20,000 divided by 8,000 equals 2.5 views per person on average."
+            }
+          ]
+        },
+        {
+          "id": "m07-l02",
+          "title": "Cost, conversion and return",
+          "minutes": 10,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Attention matters only if it leads to something the business needs. The next group of metrics connects marketing activity to results and to money."
+            },
+            {
+              "type": "table",
+              "caption": "Conversion and cost metrics",
+              "headers": [
+                "Metric",
+                "Plain definition",
+                "Formula"
+              ],
+              "rows": [
+                [
+                  "Conversion",
+                  "A person completing the action you wanted",
+                  "Defined per objective, such as a WhatsApp enquiry or a paid order"
+                ],
+                [
+                  "Conversion rate",
+                  "Share of people who did the action out of those who could have",
+                  "Conversions divided by visitors or clicks, times 100"
+                ],
+                [
+                  "Cost per enquiry",
+                  "Ad spend for each enquiry",
+                  "Spend divided by enquiries"
+                ],
+                [
+                  "Cost per acquisition (CPA)",
+                  "Ad spend for each customer or order won",
+                  "Spend divided by customers or orders"
+                ],
+                [
+                  "Return on ad spend (ROAS)",
+                  "Revenue earned for each rand of ad spend",
+                  "Revenue divided by ad spend"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Worked arithmetic: from clicks to rand (fictional numbers)",
+              "text": "Of the 360 clicks, 24 became WhatsApp enquiries. The click-to-enquiry conversion rate is 24 divided by 360, or 6.67 percent. Of those 24 enquiries, 12 became paid orders, an enquiry-to-order rate of 50 percent. Spend was R2,400. Cost per enquiry is R2,400 divided by 24, which is R100. CPA is R2,400 divided by 12, which is R200. Average order value was R650, so revenue was 12 times R650, which is R7,800. ROAS is R7,800 divided by R2,400, which is 3.25, or R3.25 of revenue for each R1 of spend."
+            },
+            {
+              "type": "h",
+              "text": "What ROAS does not tell you"
+            },
+            {
+              "type": "p",
+              "text": "ROAS uses revenue, not profit. If ingredients, packaging, delivery and Naledi's time take 40 percent of the price, gross profit on the R7,800 is 60 percent, or R4,680. Subtract R2,400 of ad spend and R2,280 is left. A ROAS that looks healthy can still lose money when margins are thin, and a lower ROAS can be acceptable when customers reorder. Always pair a return metric with your real margin."
+            },
+            {
+              "type": "h",
+              "text": "Vanity metrics and decision metrics"
+            },
+            {
+              "type": "p",
+              "text": "A **vanity metric** feels good but does not change what you do, such as follower count or total likes. A **decision metric** helps you choose what to continue, change or stop. The test is simple: if the number went up or down, would you act differently?"
+            },
+            {
+              "type": "table",
+              "caption": "Examples sorted by usefulness",
+              "headers": [
+                "Metric",
+                "Type",
+                "Why"
+              ],
+              "rows": [
+                [
+                  "Total followers",
+                  "Mostly vanity",
+                  "Followers may never see posts or buy"
+                ],
+                [
+                  "Cost per enquiry by ad version",
+                  "Decision",
+                  "Tells you which version to fund"
+                ],
+                [
+                  "Enquiry-to-order rate",
+                  "Decision",
+                  "Shows whether the problem is marketing or the sales conversation"
+                ],
+                [
+                  "Post saves and shares",
+                  "Useful signal",
+                  "Suggests content people want to keep or pass on"
+                ],
+                [
+                  "Total impressions on its own",
+                  "Mostly vanity",
+                  "Large numbers without outcomes prove little"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Be careful with small numbers",
+              "text": "Twelve orders is a small sample. A change from 12 to 15 might be luck. Treat small-number differences as hints to test again, not as proof."
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c1",
+              "kind": "single",
+              "prompt": "Spend is R1,500 and the campaign produces 10 paid orders. What is the CPA?",
+              "options": [
+                "R15",
+                "R150",
+                "R1,500",
+                "R15,000"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "CPA is spend divided by orders: R1,500 divided by 10 equals R150 per order."
+            }
+          ]
+        },
+        {
+          "id": "m07-l03",
+          "title": "Tracking, interpreting and reporting results",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Good analytics is mostly discipline. A weekly record, a clear baseline and a short report make results usable. Without them, you remember the loud days and forget the pattern."
+            },
+            {
+              "type": "h",
+              "text": "Set up a tracking sheet"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "One row per week, with columns for spend, impressions, reach, clicks, enquiries, orders and revenue.",
+                "A baseline row from before the campaign, using the same definitions.",
+                "A notes column for events that could affect results, such as a public holiday, a power cut or a competitor's promotion.",
+                "A source column for where enquiries came from, as best you know."
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Interpret honestly"
+            },
+            {
+              "type": "p",
+              "text": "Numbers show what happened, not always why. Two things happening together does not show that one caused the other. In the example, total enquiries rose from a baseline of about 22 to 46 during the campaign, an increase of 24, or about 109 percent (24 divided by 22). That is encouraging, but a school holiday and an unplanned mention in a community group may also have helped. State what you measured, what you think caused it and how confident you are."
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Attribution is imperfect",
+              "text": "People see a post, hear from a friend, then search and message weeks later. Platforms and tags only see part of that path, and privacy settings can hide more. Report ad-attributed results as a minimum estimate and total results as the whole picture."
+            },
+            {
+              "type": "steps",
+              "title": "A one-page performance report in five parts",
+              "items": [
+                {
+                  "title": "Objective and result",
+                  "text": "Each objective with its baseline, target and result, and whether it was met."
+                },
+                {
+                  "title": "Key numbers with definitions",
+                  "text": "Spend, reach, clicks, enquiries, orders, CPA and ROAS, each with its formula."
+                },
+                {
+                  "title": "What worked and what did not",
+                  "text": "Compare content, platforms and ad versions, with a note on sample size."
+                },
+                {
+                  "title": "Caveats",
+                  "text": "What could distort the numbers: attribution, season, small samples."
+                },
+                {
+                  "title": "Next actions",
+                  "text": "Three changes to make next, each with an owner and a date."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "label": "Template: campaign performance report",
+              "text": "CAMPAIGN AND DATES:\nOBJECTIVES: objective / baseline / target / result / met?\nSPEND: R____ (split by channel)\nATTENTION: impressions ____  reach ____  frequency ____ (impressions / reach)\nACTION: link clicks ____  CTR ____% (clicks / impressions)\nRESULTS: enquiries ____  orders ____  conversion rate ____%  revenue R____\nCOST AND RETURN: cost per enquiry R____  CPA R____  ROAS ____ (revenue / spend)\nMARGIN CHECK: gross profit R____ minus ad spend R____ = R____\nWHAT WORKED / WHAT DID NOT:\nCAVEATS (attribution, season, small numbers):\nNEXT THREE ACTIONS (owner, date):"
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: Campaign performance report",
+              "intro": "Create the report that closes your campaign. Because your business is fictional, you must invent plausible results and say so.",
+              "tasks": [
+                "Invent results for your six-week campaign, including spend, impressions, reach, clicks, enquiries, orders and revenue, and label them fictional.",
+                "Calculate frequency, CTR, conversion rates, cost per enquiry, CPA and ROAS, and write each formula beside its answer.",
+                "Add a margin check showing that revenue is not profit, using an assumed cost percentage.",
+                "Write what worked, what did not, two caveats and three next actions with owners and dates."
+              ],
+              "reflection": "Which number in your report is the most tempting to over-interpret, and why?"
+            },
+            {
+              "type": "check",
+              "id": "m07-l03-c1",
+              "kind": "single",
+              "prompt": "A campaign ran during school holidays and enquiries doubled. What is the soundest report wording?",
+              "options": [
+                "The campaign doubled enquiries and should be repeated unchanged",
+                "Enquiries doubled during the campaign; the school holiday may have contributed, so repeat the test in another period",
+                "Enquiries doubled and the holidays had no effect",
+                "The results cannot be reported without a university study"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Honest reporting states the result and notes other factors that could have contributed, then proposes a way to test further."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "title": "Conversion optimisation and campaign improvement",
+      "summary": "How to assemble and quality-check the whole campaign, find where people drop out, make small tested improvements and learn from realistic cases.",
+      "objectives": [
+        "Assemble the seven project components into one consistent campaign pack",
+        "Review a campaign against a quality checklist covering consistency, accuracy, accessibility and consent",
+        "Locate the weakest step in a conversion funnel and choose improvements by likely impact and effort",
+        "Plan and read a simple test without claiming more than the numbers support"
+      ],
+      "lessons": [
+        {
+          "id": "m08-l01",
+          "title": "Assembling the campaign pack and checking quality",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "By now you hold seven separate pieces: objectives, an audience profile, a content strategy, a content calendar, sample posts, SEO recommendations and a performance report. A campaign pack is those pieces joined into one document that a stranger could pick up, understand and act on. The joining is real work, because parts written weeks apart tend to disagree with each other."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "A contradiction found in the Crumb & Coast pack (fictional)",
+              "text": "The objectives sheet says custom cakes need 7 days notice. The sample post says 5 days, and the SEO page draft says 10. A customer who reads two of these will not know which to trust. Naledi picks 7 days, checks that she can meet it, and corrects every place that mentions lead time. One fact, one value, everywhere."
+            },
+            {
+              "type": "steps",
+              "title": "How to assemble the pack",
+              "items": [
+                {
+                  "title": "Write a one-page summary",
+                  "text": "State the business, the campaign dates, the objectives with targets, the audience in one sentence and the budget."
+                },
+                {
+                  "title": "Order the components",
+                  "text": "Use the same order as the course so a reader follows the logic from objectives to results."
+                },
+                {
+                  "title": "Build a facts list",
+                  "text": "Collect every price, lead time, area, offer term and contact detail in one place and make all components match it."
+                },
+                {
+                  "title": "Trace each objective",
+                  "text": "Check that every objective has content that serves it and a metric that measures it."
+                },
+                {
+                  "title": "Run the quality checklist",
+                  "text": "Work through it below, mark failures and fix them before sharing the pack."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "label": "Template: campaign pack contents",
+              "text": "1. ONE-PAGE SUMMARY (business, dates, objectives, audience, budget)\n2. MARKETING OBJECTIVES (baseline, target, deadline, capacity limit)\n3. TARGET AUDIENCE PROFILE (evidence notes, personas, journey table)\n4. CONTENT STRATEGY (platform roles, brand voice, pillars, response standards)\n5. SOCIAL MEDIA CONTENT CALENDAR (full campaign period)\n6. SAMPLE MARKETING POSTS (hook, body, action, alt text)\n7. SEO RECOMMENDATIONS (phrases, page plan, local listing, what we will not do)\n8. CAMPAIGN BRIEF, LAUNCH CHECKLIST AND DECISION RULES\n9. CAMPAIGN PERFORMANCE REPORT (labelled fictional if invented)\n10. FACTS LIST (prices, lead times, areas, offer terms, contact details)"
+            },
+            {
+              "type": "h",
+              "text": "The quality checklist"
+            },
+            {
+              "type": "p",
+              "text": "A checklist works because it catches the errors you have stopped seeing. Read the pack once for each group of questions rather than all at once."
+            },
+            {
+              "type": "code",
+              "label": "Checklist: campaign quality review",
+              "text": "CONSISTENCY\n[ ] Prices, lead times, areas and offer terms match the facts list everywhere\n[ ] The brand voice is the same in posts, replies and the page text\n[ ] Every objective has content and a metric tied to it\nACCURACY AND HONESTY\n[ ] No claim you cannot back up; allergen, ingredient and result claims verified\n[ ] Offer terms and closing dates are real and stated in plain words\n[ ] No promises of rankings, virality or sales\nACCESSIBILITY\n[ ] Alt text or caption note for every visual; readable text on graphics\n[ ] Multi-word hashtags capitalised\nPERMISSION AND CONSENT\n[ ] Customer photos, quotes and stories used with permission\n[ ] Paid partnerships disclosed; contact lists built with recorded consent\nMEASUREMENT\n[ ] Every metric has a formula and a baseline; invented numbers labelled fictional\n[ ] Review dates and owners are written down"
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c1",
+              "kind": "single",
+              "prompt": "While assembling a pack you find the price range differs between the sample post and the SEO page. What is the best fix?",
+              "options": [
+                "Leave both, because customers will ask on WhatsApp anyway",
+                "Decide the correct figure, record it in the facts list and correct every mention",
+                "Remove prices from every component so they cannot conflict",
+                "Keep the lower figure to attract more enquiries"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A single confirmed value in a facts list keeps the whole pack consistent. Hiding prices avoids the problem but also removes information customers need."
+            }
+          ]
+        },
+        {
+          "id": "m08-l02",
+          "title": "Conversion optimisation: finding the leak and testing a fix",
+          "minutes": 11,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Conversion optimisation** means improving the share of people who take the next step, using evidence rather than hunches. The unit of analysis is the funnel: the chain of steps between seeing something and becoming a customer. Each step loses people. Your job is to find where the loss is largest and cheapest to reduce."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "The Crumb & Coast funnel, using the module 7 numbers (fictional)",
+              "text": "48,000 impressions led to 360 clicks (0.75 percent). The 360 clicks led to 24 enquiries (6.67 percent). The 24 enquiries led to 12 paid orders (50 percent). Each rate is the share who continued from the previous step, so you can see which transition is weakest relative to what you expected."
+            },
+            {
+              "type": "h",
+              "text": "Choose by impact and effort"
+            },
+            {
+              "type": "p",
+              "text": "Improving any step helps, but the effect depends on the numbers. Suppose Naledi improves the page so that the click-to-enquiry rate rises from 6.67 percent to 8 percent. On the same 360 clicks, that is about 29 enquiries, and at a 50 percent enquiry-to-order rate about 14 orders, up from 12. Now suppose she instead improves her reply routine so that 60 percent of the 24 enquiries become orders. That is also about 14 orders. The gain is the same, so the choice rests on effort and risk. A quote template and a faster first reply may take an afternoon. A redesigned page may take a weekend."
+            },
+            {
+              "type": "table",
+              "caption": "Typical leaks and first fixes",
+              "headers": [
+                "Where people drop out",
+                "Possible cause",
+                "First fix to try"
+              ],
+              "rows": [
+                [
+                  "Impression to click",
+                  "Image or first line does not state the offer",
+                  "Test a clearer hook and a photo of the actual product"
+                ],
+                [
+                  "Click to enquiry",
+                  "Page slow, price or lead time unclear, button hard to find",
+                  "Show price range, lead time and a tap-to-chat button near the top"
+                ],
+                [
+                  "Enquiry to order",
+                  "Slow replies, unclear quote, date unavailable",
+                  "Reply within a stated time using a quote template and offer alternatives"
+                ],
+                [
+                  "Order to repeat",
+                  "No follow-up or reminder",
+                  "Send a thank-you and, with consent, a reminder before the next season"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Test one change at a time"
+            },
+            {
+              "type": "steps",
+              "title": "A simple improvement test",
+              "items": [
+                {
+                  "title": "Write a hypothesis",
+                  "text": "For example: showing the price range at the top of the page will raise the enquiry rate."
+                },
+                {
+                  "title": "Change one thing",
+                  "text": "Keep the offer, audience and timing the same; alter only the price placement."
+                },
+                {
+                  "title": "Decide the measure and duration",
+                  "text": "Pick the rate and a fixed period before you start, so you cannot choose the result you like."
+                },
+                {
+                  "title": "Compare honestly",
+                  "text": "Note the number of visitors and enquiries for each version, not only the percentages."
+                },
+                {
+                  "title": "Decide and record",
+                  "text": "Keep, drop or repeat the test, and write down what you learned."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Small tests prove little",
+              "text": "If page A gets 15 enquiries from 500 visitors (3.0 percent) and page B gets 21 from 500 (4.2 percent), B looks better, but a difference of six enquiries could easily be chance. Treat it as encouraging, repeat the test or run it longer, and avoid declaring a winner."
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c1",
+              "kind": "single",
+              "prompt": "A page version gets 4 enquiries from 100 visitors. Another gets 6 from 100. What is the sensible conclusion?",
+              "options": [
+                "The second version is proven better and should replace the first",
+                "The difference is too small to be reliable, so continue testing before deciding",
+                "Both versions must be wrong because the numbers are low",
+                "Visitor numbers do not matter if percentages differ"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Two more enquiries out of 100 is a small difference that chance can produce. More visitors or a repeat test would give a firmer basis for a decision."
+            }
+          ]
+        },
+        {
+          "id": "m08-l03",
+          "title": "Case studies and the final review",
+          "minutes": 13,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Real campaigns rarely fail in the way a textbook predicts. These three fictional cases show common problems and the reasoning that fixed them. Every name and number is invented. They illustrate method, not typical results."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Case 1: lots of reach, few enquiries",
+              "text": "Thandi runs a small maths tutoring service in Pietermaritzburg and posts in several parent groups. One post reaches about 6,000 people but only 4 send messages. When she reads the post as a stranger, it has a lovely photo but no price, no grades covered, no area and no way to book. She rewrites it with those details and a single WhatsApp action. The next comparable post reaches fewer people and brings 11 enquiries. She notes that two posts are a small sample and keeps testing. Lesson: the leak was the message, not the audience."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Case 2: the list that nobody agreed to join",
+              "text": "A community garden group collects cellphone numbers at a fete to send volunteer reminders. A helper then uses the same numbers to promote a paid workshop on WhatsApp. Several people complain and two leave the volunteer group. The organisers apologise, stop the broadcast, and write a short consent form that separates reminders from promotions. They message only those who tick the promotion box and record the date of each yes. Lesson: consent is tied to a purpose, and trust is slow to rebuild. This is a principle, not legal advice."
+            },
+            {
+              "type": "callout",
+              "tone": "example",
+              "title": "Case 3: the campaign that outgrew its owner",
+              "text": "Naledi's Spring Celebrations campaign brings 46 enquiries against a target of 40. In week four she has 11 unanswered messages and is baking until midnight. Her pre-agreed rule says to pause ads when weekly enquiries exceed 12 and update lead times. She follows it, posts a pinned notice about the new lead time and clears the backlog. She loses a few late enquiries, but keeps her reviews intact. Lesson: a rule written before launch is easier to follow when you are tired."
+            },
+            {
+              "type": "h",
+              "text": "Closing the project"
+            },
+            {
+              "type": "steps",
+              "title": "Final review in five moves",
+              "items": [
+                {
+                  "title": "Re-read as a stranger",
+                  "text": "Open each component cold and note anything that needs explaining."
+                },
+                {
+                  "title": "Run the quality checklist",
+                  "text": "Fix every failure, then re-run the failed items."
+                },
+                {
+                  "title": "Find the weakest funnel step",
+                  "text": "Use your report numbers, then write the improvement and how you would test it."
+                },
+                {
+                  "title": "Write three lessons",
+                  "text": "State what you would repeat, change and stop next time, each backed by a number or a case."
+                },
+                {
+                  "title": "Package the pack",
+                  "text": "Put the ten contents in order, add the one-page summary and label invented data as fictional."
+                }
+              ]
+            },
+            {
+              "type": "exercise",
+              "title": "Project checkpoint: Final campaign pack",
+              "intro": "This is the capstone. You are not creating new components. You are joining, reviewing and improving the ones you have.",
+              "tasks": [
+                "Assemble the pack using the contents template, including a one-page summary and a facts list.",
+                "Run the quality checklist, record every failure and fix at least five issues. List what you changed.",
+                "Draw your funnel from your performance report, calculate each step rate, and name the weakest step with a reason.",
+                "Write one improvement test with a hypothesis, the single change, the measure, the duration and a note on sample size.",
+                "Write a short improvement plan with three next actions, each with an owner and a date, and add one case-study style paragraph describing a problem your campaign would likely meet and how your rules would handle it."
+              ],
+              "reflection": "What is the one claim in your pack that you could not yet defend if a customer, a regulator or a competitor challenged it?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l03-c1",
+              "kind": "multi",
+              "prompt": "Which actions follow from the three cases? Select all that apply.",
+              "options": [
+                "Rewrite a low-converting post to include price, area and one action before buying more reach",
+                "Use numbers collected for volunteer reminders to promote a paid workshop",
+                "Write consent forms that separate reminders from promotions",
+                "Follow a pre-agreed rule to pause ads when demand exceeds capacity"
+              ],
+              "correct": [
+                0,
+                2,
+                3
+              ],
+              "explain": "The cases show fixing the message before spending on reach, keeping consent tied to its purpose and following capacity rules set in advance. Reusing contacts for an unrelated purpose caused the complaints."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "furtherLearning": [
+    "Study consumer-protection and data-protection guidance for your country, and read each platform's current business and advertising policies",
+    "Practise analytics with your own or a practice dataset, building charts and weekly reports in a spreadsheet",
+    "Learn basic copywriting, photography and short-video editing to improve your content",
+    "Study email and messaging marketing with consent management, and basic website and landing page building"
+  ]
+}
