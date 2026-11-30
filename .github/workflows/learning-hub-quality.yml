@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/learning-hub-seo-growth
+      - feat/learning-courses-4-6
     paths:
       - "learning/**"
       - "deliver/worker-api/src/learning/**"
@@ -17,6 +18,7 @@ on:
       - "js/pageview.js"
       - "sitemap.xml"
       - ".github/workflows/learning-hub-quality.yml"
+      - ".github/workflows/deploy-pages.yml"
   pull_request:
     paths:
       - "learning/**"
@@ -68,7 +70,7 @@ jobs:
 
   publish-generated-pages:
     name: Publish generated Learning Hub pages
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' && github.ref_name == 'main'
     needs: learning
     runs-on: ubuntu-latest
     permissions:
