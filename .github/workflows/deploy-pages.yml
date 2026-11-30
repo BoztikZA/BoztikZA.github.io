@@ -233,6 +233,22 @@ jobs:
           grep -Fq '<link rel="canonical" href="https://www.boztik.com/">' "$tmp_dir/homepage.html"
           grep -Fq 'client=ca-pub-3739684241868984' "$tmp_dir/homepage.html"
 
+          # Verify that the production deployment includes the current public policy
+          # and privacy wording, not merely a successful homepage response.
+          fetch_page 'https://www.boztik.com/terms.html' "$tmp_dir/terms.html" 'https://www.boztik.com/terms.html'
+          grep -Fq 'Published listings remain in the public directory for 30 days' "$tmp_dir/terms.html"
+          grep -Fq 'rotates independently every 24 hours' "$tmp_dir/terms.html"
+
+          fetch_page 'https://www.boztik.com/learning/privacy/' "$tmp_dir/learning-privacy.html" 'https://www.boztik.com/learning/privacy/'
+          grep -Fq 'retained for up to 12 months after the last successful activity' "$tmp_dir/learning-privacy.html"
+
+          fetch_page 'https://www.boztik.com/guide-natural-portrait-retouching.html' "$tmp_dir/portrait-guide.html" 'https://www.boztik.com/guide-natural-portrait-retouching.html'
+          grep -Fq 'Frequently asked questions about natural portrait retouching' "$tmp_dir/portrait-guide.html"
+          fetch_page 'https://www.boztik.com/guide-object-removal.html' "$tmp_dir/object-removal-guide.html" 'https://www.boztik.com/guide-object-removal.html'
+          grep -Fq 'Frequently asked questions about removing objects from photos' "$tmp_dir/object-removal-guide.html"
+          fetch_page 'https://www.boztik.com/guide-photo-restoration.html' "$tmp_dir/restoration-guide.html" 'https://www.boztik.com/guide-photo-restoration.html'
+          grep -Fq 'Frequently asked questions about restoring old photos' "$tmp_dir/restoration-guide.html"
+
           # Explicitly test the homepage host redirects, not only the www destination.
           # This is important because AdSense may initially request the apex hostname
           # even when the preferred canonical hostname is www.
