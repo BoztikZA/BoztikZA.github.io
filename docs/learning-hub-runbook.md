@@ -30,11 +30,11 @@ Confirm that production has applied the expected migrations in order. If product
 
 Migration `0026_learning_exam_email_limits.sql` adds learner-linked verified-email records, short-lived verification challenges, a pseudonymous attempt ledger, learner reapplications, administrator-granted extra-attempt allowances and a certificate wording snapshot. It is additive; it does not rewrite existing learner progress, attempts or issued certificates.
 
-No time-based retention period has been selected or approved for the keyed email identity and attempt ledger. The Worker does not automatically purge those records. Deleting a learner session removes the profile and plaintext email but preserves the pseudonymous identifier and minimal course-specific attempt ledger (course, random attempt reference and start time), plus any approved allowance, so a new private link cannot reset the three-attempt limit. This identifier remains pseudonymous personal data, not anonymous data. Expired one-time verification codes are removed after their 15-minute validity window.
+Verified-email identities use a 12-month inactivity retention period. The scheduled Worker cleanup deletes identities whose `last_used_at` is at least 365 days old. The identity is the parent record for learner-email links, the pseudonymous attempt ledger, reapplications and administrator-granted allowances; deleting it cascades to those records. Before deleting the identity, cleanup clears the linked plaintext email from any surviving learner session. Issued certificates and their public verification records are separate and are preserved. Expired one-time verification codes are removed after their 15-minute validity window. Activity that successfully uses or verifies the identity refreshes `last_used_at`.
 
-The retention period, deletion process and public privacy notice must be reviewed and approved before migration 0026 is applied to production.
+The identifier and linked assessment history are pseudonymous personal data, not anonymous data. After 12 months without activity, the assessment cap history is deleted; a learner who returns later and verifies an email may establish a new assessment identity. The public privacy notice describes this policy.
 
-After the migration SQL, a specific retention period and the public privacy disclosure have been reviewed and explicitly approved by the owner:
+The migration, retention implementation, tests and public privacy disclosure have been reviewed and approved by the owner:
 
 1. Export a production backup to a secure location **outside the repository**. It contains personal learner data; do not commit or share it.
 2. Confirm migration 0025 is applied and 0026 is the only pending Learning Hub migration.
