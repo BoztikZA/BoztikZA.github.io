@@ -62,6 +62,17 @@
       return choices[index % choices.length];
     }
 
+    if (path.indexOf('guide-logo-') !== -1) {
+      return {
+        type: 'promo',
+        title: 'Build your brand with the right creative tools',
+        message: 'Explore Boztik Creative Toolkit for practical tools that support everyday design and creative work.',
+        button: 'Explore Creative Toolkit',
+        href: '/creative-toolkit.html',
+        external: false
+      };
+    }
+
     if (path.indexOf('guide-ai-vs-professional-editing') !== -1) {
       return {
         type: 'promo',
