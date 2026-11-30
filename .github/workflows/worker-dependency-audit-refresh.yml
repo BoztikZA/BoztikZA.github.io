@@ -1,52 +1,36 @@
-name: Refresh Worker dependency lockfile
+name: Worker dependency security audit
 
 on:
-  push:
-    branches:
-      - spotlight-24h-rotation-30d-lifecycle
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
     paths:
-      - .github/workflows/worker-dependency-audit-refresh.yml
+      - "deliver/worker-api/package.json"
+      - "deliver/worker-api/package-lock.json"
+      - ".github/workflows/worker-dependency-audit-refresh.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  refresh-and-verify:
+  audit:
+    name: Audit Worker dependencies
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: deliver/worker-api
     steps:
-      - name: Check out PR branch
+      - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          ref: spotlight-24h-rotation-30d-lifecycle
-          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: deliver/worker-api/package-lock.json
-      - name: Apply compatible security updates to lockfile
-        run: npm audit fix --package-lock-only
-      - name: Install exactly from updated lockfile
+      - name: Install exactly from the committed lockfile
         run: npm ci
-      - name: Confirm dependency audit is clean
+      - name: Report known vulnerabilities
         run: npm audit --audit-level=moderate
-      - name: Type-check Worker
-        run: npm run typecheck
-      - name: Run full Worker test suite
-        run: npm test
-      - name: Commit verified lockfile update
-        working-directory: .
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- deliver/worker-api/package-lock.json; then
-            echo "No lockfile changes were required."
-          else
-            git add deliver/worker-api/package-lock.json
-            git commit -m "Fix vulnerable Worker toolchain dependencies"
-            git push origin HEAD:spotlight-24h-rotation-30d-lifecycle
-          fi
