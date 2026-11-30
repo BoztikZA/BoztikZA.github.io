@@ -277,6 +277,17 @@ await test("email verification is single-use, expires in 15 minutes, locks after
     assert.equal((await call("POST", `/api/learning/courses/${WORKPLACE}/attempts`, { token: other.token })).data.code, "email_verification_required", "a globally verified address must not verify another learner automatically");
     assert.equal((await call("POST", "/api/learning/email/confirm", { token: l.token, body: { email: "verify@example.com", code: code2 } })).status, 400, "a code cannot be reused");
 
+    const concurrent = await enrol(WORKPLACE, "Concurrent Code Learner");
+    await call("POST", "/api/learning/email/send", { token: concurrent.token, body: { email: "concurrent@example.com" } });
+    const concurrentCode = sentText.match(/(?:^|\\n)(\\d{6})(?:\\n|$)/m)?.[1];
+    assert.ok(concurrentCode);
+    const confirmations = await Promise.all([
+      call("POST", "/api/learning/email/confirm", { token: concurrent.token, body: { email: "concurrent@example.com", code: concurrentCode } }),
+      call("POST", "/api/learning/email/confirm", { token: concurrent.token, body: { email: "concurrent@example.com", code: concurrentCode } }),
+    ]);
+    assert.equal(confirmations.filter((x) => x.status === 200).length, 1, "only one concurrent confirmation may consume the code");
+    assert.equal(confirmations.filter((x) => x.status === 400).length, 1, "the replay must be rejected");
+
     const expired = await enrol(WORKPLACE, "Expired Code Learner");
     await call("POST", "/api/learning/email/send", { token: expired.token, body: { email: "expired@example.com" } });
     const expiredId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(expired.ref).id;
