@@ -312,7 +312,12 @@ jobs:
           # not merely that the homepage and AdSense files are reachable.
           fetch_page 'https://www.boztik.com/spotlight/' "$tmp_dir/spotlight.html" 'https://www.boztik.com/spotlight/'
           grep -Fq 'Boztik Spotlight — Free Business Directory for Independents' "$tmp_dir/spotlight.html"
-          grep -Fq 'FREE BUSINESS DIRECTORY' "$tmp_dir/spotlight.html"
+          # Keep this assertion aligned with the current public page copy. The
+          # previous "FREE BUSINESS DIRECTORY" text was removed during the
+          # 30-day listing redesign, causing every Pages deployment to fail
+          # after a successful publish.
+          grep -Fq 'FREE 30-DAY LISTINGS' "$tmp_dir/spotlight.html"
+          grep -Fq 'Discover independent businesses' "$tmp_dir/spotlight.html"
           grep -Fq 'id="sp-grid"' "$tmp_dir/spotlight.html"
           grep -Fq 'spotlight.js?v=17' "$tmp_dir/spotlight.html"
           fetch_page 'https://www.boztik.com/spotlight/spotlight.js?v=17' "$tmp_dir/spotlight.js" 'https://www.boztik.com/spotlight/spotlight.js?v=17'
