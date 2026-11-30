@@ -129,9 +129,16 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       const rows = await env.DB.prepare("SELECT course_slug FROM learning_enrolments WHERE learner_id = ? ORDER BY enrolled_at").bind(learner.id).all<{ course_slug: string }>();
       const courses = [];
       for (const r of rows.results ?? []) courses.push(await courseProgress(env, learner, r.course_slug));
+      let emailVerified = false;
+      if (learner.email && env.LEARNING_EMAIL_HMAC_KEY?.trim()) {
+        const emailHash = await hashLearningEmail(env, "email:v1:" + learner.email.trim().toLowerCase());
+        const verified = await env.DB.prepare("SELECT 1 AS x FROM learning_learner_emails WHERE learner_id = ? AND email_hash = ?")
+          .bind(learner.id, emailHash).first();
+        emailVerified = Boolean(verified);
+      }
       return json({
         ok: true,
-        learner: { ref: learner.public_ref, name: learner.name, email: learner.email, country: learner.country, createdAt: learner.created_at },
+        learner: { ref: learner.public_ref, name: learner.name, email: learner.email, emailVerified, country: learner.country, createdAt: learner.created_at },
         courses,
         certificates: await listCertificates(env, learner),
       });
@@ -145,6 +152,8 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       const deletion = [
         env.DB.prepare("DELETE FROM learning_progress WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_enrolments WHERE learner_id = ?").bind(learner.id),
+        env.DB.prepare("DELETE FROM learning_exam_ledger WHERE attempt_id IN (SELECT id FROM learning_attempts WHERE learner_id = ?)").bind(learner.id),
+        env.DB.prepare("DELETE FROM learning_email_verifications WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_attempts WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("UPDATE learning_contributions SET learner_id = NULL WHERE learner_id = ?").bind(learner.id),
         alsoCerts
@@ -155,7 +164,7 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       deletion.push(env.DB.prepare("DELETE FROM learning_learner_emails WHERE learner_id = ?").bind(learner.id));
       deletion.push(env.DB.prepare("DELETE FROM learning_learners WHERE id = ?").bind(learner.id));
       // Keep a shared email's ledger while another learner still uses it; otherwise delete the orphan identity and its ledger.
-      deletion.push(env.DB.prepare("DELETE FROM learning_verified_emails WHERE NOT EXISTS (SELECT 1 FROM learning_learner_emails m WHERE m.email_hash = learning_verified_emails.email_hash)"));
+      deletion.push(env.DB.prepare("DELETE FROM learning_verified_emails WHERE NOT EXISTS (SELECT 1 FROM learning_learner_emails m WHERE m.email_hash = learning_verified_emails.email_hash) AND NOT EXISTS (SELECT 1 FROM learning_exam_ledger l WHERE l.email_hash = learning_verified_emails.email_hash)"));
       await env.DB.batch(deletion);
       return json({ ok: true, deleted: true, certificatesDeleted: alsoCerts });
     }

@@ -272,6 +272,9 @@ await test("email verification is single-use, expires in 15 minutes, locks after
     assert.ok(code2);
     assert.equal((await call("POST", "/api/learning/email/confirm", { token: l.token, body: { email: "verify@example.com", code: code2 } })).status, 200);
     assert.equal((await call("GET", "/api/learning/me", { token: l.token })).data.learner.emailVerified, true);
+    const other = await enrol(WORKPLACE, "Other Email Learner", { email: "verify@example.com" });
+    await completeAll(other.token, WORKPLACE);
+    assert.equal((await call("POST", `/api/learning/courses/${WORKPLACE}/attempts`, { token: other.token })).data.code, "email_verification_required", "a globally verified address must not verify another learner automatically");
     assert.equal((await call("POST", "/api/learning/email/confirm", { token: l.token, body: { email: "verify@example.com", code: code2 } })).status, 400, "a code cannot be reused");
 
     const expired = await enrol(WORKPLACE, "Expired Code Learner");

@@ -23,6 +23,7 @@ export class SqliteD1 {
   readonly raw: DatabaseSync;
   constructor(opts: { migrations?: boolean } = {}) {
     this.raw = new DatabaseSync(":memory:");
+    this.raw.exec("PRAGMA foreign_keys = ON");
     if (opts.migrations !== false) {
       for (const f of readdirSync(MIGRATIONS).filter((x) => x.endsWith(".sql")).sort()) {
         this.raw.exec(readFileSync(join(MIGRATIONS, f), "utf8"));

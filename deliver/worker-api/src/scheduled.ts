@@ -22,7 +22,8 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     env.DB.prepare("DELETE FROM spotlight_events WHERE created_at < ?").bind(cutoff),
     env.DB.prepare("DELETE FROM spotlight_visitors WHERE created_at < ?").bind(cutoff),
     env.DB.prepare("DELETE FROM spotlight_impressions WHERE created_at < ?").bind(cutoff),
-    env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff)
+    env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff),
+    env.DB.prepare("DELETE FROM learning_email_verifications WHERE expires_at <= ?").bind(Math.floor(Date.now() / 1000))
   ]);
   console.log("maintenance", JSON.stringify(report));
 }
