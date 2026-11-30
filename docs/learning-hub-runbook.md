@@ -54,7 +54,11 @@ Do not apply migration 0026 from this chat. No production migration is part of t
 Courses 4–6 require a stable HMAC secret and the existing outbound-email provider configuration. Email is optional for learning the lessons; it is required before starting these assessments.
 
 1. Confirm the existing Worker settings are configured: `EMAIL_PROVIDER_URL`, `NOTIFY_EMAIL_FROM`, and (if the provider requires authentication) `EMAIL_PROVIDER_KEY`. The provider endpoint must accept the existing JSON shape `{ from, to, subject, text }` over HTTPS.
-2. Generate a dedicated random secret of at least 32 characters and set it as a Worker secret:
+2. Inspect the configured secret names:
+   ```bash
+   npx wrangler secret list
+   ```
+   If `LEARNING_EMAIL_HMAC_KEY` already exists, **keep it unchanged**. Otherwise generate a dedicated random secret of at least 32 characters and set it:
    ```bash
    node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
    npx wrangler secret put LEARNING_EMAIL_HMAC_KEY
