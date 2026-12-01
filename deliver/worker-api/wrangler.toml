@@ -60,6 +60,8 @@ ABANDONED_UPLOAD_GRACE_HOURS = "6"
 RATE_LIMIT_PUBLIC_PER_MINUTE = "120"
 LOGIN_MAX_FAILURES = "8"                    # per IP per 15 minutes
 PAGE_ANALYTICS_ALLOWED = "1"
+EMAIL_PROVIDER_URL = "https://api.resend.com/emails"
+NOTIFY_EMAIL_FROM = "Boztik Learning Hub <learning@boztik.com>"
 
 # Deliberately NOT used: Cloudflare Access, KV, Durable Objects, Queues,
 # Workers AI, or any Supabase dependency.
