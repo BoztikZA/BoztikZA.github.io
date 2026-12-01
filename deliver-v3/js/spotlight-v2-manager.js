@@ -50,21 +50,29 @@ export function createSpotlightV2Manager({ api, fetchBlob, getProfiles, reload, 
 
   const live = () => getProfiles().filter(p => p.status === "published" && (!p.listing_expires_at || p.listing_expires_at * 1000 > Date.now()));
 
+  let loadSeq = 0;
   async function loadTab() {
+    // Several refreshes can overlap (an action, then the host reloading profiles). Only the newest may update state/paint.
+    const seq = ++loadSeq;
+    const patch = {};
     try {
       if (tab === "featured") {
         const data = await api("/api/admin/spotlight/featured/slots");
-        state.slots = data.slots || []; state.max = data.max || 4; state.autoFill = data.auto_fill !== false;
+        Object.assign(patch, { slots: data.slots || [], max: data.max || 4, autoFill: data.auto_fill !== false });
       } else if (tab === "candidates") {
         const q = new URLSearchParams({ category: state.filterCategory, status: state.filterStatus });
-        state.candidates = (await api("/api/admin/spotlight/weekly/candidates?" + q)).candidates || [];
-      } else if (tab === "weekly" || tab === "analytics" || tab === "archive") {
+        patch.candidates = (await api("/api/admin/spotlight/weekly/candidates?" + q)).candidates || [];
+      } else {
         const data = await api("/api/admin/spotlight/weekly");
-        state.features = data.features || []; state.upcoming = data.upcoming || [];
-        if (tab === "weekly" || tab === "archive") state.candidates = (await api("/api/admin/spotlight/weekly/candidates?status=approved")).candidates || [];
+        Object.assign(patch, { features: data.features || [], upcoming: data.upcoming || [] });
+        if (tab === "weekly" || tab === "archive") patch.candidates = (await api("/api/admin/spotlight/weekly/candidates?status=approved")).candidates || [];
       }
-    } catch (error) { say(error.message, "error"); }
+    } catch (error) { if (seq === loadSeq) say(error.message, "error"); return; }
+    if (seq !== loadSeq) return;
+    Object.assign(state, patch);
+    const keep = state.message;
     paint();
+    if (keep) paintMessage();
   }
 
   const profileName = id => (getProfiles().find(p => p.id === id)?.display_name) || id;
@@ -98,7 +106,7 @@ export function createSpotlightV2Manager({ api, fetchBlob, getProfiles, reload, 
     const cards = state.candidates.map(c => {
       const story = c.story ? Object.entries(STORY_LABELS).map(([k, label]) => c.story[k] ? `<dt>${esc(label)}</dt><dd>${esc(c.story[k])}</dd>` : "").join("") : "<dd>No story stored.</dd>";
       return `<details class="sp-v2-candidate" data-id="${esc(c.id)}">
-        <summary><strong>${esc(c.display_name)}</strong> <span class="sp-v2-badge">${esc(CATEGORY_LABEL[c.editorial_category] || "—")}</span> <span class="sp-v2-badge sp-v2-${esc(c.editorial_status)}">${esc(c.editorial_status)}</span>${c.interview_completed_at ? ' <span class="sp-v2-badge">interviewed</span>' : ""}</summary>
+        <summary><strong>${esc(c.display_name)}</strong> <span class="sp-v2-badge">${esc(CATEGORY_LABEL[c.editorial_category] || "—")}</span> <span class="sp-v2-badge sp-v2-st-${esc(c.editorial_status)}">${esc(c.editorial_status)}</span>${c.interview_completed_at ? ' <span class="sp-v2-badge">interviewed</span>' : ""}</summary>
         <p>${esc(c.tagline)}</p>
         <p><small>Listing ${esc(c.listing_status)} · applied ${esc(fmtDate(c.created_at))} · consent ${esc(fmtDate(c.editorial_consent_at))}</small></p>
         ${c.has_editorial_image ? `<p><button class="cc-btn" data-act="photo">Preview editorial photo</button></p><div class="sp-v2-photo"></div>` : "<p><small>No editorial photo supplied.</small></p>"}
@@ -122,7 +130,7 @@ export function createSpotlightV2Manager({ api, fetchBlob, getProfiles, reload, 
     const rows = state.features.filter(f => f.status !== "archived").map(f => {
       const acts = weeklyActions(f);
       return `<li class="sp-v2-weekly" data-id="${esc(f.id)}">
-        <div><strong>${esc(f.display_name)}</strong> <span class="sp-v2-badge">${esc(f.category_label)}</span> <span class="sp-v2-badge sp-v2-${esc(f.status)}">${esc(f.status)}</span></div>
+        <div><strong>${esc(f.display_name)}</strong> <span class="sp-v2-badge">${esc(f.category_label)}</span> <span class="sp-v2-badge sp-v2-st-${esc(f.status)}">${esc(f.status)}</span></div>
         <small>Week of ${esc(f.week_start)} (Mon 00:00 SAST) · applicant approval: ${f.applicant_approved_at ? esc(fmtDate(f.applicant_approved_at)) : "<b>not yet recorded</b>"}</small>
         <div class="sp-v2-actions">
           ${acts.includes("edit") ? '<button class="cc-btn" data-act="edit">Edit article</button>' : ""}
@@ -168,12 +176,40 @@ export function createSpotlightV2Manager({ api, fetchBlob, getProfiles, reload, 
     return `<p class="cc-card-desc">Aggregate counters only. No visitor identifiers are stored.</p><div id="sp-v2-analytics-body">${state.features.filter(f => ["published", "archived"].includes(f.status)).map(f => `<div class="sp-v2-weekly" data-id="${esc(f.id)}"><strong>${esc(f.display_name)}</strong> <small>${esc(f.week_start)}</small> <button class="cc-btn" data-act="analytics">Load</button><div class="sp-v2-stats"></div></div>`).join("") || '<p class="cc-muted">No published weekly features yet.</p>'}</div>`;
   }
 
+  // A repaint must never wipe what the administrator is typing or has selected (refreshes can arrive at any time).
+  function snapshotControls() {
+    const saved = new Map();
+    root.querySelectorAll("form[id] [name]").forEach(control => {
+      const key = control.form.id + "|" + control.name;
+      if (control.type === "checkbox" || control.type === "radio") saved.set(key + "|" + control.value, control.checked);
+      else saved.set(key, control.value);
+    });
+    const active = document.activeElement && root.contains(document.activeElement) && document.activeElement.form
+      ? document.activeElement.form.id + "|" + document.activeElement.name : null;
+    const open = new Set([...root.querySelectorAll("details[open][data-id]")].map(d => d.dataset.id));
+    return { saved, active, open };
+  }
+  function restoreControls({ saved, active, open }) {
+    root.querySelectorAll("details[data-id]").forEach(d => { if (open.has(d.dataset.id)) d.open = true; });
+    root.querySelectorAll("form[id] [name]").forEach(control => {
+      const key = control.form.id + "|" + control.name;
+      if (control.type === "checkbox" || control.type === "radio") { if (saved.has(key + "|" + control.value)) control.checked = saved.get(key + "|" + control.value); return; }
+      if (!saved.has(key)) return;
+      const value = saved.get(key);
+      if (control.tagName === "SELECT") { if ([...control.options].some(o => o.value === value)) control.value = value; }
+      else if (value !== "") control.value = value;
+    });
+    if (active) { const el = [...root.querySelectorAll("form[id] [name]")].find(c => c.form.id + "|" + c.name === active); el?.focus?.(); }
+  }
+
   function paint() {
+    const keepControls = snapshotControls();
     const bodies = { featured: featuredHtml, candidates: candidatesHtml, weekly: weeklyHtml, archive: archiveHtml, analytics: analyticsHtml };
     root.innerHTML = `<header class="cc-card-head"><div><span class="cc-eyebrow">Spotlight 2.0</span><h3>Featured, Weekly &amp; Archive</h3></div></header>
       <div class="sp-v2-tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" class="cc-btn ${k === tab ? "is-active" : ""}" aria-selected="${k === tab}" data-tab="${k}">${l}</button>`).join("")}</div>
       <p id="sp-v2-message" class="sp-v2-message" role="status" hidden></p>
       <div class="sp-v2-body">${bodies[tab]()}</div>`;
+    restoreControls(keepControls);
     paintMessage();
   }
 

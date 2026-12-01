@@ -187,7 +187,7 @@
 .sp-v2-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 .sp-v2-form,.sp-v2-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
 .sp-v2-badge{font-size:.68rem;padding:2px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.2)}
-.sp-v2-approved,.sp-v2-published{border-color:#8eff3d;color:#8eff3d}
+.sp-v2-st-approved,.sp-v2-st-published{border-color:#8eff3d;color:#8eff3d}
 .sp-v2-candidate{border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;margin:8px 0}
 .sp-v2-story dt{font-weight:700;margin-top:8px}.sp-v2-story dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .sp-v2-photo-img{max-width:100%;max-height:320px;border-radius:8px}

@@ -41,7 +41,8 @@
     "test:spotlight-v2-submit": "tsx scripts/spotlight-v2-submit-test.mts",
     "test:spotlight-v2-frontend": "tsx scripts/spotlight-v2-frontend-test.mts",
     "test:spotlight-v2-admin-ui": "tsx scripts/spotlight-v2-admin-ui-test.mts",
-    "test:spotlight-v2-email": "tsx scripts/spotlight-v2-email-test.mts"
+    "test:spotlight-v2-email": "tsx scripts/spotlight-v2-email-test.mts",
+    "test:spotlight-v2-browser": "tsx scripts/spotlight-v2-browser-test.mts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260901.0",
