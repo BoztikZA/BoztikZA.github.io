@@ -757,6 +757,13 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
         awaiting_applicant:awaitingApplicant(r) && r.application_status === "under_review",
         gallery_positions:(gallery.get(r.id) || []).map((image: any) => Number(image.position)),
         invalid_social_links: invalidSocialLinkKeys(r.social_links),
+        // Spotlight 2.0 (additive): editorial application state, featured placement source and archive/redaction markers.
+        editorial_opt_in: Boolean(r.editorial_opt_in),
+        editorial_status: r.editorial_status || "none",
+        editorial_category: r.editorial_category || null,
+        featured_source: r.featured_source || null,
+        archived_at: r.archived_at ?? null,
+        redacted_at: r.redacted_at ?? null,
       }));
       return json({
         ok: true,

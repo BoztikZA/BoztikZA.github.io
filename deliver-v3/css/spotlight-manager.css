@@ -173,3 +173,22 @@
 .sp-admin-download-controls{display:flex;gap:6px;align-items:center}
 .sp-admin-downloads-toolbar{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:900px){.sp-admin-download-row{grid-template-columns:1fr}.sp-admin-download-controls{justify-content:flex-start}}
+
+/* Spotlight 2.0 manager */
+.sp-v2-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.sp-v2-tabs .is-active{border-color:#8eff3d;color:#8eff3d}
+.sp-v2-message{padding:8px 12px;border-radius:8px;background:rgba(142,255,61,.1)}
+.sp-v2-message[data-kind="error"]{background:rgba(255,80,80,.12);color:#ff9b9b}
+.sp-v2-slots,.sp-v2-weeklies{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.sp-v2-slot,.sp-v2-weekly{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px}
+.sp-v2-slot>span:nth-child(2){flex:1;min-width:0;display:grid}
+.sp-v2-slot-empty{opacity:.6;border-style:dashed}
+.sp-v2-slot-n{font-weight:800;color:#8eff3d}
+.sp-v2-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.sp-v2-form,.sp-v2-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.sp-v2-badge{font-size:.68rem;padding:2px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.2)}
+.sp-v2-approved,.sp-v2-published{border-color:#8eff3d;color:#8eff3d}
+.sp-v2-candidate{border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;margin:8px 0}
+.sp-v2-story dt{font-weight:700;margin-top:8px}.sp-v2-story dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sp-v2-photo-img{max-width:100%;max-height:320px;border-radius:8px}
+.sp-v2-edit{display:grid;gap:10px;margin-top:14px}.sp-v2-edit textarea,.sp-v2-edit input{width:100%}
