@@ -364,7 +364,7 @@ class FakeD1 {
       return 1;
     }
     if (sql.startsWith("INSERT INTO spotlight_profiles") && sql.includes("WHERE NOT EXISTS")) {
-      const [id, slug, displayName, tagline, description, category, email, website, social, downloadLinks, song, video, reviewExpiresAt, createdAt, updatedAt, ownerTokenHash, termsVersion, termsAcceptedAt, duplicateEmail, duplicateName, cutoff] = args;
+      const [id, slug, displayName, tagline, description, category, email, website, social, downloadLinks, song, video, reviewExpiresAt, createdAt, updatedAt, ownerTokenHash, termsVersion, termsAcceptedAt, editorialOptIn, editorialCategory, editorialStatus, editorialStory, editorialConsentAt, duplicateEmail, duplicateName, cutoff] = args;
       const duplicate = this.submissions.some(profile =>
         profile.contact_email === duplicateEmail
         && profile.display_name.toLowerCase() === String(duplicateName).toLowerCase()
@@ -377,6 +377,7 @@ class FakeD1 {
         application_status: "new", review_expires_at: reviewExpiresAt, review_unread: 1,
         created_at: createdAt, updated_at: updatedAt,
         owner_token_hash: ownerTokenHash, terms_version: termsVersion, terms_accepted_at: termsAcceptedAt,
+        editorial_opt_in: editorialOptIn, editorial_status: editorialStatus,
       });
       this.profiles.set(String(id), {
         id, slug, display_name: displayName, tagline, description, category, contact_email: email,

@@ -2,6 +2,9 @@
 // voluntary-support amount validation. Pure functions only (no database access) so they are easy to test.
 import { HttpError } from "../types";
 
+/** Internal image slot for the private editorial photograph (gallery uses 1-2, the main image 0). */
+export const EDITORIAL_SLOT = 9;
+
 export const EDITORIAL_CATEGORIES = ["business", "creator", "indie", "startup"] as const;
 export type EditorialCategory = (typeof EDITORIAL_CATEGORIES)[number];
 
