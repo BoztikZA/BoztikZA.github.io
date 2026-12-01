@@ -83,7 +83,7 @@ In Cloudflare Dashboard → Workers & Pages → boztik-deliver-api → Settings 
 
 - `EMAIL_PROVIDER_URL` — Worker variable. For Resend, use `https://api.resend.com/emails`.
 - `NOTIFY_EMAIL_FROM` — Worker variable containing a sender address/domain verified by the provider.
-- `EMAIL_PROVIDER_KEY` — Worker secret containing the provider API key. Required for Resend; optional only when the provider explicitly supports unauthenticated requests.
+- `EMAIL_PROVIDER_KEY` — Worker secret containing the provider API key. Required by the Learning Hub email-verification path, including the current Resend integration. Do not rely on unauthenticated provider requests.
 - `NOTIFY_EMAIL_TO` — Worker secret containing the Boztik admin inbox. Required for team/owner notifications, but not for learner verification.
 - `MILESTONE_EMAILS_ENABLED` — optional variable; leave unchanged unless intentionally disabling milestone notifications.
 
