@@ -18,6 +18,9 @@ import {
   releaseStoredPending,
 } from "./storage";
 import { processSpotlightEmailOutbox } from "./spotlight-email";
+import { AUTO_FEATURE_SECONDS, MAX_FEATURED_SLOTS } from "./spotlight-featured";
+import { redactArchivedProfile, removeEditorialImage, runSpotlightRetention, weeklyProtectedKeys, type RetentionReport } from "./spotlight-retention";
+import { runWeeklyTransition, type WeeklyTransitionReport } from "./spotlight-weekly";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
 
@@ -247,7 +250,10 @@ export async function sweepOrphans(env: Env, max = 50): Promise<{ deleted: numbe
       `SELECT r2_key FROM delivery_files
        UNION SELECT r2_key FROM pending_uploads
        UNION SELECT image_key AS r2_key FROM spotlight_profiles WHERE image_key IS NOT NULL
-       UNION SELECT image_key AS r2_key FROM spotlight_gallery_images`,
+       UNION SELECT image_key AS r2_key FROM spotlight_gallery_images
+       UNION SELECT editorial_image_key AS r2_key FROM spotlight_profiles WHERE editorial_image_key IS NOT NULL
+       UNION SELECT editorial_image_key AS r2_key FROM spotlight_weekly WHERE editorial_image_key IS NOT NULL
+       UNION SELECT main_image_key AS r2_key FROM spotlight_weekly WHERE main_image_key IS NOT NULL`,
     ).all<{ r2_key: string }>()
   ).results;
   const known = new Set(keys.map((k) => k.r2_key));
@@ -293,7 +299,7 @@ export async function cleanupSpotlightExpiry(env: Env, max = 25): Promise<Spotli
 
   for (const profile of due.results || []) {
     const current = await env.DB.prepare(
-      "SELECT id,application_status,status,review_expires_at,listing_expires_at,image_key FROM spotlight_profiles WHERE id=?",
+      "SELECT id,application_status,status,review_expires_at,listing_expires_at,image_key,published_at FROM spotlight_profiles WHERE id=?",
     ).bind(profile.id).first<any>();
     if (!current) continue;
     const reviewDue = ["new","under_review","approved","declined","expired"].includes(current.application_status)
@@ -302,31 +308,18 @@ export async function cleanupSpotlightExpiry(env: Env, max = 25): Promise<Spotli
       && current.listing_expires_at !== null && Number(current.listing_expires_at) <= nowSec();
     if (!reviewDue && !listingDue) continue;
 
-    // Published listings expire permanently: delete R2 images first, then the D1 profile.
-    // If any object deletion fails, keep the row and retry on the next cron run.
-    if (listingDue && current.status === "published") {
-      const gallery = await env.DB.prepare("SELECT image_key FROM spotlight_gallery_images WHERE profile_id=?").bind(profile.id).all<{ image_key: string }>();
-      const keys = [current.image_key, ...(gallery.results || []).map(image => image.image_key)].filter((key): key is string => Boolean(key));
-      let failedDelete = false;
-      for (const key of keys) { try { await deleteObject(env,key); report.removed_images += 1; storageReconcileNeeded = true; } catch (e) { console.error("[spotlight] expired listing image delete failed",profile.id,e); failedDelete = true; } }
-      if (failedDelete) { report.failed += 1; await markUncertain(env,"spotlight_expiry_image_delete_failed"); continue; }
-      const deleted = await env.DB.prepare("DELETE FROM spotlight_profiles WHERE id=? AND status='published' AND listing_expires_at<=?").bind(profile.id,nowSec()).run();
-      if ((deleted.meta.changes || 0) !== 1) { report.failed += 1; if (keys.length) await markUncertain(env,"spotlight_expiry_profile_delete_conflict"); continue; }
-      report.expired += 1;
-      if (keys.length) await markUncertain(env,"spotlight_expiry_images_removed");
-      continue;
-    }
-
+    // Spotlight 2.0: an expired listing is NOT deleted. It becomes an archived tombstone (below) that keeps the
+    // administrative/reporting record, loses its R2 images, and has personal data redacted (see spotlight-retention.ts).
     const nextApplicationStatus = current.application_status === "declined" ? "declined" : "expired";
     if (current.status !== "archived" || current.application_status !== nextApplicationStatus) {
       const expiryAt = current.review_expires_at ?? current.listing_expires_at ?? timestamp;
       const staged = await env.DB.batch([
         env.DB.prepare(
           `UPDATE spotlight_profiles
-              SET status='archived',application_status=?,featured_until=NULL,
-                  review_expires_at=COALESCE(review_expires_at,?),updated_at=?
+              SET status='archived',application_status=?,featured_until=NULL,featured_source=NULL,featured_order=NULL,
+                  archived_at=COALESCE(archived_at,?),review_expires_at=COALESCE(review_expires_at,?),updated_at=?
             WHERE id=? AND application_status=? AND status=?`,
-        ).bind(nextApplicationStatus,expiryAt,nowSec(),profile.id,current.application_status,current.status),
+        ).bind(nextApplicationStatus,nowSec(),expiryAt,nowSec(),profile.id,current.application_status,current.status),
         env.DB.prepare(
           `INSERT INTO spotlight_review_events(id,profile_id,actor,action,from_status,to_status,created_at)
            SELECT ?,?,'system','expire',?,?,? WHERE changes()>0`,
@@ -347,8 +340,11 @@ export async function cleanupSpotlightExpiry(env: Env, max = 25): Promise<Spotli
     ).bind(profile.id).all<{ image_key: string }>();
     const keys = [stagedProfile.image_key, ...(gallery.results || []).map(image => image.image_key)]
       .filter((key): key is string => Boolean(key));
+    // Images referenced by a Spotlight of the Week archive entry are a permanent public record: never delete them here.
+    const protectedKeys = await weeklyProtectedKeys(env, keys);
     let deletionFailed = false;
     for (const key of keys) {
+      if (protectedKeys.has(key)) continue;
       try {
         await deleteObject(env, key);
         report.removed_images += 1;
@@ -381,6 +377,16 @@ export async function cleanupSpotlightExpiry(env: Env, max = 25): Promise<Spotli
       }
       report.expired += 1;
       if (keys.length) await markUncertain(env, "spotlight_expiry_images_removed");
+      // Data minimisation for listings that had been published: drop the editorial photo and clear personal data now.
+      // (Never-published applications are redacted by the retention sweep after a grace period.)
+      if (current.published_at) {
+        try {
+          report.removed_images += await removeEditorialImage(env, profile.id);
+          await redactArchivedProfile(env, profile.id);
+        } catch (redactError) {
+          console.error("[spotlight] expiry redaction deferred to retention sweep", profile.id, redactError);
+        }
+      }
     } catch (error) {
       console.error("[spotlight] expiry metadata cleanup failed", profile.id, error);
       report.failed += 1;
@@ -405,22 +411,34 @@ export async function cleanupSpotlightExpiry(env: Env, max = 25): Promise<Spotli
 
 
 /** Persisted round-robin homepage rotation, advanced by the Worker cron. */
-export async function rotateSpotlightFeature(env: Env): Promise<{rotated:boolean;featured_id:string|null;previous_id:string|null;next_rotation_at:number|null}> {
+export async function rotateSpotlightFeature(env: Env): Promise<{rotated:boolean;featured_id:string|null;previous_id:string|null;next_rotation_at:number|null;filled:string[]}> {
+  // Spotlight 2.0: up to four concurrent featured slots. This step (1) releases lapsed/expired placements and
+  // (2) tops free slots up from the fair round-robin queue for 24 hours each (unless an administrator switched
+  // auto-fill off). Manual placements are never touched here.
   const t=nowSec();
-  const state=await env.DB.prepare("SELECT last_profile_id,next_rotation_at FROM spotlight_rotation_state WHERE id=1").first<any>();
-  const current=await env.DB.prepare("SELECT id,featured_until FROM spotlight_profiles WHERE status='published' AND featured_until>? AND listing_expires_at>? ORDER BY featured_until DESC LIMIT 1").bind(t,t).first<any>();
-  if(current && Number(state?.next_rotation_at || current.featured_until)>t) return {rotated:false,featured_id:current.id,previous_id:null,next_rotation_at:Number(state?.next_rotation_at || current.featured_until)};
-  await env.DB.prepare("UPDATE spotlight_profiles SET featured_until=NULL WHERE featured_until IS NOT NULL").run();
-  const last=state?.last_profile_id ? await env.DB.prepare("SELECT COALESCE(published_at,created_at) AS sort_at,id FROM spotlight_profiles WHERE id=?").bind(state.last_profile_id).first<any>() : null;
-  const base="SELECT id FROM spotlight_profiles WHERE status='published' AND application_status IN ('approved','published') AND listing_expires_at>?";
-  let next=last ? await env.DB.prepare(base+" AND (COALESCE(published_at,created_at)>? OR (COALESCE(published_at,created_at)=? AND id>?)) ORDER BY COALESCE(published_at,created_at),id LIMIT 1").bind(t,last.sort_at,last.sort_at,last.id).first<any>() : null;
-  if(!next) next=await env.DB.prepare(base+" ORDER BY COALESCE(published_at,created_at),id LIMIT 1").bind(t).first<any>();
-  if(!next){ await env.DB.prepare("UPDATE spotlight_rotation_state SET last_profile_id=NULL,next_rotation_at=NULL,updated_at=? WHERE id=1").bind(t).run(); return {rotated:false,featured_id:null,previous_id:current?.id || null,next_rotation_at:null}; }
-  const end=t+86400;
-  await env.DB.batch([env.DB.prepare("UPDATE spotlight_profiles SET featured_until=?,updated_at=? WHERE id=? AND status='published' AND listing_expires_at>?").bind(end,t,next.id,t),env.DB.prepare("UPDATE spotlight_rotation_state SET last_profile_id=?,next_rotation_at=?,updated_at=? WHERE id=1").bind(next.id,end,t)]);
-  const confirmed=await env.DB.prepare("SELECT id FROM spotlight_profiles WHERE id=? AND featured_until=?").bind(next.id,end).first<any>();
-  if(!confirmed) throw new Error("Spotlight rotation candidate changed before feature assignment.");
-  return {rotated:true,featured_id:next.id,previous_id:current?.id || null,next_rotation_at:end};
+  const before=await env.DB.prepare("SELECT id FROM spotlight_profiles WHERE featured_until>? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?) ORDER BY featured_until DESC LIMIT 1").bind(t,t).first<any>();
+  await env.DB.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL,featured_order=NULL,featured_started_at=NULL WHERE featured_until IS NOT NULL AND (featured_until<=? OR status<>'published' OR (listing_expires_at IS NOT NULL AND listing_expires_at<=?))").bind(t,t).run();
+  const state=await env.DB.prepare("SELECT last_profile_id,next_rotation_at,auto_fill FROM spotlight_rotation_state WHERE id=1").first<any>();
+  const countActive=async()=>Number((await env.DB.prepare("SELECT COUNT(*) AS c FROM spotlight_profiles WHERE featured_until>? AND status='published'").bind(t).first<any>())?.c||0);
+  let active=await countActive();
+  const filled:string[]=[];
+  let lastId:string|null=state?.last_profile_id??null;
+  if(Number(state?.auto_fill??1)===1 && active<MAX_FEATURED_SLOTS){
+    const base="SELECT id,COALESCE(published_at,created_at) AS sort_at FROM spotlight_profiles WHERE status='published' AND application_status IN ('approved','published') AND listing_expires_at>? AND (featured_until IS NULL OR featured_until<=?)";
+    const ordered=(await env.DB.prepare(base+" ORDER BY COALESCE(published_at,created_at),id").bind(t,t).all<any>()).results||[];
+    const last=lastId?await env.DB.prepare("SELECT COALESCE(published_at,created_at) AS sort_at,id FROM spotlight_profiles WHERE id=?").bind(lastId).first<any>():null;
+    let startIndex=0;
+    if(last){ const idx=ordered.findIndex((r:any)=>r.sort_at>last.sort_at||(r.sort_at===last.sort_at&&r.id>last.id)); startIndex=idx===-1?0:idx; }
+    for(let i=0;i<ordered.length&&active<MAX_FEATURED_SLOTS;i++){
+      const candidate=ordered[(startIndex+i)%ordered.length];
+      const end=t+AUTO_FEATURE_SECONDS;
+      const res=await env.DB.prepare(`UPDATE spotlight_profiles SET featured_until=?,featured_source='auto',featured_started_at=?,featured_order=NULL,updated_at=? WHERE id=? AND status='published' AND listing_expires_at>? AND (featured_until IS NULL OR featured_until<=?) AND (SELECT COUNT(*) FROM spotlight_profiles WHERE featured_until>? AND status='published')<${MAX_FEATURED_SLOTS}`).bind(end,t,t,candidate.id,t,t,t).run();
+      if((res.meta.changes||0)===1){ filled.push(candidate.id); lastId=candidate.id; active+=1; }
+    }
+  }
+  const nextAuto=await env.DB.prepare("SELECT MIN(featured_until) AS n FROM spotlight_profiles WHERE featured_source='auto' AND featured_until>?").bind(t).first<any>();
+  await env.DB.prepare("UPDATE spotlight_rotation_state SET last_profile_id=?,next_rotation_at=?,updated_at=? WHERE id=1").bind(lastId,nextAuto?.n??null,t).run();
+  return {rotated:filled.length>0,featured_id:filled.length?filled[filled.length-1]!:before?.id??null,previous_id:before?.id??null,next_rotation_at:nextAuto?.n??null,filled};
 }
 export async function housekeeping(env: Env): Promise<void> {
   const now = nowSec();
@@ -435,6 +453,8 @@ export async function housekeeping(env: Env): Promise<void> {
 export interface CronReport {
   expiry: ExpiryReport | null;
   spotlight_expiry: SpotlightExpiryReport | null;
+  spotlight_retention: RetentionReport | null;
+  spotlight_weekly: WeeklyTransitionReport | null;
   spotlight_emails: { sent: number; deferred: number } | null;
   abandoned: { released: number; failed: number } | null;
   page_view_events_deleted: number | null;
@@ -449,6 +469,8 @@ export async function runMaintenance(env: Env): Promise<CronReport> {
   const report: CronReport = {
     expiry: null,
     spotlight_expiry: null,
+    spotlight_retention: null,
+    spotlight_weekly: null,
     spotlight_emails: null,
     abandoned: null,
     page_view_events_deleted: null,
@@ -466,6 +488,8 @@ export async function runMaintenance(env: Env): Promise<CronReport> {
   };
   report.expiry = await step("expiry", () => cleanupExpired(env, 25));
   report.spotlight_expiry = await step("spotlight-expiry", () => cleanupSpotlightExpiry(env, 25));
+  report.spotlight_retention = await step("spotlight-retention", () => runSpotlightRetention(env, 25));
+  report.spotlight_weekly = await step("spotlight-weekly", () => runWeeklyTransition(env));
   report.spotlight_emails = await step("spotlight-email-outbox", () => processSpotlightEmailOutbox(env, 10));
   report.abandoned = await step("abandoned", () => sweepAbandonedUploads(env));
   report.page_view_events_deleted = await step("page-view-event-retention", () => cleanupPageViewEvents(env));

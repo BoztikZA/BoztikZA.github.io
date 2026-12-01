@@ -27,18 +27,39 @@ const add=db.raw.prepare("INSERT INTO spotlight_profiles(id,slug,display_name,ta
 add.run("aaaaaaaaaaaaaaaaaaaa","alpha","Alpha Studio","Alpha makes things","A published profile used to test the automatic rotation lifecycle.","creator","",now-200,now-200,now-200,now+30*86400);
 add.run("bbbbbbbbbbbbbbbbbbbb","bravo","Bravo Studio","Bravo makes things","A published profile used to test the automatic rotation lifecycle.","creator","",now-100,now-100,now-100,now+30*86400);
 const env={DB:db} as never;
+// Spotlight 2.0: up to four concurrent featured slots. With two eligible profiles, both fill immediately.
 const first=await rotateSpotlightFeature(env);
 assert.equal(first.rotated,true);
-assert.equal(first.featured_id,"aaaaaaaaaaaaaaaaaaaa");
+assert.deepEqual(first.filled.sort(),["aaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbb"]);
+const active=()=>db.raw.prepare("SELECT id,featured_source FROM spotlight_profiles WHERE featured_until>? ORDER BY id").all(Math.floor(Date.now()/1000)) as any[];
+assert.equal(active().length,2);
+assert.ok(active().every(r=>r.featured_source==="auto"));
 const alphaExpiry=(db.raw.prepare("SELECT listing_expires_at FROM spotlight_profiles WHERE id=?").get("aaaaaaaaaaaaaaaaaaaa") as any).listing_expires_at;
+// Nothing to do on an immediate second run.
 const immediate=await rotateSpotlightFeature(env);
 assert.equal(immediate.rotated,false);
-assert.equal(immediate.featured_id,"aaaaaaaaaaaaaaaaaaaa");
-db.raw.prepare("UPDATE spotlight_rotation_state SET next_rotation_at=? WHERE id=1").run(now-1);
+assert.equal(active().length,2);
+// A lapsed auto placement is released (listing term untouched) and re-queued.
 db.raw.prepare("UPDATE spotlight_profiles SET featured_until=? WHERE id=?").run(now-1,"aaaaaaaaaaaaaaaaaaaa");
 const second=await rotateSpotlightFeature(env);
 assert.equal(second.rotated,true);
-assert.equal(second.featured_id,"bbbbbbbbbbbbbbbbbbbb");
+assert.deepEqual(second.filled,["aaaaaaaaaaaaaaaaaaaa"]);
 assert.equal(Number((db.raw.prepare("SELECT listing_expires_at FROM spotlight_profiles WHERE id=?").get("aaaaaaaaaaaaaaaaaaaa") as any).listing_expires_at),Number(alphaExpiry));
-assert.equal(Number((db.raw.prepare("SELECT listing_expires_at FROM spotlight_profiles WHERE id=?").get("bbbbbbbbbbbbbbbbbbbb") as any).listing_expires_at),now+30*86400);
-console.log("Spotlight 24-hour rotation tests passed.");
+// Never more than four, even with many eligible profiles.
+for(let i=0;i<6;i++){ add.run("c".repeat(19)+String(i),"c"+i,"Cee "+i,"Cee makes things","A published profile used to test the four slot cap.","creator","",now-50+i,now-50+i,now-50+i,now+30*86400); }
+db.raw.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL").run();
+const filled=await rotateSpotlightFeature(env);
+assert.equal(filled.filled.length,4);
+assert.equal(active().length,4);
+assert.equal((await rotateSpotlightFeature(env)).rotated,false);
+// Round-robin fairness: when slots free up, the queue continues after the last featured profile instead of restarting.
+const seen=new Set(filled.filled);
+db.raw.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL").run();
+const next=await rotateSpotlightFeature(env);
+assert.ok(next.filled.some(id=>!seen.has(id)),"the next cycle reaches profiles that were not featured last time");
+// Auto-fill can be switched off by an administrator.
+db.raw.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL").run();
+db.raw.prepare("UPDATE spotlight_rotation_state SET auto_fill=0 WHERE id=1").run();
+assert.equal((await rotateSpotlightFeature(env)).rotated,false);
+assert.equal(active().length,0);
+console.log("Spotlight four-slot featured rotation tests passed.");
