@@ -86,7 +86,7 @@ export function weeklyPublicDto(row: any) {
     starts_at: row.starts_at ?? null,
     ends_at: row.ends_at ?? null,
     current: row.status === "published",
-    url: `https://www.boztik.com/spotlight/weekly/${row.slug}/`,
+    url: `https://www.boztik.com/spotlight/weekly/?w=${row.slug}`,
   };
 }
 

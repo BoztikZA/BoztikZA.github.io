@@ -18,7 +18,8 @@
   <meta name="twitter:image" content="https://www.boztik.com/images/boztik-og.png">
   <link rel="stylesheet" href="../../styles-premium.css?v=20261128a">
   <link rel="stylesheet" href="../spotlight.css?v=12">
-  <link rel="stylesheet" href="submit.css?v=9">
+  <link rel="stylesheet" href="submit.css?v=10">
+  <link rel="stylesheet" href="editorial.css?v=1">
   <link rel="stylesheet" href="../experience.css?v=2">
 </head>
 <body class="spotlight-body">
@@ -34,7 +35,7 @@
         <h1>Put yourself<br><em>on the map.</em></h1>
         <p>Give your business, creative project or independent work a professional place to be discovered. Your approved profile stays in the directory for 30 days, includes your own links and enters the pool considered for the rotating homepage feature. I review every application personally, so please allow some time for a decision.</p>
         <ul>
-          <li><b>01</b><span><strong>Free 30-day profile</strong><small>No listing fee for your first approved 30-day directory placement.</small></span></li>
+          <li><b>01</b><span><strong>Free 30-day profile</strong><small>Your Spotlight listing remains active for 30 days. Once your listing expires, you&rsquo;re welcome to reapply and showcase your business or project again.</small></span></li>
           <li><b>02</b><span><strong>Personally reviewed</strong><small>I review every application before anything is published. Please allow time for review.</small></span></li>
           <li><b>03</b><span><strong>Homepage opportunity</strong><small>Approved profiles enter the rotating pool considered for the homepage feature.</small></span></li>
           <li><b>04</b><span><strong>Show people where to go</strong><small>Add your logo, work images, website and social links.</small></span></li>
@@ -108,12 +109,39 @@
               <label>Pinterest<input name="pinterest" type="url" placeholder="https://pinterest.com/"></label>
             </div>
           </fieldset>
-          <label class="sp-consent"><input name="consent" type="checkbox" required><span>I own or am authorised to submit this profile, images, music links and video links. I understand that individual profiles display media as links to third-party platforms, while an approved featured showcase may offer official click-to-load YouTube, Twitch or Spotify previews. I have read the <a href="../../privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="../../terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a>.</span></label>
+          <fieldset class="sp-editorial-fields" id="sp-editorial-fields">
+            <legend>Spotlight of the Week <small>Optional</small></legend>
+            <p>Every week one independent business, creator, indie project or startup is featured on the Spotlight homepage with a full story. Applying is free, has no effect on your regular listing, and selection is never guaranteed.</p>
+            <label class="sp-consent sp-editorial-toggle"><input name="editorial_opt_in" id="sp-editorial-opt-in" type="checkbox" aria-controls="sp-editorial-body" aria-expanded="false"><span>I would also like to be considered for Spotlight of the Week.</span></label>
+            <div id="sp-editorial-body" class="sp-editorial-body" hidden>
+              <fieldset class="sp-editorial-categories">
+                <legend>Which category fits you best? <span aria-hidden="true">*</span></legend>
+                <label><input type="radio" name="editorial_category" value="business"><span><strong>Business of the Week</strong><small>Shops, studios and services</small></span></label>
+                <label><input type="radio" name="editorial_category" value="creator"><span><strong>Creator of the Week</strong><small>Artists, streamers, musicians, makers</small></span></label>
+                <label><input type="radio" name="editorial_category" value="indie"><span><strong>Indie Project of the Week</strong><small>Apps, games, tools and open projects</small></span></label>
+                <label><input type="radio" name="editorial_category" value="startup"><span><strong>Startup of the Week</strong><small>Early-stage companies building something new</small></span></label>
+                <small>You choose one. We may suggest a different category when reviewing your application.</small>
+              </fieldset>
+              <p class="sp-editorial-note">These answers are stored separately from your public listing and are only read by the Boztik team. Nothing is published without your approval of the final article.</p>
+              <label>Tell us about yourself and what you do. <span aria-hidden="true">*</span><textarea name="story_about" rows="4" minlength="10" maxlength="1500" data-editorial-required></textarea></label>
+              <label>What inspired you to start your business, creative journey or project? <span aria-hidden="true">*</span><textarea name="story_inspiration" rows="4" minlength="10" maxlength="1500" data-editorial-required></textarea></label>
+              <label>What has been your biggest challenge so far? <span aria-hidden="true">*</span><textarea name="story_challenge" rows="4" minlength="10" maxlength="1500" data-editorial-required></textarea></label>
+              <label>What are you most proud of? <span aria-hidden="true">*</span><textarea name="story_proud" rows="4" minlength="10" maxlength="1500" data-editorial-required></textarea></label>
+              <label>What makes your work or project different? <span aria-hidden="true">*</span><textarea name="story_different" rows="4" minlength="10" maxlength="1500" data-editorial-required></textarea></label>
+              <label>What are your ambitions for the future? <span aria-hidden="true">*</span><textarea name="story_ambitions" rows="4" minlength="10" maxlength="1500" data-editorial-required></textarea></label>
+              <label>What advice would you give someone wanting to follow a similar path? <span aria-hidden="true">*</span><textarea name="story_advice" rows="4" minlength="10" maxlength="1500" data-editorial-required></textarea></label>
+              <label>Anything else we should know? <small>Optional</small><textarea name="story_extra" rows="3" maxlength="1500"></textarea></label>
+              <label>Editorial photograph <small>Optional &middot; separate from your logo</small><input name="editorial_image" id="sp-editorial-image" type="file" accept="image/jpeg,image/png,image/webp"><small>A personal photo, a professional portrait, a photo that represents your work, or an extra project photo. JPG, PNG or WebP up to 5 MB after optimisation (longest side resized to 2,000 px). Only upload a photo you are allowed to share and that shows people who agree to appear.</small></label>
+              <div id="sp-editorial-image-preview" class="sp-submit-image-preview" aria-live="polite"></div>
+              <label class="sp-consent"><input name="editorial_consent" id="sp-editorial-consent" type="checkbox" data-editorial-required><span>If I am selected, I consent to Boztik publishing my approved story, my uploaded photograph and links to my website, social profiles and download pages on the Spotlight of the Week page and its archive. I understand that being considered does not guarantee selection, and that I will be asked to approve the final article before it is published.</span></label>
+            </div>
+          </fieldset>
+          <label class="sp-consent"><input name="consent" type="checkbox" required><span>I own or am authorised to submit this profile, images, music links, video links and download links. I consent to Boztik publishing the approved profile information and uploaded images, and linking to the external websites and download destinations I have provided. I understand that individual profiles display media as links to third-party platforms, while an approved featured showcase may offer official click-to-load YouTube, Twitch or Spotify previews. I have read the <a href="../../privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="../../terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a>.</span></label>
           <label class="sp-honeypot" aria-hidden="true">Company website<input name="company_website" tabindex="-1" autocomplete="off"></label>
           <button class="sp-button sp-button-primary" type="submit">Send profile for review</button>
           <p id="sp-submit-status" role="status" aria-live="polite"></p>
         </form>
-        <p class="sp-submit-email-fallback">Prefer email? <a href="mailto:boztiktech@gmail.com?subject=Boztik%20Spotlight%20profile%20submission">Contact the Spotlight team</a> and include the same profile details and images. Email submissions are also reviewed before publication.</p>
+        <p class="sp-submit-email-fallback">Please submit your application through our official online form. Email is available for general enquiries and assistance, but applications cannot be processed through email. <a href="mailto:boztiktech@gmail.com?subject=Boztik%20Spotlight%20enquiry">Email a general enquiry</a></p>
       </section>
     </div>
 
@@ -132,21 +160,32 @@
         <p class="sp-support-impact">Contributions help with server and hosting costs, image storage, bandwidth, maintenance and future improvements to Spotlight.</p>
         <p class="sp-support-thanks">There is no expectation to donate, and your contribution has no effect on whether an application is approved, how long a profile stays live or whether it is selected for a homepage feature. Thank you for considering supporting independent work.</p>
       </div>
-      <div class="sp-support-options" aria-label="Optional PayPal contribution amounts in US dollars">
+      <div class="sp-support-options" id="sp-support-options" aria-label="Optional one-off contribution in US dollars">
         <div class="sp-paypal-trust">
           <img src="https://www.paypalobjects.com/webstatic/icon/pp258.png" alt="PayPal" width="42" height="42" loading="lazy" decoding="async">
-          <span><strong>PayPal</strong><small>Contributions are processed through PayPal</small></span>
+          <span><strong>PayPal</strong><small>One-off &middot; US dollars &middot; made on PayPal&rsquo;s own site</small></span>
         </div>
-        <a class="sp-support-option" href="https://paypal.me/angry5p1c3/2" target="_blank" rel="noopener noreferrer"><span>$2</span><small>A small boost</small></a>
-        <a class="sp-support-option" href="https://paypal.me/angry5p1c3/5" target="_blank" rel="noopener noreferrer"><span>$5</span><small>Help us maintain</small></a>
-        <a class="sp-support-option" href="https://paypal.me/angry5p1c3/10" target="_blank" rel="noopener noreferrer"><span>$10</span><small>Support improvements</small></a>
-        <a class="sp-support-option" href="https://paypal.me/angry5p1c3/20" target="_blank" rel="noopener noreferrer"><span>$20</span><small>Make a bigger impact</small></a>
-        <a class="sp-support-custom" href="https://paypal.me/angry5p1c3" target="_blank" rel="noopener noreferrer"><span>Choose a custom amount</span><small>PayPal · USD · completely optional ↗</small></a>
-        <p class="sp-support-reference">If PayPal gives you the option to add a note, please use <strong>“Spotlight services”</strong> so we can identify your contribution correctly.</p>
+        <button type="button" class="sp-support-option" data-support-amount="2"><span>$2</span><small>A small boost</small></button>
+        <button type="button" class="sp-support-option" data-support-amount="5"><span>$5</span><small>Help us maintain</small></button>
+        <button type="button" class="sp-support-option" data-support-amount="10"><span>$10</span><small>Support improvements</small></button>
+        <form class="sp-support-custom-form" id="sp-support-custom-form" novalidate>
+          <label for="sp-support-custom-amount">Custom amount <small>USD, $1 to $500</small></label>
+          <div class="sp-support-custom-row"><span aria-hidden="true">$</span><input id="sp-support-custom-amount" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="7.50" aria-describedby="sp-support-custom-error"><button type="submit" class="sp-button">Continue</button></div>
+          <p id="sp-support-custom-error" class="sp-support-error" role="alert" hidden></p>
+        </form>
+        <p class="sp-support-reference">Supporting is optional and separate from your application: you can skip it, and your application is saved either way. Boztik cannot see whether a PayPal payment is completed, so nothing on this page confirms one. If PayPal lets you add a note, <strong>&ldquo;Spotlight services&rdquo;</strong> helps us recognise it.</p>
+        <button type="button" class="sp-button sp-support-skip" id="sp-support-skip" hidden>No thanks, skip support</button>
       </div>
+      <dialog class="sp-support-dialog" id="sp-support-dialog" aria-labelledby="sp-support-dialog-title">
+        <form method="dialog">
+          <h3 id="sp-support-dialog-title">Confirm your contribution</h3>
+          <p>You are about to open PayPal in a new tab to contribute <strong id="sp-support-dialog-amount"></strong> once. It is optional, one-off (no subscription) and has no effect on your application or on Spotlight selection.</p>
+          <div class="sp-support-dialog-actions"><button class="sp-button" value="cancel">Cancel</button><button class="sp-button sp-button-primary" id="sp-support-dialog-confirm" value="confirm">Continue to PayPal</button></div>
+        </form>
+      </dialog>
     </section>
   </main>
   <script defer src="../../js/pageview.js?v=4"></script>
-  <script type="module" src="./submit.js?v=10"></script>
+  <script type="module" src="./submit.js?v=12"></script>
 </body>
 </html>
