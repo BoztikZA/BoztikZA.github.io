@@ -36,7 +36,7 @@ async function courseProgress(env: Env, learner: Learner, slug: string) {
     attemptsUsed: number; attemptsRemaining: number | null; verificationAvailable: boolean; reapplicationStatus: string | null; activeElsewhere: boolean;
   } = null;
   if (course.attemptPolicy) {
-    const verificationAvailable = Boolean(env.LEARNING_EMAIL_HMAC_KEY?.trim() && env.EMAIL_PROVIDER_URL?.trim() && env.NOTIFY_EMAIL_FROM?.trim());
+    const verificationAvailable = Boolean(env.LEARNING_EMAIL_HMAC_KEY?.trim() && env.EMAIL_PROVIDER_URL?.trim() && env.NOTIFY_EMAIL_FROM?.trim() && env.EMAIL_PROVIDER_KEY?.trim());
     let verifiedEmail = false, attemptsUsed = 0, extraAttempts = 0, activeElsewhere = false;
     let reapplicationStatus: string | null = null;
     if (env.LEARNING_EMAIL_HMAC_KEY?.trim() && learner.email) {

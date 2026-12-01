@@ -358,6 +358,34 @@ await test("email verification is single-use, expires in 15 minutes, locks after
   }
 });
 
+await test("email verification readiness requires provider authentication", async () => {
+  env = makeEnv({ EMAIL_PROVIDER_URL: "https://api.resend.com/emails", NOTIFY_EMAIL_FROM: "Boztik Learning Hub <learning@boztik.com>" });
+  const l = await enrol(WORKPLACE, "Missing Provider Key Learner", { email: "missing-key@example.com" });
+  const me = await call("GET", "/api/learning/me", { token: l.token });
+  assert.equal(me.data.courses.find((course: any) => course.courseSlug === WORKPLACE).attemptPolicy.verificationAvailable, false);
+  assert.equal((await call("POST", "/api/learning/email/send", { token: l.token, body: { email: "missing-key@example.com" } })).status, 503);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_email_verifications").get().n, 0);
+});
+
+await test("failed email delivery clears its challenge so the learner can retry immediately", async () => {
+  env = makeEnv({ EMAIL_PROVIDER_URL: "https://api.resend.com/emails", NOTIFY_EMAIL_FROM: "Boztik Learning Hub <learning@boztik.com>", EMAIL_PROVIDER_KEY: "test-key" });
+  const originalFetch = globalThis.fetch;
+  let fail = true;
+  globalThis.fetch = (async () => new Response("provider unavailable", { status: fail ? 503 : 200 })) as typeof fetch;
+  try {
+    const l = await enrol(WORKPLACE, "Retry Email Learner", { email: "retry@example.com" });
+    const first = await call("POST", "/api/learning/email/send", { token: l.token, body: { email: "retry@example.com" } });
+    assert.equal(first.status, 503);
+    assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_email_verifications WHERE learner_id = (SELECT id FROM learning_learners WHERE public_ref = ?)").get(l.ref).n, 0);
+    fail = false;
+    const retry = await call("POST", "/api/learning/email/send", { token: l.token, body: { email: "retry@example.com" } });
+    assert.equal(retry.status, 200, JSON.stringify(retry.data));
+    assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_email_verifications WHERE learner_id = (SELECT id FROM learning_learners WHERE public_ref = ?)").get(l.ref).n, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 await test("attempts are limited per day, expired attempts cannot be submitted", async () => {
   const l = await enrol(); await completeAll(l.token, AI);
   for (let i = 0; i < 6; i++) {

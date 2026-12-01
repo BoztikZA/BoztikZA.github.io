@@ -17,14 +17,15 @@ function newCode(): string {
   const n = crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000;
   return String(n).padStart(6, "0");
 }
-function providerConfig(env: Env): { url: string; from: string; key?: string } {
+function providerConfig(env: Env): { url: string; from: string; key: string } {
   const raw = env.EMAIL_PROVIDER_URL?.trim();
   const from = env.NOTIFY_EMAIL_FROM?.trim();
-  if (!raw || !from) throw new HttpError(503, "email_delivery_unavailable", "Email verification is temporarily unavailable. Please try again later.");
+  const key = env.EMAIL_PROVIDER_KEY?.trim();
+  if (!raw || !from || !key) throw new HttpError(503, "email_delivery_unavailable", "Email verification is temporarily unavailable. Please try again later.");
   let url: URL;
   try { url = new URL(raw); } catch { throw new HttpError(503, "email_delivery_unavailable", "Email verification is temporarily unavailable. Please try again later."); }
   if (url.protocol !== "https:" || url.username || url.password) throw new HttpError(503, "email_delivery_unavailable", "Email verification is temporarily unavailable. Please try again later.");
-  return { url: url.toString(), from, key: env.EMAIL_PROVIDER_KEY?.trim() || undefined };
+  return { url: url.toString(), from, key };
 }
 
 export async function sendLearningEmailCode(env: Env, learner: Learner, emailInput: unknown): Promise<{ sent: boolean; verified?: boolean; emailHint: string; expiresInSeconds?: number }> {
@@ -69,7 +70,7 @@ export async function sendLearningEmailCode(env: Env, learner: Learner, emailInp
   ].join("\n");
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json", "Idempotency-Key": "learning-email-" + id };
-    if (key) headers.Authorization = "Bearer " + key;
+    headers.Authorization = "Bearer " + key;
     const response = await fetch(url, {
       method: "POST", headers,
       body: JSON.stringify({ from, to: email, subject: "Your Boztik Learning verification code", text: bodyText }),
@@ -80,6 +81,14 @@ export async function sendLearningEmailCode(env: Env, learner: Learner, emailInp
       throw new HttpError(503, "email_delivery_unavailable", "We could not send the verification email. Please try again shortly.");
     }
   } catch (error) {
+    // A failed provider request must not leave a challenge that blocks an immediate retry.
+    // Match the generated ID so cleanup cannot delete a newer concurrent challenge.
+    try {
+      await env.DB.prepare("DELETE FROM learning_email_verifications WHERE id = ? AND learner_id = ?")
+        .bind(id, learner.id).run();
+    } catch {
+      console.error("[learning] failed to clear an undelivered verification challenge");
+    }
     if (error instanceof HttpError) throw error;
     console.error("[learning] verification email delivery failed");
     throw new HttpError(503, "email_delivery_unavailable", "We could not send the verification email. Please try again shortly.");
