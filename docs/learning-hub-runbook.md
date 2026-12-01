@@ -75,7 +75,7 @@ The attempt ledger is pseudonymous personal data, not anonymous data. The public
 
 ## 3. Email configuration and Worker deployment
 
-Courses 4–6 require outbound email verification. Lessons remain readable if email is unavailable, but assessment start must fail closed.
+Courses 4–6 require outbound email verification before the final assessment. Courses 1–3 do not require this verification. Enrolment email and country fields are optional; entering an email during enrolment does not itself send a message or verify the address. The learner requests a code from the assessment verification panel after completing the required lessons. Lessons remain readable if email is unavailable, but assessment start must fail closed.
 
 The Learning Hub reuses the **existing shared outbound-email integration** already used by Spotlight and milestone notifications. Do not create a second email provider or a second set of credentials.
 
@@ -100,7 +100,7 @@ If LEARNING_EMAIL_HMAC_KEY already exists, keep it unchanged. If absent, generat
     node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
     npx wrangler secret put LEARNING_EMAIL_HMAC_KEY
 
-Copy the generated value only into the Wrangler secret prompt. Never paste it into chat, commit it, or put it in wrangler.toml. Keep it stable: changing it without a coordinated data migration breaks matching to existing verified-email identities.
+Copy the generated value only into the Wrangler secret prompt. Never paste it into chat, commit it, or put it in wrangler.toml. Keep it stable: changing it without a coordinated data migration breaks matching to existing verified-email identities. A key replacement is not a routine troubleshooting step. Before replacing a key, verify whether any rows exist in `learning_verified_emails`, `learning_learner_emails` or `learning_email_verifications`; if any exist, stop and plan a coordinated migration. A zero count in those tables means there are no current verified identities or pending challenges, but does not remove the need to preserve the key after identities are created.
 
 Only after migration 0026 is confirmed applied and email configuration and key are present:
 
@@ -132,9 +132,9 @@ After Pages deployment succeeds, check:
 - /deliver-v3/dashboard.html → sign in → Learning tab loads overview, courses, certificates, learner sessions, reapplications, contributions and storage.
 
 Run a controlled test learner journey:
-1. Enrol in a course that requires verified email.
-2. Request a verification code and confirm delivery, expiry and single-use behaviour.
-3. Complete lessons, start and pass the assessment, and claim the certificate.
+1. Enrol in a course that requires verified email (Courses 4–6); entering an email at enrolment alone does not send a code.
+2. Complete the required lessons, open the assessment verification panel, explicitly request a code and confirm delivery, expiry and single-use behaviour.
+3. Complete lessons, start and pass the assessment, and claim the certificate in the Learning Hub. Certificates are not automatically emailed.
 4. Download the certificate and open its public verification URL.
 5. Test administrator revocation and confirm public verification reports the certificate as revoked.
 6. Test a reapplication and a one-attempt admin allowance; confirm the allowance applies to the same verified email identity.
