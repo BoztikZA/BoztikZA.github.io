@@ -4,6 +4,22 @@ const BASE = (process.env.BASE || "http://localhost:8799").replace(/\/$/, "");
 const USER = process.env.E2E_USER;
 const PASS = process.env.E2E_PASS;
 
+let baseUrl;
+try {
+  baseUrl = new URL(BASE);
+} catch {
+  console.error(`\nInvalid E2E BASE URL: ${BASE}`);
+  console.error("Use a local URL such as http://localhost:8799.");
+  process.exit(2);
+}
+
+if (baseUrl.protocol !== "http:" || !["localhost", "127.0.0.1", "::1"].includes(baseUrl.hostname)) {
+  console.error(`\nUnsafe E2E target: ${BASE}`);
+  console.error("The E2E suite is destructive and is restricted to local loopback URLs.");
+  console.error("Use http://localhost:8799. Production and other network hosts are blocked.");
+  process.exit(2);
+}
+
 if (!USER || !PASS) {
   console.error("\nE2E setup incomplete: E2E_USER and E2E_PASS are required.");
   console.error("Set them to the LOCAL admin username/password configured in .dev.vars.");
@@ -23,7 +39,7 @@ try {
   console.error("Start the LOCAL Worker in a second terminal from deliver/worker-api:");
   console.error("  npx wrangler dev --local --port 8799 --var STORAGE_LIMIT_BYTES:5242880 --var ALLOWED_ORIGINS:http://localhost:8000");
   console.error("Also ensure local D1 migrations are applied: npm run db:migrate:local");
-  console.error("This test is designed for local Wrangler/Miniflare only; do not point BASE at production.");
+  console.error("The E2E suite cannot target production or any non-local host.");
   console.error(`Connection detail: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(2);
 }
