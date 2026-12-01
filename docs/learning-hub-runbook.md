@@ -134,7 +134,7 @@ After Pages deployment succeeds, check:
 Run a controlled test learner journey:
 1. Enrol in a course that requires verified email (Courses 4–6); entering an email at enrolment alone does not send a code.
 2. Complete the required lessons, open the assessment verification panel, explicitly request a code and confirm delivery, expiry and single-use behaviour.
-3. Complete lessons, start and pass the assessment, and claim the certificate. The learner claims and downloads the certificate in the Learning Hub; the system does not automatically email the certificate.
+3. Complete lessons, start and pass the assessment, and claim the certificate in the Learning Hub. Certificates are not automatically emailed.
 4. Download the certificate and open its public verification URL.
 5. Test administrator revocation and confirm public verification reports the certificate as revoked.
 6. Test a reapplication and a one-attempt admin allowance; confirm the allowance applies to the same verified email identity.
