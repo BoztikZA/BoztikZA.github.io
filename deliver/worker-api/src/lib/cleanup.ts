@@ -17,7 +17,7 @@ import {
   releaseReservation,
   releaseStoredPending,
 } from "./storage";
-import { processSpotlightEmailOutbox } from "./spotlight-email";
+import { enqueueSpotlightLifecycleEmails, processSpotlightEmailOutbox } from "./spotlight-email";
 import { AUTO_FEATURE_SECONDS, MAX_FEATURED_SLOTS } from "./spotlight-featured";
 import { redactArchivedProfile, removeEditorialImage, runSpotlightRetention, weeklyProtectedKeys, type RetentionReport } from "./spotlight-retention";
 import { runWeeklyTransition, type WeeklyTransitionReport } from "./spotlight-weekly";
@@ -490,6 +490,7 @@ export async function runMaintenance(env: Env): Promise<CronReport> {
   report.spotlight_expiry = await step("spotlight-expiry", () => cleanupSpotlightExpiry(env, 25));
   report.spotlight_retention = await step("spotlight-retention", () => runSpotlightRetention(env, 25));
   report.spotlight_weekly = await step("spotlight-weekly", () => runWeeklyTransition(env));
+  await step("spotlight-email-lifecycle", () => enqueueSpotlightLifecycleEmails(env));
   report.spotlight_emails = await step("spotlight-email-outbox", () => processSpotlightEmailOutbox(env, 10));
   report.abandoned = await step("abandoned", () => sweepAbandonedUploads(env));
   report.page_view_events_deleted = await step("page-view-event-retention", () => cleanupPageViewEvents(env));
