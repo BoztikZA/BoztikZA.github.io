@@ -50,6 +50,7 @@ async function featuredGrid(host) {
   } catch { host.hidden = true; }
 }
 
+// Both sections already hide themselves when their endpoints fail, so no extra probe is needed here.
 const w = document.querySelector("#sp-weekly-strip");
 if (w) weeklyStrip(w);
 const f = document.querySelector("#sp-featured-grid");

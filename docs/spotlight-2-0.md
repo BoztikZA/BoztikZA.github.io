@@ -132,3 +132,11 @@ curl -s "https://deliver-api.boztik.com/api/public/spotlight/support-link?amount
 * Applicant approval is recorded by the administrator after the applicant replies; there is no applicant-facing approval link (deliberately: no new tokens/flows).
 * The lifecycle email sweep also queues reminders for already-live listings on the first run after deployment.
 * Browser verification used Chromium against the real Worker code over an in-memory SQLite database (not Cloudflare's runtime, not production data, not a real email provider).
+
+## Merge-before-deploy safety (capability probe)
+
+The static site probes `GET https://deliver-api.boztik.com/api/public/spotlight/weekly` (`spotlight/v2-capability.js`). Editorial fields, the support panel and the weekly page controls only appear when the Worker answers `{ok:true,current:...}`. Until the Worker with migration 0027 is live, visitors see the existing 30-day listing form and an honest empty weekly page, so merging the branch to `main` before the Worker deploy does not break the live site. Activation order is unchanged: backup, migrate, deploy Worker, verify.
+
+## Email sender
+
+Spotlight emails use `SPOTLIGHT_EMAIL_FROM` if set (optional secret/var, must be a verified sender), otherwise `NOTIFY_EMAIL_FROM` (currently the Learning Hub sender). No address is invented.

@@ -29,3 +29,5 @@
 .sp-support-dialog-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:600px){.sp-editorial-categories{grid-template-columns:1fr}.sp-editorial-fields{padding:14px}.sp-support-custom-row{grid-template-columns:auto 1fr}.sp-support-custom-row button{grid-column:1/-1;width:100%}}
 @media(prefers-reduced-motion:reduce){.sp-editorial-categories label{transition:none}}
+/* `hidden` must win over the component display rules (used while the 2.0 Worker is not confirmed live). */
+.sp-editorial-fields[hidden],.sp-support-panel[hidden],.sp-donation-nudge-link[hidden]{display:none!important}

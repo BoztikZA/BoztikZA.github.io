@@ -1,5 +1,6 @@
 import { prepareSpotlightImage } from "../image-processing.js";
 import { DOWNLOAD_TYPE_META, safeDownloadUrl, cleanDownloadLabel } from "../downloads.js";
+import { spotlightV2Available } from "../v2-capability.js";
 
 const API = "https://deliver-api.boztik.com/api/public/spotlight/submit";
 const form = document.querySelector("#sp-submit-form");
@@ -32,6 +33,17 @@ function syncEditorial() {
 }
 editorialToggle?.addEventListener("change", syncEditorial);
 syncEditorial();
+
+// Until the 2.0 Worker is confirmed live, hide the 2.0-only sections (editorial application and support) so the form
+// behaves exactly as before and can never collect data the server would silently drop.
+const v2Only = [document.querySelector("#sp-editorial-fields"), document.querySelector(".sp-support-panel"), document.querySelector(".sp-donation-nudge-link")].filter(Boolean);
+v2Only.forEach(node => { node.hidden = true; });
+let v2Live = false;
+spotlightV2Available().then(ok => {
+  v2Live = ok;
+  v2Only.forEach(node => { node.hidden = !ok; });
+  if (!ok && editorialToggle) { editorialToggle.checked = false; syncEditorial(); }
+});
 
 editorialImage?.addEventListener("change", () => {
   if (editorialPreviewUrl) URL.revokeObjectURL(editorialPreviewUrl);
@@ -215,7 +227,7 @@ form.addEventListener("submit", async event => {
       downloadLinks.push(label ? { type, url, label } : { type, url });
     }
   }
-  const optedIn = Boolean(editorialToggle?.checked);
+  const optedIn = Boolean(v2Live && editorialToggle?.checked);
   const editorialFile = optedIn ? editorialImage?.files[0] : undefined;
   if (optedIn) {
     if (!form.querySelector('input[name="editorial_category"]:checked')) {

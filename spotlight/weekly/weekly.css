@@ -28,3 +28,5 @@
 .spw-main>*,.spw-feature{min-width:0}
 .spw-feature p,.spw-feature h1,.spw-feature h2{overflow-wrap:anywhere}
 .spw-main{grid-template-columns:minmax(0,1fr)}
+
+.spw-archive[hidden],.spw-cta[hidden]{display:none}

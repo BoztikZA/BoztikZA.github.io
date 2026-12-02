@@ -87,7 +87,8 @@ export async function processSpotlightEmailOutbox(
       continue;
     }
     const to = String(item.recipient || (TEAM_KINDS.has(item.kind) ? env.NOTIFY_EMAIL_TO || "" : item.contact_email) || "").trim();
-    const from = env.NOTIFY_EMAIL_FROM?.trim();
+    // Optional Spotlight-specific sender; falls back to the shared notification sender when unset.
+    const from = env.SPOTLIGHT_EMAIL_FROM?.trim() || env.NOTIFY_EMAIL_FROM?.trim();
     const url = env.EMAIL_PROVIDER_URL?.trim();
     if (!to || !from || !url) {
       await deferEmail(env, item.id, Number(item.attempts), "email_not_configured");

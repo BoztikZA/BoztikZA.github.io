@@ -69,6 +69,7 @@ async function newPage(captured: { submit?: any; support?: any[]; opened?: strin
       captured.submit = body;
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, message: "Queued", owner_token: "t".repeat(40) }) });
     }
+    if (url.endsWith("/api/public/spotlight/weekly")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, current: null, archive: [] }) });
     if (url.includes("/support-link")) {
       const sent = JSON.parse(route.request().postData() || "{}");
       (captured.support ||= []).push(sent);
@@ -91,6 +92,7 @@ async function fillBasics(page: any) {
 await test("editorial fields are hidden and not required until opted in", async () => {
   const captured = {}; const { page, ctx } = await newPage(captured);
   await page.goto(base + "/spotlight/submit/");
+  await page.waitForSelector("#sp-editorial-fields", { state: "visible" });
   assert.equal(await page.isHidden("#sp-editorial-body"), true);
   assert.equal(await page.$$eval("[data-editorial-required]", (e: any[]) => e.some(x => x.required)), false);
   await page.check("#sp-editorial-opt-in");
@@ -239,6 +241,31 @@ await test("weekly page shows an honest empty state when no feature is published
   await page.goto(base + "/spotlight/weekly/");
   await page.waitForSelector(".spw-empty");
   assert.match(await page.textContent("#spw-status") || "", /No previous winners yet/);
+  await ctx.close();
+});
+
+await test("Worker not live (probe fails): 2.0 sections hidden, no editorial data sent, regular application still works", async () => {
+  const captured: any = {};
+  const ctx = await browser.newContext(); const page = await ctx.newPage();
+  await ctx.route("**/*", (route: any) => {
+    const url = route.request().url();
+    if (url.startsWith(base)) return route.continue();
+    if (url.startsWith("https://deliver-api.boztik.com/api/public/spotlight/submit")) { captured.submit = route.request().postDataBuffer()?.toString("latin1") || ""; return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, message: "Queued", owner_token: "t".repeat(40) }) }); }
+    if (url.includes("/api/public/spotlight/weekly")) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ ok: false }) });
+    return route.abort();
+  });
+  await page.goto(base + "/spotlight/submit/");
+  await page.waitForTimeout(500);
+  assert.equal(await page.isVisible("#sp-editorial-fields"), false);
+  assert.equal(await page.isVisible(".sp-support-panel"), false);
+  await fillRequired(page);
+  await page.click('#sp-submit-form button[type="submit"]');
+  await page.waitForFunction(() => !(document.querySelector("#sp-submit-done") as any)?.hidden, null, { timeout: 15000 });
+  assert.doesNotMatch(captured.submit, /story_|editorial_/);
+  const w = await ctx.newPage();
+  await w.goto(base + "/spotlight/weekly/");
+  await w.waitForSelector(".spw-empty");
+  assert.equal(await w.isVisible(".spw-cta"), false);
   await ctx.close();
 });
 

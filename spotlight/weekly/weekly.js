@@ -2,6 +2,7 @@
 // the same allow-list validators as the rest of Spotlight, so a malicious article or URL cannot inject markup/script.
 import { downloadButtonsMarkup } from "../downloads.js";
 import { safeSocialUrl } from "../social-links.js";
+import { spotlightV2Available } from "../v2-capability.js";
 
 const API = "https://deliver-api.boztik.com/api/public/spotlight/weekly";
 const SLUG = /^[a-z0-9-]{3,120}$/;
@@ -134,6 +135,13 @@ async function loadArchive(first) {
 more.addEventListener("click", () => loadArchive(false));
 
 async function init() {
+  if (!(await spotlightV2Available())) {
+    // The Worker side of Spotlight 2.0 is not live (or unreachable): show an honest placeholder, no dead controls.
+    renderEmpty();
+    document.querySelector(".spw-archive")?.setAttribute("hidden", "");
+    document.querySelector(".spw-cta")?.setAttribute("hidden", "");
+    return;
+  }
   const wanted = new URLSearchParams(location.search).get("w");
   try {
     if (wanted && SLUG.test(wanted)) {
