@@ -2,7 +2,7 @@ name: Worker API checks
 
 on:
   push:
-    branches: [main, feature/boztik-spotlight, feat/learning-courses-4-6]
+    branches: [main, feature/boztik-spotlight, feat/learning-courses-4-6, 'fix/**']
     paths:
       - "deliver/worker-api/**"
       - "learning/**"

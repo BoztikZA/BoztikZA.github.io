@@ -55,5 +55,8 @@
   },
   "dependencies": {
     "pdf-lib": "1.17.1"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }
