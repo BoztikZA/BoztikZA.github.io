@@ -196,7 +196,7 @@ export async function enqueueSpotlightLifecycleEmails(env: Env, at = nowSec()): 
     `INSERT OR IGNORE INTO spotlight_email_outbox (id,profile_id,kind,ref,state,attempts,next_attempt_at,created_at)
      SELECT lower(hex(randomblob(16))),w.profile_id,'weekly_published',w.id,'pending',0,?,?
        FROM spotlight_weekly w JOIN spotlight_profiles p ON p.id=w.profile_id
-      WHERE w.status='published' AND w.applicant_approved_at IS NOT NULL
+      WHERE w.status IN ('published','archived') AND w.published_at IS NOT NULL AND w.applicant_approved_at IS NOT NULL
         AND p.redacted_at IS NULL AND p.contact_email IS NOT NULL AND p.contact_email<>''`,
     at, at,
   );
