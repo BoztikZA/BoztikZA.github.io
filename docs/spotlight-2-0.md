@@ -1,7 +1,6 @@
 # Boztik Spotlight 2.0: architecture, operations and release runbook
 
-Status: **feature branch `feature/spotlight-2-0`, not deployed.** Nothing in this document has been run against production.
-Production Worker, D1 database (`boztik-deliver`), R2 bucket (`boztik-deliveries`) and GitHub Pages are untouched.
+Status: **merged to `main` in commit `37f43caf4447e7e4efd13b2dae73fd62a79a31d0`.** The feature branch may remain for reference. Per the 2026-12-02 handover, the production Worker deployment and D1 migration `0027_spotlight_2.sql` are still outstanding; production state has not yet been independently verified. The frontend includes a capability probe and is designed to keep the new controls hidden until the Worker endpoint is ready.
 
 ## 1. What Spotlight 2.0 adds
 
@@ -74,19 +73,20 @@ npm run db:migrate:local              # wrangler local D1 apply of all migration
 
 The two browser suites are not part of `npm test` because CI (`worker-check.yml`) does not install a browser.
 
-## 10. Release runbook (production). Do not run until the independent review passes
+## 10. Release runbook (production)
 
-Preconditions: Cloudflare login/token with Workers + D1 edit for `boztik-deliver-api` / `boztik-deliver` (`npx wrangler login` or `CLOUDFLARE_API_TOKEN`). **Pages publishes only from `main` (push to `main`, or manual `workflow_dispatch`); there is no automatic Worker deploy workflow: the Worker is deployed manually.**
+**Repository state:** Spotlight 2.0 is already merged to `main` in commit `37f43caf4447e7e4efd13b2dae73fd62a79a31d0`. Do not merge the feature branch again. The static Pages frontend is therefore eligible to deploy from `main`; verify its Actions run and live smoke tests separately. The Worker is deployed manually and is not covered by the Pages workflow.
 
-**Order: backup, migrate, verify, deploy Worker, verify, merge to main, verify Pages, smoke test. Stop at the first failure. Never merge first.**
+**Preconditions:** complete an independent review of `src/lib/spotlight-*.ts` and `routes/spotlight-v2.ts`; have an authenticated Cloudflare session with Workers + D1 edit access for `boztik-deliver-api` / `boztik-deliver` (`npx wrangler login` or `CLOUDFLARE_API_TOKEN`). Never print or commit secrets.
+
+**Remaining production sequence: preflight, backup, migrate, verify migration, deploy Worker, verify API, run production smoke tests.** Stop at the first failure. Do not re-merge or change DNS.
 
 ```bash
 # 0. PRE-FLIGHT (read-only). Directory: repo root
-git fetch origin && git checkout feature/spotlight-2-0 && git pull --ff-only
-git merge --no-commit --no-ff origin/main   # main is ahead; resolve/inspect, run tests, then `git merge --abort` or commit via PR review
+git checkout main && git pull --ff-only origin main
 cd deliver/worker-api && npm ci && npm run typecheck && npm test
 npm run db:migrate:local
-npx wrangler d1 migrations list boztik-deliver --remote   # PRODUCTION, read-only: expect 0027 as the only pending migration
+npx wrangler d1 migrations list boztik-deliver --remote   # PRODUCTION, read-only: confirm 0027 is pending before proceeding
 
 # 1. BACKUP (production, read-only export). Directory: deliver/worker-api
 npx wrangler d1 export boztik-deliver --remote --output ../../backup-boztik-deliver-$(date +%Y%m%d-%H%M).sql
