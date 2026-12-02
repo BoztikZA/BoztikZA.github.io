@@ -259,7 +259,7 @@ function renderEmail(item: any): { subject: string; text: string } {
           `Hello ${name},`, "",
           "Your Spotlight of the Week feature is now live, with your approval:",
           SITE + "/spotlight/weekly/?w=" + encodeURIComponent(dash(item.weekly_slug)), "",
-          "It stays on the homepage for seven days and then remains in the permanent archive.", ...signoff,
+          "Your feature appears on the homepage until the end of its scheduled week, then remains available in the permanent archive.", ...signoff,
         ].join("\n"),
       };
     case "declined":
