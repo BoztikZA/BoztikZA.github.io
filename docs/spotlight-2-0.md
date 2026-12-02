@@ -133,9 +133,9 @@ curl -s "https://deliver-api.boztik.com/api/public/spotlight/support-link?amount
 * The lifecycle email sweep also queues reminders for already-live listings on the first run after deployment.
 * Browser verification used Chromium against the real Worker code over an in-memory SQLite database (not Cloudflare's runtime, not production data, not a real email provider).
 
-## Merge-before-deploy safety (capability probe)
+## Capability gate and safe activation
 
-The static site probes `GET https://deliver-api.boztik.com/api/public/spotlight/weekly` (`spotlight/v2-capability.js`). Editorial fields, the support panel and the weekly page controls only appear when the Worker answers `{ok:true,current:...}`. Until the Worker with migration 0027 is live, visitors see the existing 30-day listing form and an honest empty weekly page, so merging the branch to `main` before the Worker deploy does not break the live site. Activation order is unchanged: backup, migrate, deploy Worker, verify.
+The static site probes `GET https://deliver-api.boztik.com/api/public/spotlight/weekly` (`spotlight/v2-capability.js`). Editorial fields, the support panel and the weekly page controls only appear when the Worker answers `{ok:true,current:...}`. Because the frontend is already merged to `main`, this gate is the protection while the production Worker and migration are brought online: visitors should continue seeing the existing 30-day listing form until the new API is ready. Activation order: backup, migrate, verify migration, deploy Worker, verify API, then run production smoke tests.
 
 ## Email sender
 
