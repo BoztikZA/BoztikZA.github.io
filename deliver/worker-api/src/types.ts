@@ -32,7 +32,9 @@ export interface Env {
   EMAIL_PROVIDER_URL?: string;     // outbound email HTTP API endpoint
   EMAIL_PROVIDER_KEY?: string;     // API key for that endpoint
 
-  // Boztik Learning Hub (all optional; the Hub works without any of them except AUTH_TOKEN_SALT).
+  // Boztik Learning Hub: core lessons and progress work without email settings.
+  // Courses 4–6 assessment starts require LEARNING_EMAIL_HMAC_KEY plus the shared
+  // EMAIL_PROVIDER_URL, NOTIFY_EMAIL_FROM and EMAIL_PROVIDER_KEY settings.
   // PayPal contributions stay OFF until every PAYPAL_* value is set AND LEARNING_CONTRIBUTIONS_ENABLED="1".
   // PAYPAL_ENV defaults to "sandbox"; "live" must be set deliberately. See docs/learning-hub-runbook.md.
   PAYPAL_CLIENT_ID?: string;       // secret

@@ -51,18 +51,36 @@ random per-tab session identifier, a derived referrer category, and validated UT
 removed after 90 days. Apply migration `0007_traffic_source_visits.sql` locally with `npm run db:migrate:local`.
 
 ## Local development & tests
-Create `.dev.vars` (git-ignored) with the three secret names, then:
+
+The API E2E suite runs only against a **local Wrangler/Miniflare Worker**. It does not start Wrangler itself and must never be pointed at the production API.
+
+1. Create a git-ignored `.dev.vars` in this directory with local-only values for `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, and `AUTH_TOKEN_SALT`. Generate a password hash with `node scripts/hash-password.mjs` and a local salt with `node scripts/hash-password.mjs --salt`. Keep these values out of Git.
+2. Apply the schema to the local D1 database: `npm run db:migrate:local`.
+3. Start Wrangler in terminal 1:
+   ```powershell
+   npx wrangler dev --local --port 8799 --var STORAGE_LIMIT_BYTES:5242880 --var ALLOWED_ORIGINS:http://localhost:8000
+   ```
+4. In terminal 2, from this directory, set the same local username and plaintext password used to create the hash in `.dev.vars`, then run:
+   ```powershell
+   $env:BASE = "http://localhost:8799"
+   $env:E2E_USER = "admin@boztik.test"
+   $env:E2E_PASS = "your-local-test-password"
+   npm run test:e2e
+   ```
+
+The E2E command now performs a preflight first and gives a clear setup error if the local server or credentials are missing. It does not connect to or modify production. The normal E2E suite intentionally deletes test deliveries and edits the local storage ledger, so use only the local Miniflare database.
+
+For the real 3 GiB boundary check, stop Wrangler and restart it **without** the `STORAGE_LIMIT_BYTES` override. In terminal 2, set `$env:E2E_HARD = "1"` and run `npm run test:e2e`. This hard-mode test edits the local storage ledger; never run it against production.
+
+Other checks:
 ```bash
-npm run db:migrate:local
-npx wrangler dev --local --port 8787 --var STORAGE_LIMIT_BYTES:5242880 --var ALLOWED_ORIGINS:http://localhost:8000
-BASE=http://localhost:8787 E2E_USER=<user> E2E_PASS=<pass> npm run test:e2e        # API suite
-node scripts/milestone-test.mts                                                   # unit tests for milestone rules
-node scripts/traffic-source-test.mts                                             # isolated source attribution tests
-node scripts/client-contract.mjs                                                    # real frontend modules vs the Worker
-npm run test:spotlight                                                             # Spotlight storage, API, and manager regression tests
-npm run test:spotlight-email                                                      # Spotlight notification outbox retries
-# real 3 GiB boundary: restart WITHOUT the STORAGE_LIMIT_BYTES override, then E2E_HARD=1 ... npm run test:e2e
+node scripts/milestone-test.mts
+node scripts/traffic-source-test.mts
+node scripts/client-contract.mjs
+npm run test:spotlight
+npm run test:spotlight-email
 ```
+
 Note: under `wrangler dev` signed URLs carry the route hostname (`deliver-api.boztik.com`); the tests rewrite it.
 
 Spotlight lifecycle and upload behaviour is defined by migrations `0018_spotlight_lifecycle.sql` through

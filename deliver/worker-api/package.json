@@ -10,7 +10,7 @@
     "db:migrate:local": "wrangler d1 migrations apply boztik-deliver --local",
     "db:migrate:remote": "wrangler d1 migrations apply boztik-deliver --remote",
     "hash-password": "node scripts/hash-password.mjs",
-    "test:e2e": "node scripts/e2e.mjs",
+    "test:e2e": "node scripts/e2e-preflight.mjs && node scripts/e2e.mjs",
     "test:unit": "node scripts/milestone-test.mts",
     "test:delivery-list": "tsx scripts/delivery-list-params-test.mts",
     "test:retention": "node scripts/page-view-retention-test.mts",

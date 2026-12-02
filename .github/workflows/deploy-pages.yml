@@ -53,6 +53,9 @@ jobs:
             guide-overedited-look.html guide-photo-restoration.html guides.html \
             guide-layers-and-masks.html guide-image-resolution-dpi.html guide-jpeg-png-tiff.html guide-scanning-old-photos.html \
             guide-natural-portrait-retouching.html guide-faded-photo-colour-correction.html \
+            guide-logo-design-brief.html guide-logo-typography.html guide-logo-colour.html \
+            guide-logo-variations.html guide-logo-file-formats.html guide-logo-brand-guidelines.html \
+            guide-prepare-photos-for-print.html guide-photo-colour-management.html guide-sharpening-and-noise-reduction.html \
             image-inspector.html portfolio.html privacy.html services.html support.html \
             terms.html spotlight.html *.css CNAME robots.txt ads.txt sitemap.xml .nojekyll _site/
 
