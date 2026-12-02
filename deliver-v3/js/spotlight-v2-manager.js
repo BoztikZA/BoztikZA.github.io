@@ -157,7 +157,7 @@ export function createSpotlightV2Manager({ api, fetchBlob, getProfiles, reload, 
       <p class="cc-card-desc">Edits to a scheduled feature return it to draft and clear nothing else; re-schedule afterwards. Write in your own words; the applicant approves the final version.</p>
       <label>Headline<input name="headline" maxlength="140" value="${esc(feature.headline)}"></label>
       <label>Tagline<input name="tagline" maxlength="160" value="${esc(feature.tagline)}"></label>
-      <label>Intro<textarea name="intro" rows="3" maxlength="1200">${esc(feature.intro)}</textarea></label>
+      <label>Intro<textarea name="intro" rows="3" maxlength="800">${esc(feature.intro)}</textarea></label>
       ${sections.map((s, i) => `<fieldset><legend>Section ${i + 1}</legend><label>Heading<input name="heading_${i}" maxlength="120" value="${esc(s.heading)}"></label><label>Body<textarea name="body_${i}" rows="4" maxlength="4000">${esc(s.body)}</textarea></label></fieldset>`).join("")}
       <div class="sp-v2-actions"><button class="cc-btn sp-approve" type="submit">Save draft</button><button class="cc-btn" type="button" data-act="close-edit">Close</button></div></form>`;
   }

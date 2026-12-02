@@ -232,11 +232,15 @@ export async function editWeekly(env: Env, id: string, input: EditInput): Promis
     slug = `${category}-${slugify(row.display_name)}-${row.week_start}`;
   }
   const t = nowSec();
-  // Any content change invalidates a previous approval of the SCHEDULE (not the applicant's approval): back to draft.
+  // Approval covers the exact copy the applicant saw. If ANY public content actually changes, the recorded approval is
+  // cleared and the entry returns to draft, so changed copy can never go live under an earlier approval.
+  const changed = headline !== row.headline || intro !== row.intro || tagline !== row.tagline || article !== row.article || category !== row.category;
   const result = await env.DB.prepare(
-    `UPDATE spotlight_weekly SET headline=?,intro=?,tagline=?,article=?,category=?,slug=?,status='draft',starts_at=NULL,ends_at=NULL,updated_at=?
+    `UPDATE spotlight_weekly SET headline=?,intro=?,tagline=?,article=?,category=?,slug=?,status='draft',starts_at=NULL,ends_at=NULL,
+            applicant_approved_at=CASE WHEN ? THEN NULL ELSE applicant_approved_at END,
+            applicant_approval_note=CASE WHEN ? THEN NULL ELSE applicant_approval_note END,updated_at=?
       WHERE id=? AND status IN ('draft','scheduled')`,
-  ).bind(headline, intro, tagline, article, category, slug, t, id).run();
+  ).bind(headline, intro, tagline, article, category, slug, changed ? 1 : 0, changed ? 1 : 0, t, id).run();
   if ((result.meta.changes || 0) !== 1) throw new HttpError(409, "weekly_changed", "This feature changed while you were editing. Refresh and try again.");
   return weeklyAdminDto(await env.DB.prepare("SELECT * FROM spotlight_weekly WHERE id=?").bind(id).first<any>());
 }

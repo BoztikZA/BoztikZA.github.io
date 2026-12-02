@@ -45,7 +45,7 @@ export async function redactArchivedProfile(env: Env, profileId: string): Promis
     env.DB.prepare(
       `UPDATE spotlight_profiles
           SET contact_email='',owner_token_hash=NULL,info_request_note=NULL,info_response_note=NULL,
-              editorial_story=NULL,redacted_at=?,updated_at=?
+              editorial_story=NULL,website_url=NULL,social_links='{}',download_links=NULL,redacted_at=?,updated_at=?
         WHERE id=? AND status='archived' AND redacted_at IS NULL`,
     ).bind(t, t, profileId),
     env.DB.prepare(

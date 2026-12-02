@@ -322,7 +322,15 @@ await test("editing scheduled copy returns it to draft; replacing the candidate 
   await editWeekly(env, draft.id, { headline: "Headline" });
   await recordApplicantApproval(env, draft.id, "ok");
   await scheduleWeekly(env, draft.id);
-  assert.equal((await editWeekly(env, draft.id, { intro: "Edited after scheduling" })).status, "draft", "approved schedule cannot change silently");
+  const same = await editWeekly(env, draft.id, { headline: "Headline" });
+  assert.ok(same.applicant_approved_at, "re-saving identical copy keeps the approval");
+  await scheduleWeekly(env, draft.id);
+  const edited = await editWeekly(env, draft.id, { intro: "Edited after scheduling" });
+  assert.equal(edited.status, "draft", "approved schedule cannot change silently");
+  assert.equal(edited.applicant_approved_at, null, "changed copy voids the applicant's approval of the earlier copy");
+  await assert.rejects(scheduleWeekly(env, draft.id), (e: any) => e.code === "applicant_approval_required");
+  await assert.rejects(publishWeeklyNow(env, draft.id), (e: any) => e.code === "applicant_approval_required");
+  await recordApplicantApproval(env, draft.id, "approved the edited copy");
   await scheduleWeekly(env, draft.id);
   const replaced = await selectWeeklyCandidate(env, { weekStart: week, profileId: second, actor: "t" });
   assert.equal(replaced.id, draft.id, "one row per week");
@@ -368,6 +376,7 @@ await test("expiry keeps an archived tombstone, deletes images, redacts personal
   assert.equal(row.display_name, "Studio 1"); assert.ok(row.description); assert.equal(row.category, "creator");
   assert.equal(row.contact_email, ""); assert.equal(row.owner_token_hash, null);
   assert.equal(row.info_request_note, null); assert.equal(row.info_response_note, null); assert.equal(row.editorial_story, null);
+  assert.equal(row.website_url, null); assert.equal(row.social_links, "{}"); assert.equal(row.download_links, null);
   assert.equal(row.editorial_image_key, null); assert.equal(row.image_key, null);
   assert.ok(row.archived_at && row.redacted_at);
   assert.equal((db.raw.prepare("SELECT recipient FROM spotlight_email_outbox WHERE id='o1'").get() as any).recipient, null);
