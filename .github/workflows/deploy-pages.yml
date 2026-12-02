@@ -57,7 +57,7 @@ jobs:
             guide-logo-variations.html guide-logo-file-formats.html guide-logo-brand-guidelines.html \
             guide-prepare-photos-for-print.html guide-photo-colour-management.html guide-sharpening-and-noise-reduction.html \
             image-inspector.html portfolio.html privacy.html services.html support.html \
-            terms.html spotlight.html *.css CNAME robots.txt ads.txt sitemap.xml .nojekyll _site/
+            terms.html spotlight.html *.css CNAME robots.txt ads.txt sitemap.xml llms.txt .nojekyll _site/
 
       # Validate the exact folder that will be uploaded, not just files in the source tree.
       - name: Validate staged Pages artifact
