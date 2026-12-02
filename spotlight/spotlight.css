@@ -162,3 +162,7 @@
 
 /* Keep the Spotlight directory hero concise on small screens. */
 @media(max-width:600px){.sp-hero{min-height:460px}.sp-hero .sp-wrap{padding:54px 0}}
+
+
+/* Shared destination links in the Spotlight footer. */
+.sp-footer-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}.sp-footer-links a{font-size:.68rem;letter-spacing:.06em}@media(max-width:600px){.sp-footer-links{width:100%;gap:12px 16px}}

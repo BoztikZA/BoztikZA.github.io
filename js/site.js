@@ -38,6 +38,37 @@
     else links.append(spotlightLink);
   }
 
+
+  /* Consistent public-site footer destinations. Guides and Learning Hub are
+     separate destinations; keep both labels explicit and add links only once. */
+  document.querySelectorAll('.footer-links').forEach((footer) => {
+    const findLink = (href) => Array.from(footer.querySelectorAll('a')).find((a) => {
+      const value = (a.getAttribute('href') || '').replace(/^\.\//, '').replace(/^\//, '');
+      return value === href || value.endsWith('/' + href);
+    });
+    let guidesLink = findLink('guides.html');
+    if (guidesLink) guidesLink.textContent = 'Guides';
+    let learningLink = findLink('learning/');
+    if (!learningLink) {
+      learningLink = document.createElement('a');
+      learningLink.href = '/learning/';
+      learningLink.textContent = 'Learning Hub';
+      if (guidesLink) guidesLink.insertAdjacentElement('afterend', learningLink);
+      else footer.appendChild(learningLink);
+    } else learningLink.textContent = 'Learning Hub';
+    let spotlightLink = findLink('spotlight/');
+    if (!spotlightLink) {
+      spotlightLink = document.createElement('a');
+      spotlightLink.href = '/spotlight/';
+      spotlightLink.textContent = 'Spotlight';
+      learningLink.insertAdjacentElement('afterend', spotlightLink);
+    } else spotlightLink.textContent = 'Spotlight';
+    const currentPath = (window.location.pathname || '');
+    if (guidesLink && currentPath.endsWith('/guides.html')) guidesLink.setAttribute('aria-current', 'page');
+    if (learningLink && currentPath.indexOf('/learning/') === 0) learningLink.setAttribute('aria-current', 'page');
+    if (spotlightLink && currentPath.indexOf('/spotlight/') === 0) spotlightLink.setAttribute('aria-current', 'page');
+  });
+
   /*
    * Grouped desktop navigation.
    * The complete navigation remains in the HTML as a no-JavaScript fallback.
