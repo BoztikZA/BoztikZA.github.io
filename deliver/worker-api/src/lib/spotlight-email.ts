@@ -47,7 +47,7 @@ export async function processSpotlightEmailOutbox(
             p.display_name,p.category,p.tagline,p.contact_email,p.website_url,p.slug,p.decline_reason,
             p.info_request_note,p.info_response_note,
             p.status AS profile_status,p.application_status,p.listing_expires_at,p.redacted_at,p.editorial_status,
-            w.status AS weekly_status,w.applicant_approved_at AS weekly_approved_at,w.slug AS weekly_slug,
+            w.status AS weekly_status,w.applicant_approved_at AS weekly_approved_at,w.published_at AS weekly_published_at,w.slug AS weekly_slug,
             w.week_start AS weekly_week_start,w.category AS weekly_category
        FROM spotlight_email_outbox e
        JOIN spotlight_profiles p ON p.id=e.profile_id
@@ -149,7 +149,7 @@ export function skipReason(item: any, teamKind: boolean): string | null {
       return ["draft", "scheduled"].includes(item.weekly_status) && !item.weekly_approved_at ? null : "no_longer_awaiting_approval";
     case "weekly_published":
       // Critical rule: nothing is announced unless it is live AND the applicant's approval was recorded.
-      return item.weekly_status === "published" && item.weekly_approved_at ? null : "not_published_or_unapproved";
+      return ["published", "archived"].includes(item.weekly_status) && item.weekly_approved_at && item.weekly_published_at ? null : "not_published_or_unapproved";
     default:
       return null;
   }
