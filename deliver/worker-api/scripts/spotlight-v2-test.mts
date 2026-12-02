@@ -255,12 +255,14 @@ await test("midweek scheduling ends at the calendar week's Monday boundary, not 
   const { env, addProfile } = setup();
   const id = addProfile();
   const currentWeek = weekStartDate(t0);
-  const weekEnd = weekStartEpoch(currentWeek) + WEEK_SECONDS;
+  const weekStart = weekStartEpoch(currentWeek);
+  const weekEnd = weekStart + WEEK_SECONDS;
+  const scheduleAt = weekStart + 3 * 86400; // deterministic Thursday, regardless of the test runner's clock
   const draft = await selectWeeklyCandidate(env, { weekStart: currentWeek, profileId: id, actor: "t" });
   await editWeekly(env, draft.id, { headline: "A midweek feature" });
   await recordApplicantApproval(env, draft.id, "Applicant approved the final copy");
-  const scheduled = await scheduleWeekly(env, draft.id, t0);
-  assert.equal(scheduled.starts_at, t0, "a current-week feature starts at the scheduling time");
+  const scheduled = await scheduleWeekly(env, draft.id, scheduleAt);
+  assert.equal(scheduled.starts_at, scheduleAt, "a current-week feature starts at the scheduling time");
   assert.equal(scheduled.ends_at, weekEnd, "it must still end at next Monday 00:00 SAST");
   assert.ok(scheduled.ends_at - scheduled.starts_at < WEEK_SECONDS, "midweek scheduling must not extend the weekly slot");
 });
