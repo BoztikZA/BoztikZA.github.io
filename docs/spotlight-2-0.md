@@ -106,7 +106,7 @@ curl -s https://deliver-api.boztik.com/api/public/spotlight/weekly      # {"ok":
 curl -s https://deliver-api.boztik.com/api/public/spotlight/featured    # {"ok":true,"max":4,...}
 curl -s "https://deliver-api.boztik.com/api/public/spotlight/support-link?amount=5"   # https://paypal.me/angry5p1c3/5USD
 
-# 4. MERGE (publishes Pages) only after step 3 is verified, via reviewed PR into main.
+# 4. PAGES (already merged). Confirm the Pages Actions run for the main-branch merge succeeded; do not merge again.
 
 # 5. POST-DEPLOY SMOKE TESTS (browser)
 #  - /spotlight/ loads, directory + search work; /spotlight/weekly/ shows the empty state; sitemap lists /spotlight/weekly/
@@ -121,9 +121,9 @@ curl -s "https://deliver-api.boztik.com/api/public/spotlight/support-link?amount
 | Failure | Action |
 |---|---|
 | Migration fails | Nothing else is deployed. D1 migrations apply per file; inspect `wrangler d1 migrations list --remote`. Restore from the step 1 export only if data was damaged (it should not be). |
-| Migration OK, Worker deploy fails | Safe state: the **old Worker keeps running** and ignores the new schema. Fix and redeploy. Do not merge. |
-| Worker deployed but misbehaving | `npx wrangler rollback` (previous Worker version). The schema stays (harmless to the old Worker). The Pages site is unchanged until merge. |
-| Problem after merge | Revert the merge commit on `main` (Pages redeploys). The Worker can stay. New form fields are then simply absent. |
+| Migration OK, Worker deploy fails | Safe state: the **old Worker keeps running** and ignores the new schema. Fix and redeploy. The already-merged frontend remains capability-gated. |
+| Worker deployed but misbehaving | `npx wrangler rollback` (previous Worker version). The schema stays (harmless to the old Worker). The frontend capability probe should hide the new controls again. |
+| Problem with the merged frontend | If needed, revert the Spotlight 2.0 merge commit on `main` (Pages redeploys). The Worker can stay on the additive schema; assess data implications before any database restore. |
 | Need to undo the schema | Not supported without data loss; use the step 1 backup / Time Travel to a pre-migration bookmark and accept loss of post-migration data. |
 
 ## 11. Known limitations / notes for reviewers
