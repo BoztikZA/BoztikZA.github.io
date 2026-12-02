@@ -155,7 +155,8 @@ await test("publication email: once, with the public link, only after approval a
   reset(); const { env, profile, weekly, outbox } = setup(); const p = profile({ listing_expires_at: now() + 25 * 86400 });
   weekly(p, { week_start: "2027-05-03", status: "published", applicant_approved_at: now() - 100, published_at: now() - 50, slug: "creator-studio-2027-05-03", starts_at: now(), ends_at: now() + 604800 });
   await enqueueSpotlightLifecycleEmails(env); await enqueueSpotlightLifecycleEmails(env); await processSpotlightEmailOutbox(env, 10);
-  assert.equal(sent.length, 1); assert.match(sent[0].text, /https:\/\/www\.boztik\.com\/spotlight\/weekly\/\?w=creator-studio-2027-05-03/);\n  assert.match(sent[0].text, /until the end of its scheduled week/);\n  assert.doesNotMatch(sent[0].text, /stays on the homepage for seven days/);
+  assert.equal(sent.length, 1); assert.match(sent[0].text, /https:\/\/www\.boztik\.com\/spotlight\/weekly\/\?w=creator-studio-2027-05-03/);  assert.match(sent[0].text, /until the end of its scheduled week/);
+  assert.doesNotMatch(sent[0].text, /stays on the homepage for seven days/);
   assert.equal(outbox("weekly_published").length, 1);
 });
 
