@@ -262,18 +262,18 @@ function assertPublishable(row: any): void {
 }
 
 /** Schedule for the week's Monday 00:00 SAST (or the next cron tick if that moment has passed). */
-export async function scheduleWeekly(env: Env, id: string): Promise<any> {
+export async function scheduleWeekly(env: Env, id: string, at = nowSec()): Promise<any> {
   const row = await env.DB.prepare("SELECT * FROM spotlight_weekly WHERE id=?").bind(id).first<any>();
   if (!row) throw new HttpError(404, "weekly_not_found", "Weekly feature not found.");
   if (!["draft", "scheduled"].includes(row.status)) throw new HttpError(409, "weekly_locked", "Only a draft can be scheduled.");
   assertPublishable(row);
-  const t = nowSec();
+  const t = at;
   const weekEnd = weekStartEpoch(row.week_start) + WEEK_SECONDS;
   if (weekEnd <= t) throw new HttpError(422, "week_in_past", "That week has already ended.");
   const startsAt = Math.max(weekStartEpoch(row.week_start), t);
   const result = await env.DB.prepare(
     "UPDATE spotlight_weekly SET status='scheduled',starts_at=?,ends_at=?,updated_at=? WHERE id=? AND status IN ('draft','scheduled') AND applicant_approved_at IS NOT NULL",
-  ).bind(startsAt, startsAt + WEEK_SECONDS, t, id).run();
+  ).bind(startsAt, weekEnd, t, id).run();
   if ((result.meta.changes || 0) !== 1) throw new HttpError(409, "weekly_changed", "This feature changed. Refresh and try again.");
   return weeklyAdminDto(await env.DB.prepare("SELECT * FROM spotlight_weekly WHERE id=?").bind(id).first<any>());
 }
