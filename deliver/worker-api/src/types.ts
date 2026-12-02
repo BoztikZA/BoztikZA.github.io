@@ -27,7 +27,8 @@ export interface Env {
   // The rest are secrets, never committed. See README "Email notifications".
   MILESTONE_EMAILS_ENABLED?: string;
   NOTIFY_EMAIL_TO?: string;        // owner / admin recipient address
-  NOTIFY_EMAIL_FROM?: string;      // verified sender address
+  NOTIFY_EMAIL_FROM?: string;
+  SPOTLIGHT_EMAIL_FROM?: string;      // verified sender address
   EMAIL_PROVIDER_URL?: string;     // outbound email HTTP API endpoint
   EMAIL_PROVIDER_KEY?: string;     // API key for that endpoint
 

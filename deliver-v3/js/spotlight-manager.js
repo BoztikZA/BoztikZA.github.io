@@ -2,6 +2,7 @@ import { config } from "./config.js";
 import { authHeaders, getSession, onAuthChange } from "./auth.js";
 import { prepareSpotlightImage } from "../../spotlight/image-processing.js";
 import { DOWNLOAD_TYPE_META, safeDownloadUrl, cleanDownloadLabel, normaliseDownloadLinks } from "../../spotlight/downloads.js";
+import { createSpotlightV2Manager } from "./spotlight-v2-manager.js?v=1";
 import { createFeaturedPanel } from "./spotlight-featured-panel.js?v=2";
 import { spotlightProfileSaveRequest, normaliseWebsiteUrl, validateSpotlightDraft, publishGateState, describeSaveError } from "./spotlight-profile-request.mjs?v=2";
 
@@ -131,6 +132,17 @@ const featuredPanel = createFeaturedPanel({
   notify: message => { feedback.textContent = message; },
   anchor: list.closest(".cc-card"),
 });
+const v2Manager = createSpotlightV2Manager({
+  api,
+  fetchBlob: async path => {
+    const response = await fetch(config.apiBaseUrl + path, { headers: authHeaders(), cache: "no-store" });
+    if (!response.ok) throw new Error("Photo could not be loaded.");
+    return response.blob();
+  },
+  getProfiles: () => profiles,
+  reload: () => load({ silent: true }),
+  anchor: list.closest(".cc-card"),
+});
 featuredPanel.panel.addEventListener("spotlight-filter", event => { queueFilter = event.detail; render(); list.scrollIntoView({ behavior: "smooth", block: "start" }); });
 function renderFilterBar() {
   filterBar.innerHTML = QUEUE_FILTERS.map(([key, label]) => {
@@ -221,6 +233,7 @@ async function load({ silent = false } = {}) {
     profiles = Array.isArray(profilesResponse.profiles) ? profilesResponse.profiles : [];
     moderation = profilesResponse;
     render();
+    void v2Manager.load();
 
     // Analytics are secondary: keep profile creation and moderation usable if
     // the analytics endpoint is temporarily unavailable.

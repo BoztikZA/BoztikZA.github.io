@@ -1,5 +1,6 @@
 import { prepareSpotlightImage } from "../image-processing.js";
 import { DOWNLOAD_TYPE_META, safeDownloadUrl, cleanDownloadLabel } from "../downloads.js";
+import { spotlightV2Available } from "../v2-capability.js";
 
 const API = "https://deliver-api.boztik.com/api/public/spotlight/submit";
 const form = document.querySelector("#sp-submit-form");
@@ -9,7 +10,57 @@ const mainImage = document.querySelector("#sp-submit-main-image");
 const galleryImages = document.querySelector("#sp-submit-showcase-images");
 const previews = document.querySelector("#sp-submit-image-preview");
 const downloadsList = document.querySelector("#sp-submit-downloads-list");
+const SUPPORT_API = "https://deliver-api.boztik.com/api/public/spotlight/support-link";
+const editorialToggle = document.querySelector("#sp-editorial-opt-in");
+const editorialBody = document.querySelector("#sp-editorial-body");
+const editorialImage = document.querySelector("#sp-editorial-image");
+const editorialPreview = document.querySelector("#sp-editorial-image-preview");
+const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 let previewUrls = [];
+let editorialPreviewUrl = null;
+
+// ---- Spotlight of the Week (editorial) section ------------------------------------------------------------------
+// Fields are only required, validated and submitted while the applicant has opted in.
+function editorialFields() { return editorialBody ? Array.from(editorialBody.querySelectorAll("[data-editorial-required]")) : []; }
+function syncEditorial() {
+  if (!editorialToggle || !editorialBody) return;
+  const on = editorialToggle.checked;
+  editorialBody.hidden = !on;
+  editorialToggle.setAttribute("aria-expanded", String(on));
+  editorialFields().forEach(field => { field.required = on; });
+  editorialBody.querySelectorAll('input[name="editorial_category"]').forEach(radio => { radio.required = on; });
+}
+editorialToggle?.addEventListener("change", syncEditorial);
+syncEditorial();
+
+// Until the 2.0 Worker is confirmed live, hide the 2.0-only sections (editorial application and support) so the form
+// behaves exactly as before and can never collect data the server would silently drop.
+const v2Only = [document.querySelector("#sp-editorial-fields"), document.querySelector(".sp-support-panel"), document.querySelector(".sp-donation-nudge-link")].filter(Boolean);
+v2Only.forEach(node => { node.hidden = true; });
+let v2Live = false;
+spotlightV2Available().then(ok => {
+  v2Live = ok;
+  v2Only.forEach(node => { node.hidden = !ok; });
+  if (!ok && editorialToggle) { editorialToggle.checked = false; syncEditorial(); }
+});
+
+editorialImage?.addEventListener("change", () => {
+  if (editorialPreviewUrl) URL.revokeObjectURL(editorialPreviewUrl);
+  editorialPreviewUrl = null;
+  editorialPreview.replaceChildren();
+  const file = editorialImage.files[0];
+  if (!file) return;
+  editorialPreviewUrl = URL.createObjectURL(file);
+  const figure = document.createElement("figure");
+  const image = document.createElement("img");
+  image.src = editorialPreviewUrl;
+  image.alt = "Preview of editorial photograph";
+  const caption = document.createElement("figcaption");
+  caption.textContent = "Editorial photograph";
+  figure.append(image, caption);
+  editorialPreview.append(figure);
+});
 
 function createDownloadRow(type = "generic") {
   if (!downloadsList || downloadsList.children.length >= 10) return;
@@ -176,7 +227,33 @@ form.addEventListener("submit", async event => {
       downloadLinks.push(label ? { type, url, label } : { type, url });
     }
   }
+  const optedIn = Boolean(v2Live && editorialToggle?.checked);
+  const editorialFile = optedIn ? editorialImage?.files[0] : undefined;
+  if (optedIn) {
+    if (!form.querySelector('input[name="editorial_category"]:checked')) {
+      status.dataset.kind = "error";
+      status.textContent = "Choose the Spotlight of the Week category that fits you best.";
+      editorialBody.querySelector('input[name="editorial_category"]')?.focus();
+      return;
+    }
+    if (editorialFile && (!IMAGE_TYPES.includes(editorialFile.type) || editorialFile.size > MAX_SOURCE_BYTES)) {
+      status.dataset.kind = "error";
+      status.textContent = "Choose a JPG, PNG or WebP editorial photograph no larger than 20 MB before optimization.";
+      editorialImage.focus();
+      return;
+    }
+  }
   const payload = new FormData(form);
+  if (!optedIn) {
+    // Never send editorial data (or a stray photo) unless the applicant opted in.
+    for (const key of Array.from(payload.keys())) {
+      if (key.startsWith("story_") || key === "editorial_category" || key === "editorial_consent" || key === "editorial_image") payload.delete(key);
+    }
+    payload.delete("editorial_opt_in");
+  } else {
+    payload.set("editorial_opt_in", "1");
+    payload.delete("editorial_image");
+  }
   payload.set("website_url", website.value);
   payload.set("social_links", JSON.stringify(socialLinks));
   payload.set("download_links", JSON.stringify(downloadLinks));
@@ -187,12 +264,18 @@ form.addEventListener("submit", async event => {
     payload.set("main_image", optimized[0], optimized[0].name);
     payload.delete("showcase_images");
     optimized.slice(1).forEach(file => payload.append("showcase_images", file, file.name));
+    if (editorialFile) {
+      const editorial = await prepareSpotlightImage(editorialFile);
+      payload.set("editorial_image", editorial, editorial.name);
+    }
     const response = await fetch(API, { method: "POST", body: payload });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "We couldn't submit your profile. Please try again.");
     form.reset();
     if (downloadsList) downloadsList.replaceChildren();
     showPreviews();
+    editorialImage?.dispatchEvent(new Event("change"));
+    syncEditorial();
     status.dataset.kind = "success";
     status.textContent = data.message || "Thank you. Your profile and images are queued for human review; nothing is published until approved.";
     if (data.owner_token) showOwnerLink(data.owner_token, status.textContent);
@@ -256,4 +339,96 @@ form.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=f
 
 donationNudgeClose?.addEventListener("click", hideDonationNudge);
 
-window.addEventListener("pagehide", () => previewUrls.forEach(url => URL.revokeObjectURL(url)));
+window.addEventListener("pagehide", () => {
+  previewUrls.forEach(url => URL.revokeObjectURL(url));
+  if (editorialPreviewUrl) URL.revokeObjectURL(editorialPreviewUrl);
+});
+
+// ---- Optional voluntary support (PayPal) -----------------------------------------------------------------------
+// Entirely separate from the application: nothing here is submitted with the form, no payment is recorded and no
+// message ever claims one was received. The server validates the amount and returns the only URL we open.
+const supportDialog = document.querySelector("#sp-support-dialog");
+const supportAmountText = document.querySelector("#sp-support-dialog-amount");
+const supportConfirm = document.querySelector("#sp-support-dialog-confirm");
+const supportCustomForm = document.querySelector("#sp-support-custom-form");
+const supportCustomInput = document.querySelector("#sp-support-custom-amount");
+const supportCustomError = document.querySelector("#sp-support-custom-error");
+const supportSkip = document.querySelector("#sp-support-skip");
+let pendingSupport = null;
+
+function showSupportError(message) {
+  if (!supportCustomError) return;
+  supportCustomError.textContent = message;
+  supportCustomError.hidden = !message;
+}
+
+// Mirrors the server rule (parseSupportAmountUsd): $1 to $500, at most two decimals. The server re-validates.
+function parseClientAmount(text) {
+  const value = String(text).trim().replace(/^\$/, "");
+  if (!/^\d{1,4}(\.\d{1,2})?$/.test(value)) return { error: "Enter an amount in US dollars, for example 5 or 7.50." };
+  const cents = Math.round(Number(value) * 100);
+  if (cents < 100) return { error: "The minimum contribution is $1." };
+  if (cents > 50000) return { error: "The maximum contribution is $500." };
+  return { amount: value };
+}
+
+async function requestSupportLink(amount) {
+  const response = await fetch(SUPPORT_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ amount })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || typeof data.url !== "string") throw new Error(data.error || "We couldn't prepare that contribution. Please try again.");
+  const url = new URL(data.url);
+  if (url.protocol !== "https:" || url.hostname !== "paypal.me") throw new Error("Unexpected payment destination; nothing was opened.");
+  return data;
+}
+
+function openSupportDialog(amount) {
+  if (!supportDialog || typeof supportDialog.showModal !== "function") {
+    // No <dialog> support: use a native confirm so the step is never skipped.
+    if (window.confirm("Open PayPal in a new tab to contribute $" + amount + " USD once? This is optional and does not affect your application.")) confirmSupport(amount);
+    return;
+  }
+  pendingSupport = amount;
+  supportAmountText.textContent = "$" + amount + " USD";
+  supportDialog.showModal();
+}
+
+async function confirmSupport(amount) {
+  try {
+    const data = await requestSupportLink(amount);
+    const opened = window.open(data.url, "_blank", "noopener,noreferrer");
+    if (!opened) showSupportError("Your browser blocked the PayPal tab. Allow pop-ups for this page and try again.");
+    else if (supportSkip) supportSkip.hidden = false;
+  } catch (error) {
+    showSupportError(error.message);
+  }
+}
+
+document.querySelectorAll("[data-support-amount]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    showSupportError("");
+    const parsed = parseClientAmount(btn.dataset.supportAmount);
+    if (parsed.error) { showSupportError(parsed.error); return; }
+    openSupportDialog(parsed.amount);
+  });
+});
+
+supportCustomForm?.addEventListener("submit", event => {
+  event.preventDefault();
+  const parsed = parseClientAmount(supportCustomInput.value);
+  if (parsed.error) { showSupportError(parsed.error); supportCustomInput.focus(); return; }
+  showSupportError("");
+  openSupportDialog(parsed.amount);
+});
+
+supportDialog?.addEventListener("close", () => {
+  const confirmed = supportDialog.returnValue === "confirm" && pendingSupport;
+  const amount = pendingSupport;
+  pendingSupport = null;
+  supportDialog.returnValue = "";
+  if (confirmed) confirmSupport(amount);
+});
+supportSkip?.addEventListener("click", () => { supportSkip.hidden = true; showSupportError(""); });

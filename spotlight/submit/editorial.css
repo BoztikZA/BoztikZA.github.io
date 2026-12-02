@@ -1,0 +1,33 @@
+/* Spotlight 2.0: editorial (Spotlight of the Week) section of the application and the validated support panel. */
+.sp-editorial-fields{display:grid;gap:14px;margin:0;padding:18px;border:1px solid rgba(142,255,61,.22);border-radius:12px;background:rgba(142,255,61,.03)}
+.sp-editorial-fields>legend{padding:0 8px;font:800 .95rem "Plus Jakarta Sans",Inter,sans-serif;color:#f4f8f4}
+.sp-editorial-fields>p{margin:0;color:var(--sp-muted,#9aa89e);font-size:.8rem;line-height:1.7}
+.sp-editorial-body{display:grid;gap:16px}
+.sp-editorial-body[hidden]{display:none}
+.sp-editorial-note{padding:11px 13px;border-left:3px solid var(--sp-green,#8eff3d);background:rgba(255,255,255,.03);border-radius:0 8px 8px 0}
+.sp-editorial-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;border:0}
+.sp-editorial-categories>legend{grid-column:1/-1;padding:0;margin-bottom:6px;font-size:.78rem;font-weight:700;color:#dce5df}
+.sp-editorial-categories>small{grid-column:1/-1}
+.sp-editorial-categories label{display:grid!important;grid-template-columns:18px 1fr;gap:10px!important;align-items:start;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;cursor:pointer;transition:border-color .18s,background .18s}
+.sp-editorial-categories label:hover,.sp-editorial-categories label:has(input:checked){border-color:rgba(142,255,61,.6);background:rgba(142,255,61,.06)}
+.sp-editorial-categories input{min-height:18px;width:18px;accent-color:var(--sp-green,#8eff3d);margin:2px 0}
+.sp-editorial-categories strong,.sp-editorial-categories small{display:block}
+.sp-editorial-categories label:has(input:focus-visible){outline:3px solid rgba(142,255,61,.65);outline-offset:2px}
+.sp-support-options button.sp-support-option{width:auto;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.sp-support-custom-form{grid-column:1/-1;display:grid;gap:8px;padding:14px;border:1px solid rgba(0,156,222,.35);border-radius:10px;background:rgba(0,156,222,.055)}
+.sp-support-custom-form label{font-size:.8rem;font-weight:700;color:#9edfff}
+.sp-support-custom-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.sp-support-custom-row>span{color:#9edfff;font-weight:800}
+.sp-support-custom-row input{min-height:42px;border:1px solid rgba(255,255,255,.18);border-radius:7px;background:#0a1012;color:#fff;padding:8px 10px;font:600 .9rem Inter,sans-serif}
+.sp-support-custom-row button{width:auto;min-height:42px;padding:0 16px}
+.sp-support-error{margin:0;color:#ff9b9b;font-size:.76rem}
+.sp-support-skip{grid-column:1/-1;justify-self:start}
+.sp-support-dialog{max-width:min(440px,calc(100vw - 32px));padding:24px;border:1px solid rgba(142,255,61,.35);border-radius:14px;background:#0f1618;color:#f2f5f2}
+.sp-support-dialog::backdrop{background:rgba(0,0,0,.65)}
+.sp-support-dialog h3{margin:0 0 10px;font:800 1.15rem "Plus Jakarta Sans",Inter,sans-serif}
+.sp-support-dialog p{margin:0 0 18px;color:#c9d4cd;font-size:.85rem;line-height:1.7}
+.sp-support-dialog-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:600px){.sp-editorial-categories{grid-template-columns:1fr}.sp-editorial-fields{padding:14px}.sp-support-custom-row{grid-template-columns:auto 1fr}.sp-support-custom-row button{grid-column:1/-1;width:100%}}
+@media(prefers-reduced-motion:reduce){.sp-editorial-categories label{transition:none}}
+/* `hidden` must win over the component display rules (used while the 2.0 Worker is not confirmed live). */
+.sp-editorial-fields[hidden],.sp-support-panel[hidden],.sp-donation-nudge-link[hidden]{display:none!important}

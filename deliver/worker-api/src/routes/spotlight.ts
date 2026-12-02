@@ -12,6 +12,10 @@ import {
 } from "../lib/spotlight-media";
 import { checkedDownloadLinks, normalizeDownloadLinks } from "../lib/spotlight-downloads";
 import { reserveUpload, claimUpload, commitUpload, getPendingUpload, holdStoredUploadReservation, releaseReservation, releaseStoredPending, markUncertain, reconcileStorage } from "../lib/storage";
+import { EDITORIAL_SLOT, checkedEditorialStory, isEditorialCategory } from "../lib/spotlight-editorial";
+import { weeklyProtectedKeys } from "../lib/spotlight-retention";
+import { MAX_FEATURED_SLOTS, activeFeatured, addFeatured } from "../lib/spotlight-featured";
+import { handleSpotlightV2Admin, handleSpotlightV2Public } from "./spotlight-v2";
 import { assertSameSiteOrigin, checkPublicRate, error, json, readJson, requireJson, segments, wrap } from "./util";
 
 const CATEGORIES = new Set(["small-business","youtube","twitch","gaming","photography","design","music","creator","freelance","other"]);
@@ -209,7 +213,7 @@ function publicImageUrl(profileId: string, position?: number): string {
     + (position === undefined ? "" : "/" + position);
 }
 
-async function spotlightGalleryByProfile(env: Env, profileIds: string[]): Promise<Map<string, any[]>> {
+export async function spotlightGalleryByProfile(env: Env, profileIds: string[]): Promise<Map<string, any[]>> {
   const gallery = new Map<string, any[]>();
   if (!profileIds.length) return gallery;
   const placeholders = profileIds.map(() => "?").join(",");
@@ -268,6 +272,8 @@ export function publicDto(row: any, gallery: any[] = [], options: DtoOptions = {
 export function handleSpotlightPublic(request: Request, path: string, env: Env, ctx: ExecutionContext): Promise<Response> {
   return wrap(async () => {
     const seg = segments(path);
+    const v2 = await handleSpotlightV2Public(request, seg, env);
+    if (v2) return v2;
     if (request.method === "GET" && seg.length === 0) {
       checkPublicRate(request, env, "spotlight-list", 2);
       const requestUrl = new URL(request.url);
@@ -388,9 +394,10 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       let b: Record<string, any>;
       let mainImage: File | null = null;
       let showcaseImages: File[] = [];
+      let editorialImage: File | null = null;
       if (isMultipart) {
         const contentLength = Number(request.headers.get("Content-Length") || 0);
-        if (contentLength > 16 * 1024 * 1024) throw new HttpError(413, "submission_too_large", "All Spotlight images together must be no larger than 15 MB.");
+        if (contentLength > 21 * 1024 * 1024) throw new HttpError(413, "submission_too_large", "All Spotlight images together must be no larger than 20 MB.");
         const form = await request.formData();
         const value = (key: string) => form.get(key);
         let socialLinks: unknown = {};
@@ -410,14 +417,23 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
           category: value("category"), website_url: value("website_url"), contact_email: value("contact_email"),
           song_url: value("song_url"), video_url: value("video_url"), company_website: value("company_website"),
           consent: value("consent") === "on", social_links: socialLinks, download_links: downloadLinks,
+          editorial_opt_in: value("editorial_opt_in") === "on", editorial_category: value("editorial_category"),
+          editorial_consent: value("editorial_consent") === "on",
+          editorial_story: {
+            about: value("story_about"), inspiration: value("story_inspiration"), challenge: value("story_challenge"),
+            proud: value("story_proud"), different: value("story_different"), ambitions: value("story_ambitions"),
+            advice: value("story_advice"), extra: value("story_extra"),
+          },
         };
+        const editorialFile = value("editorial_image");
+        editorialImage = typeof File !== "undefined" && editorialFile instanceof File && editorialFile.size ? editorialFile : null;
         const primary = value("main_image");
         mainImage = typeof File !== "undefined" && primary instanceof File && primary.size ? primary : null;
         showcaseImages = form.getAll("showcase_images")
           .filter((file): file is File => typeof File !== "undefined" && file instanceof File && file.size > 0);
         if (showcaseImages.length > 2) throw new HttpError(422, "too_many_images", "Choose one main image and no more than two additional images.");
         if (!mainImage) throw new HttpError(422, "main_image_required", "Choose your main logo or profile image first.");
-        for (const file of [mainImage, ...showcaseImages]) {
+        for (const file of [mainImage, ...showcaseImages, ...(editorialImage ? [editorialImage] : [])]) {
           if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new HttpError(415, "invalid_image_type", "Choose JPG, PNG or WebP images.");
           if (file.size > 5 * 1024 * 1024) throw new HttpError(413, "image_too_large", "Each Spotlight image must be no larger than 5 MB.");
         }
@@ -439,6 +455,18 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(422, "invalid_email", "Enter a valid contact email, or leave the field blank.");
       if (b.website_url && !website) throw new HttpError(422, "invalid_url", "Website links must use HTTPS.");
       if (b.consent !== true) throw new HttpError(422, "consent_required", "Confirm that you own or are authorised to submit this profile.");
+      // Spotlight of the Week is optional. Its fields, consent and photograph are only read (and only required) when the
+      // applicant opts in; regular applicants are never blocked by, and nothing is stored from, the editorial section.
+      const editorialOptIn = b.editorial_opt_in === true;
+      let editorialCategory: string | null = null, editorialStory: string | null = null;
+      if (editorialOptIn) {
+        if (!isEditorialCategory(b.editorial_category)) throw new HttpError(422, "editorial_category_required", "Choose one Spotlight of the Week category.");
+        editorialCategory = b.editorial_category;
+        editorialStory = JSON.stringify(checkedEditorialStory(b.editorial_story));
+        if (b.editorial_consent !== true) throw new HttpError(422, "editorial_consent_required", "To be considered for Spotlight of the Week, please confirm you consent to your story and photographs being published if you are selected.");
+      } else {
+        editorialImage = null; // an editorial photograph without an opt-in is ignored, never stored
+      }
       const social: Record<string,string> = {};
       if (b.social_links && typeof b.social_links === "object" && !Array.isArray(b.social_links)) {
         for (const key of ["youtube","twitch","instagram","tiktok","facebook","linkedin","x","spotify","pinterest"]) {
@@ -459,13 +487,14 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
         `INSERT INTO spotlight_profiles
           (id,slug,display_name,tagline,description,category,contact_email,website_url,social_links,download_links,song_metadata,video_metadata,
            status,application_status,review_expires_at,review_unread,created_at,updated_at,
-           owner_token_hash,terms_version,terms_accepted_at)
-         SELECT ?,?,?,?,?,?,?,?,?,?,?,?,'pending','new',?,1,?,?,?,?,?
+           owner_token_hash,terms_version,terms_accepted_at,
+           editorial_opt_in,editorial_category,editorial_status,editorial_story,editorial_consent_at)
+         SELECT ?,?,?,?,?,?,?,?,?,?,?,?,'pending','new',?,1,?,?,?,?,?,?,?,?,?,?
           WHERE NOT EXISTS (
             SELECT 1 FROM spotlight_profiles
              WHERE contact_email=? AND lower(display_name)=lower(?) AND status<>'archived' AND created_at>=?
           )`,
-      ).bind(id,slug,displayName,tagline,description,category,email,website,JSON.stringify(social),downloadLinks.length ? JSON.stringify(downloadLinks) : null,song ? JSON.stringify(song) : null,video ? JSON.stringify(video) : null,timestamp + SPOTLIGHT_REVIEW_WINDOW_SECONDS,timestamp,timestamp,ownerTokenHash,SPOTLIGHT_TERMS_VERSION,timestamp,email,displayName,timestamp - SPOTLIGHT_DUPLICATE_WINDOW_SECONDS).run();
+      ).bind(id,slug,displayName,tagline,description,category,email,website,JSON.stringify(social),downloadLinks.length ? JSON.stringify(downloadLinks) : null,song ? JSON.stringify(song) : null,video ? JSON.stringify(video) : null,timestamp + SPOTLIGHT_REVIEW_WINDOW_SECONDS,timestamp,timestamp,ownerTokenHash,SPOTLIGHT_TERMS_VERSION,timestamp,editorialOptIn ? 1 : 0,editorialCategory,editorialOptIn ? "candidate" : "none",editorialStory,editorialOptIn ? timestamp : null,email,displayName,timestamp - SPOTLIGHT_DUPLICATE_WINDOW_SECONDS).run();
       if ((inserted.meta.changes || 0) === 0) {
         return json({
           ok: true,
@@ -492,6 +521,11 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
               method: "PUT", headers: { "Content-Type": file.type }, body: file,
             }), env, id, index + 1);
             await requireImageUpload(imageResponse);
+          }
+          if (editorialImage) {
+            await requireImageUpload(await uploadSpotlightImage(new Request(request.url, {
+              method: "PUT", headers: { "Content-Type": editorialImage.type }, body: editorialImage,
+            }), env, id, EDITORIAL_SLOT));
           }
         } catch (uploadError) {
           console.error("[spotlight] public submission image upload failed", uploadError);
@@ -636,6 +670,8 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
   return wrap(async () => {
     const actor = await requireSession(request, env);
     const seg = segments(path);
+    const v2 = await handleSpotlightV2Admin(request, seg, env, actor);
+    if (v2) return v2;
     // Explicit editorial action: publish ONE approved, published creator as the main featured creator.
     // Independent of review and approval, which never touch featured state.
     if (seg.length === 1 && seg[0] === "featured" && request.method === "PUT") {
@@ -647,29 +683,15 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
         throw new HttpError(422, "expected_current_required", "State which creator is being replaced (or null for none) so a stale screen cannot overwrite a newer choice.");
       }
       const expectedCurrent = b.expected_current_id === null ? null : clean(b.expected_current_id, 64);
-      const timestamp = now();
-      const target = await env.DB.prepare("SELECT * FROM spotlight_profiles WHERE id=?").bind(profileId).first<any>();
-      if (!target) return error("Profile not found", 404);
-      if (target.status !== "published" || !["approved", "published"].includes(String(target.application_status || ""))) {
-        throw new HttpError(422, "feature_requires_published", "Only an approved, published profile can be featured.");
+      // Spotlight 2.0: up to four concurrent placements (see lib/spotlight-featured.ts). This legacy endpoint now adds a
+      // manual placement; expected_current_id (when not null) must still be featured, and is the one replaced if all
+      // four slots are in use, so a stale screen cannot silently overwrite a newer choice.
+      const active = await activeFeatured(env);
+      if (expectedCurrent !== null && !active.some(slot => slot.id === expectedCurrent)) {
+        throw new HttpError(409, "featured_changed", "The featured placements changed since you opened this screen. Refresh and review before replacing.");
       }
-      if (target.listing_expires_at && Number(target.listing_expires_at) <= timestamp) {
-        throw new HttpError(409, "listing_expired", "This listing has expired and cannot be republished or featured.");
-      }
-      const current = await env.DB.prepare(
-        "SELECT id,display_name FROM spotlight_profiles WHERE status='published' AND featured_until>? AND (listing_expires_at IS NULL OR listing_expires_at>?) ORDER BY featured_until DESC, updated_at DESC LIMIT 1",
-      ).bind(timestamp,timestamp).first<any>();
-      if ((current?.id ?? null) !== expectedCurrent) {
-        throw new HttpError(409, "featured_changed", "The featured creator changed since you opened this screen. Refresh and review before replacing.");
-      }
-      await env.DB.batch([
-        retireFeaturedStatement(env, timestamp, profileId),
-        env.DB.prepare(
-          "UPDATE spotlight_profiles SET featured_until=?,updated_at=? WHERE id=? AND status='published' AND listing_expires_at>?",
-        ).bind(timestamp + 86400, timestamp, profileId, timestamp),
-        env.DB.prepare("UPDATE spotlight_rotation_state SET last_profile_id=?,next_rotation_at=?,updated_at=? WHERE id=1").bind(profileId,timestamp + 86400,timestamp),
-      ]);
-      return json({ ok: true, featured_id: profileId, replaced_id: current && current.id !== profileId ? current.id : null }, 200, { "Cache-Control": "no-store" });
+      const result = await addFeatured(env, { profileId, days: b.days, replaceId: active.length >= MAX_FEATURED_SLOTS ? expectedCurrent : null });
+      return json({ ok: true, featured_id: profileId, replaced_id: result.displaced_id, featured_until: result.featured_until }, 200, { "Cache-Control": "no-store" });
     }
     if (seg.length === 1 && seg[0] === "profile" && request.method === "POST") {
       requireJson(request);
@@ -735,6 +757,13 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
         awaiting_applicant:awaitingApplicant(r) && r.application_status === "under_review",
         gallery_positions:(gallery.get(r.id) || []).map((image: any) => Number(image.position)),
         invalid_social_links: invalidSocialLinkKeys(r.social_links),
+        // Spotlight 2.0 (additive): editorial application state, featured placement source and archive/redaction markers.
+        editorial_opt_in: Boolean(r.editorial_opt_in),
+        editorial_status: r.editorial_status || "none",
+        editorial_category: r.editorial_category || null,
+        featured_source: r.featured_source || null,
+        archived_at: r.archived_at ?? null,
+        redacted_at: r.redacted_at ?? null,
       }));
       return json({
         ok: true,
@@ -864,10 +893,18 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
       const updated = now();
       // Featured state only changes when this request says so explicitly (featured: true | false) or the profile is
       // unpublished. Saving, editing, approving or publishing a profile leaves the current featured creator alone.
-      const featured = status !== "published" ? null : b.featured === true ? updated + 86400 : b.featured === false ? null : old.featured_until;
+      // Spotlight 2.0: `featured: true` adds a manual placement AFTER the save (up to four slots, see addFeatured);
+      // it no longer retires the other featured profiles.
+      const featured = status !== "published" ? null : b.featured === true ? old.featured_until : b.featured === false ? null : old.featured_until;
       if (status === "published" && old.status === "published" && old.listing_expires_at
         && Number(old.listing_expires_at) <= updated && (b.status === "published" || b.featured === true)) {
         throw new HttpError(409, "listing_expired", "This listing has expired and cannot be republished or featured.");
+      }
+      if (status === "published" && b.featured === true) {
+        const active = await activeFeatured(env);
+        if (active.length >= MAX_FEATURED_SLOTS && !active.some(slot => slot.id === seg[1] || slot.source === "auto")) {
+          throw new HttpError(409, "featured_full", `All ${MAX_FEATURED_SLOTS} featured placements are in use. Remove or replace one first.`);
+        }
       }
       const nextApplicationStatus = status === "published" ? "published" : applicationStatus;
       // Feature rotation never changes the original 30-day listing expiry.
@@ -875,13 +912,7 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
         : old.status === "published" ? old.listing_expires_at
         : updated + SPOTLIGHT_TERM_SECONDS;
       const statements: D1PreparedStatement[] = [];
-      // Promoting this profile is the ONLY thing that retires the previous featured creator (same atomic batch).
-      // The previous creator stays published; they are only moved out of the featured slot.
-      if (b.featured === true) {
-        statements.push(retireFeaturedStatement(env, updated, seg[1]!));
-        statements.push(env.DB.prepare("UPDATE spotlight_rotation_state SET last_profile_id=?,next_rotation_at=?,updated_at=? WHERE id=1").bind(seg[1],updated + 86400,updated));
-      }
-      statements.push(
+            statements.push(
         env.DB.prepare(
           "UPDATE spotlight_profiles SET display_name=?,tagline=?,description=?,category=?,contact_email=?,website_url=?,social_links=?,download_links=?,song_metadata=?,video_metadata=?,status=?,application_status=?,review_expires_at=CASE WHEN ?='published' THEN NULL ELSE review_expires_at END,listing_expires_at=?,featured_until=?,updated_at=?,published_at=CASE WHEN ?='published' THEN COALESCE(published_at,?) ELSE published_at END WHERE id=?",
         ).bind(displayName,tagline,description,category,contactEmail,website,JSON.stringify(social),downloadLinks.length ? JSON.stringify(downloadLinks) : null,song ? JSON.stringify(song) : null,video ? JSON.stringify(video) : null,status,nextApplicationStatus,status,listingExpiresAt,featured,updated,status,updated,seg[1])
@@ -892,6 +923,7 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
         ).bind(ID(),seg[1],actor,applicationStatus,updated));
       }
       await env.DB.batch(statements);
+      if (status === "published" && b.featured === true) await addFeatured(env, { profileId: seg[1]!, days: b.featured_days });
       const row = await env.DB.prepare("SELECT * FROM spotlight_profiles WHERE id=?").bind(seg[1]).first<any>();
       return json({
         ok:true,
@@ -905,10 +937,13 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
       });
     }
     if (seg.length === 2 && seg[0] === "profile" && request.method === "DELETE") {
-      const old=await env.DB.prepare("SELECT image_key,image_size FROM spotlight_profiles WHERE id=?").bind(seg[1]).first<any>();
+      const old=await env.DB.prepare("SELECT image_key,image_size,editorial_image_key FROM spotlight_profiles WHERE id=?").bind(seg[1]).first<any>();
       if (!old) return error("Profile not found", 404);
       const galleryRows = await env.DB.prepare("SELECT image_key FROM spotlight_gallery_images WHERE profile_id=?").bind(seg[1]).all<any>();
-      const imageKeys = [old.image_key, ...(galleryRows.results || []).map((image: any) => image.image_key)].filter(Boolean);
+      const allKeys = [old.image_key, old.editorial_image_key, ...(galleryRows.results || []).map((image: any) => image.image_key)].filter(Boolean);
+      // Images an approved Spotlight of the Week archive entry references are a permanent public record: never delete them.
+      const keptKeys = await weeklyProtectedKeys(env, allKeys);
+      const imageKeys = allKeys.filter((key: string) => !keptKeys.has(key));
       for (const imageKey of imageKeys) {
         try {
           await env.BUCKET.delete(imageKey);
@@ -1055,13 +1090,13 @@ async function deleteSpotlightGalleryImage(env: Env, profileId: string, position
 
 async function deletePendingSpotlightSubmission(env: Env, profileId: string): Promise<void> {
   const profile = await env.DB.prepare(
-    "SELECT image_key FROM spotlight_profiles WHERE id=? AND status='pending'",
-  ).bind(profileId).first<{ image_key: string | null }>();
+    "SELECT image_key,editorial_image_key FROM spotlight_profiles WHERE id=? AND status='pending'",
+  ).bind(profileId).first<{ image_key: string | null; editorial_image_key: string | null }>();
   if (!profile) throw new HttpError(409, "submission_no_longer_pending", "The submitted profile is no longer pending review.");
   const gallery = await env.DB.prepare(
     "SELECT image_key FROM spotlight_gallery_images WHERE profile_id=?",
   ).bind(profileId).all<{ image_key: string }>();
-  const keys = [profile.image_key, ...(gallery.results || []).map(image => image.image_key)].filter((key): key is string => Boolean(key));
+  const keys = [profile.image_key, profile.editorial_image_key, ...(gallery.results || []).map(image => image.image_key)].filter((key): key is string => Boolean(key));
   for (const key of keys) {
     try {
       await env.BUCKET.delete(key);
@@ -1120,13 +1155,15 @@ async function rollbackSpotlightUpload(env: Env, uploadId: string, key: string, 
 
 export async function uploadSpotlightImage(request:Request,env:Env,profileId:string,position=0):Promise<Response>{
   if(!/^[a-f0-9]{20}$/i.test(profileId))return error("Profile not found",404);
-  if(!Number.isInteger(position)||position<0||position>2)return error("Image slot not found",404);
-  const profile=await env.DB.prepare("SELECT id,image_key,image_size,application_status FROM spotlight_profiles WHERE id=?").bind(profileId).first<any>();
+  if(!Number.isInteger(position)||!(position===EDITORIAL_SLOT||(position>=0&&position<=2)))return error("Image slot not found",404);
+  const profile=await env.DB.prepare("SELECT id,image_key,image_size,editorial_image_key,editorial_image_size,application_status FROM spotlight_profiles WHERE id=?").bind(profileId).first<any>();
   if(!profile)return error("Profile not found",404);
   if(["declined","expired"].includes(String(profile.application_status)))return error("This application is no longer accepting image changes.",409);
   const previous = position === 0
     ? profile
-    : await env.DB.prepare("SELECT image_key,image_size FROM spotlight_gallery_images WHERE profile_id=? AND position=?").bind(profileId,position).first<any>();
+    : position === EDITORIAL_SLOT
+      ? { image_key: profile.editorial_image_key, image_size: profile.editorial_image_size }
+      : await env.DB.prepare("SELECT image_key,image_size FROM spotlight_gallery_images WHERE profile_id=? AND position=?").bind(profileId,position).first<any>();
   const previousKey=previous?.image_key??null,previousSize=Number(previous?.image_size||0);
   const contentType=request.headers.get("Content-Type")||"";
   const type=contentType.split(";")[0]?.trim().toLowerCase()||"";
@@ -1175,6 +1212,8 @@ export async function uploadSpotlightImage(request:Request,env:Env,profileId:str
     const attachedAt=now();
     const attachStatement = position === 0
       ? env.DB.prepare("UPDATE spotlight_profiles SET image_key=?,image_size=?,image_content_type=?,updated_at=? WHERE id=? AND image_key IS ? AND application_status NOT IN ('declined','expired')").bind(key,bytes.length,type,attachedAt,profileId,previousKey)
+      : position === EDITORIAL_SLOT
+      ? env.DB.prepare("UPDATE spotlight_profiles SET editorial_image_key=?,editorial_image_size=?,editorial_image_content_type=?,updated_at=? WHERE id=? AND editorial_image_key IS ? AND application_status NOT IN ('declined','expired')").bind(key,bytes.length,type,attachedAt,profileId,previousKey)
       : env.DB.prepare("INSERT INTO spotlight_gallery_images(profile_id,position,image_key,image_size,image_content_type,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(profile_id,position) DO UPDATE SET image_key=excluded.image_key,image_size=excluded.image_size,image_content_type=excluded.image_content_type,created_at=excluded.created_at WHERE spotlight_gallery_images.image_key IS ? AND EXISTS (SELECT 1 FROM spotlight_profiles WHERE id=? AND application_status NOT IN ('declined','expired'))").bind(profileId,position,key,bytes.length,type,attachedAt,previousKey,profileId);
     const attachedResult=await env.DB.batch([
       attachStatement,
@@ -1210,6 +1249,8 @@ export async function uploadSpotlightImage(request:Request,env:Env,profileId:str
       try {
         current=position === 0
           ? await env.DB.prepare("SELECT image_key FROM spotlight_profiles WHERE id=?").bind(profileId).first<any>()
+          : position === EDITORIAL_SLOT
+          ? await env.DB.prepare("SELECT editorial_image_key AS image_key FROM spotlight_profiles WHERE id=?").bind(profileId).first<any>()
           : await env.DB.prepare("SELECT image_key FROM spotlight_gallery_images WHERE profile_id=? AND position=?").bind(profileId,position).first<any>();
       } catch (lookupError) {
         console.error("[spotlight] unable to verify image attachment after upload error",lookupError);

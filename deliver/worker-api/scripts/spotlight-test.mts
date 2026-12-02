@@ -228,18 +228,28 @@ class FakeD1 {
       return 1;
     }
     if (sql.includes("SET status='archived',application_status=")) {
-      const [applicationStatus, reviewExpiry, updatedAt, id, expectedApplicationStatus, expectedStatus] = args;
+      const [applicationStatus, archivedAt, reviewExpiry, updatedAt, id, expectedApplicationStatus, expectedStatus] = args;
       const profile = this.profiles.get(String(id));
       if (!profile || profile.application_status !== expectedApplicationStatus || profile.status !== expectedStatus) return 0;
       Object.assign(profile, {
         status: "archived",
         application_status: applicationStatus,
         featured_until: null,
+        archived_at: profile.archived_at ?? archivedAt,
         review_expires_at: profile.review_expires_at ?? reviewExpiry,
         updated_at: updatedAt,
       });
       return 1;
     }
+    if (sql.startsWith("UPDATE spotlight_profiles") && sql.includes("SET contact_email=''")) {
+      // Spotlight 2.0 redaction of an archived tombstone (personal data cleared, record kept).
+      const [redactedAt, updatedAt, id] = args;
+      const profile = this.profiles.get(String(id));
+      if (!profile || profile.status !== "archived" || profile.redacted_at) return 0;
+      Object.assign(profile, { contact_email: "", owner_token_hash: null, info_request_note: null, info_response_note: null, editorial_story: null, redacted_at: redactedAt, updated_at: updatedAt });
+      return 1;
+    }
+    if (sql.startsWith("UPDATE spotlight_email_outbox SET recipient=NULL")) return 0;
     if (sql.startsWith("INSERT INTO spotlight_review_events") && sql.includes("VALUES")) {
       this.reviewEvents.push([...args]);
       return 1;
@@ -354,7 +364,7 @@ class FakeD1 {
       return 1;
     }
     if (sql.startsWith("INSERT INTO spotlight_profiles") && sql.includes("WHERE NOT EXISTS")) {
-      const [id, slug, displayName, tagline, description, category, email, website, social, downloadLinks, song, video, reviewExpiresAt, createdAt, updatedAt, ownerTokenHash, termsVersion, termsAcceptedAt, duplicateEmail, duplicateName, cutoff] = args;
+      const [id, slug, displayName, tagline, description, category, email, website, social, downloadLinks, song, video, reviewExpiresAt, createdAt, updatedAt, ownerTokenHash, termsVersion, termsAcceptedAt, editorialOptIn, editorialCategory, editorialStatus, editorialStory, editorialConsentAt, duplicateEmail, duplicateName, cutoff] = args;
       const duplicate = this.submissions.some(profile =>
         profile.contact_email === duplicateEmail
         && profile.display_name.toLowerCase() === String(duplicateName).toLowerCase()
@@ -367,6 +377,7 @@ class FakeD1 {
         application_status: "new", review_expires_at: reviewExpiresAt, review_unread: 1,
         created_at: createdAt, updated_at: updatedAt,
         owner_token_hash: ownerTokenHash, terms_version: termsVersion, terms_accepted_at: termsAcceptedAt,
+        editorial_opt_in: editorialOptIn, editorial_status: editorialStatus,
       });
       this.profiles.set(String(id), {
         id, slug, display_name: displayName, tagline, description, category, contact_email: email,
@@ -968,11 +979,23 @@ console.log("Expired listings are hidden, their images are removed, and shared s
   assert.equal((await publicList.json() as any).profiles.some((profile: any) => profile.id === id), false);
   const report = await cleanupSpotlightExpiry(env as never);
   assert.deepEqual(report, { expired: 1, failed: 0, removed_images: 2 });
-  assert.equal(db.profiles.has(id), false, "an expired published profile is permanently deleted");
+  // Spotlight 2.0: expiry keeps an archived tombstone for administration/reporting, removes the images, and
+  // redacts personal data. It is never deleted outright and never public.
+  const tombstone = db.profiles.get(id);
+  assert.ok(tombstone, "an expired published profile is kept as an archived tombstone");
+  assert.equal(tombstone.status, "archived");
+  assert.equal(tombstone.application_status, "expired");
+  assert.ok(tombstone.display_name && tombstone.description, "descriptive record is retained for administration");
+  assert.equal(tombstone.contact_email, "", "contact email is redacted at expiry");
+  assert.equal(tombstone.owner_token_hash, null, "the private owner link is revoked at expiry");
+  assert.ok(tombstone.redacted_at, "redaction time is recorded");
+  assert.ok(tombstone.archived_at, "archive time is recorded");
+  assert.equal(tombstone.image_key, null);
   assert.equal(db.gallery.size, 0);
-  assert.equal(bucket.bytes(), 0);
+  assert.equal(bucket.bytes(), 0, "expired listing images are removed from R2");
   assert.equal(db.storage.total_bytes, 0);
-  assert.equal(db.reviewEvents.length, 0, "dependent review history is deleted with the profile");
+  const afterExpiry = await handleSpotlightPublic(new Request("https://worker.test/api/public/spotlight"), "", env as never, {} as never);
+  assert.equal((await afterExpiry.json() as any).profiles.some((profile: any) => profile.id === id), false, "archived records never appear in public results");
 }
 
 console.log("Failed expiry deletion retains image references and retries without releasing storage early");
