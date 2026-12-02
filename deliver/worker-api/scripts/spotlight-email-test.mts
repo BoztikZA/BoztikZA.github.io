@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { enqueueSpotlightEmail, processSpotlightEmailOutbox } from "../src/lib/spotlight-email.ts";
+import { enqueueSpotlightEmail, processSpotlightEmailOutbox, skipReason } from "../src/lib/spotlight-email.ts";
 
 class EmailStatement {
   args: unknown[] = [];
@@ -69,6 +69,16 @@ db.profiles.set("submission-2", {
   contact_email: "maker@example.com", website_url: "https://example.com/", slug: "north-star",
   decline_reason: "Please add clearer details about your services.",
 });
+
+console.log("Weekly publication notices remain eligible for retry after the feature enters the archive");
+assert.equal(skipReason({
+  kind: "weekly_published", recipient: "maker@example.com", contact_email: "maker@example.com",
+  weekly_status: "archived", weekly_approved_at: 1, weekly_published_at: 2,
+}, false), null, "a previously published and approved feature must still send its delayed notice");
+assert.equal(skipReason({
+  kind: "weekly_published", recipient: "maker@example.com", contact_email: "maker@example.com",
+  weekly_status: "archived", weekly_approved_at: 1, weekly_published_at: null,
+}, false), "not_published_or_unapproved", "an archived draft must never trigger a publication notice");
 
 console.log("New submission alerts stay queued until email configuration is available");
 await enqueueSpotlightEmail({ DB: db } as never, "submission-1", "new_submission");
