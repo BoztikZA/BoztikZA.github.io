@@ -141,6 +141,16 @@ await test("CRITICAL: a publication email is never queued or sent without record
   assert.equal(sent.length, 0, "even a hand-queued row is refused at send time"); assert.equal(outbox("weekly_published")[0].last_error, "skipped:not_published_or_unapproved");
 });
 
+await test("publication notice catch-up: archived winners are still queued if cron missed their live week", async () => {
+  reset(); const { env, profile, weekly, outbox } = setup(); const p = profile({ listing_expires_at: now() + 25 * 86400 });
+  weekly(p, { week_start: "2027-04-12", status: "archived", applicant_approved_at: now() - 100, published_at: now() - 8 * 86400, slug: "creator-studio-2027-04-12", starts_at: now() - 9 * 86400, ends_at: now() - 2 * 86400 });
+  assert.equal((await enqueueSpotlightLifecycleEmails(env)).queued, 1, "a previously published winner is recovered from archive");
+  await processSpotlightEmailOutbox(env, 10);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].text, /creator-studio-2027-04-12/);
+  assert.equal(outbox("weekly_published").length, 1);
+});
+
 await test("publication email: once, with the public link, only after approval and publication", async () => {
   reset(); const { env, profile, weekly, outbox } = setup(); const p = profile({ listing_expires_at: now() + 25 * 86400 });
   weekly(p, { week_start: "2027-05-03", status: "published", applicant_approved_at: now() - 100, slug: "creator-studio-2027-05-03", starts_at: now(), ends_at: now() + 604800 });
