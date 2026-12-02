@@ -4,6 +4,17 @@ The Learning Hub static pages are published by GitHub Pages from main. The Learn
 
 The Courses 4–6 release and verified-email assessment controls have already been merged into main (PR #94). Do not recreate, reopen or merge that PR again. The additive database migration is 0026_learning_exam_email_limits.sql.
 
+## Status check, 2 December 2026 (read this first)
+
+- Production D1 has 0001–0027 applied (read-only query, later on 2 December; `0027_spotlight_2.sql` was applied during that day). The "0026 pending" steps below describe the original release; **do not run them again**.
+- The public `/api/learning/config` endpoint lists all six courses and reports contributions disabled.
+- `wrangler deploy` from current main ships every Worker change on main, including Spotlight 2.0. Which build is currently deployed was not verified; check `docs/spotlight-2-0.md` before the next Worker release.
+- Secret values and names configured in Cloudflare, real email delivery and PayPal behaviour were not verified by this check.
+
+### Email send limits
+
+Verification codes are limited per learner link (4/hour), per IP (12/hour) and per recipient address (5/hour, 10/day). A learner who hits the address limit has to wait for the window to pass.
+
 ## Release gates
 
 The production release is complete only when:

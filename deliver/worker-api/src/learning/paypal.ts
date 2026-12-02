@@ -165,6 +165,13 @@ async function findContribution(env: Env, orderId: string | undefined, customId:
   return null;
 }
 
+async function captureIssues(res: Response): Promise<string[]> {
+  try {
+    const body = (await res.json()) as { details?: { issue?: unknown }[] };
+    return (body.details ?? []).map((d) => String(d?.issue ?? "")).filter(Boolean);
+  } catch { return []; }
+}
+
 async function applyEvent(env: Env, cfg: PaypalConfig, event: WebhookEvent): Promise<{ handled: boolean; reason?: string }> {
   const r = event.resource ?? {};
   const now = nowSec();
@@ -178,9 +185,17 @@ async function applyEvent(env: Env, cfg: PaypalConfig, event: WebhookEvent): Pro
       const res = await fetch(`${cfg.base}/v2/checkout/orders/${encodeURIComponent(c.paypal_order_id)}/capture`, {
         method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `bzl-capture-${c.id}` }, body: "{}",
       });
-      // 422 ORDER_ALREADY_CAPTURED is fine; anything else non-2xx → retry later.
-      if (!res.ok && res.status !== 422) throw new HttpError(502, "paypal_unavailable", "Capture failed; will retry.");
-      return { handled: true };
+      if (res.ok) return { handled: true };
+      // A 422 covers many different failures, so the issue code decides what happened.
+      const issues = res.status === 422 ? await captureIssues(res) : [];
+      if (issues.includes("ORDER_ALREADY_CAPTURED")) return { handled: true };
+      if (issues.includes("INSTRUMENT_DECLINED")) {
+        // No money moved and redelivering this event cannot change the buyer's payment method.
+        await env.DB.prepare("UPDATE learning_contributions SET status = 'failed', updated_at = ? WHERE id = ? AND status IN ('created','approved')").bind(now, c.id).run();
+        return { handled: true, reason: "instrument_declined" };
+      }
+      console.error("paypal capture failed", res.status, issues.join(",").slice(0, 200));
+      throw new HttpError(502, "paypal_unavailable", "Capture failed; will retry."); // anything else → PayPal redelivers
     }
     case "PAYMENT.CAPTURE.COMPLETED": {
       const c = await findContribution(env, r.supplementary_data?.related_ids?.order_id, r.custom_id);

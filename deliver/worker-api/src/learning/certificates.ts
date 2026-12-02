@@ -106,6 +106,7 @@ export interface Verification {
   courseTitle?: string;
   completedOn?: number;
   passMark?: number;
+  certificateWording?: 'achievement' | 'completion';
   learnerName?: string;
   scorePercent?: number;
   detailsShared?: boolean;
@@ -121,7 +122,7 @@ export async function verifyCertificate(env: Env, id: unknown, claimedName?: unk
   const revoked = row.revoked_at != null;
   const out: Verification = {
     valid: !revoked, status: revoked ? "revoked" : "valid", certificateId, courseTitle: row.course_title, completedOn: row.issued_at,
-    passMark: row.pass_mark, detailsShared: row.public_details === 1,
+    passMark: row.pass_mark, certificateWording: row.certificate_wording, detailsShared: row.public_details === 1,
   };
   if (revoked) return { valid: false, status: "revoked", certificateId, courseTitle: row.course_title, detailsShared: false };
   if (row.public_details === 1) { out.learnerName = row.learner_name; out.scorePercent = row.score_percent; }

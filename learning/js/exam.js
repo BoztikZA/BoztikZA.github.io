@@ -257,7 +257,7 @@ async function showCertificate(el, id, known) {
     h("h2", { style: "font-size:1.3rem;margin-bottom:10px", text: "Your certificate is ready" }),
     h("dl", { class: "lh-dl" }, h("dt", { text: "Certificate ID" }), h("dd", { text: id }), cert ? [h("dt", { text: "Name" }), h("dd", { text: cert.learnerName }), h("dt", { text: "Completed" }), h("dd", { text: fmtDate(cert.issuedAt) })] : null),
     h("div", { class: "lh-btnrow", style: "margin-top:16px" }, dlBtn, h("button", { class: "lh-btn", type: "button", onclick: () => copyText(verify, "Verification link copied"), text: "Copy verification link" })),
-    h("p", { class: "lh-muted", style: "margin-top:12px;font-size:.92rem", text: "Boztik courses are independently developed and not formally accredited. This is a certificate of achievement, not an academic qualification or professional certification." })));
+    h("p", { class: "lh-muted", style: "margin-top:12px;font-size:.92rem", text: `Boztik courses are independently developed and not formally accredited. This is a certificate${cert?.certificateWording ? ` of ${cert.certificateWording}` : ""}, not an academic qualification or professional certification.` })));
   // Keep the optional support choice available whenever a learner revisits a passed result.
   // The slug comes from the loaded course, not the URL: the "?a=<id>&view=result" revisit path has no ?c= parameter.
   contribution(el.parentElement, course?.slug || slug);

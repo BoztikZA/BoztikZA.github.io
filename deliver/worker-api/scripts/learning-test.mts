@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import worker from "../src/index.ts";
 import { createSession } from "../src/lib/auth.ts";
 import { bankFor } from "../src/learning/exam.ts";
-import { hashLearningEmail } from "../src/learning/core.ts";
+import { hashLearningEmail, throttleCount } from "../src/learning/core.ts";
 import { buildPractical } from "../src/learning/practical-data.ts";
 import { computeUsage } from "../src/learning/usage.ts";
 import { cleanupLearningEmailRecords } from "../src/scheduled.ts";
@@ -718,6 +718,79 @@ await test("expired codes are purged and 12-month inactive identities cascade-de
   assert.equal(env.DB.raw.prepare("SELECT email FROM learning_learners WHERE id=?").get(oldLearnerId).email, null, "plaintext email is cleared from surviving learner session");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_verified_emails WHERE email_hash=?").get(currentHash).n, 1, "active identity remains");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_exam_ledger WHERE email_hash=?").get(currentHash).n, 1, "active attempt history remains");
+});
+
+await test("throttle limits hold when requests arrive concurrently", async () => {
+  const results = await Promise.allSettled(Array.from({ length: 10 }, () => throttleCount(env, "race-test", 4, 3600)));
+  assert.equal(results.filter((r) => r.status === "fulfilled").length, 4, "only the allowed number of concurrent calls pass");
+  assert.ok(results.filter((r) => r.status === "rejected").every((r: any) => r.reason.code === "too_many_attempts" && r.reason.details.retry_after > 0));
+});
+
+await test("one email address cannot be flooded with codes from many private links", async () => {
+  env = makeEnv({ EMAIL_PROVIDER_URL: "https://api.resend.com/emails", NOTIFY_EMAIL_FROM: "learning@example.com", EMAIL_PROVIDER_KEY: "test-key" });
+  const originalFetch = globalThis.fetch;
+  let delivered = 0;
+  globalThis.fetch = (async () => { delivered++; return new Response("{}", { status: 200 }); }) as typeof fetch;
+  try {
+    const statuses: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      const l = await enrol(WORKPLACE, "Flood Test Learner");
+      statuses.push((await call("POST", "/api/learning/email/send", { token: l.token, headers: { "CF-Connecting-IP": "203.0.113." + i }, body: { email: i % 2 ? "Victim@Example.com" : "victim@example.com" } })).status);
+    }
+    assert.deepEqual(statuses, [200, 200, 200, 200, 200, 429, 429, 429]);
+    assert.equal(delivered, 5, "the provider is never called past the per-address limit");
+    const other = await enrol(WORKPLACE, "Unaffected Learner");
+    assert.equal((await call("POST", "/api/learning/email/send", { token: other.token, headers: { "CF-Connecting-IP": "203.0.113.99" }, body: { email: "someone-else@example.com" } })).status, 200);
+    assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM auth_throttle WHERE key LIKE '%victim%'").get().n, 0, "throttle keys never contain the address");
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+await test("verification reports the certificate wording that was actually issued", async () => {
+  for (const [slug, wording] of [[AI, "achievement"], [WORKPLACE, "completion"]] as const) {
+    const now = Math.floor(Date.now() / 1000);
+    const id = wording === "completion" ? "BZL-CCCC-CCCC-CCCC" : "BZL-AAAA-AAAA-AAAA";
+    env.DB.raw.prepare("INSERT INTO learning_certificates (id,certificate_id,learner_id,course_slug,attempt_id,learner_name,course_title,score_percent,pass_mark,issued_at,certificate_wording) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+      .run("row-" + wording, id, "learner", slug, "attempt-" + wording, "Thandi Nkosi", "Course", 80, 70, now, wording);
+    assert.equal((await call("GET", "/api/learning/verify/" + id)).data.certificateWording, wording);
+  }
+});
+
+await test("a timed-out attempt is no longer offered for resume", async () => {
+  const l = await enrol();
+  await completeAll(l.token, AI);
+  const id = (await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token })).data.attempt.attemptId;
+  const listed = async () => (await call("GET", `/api/learning/courses/${AI}`, { token: l.token })).data.attempts.map((a: any) => a.attemptId);
+  env.DB.raw.prepare("UPDATE learning_attempts SET expires_at = ? WHERE id = ?").run(Math.floor(Date.now() / 1000) - 60, id);
+  assert.deepEqual(await listed(), [id], "still resumable inside the 15-minute grace period");
+  env.DB.raw.prepare("UPDATE learning_attempts SET expires_at = ? WHERE id = ?").run(Math.floor(Date.now() / 1000) - 16 * 60, id);
+  assert.deepEqual(await listed(), []);
+});
+
+await test("PayPal capture: only an already-captured order is treated as success", async () => {
+  env = makeEnv({ PAYPAL_CLIENT_ID: "cid-capture", PAYPAL_CLIENT_SECRET: "sec", PAYPAL_WEBHOOK_ID: "WHID", LEARNING_CONTRIBUTIONS_ENABLED: "1" });
+  const realFetch = globalThis.fetch;
+  let issue = "", seq = 0;
+  globalThis.fetch = (async (url: any) => {
+    const u = String(url);
+    if (u.endsWith("/v1/oauth2/token")) return Response.json({ access_token: "tok", expires_in: 300 });
+    if (u.endsWith("/v2/checkout/orders")) { const n = ++seq; return Response.json({ id: `CAPTURE-ORDER-${n}`, links: [{ rel: "payer-action", href: "https://www.sandbox.paypal.com/checkoutnow" }] }); }
+    if (u.endsWith("/v1/notifications/verify-webhook-signature")) return Response.json({ verification_status: "SUCCESS" });
+    if (u.endsWith("/capture")) return Response.json({ name: "UNPROCESSABLE_ENTITY", details: [{ issue }] }, { status: 422 });
+    throw new Error("unexpected fetch " + u);
+  }) as any;
+  const hdr = { "paypal-auth-algo": "a", "paypal-cert-url": "https://api.paypal.com/cert", "paypal-transmission-id": "t", "paypal-transmission-sig": "s", "paypal-transmission-time": "2026-12-02T10:00:00Z" };
+  try {
+    const l = await enrol();
+    const run = async (n: number, why: string) => {
+      issue = why;
+      const cid = (await call("POST", "/api/learning/contributions", { token: l.token, body: { amountCents: 500 } })).data.contributionId;
+      const res = await call("POST", "/api/learning/paypal/webhook", { origin: null, headers: hdr, body: { id: "EV-CAP-" + n, event_type: "CHECKOUT.ORDER.APPROVED", resource: { id: `CAPTURE-ORDER-${n}` } } });
+      return { http: res.status, status: (await call("GET", `/api/learning/contributions/${cid}`, { token: l.token })).data.status, recorded: env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_webhook_events WHERE event_id = ?").get("EV-CAP-" + n).n };
+    };
+    assert.deepEqual(await run(1, "ORDER_ALREADY_CAPTURED"), { http: 200, status: "approved", recorded: 1 });
+    assert.deepEqual(await run(2, "INSTRUMENT_DECLINED"), { http: 200, status: "failed", recorded: 1 });
+    assert.deepEqual(await run(3, "SOMETHING_ELSE"), { http: 502, status: "approved", recorded: 0 }, "PayPal must be able to redeliver");
+  } finally { globalThis.fetch = realFetch; }
 });
 
 await test("exam answers are not present anywhere in the public site tree", async () => {

@@ -365,8 +365,10 @@ export async function getResult(env: Env, learner: Learner, attemptId: string): 
 
 export async function listAttempts(env: Env, learner: Learner, slug: string): Promise<{ attemptId: string; status: string; startedAt: number; submittedAt: number | null; writtenPercent: number | null; practicalPercent: number | null; passed: boolean | null }[]> {
   getCourse(slug);
-  const rows = await env.DB.prepare("SELECT id, status, started_at, submitted_at, written_percent, practical_percent, passed FROM learning_attempts WHERE learner_id = ? AND course_slug = ? AND status <> 'expired' ORDER BY started_at DESC LIMIT 20")
-    .bind(learner.id, slug).all<{ id: string; status: string; started_at: number; submitted_at: number | null; written_percent: number | null; practical_percent: number | null; passed: number | null }>();
+  // An in-progress attempt past its 15-minute grace period is dead even before a later start marks it expired:
+  // listing it would offer "Resume" and hide the reapplication panel.
+  const rows = await env.DB.prepare("SELECT id, status, started_at, submitted_at, written_percent, practical_percent, passed FROM learning_attempts WHERE learner_id = ? AND course_slug = ? AND status <> 'expired' AND NOT (status = 'in_progress' AND expires_at + 15 * 60 <= ?) ORDER BY started_at DESC LIMIT 20")
+    .bind(learner.id, slug, nowSec()).all<{ id: string; status: string; started_at: number; submitted_at: number | null; written_percent: number | null; practical_percent: number | null; passed: number | null }>();
   return (rows.results ?? []).map((r) => ({
     attemptId: r.id, status: r.status, startedAt: r.started_at, submittedAt: r.submitted_at,
     writtenPercent: r.written_percent, practicalPercent: r.practical_percent, passed: r.passed == null ? null : r.passed === 1,

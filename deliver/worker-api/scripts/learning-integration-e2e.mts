@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { start } from "./learning-devserver.mts";
+import { COURSE_RULES } from "../src/learning/manifest.generated.ts";
 
 const shots = process.argv[2] || "";
 const SITE = "http://localhost:8080";
@@ -103,7 +104,7 @@ try {
   assert.equal(await hub.locator('.nav-links a[href="/learning/"]').count(), 1);
   assert.equal(await hub.locator('.nav-links a[href="/learning/"]').getAttribute("aria-current"), "page");
   for (const h of ["/index.html", "/spotlight/", "/creative-toolkit.html", "/guides.html", "/stores.html"]) assert.ok(await hub.locator(`footer a[href="${h}"]`).count() >= 1, `footer links back to ${h}`);
-  assert.equal(await hub.locator(".lh-cat").count(), 8, "all eight categories"); assert.equal(await hub.locator(".lh-cat--soon").count(), 5);
+  assert.equal(await hub.locator(".lh-cat").count(), 8, "all eight categories"); assert.equal(await hub.locator(".lh-cat--soon").count(), 8 - new Set(COURSE_RULES.map((c) => c.category)).size);
   assert.equal(await hub.locator('link[rel="canonical"]').count(), 1); assert.equal(await hub.locator('meta[name="description"]').count(), 1);
   assert.equal(await hub.locator('link[rel="canonical"]').getAttribute("href"), "https://www.boztik.com/learning/");
   const ld = await hub.locator('script[type="application/ld+json"]').allInnerTexts();

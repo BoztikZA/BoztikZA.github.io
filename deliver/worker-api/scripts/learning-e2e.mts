@@ -27,11 +27,11 @@ try {
   const slug = "practical-ai-productivity";
   const page = await newPage();
   await page.goto(`${SITE}/learning/`); await page.waitForSelector(".lh-card");
-  assert.equal(await page.locator("[data-course]").count(), 3);
-  assert.equal(await page.locator(".lh-cat--soon").count(), 5);
+  assert.equal(await page.locator("[data-course]").count(), COURSE_RULES.length);
+  assert.equal(await page.locator(".lh-cat--soon").count(), 8 - new Set(COURSE_RULES.map((c) => c.category)).size);
   assert.ok((await page.locator(".lh-cat--soon .lh-soon").first().innerText()).startsWith("Something exciting is on the way!"));
-  assert.ok(await page.locator("nav a", { hasText: "Courses" }).count() > 0, "nav link injected");
-  await shot(page, "home-desktop"); ok("home renders 3 courses + 5 coming-soon categories + nav link");
+  assert.equal(await page.locator('.nav-links a[href="/learning/"]').count(), 1, "single Learn nav link");
+  await shot(page, "home-desktop"); ok("home renders every course + remaining coming-soon categories + nav link");
 
   await page.goto(`${SITE}/learning/courses/${slug}/`);
   assert.match(await page.title(), /Practical Artificial Intelligence/i);
@@ -84,12 +84,12 @@ try {
   assert.ok(!/\bnull\b|undefined|\[object/.test(await page.locator("main").innerText()), "no stray null/undefined text");
 
   await page.fill("#c-name", "Thandi N. Nkosi"); await page.click("text=Issue my certificate");
-  await page.waitForSelector("text=Your certificate is ready");
+  await page.waitForSelector("text=Download PDF certificate"); // "Your certificate is ready" also prefixes the pre-claim result text
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click("text=Download PDF certificate")]);
   const path = await dl.path(); const bytes = (await import("node:fs")).readFileSync(path!);
   assert.equal(bytes.subarray(0, 5).toString(), "%PDF-"); ok("certificate issued and PDF downloaded");
   await page.waitForSelector("#contrib"); await shot(page, "certificate-and-contribution");
-  assert.ok((await page.locator("#contrib").innerText()).includes("not switched on yet"), "contribution inert w/o PayPal config");
+  const contrib = await page.locator("#contrib").innerText(); assert.ok(contrib.includes("PayPal.Me") && contrib.includes("certificate never depends"), "without PayPal API config only the optional PayPal.Me redirect is offered"); ok("optional, non-gating support panel (redirect mode)");
   const cid = (await page.locator(".lh-dl dd").first().innerText()).trim();
 
   // verification in a fresh, logged-out browser

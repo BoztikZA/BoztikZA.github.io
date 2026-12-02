@@ -35,7 +35,7 @@ async function run(id) {
   if (v.status === "revoked") { wrap.append(h("div", { class: "lh-verify-result revoked" }, h("h2", { text: "This certificate has been revoked" }), h("p", { class: "lh-muted", text: `The ID ${v.certificateId} was issued for “${v.courseTitle}” but is no longer valid.` }))); return; }
   const rows = [h("dt", { text: "Certificate ID" }), h("dd", { text: v.certificateId }), h("dt", { text: "Course" }), h("dd", { text: v.courseTitle }), h("dt", { text: "Completed" }), h("dd", { text: fmtDate(v.completedOn) }), h("dt", { text: "Pass mark" }), h("dd", { text: `${v.passMark}%` })];
   if (v.detailsShared) rows.push(h("dt", { text: "Awarded to" }), h("dd", { text: v.learnerName }), h("dt", { text: "Score" }), h("dd", { text: `${v.scorePercent}%` }));
-  const result = h("div", { class: "lh-verify-result valid" }, h("h2", { text: "Valid certificate" }), h("p", { class: "lh-muted", text: "This is a genuine Boztik Learning certificate of achievement." }), h("dl", { class: "lh-dl" }, rows));
+  const result = h("div", { class: "lh-verify-result valid" }, h("h2", { text: "Valid certificate" }), h("p", { class: "lh-muted", text: `This is a genuine Boztik Learning certificate${v.certificateWording ? ` of ${v.certificateWording}` : ""}.` }), h("dl", { class: "lh-dl" }, rows));
   wrap.append(result);
   if (!v.detailsShared) {
     const out = h("p", { role: "status" });

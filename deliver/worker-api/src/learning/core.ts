@@ -116,10 +116,20 @@ export async function throttleHit(env: Env, key: string, windowSec: number): Pro
        window_start = CASE WHEN ?2 - window_start >= ?3 THEN ?2 ELSE window_start END`,
   ).bind(`learn:${key}`, now, windowSec).run();
 }
-/** Counts the call, then enforces the limit (use for actions where every call should count, e.g. enrolment). */
+/** Counts the call, then enforces the limit (use for actions where every call should count, e.g. enrolment).
+ *  Counting and reading happen in ONE statement, so concurrent requests cannot all pass a stale check. */
 export async function throttleCount(env: Env, key: string, max: number, windowSec: number): Promise<void> {
-  await throttleCheck(env, key, max, windowSec);
-  await throttleHit(env, key, windowSec);
+  const now = nowSec();
+  const row = await env.DB.prepare(
+    `INSERT INTO auth_throttle (key, window_start, failures) VALUES (?1, ?2, 1)
+     ON CONFLICT(key) DO UPDATE SET
+       failures = CASE WHEN ?2 - window_start >= ?3 THEN 1 ELSE failures + 1 END,
+       window_start = CASE WHEN ?2 - window_start >= ?3 THEN ?2 ELSE window_start END
+     RETURNING window_start, failures`,
+  ).bind(`learn:${key}`, now, windowSec).first<{ window_start: number; failures: number }>();
+  if (row && row.failures > max) {
+    throw new HttpError(429, "too_many_attempts", "Too many attempts. Please wait a little and try again.", { retry_after: Math.max(1, windowSec - (now - row.window_start)) });
+  }
 }
 
 // ---------------------------------------------------------------------------

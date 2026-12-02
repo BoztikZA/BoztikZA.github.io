@@ -1,12 +1,16 @@
 // Boztik Learning Hub — mandatory email verification for courses with an attempt policy.
 import type { Env } from "../types";
 import { HttpError } from "../types";
-import { hashLearningEmail, newRowId, nowSec, type Learner } from "./core";
+import { hashLearningEmail, newRowId, nowSec, throttleCount, type Learner } from "./core";
 import { timingSafeEqual } from "../lib/ids";
 
 const CODE_TTL_SEC = 15 * 60;
 const RESEND_COOLDOWN_SEC = 60;
 const MAX_CODE_FAILURES = 5;
+// Per-recipient send limits. The per-learner and per-IP limits in routes.ts do not stop many private links
+// (from many networks) targeting one inbox. Keys use the keyed email hash, never the address.
+const MAX_SENDS_PER_ADDRESS_HOUR = 5;
+const MAX_SENDS_PER_ADDRESS_DAY = 10;
 
 function maskEmail(email: string): string {
   const [local, domain] = email.split("@");
@@ -46,6 +50,9 @@ export async function sendLearningEmailCode(env: Env, learner: Learner, emailInp
   const { url, from, key } = providerConfig(env);
   const code = newCode();
   const codeHash = await hashLearningEmail(env, "verification-code:v1:" + emailHash + ":" + code);
+  // Counted before the challenge is written, so a refused request never replaces a code that is still valid.
+  await throttleCount(env, "learning-email-address-hour:" + emailHash, MAX_SENDS_PER_ADDRESS_HOUR, 60 * 60);
+  await throttleCount(env, "learning-email-address-day:" + emailHash, MAX_SENDS_PER_ADDRESS_DAY, 24 * 60 * 60);
   const id = newRowId();
   const expiresAt = now + CODE_TTL_SEC;
   const saved = await env.DB.prepare(
