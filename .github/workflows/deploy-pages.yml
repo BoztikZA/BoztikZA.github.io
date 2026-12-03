@@ -22,14 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       # Build Learning Hub pages into this exact deployment artifact. This prevents
       # GitHub Pages from deploying before the separate quality workflow commits
       # its generated catalogue and course pages.
       - name: Set up Node.js for Learning Hub generation
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -172,12 +172,12 @@ jobs:
           echo "Staged Pages artifact passed required-file, ads.txt, canonical, AdSense, sitemap and crawler-access checks."
 
       - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       # A successful deployment is not complete until its critical production
       # smoke tests pass. A failure here does not roll back the deployed Pages site,
