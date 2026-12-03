@@ -15,6 +15,11 @@ The Courses 4–6 release and verified-email assessment controls have already be
 
 Verification codes are limited per learner link (4/hour), per IP (12/hour) and per recipient address (5/hour, 10/day). A learner who hits the address limit has to wait for the window to pass.
 
+### Site-wide email cap and refunds
+
+- Verification emails are capped at 80 per 24-hour window across the whole site (`LEARNING_EMAIL_DAILY_CAP` overrides it). Once reached, learners see `email_daily_limit` until the window ends. Keep it below the Resend plan quota, which Spotlight and milestone emails also use.
+- A partial PayPal refund leaves the contribution `completed` and writes `contribution_partial_refund` to the audit log; Command Centre totals still show the original amount.
+
 ## Release gates
 
 The production release is complete only when:

@@ -36,7 +36,7 @@ try {
   const text = await section.innerText();
   assert.ok(!/coming soon|planned launch|taking shape/i.test(text), "no outdated planned-course wording");
   const courseLinks = await section.locator("a.home-learning__course").evaluateAll((as: any[]) => as.map((a) => a.getAttribute("href")));
-  assert.deepEqual(courseLinks, ["/learning/courses/practical-ai-productivity/", "/learning/courses/cybersecurity-digital-safety/", "/learning/courses/data-analysis-spreadsheets/"]);
+  assert.deepEqual([...courseLinks].sort(), COURSE_RULES.map((c) => `/learning/courses/${c.slug}/`).sort(), "homepage links every course exactly once");
   assert.equal(await section.locator('a[href="/learning/"]').count(), 1); assert.equal(await section.locator('a[href="/learning/#courses"]').count(), 1);
   // order on the page: Toolkit → Learning → Services
   const order = await home.evaluate(() => ["downloads", "learning-hub", "creative-services"].map((id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY));

@@ -11,6 +11,20 @@ const MAX_CODE_FAILURES = 5;
 // (from many networks) targeting one inbox. Keys use the keyed email hash, never the address.
 const MAX_SENDS_PER_ADDRESS_HOUR = 5;
 const MAX_SENDS_PER_ADDRESS_DAY = 10;
+// Site-wide ceiling that protects the email provider quota. Override with LEARNING_EMAIL_DAILY_CAP.
+const DEFAULT_SENDS_PER_DAY = 80;
+
+async function reserveDailySend(env: Env): Promise<void> {
+  const configured = Number(env.LEARNING_EMAIL_DAILY_CAP);
+  const cap = Number.isInteger(configured) && configured > 0 ? configured : DEFAULT_SENDS_PER_DAY;
+  try {
+    await throttleCount(env, "learning-email-global-day", cap, 24 * 60 * 60);
+  } catch (e) {
+    if (!(e instanceof HttpError) || e.status !== 429) throw e;
+    console.error("[learning] daily verification email cap reached", cap);
+    throw new HttpError(429, "email_daily_limit", "We have reached today's limit for verification emails. Please try again tomorrow.", e.details);
+  }
+}
 
 function maskEmail(email: string): string {
   const [local, domain] = email.split("@");
@@ -50,9 +64,14 @@ export async function sendLearningEmailCode(env: Env, learner: Learner, emailInp
   const { url, from, key } = providerConfig(env);
   const code = newCode();
   const codeHash = await hashLearningEmail(env, "verification-code:v1:" + emailHash + ":" + code);
+  // Refuse a too-soon resend before it is counted against any limit. The upsert below still enforces the cooldown atomically.
+  const recent = await env.DB.prepare("SELECT sent_at FROM learning_email_verifications WHERE learner_id = ? AND email_hash = ?")
+    .bind(learner.id, emailHash).first<{ sent_at: number }>();
+  if (recent && recent.sent_at > now - RESEND_COOLDOWN_SEC) throw new HttpError(429, "verification_cooldown", "Please wait a minute before requesting another code.");
   // Counted before the challenge is written, so a refused request never replaces a code that is still valid.
   await throttleCount(env, "learning-email-address-hour:" + emailHash, MAX_SENDS_PER_ADDRESS_HOUR, 60 * 60);
   await throttleCount(env, "learning-email-address-day:" + emailHash, MAX_SENDS_PER_ADDRESS_DAY, 24 * 60 * 60);
+  await reserveDailySend(env);
   const id = newRowId();
   const expiresAt = now + CODE_TTL_SEC;
   const saved = await env.DB.prepare(

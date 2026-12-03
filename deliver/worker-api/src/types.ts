@@ -42,6 +42,7 @@ export interface Env {
   PAYPAL_WEBHOOK_ID?: string;      // id of the webhook registered in the PayPal dashboard
   PAYPAL_ENV?: string;             // "sandbox" (default) | "live"
   LEARNING_CONTRIBUTIONS_ENABLED?: string; // "1" to show/accept contributions
+  LEARNING_EMAIL_DAILY_CAP?: string; // site-wide verification emails per 24 h (default 80)
   LEARNING_EMAIL_HMAC_KEY?: string; // dedicated stable HMAC key for verified-email identity hashes; never commit
   LEARNING_SITE_ORIGIN?: string;   // public origin used in certificate verification URLs (default https://www.boztik.com)
 }

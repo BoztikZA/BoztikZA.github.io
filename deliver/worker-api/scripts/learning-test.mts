@@ -793,6 +793,87 @@ await test("PayPal capture: only an already-captured order is treated as success
   } finally { globalThis.fetch = realFetch; }
 });
 
+const PAYPAL_TEST_ENV = { PAYPAL_CLIENT_ID: "cid-hardening", PAYPAL_CLIENT_SECRET: "sec", PAYPAL_WEBHOOK_ID: "WHID", LEARNING_CONTRIBUTIONS_ENABLED: "1" };
+const PAYPAL_HDR = { "paypal-auth-algo": "a", "paypal-cert-url": "https://api.paypal.com/cert", "paypal-transmission-id": "t", "paypal-transmission-sig": "s", "paypal-transmission-time": "2026-12-03T10:00:00Z" };
+function paypalStub(seen: (AbortSignal | undefined)[] = []) {
+  let seq = 0;
+  return (async (url: any, init: any) => {
+    const u = String(url); seen.push(init?.signal);
+    if (u.endsWith("/v1/oauth2/token")) return Response.json({ access_token: "tok", expires_in: 300 });
+    if (u.endsWith("/v2/checkout/orders")) { const n = ++seq; return Response.json({ id: `HARD-ORDER-${n}`, links: [{ rel: "payer-action", href: "https://www.sandbox.paypal.com/checkoutnow" }] }); }
+    if (u.endsWith("/v1/notifications/verify-webhook-signature")) return Response.json({ verification_status: "SUCCESS" });
+    throw new Error("unexpected fetch " + u);
+  }) as any;
+}
+const hook = (id: string, type: string, resource: any) => call("POST", "/api/learning/paypal/webhook", { origin: null, headers: PAYPAL_HDR, body: { id, event_type: type, resource } });
+
+await test("PayPal requests carry a timeout and a hung call becomes a clean 502", async () => {
+  env = makeEnv(PAYPAL_TEST_ENV);
+  const realFetch = globalThis.fetch;
+  const seen: (AbortSignal | undefined)[] = [];
+  try {
+    const l = await enrol();
+    globalThis.fetch = paypalStub(seen);
+    assert.equal((await call("POST", "/api/learning/contributions", { token: l.token, body: { amountCents: 500 } })).status, 201);
+    assert.ok(seen.length >= 1 && seen.every((s) => s instanceof AbortSignal), "every PayPal request has an abort signal");
+    globalThis.fetch = (async () => { throw new DOMException("timed out", "TimeoutError"); }) as any;
+    const res = await call("POST", "/api/learning/contributions", { token: l.token, body: { amountCents: 500 } });
+    assert.equal(res.status, 502);
+    assert.equal(res.data.code, "paypal_unavailable");
+  } finally { globalThis.fetch = realFetch; }
+});
+
+await test("PayPal refunds: partial keeps the contribution completed; full or early refunds stick", async () => {
+  env = makeEnv(PAYPAL_TEST_ENV);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = paypalStub();
+  try {
+    const l = await enrol();
+    const make = async () => (await call("POST", "/api/learning/contributions", { token: l.token, body: { amountCents: 1000 } })).data.contributionId as string;
+    const status = async (c: string) => (await call("GET", `/api/learning/contributions/${c}`, { token: l.token })).data.status;
+    const money = (value: string) => ({ value, currency_code: "USD" });
+    const completed = (ev: string, c: string) => hook(ev, "PAYMENT.CAPTURE.COMPLETED", { id: "CAP", custom_id: c, amount: money("10.00") });
+    const refund = (ev: string, c: string, amount: string, total?: string) => hook(ev, "PAYMENT.CAPTURE.REFUNDED", { id: "REF-" + ev, custom_id: c, amount: money(amount), ...(total ? { seller_payable_breakdown: { total_refunded_amount: money(total) } } : {}) });
+
+    const a = await make();
+    await completed("R1", a);
+    assert.equal((await refund("R2", a, "3.00", "3.00")).status, 200);
+    assert.equal(await status(a), "completed", "partial refund");
+    assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM learning_audit WHERE action = 'contribution_partial_refund' AND target = ?").get(a).n, 1);
+    await refund("R3", a, "7.00", "10.00");
+    assert.equal(await status(a), "refunded", "cumulative refunds reach the full amount");
+
+    const b = await make(); // refund delivered before the completion event
+    await refund("R4", b, "10.00");
+    assert.equal(await status(b), "refunded");
+    await completed("R5", b);
+    assert.equal(await status(b), "refunded", "a late completion must not undo a refund");
+
+    const c = await make(); // no usable amount: stay conservative
+    await completed("R6", c);
+    await hook("R7", "PAYMENT.CAPTURE.REVERSED", { id: "REV", custom_id: c });
+    assert.equal(await status(c), "refunded");
+  } finally { globalThis.fetch = realFetch; }
+});
+
+await test("verification email has a site-wide daily cap", async () => {
+  env = makeEnv({ EMAIL_PROVIDER_URL: "https://api.resend.com/emails", NOTIFY_EMAIL_FROM: "learning@example.com", EMAIL_PROVIDER_KEY: "test-key", LEARNING_EMAIL_DAILY_CAP: "3" });
+  const realFetch = globalThis.fetch;
+  let delivered = 0;
+  globalThis.fetch = (async () => { delivered++; return new Response("{}", { status: 200 }); }) as typeof fetch;
+  try {
+    const send = async (token: string, email: string, i: number) => call("POST", "/api/learning/email/send", { token, headers: { "CF-Connecting-IP": "198.51.100." + i }, body: { email } });
+    const first = await enrol(WORKPLACE, "Cap Learner");
+    assert.equal((await send(first.token, "cap0@example.com", 0)).status, 200);
+    for (let i = 0; i < 3; i++) assert.equal((await send(first.token, "cap0@example.com", 0)).data.code, "verification_cooldown");
+    for (let i = 1; i <= 2; i++) assert.equal((await send((await enrol(WORKPLACE, "Cap Learner")).token, `cap${i}@example.com`, i)).status, 200, "cooldown refusals do not use up the cap");
+    const over = await send((await enrol(WORKPLACE, "Cap Learner")).token, "cap9@example.com", 9);
+    assert.equal(over.status, 429);
+    assert.equal(over.data.code, "email_daily_limit");
+    assert.equal(delivered, 3);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 await test("exam answers are not present anywhere in the public site tree", async () => {
   const root = join(here, "../../../learning");
   const files: string[] = [];
