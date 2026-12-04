@@ -8,7 +8,8 @@
  *   action       e.g. chrome_web_store, edge_store, kofi, paypal, redbubble_store, teepublic_store, stores_page,
  *                contact_email, contact_page, portfolio_page, external_portfolio, creative_toolkit, image_inspector, services_page,
  *                creative_assistant, launchzone_listing, social_link, deliver, resource_partner, learning_hub, learning_course,
- *                guides_page, support_page, spotlight_page, spotlight_apply
+ *                guides_page, support_page, spotlight_page, spotlight_apply,
+ *                photo_check_page, photo_check_run, photo_check_download, photo_check_share
  *   destination  a hostname (external links) or a path (internal links). Never a full URL, never a query
  *                string, never an email address.
  *   position     nav | hero | footer | content
@@ -31,6 +32,7 @@
   try {
     if (document.cookie.split(";").some(function (part) { return part.trim() === "boztik_analytics_optout=1"; })) return;
     var PAGE_KEYS = {
+      "/photo-check.html": "tools",
       "/": "homepage",
       "/index.html": "homepage",
       "/stores.html": "stores",
@@ -83,6 +85,7 @@
     var INTERNAL = {
       "/stores.html": "stores_page",
       "/guides.html": "guides_page",
+      "/photo-check.html": "photo_check_page",
       "/support.html": "support_page",
       "/spotlight/": "spotlight_page",
       "/spotlight/submit/": "spotlight_apply",

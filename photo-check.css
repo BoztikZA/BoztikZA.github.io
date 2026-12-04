@@ -1,0 +1,33 @@
+/* Boztik Photo Check-Up. Scoped under .pc- so nothing else on the site is affected. */
+.pc-main { width: min(960px, 100% - 32px); margin: 0 auto; padding: 48px 0 72px; }
+.pc-main h1 { font-family: var(--font-heading); font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; margin-bottom: 14px; }
+.pc-main h2 { font-family: var(--font-heading); margin: 40px 0 14px; }
+.pc-lede, .pc-note, .pc-main p { color: var(--text-muted); line-height: 1.65; }
+.pc-kicker { color: var(--primary); font-weight: 700; letter-spacing: .14em; font-size: .78rem; }
+.pc-drop { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 36px 18px; margin-top: 26px; border: 2px dashed var(--border); border-radius: var(--radius); background: var(--surface); }
+.pc-drop.is-over { border-color: var(--primary); }
+.pc-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pc-drop input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 3px; }
+.pc-btn { display: inline-block; cursor: pointer; border: 1px solid var(--primary); border-radius: 999px; padding: 12px 22px; background: var(--primary); color: #071006; font: 700 1rem var(--font-body); text-decoration: none; }
+.pc-btn--ghost { background: transparent; color: var(--text); }
+.pc-status { min-height: 1.6em; margin-top: 12px; }
+.pc-compare { --pc-split: 50%; position: relative; margin: 0 auto; border-radius: 16px; overflow: hidden; }
+.pc-compare canvas { display: block; width: 100%; height: auto; }
+.pc-compare #pc-after { position: absolute; inset: 0; height: 100%; clip-path: inset(0 0 0 var(--pc-split)); }
+.pc-compare::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--pc-split); width: 2px; background: var(--primary); }
+.pc-tag { position: absolute; top: 10px; z-index: 1; padding: 4px 10px; border-radius: 999px; background: rgba(5, 8, 6, .8); color: var(--text); font-size: .78rem; font-weight: 700; }
+.pc-tag--before { left: 10px; } .pc-tag--after { right: 10px; }
+.pc-controls { display: grid; gap: 14px; margin-top: 18px; }
+.pc-controls label { display: grid; gap: 6px; color: var(--text); }
+.pc-controls input[type="range"] { width: 100%; accent-color: var(--primary); min-height: 32px; }
+.pc-controls fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 18px; padding: 0; color: var(--text); }
+.pc-controls fieldset label { display: flex; align-items: center; gap: 8px; }
+.pc-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.pc-findings, .pc-next { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.pc-findings li, .pc-next li { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+.pc-main a:not(.pc-btn) { color: var(--primary); }
+.pc-table { overflow-x: auto; }
+.pc-table table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.pc-table th, .pc-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); color: var(--text); }
+.pc-table tr[data-rating="soft"] td { color: #ffc9a3; }
+@media (max-width: 480px) { .pc-actions .pc-btn { width: 100%; text-align: center; } .pc-table table { font-size: .82rem; } }

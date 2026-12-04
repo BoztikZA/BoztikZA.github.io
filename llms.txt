@@ -16,6 +16,8 @@ Boztik is based around three connected areas: photo editing services, creative s
 
 ## Creative tools
 
+- [Boztik Photo Check-Up](https://www.boztik.com/photo-check.html): A free browser tool that shows how large a photo can print and corrects faded colour without uploading the file.
+
 - [Boztik Creative Toolkit](https://www.boztik.com/creative-toolkit.html): A free Chrome, Microsoft Edge and Brave browser extension for image editing, including selections, distraction removal, brush refinement and creative looks.
 
 ## Learning

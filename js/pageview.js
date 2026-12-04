@@ -41,6 +41,7 @@
       "/deliver.html": "deliver",
       "/spotlight/": "spotlight",
       "/spotlight/weekly/": "spotlight",
+      "/photo-check.html": "tools",
       "/spotlight/profile.html": "spotlight",
       "/spotlight/submit/": "spotlight_submit",
       "/guides.html": "guides",
