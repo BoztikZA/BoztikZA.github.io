@@ -1,0 +1,68 @@
+// Public-site regression checks: analytics coverage, headline text, structured data, image sources and links.
+// Static and dependency-free: reads the repository files only.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+const read = (f) => readFileSync(join(root, f), "utf8");
+let passed = 0;
+const test = (name, fn) => { fn(); passed += 1; console.log("  ok ", name); };
+
+const sitemapFiles = [...read("sitemap.xml").matchAll(/<loc>https:\/\/www\.boztik\.com\/([^<]*)<\/loc>/g)]
+  .map(([, p]) => (p === "" || p.endsWith("/") ? p + "index.html" : p));
+const guides = readdirSync(root).filter((f) => /^guide-[a-z0-9-]+\.html$/.test(f));
+
+/** Runs js/pageview.js against a fake browser and returns the page key it would report. */
+function countedAs(pathname) {
+  let key = null;
+  const context = {
+    location: { pathname, search: "", protocol: "https:", hostname: "www.boztik.com" },
+    navigator: { sendBeacon: () => true },
+    document: { cookie: "", referrer: "", readyState: "complete" },
+    window: { addEventListener() {} },
+    sessionStorage: { getItem: () => null, setItem() {} },
+    Blob: class { constructor(parts) { const b = JSON.parse(parts[0]); if (b.page) key = b.page; } },
+    URL, URLSearchParams,
+  };
+  vm.runInNewContext(read("js/pageview.js"), context);
+  return key;
+}
+
+test("every guide article is counted as 'guides' by the first-party page counter", () => {
+  assert.ok(guides.length >= 19);
+  for (const g of guides) assert.equal(countedAs("/" + g), "guides", g);
+});
+test("weekly Spotlight is counted; private learning pages are not", () => {
+  assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
+  for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
+});
+test("headlines keep a space between visual line breaks (search engines and screen readers read the text)", () => {
+  for (const f of sitemapFiles) {
+    for (const [h] of read(f).matchAll(/<h[12]\b[^>]*>[\s\S]*?<\/h[12]>/g)) {
+      assert.ok(!/[^\s>]<br\s*\/?>/.test(h), `${f}: ${h}`);
+      assert.ok(!/[a-z]<\/span><span\b/i.test(h), `${f}: ${h}`);
+    }
+  }
+});
+test("structured data on every sitemap page is valid JSON", () => {
+  for (const f of sitemapFiles)
+    for (const [, json] of read(f).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))
+      assert.doesNotThrow(() => JSON.parse(json), f);
+});
+test("local links and image sources on sitemap pages resolve to files", () => {
+  for (const f of sitemapFiles) {
+    for (const [, url] of read(f).matchAll(/\s(?:href|src|srcset)="([^"]+)"/g)) {
+      if (/^([a-z]+:|\/\/|#)/i.test(url)) continue;
+      const path = url.split(/[?#]/)[0];
+      if (!path) continue;
+      let target = normalize(path.startsWith("/") ? path.slice(1) : join(dirname(f), path));
+      if (target === "." || target.endsWith("/") || !/\.[a-z0-9]+$/i.test(target)) target = join(target, "index.html");
+      assert.ok(existsSync(join(root, target)), `${f} -> ${url}`);
+    }
+  }
+});
+
+console.log(`\n${passed} passed, 0 failed`);

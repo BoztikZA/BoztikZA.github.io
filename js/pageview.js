@@ -40,6 +40,7 @@
       "/creative-toolkit.html": "toolkit",
       "/deliver.html": "deliver",
       "/spotlight/": "spotlight",
+      "/spotlight/weekly/": "spotlight",
       "/spotlight/profile.html": "spotlight",
       "/spotlight/submit/": "spotlight_submit",
       "/guides.html": "guides",
@@ -167,7 +168,7 @@
     var path = location.pathname.replace(/\/index\.html$/, "/");
     // Learning Hub: count the public catalogue, course landing pages and public resource articles only.
     // Lessons, exams, dashboards and private links (/learning/learn/, /exam/, /dashboard/, /resume/ ...) are never counted.
-    var page = PAGE_KEYS[path] || (/^\/learning\/courses\/[a-z0-9-]+\/$/.test(path) ? "learning_course" : undefined) || (/^\/learning\/resources\/[a-z0-9-]+\/$/.test(path) ? "learning_resource" : undefined);
+    var page = PAGE_KEYS[path] || (/^\/guide-[a-z0-9-]+\.html$/.test(path) ? "guides" : undefined) || (/^\/learning\/courses\/[a-z0-9-]+\/$/.test(path) ? "learning_course" : undefined) || (/^\/learning\/resources\/[a-z0-9-]+\/$/.test(path) ? "learning_resource" : undefined);
     if (!page) return; // unlisted / private pages are never counted
 
     var sessionId = readCookie(COOKIE_NAME);

@@ -20,10 +20,13 @@ Boztik is based around three connected areas: photo editing services, creative s
 
 ## Learning
 
-- [Boztik Learning Hub](https://www.boztik.com/learning/): Free, self-paced practical courses with assessments and verifiable certificates of completion. Launch courses: Practical Artificial Intelligence & AI Productivity, Cybersecurity & Digital Safety Fundamentals, and Data Analysis & Spreadsheet Skills. Further categories are planned.
+- [Boztik Learning Hub](https://www.boztik.com/learning/): Free, self-paced practical courses with assessments and verifiable certificates of completion. Six courses cover AI productivity, digital safety, spreadsheet and data skills, workplace productivity, digital marketing and project coordination. Further categories are planned.
 - [Practical AI & AI Productivity](https://www.boztik.com/learning/courses/practical-ai-productivity/)
 - [Cybersecurity & Digital Safety Fundamentals](https://www.boztik.com/learning/courses/cybersecurity-digital-safety/)
 - [Data Analysis & Spreadsheet Skills](https://www.boztik.com/learning/courses/data-analysis-spreadsheets/)
+- [Advanced Workplace Productivity & Digital Collaboration](https://www.boztik.com/learning/courses/advanced-workplace-productivity/)
+- [Digital Marketing & Social Media Strategy](https://www.boztik.com/learning/courses/digital-marketing-social-media/)
+- [Project Management & Professional Coordination](https://www.boztik.com/learning/courses/project-management-coordination/)
 
 ## Practical guides
 
@@ -41,6 +44,15 @@ Individual guides:
 - [Layers and masks](https://www.boztik.com/guide-layers-and-masks.html)
 - [Image resolution and DPI](https://www.boztik.com/guide-image-resolution-dpi.html)
 - [JPEG, PNG and TIFF formats](https://www.boztik.com/guide-jpeg-png-tiff.html)
+- [Create a Simple Brand Guide for a Logo and Visual Identity](https://www.boztik.com/guide-logo-brand-guidelines.html)
+- [Choosing Colours for a Brand Identity](https://www.boztik.com/guide-logo-colour.html)
+- [How to Write a Useful Logo Design Brief](https://www.boztik.com/guide-logo-design-brief.html)
+- [Logo File Formats Explained: SVG, PDF, PNG and EPS](https://www.boztik.com/guide-logo-file-formats.html)
+- [Choosing Typography for a Professional Logo](https://www.boztik.com/guide-logo-typography.html)
+- [Build a Flexible Logo System: Primary, Secondary and Icon Versions](https://www.boztik.com/guide-logo-variations.html)
+- [Photo Colour Management: A Practical Beginner's Workflow](https://www.boztik.com/guide-photo-colour-management.html)
+- [How to Prepare Photos for Printing](https://www.boztik.com/guide-prepare-photos-for-print.html)
+- [Photo Sharpening and Noise Reduction Without Losing Detail](https://www.boztik.com/guide-sharpening-and-noise-reduction.html)
 
 ## Creator discovery and resources
 
