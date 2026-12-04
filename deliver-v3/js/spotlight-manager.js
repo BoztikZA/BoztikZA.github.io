@@ -5,7 +5,8 @@ import { DOWNLOAD_TYPE_META, safeDownloadUrl, cleanDownloadLabel, normaliseDownl
 import { createSpotlightV2Manager } from "./spotlight-v2-manager.js?v=1";
 import { attentionReasons, editorialStatusLabel, lifecycle, promotionType } from "./spotlight-insights.js?v=1";
 import { createOverview } from "./spotlight-overview.js?v=1";
-import { createReportPanel } from "./spotlight-report-panel.js?v=1";
+import { createReportPanel } from "./spotlight-report-panel.js?v=2";
+import { renewalDue } from "./spotlight-renewal.js?v=1";
 import { createFeaturedPanel } from "./spotlight-featured-panel.js?v=2";
 import { spotlightProfileSaveRequest, normaliseWebsiteUrl, validateSpotlightDraft, publishGateState, describeSaveError } from "./spotlight-profile-request.mjs?v=2";
 
@@ -229,7 +230,7 @@ function render() {
       <div class="sp-admin-actions">
         <button class="cc-btn" data-action="review" data-id="${esc(p.id)}">${["new","under_review","approved"].includes(p.application_status) ? "Review application" : "View details"}</button>
         <button class="cc-btn" data-action="edit" data-id="${esc(p.id)}">Edit profile</button>
-        <button class="cc-btn" data-action="stats" data-id="${esc(p.id)}">Analytics &amp; report</button>
+        <button class="cc-btn" data-action="stats" data-id="${esc(p.id)}">Analytics &amp; report</button>${renewalDue(p) ? `<button class="cc-btn sp-renewal-due" data-action="renewal" data-id="${esc(p.id)}">Renewal email</button>` : ""}
         ${reviewActions(p)}
         ${p.status === "published" && (!p.listing_expires_at || p.listing_expires_at * 1000 > Date.now()) ? (p.featured ? `<button class="cc-btn" data-action="unfeature" data-id="${esc(p.id)}">Remove feature</button>` : `<button class="cc-btn" data-action="feature" data-id="${esc(p.id)}">Preview &amp; feature…</button>`) : ""}
         <button class="cc-btn sp-delete" data-action="delete" data-id="${esc(p.id)}">Delete</button>
@@ -883,6 +884,7 @@ list.addEventListener("click", async event => {
   const profile = profiles.find(item => item.id === id);
   if (!profile) return;
   if (action === "stats") { reportPanel.open(profile, button); return; }
+  if (action === "renewal") { reportPanel.open(profile, button, { renewal: true }); return; }
   if (action === "feature") { featuredPanel.open(id, button); return; }
   if (action === "unfeature") { featuredPanel.remove(id); return; }
   if (action === "edit") { openEditor(profile); return; }

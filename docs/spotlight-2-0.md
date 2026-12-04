@@ -164,6 +164,8 @@ npm run deploy
 
 Smoke test: open a live listing signed out and click its website link, then in the Command Centre open **Analytics & report**, confirm the click appears and download both the PDF and the CSV. Rollback: `npx wrangler rollback`; the extra table is harmless to the older Worker.
 
+**Renewal email:** live listings ending within 7 days get a **Renewal email** button (any live listing can be drafted from the analytics panel). It builds an editable draft from recorded counters; the administrator sends it from their own mail app. Nothing is sent or logged by the system. The automatic `expiry_reminder` goes out 7 days before expiry.
+
 **Tests:** `npm run test:spotlight-report` (part of `npm test`) and `npm run test:spotlight-report-browser` (needs Chromium).
 
 **Limits:** counts are daily aggregates, so "daily unique visitors" cannot be de-duplicated across days. Programme counts cover the 300 records the admin list returns. Bot exclusion is by user agent only, and public counters can be inflated by a determined script within the rate limit.
