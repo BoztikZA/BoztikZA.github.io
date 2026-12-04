@@ -36,6 +36,31 @@ export function clickTarget(element) {
   return "other";
 }
 
+/**
+ * What was clicked, matched against the destinations on the profile itself (works for every place a link is rendered).
+ * `link` is a short key such as "social:instagram"; no URL is sent. Downloads keep target "other" and are told apart by key.
+ */
+export function describeClick(element, profile = {}) {
+  const same = (a, b) => { try { return new URL(a).href === new URL(b).href; } catch { return false; } };
+  const href = element?.href || element?.getAttribute?.("href") || "";
+  const hit = (target, link) => ({ target, link });
+  if (element?.closest?.(".sp-dl-btn")) {
+    const item = (profile.download_links || []).find(d => same(d.url, href));
+    if (item) return hit("other", "download:" + item.type);
+  }
+  if (element?.closest?.(".sp-media-link-card")) {
+    if (profile.video?.platform && /youtu|twitch/i.test(href)) return hit("media", "media:" + profile.video.platform);
+    if (profile.song && /spotify/i.test(href)) return hit("media", "media:spotify");
+    return hit("media", "");
+  }
+  if (profile.website_url && same(profile.website_url, href)) return hit("website", "website");
+  const social = Object.entries(profile.social_links || {}).find(([, url]) => same(url, href));
+  if (social) return hit("social", "social:" + social[0]);
+  const download = (profile.download_links || []).find(d => same(d.url, href));
+  if (download) return hit("other", "download:" + download.type);
+  return hit(clickTarget(element), "");
+}
+
 /** An administrator's session lets the Worker exclude previews; any visitor simply has none. */
 export function adminHeaders(storage = globalThis.localStorage) {
   try {

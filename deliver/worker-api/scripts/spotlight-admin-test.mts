@@ -61,6 +61,7 @@ class AdminDb {
   async all(sql: string) {
     if (sql.includes("FROM spotlight_email_outbox e")) return { results: [] };
     if (sql.includes("FROM spotlight_gallery_images")) return { results: [] };
+    if (sql.includes("FROM spotlight_weekly WHERE profile_id IS NOT NULL") || sql.includes("FROM spotlight_daily_metrics WHERE featured_impressions>0")) return { results: [] };
     if (sql.includes("FROM spotlight_profiles ORDER BY CASE application_status")) {
       return { results: [...this.profiles.values()].sort((a, b) => b.created_at - a.created_at).map(r => ({ ...r })) };
     }

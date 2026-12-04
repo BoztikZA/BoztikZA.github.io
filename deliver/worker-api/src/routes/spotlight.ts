@@ -10,6 +10,9 @@ import {
   fetchSpotifyMetadata, normalizeSong, normalizeVideo, parseFeaturedVideo, parseSpotifyResource,
   type FeaturedVideo, type SpotifyMedia,
 } from "../lib/spotlight-media";
+import { linkTarget, recordLinkClick, validLinkKey } from "../lib/spotlight-links";
+import { reportCsv, spotlightReport } from "../lib/spotlight-report";
+import { renderReportPdf } from "../lib/spotlight-report-pdf";
 import { checkedDownloadLinks, normalizeDownloadLinks } from "../lib/spotlight-downloads";
 import { reserveUpload, claimUpload, commitUpload, getPendingUpload, holdStoredUploadReservation, releaseReservation, releaseStoredPending, markUncertain, reconcileStorage } from "../lib/storage";
 import { EDITORIAL_SLOT, checkedEditorialStory, isEditorialCategory } from "../lib/spotlight-editorial";
@@ -597,7 +600,8 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       const b = await readJson(request, 1024);
       const eventId = clean(b.event_id, 64), profileId = clean(b.profile_id, 32), type = String(b.type);
       const visitorId = clean(b.visitor_id, 64);
-      const target = clean(b.target, 12), source = clean(b.source, 12), playId = clean(b.play_id, 56);
+      let target = clean(b.target, 12);
+      const linkKey = clean(b.link, 32), source = clean(b.source, 12), playId = clean(b.play_id, 56);
       const idOk = /^[a-zA-Z0-9_-]{12,64}$/.test(eventId) && /^[a-f0-9]{20}$/i.test(profileId);
       const typeOk = ["view","click","player","complete"].includes(type)
         && (type !== "view" || /^[a-f0-9-]{36}$/i.test(visitorId))
@@ -610,8 +614,8 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       const t = now();
       // Player events only exist on the Featured stage, so they additionally require an active feature.
       const profile = await env.DB.prepare(
-        "SELECT id FROM spotlight_profiles WHERE id=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)" + (type === "player" || type === "complete" ? " AND featured_until>?" : ""),
-      ).bind(...(type === "player" || type === "complete" ? [profileId,t,t] : [profileId,t])).first();
+        "SELECT id,website_url,social_links,download_links,song_metadata,video_metadata FROM spotlight_profiles WHERE id=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)" + (type === "player" || type === "complete" ? " AND featured_until>?" : ""),
+      ).bind(...(type === "player" || type === "complete" ? [profileId,t,t] : [profileId,t])).first<any>();
       if (!profile) return json({ ok: true, counted: false });
       const d = day(env);
       if (type === "player" || type === "complete") {
@@ -628,11 +632,15 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       }
       const insert = await env.DB.prepare("INSERT OR IGNORE INTO spotlight_events(event_id,profile_id,event_type,day,created_at) VALUES(?,?,?,?,?)").bind(eventId,profileId,type,d,t).run();
       if ((insert.meta.changes || 0) > 0) {
+        // A destination that really exists on the profile decides the click type; unknown keys are ignored.
+        const link = type === "click" && linkKey && validLinkKey(linkKey, profile) ? linkKey : "";
+        if (link) target = linkTarget(link);
         await env.DB.prepare(`INSERT INTO spotlight_daily_metrics(profile_id,day,${type === "view" ? "views" : "outbound_clicks"}) VALUES(?,?,1) ON CONFLICT(profile_id,day) DO UPDATE SET ${type === "view" ? "views" : "outbound_clicks"}=${type === "view" ? "views" : "outbound_clicks"}+1`).bind(profileId,d).run();
         if (type === "click" && target && target !== "other") {
           const column = target === "website" ? "website_clicks" : target === "social" ? "social_clicks" : "media_clicks";
           await env.DB.prepare(`UPDATE spotlight_daily_metrics SET ${column}=${column}+1 WHERE profile_id=? AND day=?`).bind(profileId,d).run();
         }
+        if (link) await recordLinkClick(env, profileId, d, link);
         if (type === "view") {
           await env.DB.prepare("INSERT INTO spotlight_source_daily(profile_id,day,source,views) VALUES(?,?,?,1) ON CONFLICT(profile_id,day,source) DO UPDATE SET views=views+1").bind(profileId,d,source || "direct").run();
           const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(visitorId + ":" + d + ":" + env.AUTH_TOKEN_SALT));
@@ -737,8 +745,18 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
            FROM spotlight_profiles`,
       ).first<any>();
       const gallery = await spotlightGalleryByProfile(env, (rows.results || []).map((row: any) => row.id));
+      // Spotlight history shown during review: past/planned weekly features and recorded featured exposure.
+      const weeklyRows = await env.DB.prepare("SELECT profile_id,week_start,status FROM spotlight_weekly WHERE profile_id IS NOT NULL AND status<>'cancelled' ORDER BY week_start DESC LIMIT 500").all<any>();
+      const exposure = await env.DB.prepare("SELECT profile_id,SUM(featured_impressions) AS impressions,MAX(day) AS last_day FROM spotlight_daily_metrics WHERE featured_impressions>0 GROUP BY profile_id").all<any>();
+      const weeklyBy = new Map<string, Array<{ week_start: string; status: string }>>();
+      for (const w of weeklyRows.results || []) weeklyBy.set(w.profile_id, [...(weeklyBy.get(w.profile_id) || []), { week_start: w.week_start, status: w.status }]);
+      const exposureBy = new Map<string, any>((exposure.results || []).map((e: any) => [e.profile_id, e]));
       const profiles = (rows.results || []).map((r:any) => ({
         ...publicDto(r, gallery.get(r.id), { moderator: true }),
+        published_at:r.published_at ?? null,
+        weekly_history: weeklyBy.get(r.id) || [],
+        featured_impressions_total: Number(exposureBy.get(r.id)?.impressions || 0),
+        featured_last_day: exposureBy.get(r.id)?.last_day || null,
         contact_email:r.contact_email,
         status:r.status,
         application_status:r.application_status,
@@ -975,6 +993,20 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
       if (!exists) return error("Profile not found", 404);
       return json({ ok: true, analytics: await profileAnalytics(env, seg[1]!, parseRange(new URL(request.url).searchParams.get("days"))) }, 200, { "Cache-Control": "no-store" });
     }
+    // Client performance report: JSON for the Command Centre, or a downloadable PDF / CSV.
+    if (seg.length === 3 && seg[0] === "profile" && seg[2] === "report" && request.method === "GET") {
+      const query = new URL(request.url).searchParams;
+      const format = query.get("format") || "json";
+      if (!["json", "pdf", "csv"].includes(format)) throw new HttpError(422, "invalid_format", "Choose json, pdf or csv.");
+      const report = await spotlightReport(env, seg[1]!, query);
+      if (format === "json") return json({ ok: true, report }, 200, { "Cache-Control": "no-store" });
+      const filename = `boztik-spotlight-${report.profile.slug.replace(/[^a-z0-9-]/gi, "")}-${report.period.from}-to-${report.period.to}.${format}`;
+      const body = format === "csv" ? reportCsv(report) : await renderReportPdf(report, await reportLogo(env));
+      return new Response(body, { headers: {
+        "Content-Type": format === "csv" ? "text/csv; charset=utf-8" : "application/pdf",
+        "Content-Disposition": `attachment; filename="${filename}"`, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+      } });
+    }
     if (seg.length === 1 && seg[0] === "analytics" && request.method === "GET") {
       const q = new URL(request.url).searchParams;
       const today = localDay(env);
@@ -996,7 +1028,7 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
       else { key = "30d"; from = addDay(today, -29); }
       const [rows, sourceRows] = await Promise.all([
         env.DB.prepare(
-          "SELECT p.id,p.slug,p.display_name,p.category,p.status,p.application_status,p.created_at,p.published_at,p.listing_expires_at,CASE WHEN p.featured_until>? THEN 1 ELSE 0 END featured,COALESCE(SUM(m.views),0) views,COALESCE(SUM(m.unique_views),0) unique_views,COALESCE(SUM(m.outbound_clicks),0) outbound_clicks,COALESCE(SUM(m.featured_impressions),0) featured_impressions,COALESCE(SUM(m.website_clicks),0) website_clicks,COALESCE(SUM(m.social_clicks),0) social_clicks,COALESCE(SUM(m.media_clicks),0) media_clicks,COALESCE(SUM(m.player_interactions),0) player_interactions,COALESCE(SUM(m.completed_plays),0) completed_plays FROM spotlight_profiles p LEFT JOIN spotlight_daily_metrics m ON m.profile_id=p.id AND m.day>=? AND m.day<=? GROUP BY p.id ORDER BY CASE WHEN p.application_status IN ('new','under_review','approved') AND p.status<>'published' THEN 0 ELSE 1 END, p.created_at DESC LIMIT 200"
+          "SELECT p.id,p.slug,p.display_name,p.category,p.editorial_opt_in,p.status,p.application_status,p.created_at,p.published_at,p.listing_expires_at,CASE WHEN p.featured_until>? THEN 1 ELSE 0 END featured,COALESCE(SUM(m.views),0) views,COALESCE(SUM(m.unique_views),0) unique_views,COALESCE(SUM(m.outbound_clicks),0) outbound_clicks,COALESCE(SUM(m.featured_impressions),0) featured_impressions,COALESCE(SUM(m.website_clicks),0) website_clicks,COALESCE(SUM(m.social_clicks),0) social_clicks,COALESCE(SUM(m.media_clicks),0) media_clicks,COALESCE(SUM(m.player_interactions),0) player_interactions,COALESCE(SUM(m.completed_plays),0) completed_plays FROM spotlight_profiles p LEFT JOIN spotlight_daily_metrics m ON m.profile_id=p.id AND m.day>=? AND m.day<=? GROUP BY p.id ORDER BY CASE WHEN p.application_status IN ('new','under_review','approved') AND p.status<>'published' THEN 0 ELSE 1 END, p.created_at DESC LIMIT 200"
         ).bind(now(), from, to).all<any>(),
         env.DB.prepare(
           "SELECT s.profile_id,s.source,SUM(s.views) views FROM spotlight_source_daily s WHERE s.day>=? AND s.day<=? GROUP BY s.profile_id,s.source"
@@ -1020,8 +1052,11 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
       const sum = (field: string) => profiles.reduce((total: number, p: any) => total + Number(p[field] || 0), 0);
       const pending = profiles.filter((p: any) => ["new","under_review"].includes(p.application_status) && p.status !== "published").length;
       const unpublished = profiles.filter((p: any) => p.status !== "published" && p.status !== "archived" && !["declined","expired"].includes(p.application_status)).length;
+      const pageRows = await env.DB.prepare("SELECT page,SUM(views) AS views FROM page_analytics WHERE page IN ('spotlight','spotlight_submit') AND day>=? AND day<=? GROUP BY page").bind(from, to).all<any>();
+      const pageViews = new Map<string, number>((pageRows.results || []).map((r: any) => [r.page, Number(r.views || 0)]));
       return json({
         ok:true, period:{ key, since:from, until:to },
+        pages:{ directory_views: pageViews.get("spotlight") || 0, submit_views: pageViews.get("spotlight_submit") || 0 },
         summary:{ profiles:profiles.length, pending, unpublished, published:profiles.filter((p: any) => p.status === "published").length,
           featured:profiles.filter((p: any) => p.featured).length, views:sum("views"), unique_views:sum("unique_views"),
           featured_impressions:sum("featured_impressions"), outbound_clicks:sum("outbound_clicks"),
@@ -1032,6 +1067,16 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
     }
     return error("Not found",404);
   });
+}
+
+/** The public site logo for report headers. The report is still produced (text wordmark only) if it cannot be read. */
+async function reportLogo(env: Env): Promise<Uint8Array | null> {
+  try {
+    const response = await fetch(env.PUBLIC_ORIGIN + "/images/logo.png", { signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    return bytes.length <= 512 * 1024 ? bytes : null;
+  } catch { return null; }
 }
 
 // Spotlight images share the existing atomic storage ledger and the same 3 GiB ceiling as Deliver.

@@ -32,12 +32,12 @@ const snapshot = () => ({
   outbox: db.prepare("SELECT * FROM spotlight_email_outbox ORDER BY id").all() as any[],
 });
 const pre = snapshot();
-console.log("Migration " + last + " on a database holding existing Spotlight data");
+console.log("Migration 0027 (newest: " + last + ")" + " on a database holding existing Spotlight data");
 
 db.exec(readFileSync(new URL("0027_spotlight_2.sql", dir), "utf8"));
 const post = snapshot();
 
-test("0027 is the last migration and sorts after every earlier one (ordering)", () => assert.equal(last, "0027_spotlight_2.sql"));
+test("0027 follows 0026 and 0028 follows 0027 (ordering)", () => assert.deepEqual(files.slice(25, 28).map(f => f.slice(0, 4)), ["0026", "0027", "0028"]));
 test("existing profiles are intact: every pre-existing column value is unchanged, none deleted", () => {
   assert.equal(post.profiles.length, pre.profiles.length);
   for (const [i, old] of pre.profiles.entries()) for (const c of before) assert.deepEqual(post.profiles[i][c], old[c], `column ${c}`);
@@ -88,5 +88,12 @@ test("no destructive statements other than the documented rebuild of the leaf ou
   const drops = sql.match(/\bDROP\s+\w+\s+\w+/gi) || [];
   assert.deepEqual(drops.map(d => d.toLowerCase()), ["drop table spotlight_email_outbox"]);
   assert.doesNotMatch(sql, /\bDELETE\s+FROM|\bTRUNCATE|UPDATE\s+spotlight_profiles/i);
+});
+test("0028 is additive: one new table, no change to existing rows", () => {
+  const sql = readFileSync(new URL("0028_spotlight_link_analytics.sql", dir), "utf8").replace(/--.*$/gm, "");
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|INSERT|DELETE\s+FROM)\b|\bUPDATE\s+\w/i);
+  const rows = snapshot();
+  db.exec(sql); db.exec(sql);
+  assert.deepEqual(snapshot(), rows);
 });
 console.log(`${passed} migration tests passed`);

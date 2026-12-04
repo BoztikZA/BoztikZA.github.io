@@ -16,12 +16,21 @@ import {
   let galleryIntervals = [];
   const DISCOVER_LIMIT = 50;
 
+  // A signed-in administrator previewing the homepage is identified so the Worker does not count the impression.
+  function adminHeaders() {
+    try {
+      const session = JSON.parse(localStorage.getItem("boztik-deliver-session-v3") || "null");
+      if (session?.token && Date.parse(session.expires_at) > Date.now()) return { Authorization: "Bearer " + session.token };
+    } catch { /* no storage, no session */ }
+    return {};
+  }
+
   function trackFeaturedImpression(card) {
     if (!card || card.dataset.impressionSent) return;
     card.dataset.impressionSent = "1";
     fetch(API + "/impression", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...adminHeaders() },
       body: JSON.stringify({ event_id: crypto.randomUUID().replace(/-/g, ""), profile_id: card.dataset.profileId, placement: card.dataset.featuredMode || "manual" }),
       keepalive: true
     }).catch(() => {});
