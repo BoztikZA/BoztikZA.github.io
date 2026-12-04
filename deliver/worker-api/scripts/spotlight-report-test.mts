@@ -11,6 +11,9 @@ import { describeClick } from "../../../spotlight/analytics.js";
 // @ts-ignore
 import { attentionReasons, groupSeries, lifecycle, programmeCounts, promotionType } from "../../../deliver-v3/js/spotlight-insights.js";
 
+// @ts-ignore
+import { canDraftRenewal, mailtoLink, renewalDue, renewalEmail } from "../../../deliver-v3/js/spotlight-renewal.js";
+
 let passed = 0;
 const test = async (name: string, fn: () => void | Promise<void>) => { try { await fn(); passed += 1; console.log("  ok  " + name); } catch (e) { console.error("FAIL  " + name); throw e; } };
 const SALT = "report-salt", TOKEN = "report-admin-token", now = () => Math.floor(Date.now() / 1000);
@@ -119,5 +122,19 @@ await test("request type, state, counts, attention and trend grouping", () => {
   const row = (day: string) => ({ day, views: 1, outbound_clicks: 0, featured_impressions: 0 });
   assert.deepEqual(groupSeries([row("2026-11-29"), row("2026-11-30"), row("2026-12-01")], "week").map((g: any) => [g.key, g.views]), [["2026-11-23", 1], ["2026-11-30", 2]]);
   assert.equal(groupSeries([row("2026-11-30"), row("2026-12-01")], "month").length, 2);
+});
+await test("renewal email: eligibility, honest figures and safe mail link", () => {
+  const at = Date.parse("2026-12-04T10:00:00Z"), soon = at / 1000 + 3 * 86400;
+  const live = { status: "published", application_status: "published", listing_expires_at: soon, contact_email: "a@example.test", display_name: "Alpha" };
+  assert.equal(renewalDue(live, at), true);
+  const later = { ...live, listing_expires_at: soon + 20 * 86400 };
+  assert.deepEqual([canDraftRenewal(later, at), renewalDue(later, at)], [true, false]);
+  for (const no of [{ ...live, contact_email: "" }, { ...live, listing_expires_at: at / 1000 - 1 }, { ...live, application_status: "declined" }, { ...live, status: "pending", application_status: "new" }]) assert.equal(canDraftRenewal(no, at), false);
+  const mail = renewalEmail(live, { from: "2026-11-07", to: "2026-12-04", views: 1, clicks: 0, featured: 0 });
+  assert.match(mail.body, /- 1 profile view\n/); assert.doesNotMatch(mail.body, /click|featured placement/);
+  assert.doesNotMatch(renewalEmail(live, { views: 0, clicks: 0, featured: 0 }).body, /recorded/);
+  assert.match(renewalEmail(live, null).body, /spotlight\/submit/);
+  const link = mailtoLink({ to: "a@example.test?bcc=x@y.z", subject: "A&B", body: "x\ny" });
+  assert.equal(link, "mailto:a@example.test%3Fbcc%3Dx@y.z?subject=A%26B&body=x%0D%0Ay");
 });
 console.log(`${passed} spotlight report tests passed`);

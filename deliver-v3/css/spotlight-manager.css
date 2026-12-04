@@ -233,3 +233,7 @@
 .sp-links-rank li{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:.78rem;color:var(--cc-muted)}
 .sp-links-rank i{grid-row:2;grid-column:1/-1;height:5px;border-radius:5px;background:#8eff3d}.sp-links-rank b{grid-row:1;grid-column:2;color:var(--cc-text)}
 .sp-report-modal [data-period]:disabled{opacity:.4;cursor:not-allowed}
+.sp-renewal{display:grid;gap:10px;max-width:none;min-width:0;margin:0 0 14px;padding:14px 16px;border:1px solid var(--cc-accent,#8eff3d);border-radius:12px}.sp-renewal[hidden],.sp-renewal [hidden]{display:none}
+.sp-renewal h4,.sp-renewal p{margin:0}.sp-renewal label{display:grid;gap:4px;font-size:.75rem;color:var(--cc-muted)}
+.sp-renewal input,.sp-renewal textarea{width:100%;min-width:0;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid var(--cc-line);background:var(--cc-bg);color:var(--cc-text);font:inherit;font-size:.82rem}
+.sp-renewal a.cc-btn{display:inline-flex;align-items:center;text-decoration:none}.sp-admin-row .cc-btn.sp-renewal-due{border-color:var(--cc-accent,#8eff3d);color:var(--cc-accent,#8eff3d)}

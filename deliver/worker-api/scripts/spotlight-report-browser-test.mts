@@ -57,6 +57,7 @@ function seed(over: Record<string, unknown>) {
 }
 for (let i = 0; i < 6; i += 1) seed({});                                                    // 1..6 plain published
 const candA = seed({ display_name: "Candidate Alpha", editorial_opt_in: 1, editorial_status: "candidate", editorial_category: "creator", editorial_story: story, editorial_image_key: "spotlight/aaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbb", editorial_image_content_type: "image/png", editorial_consent_at: t0 });
+const ending = seed({ display_name: "Ending Soon", listing_expires_at: t0 + 3 * 86400 });
 const candB = seed({ display_name: "Candidate Beta", editorial_opt_in: 1, editorial_status: "approved", editorial_category: "startup", editorial_story: story });
 seed({ display_name: "Expired Gamma", status: "archived", application_status: "expired", archived_at: t0 - 100, redacted_at: t0 - 50, contact_email: "" });
 store.set("spotlight/aaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbb", new Uint8Array(PNG));
@@ -98,7 +99,7 @@ async function openPanel(viewport = { width: 1280, height: 900 }) {
   return { page, context };
 }
 
-const target = hex(7); // Candidate Alpha: Feature of the Week applicant
+const target = candA; // Candidate Alpha: Feature of the Week applicant
 const day = (back: number) => new Date(Date.now() + 7200000 - back * 86400000).toISOString().slice(0, 10);
 for (let i = 0; i < 20; i += 1) {
   db.raw.prepare("INSERT INTO spotlight_daily_metrics(profile_id,day,views,unique_views,outbound_clicks,website_clicks,social_clicks,featured_impressions) VALUES(?,?,?,?,?,?,?,?)").run(target, day(i), 5 + (i * 7) % 11, 4, 3, 1, 1, 6);
@@ -115,7 +116,7 @@ const shot = async (p: any, name: string) => { if (process.env.SHOT_DIR) await p
 const tile = async (key: string) => Number(await page.textContent(`.sp-tile[data-filter="${key}"] strong`));
 
 await test("programme dashboard counts match the database", async () => {
-  assert.equal(await tile("all"), 11); assert.equal(await tile("live"), 8); assert.equal(await tile("pending"), 1);
+  assert.equal(await tile("all"), 12); assert.equal(await tile("live"), 9); assert.equal(await tile("pending"), 1);
   assert.equal(await tile("rejected"), 1); assert.equal(await tile("expired"), 1); assert.equal(await tile("weekly"), 3);
   await page.waitForSelector(".sp-programme-columns"); await page.locator(".sp-programme").scrollIntoViewIfNeeded(); await shot(page, "dashboard");
 });
@@ -124,7 +125,7 @@ await test("Feature of the Week is flagged in the list and filterable; standard 
   assert.equal(await page.locator(".sp-admin-row").count(), 3);
   assert.equal(await page.locator(".sp-admin-row .sp-type-both").count(), 3);
   await page.click('.sp-queue-filters [data-filter="all"]');
-  assert.equal(await page.locator(".sp-admin-row .sp-type-standard").count(), 8);
+  assert.equal(await page.locator(".sp-admin-row .sp-type-standard").count(), 9);
   await page.locator(".sp-admin-row.is-weekly").first().scrollIntoViewIfNeeded(); await shot(page, "queue");
 });
 await test("review view states the requested type, and approval leaves the weekly application separate", async () => {
@@ -190,6 +191,32 @@ await test("against a Worker without the report endpoint, the original 7/30/90-d
   assert.equal(Number(await views()), sum(day(6)).v);
   await old.context.close();
   failed.splice(0, failed.length, ...failed.filter(f => !/\/report\?/.test(f)));
+});
+await test("renewal email: offered only when due, quotes recorded figures, keeps edits, sends nothing", async () => {
+  const r = await openPanel();
+  assert.equal(await r.page.locator('button[data-action="renewal"]').count(), 1);
+  db.raw.prepare("INSERT INTO spotlight_daily_metrics(profile_id,day,views,outbound_clicks) VALUES(?,?,41,7)").run(ending, day(0));
+  const outbox = () => (db.raw.prepare("SELECT COUNT(*) n FROM spotlight_email_outbox").get() as any).n;
+  const before = outbox();
+  await r.page.click(`button[data-action="renewal"][data-id="${ending}"]`);
+  await r.page.waitForSelector(".sp-renewal:not([hidden])");
+  const body = await r.page.inputValue('.sp-renewal [name="body"]');
+  assert.match(body, /41 profile views/); assert.match(body, /7 clicks/); assert.doesNotMatch(body, /featured placement/);
+  assert.equal(await r.page.inputValue('.sp-renewal [name="to"]'), (db.raw.prepare("SELECT contact_email e FROM spotlight_profiles WHERE id=?").get(ending) as any).e);
+  await r.page.fill('.sp-renewal [name="body"]', "Edited & checked");
+  await r.page.click('[data-period="7d"]'); await r.page.waitForSelector(".sp-report-kpis");
+  assert.equal(await r.page.inputValue('.sp-renewal [name="body"]'), "Edited & checked");
+  await r.page.$eval("[data-renewal-mail]", (a: Element) => a.addEventListener("click", e => e.preventDefault()));
+  await r.page.click("[data-renewal-mail]");
+  assert.match((await r.page.getAttribute("[data-renewal-mail]", "href"))!, /body=Edited%20%26%20checked$/);
+  const [file] = await Promise.all([r.page.waitForEvent("download"), r.page.click("[data-renewal-pdf]")]);
+  assert.equal(readFileSync(await file.path()).subarray(0, 5).toString(), "%PDF-");
+  await shot(r.page, "renewal");
+  await r.page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await r.page.$eval(".sp-report-modal .sp-review-card", (e: Element) => e.scrollWidth - e.clientWidth <= 1));
+  await shot(r.page, "renewal-mobile");
+  assert.equal(outbox(), before);
+  await r.context.close();
 });
 await test("mobile: dashboard and report fit a 390px screen", async () => {
   const m = await openPanel({ width: 390, height: 844 });
