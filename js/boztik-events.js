@@ -7,7 +7,8 @@
  *
  *   action       e.g. chrome_web_store, edge_store, kofi, paypal, redbubble_store, teepublic_store, stores_page,
  *                contact_email, contact_page, portfolio_page, external_portfolio, creative_toolkit, image_inspector, services_page,
- *                creative_assistant, launchzone_listing, social_link, deliver, resource_partner, learning_hub, learning_course
+ *                creative_assistant, launchzone_listing, social_link, deliver, resource_partner, learning_hub, learning_course,
+ *                guides_page, support_page, spotlight_page, spotlight_apply
  *   destination  a hostname (external links) or a path (internal links). Never a full URL, never a query
  *                string, never an email address.
  *   position     nav | hero | footer | content
@@ -60,7 +61,8 @@
     };
     var COURSE_PATH = /^\/learning\/courses\/[a-z0-9-]+\/$/;
     var pagePath = location.pathname.replace(/\/index\.html$/, "/");
-    var pageKey = PAGE_KEYS[pagePath] || (COURSE_PATH.test(pagePath) ? "learning_course" : "other");
+    var GUIDE_PATH = /^\/guide-[a-z0-9-]+\.html$/;
+    var pageKey = PAGE_KEYS[pagePath] || (GUIDE_PATH.test(pagePath) ? "guides" : COURSE_PATH.test(pagePath) ? "learning_course" : "other");
 
     var EXTERNAL = {
       "chromewebstore.google.com": "chrome_web_store",
@@ -80,6 +82,10 @@
     };
     var INTERNAL = {
       "/stores.html": "stores_page",
+      "/guides.html": "guides_page",
+      "/support.html": "support_page",
+      "/spotlight/": "spotlight_page",
+      "/spotlight/submit/": "spotlight_apply",
       "/contact.html": "contact_page",
       "/portfolio.html": "portfolio_page",
       "/services.html": "services_page",
