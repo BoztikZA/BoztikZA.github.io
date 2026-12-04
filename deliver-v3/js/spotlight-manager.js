@@ -3,6 +3,9 @@ import { authHeaders, getSession, onAuthChange } from "./auth.js";
 import { prepareSpotlightImage } from "../../spotlight/image-processing.js";
 import { DOWNLOAD_TYPE_META, safeDownloadUrl, cleanDownloadLabel, normaliseDownloadLinks } from "../../spotlight/downloads.js";
 import { createSpotlightV2Manager } from "./spotlight-v2-manager.js?v=1";
+import { attentionReasons, editorialStatusLabel, lifecycle, promotionType } from "./spotlight-insights.js?v=1";
+import { createOverview } from "./spotlight-overview.js?v=1";
+import { createReportPanel } from "./spotlight-report-panel.js?v=1";
 import { createFeaturedPanel } from "./spotlight-featured-panel.js?v=2";
 import { spotlightProfileSaveRequest, normaliseWebsiteUrl, validateSpotlightDraft, publishGateState, describeSaveError } from "./spotlight-profile-request.mjs?v=2";
 
@@ -87,6 +90,9 @@ const api = async (path, init = {}) => {
 /* Queue filters (client-side over the already-loaded profiles; nothing is hidden from the data, only from view). */
 const QUEUE_FILTERS = [
   ["all", "All"],
+  ["weekly", "★ Feature of the Week"],
+  ["attention", "Needs attention"],
+  ["expired", "Expired"],
   ["pending", "Pending review"],
   ["community", "Approved community"],
   ["featured", "Currently featured"],
@@ -101,6 +107,9 @@ let queueFilter = "all";
 const isLive = p => p.status === "published" && (!p.listing_expires_at || p.listing_expires_at * 1000 > Date.now());
 function matchesQueueFilter(p, filter = queueFilter) {
   switch (filter) {
+    case "weekly": return Boolean(p.editorial_opt_in);
+    case "attention": return attentionReasons(p).length > 0;
+    case "expired": return lifecycle(p).key === "expired";
     case "pending": return ["new", "under_review"].includes(p.application_status);
     case "community": return isLive(p) && !p.featured;
     case "featured": return isLive(p) && Boolean(p.featured);
@@ -131,6 +140,19 @@ const featuredPanel = createFeaturedPanel({
   reload: () => load({ silent: true }),
   notify: message => { feedback.textContent = message; },
   anchor: list.closest(".cc-card"),
+});
+const fetchAdminBlob = async path => {
+  const response = await fetch(config.apiBaseUrl + path, { headers: authHeaders(), cache: "no-store" });
+  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || "The file could not be generated.");
+  return response.blob();
+};
+const reportPanel = createReportPanel({ api, fetchBlob: fetchAdminBlob });
+const overview = createOverview({
+  api,
+  getProfiles: () => profiles,
+  anchor: list.closest(".cc-card"),
+  onFilter: filter => { queueFilter = filter; render(); filterBar.scrollIntoView({ behavior: "smooth", block: "start" }); },
+  onOpen: id => { const profile = profiles.find(item => item.id === id); if (profile) openReviewModal(profile); },
 });
 const v2Manager = createSpotlightV2Manager({
   api,
@@ -180,6 +202,7 @@ function render() {
     return "";
   };
   renderFilterBar();
+  overview.render();
   featuredPanel.render();
   const visible = profiles.filter(p => matchesQueueFilter(p));
   list.innerHTML = visible.length ? visible.map(p => {
@@ -187,10 +210,12 @@ function render() {
     const isNew = age >= 0 && age <= 7 * 86400000;
     const isUnpublished = p.status !== "published" && p.status !== "archived" && !["declined","expired"].includes(p.application_status);
     const stateLabel = p.status === "published" ? "Published" : p.status === "archived" ? "Archived" : p.application_status === "approved" ? "Approved · not published" : p.application_status === "new" ? "New application" : (p.application_status || p.status || "Draft").replace(/_/g," ");
+    const type = promotionType(p), state = lifecycle(p);
     return `
-    <article class="sp-admin-row${isNew ? " is-new" : ""}${isUnpublished ? " is-unpublished" : ""}">
+    <article class="sp-admin-row is-state-${state.key}${type.key === "both" ? " is-weekly" : ""}${isNew ? " is-new" : ""}${isUnpublished ? " is-unpublished" : ""}">
       <div class="sp-admin-main">
-        <strong>${esc(p.display_name)} <span class="sp-admin-badges">${isNew ? '<b class="sp-admin-state is-new">NEW · 7 DAYS</b>' : ""}${isUnpublished ? `<b class="sp-admin-state is-unpublished">${esc(stateLabel)}</b>` : '<b class="sp-admin-state is-live">LIVE</b>'}</span></strong>
+        <span class="sp-row-flags"><em class="sp-type sp-type-${type.key}">${type.badge}</em><em class="sp-state sp-state-${state.key}">${esc(state.label)}</em>${p.editorial_opt_in ? `<em class="sp-state">Weekly: ${esc(editorialStatusLabel(p))}</em>` : ""}</span>
+        <strong>${esc(p.display_name)} <span class="sp-admin-badges">${isNew ? '<b class="sp-admin-state is-new">NEW · 7 DAYS</b>' : ""}${isUnpublished || !isLive(p) ? `<b class="sp-admin-state is-unpublished">${esc(stateLabel)}</b>` : '<b class="sp-admin-state is-live">LIVE</b>'}</span></strong>
         <span>${esc(p.category.replace(/-/g, " "))} · ${esc(p.application_status || p.status)} · ${new Date(p.created_at * 1000).toLocaleDateString()}${p.placement_plan && p.placement_plan !== "free" ? ` · <b class="sp-plan-badge">${esc(p.placement_plan)}</b>` : ""}</span>
         <small>${esc(p.contact_email || "")}</small>
         ${p.application_status === "new" || p.application_status === "under_review" || p.application_status === "approved"
@@ -204,7 +229,7 @@ function render() {
       <div class="sp-admin-actions">
         <button class="cc-btn" data-action="review" data-id="${esc(p.id)}">${["new","under_review","approved"].includes(p.application_status) ? "Review application" : "View details"}</button>
         <button class="cc-btn" data-action="edit" data-id="${esc(p.id)}">Edit profile</button>
-        ${p.status === "published" || p.completed_plays !== undefined ? `<button class="cc-btn" data-action="stats" data-id="${esc(p.id)}">Analytics</button>` : ""}
+        <button class="cc-btn" data-action="stats" data-id="${esc(p.id)}">Analytics &amp; report</button>
         ${reviewActions(p)}
         ${p.status === "published" && (!p.listing_expires_at || p.listing_expires_at * 1000 > Date.now()) ? (p.featured ? `<button class="cc-btn" data-action="unfeature" data-id="${esc(p.id)}">Remove feature</button>` : `<button class="cc-btn" data-action="feature" data-id="${esc(p.id)}">Preview &amp; feature…</button>`) : ""}
         <button class="cc-btn sp-delete" data-action="delete" data-id="${esc(p.id)}">Delete</button>
@@ -234,6 +259,7 @@ async function load({ silent = false } = {}) {
     moderation = profilesResponse;
     render();
     void v2Manager.load();
+    void overview.load();
 
     // Analytics are secondary: keep profile creation and moderation usable if
     // the analytics endpoint is temporarily unavailable.
@@ -694,12 +720,32 @@ async function openReviewModal(profile) {
     videoEmbed = "https://clips.twitch.tv/embed?clip=" + encodeURIComponent(video.id) + "&parent=www.boztik.com";
   }
   const videoPreview = videoEmbed ? `<section><h4>Applicant's featured video · ${esc(video.platform.toUpperCase())}</h4><div class="sp-review-video"><iframe title="Private review preview of applicant video" src="${esc(videoEmbed)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p>Review the actual content, audio, quality and suitability before approving this application. Player controls are provided by the platform.</p>${reviewLink("Open original video", video.url)}</section>` : (video?.url ? `<section><h4>Featured video link</h4>${reviewLink("Open submitted video", video.url)}<p>The submitted link could not be embedded. Check it manually before making a decision.</p></section>` : "");
+  const type = promotionType(profile), state = lifecycle(profile);
+  const when = seconds => seconds ? new Date(seconds * 1000).toLocaleString() : "—";
+  const weeklyHistory = (profile.weekly_history || []).map(w => `<li>Feature of the Week: week of ${esc(w.week_start)} (${esc(w.status)})</li>`);
+  const earlier = profile.contact_email ? profiles.filter(p => p.id !== profile.id && p.contact_email === profile.contact_email) : [];
+  const history = [
+    ...weeklyHistory,
+    ...(profile.featured_impressions_total ? [`<li>Shown in featured placements ${Number(profile.featured_impressions_total).toLocaleString()} time(s), last on ${esc(profile.featured_last_day || "—")}</li>`] : []),
+    ...earlier.map(p => `<li>Other record with the same email: ${esc(p.display_name)} · ${esc(lifecycle(p).label)} · submitted ${esc(when(p.created_at))}</li>`),
+  ];
+  // A Worker that predates this screen sends no history fields: say so rather than claim there is no history.
+  const historyKnown = Array.isArray(profile.weekly_history);
+  const historyNote = historyKnown ? "No previous Spotlight history is recorded." : "Weekly and featured history will show once the Worker is updated.";
   reviewContent.innerHTML = `
+    <div class="sp-review-banner sp-review-banner-${type.key}">
+      <em class="sp-type sp-type-${type.key}">${type.badge}</em><em class="sp-state sp-state-${state.key}">${esc(state.label)}</em>
+      <p><strong>Requested: ${esc(type.label)}.</strong> ${type.key === "both" ? `Approving here approves the 30-day listing only. Feature of the Week is ${esc(editorialStatusLabel(profile))}; review it under Editorial candidates.` : "No Feature of the Week consideration was requested."}</p>
+    </div>
     <div class="sp-review-identity">
       <div class="sp-review-avatar" id="sp-review-avatar">Loading image…</div>
       <div><h3>${esc(profile.display_name)}</h3><p>${esc(profile.tagline)}</p><span>${esc((profile.category || "other").replace(/-/g," "))} · Submitted ${esc(new Date(profile.created_at * 1000).toLocaleString())}</span></div>
     </div>
     <dl class="sp-review-facts">
+      <div><dt>Submitted</dt><dd>${esc(when(profile.created_at))}</dd></div>
+      <div><dt>Application status</dt><dd>${esc((profile.application_status || profile.status || "").replace(/_/g, " "))}</dd></div>
+      <div><dt>Listing period</dt><dd>${profile.published_at ? esc(when(profile.published_at)) + " to " + esc(when(profile.listing_expires_at)) : profile.listing_expires_at ? "Ends " + esc(when(profile.listing_expires_at)) : "Not published"}</dd></div>
+      <div><dt>Featured now</dt><dd>${profile.featured ? "Yes" : "No"}</dd></div>
       <div><dt>Contact email</dt><dd>${profile.contact_email ? `<a href="mailto:${esc(profile.contact_email)}">${esc(profile.contact_email)}</a>` : "Not supplied"}</dd></div>
       <div><dt>Website</dt><dd>${reviewLink(profile.website_url, profile.website_url) || "Not supplied"}</dd></div>
     </dl>
@@ -707,6 +753,7 @@ async function openReviewModal(profile) {
     <section><h4>Website and social profiles</h4><div class="sp-review-links">${socials || "<span>No social links supplied.</span>"}${song}</div></section>
     ${downloads ? `<section><h4>Submitted download links</h4><div class="sp-review-links">${downloads}</div></section>` : ""}
     ${videoPreview}
+    <section><h4>Previous Spotlight history</h4>${history.length ? `<ul>${history.join("")}</ul>` : ""}${!history.length || !historyKnown ? `<p>${historyNote}</p>` : ""}</section>
     ${applicantDialogue(profile)}
     <section><h4>Showcase images</h4><div id="sp-review-gallery" class="sp-review-gallery"><span>Loading showcase images…</span></div></section>
     <section><h4>Audit log</h4><ol id="sp-review-events" class="sp-review-events"><li>Loading…</li></ol></section>`;
@@ -829,68 +876,13 @@ reviewModal.addEventListener("click", async event => {
   }
 });
 
-/* Per-profile analytics (real aggregates from the Worker; admin previews and bots are already excluded server-side). */
-const statsModal = document.createElement("div");
-statsModal.className = "sp-review-modal";
-statsModal.hidden = true;
-statsModal.innerHTML = `
-  <div class="sp-review-backdrop" data-stats-close></div>
-  <section class="sp-review-card" role="dialog" aria-modal="true" aria-labelledby="sp-stats-title">
-    <button type="button" class="sp-review-close" data-stats-close aria-label="Close analytics">×</button>
-    <span class="cc-eyebrow">Profile analytics</span>
-    <h2 id="sp-stats-title">Analytics</h2>
-    <div class="sp-queue-filters" role="group" aria-label="Date range">
-      <button type="button" class="cc-btn" data-stats-days="7">7 days</button>
-      <button type="button" class="cc-btn" data-stats-days="30">30 days</button>
-      <button type="button" class="cc-btn" data-stats-days="90">90 days</button>
-    </div>
-    <div id="sp-stats-body" class="sp-review-content" aria-live="polite">Loading…</div>
-  </section>`;
-document.body.append(statsModal);
-let statsProfileId = "";
-async function loadStats(days) {
-  const body = statsModal.querySelector("#sp-stats-body");
-  statsModal.querySelectorAll("[data-stats-days]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.statsDays) === days)));
-  body.textContent = "Loading…";
-  try {
-    const data = await api("/api/admin/spotlight/profile/" + encodeURIComponent(statsProfileId) + "/analytics?days=" + days);
-    const a = data.analytics, t = a.totals;
-    const max = Math.max(1, ...a.series.map(d => d.views));
-    const names = { direct: "Direct or unknown", directory: "Spotlight directory", featured: "Featured page", search: "Search engines", social: "Social platforms", other: "Other websites" };
-    body.innerHTML = `
-      <dl class="sp-review-facts">
-        <div><dt>Profile views</dt><dd>${Number(t.views).toLocaleString()}</dd></div>
-        <div><dt>Daily unique visitor-days</dt><dd>${Number(t.unique_views).toLocaleString()}</dd></div>
-        <div><dt>Featured impressions</dt><dd>${Number(t.featured_impressions).toLocaleString()}</dd></div>
-        <div><dt>Outbound click rate</dt><dd>${Number(t.views) ? (Number(t.link_clicks) / Number(t.views) * 100).toFixed(1) + "%" : "—"}</dd></div>
-        <div><dt>Website / social / media clicks</dt><dd>${Number(t.website_clicks).toLocaleString()} / ${Number(t.social_clicks).toLocaleString()} / ${Number(t.media_clicks).toLocaleString()}</dd></div>
-        <div><dt>Player interactions · completed</dt><dd>${Number(t.player_interactions).toLocaleString()} · ${Number(t.completed_plays).toLocaleString()} (YouTube only)</dd></div>
-      </dl>
-      <section><h4>Daily profile activity, ${esc(a.from)} to ${esc(a.to)}</h4>
-        <div class="sp-stats-bars" role="img" aria-label="Profile views per day: ${Number(t.views)} in total">${a.series.map(d => `<i style="height:${Math.round(d.views / max * 100)}%" title="${esc(d.day)}: ${d.views} views"></i>`).join("")}</div></section>
-      <section><h4>Where profile visits came from</h4><div class="sp-review-links">${a.sources.filter(x => x.views).map(x => `<span>${esc(names[x.source] || x.source)}: <b>${Number(x.views).toLocaleString()}</b></span>`).join("") || "<span>No visits in this period.</span>"}</div></section>
-      <p class="sp-review-note">Visitor-days may count the same person on different days. Click rate is a directional ratio, not a conversion or sales rate. YouTube is the only provider that reports completed plays.</p>`;
-  } catch (error) { body.textContent = "Analytics unavailable: " + error.message; }
-}
-statsModal.addEventListener("click", event => {
-  if (event.target.closest("[data-stats-close]")) { statsModal.hidden = true; return; }
-  const button = event.target.closest("[data-stats-days]");
-  if (button) loadStats(Number(button.dataset.statsDays));
-});
-
 list.addEventListener("click", async event => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
   const { action, id } = button.dataset;
   const profile = profiles.find(item => item.id === id);
   if (!profile) return;
-  if (action === "stats") {
-    statsProfileId = profile.id;
-    statsModal.querySelector("#sp-stats-title").textContent = profile.display_name + " — analytics";
-    statsModal.hidden = false;
-    loadStats(30);
-    return;
-  }
+  if (action === "stats") { reportPanel.open(profile, button); return; }
   if (action === "feature") { featuredPanel.open(id, button); return; }
   if (action === "unfeature") { featuredPanel.remove(id); return; }
   if (action === "edit") { openEditor(profile); return; }
@@ -1177,6 +1169,8 @@ function handleSpotlightAuthChange(session) {
     feedback.textContent = "Sign in to manage Spotlight.";
     list.innerHTML = "";
     analytics.innerHTML = "";
+    overview.clear();
+    reportPanel.close();
     const overviewCount = $("stat-spotlight-active");
     if (overviewCount) overviewCount.textContent = "—";
     editForm.hidden = true;

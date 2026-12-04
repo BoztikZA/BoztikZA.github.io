@@ -666,3 +666,5 @@ g.is-active .an-bar { opacity: 1; filter: brightness(1.15); }
 .tk-an-footnote { margin:12px 0 0; color:var(--cc-dim); font-size:.67rem; line-height:1.55; }
 @media(max-width:850px){.tk-an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.tk-an-breakdown-grid{grid-template-columns:1fr}.tk-an-controls{justify-content:flex-start}.tk-an-controls select{flex:1}.tk-an-kpis .an-spotlight-tile strong{font-size:1.15rem}}
+
+.an-spotlight-fotw{display:inline-block;padding:2px 7px;border-radius:20px;background:#ffcf4d;color:#181200;font-size:.62rem;font-style:normal;font-weight:700}

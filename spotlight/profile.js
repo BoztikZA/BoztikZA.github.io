@@ -1,4 +1,4 @@
-import { classifySource, clickTarget, sendEvent } from "./analytics.js";
+import { classifySource, describeClick, sendEvent } from "./analytics.js?v=3";
 import { socialLinksMarkup } from "./social-links.js";
 import { describeSong, describeVideo, mediaLinkCardMarkup } from "./media.js";
 import { linkRailMarkup } from "./showcase.js";
@@ -253,7 +253,7 @@ async function load() {
       image.addEventListener("error", () => { image.hidden = true; }, { once: true });
     });
     host.querySelectorAll("[data-outbound]").forEach(link => {
-      link.addEventListener("click", () => event(profile.id, "click", { target: clickTarget(link) }));
+      link.addEventListener("click", () => event(profile.id, "click", describeClick(link, profile)));
     });
   } catch {
     host.innerHTML = '<div class="sp-empty"><h2>We couldn’t find that profile.</h2><p>It may have been removed or is no longer published.</p><a class="sp-button sp-button-primary" href="./">Return to Spotlight</a></div>';

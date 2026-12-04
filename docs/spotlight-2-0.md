@@ -1,6 +1,6 @@
 # Boztik Spotlight 2.0: architecture, operations and release runbook
 
-Status: **merged to `main` in commit `37f43caf4447e7e4efd13b2dae73fd62a79a31d0`.** The feature branch may remain for reference. Per the 2026-12-02 handover, the production Worker deployment and D1 migration `0027_spotlight_2.sql` are still outstanding; production state has not yet been independently verified. The frontend includes a capability probe and is designed to keep the new controls hidden until the Worker endpoint is ready.
+Status: **Spotlight 2.0 is live.** A read-only check on 2026-12-04 showed migrations applied through `0027_spotlight_2.sql` and the public weekly endpoint answering. Sections 10 and 11 record that original release. The later management and reports upgrade (section 12) needs its own migration and Worker deploy.
 
 ## 1. What Spotlight 2.0 adds
 
@@ -140,3 +140,30 @@ The static site probes `GET https://deliver-api.boztik.com/api/public/spotlight/
 ## Email sender
 
 Spotlight emails use `SPOTLIGHT_EMAIL_FROM` if set (optional secret/var, must be a verified sender), otherwise `NOTIFY_EMAIL_FROM` (currently the Learning Hub sender). No address is invented.
+
+## 12. Management dashboard and performance reports (migration `0028`)
+
+**Added:** programme overview and "needs attention" list, Feature of the Week flags in the queue and review view, per-profile analytics (7d, 30d, 90d, listing period, all time, custom up to 731 days), PDF and CSV client reports, per-destination click counts.
+
+**Database:** `0028_spotlight_link_analytics.sql` adds one table, `spotlight_link_daily`. It changes no existing table or row. Per-link and app-store counts start when it is applied; there is no backfill.
+
+**Endpoint (admin session required):** `GET /api/admin/spotlight/profile/:id/report?period=7d|30d|90d|all|listing|custom&from=&to=&format=json|pdf|csv`. The public `/event` route accepts an optional `link` key, counted only if that destination exists on the stored profile.
+
+**Before the Worker is deployed** the frontend shows the original 7/30/90-day analytics, with reports disabled.
+
+**Release (production, from `deliver/worker-api`):**
+
+```bash
+git checkout main && git pull --ff-only origin main
+npm ci && npm run typecheck && npm test
+npx wrangler d1 export boztik-deliver --remote --output ../../backup-boztik-deliver-$(date +%Y%m%d-%H%M).sql   # keep out of git: contains emails
+npx wrangler d1 migrations list boztik-deliver --remote    # expect only 0028 pending
+npm run db:migrate:remote
+npm run deploy
+```
+
+Smoke test: open a live listing signed out and click its website link, then in the Command Centre open **Analytics & report**, confirm the click appears and download both the PDF and the CSV. Rollback: `npx wrangler rollback`; the extra table is harmless to the older Worker.
+
+**Tests:** `npm run test:spotlight-report` (part of `npm test`) and `npm run test:spotlight-report-browser` (needs Chromium).
+
+**Limits:** counts are daily aggregates, so "daily unique visitors" cannot be de-duplicated across days. Programme counts cover the 300 records the admin list returns. Bot exclusion is by user agent only, and public counters can be inflated by a determined script within the rate limit.
