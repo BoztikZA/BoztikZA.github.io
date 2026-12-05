@@ -4,6 +4,7 @@ import { handleAuth } from "./routes/auth";
 import { handlePublic } from "./routes/public";
 import { handleLearning } from "./learning/routes";
 import { handleLearningAdmin } from "./learning/admin-routes";
+import { handleDiscoverAdmin, handleDiscoverPublic } from "./routes/discover";
 import { handlePromotionAdmin, handlePromotionPublic } from "./routes/promotions";
 import { handleSpotlightAdmin, handleSpotlightPublic } from "./routes/spotlight";
 import { corsHeaders, error, json } from "./routes/util";
@@ -11,7 +12,7 @@ import { scheduled as runScheduled } from "./scheduled";
 
 const API = "/api";
 /** First-party analytics ingest endpoints (see corsHeaders "ingest"). */
-const INGEST_PATHS = new Set([`${API}/public/pageview`, `${API}/public/traffic-source`, `${API}/public/store-click`, `${API}/public/toolkit-install-click`]);
+const INGEST_PATHS = new Set([`${API}/public/pageview`, `${API}/public/traffic-source`, `${API}/public/store-click`, `${API}/public/toolkit-install-click`, `${API}/public/discover/event`]);
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -29,7 +30,9 @@ export default {
         response = json({ status: "ok", service: "boztik-deliver-api", time: new Date().toISOString() });
       } else if (path.startsWith(`${API}/public/`)) {
         const publicPath = path.slice(`${API}/public/`.length);
-        response = publicPath.startsWith("promotions") || publicPath.startsWith("promotion-image")
+        response = publicPath === "discover" || publicPath.startsWith("discover/")
+          ? await handleDiscoverPublic(request, publicPath.slice("discover".length).replace(/^\//, ""), env)
+          : publicPath.startsWith("promotions") || publicPath.startsWith("promotion-image")
           ? await handlePromotionPublic(request, publicPath.split("/").filter(Boolean), env)
           : publicPath.startsWith("spotlight")
             ? await handleSpotlightPublic(request, publicPath.slice("spotlight".length).replace("/", ""), env, ctx)
@@ -43,6 +46,8 @@ export default {
         const adminPath = path.slice(`${API}/admin/`.length);
         response = adminPath === "learning" || adminPath.startsWith("learning/")
           ? await handleLearningAdmin(request, adminPath.slice("learning".length), env)
+          : adminPath.startsWith("discover/")
+          ? await handleDiscoverAdmin(request, adminPath.slice("discover/".length), env)
           : adminPath.startsWith("promotions")
           ? await handlePromotionAdmin(request, adminPath.split("/").filter(Boolean).slice(1), env)
           : adminPath.startsWith("spotlight")

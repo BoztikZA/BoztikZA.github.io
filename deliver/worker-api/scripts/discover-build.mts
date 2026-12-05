@@ -1,0 +1,188 @@
+// Generates the static Boztik Discover pages from discover/data/picks.json.
+//   npm run discover:build    write files and the sitemap block
+//   npm run discover:check    fail if any generated file is out of date
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+const check = process.argv.includes("--check");
+const data = JSON.parse(readFileSync(join(root, "discover/data/picks.json"), "utf8"));
+const SITE = "https://www.boztik.com";
+const CSS_V = "1", JS_V = "1";
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const TYPE: Record<string, string> = { free_software: "Free software", freemium: "Freemium", free_resource: "Free online tool" };
+
+interface Cat { slug: string; name: string; title: string; description: string; h1: string; intro: string; index: boolean; feed: boolean; empty: string; extra: string }
+const official = (links: [string, string][]) => `<ul class="dc-official">${links.map(([u, t]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)} <span aria-hidden="true">↗</span></a></li>`).join("")}</ul>`;
+const CATS: Cat[] = [
+  { slug: "free-games", name: "Free Games", index: true, feed: true,
+    title: "Free PC Games: Current Epic and Steam Giveaways | Boztik Discover",
+    description: "Time-limited free PC games from the Epic Games Store and Steam, with claim windows, plus how free-to-keep differs from free-to-play.",
+    h1: "Free PC games you can claim now",
+    intro: "Confirmed giveaways from official store data, with claim windows where the store provides them.",
+    empty: "No confirmed free-to-keep giveaway is listed here right now. The official pages below always have the latest.",
+    extra: `<section class="dc-prose"><h2>Free to keep or free to play?</h2><p><strong>Free to keep</strong> means a normally paid title is temporarily priced at zero. Claim it during the window with your own store account and it stays in your library. <strong>Free to play</strong> games cost nothing to start at any time and often earn money through in-game purchases, so there is no deadline to beat.</p><h2>Before you claim</h2><ul><li>Check the end date and time on the store page; it is shown in your own time zone.</li><li>Add-ons (DLC) may need the base game, which is not always free.</li><li>Only sign in on the official store domain. Giveaway links sent in direct messages are a common phishing trick.</li></ul><h2>Official sources</h2>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"], ["https://store.steampowered.com/search/?maxprice=free&specials=1", "Steam: 100% off specials"]])}</section>` },
+  { slug: "game-deals", name: "Game Deals", index: false, feed: true,
+    title: "PC Game Deals in Rand | Boztik Discover", description: "Reviewed PC game discounts with South African pricing where the store provides it.",
+    h1: "PC game deals", intro: "Discounts are reviewed before they appear. Rand prices are shown only when the store itself supplies them.",
+    empty: "No reviewed game deals are live at the moment.",
+    extra: `<section class="dc-prose"><h2>Official sources</h2>${official([["https://store.steampowered.com/specials", "Steam specials"], ["https://store.epicgames.com/en-US/", "Epic Games Store"]])}</section>` },
+  { slug: "software-deals", name: "Software Deals", index: false, feed: true,
+    title: "Software Deals | Boztik Discover", description: "Manually checked discounts on productivity, creative and security software.",
+    h1: "Software deals", intro: "Each deal is checked by hand before it is listed, with price, currency and any end date.",
+    empty: "No checked software deals are live at the moment. In the meantime, the free options in Useful Software cost nothing.",
+    extra: `<section class="dc-prose"><h2>How to judge a software deal</h2><ul><li>Is it a one-off licence or a subscription that renews at full price?</li><li>Is the seller the publisher or an authorised reseller? Very cheap keys from unknown sellers can be revoked.</li><li>Is there a free tool that already does the job?</li></ul></section>` },
+  { slug: "useful-software", name: "Useful Software", index: true, feed: true,
+    title: "Useful Free Software for Creative and Everyday Work | Boztik Discover",
+    description: "Practical software worth knowing: photo, vector and painting tools and password managers, with pricing and honest limits.",
+    h1: "Useful software, with the limits stated", intro: "A short list rather than an endless directory. Each page says what the tool does, what it costs and where it falls short.",
+    empty: "", extra: "" },
+  { slug: "free-finds", name: "Free Finds", index: true, feed: true,
+    title: "Free Online Tools and Resources | Boztik Discover", description: "Free online tools and resources that solve a real problem, from image compression to browser editing.",
+    h1: "Free finds worth bookmarking", intro: "Free online tools and resources, described plainly so you know what you are getting.",
+    empty: "", extra: `<section class="dc-prose"><h2>More free things from Boztik</h2><ul><li><a href="/creative-toolkit.html">Creative Toolkit</a>: a free browser extension for image inspection and editing.</li><li><a href="/learning/">Learning Hub</a>: free self-paced courses.</li><li><a href="/guides.html">Guides</a>: practical photo and design walkthroughs.</li></ul></section>` },
+  { slug: "tech-news", name: "Tech News", index: false, feed: true,
+    title: "Technology News That Matters | Boztik Discover", description: "Short original summaries of practical technology, AI and security developments, linked to the original reporting.",
+    h1: "Technology developments worth your time", intro: "Short summaries in our own words, each linked to the original source. Nothing is posted automatically.",
+    empty: "No new summaries have been published in the last 45 days.", extra: "" },
+  { slug: "editors-picks", name: "Editor’s Picks", index: true, feed: true,
+    title: "Editor’s Picks: Selected Tools and Discoveries | Boztik Discover", description: "Hand-selected tools and discoveries from Boztik, chosen for practical value.",
+    h1: "Editor’s picks", intro: "Selected by hand for practical value. A pick is not a paid placement; anything sponsored or affiliate-linked is labelled.",
+    empty: "", extra: "" },
+];
+
+const nav = `<a href="/index.html">Home</a><a href="/discover/" aria-current="page">Discover</a><a href="/services.html">Services</a><a href="/portfolio.html">Portfolio</a><a href="/deliver.html">Deliver</a><a href="/creative-toolkit.html">Creative Toolkit</a><a href="/guides.html">Guides</a><a href="/learning/">Learn</a><a class="nav-spotlight-link" href="/spotlight/">Spotlight</a><a class="nav-store-link" href="/stores.html" aria-label="Boztik Stores" title="Boztik Stores"><img class="nav-store-logo" src="/images/boztik-mark.png" alt="" width="320" height="295"><span class="nav-store-sign" aria-hidden="true">OPEN</span></a><a href="/about.html">About</a><a href="/support.html">Support</a><a href="/contact.html">Contact</a>`;
+const footer = `<footer><img src="/images/boztik-mark.png" alt="Boztik logo" class="footer-logo" width="320" height="295"><h3>BOZTIK</h3><p>Useful discoveries, creative tools, independent creators and practical learning.</p><div class="footer-links"><a href="/index.html">Home</a><a href="/creative-toolkit.html">Creative Toolkit</a><a href="/discover/">Discover</a><a href="/spotlight/">Spotlight</a><a href="/services.html">Creative Services</a><a href="/learning/">Learning Hub</a><a href="/stores.html">Boztik Stores</a><a href="/guides.html">Guides</a><a href="/portfolio.html">Portfolio</a><a href="/about.html">About</a><a href="/support.html">Support</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div><div class="copyright">© 2026 Boztik. All Rights Reserved.</div></footer>`;
+
+function page(o: { path: string; title: string; description: string; index: boolean; body: string; ld?: unknown[] }) {
+  const url = SITE + o.path;
+  return `<!DOCTYPE html>
+<!-- Generated by deliver/worker-api/scripts/discover-build.mts. Edit the script or discover/data/picks.json, not this file. -->
+<html lang="en">
+<head>
+  <script>window["gtag_enable_tcf_support"] = true;</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-H8W54EBM20"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window['ga-disable-G-H8W54EBM20']=document.cookie.split(';').some(function(part){return part.trim()==='boztik_analytics_optout=1';});gtag('js',new Date());gtag('config','G-H8W54EBM20');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(o.title)}</title>
+  <meta name="description" content="${esc(o.description)}">
+  <meta name="robots" content="${o.index ? "index, follow, max-image-preview:large" : "noindex, follow"}">
+  <meta name="theme-color" content="#8eff3d">
+  <meta property="og:title" content="${esc(o.title)}">
+  <meta property="og:description" content="${esc(o.description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${SITE}/images/boztik-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${SITE}/images/boztik-og.png">
+  <link rel="canonical" href="${url}">
+  <link rel="icon" type="image/png" href="/images/boztik-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles-premium.css?v=20261128a">
+  <link rel="stylesheet" href="/discover/discover.css?v=${CSS_V}">${o.index ? `
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3739684241868984" crossorigin="anonymous"></script>` : ""}${(o.ld ?? []).map((j) => `\n  <script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("")}
+</head>
+<body class="dc-page">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header><nav class="navbar" aria-label="Primary navigation">
+    <a href="/index.html" class="logo-area"><img src="/images/boztik-mark.png" alt="Boztik logo" width="320" height="295"><div><span class="logo-title">BOZTIK</span><span class="logo-subtitle">Discover · Create · Learn · Grow</span></div></a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><span class="nav-toggle__label">Menu</span><span class="nav-toggle__icon" aria-hidden="true"></span></button>
+    <div class="nav-links" id="primary-navigation">${nav}</div>
+  </nav></header>
+  <main id="main-content" class="dc-main">
+${o.body}
+  </main>
+  ${footer}
+  <script defer src="/js/pageview.js?v=5"></script>
+  <script src="/js/site.js?v=20261205-discover"></script>
+  <script defer src="/discover/discover.js?v=${JS_V}"></script>
+</body>
+</html>
+`;
+}
+
+const catNav = (current: string) => `<nav class="dc-cats" aria-label="Discover categories"><a href="/discover/"${current === "" ? ' aria-current="page"' : ""}>Overview</a>${CATS.map((c) => `<a href="/discover/${c.slug}/"${current === c.slug ? ' aria-current="page"' : ""}>${esc(c.name)}</a>`).join("")}</nav>`;
+const crumbs = (trail: [string, string][]) => `<nav class="dc-crumbs" aria-label="Breadcrumb"><ol>${trail.map(([n, u], i) => i === trail.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${u}">${esc(n)}</a></li>`).join("")}</ol></nav>`;
+const crumbLd = (trail: [string, string][]) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: trail.map(([name, u], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + u })) });
+const pickCard = (p: any) => `<article class="dc-card dc-card--static" data-category="${p.category}" data-search="${esc(`${p.name} ${p.summary} ${p.publisher}`.toLowerCase())}"><p class="dc-badges"><span class="dc-badge">${TYPE[p.type]}</span>${p.pick ? '<span class="dc-badge dc-badge--pick">Editor’s pick</span>' : ""}</p><h3><a href="/discover/item/${p.slug}/">${esc(p.name)}</a></h3><p>${esc(p.summary)}</p><p class="dc-meta">${esc(p.publisher)}</p></article>`;
+const grid = (cards: any[]) => `<div class="dc-grid">${cards.map(pickCard).join("")}</div>`;
+const checkedOn = new Date(data.checked + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+const files = new Map<string, string>();
+const sitemap: [string, string][] = [["/discover/", "daily"]];
+
+files.set("discover/index.html", page({
+  path: "/discover/", index: true,
+  title: "Boztik Discover: Free Games, Useful Software and Tech Finds",
+  description: "Find current free PC games, useful free software, online tools, reviewed deals and practical technology news, with clear dates and official links.",
+  ld: [crumbLd([["Home", "/"], ["Discover", "/discover/"]])],
+  body: `<section class="dc-hero"><p class="dc-kicker">BOZTIK DISCOVER</p><h1>Worth finding. <span>Worth your time.</span></h1><p>Free games while they last, software that earns its place, and technology changes that actually affect you, with dates and official links.</p></section>
+${catNav("")}
+<section class="dc-section" aria-labelledby="dc-free-title"><div class="dc-head"><h2 id="dc-free-title">Free right now</h2><a href="/discover/free-games/">All free games</a></div><div data-feed="free-now" aria-live="polite"><p class="dc-state">Loading current offers…</p><noscript><p class="dc-state">Live offers need JavaScript.</p>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"]])}</noscript></div></section>
+<section class="dc-section" data-optional aria-labelledby="dc-soon-title" hidden><div class="dc-head"><h2 id="dc-soon-title">Coming next</h2></div><div data-feed="upcoming"></div></section>
+<section class="dc-section" data-optional aria-labelledby="dc-feat-title" hidden><div class="dc-head"><h2 id="dc-feat-title">Featured and latest deals</h2></div><div data-feed="featured"></div></section>
+<section class="dc-section" aria-labelledby="dc-lib-title"><div class="dc-head"><h2 id="dc-lib-title">The library</h2></div>
+<form class="dc-filter" role="search" data-filter hidden><label><span>Search</span><input type="search" name="q" placeholder="e.g. password, raw, compress" autocomplete="off"></label><label><span>Category</span><select name="category"><option value="">All categories</option><option value="useful-software">Useful Software</option><option value="free-finds">Free Finds</option></select></label></form>
+${grid(data.picks)}<p class="dc-state" data-no-match hidden>Nothing in the library matches that search.</p><p class="dc-note">Library details checked against official sites on ${checkedOn}.</p></section>
+<section class="dc-section" data-optional aria-labelledby="dc-news-title" hidden><div class="dc-head"><h2 id="dc-news-title">Latest in technology</h2><a href="/discover/tech-news/">All summaries</a></div><div data-feed="news"></div></section>
+<section class="dc-next" aria-label="More from Boztik"><a href="/creative-toolkit.html"><strong>Creative Toolkit</strong><span>Inspect and edit your own images in the browser.</span></a><a href="/learning/"><strong>Learning Hub</strong><span>Free self-paced courses with certificates.</span></a><a href="/spotlight/"><strong>Spotlight</strong><span>Independent creators and small businesses.</span></a></section>`,
+}));
+
+for (const c of CATS) {
+  const picks = data.picks.filter((p: any) => c.slug === "editors-picks" ? p.pick : p.category === c.slug);
+  const trail: [string, string][] = [["Home", "/"], ["Discover", "/discover/"], [c.name, `/discover/${c.slug}/`]];
+  if (c.index) sitemap.push([`/discover/${c.slug}/`, c.slug === "free-games" ? "daily" : "weekly"]);
+  const live = `<div data-feed="category" data-category="${c.slug}" data-empty="${esc(c.empty)}"${c.empty ? "" : " data-quiet"} aria-live="polite">${c.empty ? '<p class="dc-state">Loading current listings…</p>' : ""}</div>`;
+  files.set(`discover/${c.slug}/index.html`, page({
+    path: `/discover/${c.slug}/`, index: c.index, title: c.title, description: c.description, ld: [crumbLd(trail)],
+    body: `${crumbs(trail)}<section class="dc-hero dc-hero--small"><h1>${esc(c.h1)}</h1><p>${esc(c.intro)}</p></section>${catNav(c.slug)}
+<section class="dc-section" aria-label="Current listings">${live}${picks.length ? grid(picks) + `<p class="dc-note">Library details checked against official sites on ${checkedOn}.</p>` : ""}</section>${c.extra}`,
+  }));
+}
+
+for (const p of data.picks) {
+  const cat = CATS.find((c) => c.slug === p.category)!;
+  const path = `/discover/item/${p.slug}/`;
+  const trail: [string, string][] = [["Home", "/"], ["Discover", "/discover/"], [cat.name, `/discover/${cat.slug}/`], [p.name, path]];
+  sitemap.push([path, "monthly"]);
+  const related = data.picks.filter((x: any) => x.slug !== p.slug && x.category === p.category).slice(0, 3);
+  files.set(`discover/item/${p.slug}/index.html`, page({
+    path, index: true, title: `${p.title} | Boztik Discover`, description: p.description, ld: [crumbLd(trail)],
+    body: `${crumbs(trail)}<article class="dc-article"><p class="dc-badges"><span class="dc-badge">${TYPE[p.type]}</span>${p.pick ? '<span class="dc-badge dc-badge--pick">Editor’s pick</span>' : ""}</p><h1>${esc(p.title)}</h1><p class="dc-lede">${esc(p.summary)}</p>
+<p><a class="dc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Visit the official ${esc(p.name)} site <span aria-hidden="true">↗</span></a></p>
+<h2>What it does</h2><ul>${p.does.map((d: string) => `<li>${esc(d)}</li>`).join("")}</ul>
+<h2>Who it suits</h2><p>${esc(p.who)}</p><h2>Price</h2><p>${esc(p.pricing)}</p><h2>Limits to know about</h2><p>${esc(p.limits)}</p>
+<h2>Related on Boztik</h2><ul>${p.related.map(([u, t]: [string, string]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul>
+<p class="dc-note">Publisher: ${esc(p.publisher)}. Details checked on ${checkedOn}. Boztik is not affiliated with ${esc(p.publisher)} and earns nothing from this link.</p></article>
+${related.length ? `<section class="dc-section" aria-labelledby="dc-rel"><div class="dc-head"><h2 id="dc-rel">Related discoveries</h2></div>${grid(related)}</section>` : ""}`,
+  }));
+}
+
+// Time-limited offers share one noindex template, so finished promotions never become stale indexed pages.
+files.set("discover/item/index.html", page({
+  path: "/discover/item/", index: false, title: "Offer details | Boztik Discover", description: "Current details, dates and the official link for a Boztik Discover listing.",
+  body: `${crumbs([["Home", "/"], ["Discover", "/discover/"], ["Listing", "/discover/item/"]])}<div data-item aria-live="polite"><p class="dc-state">Loading this listing…</p><noscript><p class="dc-state">This page needs JavaScript. <a href="/discover/">Back to Discover</a></p></noscript></div>`,
+}));
+
+const sitemapPath = join(root, "sitemap.xml");
+const current = readFileSync(sitemapPath, "utf8");
+const block = `<!-- discover:start -->\n${sitemap.map(([p, f]) => `  <url><loc>${SITE}${p}</loc><lastmod>${data.checked}</lastmod><changefreq>${f}</changefreq><priority>${p === "/discover/" ? "0.8" : "0.6"}</priority></url>`).join("\n")}\n  <!-- discover:end -->`;
+files.set("sitemap.xml", /<!-- discover:start -->[\s\S]*<!-- discover:end -->/.test(current)
+  ? current.replace(/<!-- discover:start -->[\s\S]*<!-- discover:end -->/, block)
+  : current.replace("  <!-- learning:start -->", `  ${block}\n  <!-- learning:start -->`));
+
+const stale: string[] = [];
+for (const [file, content] of files) {
+  const full = join(root, file);
+  const old = existsSync(full) ? readFileSync(full, "utf8").replace(/\r\n/g, "\n") : null;
+  if (old === content.replace(/\r\n/g, "\n")) continue;
+  if (check) stale.push(file);
+  else { mkdirSync(dirname(full), { recursive: true }); writeFileSync(full, content); console.log("wrote", file); }
+}
+if (stale.length) { console.error("Discover pages are out of date. Run: npm run discover:build\n" + stale.join("\n")); process.exit(1); }
+console.log(check ? `Discover pages up to date (${files.size} files).` : "Done.");

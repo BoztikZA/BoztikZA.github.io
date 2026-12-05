@@ -89,7 +89,7 @@
 
       const plan = document.body.classList.contains('homepage') ? [
         'index.html',
-        '#discover-highlights',
+        'discover/',
         'spotlight/',
         'creative-toolkit.html',
         'learning/',
@@ -100,11 +100,11 @@
         'index.html',
         { label: 'Services', items: ['services.html', 'portfolio.html', 'deliver.html'] },
         'creative-toolkit.html',
-        'guides.html',
-        'learning/',
+        'discover/',
         'spotlight/',
+        'learning/',
         'stores.html',
-        { label: 'More', items: ['about.html', 'support.html'] },
+        { label: 'More', items: ['guides.html', 'about.html', 'support.html'] },
         'contact.html'
       ];
 
@@ -125,7 +125,7 @@
         '.nav-links a.nav-cta::after{display:none}',
         '.nav-links a.nav-cta:hover,.nav-links a.nav-cta[aria-current="page"]{background:var(--primary);color:#041107}',
         '@media (min-width:1201px){.nav-links{gap:20px}}',
-        '@media (min-width:821px) and (max-width:1200px){.logo-area .logo-subtitle{display:none}}',
+        '@media (min-width:821px) and (max-width:1439px){.logo-area .logo-subtitle{display:none}}',
         '@media (max-width:1200px){.nav-group__btn{display:none}.nav-group,.nav-group__menu,.nav-group__panel{display:contents}.nav-group__panel a{white-space:normal;padding:11px 12px;border-radius:10px}.nav-links a.nav-cta{border:0;border-radius:10px;padding:11px 12px}.nav-links a.nav-cta:hover,.nav-links a.nav-cta[aria-current="page"]{background:rgba(142,255,61,.1);color:var(--primary)}}'
       ].join('\n');
       document.head.appendChild(style);

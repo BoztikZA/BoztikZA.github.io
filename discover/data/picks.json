@@ -1,0 +1,101 @@
+{
+  "checked": "2026-12-05",
+  "picks": [
+    {
+      "slug": "darktable", "name": "darktable", "category": "useful-software", "type": "free_software", "pick": true,
+      "url": "https://www.darktable.org/", "publisher": "darktable project",
+      "title": "darktable: free, open-source raw photo developer",
+      "description": "What darktable does, who it suits and its limits: a free GPL raw developer and photo workflow app with non-destructive editing.",
+      "summary": "A photography workflow application and raw developer: catalogue your shoots, browse them on a lighttable and develop raw files without altering the originals.",
+      "does": ["Keeps your images catalogued in a database you can browse and filter.", "Develops raw camera files with non-destructive edits, so the source file is left as it was.", "Supports tethered shooting with a connected camera."],
+      "who": "Photographers who shoot raw and want a development and cataloguing workflow without a subscription.",
+      "pricing": "Free. Released under the GNU General Public License v3 or later.",
+      "limits": "It is a raw developer and organiser, not a layer-based pixel editor: pair it with something like GIMP or Krita for compositing and painting. Expect a learning curve if you are used to one-click phone editors.",
+      "related": [["/guide-photo-colour-management.html", "Guide: photo colour management"], ["/guide-sharpening-and-noise-reduction.html", "Guide: sharpening and noise reduction"]]
+    },
+    {
+      "slug": "gimp", "name": "GIMP", "category": "useful-software", "type": "free_software", "pick": false,
+      "url": "https://www.gimp.org/", "publisher": "The GIMP Team",
+      "title": "GIMP: free image editor for retouching and composition",
+      "description": "GIMP is a free GPL image editor for photo retouching, composition and image authoring. Who it suits and what to expect.",
+      "summary": "The GNU Image Manipulation Program is a long-running free editor for photo retouching, image composition and creating artwork.",
+      "does": ["Retouches photographs and removes blemishes or distractions.", "Combines several images into one composition.", "Creates and exports artwork for the web or print preparation."],
+      "who": "People who need a capable desktop editor and are happy to invest some time learning it.",
+      "pricing": "Free. Developed by its community under the GNU General Public License.",
+      "limits": "Its interface and some workflows differ from Photoshop, and not every Photoshop file feature carries across. Test your own files before relying on it for client work.",
+      "related": [["/guide-layers-and-masks.html", "Guide: layers and masks"], ["/guide-object-removal.html", "Guide: removing objects from photos"]]
+    },
+    {
+      "slug": "krita", "name": "Krita", "category": "useful-software", "type": "free_software", "pick": false,
+      "url": "https://krita.org/", "publisher": "Krita project",
+      "title": "Krita: free, open-source digital painting program",
+      "description": "Krita is a free and open-source painting program made so artists have affordable tools. Who it suits and when to choose something else.",
+      "summary": "A free and open-source painting program, built to give artists professional tools without the price barrier.",
+      "does": ["Digital painting and illustration with brush-based tools.", "Layered artwork for sketching, inking and colouring."],
+      "who": "Illustrators, concept artists and beginners who mainly draw or paint.",
+      "pricing": "Free and open source. Check the official site for download options.",
+      "limits": "Its focus is painting. For photo cataloguing or raw development, look at darktable; for vector logos, look at Inkscape.",
+      "related": [["/guide-logo-colour.html", "Guide: choosing brand colours"], ["/creative-toolkit.html", "Boztik Creative Toolkit for quick browser edits"]]
+    },
+    {
+      "slug": "inkscape", "name": "Inkscape", "category": "useful-software", "type": "free_software", "pick": false,
+      "url": "https://inkscape.org/", "publisher": "Inkscape project",
+      "title": "Inkscape: free vector graphics editor for logos and illustration",
+      "description": "Inkscape is a free, open-source vector editor for Linux, Windows and macOS using SVG, with PDF and PNG import and export.",
+      "summary": "A free, open-source vector editor for artwork that must stay sharp at any size, such as logos, icons and technical illustrations.",
+      "does": ["Draws and edits vector artwork with SVG as its main format.", "Imports and exports other formats, including PDF and PNG.", "Runs on Windows, macOS and GNU/Linux."],
+      "who": "Small businesses and designers who need scalable logo or illustration files.",
+      "pricing": "Free and open source.",
+      "limits": "Files from other design suites may not open exactly as they were made. Confirm what your printer accepts before sending artwork.",
+      "related": [["/guide-logo-file-formats.html", "Guide: logo file formats"], ["/guide-logo-design-brief.html", "Guide: writing a logo brief"]]
+    },
+    {
+      "slug": "keepassxc", "name": "KeePassXC", "category": "useful-software", "type": "free_software", "pick": true,
+      "url": "https://keepassxc.org/", "publisher": "KeePassXC Team",
+      "title": "KeePassXC: free offline password manager",
+      "description": "KeePassXC is a free GPLv3 password manager that keeps passwords in an encrypted file you control, on Windows, macOS and Linux.",
+      "summary": "A password manager that keeps everything in an encrypted file you store yourself, with no account on anyone's server.",
+      "does": ["Stores passwords in an offline, encrypted database file.", "Runs on Windows, macOS and Linux.", "Publishes its source code openly."],
+      "who": "People who prefer to control where their password database lives.",
+      "pricing": "Free and open source under the GPLv3.",
+      "limits": "Syncing between devices and backing up the file are your responsibility. If you lose the master password or the only copy of the file, nobody can recover it for you.",
+      "related": [["/learning/courses/cybersecurity-digital-safety/", "Free course: cybersecurity and digital safety"], ["/learning/resources/spot-and-report-phishing/", "Resource: spotting phishing"]]
+    },
+    {
+      "slug": "bitwarden", "name": "Bitwarden", "category": "useful-software", "type": "freemium", "pick": false,
+      "url": "https://bitwarden.com/", "publisher": "Bitwarden",
+      "title": "Bitwarden: password manager with a capable free plan",
+      "description": "What Bitwarden's free personal plan includes, what Premium adds and who should consider it.",
+      "summary": "A synced password manager with a free personal plan covering unlimited passwords and devices, and an optional paid tier.",
+      "does": ["Free plan: unlimited passwords and devices with browser, mobile and desktop apps.", "Free plan: passkeys, a password generator, secure notes and encrypted export.", "Premium adds an authenticator for one-time codes, file attachments, vault health reports and emergency access."],
+      "who": "Anyone who wants passwords synced across phone and computer with little setup.",
+      "pricing": "Freemium. On the date checked, personal Premium was listed at US$19.80 per year. Prices can change, so confirm on the official pricing page.",
+      "limits": "Some security extras require Premium. Because it syncs through a service, protect the account with a strong master password and two-step login.",
+      "related": [["/learning/courses/cybersecurity-digital-safety/", "Free course: cybersecurity and digital safety"], ["/discover/item/keepassxc/", "Compare: KeePassXC, the offline option"]]
+    },
+    {
+      "slug": "squoosh", "name": "Squoosh", "category": "free-finds", "type": "free_resource", "pick": true,
+      "url": "https://squoosh.app/", "publisher": "Squoosh",
+      "title": "Squoosh: compress images in your browser without uploading them",
+      "description": "Squoosh is a free browser image optimiser that processes files locally so you can compare codecs before saving.",
+      "summary": "A browser-based image optimiser that compares compression options side by side and does the work on your own device.",
+      "does": ["Compresses images and compares results across different codecs.", "Processes locally: the site states images never leave your device.", "Lets you save the version you prefer."],
+      "who": "Anyone shrinking photos for a website, an upload limit or email.",
+      "pricing": "Free to use in a modern browser with JavaScript enabled.",
+      "limits": "It is built for optimising images, not retouching them, and suits one-at-a-time work better than large batches. Keep your original file: heavy compression cannot be undone.",
+      "related": [["/guide-jpeg-png-tiff.html", "Guide: JPEG, PNG and TIFF"], ["/guide-image-resolution-dpi.html", "Guide: resolution and DPI"]]
+    },
+    {
+      "slug": "photopea", "name": "Photopea", "category": "free-finds", "type": "free_resource", "pick": false,
+      "url": "https://www.photopea.com/", "publisher": "Photopea",
+      "title": "Photopea: free online photo editor that opens PSD files",
+      "description": "Photopea is a browser photo editor with layers and masks that opens and saves PSD, with processing on your own device.",
+      "summary": "A layer-based editor that runs in the browser, opens and saves PSD files and needs no installation.",
+      "does": ["Layers, masks, smart objects, adjustment layers and vector tools.", "Opens and saves PSD, and opens many other image and design formats.", "Runs on your own device; the site states files are not uploaded."],
+      "who": "People who occasionally need to open or edit a layered file on a computer without editing software.",
+      "pricing": "Free to use in the browser. Check the site for its current account options and advertising.",
+      "limits": "Large documents depend on your device's memory, and complex Photoshop effects may not match exactly.",
+      "related": [["/guide-layers-and-masks.html", "Guide: layers and masks"], ["/services.html", "Prefer it done for you? Boztik Creative Services"]]
+    }
+  ]
+}
