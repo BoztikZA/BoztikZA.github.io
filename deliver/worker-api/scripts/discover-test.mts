@@ -162,7 +162,7 @@ await test("Steam verification is bounded and rotates oldest-verified known apps
   const detail = (id: string) => ({ [id]: { success: true, data: { type: "game", name: "App " + id, price_overview: { currency: "ZAR", initial: 10000, discount_percent: 100 } } } });
   await gather(src, now, async (url) => {
     if (url === src.url) return new Response(JSON.stringify(search));
-    const id = /appids=(\\d+)/.exec(url)?.[1] ?? "";
+    const id = /appids=(\d+)/.exec(url)?.[1] ?? "";
     called.push(id);
     return new Response(JSON.stringify(detail(id)));
   }, known);
