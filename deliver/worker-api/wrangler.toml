@@ -30,12 +30,13 @@ binding = "BUCKET"
 bucket_name = "boztik-deliveries"
 
 # ---------------------------------------------------------------------------
-# Cron: a one-minute lightweight Spotlight rotation check, plus heavier expiry,
-# page-view cleanup, abandoned-upload/orphan sweeps and reconciliation every 10 minutes.
-# The one-minute handler skips minutes divisible by ten to avoid overlapping maintenance.
+# Cron: keep workloads in separate invocations so they do not share the Free-plan CPU budget.
+# - every minute: lightweight Spotlight rotation
+# - every 10 minutes: expiry, page-view cleanup, upload/orphan sweeps and reconciliation
+# - at :05, :15 ... :55: one bounded Discover source collection
 # ---------------------------------------------------------------------------
 [triggers]
-crons = ["*/10 * * * *", "* * * * *"]
+crons = ["*/10 * * * *", "* * * * *", "5,15,25,35,45,55 * * * *"]
 
 [observability]
 enabled = true
