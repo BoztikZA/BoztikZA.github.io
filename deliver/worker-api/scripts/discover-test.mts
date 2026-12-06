@@ -172,6 +172,17 @@ await test("Steam verification is bounded and rotates oldest-verified known apps
   assert.deepEqual(called.slice(2), ["102", "103", "104"]);
 });
 
+await test("manual refresh reports a busy source and preserves its cooldown", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  db.raw.prepare("INSERT INTO discover_sources(id, lease_until) VALUES(?, ?)").run(src.id, now + 60);
+  const response = await admin(env, "POST", "refresh", { source: src.id });
+  assert.equal(response.status, 409);
+  const row = db.raw.prepare("SELECT manual_at, lease_until FROM discover_sources WHERE id=?").get(src.id) as any;
+  assert.equal(row.manual_at, null, "a refresh that did not run must not consume the manual cooldown");
+  assert.equal(row.lease_until, now + 60, "the active collector retains its lease");
+});
+
 await test("duplicates are skipped and the pending queue is capped", async () => {
   const { env, db } = await makeEnv();
   const src = sourceById("news-bleeping")!;
