@@ -59,6 +59,18 @@ function init() {
 
   const say = (message, bad) => { status.textContent = message; status.classList.toggle("dm-error", !!bad); };
 
+  const globalBadge = document.getElementById("discover-tab-unread");
+  async function updateNewListingBadge() {
+    if (!signedIn || !globalBadge) return;
+    try {
+      const data = await api("overview");
+      const count = Math.max(0, Number(data.counts?.new_candidates || 0));
+      globalBadge.textContent = count > 99 ? "99+ new" : count + " new";
+      globalBadge.hidden = count === 0;
+      globalBadge.setAttribute("aria-label", count + " new Discover candidates found in the last 24 hours");
+    } catch { /* A badge failure must never block the manager. */ }
+  }
+
   function go(id) {
     active = id;
     const mine = ++run;
@@ -236,5 +248,7 @@ function init() {
 
   document.getElementById("tab-discover")?.addEventListener("click", () => go(active));
   signedIn = !!authHeaders().Authorization;
-  onAuthChange((s) => { signedIn = !!s; if (!signedIn) { run++; body.replaceChildren(); say(""); } if (!root.closest("[hidden]")) go(active); });
+  if (signedIn) void updateNewListingBadge();
+  window.setInterval(updateNewListingBadge, 5 * 60 * 1000);
+  onAuthChange((s) => { signedIn = !!s; if (!signedIn) { run++; body.replaceChildren(); say(""); if (globalBadge) globalBadge.hidden = true; } else void updateNewListingBadge(); if (!root.closest("[hidden]")) go(active); });
 }
