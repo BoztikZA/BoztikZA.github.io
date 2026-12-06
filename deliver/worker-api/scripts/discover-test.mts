@@ -253,7 +253,7 @@ await test("duplicates are skipped and the pending queue is capped", async () =>
 await test("news candidates receive an editable, non-copied suggested summary and can be approved without hand-writing one", async () => {
   const { env, db } = await makeEnv();
   const it = insertItem(db, {
-    source_id: "news-github", auto_published: 0, status: "pending", published_at: null,
+    source_id: "news-bleeping", auto_published: 0, status: "pending", published_at: null,
     offer_type: "news", category: "tech-news",
     title: "How do you build securely when AI is writing more of the code?",
   });
@@ -430,7 +430,7 @@ await test("editorial news and release notes expire after 45 days and old record
   const { env, db } = await makeEnv();
   const oldNews = insertItem(db, { source_id: "news-cloudflare", offer_type: "news", category: "tech-news", published_at: now - 46 * 86400, updated_at: now - 46 * 86400 });
   const oldRelease = insertItem(db, { source_id: "release-obs", offer_type: "free_software", category: "useful-software", published_at: now - 46 * 86400, updated_at: now - 46 * 86400 });
-  const freshNews = insertItem(db, { source_id: "news-github", offer_type: "news", category: "tech-news", published_at: now - 20 * 86400 });
+  const freshNews = insertItem(db, { source_id: "news-bleeping", offer_type: "news", category: "tech-news", published_at: now - 20 * 86400 });
   assert.equal((await items(env)).some((x: any) => x.id === oldNews.id), false);
   assert.equal(((await (await pub(env, "item/" + oldNews.slug)).json()) as any).state, "ended");
   await expireAndPrune(env, now);
