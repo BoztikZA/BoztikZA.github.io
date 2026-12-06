@@ -321,7 +321,7 @@ function fillReport(focus) {
     const d = S.data.discover || {};
     const totals = d.totals_30d || {};
     const top = Array.isArray(d.top_30d) ? d.top_30d.slice(0, 10) : [];
-    box.value = base + "\\n\\nDISCOVER — LAST 30 DAYS\\nListing views: " + Number(totals.views || 0) + "\\nOfficial-link clicks: " + Number(totals.clicks || 0) + "\\nShare actions initiated: " + Number(totals.shares || 0) + "\\nShare links copied: " + Number(totals.copies || 0) + (top.length ? "\\nTop Discover listings:\\n" + top.map(x => "- " + x.title + ": " + Number(x.views || 0) + " views, " + Number(x.clicks || 0) + " clicks, " + Number(x.shares || 0) + " shares").join("\\n") : "");
+    box.value = base + "\\n\\nDISCOVER — LAST 30 DAYS\\nListing views: " + Number(totals.views || 0) + "\\nOfficial-link clicks: " + Number(totals.clicks || 0) + "\\nCompleted native share-sheet actions: " + Number(totals.shares || 0) + "\\nShare links copied: " + Number(totals.copies || 0) + (top.length ? "\\nTop Discover listings:\\n" + top.map(x => "- " + x.title + ": " + Number(x.views || 0) + " views, " + Number(x.clicks || 0) + " clicks, " + Number(x.shares || 0) + " shares").join("\\n") : "");
     setReportStatus("");
     if (focus) { box.focus(); box.select(); panel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
   } catch (e) {
