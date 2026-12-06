@@ -242,6 +242,7 @@ function init() {
       h("div", { class: "cc-kpis" }, kpi("Item views", d.totals_30d.views, "Item pages, last 30 days."), kpi("Outbound clicks", d.totals_30d.clicks, "Clicks to official links, last 30 days."), kpi("Share actions", d.totals_30d.shares, "Share-sheet actions initiated."), kpi("Link copies", d.totals_30d.copies, "Share links copied.")),
       h("p", { class: "cc-muted", text: "Anonymous daily counts. Visitors who opt out are not counted. Page views for Discover pages are in the Analytics tab. Affiliate earnings are only visible in the affiliate network's own reports." }),
       card("Categories", table(["Category", "Views", "Clicks", "Shares", "Copies"], d.categories_30d.map((c) => row([label(CATEGORIES, c.category), c.views, c.clicks, c.shares, c.copies])))),
+      card("Editorial sections", table(["Section", "Views", "Clicks", "Shares", "Copies"], (d.sections_30d || []).map((c) => row([({ mobile: "Mobile & Apps", "operating-systems": "Operating Systems", ai: "AI & Emerging Tools", gaming: "Gaming" })[c.section] || label(CATEGORIES, c.section), c.views, c.clicks, c.shares, c.copies])))),
       card("Top discoveries", table(["Item", "Views", "Clicks", "Shares", "Copies", "Clicks while featured", "Affiliate"], d.top_30d.map((t) => row([t.title, t.views, t.clicks, t.shares, t.copies, t.featured_clicks, t.affiliate ? "Yes" : "No"])))),
     ];
   }
