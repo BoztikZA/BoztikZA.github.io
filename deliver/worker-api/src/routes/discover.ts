@@ -136,7 +136,9 @@ async function overview(env: Env): Promise<Response> {
     const r: Row = state.get(s.id) ?? {};
     const enabled = (r.enabled ?? 1) === 1;
     const health = !enabled ? "paused" : !r.last_attempt_at ? "never_run" : r.consecutive_failures > 0 ? "failing"
-      : now - r.last_success_at > s.intervalSec * 2 + 3600 ? "outdated" : "ok";
+      // An interrupted first attempt can leave last_success_at null without incrementing failures.
+      // Never report that source as healthy: it has no successful collection to prove it is working.
+      : !r.last_success_at || now - r.last_success_at > s.intervalSec * 2 + 3600 ? "outdated" : "ok";
     return { id: s.id, label: s.label, interval_seconds: s.intervalSec, enabled, health, last_attempt_at: r.last_attempt_at ?? null,
       last_success_at: r.last_success_at ?? null, last_error: r.last_error ?? "", failures: r.consecutive_failures ?? 0,
       seen: r.last_seen_count ?? 0, added: r.last_new_count ?? 0, next_due_at: r.next_due_at ?? null };
@@ -150,14 +152,14 @@ async function listItems(request: Request, env: Env): Promise<Response> {
   const q = new URL(request.url).searchParams;
   const status = q.get("status") ?? "pending";
   const now = nowSec();
-  const where = status === "expiring" ? "status='published' AND ends_at>?1 AND ends_at<=?1+259200"
+  const where = status === "expiring" ? `${LIVE} AND ends_at>?5 AND ends_at<=?5+259200`
     : ["pending", "published", "rejected", "unpublished", "expired"].includes(status) ? "status=?2 AND ?1>0" : "";
   if (!where) throw new HttpError(422, "invalid_status", "Unknown status filter.");
   const stmt = env.DB.prepare(
     `SELECT d.*, (SELECT COUNT(*) FROM discover_items x WHERE x.id<>d.id AND (x.canonical_url=d.canonical_url OR lower(x.title)=lower(d.title))) AS duplicates
        FROM discover_items d WHERE ${where} ORDER BY ${status === "expiring" ? "ends_at ASC" : "first_seen_at DESC"} LIMIT 100`,
   );
-  const rows = (await (status === "expiring" ? stmt.bind(now) : stmt.bind(now, status)).all<Row>()).results ?? [];
+  const rows = (await (status === "expiring" ? stmt.bind(...liveArgs(now), now) : stmt.bind(now, status)).all<Row>()).results ?? [];
   return json({ ok: true, items: rows });
 }
 
