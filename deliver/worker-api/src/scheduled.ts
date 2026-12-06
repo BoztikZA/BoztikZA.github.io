@@ -21,17 +21,15 @@ export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Dat
   ]);
 }
 
-/** The minute cron rotates Spotlight; the 10-minute cron runs heavier maintenance. */
+/** Spotlight, maintenance and Discover use separate cron invocations so their CPU budgets are isolated. */
 export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+  if (event.cron === "5,15,25,35,45,55 * * * *") {
+    ctx.waitUntil(runDiscoverTick(env).then(result => {
+      if (result) console.log("discover collection", JSON.stringify(result));
+    }).catch(error => console.error("discover collection failed", error)));
+    return;
+  }
   if (event.cron === "* * * * *" && new Date(event.scheduledTime).getUTCMinutes() % 10 !== 0) {
-    // Discover collects on minutes ending in 5 (:05, :15 ...), so it never coincides with the heavier 10-minute maintenance run (:00, :10 ...).
-    // It does share this invocation with the Spotlight rotation below: each task has its own catch handler, so one failing cannot stop
-    // the other, but they draw on the same per-invocation CPU and subrequest budget.
-    if (new Date(event.scheduledTime).getUTCMinutes() % 10 === 5) {
-      ctx.waitUntil(runDiscoverTick(env).then(result => {
-        if (result) console.log("discover collection", JSON.stringify(result));
-      }).catch(error => console.error("discover collection failed", error)));
-    }
     ctx.waitUntil(rotateSpotlightFeature(env).then(rotation => {
       if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation));
     }).catch(error => console.error("spotlight featured rotation failed",error)));
