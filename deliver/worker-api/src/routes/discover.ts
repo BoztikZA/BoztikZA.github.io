@@ -111,7 +111,7 @@ export function handleDiscoverAdmin(request: Request, path: string, env: Env): P
 async function overview(env: Env): Promise<Response> {
   const now = nowSec();
   const since = new Date((now - 30 * 86400) * 1000).toISOString().slice(0, 10);
-  const [counts, live, sources, categories, top] = await Promise.all([
+  const [counts, live, sources, categories, top, sections] = await Promise.all([
     env.DB.prepare(
       `SELECT COALESCE(SUM(status='pending'),0) AS pending,
               COALESCE(SUM(status='pending' AND first_seen_at>?2),0) AS new_candidates,
@@ -132,6 +132,17 @@ async function overview(env: Env): Promise<Response> {
          COALESCE(SUM(m.shares),0) AS shares, COALESCE(SUM(m.copies),0) AS copies
          FROM discover_metrics_daily m JOIN discover_items i ON i.id=m.item_id WHERE m.day>=? GROUP BY i.id ORDER BY shares DESC, clicks DESC, views DESC LIMIT 15`,
     ).bind(since).all<Row>(),
+    env.DB.prepare(
+      `SELECT CASE
+         WHEN i.publisher LIKE 'Mobile ·%' THEN 'mobile'
+         WHEN i.publisher LIKE 'OS ·%' THEN 'operating-systems'
+         WHEN i.publisher LIKE 'AI ·%' THEN 'ai'
+         WHEN i.publisher LIKE 'Gaming ·%' THEN 'gaming'
+         ELSE i.category END AS section,
+         SUM(m.views) AS views, SUM(m.clicks) AS clicks, COALESCE(SUM(m.shares),0) AS shares, COALESCE(SUM(m.copies),0) AS copies
+       FROM discover_metrics_daily m JOIN discover_items i ON i.id=m.item_id
+       WHERE m.day>=? GROUP BY section ORDER BY clicks DESC, shares DESC, views DESC`,
+    ).bind(since).all<Row>(),
   ]);
   const state = new Map((sources.results ?? []).map((r) => [r.id, r]));
   const sourceList = SOURCES.map((s) => {
@@ -146,7 +157,7 @@ async function overview(env: Env): Promise<Response> {
       seen: r.last_seen_count ?? 0, added: r.last_new_count ?? 0, next_due_at: r.next_due_at ?? null };
   });
   const totals = (categories.results ?? []).reduce((t, c) => ({ views: t.views + c.views, clicks: t.clicks + c.clicks, shares: t.shares + c.shares, copies: t.copies + c.copies }), { views: 0, clicks: 0, shares: 0, copies: 0 });
-  return json({ ok: true, counts: { ...counts, active: live?.active ?? 0, expiring_soon: live?.expiring_soon ?? 0 }, totals_30d: totals, categories_30d: categories.results ?? [], top_30d: top.results ?? [], sources: sourceList,
+  return json({ ok: true, counts: { ...counts, active: live?.active ?? 0, expiring_soon: live?.expiring_soon ?? 0 }, totals_30d: totals, categories_30d: categories.results ?? [], sections_30d: sections.results ?? [], top_30d: top.results ?? [], sources: sourceList,
     last_success_at: Math.max(0, ...sourceList.map((s) => s.last_success_at ?? 0)) || null });
 }
 
