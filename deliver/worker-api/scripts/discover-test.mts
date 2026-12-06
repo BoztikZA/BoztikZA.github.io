@@ -151,7 +151,7 @@ await test("source failures are recorded with back-off and never throw", async (
   assert.equal(row.consecutive_failures, 2);
   assert.equal(row.next_due_at, now + 7200);
   assert.equal((await collectSource(env, src, now, fetcherFor("<html>"))).error, "Invalid JSON from source");
-  assert.equal((await collectSource(env, sourceById("news-github")!, now, fetcherFor("<html></html>"))).error, "Response is not a feed");
+  assert.equal((await collectSource(env, sourceById("news-bleeping")!, now, fetcherFor("<html></html>"))).error, "Response is not a feed");
 });
 
 await test("a scheduler tick runs exactly one due source and skips paused ones", async () => {
