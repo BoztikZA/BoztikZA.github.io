@@ -545,7 +545,8 @@ await test("overview 'Active' counts only items visitors can see", async () => {
 await test("expiring candidates match the items that are actually visible to visitors", async () => {
   const { env, db } = await makeEnv();
   const visible = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software", ends_at: now + 3600 });
-  insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software", ends_at: now + 3600, availability: "unavailable" });
+  const unavailable = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software", ends_at: now + 3600 });
+  db.raw.prepare("UPDATE discover_items SET availability='unavailable' WHERE id=?").run(unavailable.id);
   insertItem(db, { source_id: "epic-free", auto_published: 1, edited: 0, last_verified_at: now - VERIFY_STALE_SEC - 1, ends_at: now + 3600 });
   insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software", ends_at: now + 4 * 86400 });
   const response = await admin(env, "GET", "items?status=expiring");
