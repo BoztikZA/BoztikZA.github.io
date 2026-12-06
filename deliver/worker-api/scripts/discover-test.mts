@@ -50,12 +50,15 @@ await test("Epic: only paid titles at 100% off inside a valid window are free to
   assert.equal(out[0]!.offerType, "free_to_keep");
   assert.equal(out[0]!.url, "https://store.epicgames.com/en-US/p/sample-game");
   assert.equal(out[0]!.currency, "ZAR");
+  assert.equal(out[0]!.region, "Availability varies by region");
   assert.ok(out[1]!.startsAt! > now);
 });
 
 await test("Steam: a 100% discount on a real price is a giveaway; free-to-play and add-ons are treated differently", () => {
   const app = (type: string, price: unknown) => ({ "10": { success: true, data: { type, name: "Thing", price_overview: price } } });
-  assert.equal(parseSteamApp(app("game", { currency: "ZAR", initial: 100, discount_percent: 100 }), "10")!.autoPublish, true);
+  const steamFree = parseSteamApp(app("game", { currency: "ZAR", initial: 100, discount_percent: 100 }), "10")!;
+  assert.equal(steamFree.autoPublish, true);
+  assert.equal(steamFree.region, "Availability varies by region");
   const dlc = parseSteamApp(app("dlc", { currency: "ZAR", initial: 100, discount_percent: 100 }), "10")!;
   assert.equal(dlc.autoPublish, false);
   assert.equal(dlc.category, "free-finds");
@@ -69,6 +72,7 @@ await test("Steam: a 100% discount on a real price is a giveaway; free-to-play a
     { id: 3, name: "Over", final_price: 1, original_price: 100, discount_percent: 99, discount_expiration: now - 5 },
   ] } }, now);
   assert.deepEqual(deals.map((d) => [d.title, d.autoPublish]), [["Deal", false]]);
+  assert.equal(deals[0]!.region, "Availability varies by region");
 });
 
 await test("feeds: RSS and Atom headlines only; markup stripped, unsafe links and stale entries dropped; nothing auto-publishes", () => {
