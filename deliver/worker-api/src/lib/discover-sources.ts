@@ -255,7 +255,7 @@ export function parseHuggingFaceSpaces(body: unknown): Candidate[] {
   const out: Candidate[] = [];
   for (const raw of list(body)) {
     const item = rec(raw), id = String(item.id ?? "");
-    if (!/^[A-Za-z0-9_.-]{2,100}\/[A-Za-z0-9_.-]{2,100}$/.test(id)) continue;
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{1,99}\/[A-Za-z0-9][A-Za-z0-9_.-]{1,99}$/.test(id)) continue;
     const url = `https://huggingface.co/spaces/${id}`;
     const title = plainText(id, 140);
     const likes = int(item.likes) ?? 0;
