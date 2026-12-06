@@ -262,7 +262,13 @@ async function refresh(request: Request, env: Env): Promise<Response> {
      ON CONFLICT(id) DO UPDATE SET manual_at=?2 WHERE manual_at IS NULL OR manual_at<=?2-?3`,
   ).bind(source.id, now, MANUAL_COOLDOWN_SEC).run();
   if (!(claim.meta.changes ?? 0)) throw new HttpError(429, "cooldown", "This source was refreshed recently. Try again in a few minutes.");
-  return json({ ok: true, result: await collectSource(env, source, now) });
+  const result = await collectSource(env, source, now);
+  if (result.skipped) {
+    // A scheduled collection already owns the lease. Do not consume the manual cooldown for a refresh that did not run.
+    await env.DB.prepare("UPDATE discover_sources SET manual_at=NULL WHERE id=? AND manual_at=?").bind(source.id, now).run();
+    throw new HttpError(409, "source_busy", "This source is already being checked. Try again shortly.");
+  }
+  return json({ ok: true, result });
 }
 
 async function setSource(request: Request, env: Env, id: string): Promise<Response> {
