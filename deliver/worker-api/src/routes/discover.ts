@@ -60,19 +60,29 @@ export function handleDiscoverPublic(request: Request, path: string, env: Env): 
 
 async function recordEvent(request: Request, env: Env): Promise<Response> {
   checkPublicRate(request, env, "discover-event", 1);
-  assertSameSiteOrigin(request, env);
+  const origin = request.headers.get("Origin");
+  if (!origin || ![env.PUBLIC_ORIGIN, ...(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim())].filter(Boolean).includes(origin)) {
+    throw new HttpError(403, "forbidden_origin", "A first-party origin is required.");
+  }
   requireIngestBody(request);
   const body = await readJson(request, 1024);
   const id = typeof body.id === "string" && /^dc-[a-f0-9]{20}$/.test(body.id) ? body.id : "";
   const type = body.type === "view" || body.type === "click" ? body.type : "";
   const eventId = typeof body.eid === "string" && /^[a-f0-9]{16,32}$/.test(body.eid) ? body.eid : "";
   if (!id || !type || !eventId) throw new HttpError(422, "invalid_event", "Unknown event.");
-  // One random id per event: a retry, a double delivery or a replayed request carries the same id and is counted once.
-  const first = await env.DB.prepare("INSERT OR IGNORE INTO discover_event_seen (event_id, seen_at) VALUES (?1, ?2)").bind(eventId, nowSec()).run();
-  if ((first.meta.changes ?? 0) === 0) return json({ ok: true, counted: false, duplicate: true });
-  const day = new Date((nowSec() + Number(env.ANALYTICS_UTC_OFFSET_MINUTES ?? 120) * 60) * 1000).toISOString().slice(0, 10);
+  // Only reserve an id for a real published item. This prevents arbitrary item ids from filling the
+  // idempotency table. The INSERT is atomic, so concurrent retries still reserve the id once.
+  const seenAt = nowSec();
+  const first = await env.DB.prepare(
+    "INSERT OR IGNORE INTO discover_event_seen (event_id, seen_at) SELECT ?1, ?2 WHERE EXISTS (SELECT 1 FROM discover_items WHERE id=?3 AND status='published')",
+  ).bind(eventId, seenAt, id).run();
+  if ((first.meta.changes ?? 0) === 0) {
+    const prior = await env.DB.prepare("SELECT 1 AS seen FROM discover_event_seen WHERE event_id=?1").bind(eventId).first<{ seen: number }>();
+    return json({ ok: true, counted: false, duplicate: !!prior });
+  }
+  const day = new Date((seenAt + Number(env.ANALYTICS_UTC_OFFSET_MINUTES ?? 120) * 60) * 1000).toISOString().slice(0, 10);
   const featured = type === "click" && body.featured === true ? 1 : 0;
-  // INSERT ... SELECT means unknown or unpublished ids create no rows at all.
+  // INSERT ... SELECT means an item unpublished between reservation and aggregation creates no metric row.
   const result = await env.DB.prepare(
     `INSERT INTO discover_metrics_daily (item_id, day, views, clicks, featured_clicks)
      SELECT id, ?2, ?3, ?4, CASE WHEN featured=1 THEN ?5 ELSE 0 END FROM discover_items WHERE id=?1 AND status='published'
