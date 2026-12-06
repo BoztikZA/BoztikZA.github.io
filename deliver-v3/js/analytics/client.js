@@ -52,3 +52,6 @@ export const fetchSpotlight = (range, o) => get(`/api/admin/spotlight/analytics?
 
 /** Aggregate-only Creative Toolkit referrals; store-link activations are not confirmed installs. */
 export const fetchToolkitInstalls = (range = "30d", o) => get(`${A}/toolkit-installs?${rangeQuery(range)}`, o);
+
+/** Fixed 30-day Discover listing and sharing activity for the Command Centre. */
+export const fetchDiscover = o => get("/api/admin/discover/overview", o);

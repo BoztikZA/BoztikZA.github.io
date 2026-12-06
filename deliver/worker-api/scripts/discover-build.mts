@@ -18,7 +18,7 @@ data.picks = data.picks.filter((p: any) => p.held !== true);
 for (const p of data.picks) p.related = p.related.filter(([u]: [string, string]) => !heldPaths.has(u));
 const isPick = (p: any) => p.pick === true && approved.has(p.slug);
 const SITE = "https://www.boztik.com";
-const CSS_V = "2", JS_V = "2";
+const CSS_V = "3", JS_V = "3";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const TYPE: Record<string, string> = { free_software: "Free software", freemium: "Freemium", free_resource: "Free online tool" };
@@ -127,14 +127,18 @@ const sitemap: [string, string][] = [["/discover/", "daily"]];
 
 files.set("discover/index.html", page({
   path: "/discover/", index: true,
-  title: "Boztik Discover: Free Games, Useful Software and Tech Finds",
-  description: "Find current free PC games, useful free software, online tools, reviewed deals and practical technology news, with clear dates and official links.",
+  title: "Boztik Discover: Free Games, AI, Mobile & Software Finds",
+  description: "Discover free games, new mobile releases, operating-system updates, AI tools, useful software and technology news, with clear dates and official links.",
   ld: [crumbLd([["Home", "/"], ["Discover", "/discover/"]])],
   body: `<section class="dc-hero"><p class="dc-kicker">BOZTIK DISCOVER</p><h1>Worth finding. <span>Worth your time.</span></h1><p>Free games while they last, software that earns its place, and technology changes that actually affect you, with dates and official links.</p></section>
 ${catNav("")}
 <section class="dc-section" aria-labelledby="dc-free-title"><div class="dc-head"><h2 id="dc-free-title">Free right now</h2><a href="/discover/free-games/">All free games</a></div><div data-feed="free-now" aria-live="polite"><p class="dc-state">Loading current offers…</p><noscript><p class="dc-state">Live offers need JavaScript.</p>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"]])}</noscript></div></section>
 <section class="dc-section" data-optional aria-labelledby="dc-soon-title" hidden><div class="dc-head"><h2 id="dc-soon-title">Coming next</h2></div><div data-feed="upcoming"></div></section>
 <section class="dc-section" data-optional aria-labelledby="dc-feat-title" hidden><div class="dc-head"><h2 id="dc-feat-title">Featured and latest deals</h2></div><div data-feed="featured"></div></section>
+<section class="dc-section" data-optional aria-labelledby="dc-mobile-title" hidden><div class="dc-head"><h2 id="dc-mobile-title">Phones &amp; mobile apps</h2><a href="/discover/tech-news/">More technology</a></div><div data-feed="mobile"></div></section>
+<section class="dc-section" data-optional aria-labelledby="dc-os-title" hidden><div class="dc-head"><h2 id="dc-os-title">Operating systems &amp; updates</h2><a href="/discover/tech-news/">More technology</a></div><div data-feed="os"></div></section>
+<section class="dc-section" data-optional aria-labelledby="dc-ai-title" hidden><div class="dc-head"><h2 id="dc-ai-title">AI &amp; emerging tools</h2></div><div data-feed="ai"></div></section>
+<section class="dc-section" data-optional aria-labelledby="dc-gaming-title" hidden><div class="dc-head"><h2 id="dc-gaming-title">Gaming news</h2></div><div data-feed="gaming"></div></section>
 <section class="dc-section" aria-labelledby="dc-lib-title"><div class="dc-head"><h2 id="dc-lib-title">The library</h2></div>
 <form class="dc-filter" role="search" data-filter hidden><label><span>Search</span><input type="search" name="q" placeholder="e.g. password, raw, compress" autocomplete="off"></label><label><span>Category</span><select name="category"><option value="">All categories</option><option value="useful-software">Useful Software</option><option value="free-finds">Free Finds</option></select></label></form>
 ${grid(data.picks)}<p class="dc-state" data-no-match hidden>Nothing in the library matches that search.</p><p class="dc-note">Library details checked against official sites on ${checkedOn}.</p></section>

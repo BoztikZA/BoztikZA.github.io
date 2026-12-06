@@ -54,6 +54,34 @@
     a.addEventListener("click", function () { track(item, "click"); });
     return a;
   }
+
+  function fallbackCopy(url, done) {
+    var field = el("textarea"); field.value = url; field.setAttribute("readonly", "");
+    field.style.position = "fixed"; field.style.opacity = "0"; document.body.appendChild(field);
+    field.select(); var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    field.remove(); if (ok) done(); return ok;
+  }
+  function copyShareLink(item, button) {
+    var url = location.origin + detailHref(item);
+    function done() { track(item, "copy"); if (button) button.textContent = "Link copied"; }
+    function failed() { if (button) button.textContent = "Copy unavailable"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function () { if (!fallbackCopy(url, done)) failed(); });
+    else if (!fallbackCopy(url, done)) failed();
+  }
+  function shareButton(item) {
+    var b = el("button", "dc-btn dc-share", "Share"); b.type = "button";
+    b.addEventListener("click", function () {
+      var url = location.origin + detailHref(item);
+      if (navigator.share) {
+        // Count only when the native share sheet resolves; this still does not reveal recipients or reach.
+        navigator.share({ title: item.title, text: item.summary || ("Discover " + item.title + " on Boztik"), url: url })
+          .then(function () { track(item, "share"); })
+          .catch(function (err) { if (!err || err.name !== "AbortError") copyShareLink(item, b); });
+      } else copyShareLink(item, b);
+    });
+    return b;
+  }
   function badges(item) {
     var p = el("p", "dc-badges");
     p.appendChild(el("span", "dc-badge dc-badge--" + item.offer_type, TYPES[item.offer_type] || "Listing"));
@@ -105,7 +133,7 @@
   var detailHref = function (item) { return "/discover/item/?id=" + encodeURIComponent(item.slug); };
   function card(item) {
     var a = el("article", "dc-card"), news = item.offer_type === "news";
-    if (!news && item.category.indexOf("game") !== -1) a.appendChild(thumb(item));
+    if (item.image_url || (!news && item.category.indexOf("game") !== -1)) a.appendChild(thumb(item));
     a.appendChild(badges(item));
     var h = el("h3"), link = el("a", "", item.title); link.href = detailHref(item); h.appendChild(link); a.appendChild(h);
     if (item.summary) a.appendChild(el("p", "", item.summary));
@@ -114,6 +142,7 @@
     if (!(item.starts_at > now()) || news) {
       var row = el("div", "dc-actions");
       row.appendChild(outbound(item, news ? "Read the source" : item.offer_type === "free_to_keep" ? "Claim at the store" : "View offer"));
+      row.appendChild(shareButton(item));
       a.appendChild(row);
     }
     return a;
@@ -136,6 +165,10 @@
       else if (kind === "upcoming") list = upcoming.filter(function (i) { return i.offer_type === "free_to_keep"; }).slice(0, 3);
       else if (kind === "featured") list = live.filter(function (i) { return i.offer_type !== "news" && i.offer_type !== "free_to_keep" && (i.featured || i.offer_type === "discount"); }).slice(0, 6);
       else if (kind === "news") list = live.filter(function (i) { return i.category === "tech-news"; }).slice(0, 4);
+      else if (kind === "mobile") list = live.filter(function (i) { return i.category === "tech-news" && /^Mobile ·/.test(i.publisher || ""); }).slice(0, 6);
+      else if (kind === "os") list = live.filter(function (i) { return i.category === "tech-news" && /^OS ·/.test(i.publisher || ""); }).slice(0, 6);
+      else if (kind === "ai") list = live.filter(function (i) { return i.category === "tech-news" && /^AI ·/.test(i.publisher || ""); }).slice(0, 6);
+      else if (kind === "gaming") list = live.filter(function (i) { return i.category === "tech-news" && /^Gaming ·/.test(i.publisher || ""); }).slice(0, 6);
       else list = live.concat(upcoming).filter(function (i) { return cat === "editors-picks" ? i.editors_pick : i.category === cat; });
       var section = target.closest("[data-optional]");
       if (section) section.hidden = !list.length;
@@ -153,12 +186,13 @@
       if (!data) return message("That listing is no longer available.");
       var item = data.item, art = el("article", "dc-article");
       document.title = item.title + " | Boztik Discover";
+      if (item.image_url) art.appendChild(thumb(item));
       art.appendChild(badges(item)); art.appendChild(el("h1", "", item.title));
       if (data.state === "ended") art.appendChild(state("This offer has ended. The details below are kept for reference only."));
       else if (data.state === "unconfirmed") art.appendChild(state("This offer has not been re-confirmed recently. Check the official page before relying on it."));
       art.appendChild(el("p", "dc-lede", item.summary));
       var price = priceLine(item); if (price && data.state === "live") art.appendChild(price);
-      if (data.state !== "ended") { var row = el("p", ""); row.appendChild(outbound(item, "Open the official page ↗")); art.appendChild(row); }
+      if (data.state !== "ended") { var row = el("p", "dc-actions"); row.appendChild(outbound(item, "Open the official page ↗")); row.appendChild(shareButton(item)); art.appendChild(row); }
       if (item.details) { art.appendChild(el("h2", "", "Good to know")); item.details.split(/\n{2,}/).forEach(function (para) { art.appendChild(el("p", "", para)); }); }
       art.appendChild(el("h2", "", "Dates and source"));
       var facts = el("ul");

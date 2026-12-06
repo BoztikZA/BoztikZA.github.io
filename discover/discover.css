@@ -39,6 +39,8 @@
 .dc-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .dc-btn{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--primary);color:#041107;font-weight:700;text-decoration:none;font-size:.9rem}
 .dc-btn:hover{background:var(--primary-dark)}
+.dc-share{border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:inherit;cursor:pointer}
+.dc-share:hover{border-color:var(--primary);background:var(--surface)}
 .dc-state{padding:20px;border:1px dashed var(--border);border-radius:14px;color:var(--text-muted)}
 .dc-note{margin-top:14px;font-size:.8rem;color:var(--text-muted)}
 .dc-filter{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}

@@ -2,7 +2,7 @@
 // Real handlers and real migrations on SQLite; source responses are fixtures (no network).
 import assert from "node:assert/strict";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
-import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamDeals, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
+import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamFreeToPlay, parseSteamDeals, parseGitHubTrending, parseHuggingFaceSpaces, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
 import { COLLECT_LEASE_SEC, MAX_PENDING, STEAM_VERIFY_LIMIT, collectSource, expireAndPrune, gather, runDiscoverTick, storeCandidates } from "../src/lib/discover-collect.ts";
 import { handleDiscoverAdmin, handleDiscoverPublic, VERIFY_STALE_SEC } from "../src/routes/discover.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
@@ -90,7 +90,29 @@ await test("feeds: RSS and Atom headlines only; markup stripped, unsafe links an
   assert.equal(securitySource.url, "https://www.cisa.gov/cybersecurity-advisories/all.xml");
 });
 
-await test("URLs: canonical form removes tracking; only store CDN images are accepted", () => {
+await test("new sources: free software requires an SPDX licence and Hugging Face Spaces remain review-only", () => {
+  const github = parseGitHubTrending({ items: [
+    { id: 1, full_name: "owner/editor", html_url: "https://github.com/owner/editor", stargazers_count: 1200, pushed_at: iso(now), license: { spdx_id: "MIT" }, description: "Open editor" },
+    { id: 2, full_name: "owner/unknown", html_url: "https://github.com/owner/unknown", stargazers_count: 900, license: null },
+    { id: 3, full_name: "owner/bad", html_url: "javascript:alert(1)", stargazers_count: 900, license: { spdx_id: "GPL-3.0" } },
+  ] });
+  assert.equal(github.length, 1);
+  assert.equal(github[0]!.offerType, "free_software");
+  assert.equal(github[0]!.autoPublish, false);
+  const spaces = parseHuggingFaceSpaces([
+    { id: "owner/demo", likes: 80, sdk: "gradio", cardData: { short_description: "Useful demo" } },
+    { id: "../bad", likes: 999 },
+  ]);
+  assert.equal(spaces.length, 1);
+  assert.equal(spaces[0]!.url, "https://huggingface.co/spaces/owner/demo");
+  assert.equal(spaces[0]!.autoPublish, false);
+  assert.match(spaces[0]!.region, /requirements vary/);
+  assert.ok(SOURCES.some((source) => source.id === "trending-software"));
+  assert.ok(SOURCES.some((source) => source.id === "trending-hf-spaces"));
+  assert.ok(SOURCES.some((source) => source.id === "release-inkscape"));
+});
+
+await test("URLs: canonical form removes tracking; only trusted store and publisher image hosts are accepted", () => {
   assert.equal(canonicalUrl("https://WWW.Example.com/p/?utm_medium=x&b=2&a=1#h"), "https://example.com/p?a=1&b=2");
   assert.equal(canonicalUrl("http://example.com"), "");
   assert.equal(safeImageUrl("https://evil.example/x.png"), "");
@@ -129,7 +151,7 @@ await test("source failures are recorded with back-off and never throw", async (
   assert.equal(row.consecutive_failures, 2);
   assert.equal(row.next_due_at, now + 7200);
   assert.equal((await collectSource(env, src, now, fetcherFor("<html>"))).error, "Invalid JSON from source");
-  assert.equal((await collectSource(env, sourceById("news-github")!, now, fetcherFor("<html></html>"))).error, "Response is not a feed");
+  assert.equal((await collectSource(env, sourceById("news-bleeping")!, now, fetcherFor("<html></html>"))).error, "Response is not a feed");
 });
 
 await test("a scheduler tick runs exactly one due source and skips paused ones", async () => {
@@ -231,7 +253,7 @@ await test("duplicates are skipped and the pending queue is capped", async () =>
 await test("news candidates receive an editable, non-copied suggested summary and can be approved without hand-writing one", async () => {
   const { env, db } = await makeEnv();
   const it = insertItem(db, {
-    source_id: "news-github", auto_published: 0, status: "pending", published_at: null,
+    source_id: "news-bleeping", auto_published: 0, status: "pending", published_at: null,
     offer_type: "news", category: "tech-news",
     title: "How do you build securely when AI is writing more of the code?",
   });
@@ -305,17 +327,24 @@ await test("events count only published items, reject foreign origins, and appea
   const { env, db } = await makeEnv();
   await collectSource(env, sourceById("epic-free")!, now, fetcherFor(epicBody(epicElement())));
   const id = (await items(env))[0].id;
+  db.raw.prepare("UPDATE discover_items SET publisher='Mobile · Apple Newsroom', category='tech-news' WHERE id=?").run(id);
   let seq = 0;
   const send = (body: any, origin = "https://www.boztik.com") => pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain", Origin: origin }, body: JSON.stringify({ eid: "a1b2c3d4e5f6" + String(++seq).padStart(6, "0"), ...body }) });
   assert.equal(((await (await send({ id, type: "click" })).json()) as any).counted, true);
+  assert.equal(((await (await send({ id, type: "share" })).json()) as any).counted, true);
+  assert.equal(((await (await send({ id, type: "copy" })).json()) as any).counted, true);
   assert.equal(((await (await send({ id: "dc-" + "0".repeat(20), type: "view" })).json()) as any).counted, false);
-  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM discover_event_seen WHERE event_id=?").get("a1b2c3d4e5f6000002").n, 0,
+  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM discover_event_seen WHERE event_id=?").get("a1b2c3d4e5f6000004").n, 0,
     "unknown item ids must not consume idempotency-table rows");
   assert.equal((await pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ id, type: "view", eid: "b1b2c3d4e5f6000001" }) })).status, 403,
     "event ingestion requires a first-party Origin header");
   assert.equal((await send({ id, type: "click" }, "https://evil.example")).status, 403);
   assert.equal((await send({ id, type: "publish" })).status, 422);
-  assert.equal(((await (await admin(env, "GET", "overview")).json()) as any).totals_30d.clicks, 1);
+  const analytics = ((await (await admin(env, "GET", "overview")).json()) as any);
+  assert.equal(analytics.totals_30d.clicks, 1);
+  assert.equal(analytics.totals_30d.shares, 1);
+  assert.equal(analytics.totals_30d.copies, 1);
+  assert.equal(analytics.sections_30d.find((section: any) => section.section === "mobile")?.shares, 1);
 });
 
 await test("worker routing: public list is cacheable; admin is closed", async () => {
@@ -403,7 +432,7 @@ await test("editorial news and release notes expire after 45 days and old record
   const { env, db } = await makeEnv();
   const oldNews = insertItem(db, { source_id: "news-cloudflare", offer_type: "news", category: "tech-news", published_at: now - 46 * 86400, updated_at: now - 46 * 86400 });
   const oldRelease = insertItem(db, { source_id: "release-obs", offer_type: "free_software", category: "useful-software", published_at: now - 46 * 86400, updated_at: now - 46 * 86400 });
-  const freshNews = insertItem(db, { source_id: "news-github", offer_type: "news", category: "tech-news", published_at: now - 20 * 86400 });
+  const freshNews = insertItem(db, { source_id: "news-bleeping", offer_type: "news", category: "tech-news", published_at: now - 20 * 86400 });
   assert.equal((await items(env)).some((x: any) => x.id === oldNews.id), false);
   assert.equal(((await (await pub(env, "item/" + oldNews.slug)).json()) as any).state, "ended");
   await expireAndPrune(env, now);
@@ -606,7 +635,6 @@ await test("source health never reports an attempted source with no successful c
   assert.equal(health["steam-free"], "failing", "recorded failures remain failing");
   assert.equal(health["steam-deals"], "paused", "disabled sources remain paused");
   assert.equal(health["news-bleeping"], "ok", "recent successful source remains healthy");
-  assert.equal(health["news-cloudflare"], "never_run", "untouched source remains never-run");
 });
 
 await test("ANALYTICS: duplicate, retried or replayed events are counted once; missing event id is rejected", async () => {
@@ -653,6 +681,41 @@ await test("Steam: a repeated sighting is the same promotion; a return after a l
   db.raw.prepare("UPDATE discover_items SET status='rejected' WHERE status='published'").run();
   await collectSource(env, src, later + 12 * 3600, fetcher as any);
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='published'").get() as any).n, 0);
+});
+
+await test("Discover source mix: gaming, AI, mobile and OS feeds are categorised, Cloudflare and GitHub Blog are removed, and free-to-play games stay review-only", () => {
+  assert.ok(!SOURCES.some((s) => s.id === "news-cloudflare"));
+  assert.ok(!SOURCES.some((s) => s.id === "news-github"), "GitHub Blog news removed");
+  for (const id of ["game-pcgamer", "game-gamespot", "game-gamedeveloper", "ai-openai", "ai-huggingface", "ai-deepmind", "mobile-apple", "mobile-samsung", "mobile-androidauthority", "os-android", "os-apple", "os-windows", "os-chrome", "os-ubuntu"]) {
+    assert.ok(SOURCES.some((s) => s.id === id), "missing source " + id);
+  }
+  for (const id of ["game-pcgamer", "game-gamespot", "game-gamedeveloper", "ai-openai", "ai-huggingface", "ai-deepmind", "mobile-apple", "mobile-samsung", "mobile-androidauthority", "os-android", "os-apple", "os-windows", "os-chrome", "os-ubuntu"]) {
+    assert.equal(sourceById(id)!.category, "tech-news");
+  }
+  assert.match(sourceById("mobile-apple")!.publisher, /^Mobile ·/);
+  assert.match(sourceById("os-android")!.publisher, /^OS ·/);
+  const imageFeed = '<rss><channel><item><title>iOS update</title><link>https://www.apple.com/newsroom/example/</link><pubDate>Sun, 06 Dec 2026 10:00:00 GMT</pubDate><media:content url="https://www.apple.com/newsroom/images/example.jpg" medium="image"/></item></channel></rss>';
+  const imageCandidate = parseFeed(imageFeed, sourceById("mobile-apple")!, now)[0]!;
+  assert.equal(imageCandidate.imageUrl, "https://www.apple.com/newsroom/images/example.jpg");
+  const unsafeImageFeed = imageFeed.replace("https://www.apple.com/newsroom/images/example.jpg", "https://untrusted.example/image.jpg");
+  assert.equal(parseFeed(unsafeImageFeed, sourceById("mobile-apple")!, now)[0]!.imageUrl, "");
+  const samsungFeed = '<rss><channel><item><title>Samsung announces a new home appliance</title><link>https://news.samsung.com/global/example/</link></item></channel></rss>';
+  assert.equal(parseFeed(samsungFeed, sourceById("mobile-samsung")!, now).length, 0, "Samsung newsroom non-mobile stories are filtered");
+  const galaxyFeed = samsungFeed.replace("Samsung announces a new home appliance", "Samsung introduces the Galaxy S series");
+  assert.equal(parseFeed(galaxyFeed, sourceById("mobile-samsung")!, now).length, 1, "Samsung Galaxy releases are retained");
+  const macFeed = imageFeed.replace("iOS update", "New MacBook Pro announced");
+  assert.equal(parseFeed(macFeed, sourceById("mobile-apple")!, now).length, 0, "Apple newsroom non-mobile stories are filtered");
+  assert.equal(sourceById("steam-free-play")!.category, "free-games");
+  const body = { "321": { success: true, data: { type: "game", is_free: true, name: "Fresh Free Game",
+    short_description: "A new free-to-play game", release_date: { date: "Dec 2026" },
+    header_image: "https://cdn.cloudflare.steamstatic.com/steam/apps/321/header.jpg" } } };
+  const game = parseSteamFreeToPlay(body, "321")!;
+  assert.equal(game.offerType, "free_to_play");
+  assert.equal(game.autoPublish, false);
+  assert.equal(game.category, "free-games");
+  assert.match(game.summary, /Optional purchases/);
+  assert.equal(parseSteamFreeToPlay({ "321": { success: true, data: { type: "game", is_free: false, name: "Paid" } } }, "321"), null);
+  assert.equal(parseSteamFreeToPlay({ "321": { success: true, data: { type: "dlc", is_free: true, name: "DLC" } } }, "321"), null);
 });
 
 console.log(`\n${passed} passed, 0 failed`);

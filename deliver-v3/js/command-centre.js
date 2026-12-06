@@ -7,7 +7,7 @@
 import { escapeHtml, formatBytes, formatDate } from "./shared.js";
 import { fetchPageAnalytics, fetchShareAnalytics, pingHealth } from "./api.js";
 import { insightsSnapshot, percentChange, trendChart } from "./insights.js";
-import { initSiteAnalytics, refreshSiteAnalytics } from "./site-analytics.js?v=an8";
+import { initSiteAnalytics, refreshSiteAnalytics } from "./site-analytics.js?v=an10";
 import { initToolkitAnalytics, refreshToolkitAnalytics } from "./toolkit-analytics.js?v=1";
 
 const HOUR = 3600 * 1000;

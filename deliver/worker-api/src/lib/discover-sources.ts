@@ -37,7 +37,7 @@ export interface Candidate {
 export interface SourceDef {
   id: string;
   label: string;
-  kind: "epic" | "steam-free" | "steam-deals" | "feed";
+  kind: "epic" | "steam-free" | "steam-free-play" | "steam-deals" | "feed" | "github-trending" | "hf-spaces";
   url: string;
   intervalSec: number;
   publisher: string;
@@ -50,24 +50,67 @@ export const SOURCES: readonly SourceDef[] = [
     url: "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=ZA&allowCountries=ZA" },
   { id: "steam-free", label: "Steam 100% off promotions", kind: "steam-free", publisher: "Steam", category: "free-games", intervalSec: 6 * HOUR,
     url: "https://store.steampowered.com/search/results/?maxprice=free&specials=1&json=1&cc=za&l=english" },
+  { id: "steam-free-play", label: "New free-to-play Steam games", kind: "steam-free-play", publisher: "Steam", category: "free-games", intervalSec: 12 * HOUR,
+    url: "https://store.steampowered.com/search/results/?maxprice=free&category1=998&sort_by=Released_DESC&json=1&cc=za&l=english" },
   { id: "steam-deals", label: "Steam featured specials (ZAR)", kind: "steam-deals", publisher: "Steam", category: "game-deals", intervalSec: 12 * HOUR,
     url: "https://store.steampowered.com/api/featuredcategories?cc=za&l=english" },
   { id: "news-bleeping", label: "CISA Cybersecurity Advisories", kind: "feed", publisher: "CISA", category: "tech-news", intervalSec: 4 * HOUR,
     url: "https://www.cisa.gov/cybersecurity-advisories/all.xml" },
-  { id: "news-cloudflare", label: "Cloudflare Blog", kind: "feed", publisher: "Cloudflare", category: "tech-news", intervalSec: 12 * HOUR,
-    url: "https://blog.cloudflare.com/rss/" },
-  { id: "news-github", label: "GitHub Blog", kind: "feed", publisher: "GitHub", category: "tech-news", intervalSec: 12 * HOUR,
-    url: "https://github.blog/feed/" },
+  { id: "game-pcgamer", label: "PC Gamer news", kind: "feed", publisher: "Gaming · PC Gamer", category: "tech-news", intervalSec: 4 * HOUR,
+    url: "https://www.pcgamer.com/rss/" },
+  { id: "game-gamespot", label: "GameSpot news", kind: "feed", publisher: "Gaming · GameSpot", category: "tech-news", intervalSec: 4 * HOUR,
+    url: "https://www.gamespot.com/feeds/news/" },
+  { id: "game-gamedeveloper", label: "Game Developer industry news", kind: "feed", publisher: "Gaming · Game Developer", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://www.gamedeveloper.com/rss.xml" },
+  { id: "ai-openai", label: "OpenAI announcements", kind: "feed", publisher: "AI · OpenAI", category: "tech-news", intervalSec: 6 * HOUR,
+    url: "https://openai.com/news/rss.xml" },
+  { id: "ai-huggingface", label: "Hugging Face AI and open models", kind: "feed", publisher: "AI · Hugging Face", category: "tech-news", intervalSec: 6 * HOUR,
+    url: "https://huggingface.co/blog/feed.xml" },
+  { id: "ai-deepmind", label: "Google DeepMind research and releases", kind: "feed", publisher: "AI · Google DeepMind", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://deepmind.google/blog/rss.xml" },
+  { id: "mobile-apple", label: "Apple iPhone, iPad and iOS announcements", kind: "feed", publisher: "Mobile · Apple Newsroom", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://www.apple.com/newsroom/rss-feed.rss" },
+  { id: "mobile-samsung", label: "Samsung Galaxy and mobile announcements", kind: "feed", publisher: "Mobile · Samsung Newsroom", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://news.samsung.com/global/feed" },
+  { id: "mobile-androidauthority", label: "Android phones and apps", kind: "feed", publisher: "Mobile · Android Authority", category: "tech-news", intervalSec: 6 * HOUR,
+    url: "https://www.androidauthority.com/feed/" },
+  { id: "os-android", label: "Android platform and app releases", kind: "feed", publisher: "OS · Android Developers", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://developer.android.com/static/blog/atom.xml" },
+  { id: "os-apple", label: "Apple platform and developer releases", kind: "feed", publisher: "OS · Apple Developer", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://developer.apple.com/news/releases/rss/releases.rss" },
+  { id: "os-windows", label: "Windows platform updates", kind: "feed", publisher: "OS · Windows Blog", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://blogs.windows.com/feed/" },
+  { id: "os-chrome", label: "Chrome and ChromeOS releases", kind: "feed", publisher: "OS · Chrome Releases", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://chromereleases.googleblog.com/feeds/posts/default?alt=rss" },
+  { id: "os-ubuntu", label: "Ubuntu and Linux releases", kind: "feed", publisher: "OS · Ubuntu", category: "tech-news", intervalSec: 24 * HOUR,
+    url: "https://ubuntu.com/blog/feed" },
   { id: "release-obs", label: "OBS Studio releases", kind: "feed", publisher: "OBS Project", category: "useful-software", intervalSec: 24 * HOUR,
     url: "https://github.com/obsproject/obs-studio/releases.atom" },
   { id: "release-keepassxc", label: "KeePassXC releases", kind: "feed", publisher: "KeePassXC", category: "useful-software", intervalSec: 24 * HOUR,
     url: "https://github.com/keepassxreboot/keepassxc/releases.atom" },
+  { id: "release-inkscape", label: "Inkscape releases", kind: "feed", publisher: "Inkscape", category: "useful-software", intervalSec: 24 * HOUR,
+    url: "https://github.com/inkscape/inkscape/releases.atom" },
+  { id: "release-audacity", label: "Audacity releases", kind: "feed", publisher: "Audacity", category: "useful-software", intervalSec: 24 * HOUR,
+    url: "https://github.com/audacity/audacity/releases.atom" },
+  { id: "release-krita", label: "Krita releases", kind: "feed", publisher: "Krita", category: "useful-software", intervalSec: 24 * HOUR,
+    url: "https://github.com/KDE/krita/releases.atom" },
+  { id: "trending-software", label: "Trending open-source software", kind: "github-trending", publisher: "GitHub Trending", category: "useful-software", intervalSec: 12 * HOUR,
+    url: "https://api.github.com/search/repositories?q=stars%3A%3E100&sort=updated&order=desc&per_page=20" },
+  { id: "trending-hf-spaces", label: "Trending Hugging Face Spaces", kind: "hf-spaces", publisher: "Hugging Face", category: "free-finds", intervalSec: 6 * HOUR,
+    url: "https://huggingface.co/api/spaces?sort=trending_score&limit=20&expand=cardData,likes,lastModified,createdAt,sdk,trendingScore" },
 ];
 
 export const sourceById = (id: string) => SOURCES.find((s) => s.id === id);
 
 /** Hosts whose images may be hot-linked (the stores' own CDNs). Anything else is dropped; the UI has a fallback. */
-const IMAGE_HOSTS = [/(^|\.)epicgames\.com$/, /(^|\.)unrealengine\.com$/, /(^|\.)steamstatic\.com$/];
+const IMAGE_HOSTS = [
+  /(^|\.)epicgames\.com$/, /(^|\.)unrealengine\.com$/, /(^|\.)steamstatic\.com$/,
+  /(^|\.)pcgamer\.com$/, /(^|\.)futurecdn\.net$/, /(^|\.)gamespot\.com$/, /(^|\.)gamedeveloper\.com$/,
+  /(^|\.)openai\.com$/, /(^|\.)huggingface\.co$/, /(^|\.)deepmind\.google$/,
+  /(^|\.)apple\.com$/, /(^|\.)android\.com$/, /(^|\.)googleusercontent\.com$/,
+  /(^|\.)news\.samsung\.com$/, /(^|\.)samsung\.com$/, /(^|\.)androidauthority\.com$/, /(^|\.)windows\.com$/,
+  /(^|\.)microsoft\.com$/, /(^|\.)ubuntu\.com$/, /(^|\.)canonical\.com$/, /(^|\.)googleblog\.com$/,
+];
 
 export function safeHttpsUrl(value: unknown, max = 600): string {
   if (typeof value !== "string" || !value || value.length > max) return "";
@@ -222,6 +265,62 @@ export function parseSteamDeals(body: unknown, now: number): Candidate[] {
   return out.slice(0, 12);
 }
 
+/** Steam free-to-play search candidates; these are not giveaways and always require review. */
+export function parseSteamFreeToPlay(body: unknown, appId: string): Candidate | null {
+  const wrapper = rec(rec(body)[appId]);
+  if (wrapper.success !== true) return null;
+  const d = rec(wrapper.data);
+  if (d.type !== "game" || d.is_free !== true) return null;
+  const title = plainText(String(d.name ?? ""), 140);
+  if (!title) return null;
+  return {
+    dedupeKey: `steam-free-play:${appId}`, url: `https://store.steampowered.com/app/${appId}/`, title,
+    category: "free-games", offerType: "free_to_play", publisher: "Steam",
+    excerpt: plainText(String(d.short_description ?? ""), 280),
+    summary: `${title} is listed as free-to-play on Steam. Optional purchases or in-game monetisation may apply; check the store page for details.`,
+    priceMinor: 0, originalMinor: null, currency: null, discountPercent: null,
+    region: "Availability varies by region", imageUrl: safeImageUrl(d.header_image),
+    startsAt: epoch(rec(d.release_date).date), endsAt: null, autoPublish: false,
+  };
+}
+
+/** GitHub search results are only surfaced when the repository declares an SPDX licence. */
+export function parseGitHubTrending(body: unknown): Candidate[] {
+  const out: Candidate[] = [];
+  for (const raw of list(rec(body).items)) {
+    const item = rec(raw), license = rec(item.license), spdx = String(license.spdx_id ?? "");
+    const url = safeHttpsUrl(item.html_url);
+    const name = plainText(String(item.full_name ?? ""), 140);
+    if (!url || !name || !spdx || spdx === "NOASSERTION" || spdx === "OTHER") continue;
+    const stars = int(item.stargazers_count) ?? 0;
+    out.push({ dedupeKey: `github-repo:${String(item.id ?? name)}`, url, title: name, category: "useful-software",
+      offerType: "free_software", publisher: `GitHub Trending · ${stars.toLocaleString()} stars · ${spdx}`,
+      excerpt: plainText(String(item.description ?? ""), 280), summary: "", priceMinor: null, originalMinor: null,
+      currency: null, discountPercent: null, region: "Open-source licence declared; check project terms",
+      imageUrl: "", startsAt: epoch(item.pushed_at), endsAt: null, autoPublish: false });
+  }
+  return out.slice(0, 20);
+}
+
+/** Public Hugging Face Spaces are review candidates, not assumed to be free or production-ready. */
+export function parseHuggingFaceSpaces(body: unknown): Candidate[] {
+  const out: Candidate[] = [];
+  for (const raw of list(body)) {
+    const item = rec(raw), id = String(item.id ?? "");
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{1,99}\/[A-Za-z0-9][A-Za-z0-9_.-]{1,99}$/.test(id)) continue;
+    const url = `https://huggingface.co/spaces/${id}`;
+    const title = plainText(id, 140);
+    const likes = int(item.likes) ?? 0;
+    out.push({ dedupeKey: `hf-space:${id}`, url, title, category: "free-finds", offerType: "free_resource",
+      publisher: `Hugging Face Spaces · ${likes.toLocaleString()} likes`,
+      excerpt: plainText(String(item.cardData?.short_description ?? item.description ?? ""), 280), summary: "",
+      priceMinor: null, originalMinor: null, currency: null, discountPercent: null,
+      region: "Access, sign-in and hardware requirements vary", imageUrl: "", startsAt: epoch(item.lastModified ?? item.createdAt),
+      endsAt: null, autoPublish: false });
+  }
+  return out.slice(0, 20);
+}
+
 const tag = (block: string, name: string) => new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, "i").exec(block)?.[1] ?? "";
 
 /** Minimal RSS 2.0 / Atom reader. Regex-based on purpose: no dependency, bounded input, headline fields only. */
@@ -235,17 +334,24 @@ export function parseFeed(xml: string, source: SourceDef, now: number, limit = 1
     const url = safeHttpsUrl(plainText(atomLink ?? tag(block, "link"), 600));
     const canonical = canonicalUrl(url);
     if (!title || !canonical) continue;
+    // Keep broad corporate newsroom feeds focused on the mobile products this section promises.
+    if (source.id === "mobile-apple" && !/\b(iphone|ipad|ios|ipados|apple watch|airpods|vision pro)\b/i.test(title)) continue;
+    if (source.id === "mobile-samsung" && !/\b(galaxy|one ui|smartphone|mobile|tablet|fold|flip|buds|wearable)\b/i.test(title)) continue;
     const when = epoch(plainText(tag(block, "pubDate") || tag(block, "published") || tag(block, "updated"), 60));
     if (when !== null && when < now - 14 * 86400) continue; // stale entries never enter the queue
     const isRelease = source.id.startsWith("release-");
+    const mediaImage = /<(?:media:thumbnail|media:content|enclosure)\b[^>]*\burl=["']([^"']+)["'][^>]*>/i.exec(block)?.[1]
+      ?? /<img\b[^>]*\bsrc=["']([^"']+)["']/i.exec(block)?.[1]
+      ?? "";
+    const imageUrl = safeImageUrl(plainText(mediaImage, 600));
     if (isRelease && /(?:^|[\s._-])(?:alpha|beta|preview|snapshot)(?:[\s._-]*\d+)?(?:$|[\s._-])|(?:^|[\s._-])rc[\s._-]*\d*(?:$|[\s._-])/i.test(title)) continue;
     out.push({
       dedupeKey: `url:${canonical}`, url,
       title: isRelease ? plainText(`${source.publisher} release: ${title}`, 140) : title,
       category: source.category, offerType: isRelease ? "free_software" : "news", publisher: source.publisher,
-      excerpt: plainText(tag(block, "description") || tag(block, "summary") || tag(block, "content"), 280),
+      excerpt: plainText(tag(block, "description") || tag(block, "summary") || tag(block, "content:encoded") || tag(block, "content"), 280),
       summary: "", priceMinor: null, originalMinor: null, currency: null, discountPercent: null, region: "",
-      imageUrl: "", startsAt: when, endsAt: null, autoPublish: false,
+      imageUrl, startsAt: when, endsAt: null, autoPublish: false,
     });
   }
   return out;

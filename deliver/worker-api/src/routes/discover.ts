@@ -67,7 +67,7 @@ async function recordEvent(request: Request, env: Env): Promise<Response> {
   requireIngestBody(request);
   const body = await readJson(request, 1024);
   const id = typeof body.id === "string" && /^dc-[a-f0-9]{20}$/.test(body.id) ? body.id : "";
-  const type = body.type === "view" || body.type === "click" ? body.type : "";
+  const type = typeof body.type === "string" && ["view", "click", "share", "copy"].includes(body.type) ? body.type : "";
   const eventId = typeof body.eid === "string" && /^[a-f0-9]{16,32}$/.test(body.eid) ? body.eid : "";
   if (!id || !type || !eventId) throw new HttpError(422, "invalid_event", "Unknown event.");
   // Only reserve an id for a real published item. This prevents arbitrary item ids from filling the
@@ -84,10 +84,11 @@ async function recordEvent(request: Request, env: Env): Promise<Response> {
   const featured = type === "click" && body.featured === true ? 1 : 0;
   // INSERT ... SELECT means an item unpublished between reservation and aggregation creates no metric row.
   const result = await env.DB.prepare(
-    `INSERT INTO discover_metrics_daily (item_id, day, views, clicks, featured_clicks)
-     SELECT id, ?2, ?3, ?4, CASE WHEN featured=1 THEN ?5 ELSE 0 END FROM discover_items WHERE id=?1 AND status='published'
-     ON CONFLICT(item_id, day) DO UPDATE SET views=views+excluded.views, clicks=clicks+excluded.clicks, featured_clicks=featured_clicks+excluded.featured_clicks`,
-  ).bind(id, day, type === "view" ? 1 : 0, type === "click" ? 1 : 0, featured).run();
+    `INSERT INTO discover_metrics_daily (item_id, day, views, clicks, featured_clicks, shares, copies)
+     SELECT id, ?2, ?3, ?4, CASE WHEN featured=1 THEN ?5 ELSE 0 END, ?6, ?7 FROM discover_items WHERE id=?1 AND status='published'
+     ON CONFLICT(item_id, day) DO UPDATE SET views=views+excluded.views, clicks=clicks+excluded.clicks,
+       featured_clicks=featured_clicks+excluded.featured_clicks, shares=shares+excluded.shares, copies=copies+excluded.copies`,
+  ).bind(id, day, type === "view" ? 1 : 0, type === "click" ? 1 : 0, featured, type === "share" ? 1 : 0, type === "copy" ? 1 : 0).run();
   return json({ ok: true, counted: (result.meta.changes ?? 0) > 0 });
 }
 
@@ -110,7 +111,7 @@ export function handleDiscoverAdmin(request: Request, path: string, env: Env): P
 async function overview(env: Env): Promise<Response> {
   const now = nowSec();
   const since = new Date((now - 30 * 86400) * 1000).toISOString().slice(0, 10);
-  const [counts, live, sources, categories, top] = await Promise.all([
+  const [counts, live, sources, categories, top, sections] = await Promise.all([
     env.DB.prepare(
       `SELECT COALESCE(SUM(status='pending'),0) AS pending,
               COALESCE(SUM(status='pending' AND first_seen_at>?2),0) AS new_candidates,
@@ -123,12 +124,24 @@ async function overview(env: Env): Promise<Response> {
       .bind(...liveArgs(now), now + 72 * 3600).first<Row>(),
     env.DB.prepare("SELECT * FROM discover_sources").all<Row>(),
     env.DB.prepare(
-      `SELECT i.category, SUM(m.views) AS views, SUM(m.clicks) AS clicks FROM discover_metrics_daily m JOIN discover_items i ON i.id=m.item_id
+      `SELECT i.category, SUM(m.views) AS views, SUM(m.clicks) AS clicks, COALESCE(SUM(m.shares),0) AS shares, COALESCE(SUM(m.copies),0) AS copies FROM discover_metrics_daily m JOIN discover_items i ON i.id=m.item_id
         WHERE m.day>=? GROUP BY i.category ORDER BY clicks DESC, views DESC`,
     ).bind(since).all<Row>(),
     env.DB.prepare(
-      `SELECT i.id, i.title, i.category, i.featured, i.affiliate, SUM(m.views) AS views, SUM(m.clicks) AS clicks, SUM(m.featured_clicks) AS featured_clicks
-         FROM discover_metrics_daily m JOIN discover_items i ON i.id=m.item_id WHERE m.day>=? GROUP BY i.id ORDER BY clicks DESC, views DESC LIMIT 15`,
+      `SELECT i.id, i.title, i.category, i.featured, i.affiliate, SUM(m.views) AS views, SUM(m.clicks) AS clicks, SUM(m.featured_clicks) AS featured_clicks,
+         COALESCE(SUM(m.shares),0) AS shares, COALESCE(SUM(m.copies),0) AS copies
+         FROM discover_metrics_daily m JOIN discover_items i ON i.id=m.item_id WHERE m.day>=? GROUP BY i.id ORDER BY shares DESC, clicks DESC, views DESC LIMIT 15`,
+    ).bind(since).all<Row>(),
+    env.DB.prepare(
+      `SELECT CASE
+         WHEN i.publisher LIKE 'Mobile ·%' THEN 'mobile'
+         WHEN i.publisher LIKE 'OS ·%' THEN 'operating-systems'
+         WHEN i.publisher LIKE 'AI ·%' THEN 'ai'
+         WHEN i.publisher LIKE 'Gaming ·%' THEN 'gaming'
+         ELSE i.category END AS section,
+         SUM(m.views) AS views, SUM(m.clicks) AS clicks, COALESCE(SUM(m.shares),0) AS shares, COALESCE(SUM(m.copies),0) AS copies
+       FROM discover_metrics_daily m JOIN discover_items i ON i.id=m.item_id
+       WHERE m.day>=? GROUP BY section ORDER BY clicks DESC, shares DESC, views DESC`,
     ).bind(since).all<Row>(),
   ]);
   const state = new Map((sources.results ?? []).map((r) => [r.id, r]));
@@ -143,8 +156,8 @@ async function overview(env: Env): Promise<Response> {
       last_success_at: r.last_success_at ?? null, last_error: r.last_error ?? "", failures: r.consecutive_failures ?? 0,
       seen: r.last_seen_count ?? 0, added: r.last_new_count ?? 0, next_due_at: r.next_due_at ?? null };
   });
-  const totals = (categories.results ?? []).reduce((t, c) => ({ views: t.views + c.views, clicks: t.clicks + c.clicks }), { views: 0, clicks: 0 });
-  return json({ ok: true, counts: { ...counts, active: live?.active ?? 0, expiring_soon: live?.expiring_soon ?? 0 }, totals_30d: totals, categories_30d: categories.results ?? [], top_30d: top.results ?? [], sources: sourceList,
+  const totals = (categories.results ?? []).reduce((t, c) => ({ views: t.views + c.views, clicks: t.clicks + c.clicks, shares: t.shares + c.shares, copies: t.copies + c.copies }), { views: 0, clicks: 0, shares: 0, copies: 0 });
+  return json({ ok: true, counts: { ...counts, active: live?.active ?? 0, expiring_soon: live?.expiring_soon ?? 0 }, totals_30d: totals, categories_30d: categories.results ?? [], sections_30d: sections.results ?? [], top_30d: top.results ?? [], sources: sourceList,
     last_success_at: Math.max(0, ...sourceList.map((s) => s.last_success_at ?? 0)) || null });
 }
 
@@ -195,7 +208,7 @@ function editable(body: Row): Row {
   }
   if ("image_url" in body) {
     const raw = text(body.image_url, 600, "Image URL");
-    if (raw && !safeImageUrl(raw)) throw new HttpError(422, "invalid_image", "Only official Epic or Steam image addresses are allowed. Leave blank for the Boztik fallback.");
+    if (raw && !safeImageUrl(raw)) throw new HttpError(422, "invalid_image", "Only HTTPS image addresses from approved publisher and store domains are allowed. Leave blank for the Boztik fallback.");
     out.image_url = raw ? safeImageUrl(raw) : "";
   }
   for (const k of ["price_minor", "original_minor"]) if (k in body) out[k] = optionalInt(body[k], "Price", 100_000_000);

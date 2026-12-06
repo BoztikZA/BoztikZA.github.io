@@ -59,6 +59,18 @@ function init() {
 
   const say = (message, bad) => { status.textContent = message; status.classList.toggle("dm-error", !!bad); };
 
+  const globalBadge = document.getElementById("discover-tab-unread");
+  async function updateNewListingBadge() {
+    if (!signedIn || !globalBadge) return;
+    try {
+      const data = await api("overview");
+      const count = Math.max(0, Number(data.counts?.new_candidates || 0));
+      globalBadge.textContent = count > 99 ? "99+ new" : count + " new";
+      globalBadge.hidden = count === 0;
+      globalBadge.setAttribute("aria-label", count + " new Discover candidates found in the last 24 hours");
+    } catch { /* A badge failure must never block the manager. */ }
+  }
+
   function go(id) {
     active = id;
     const mine = ++run;
@@ -227,14 +239,17 @@ function init() {
   async function analytics() {
     const d = await api("overview");
     return [
-      h("div", { class: "cc-kpis" }, kpi("Item views", d.totals_30d.views, "Item pages, last 30 days."), kpi("Outbound clicks", d.totals_30d.clicks, "Clicks to official links, last 30 days.")),
+      h("div", { class: "cc-kpis" }, kpi("Item views", d.totals_30d.views, "Item pages, last 30 days."), kpi("Outbound clicks", d.totals_30d.clicks, "Clicks to official links, last 30 days."), kpi("Share actions", d.totals_30d.shares, "Share-sheet actions initiated."), kpi("Link copies", d.totals_30d.copies, "Share links copied.")),
       h("p", { class: "cc-muted", text: "Anonymous daily counts. Visitors who opt out are not counted. Page views for Discover pages are in the Analytics tab. Affiliate earnings are only visible in the affiliate network's own reports." }),
-      card("Categories", table(["Category", "Views", "Clicks"], d.categories_30d.map((c) => row([label(CATEGORIES, c.category), c.views, c.clicks])))),
-      card("Top discoveries", table(["Item", "Views", "Clicks", "Clicks while featured", "Affiliate"], d.top_30d.map((t) => row([t.title, t.views, t.clicks, t.featured_clicks, t.affiliate ? "Yes" : "No"])))),
+      card("Categories", table(["Category", "Views", "Clicks", "Shares", "Copies"], d.categories_30d.map((c) => row([label(CATEGORIES, c.category), c.views, c.clicks, c.shares, c.copies])))),
+      card("Editorial sections", table(["Section", "Views", "Clicks", "Shares", "Copies"], (d.sections_30d || []).map((c) => row([({ mobile: "Mobile & Apps", "operating-systems": "Operating Systems", ai: "AI & Emerging Tools", gaming: "Gaming" })[c.section] || label(CATEGORIES, c.section), c.views, c.clicks, c.shares, c.copies])))),
+      card("Top discoveries", table(["Item", "Views", "Clicks", "Shares", "Copies", "Clicks while featured", "Affiliate"], d.top_30d.map((t) => row([t.title, t.views, t.clicks, t.shares, t.copies, t.featured_clicks, t.affiliate ? "Yes" : "No"])))),
     ];
   }
 
   document.getElementById("tab-discover")?.addEventListener("click", () => go(active));
   signedIn = !!authHeaders().Authorization;
-  onAuthChange((s) => { signedIn = !!s; if (!signedIn) { run++; body.replaceChildren(); say(""); } if (!root.closest("[hidden]")) go(active); });
+  if (signedIn) void updateNewListingBadge();
+  window.setInterval(updateNewListingBadge, 5 * 60 * 1000);
+  onAuthChange((s) => { signedIn = !!s; if (!signedIn) { run++; body.replaceChildren(); say(""); if (globalBadge) globalBadge.hidden = true; } else void updateNewListingBadge(); if (!root.closest("[hidden]")) go(active); });
 }
