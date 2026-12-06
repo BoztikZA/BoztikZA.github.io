@@ -2,7 +2,7 @@
 // Real handlers and real migrations on SQLite; source responses are fixtures (no network).
 import assert from "node:assert/strict";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
-import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamDeals, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
+import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamDeals, parseGitHubTrending, parseHuggingFaceSpaces, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
 import { COLLECT_LEASE_SEC, MAX_PENDING, STEAM_VERIFY_LIMIT, collectSource, expireAndPrune, gather, runDiscoverTick, storeCandidates } from "../src/lib/discover-collect.ts";
 import { handleDiscoverAdmin, handleDiscoverPublic, VERIFY_STALE_SEC } from "../src/routes/discover.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
@@ -88,6 +88,28 @@ await test("feeds: RSS and Atom headlines only; markup stripped, unsafe links an
   const securitySource = sourceById("news-bleeping")!;
   assert.equal(securitySource.publisher, "CISA");
   assert.equal(securitySource.url, "https://www.cisa.gov/cybersecurity-advisories/all.xml");
+});
+
+await test("new sources: free software requires an SPDX licence and Hugging Face Spaces remain review-only", () => {
+  const github = parseGitHubTrending({ items: [
+    { id: 1, full_name: "owner/editor", html_url: "https://github.com/owner/editor", stargazers_count: 1200, pushed_at: iso(now), license: { spdx_id: "MIT" }, description: "Open editor" },
+    { id: 2, full_name: "owner/unknown", html_url: "https://github.com/owner/unknown", stargazers_count: 900, license: null },
+    { id: 3, full_name: "owner/bad", html_url: "javascript:alert(1)", stargazers_count: 900, license: { spdx_id: "GPL-3.0" } },
+  ] });
+  assert.equal(github.length, 1);
+  assert.equal(github[0]!.offerType, "free_software");
+  assert.equal(github[0]!.autoPublish, false);
+  const spaces = parseHuggingFaceSpaces([
+    { id: "owner/demo", likes: 80, sdk: "gradio", cardData: { short_description: "Useful demo" } },
+    { id: "../bad", likes: 999 },
+  ]);
+  assert.equal(spaces.length, 1);
+  assert.equal(spaces[0]!.url, "https://huggingface.co/spaces/owner/demo");
+  assert.equal(spaces[0]!.autoPublish, false);
+  assert.match(spaces[0]!.region, /requirements vary/);
+  assert.ok(SOURCES.some((source) => source.id === "trending-software"));
+  assert.ok(SOURCES.some((source) => source.id === "trending-hf-spaces"));
+  assert.ok(SOURCES.some((source) => source.id === "release-inkscape"));
 });
 
 await test("URLs: canonical form removes tracking; only store CDN images are accepted", () => {
