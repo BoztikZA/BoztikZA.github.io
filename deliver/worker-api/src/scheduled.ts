@@ -37,6 +37,8 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
       }).catch(error => console.error("spotlight featured rotation failed",error)));
       return;
     }
+    // The */10 trigger owns maintenance at these minutes. The overlapping minute trigger must do nothing.
+    return;
   }
   const report = await runMaintenance(env);
   try { const rotation = await rotateSpotlightFeature(env); if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation)); }
