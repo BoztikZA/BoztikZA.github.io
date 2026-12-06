@@ -330,6 +330,8 @@ await test("events count only published items, reject foreign origins, and appea
   let seq = 0;
   const send = (body: any, origin = "https://www.boztik.com") => pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain", Origin: origin }, body: JSON.stringify({ eid: "a1b2c3d4e5f6" + String(++seq).padStart(6, "0"), ...body }) });
   assert.equal(((await (await send({ id, type: "click" })).json()) as any).counted, true);
+  assert.equal(((await (await send({ id, type: "share" })).json()) as any).counted, true);
+  assert.equal(((await (await send({ id, type: "copy" })).json()) as any).counted, true);
   assert.equal(((await (await send({ id: "dc-" + "0".repeat(20), type: "view" })).json()) as any).counted, false);
   assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM discover_event_seen WHERE event_id=?").get("a1b2c3d4e5f6000002").n, 0,
     "unknown item ids must not consume idempotency-table rows");
@@ -337,7 +339,10 @@ await test("events count only published items, reject foreign origins, and appea
     "event ingestion requires a first-party Origin header");
   assert.equal((await send({ id, type: "click" }, "https://evil.example")).status, 403);
   assert.equal((await send({ id, type: "publish" })).status, 422);
-  assert.equal(((await (await admin(env, "GET", "overview")).json()) as any).totals_30d.clicks, 1);
+  const analytics = ((await (await admin(env, "GET", "overview")).json()) as any);
+  assert.equal(analytics.totals_30d.clicks, 1);
+  assert.equal(analytics.totals_30d.shares, 1);
+  assert.equal(analytics.totals_30d.copies, 1);
 });
 
 await test("worker routing: public list is cacheable; admin is closed", async () => {
@@ -678,12 +683,20 @@ await test("Steam: a repeated sighting is the same promotion; a return after a l
 
 await test("Discover source mix: gaming and AI feeds are categorised, Cloudflare is removed, and free-to-play games stay review-only", () => {
   assert.ok(!SOURCES.some((s) => s.id === "news-cloudflare"));
-  for (const id of ["news-github", "game-pcgamer", "game-gamespot", "game-gamedeveloper", "ai-openai", "ai-huggingface", "ai-deepmind"]) {
+  assert.ok(!SOURCES.some((s) => s.id === "news-github"), "GitHub Blog news removed");
+  for (const id of ["game-pcgamer", "game-gamespot", "game-gamedeveloper", "ai-openai", "ai-huggingface", "ai-deepmind", "mobile-apple", "mobile-samsung", "mobile-androidauthority", "os-android", "os-apple", "os-windows", "os-chrome", "os-ubuntu"]) {
     assert.ok(SOURCES.some((s) => s.id === id), "missing source " + id);
   }
-  for (const id of ["game-pcgamer", "game-gamespot", "game-gamedeveloper", "ai-openai", "ai-huggingface", "ai-deepmind"]) {
+  for (const id of ["game-pcgamer", "game-gamespot", "game-gamedeveloper", "ai-openai", "ai-huggingface", "ai-deepmind", "mobile-apple", "mobile-samsung", "mobile-androidauthority", "os-android", "os-apple", "os-windows", "os-chrome", "os-ubuntu"]) {
     assert.equal(sourceById(id)!.category, "tech-news");
   }
+  assert.match(sourceById("mobile-apple")!.publisher, /^Mobile ·/);
+  assert.match(sourceById("os-android")!.publisher, /^OS ·/);
+  const imageFeed = '<rss><channel><item><title>iOS update</title><link>https://www.apple.com/newsroom/example/</link><pubDate>Sun, 06 Dec 2026 10:00:00 GMT</pubDate><media:content url="https://www.apple.com/newsroom/images/example.jpg" medium="image"/></item></channel></rss>';
+  const imageCandidate = parseFeed(imageFeed, sourceById("mobile-apple")!, now)[0]!;
+  assert.equal(imageCandidate.imageUrl, "https://www.apple.com/newsroom/images/example.jpg");
+  const unsafeImageFeed = imageFeed.replace("https://www.apple.com/newsroom/images/example.jpg", "https://untrusted.example/image.jpg");
+  assert.equal(parseFeed(unsafeImageFeed, sourceById("mobile-apple")!, now)[0]!.imageUrl, "");
   assert.equal(sourceById("steam-free-play")!.category, "free-games");
   const body = { "321": { success: true, data: { type: "game", is_free: true, name: "Fresh Free Game",
     short_description: "A new free-to-play game", release_date: { date: "Dec 2026" },
