@@ -335,8 +335,8 @@ export function parseFeed(xml: string, source: SourceDef, now: number, limit = 1
     const canonical = canonicalUrl(url);
     if (!title || !canonical) continue;
     // Keep broad corporate newsroom feeds focused on the mobile products this section promises.
-    if (source.id === "mobile-apple" && !/\\b(iphone|ipad|ios|ipados|apple watch|airpods|vision pro)\\b/i.test(title)) continue;
-    if (source.id === "mobile-samsung" && !/\\b(galaxy|one ui|smartphone|mobile|tablet|fold|flip|buds|wearable)\\b/i.test(title)) continue;
+    if (source.id === "mobile-apple" && !/\b(iphone|ipad|ios|ipados|apple watch|airpods|vision pro)\b/i.test(title)) continue;
+    if (source.id === "mobile-samsung" && !/\b(galaxy|one ui|smartphone|mobile|tablet|fold|flip|buds|wearable)\b/i.test(title)) continue;
     const when = epoch(plainText(tag(block, "pubDate") || tag(block, "published") || tag(block, "updated"), 60));
     if (when !== null && when < now - 14 * 86400) continue; // stale entries never enter the queue
     const isRelease = source.id.startsWith("release-");
