@@ -127,8 +127,8 @@ const sitemap: [string, string][] = [["/discover/", "daily"]];
 
 files.set("discover/index.html", page({
   path: "/discover/", index: true,
-  title: "Boztik Discover: Free Games, Useful Software and Tech Finds",
-  description: "Find current free PC games, useful free software, online tools, reviewed deals and practical technology news, with clear dates and official links.",
+  title: "Boztik Discover: Free Games, AI, Mobile & Software Finds",
+  description: "Discover free games, new mobile releases, operating-system updates, AI tools, useful software and technology news, with clear dates and official links.",
   ld: [crumbLd([["Home", "/"], ["Discover", "/discover/"]])],
   body: `<section class="dc-hero"><p class="dc-kicker">BOZTIK DISCOVER</p><h1>Worth finding. <span>Worth your time.</span></h1><p>Free games while they last, software that earns its place, and technology changes that actually affect you, with dates and official links.</p></section>
 ${catNav("")}
