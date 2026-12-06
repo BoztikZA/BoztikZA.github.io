@@ -18,7 +18,7 @@ data.picks = data.picks.filter((p: any) => p.held !== true);
 for (const p of data.picks) p.related = p.related.filter(([u]: [string, string]) => !heldPaths.has(u));
 const isPick = (p: any) => p.pick === true && approved.has(p.slug);
 const SITE = "https://www.boztik.com";
-const CSS_V = "1", JS_V = "1";
+const CSS_V = "1", JS_V = "2";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const TYPE: Record<string, string> = { free_software: "Free software", freemium: "Freemium", free_resource: "Free online tool" };
@@ -34,8 +34,8 @@ const CATS: Cat[] = [
     empty: "No confirmed free-to-keep giveaway is listed here right now. The official pages below always have the latest.",
     extra: `<section class="dc-prose"><h2>Free to keep or free to play?</h2><p><strong>Free to keep</strong> means a normally paid title is temporarily priced at zero. Claim it during the window with your own store account and it stays in your library. <strong>Free to play</strong> games cost nothing to start at any time and often earn money through in-game purchases, so there is no deadline to beat.</p><h2>Before you claim</h2><ul><li>Check the end date and time on the store page; it is shown in your own time zone.</li><li>Add-ons (DLC) may need the base game, which is not always free.</li><li>Only sign in on the official store domain. Giveaway links sent in direct messages are a common phishing trick.</li></ul><h2>Official sources</h2>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"], ["https://store.steampowered.com/search/?maxprice=free&specials=1", "Steam: 100% off specials"]])}</section>` },
   { slug: "game-deals", name: "Game Deals", index: false, feed: true,
-    title: "PC Game Deals in Rand | Boztik Discover", description: "Reviewed PC game discounts with South African pricing where the store provides it.",
-    h1: "PC game deals", intro: "Discounts are reviewed before they appear. Rand prices are shown only when the store itself supplies them.",
+    title: "PC Game Deals in USD | Boztik Discover", description: "Reviewed PC game discounts with prices shown in USD when reliable pricing and exchange rates are available.",
+    h1: "PC game deals", intro: "Discounts are reviewed before they appear. Prices are shown in USD when a reliable source price and exchange rate are available.",
     empty: "No reviewed game deals are live at the moment.",
     extra: `<section class="dc-prose"><h2>Official sources</h2>${official([["https://store.steampowered.com/specials", "Steam specials"], ["https://store.epicgames.com/en-US/", "Epic Games Store"]])}</section>` },
   { slug: "software-deals", name: "Software Deals", index: false, feed: true,
