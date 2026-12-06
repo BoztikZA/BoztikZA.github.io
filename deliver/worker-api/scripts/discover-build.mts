@@ -18,7 +18,7 @@ data.picks = data.picks.filter((p: any) => p.held !== true);
 for (const p of data.picks) p.related = p.related.filter(([u]: [string, string]) => !heldPaths.has(u));
 const isPick = (p: any) => p.pick === true && approved.has(p.slug);
 const SITE = "https://www.boztik.com";
-const CSS_V = "1", JS_V = "2";
+const CSS_V = "2", JS_V = "2";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const TYPE: Record<string, string> = { free_software: "Free software", freemium: "Freemium", free_resource: "Free online tool" };
@@ -109,7 +109,7 @@ ${o.body}
   ${footer}
   <script defer src="/js/pageview.js?v=5"></script>
   <script src="/js/site.js?v=20261205-discover"></script>
-  <script defer src="/discover/discover.js?v=${JS_V}"></script>
+  <script defer src="/discover/discover.js?v=${JS_V}"></script>${o.path === "/discover/" ? "\n  <script defer src=\"/js/discover-promotions.js?v=1\"></script>" : ""}
 </body>
 </html>
 `;
