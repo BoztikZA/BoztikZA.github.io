@@ -85,6 +85,8 @@ jobs:
           node --input-type=module --check < spotlight/submit/submit.js
           node --input-type=module --check < spotlight/weekly/weekly.js
           node --input-type=module --check < spotlight/weekly-strip.js
+          node --input-type=module --check < discover/discover.js
+          node --check < js/home-showcase.js
           node --input-type=module --check < deliver-v3/js/spotlight-v2-manager.js
       - name: Validate all D1 migrations locally
         run: npx wrangler d1 migrations apply boztik-deliver --local
