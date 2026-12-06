@@ -7,8 +7,10 @@ import { Candidate, SOURCES, SourceDef, canonicalUrl, parseEpic, parseFeed, pars
 export const MAX_PENDING = 150;
 export const MANUAL_COOLDOWN_SEC = 10 * 60;
 const MAX_BYTES = 600 * 1024;
-const TIMEOUT_MS = 10_000;
-const STEAM_VERIFY_LIMIT = 8;
+const TIMEOUT_MS = 8_000;
+// Five detail requests plus the search request keeps a Steam tick to at most six external subrequests.
+const STEAM_VERIFY_LIMIT = 5;
+export const COLLECT_LEASE_SEC = 180;
 /** Expiry policy for time-limited offers (free to keep, discounts, free trials) that have NO end date.
  *  No end date is ever invented. Instead such an offer is shown only while someone has recently confirmed it:
  *   - from an automated store source: re-confirmed by the collector within 48 hours;
@@ -54,7 +56,7 @@ const parseJson = (text: string): unknown => {
   try { return JSON.parse(text); } catch { throw new Error("Invalid JSON from source"); }
 };
 
-export async function gather(source: SourceDef, now: number, fetcher: Fetcher, knownApps: ReadonlySet<string> = new Set()): Promise<Candidate[]> {
+export async function gather(source: SourceDef, now: number, fetcher: Fetcher, knownApps: ReadonlyMap<string, number | null> = new Map()): Promise<Candidate[]> {
   if (source.kind === "feed") {
     const xml = await fetchText(fetcher, source.url, true);
     if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error("Response is not a feed");
@@ -72,7 +74,14 @@ export async function gather(source: SourceDef, now: number, fetcher: Fetcher, k
   if (!Array.isArray(body?.items)) throw new Error("Unexpected Steam search shape");
   const found: Candidate[] = [];
   // Apps we already list are verified first, so a long search result can never push a live giveaway out of its re-check.
-  const hits = parseSteamSearch(body).sort((a, b) => Number(knownApps.has(b.appId)) - Number(knownApps.has(a.appId))).slice(0, STEAM_VERIFY_LIMIT);
+  const hits = parseSteamSearch(body).sort((a, b) => {
+    const aSeen = knownApps.get(a.appId), bSeen = knownApps.get(b.appId);
+    // Re-check already-listed promotions first, oldest verification first, so a long search result cannot starve later apps.
+    if (aSeen !== undefined && bSeen !== undefined) return (aSeen ?? 0) - (bSeen ?? 0);
+    if (aSeen !== undefined) return -1;
+    if (bSeen !== undefined) return 1;
+    return 0;
+  }).slice(0, STEAM_VERIFY_LIMIT);
   let failures = 0, lastError = "";
   for (const hit of hits) {
     // One failing appdetails call must not discard the apps that did verify.
@@ -106,7 +115,7 @@ async function resolveSteamPromotions(env: Env, found: Candidate[], now: number)
   const bases = found.filter((c) => /^steam-free:\d+$/.test(c.dedupeKey));
   if (!bases.length) return found;
   const rows = (await env.DB.prepare(
-    "SELECT dedupe_key, last_verified_at, first_seen_at FROM discover_items WHERE dedupe_key LIKE 'steam-free:%' ORDER BY first_seen_at DESC LIMIT 500",
+    "SELECT dedupe_key, last_verified_at, first_seen_at FROM discover_items WHERE source_id='steam-free' ORDER BY first_seen_at DESC LIMIT 500",
   ).all<{ dedupe_key: string; last_verified_at: number | null; first_seen_at: number }>()).results ?? [];
   const newest = new Map<string, { key: string; seen: number }>();
   for (const r of rows) {
@@ -176,27 +185,38 @@ export async function storeCandidates(env: Env, source: SourceDef, foundRaw: Can
   return added;
 }
 
-export interface CollectResult { source: string; ok: boolean; seen: number; added: number; error?: string }
+export interface CollectResult { source: string; ok: boolean; seen: number; added: number; error?: string; skipped?: boolean }
 
 export async function collectSource(env: Env, source: SourceDef, now = nowSec(), fetcher: Fetcher = (u, i) => fetch(u, i)): Promise<CollectResult> {
   try {
     // Claim the slot BEFORE any outbound work: if this invocation is killed (CPU or memory) the source is still pushed back an hour
     // instead of being retried on every tick and starving the others.
-    await env.DB.prepare(
-      `INSERT INTO discover_sources (id,last_attempt_at,next_due_at) VALUES (?1,?2,?2+3600)
-       ON CONFLICT(id) DO UPDATE SET last_attempt_at=?2,next_due_at=?2+3600`,
-    ).bind(source.id, now).run();
-    let known = new Set<string>();
+    const claim = await env.DB.prepare(
+      `INSERT INTO discover_sources (id,last_attempt_at,next_due_at,lease_until) VALUES (?1,?2,?2+3600,?2+?3)
+       ON CONFLICT(id) DO UPDATE SET last_attempt_at=?2,next_due_at=?2+3600,lease_until=?2+?3
+       WHERE lease_until IS NULL OR lease_until<=?2`,
+    ).bind(source.id, now, COLLECT_LEASE_SEC).run();
+    if ((claim.meta.changes ?? 0) === 0) {
+      return { source: source.id, ok: true, seen: 0, added: 0, skipped: true };
+    }
+    const known = new Map<string, number | null>();
     if (source.kind === "steam-free") {
-      const rows = (await env.DB.prepare("SELECT dedupe_key FROM discover_items WHERE source_id=? AND status='published'").bind(source.id).all<{ dedupe_key: string }>()).results ?? [];
-      known = new Set(rows.map((r) => r.dedupe_key.replace(/^steam-free:/, "")));
+      // Bound the read and prioritise promotions that have gone longest without verification.
+      // Strip the optional promotion-window suffix so a returning giveaway is still recognised by app id.
+      const rows = (await env.DB.prepare(
+        "SELECT dedupe_key, last_verified_at FROM discover_items WHERE source_id=? AND status='published' ORDER BY last_verified_at ASC LIMIT 500",
+      ).bind(source.id).all<{ dedupe_key: string; last_verified_at: number | null }>()).results ?? [];
+      for (const r of rows) {
+        const appId = /^steam-free:(\\d+)/.exec(r.dedupe_key)?.[1];
+        if (appId && !known.has(appId)) known.set(appId, r.last_verified_at);
+      }
     }
     const found = await gather(source, now, fetcher, known);
     const added = await storeCandidates(env, source, found, now);
     await env.DB.prepare(
       `INSERT INTO discover_sources (id,last_attempt_at,last_success_at,last_error,consecutive_failures,last_seen_count,last_new_count,next_due_at)
        VALUES (?1,?2,?2,'',0,?3,?4,?5)
-       ON CONFLICT(id) DO UPDATE SET last_attempt_at=?2,last_success_at=?2,last_error='',consecutive_failures=0,last_seen_count=?3,last_new_count=?4,next_due_at=?5`,
+       ON CONFLICT(id) DO UPDATE SET last_attempt_at=?2,last_success_at=?2,last_error='',consecutive_failures=0,last_seen_count=?3,last_new_count=?4,next_due_at=?5,lease_until=NULL`,
     ).bind(source.id, now, found.length, added, now + source.intervalSec).run();
     return { source: source.id, ok: true, seen: found.length, added };
   } catch (e) {
@@ -205,7 +225,7 @@ export async function collectSource(env: Env, source: SourceDef, now = nowSec(),
     await env.DB.prepare(
       `INSERT INTO discover_sources (id,last_attempt_at,last_error,consecutive_failures,next_due_at) VALUES (?1,?2,?3,1,?2+3600)
        ON CONFLICT(id) DO UPDATE SET last_attempt_at=?2,last_error=?3,consecutive_failures=consecutive_failures+1,
-         next_due_at=?2+MIN(86400, 3600 * (1 << MIN(consecutive_failures, 5)))`,
+         next_due_at=?2+MIN(86400, 3600 * (1 << MIN(consecutive_failures, 5))),lease_until=NULL`,
     ).bind(source.id, now, message).run();
     return { source: source.id, ok: false, seen: 0, added: 0, error: message };
   }
