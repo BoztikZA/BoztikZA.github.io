@@ -167,7 +167,7 @@ await test("collector lease prevents overlapping manual and scheduled runs", asy
   release();
   const completed = await first;
   assert.equal(completed.ok, true);
-  assert.equal(db.raw.prepare("SELECT lease_until FROM discover_sources WHERE id=?").get(src.id).lease_until, null);
+  assert.equal((db.raw.prepare("SELECT lease_until FROM discover_sources WHERE id=?").get(src.id) as any).lease_until, null);
   assert.ok(COLLECT_LEASE_SEC >= 120 && COLLECT_LEASE_SEC <= 300);
 });
 
