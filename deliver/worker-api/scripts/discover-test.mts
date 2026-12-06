@@ -1,0 +1,591 @@
+// Boztik Discover: parsers, collection, expiry, duplicates, failures, publishing rules and admin security.
+// Real handlers and real migrations on SQLite; source responses are fixtures (no network).
+import assert from "node:assert/strict";
+import { SqliteD1 } from "./lib/sqlite-d1.mts";
+import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamDeals, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
+import { COLLECT_LEASE_SEC, MAX_PENDING, STEAM_VERIFY_LIMIT, collectSource, expireAndPrune, gather, runDiscoverTick, storeCandidates } from "../src/lib/discover-collect.ts";
+import { handleDiscoverAdmin, handleDiscoverPublic, VERIFY_STALE_SEC } from "../src/routes/discover.ts";
+import { sessionTokenHash } from "../src/lib/auth.ts";
+import worker from "../src/index.ts";
+import { scheduled as runScheduled } from "../src/scheduled.ts";
+
+let passed = 0;
+const test = async (name: string, fn: () => unknown) => { await fn(); passed += 1; console.log("  ok ", name); };
+const now = Math.floor(Date.now() / 1000);
+const iso = (s: number) => new Date(s * 1000).toISOString();
+const SALT = "test-salt";
+
+async function makeEnv() {
+  const db = new SqliteD1();
+  db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(await sessionTokenHash("admin-token", SALT), "admin@example.test", now, now + 3600);
+  return { db, env: { DB: db, AUTH_TOKEN_SALT: SALT, RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", ALLOWED_ORIGINS: "https://www.boztik.com", PUBLIC_ORIGIN: "https://www.boztik.com" } as any };
+}
+const epicElement = (over: Record<string, any> = {}) => ({
+  id: "abc", title: "Sample Game", description: "Store text.", offerMappings: [{ pageSlug: "sample-game" }],
+  keyImages: [{ type: "OfferImageWide", url: "https://cdn1.epicgames.com/x.jpg" }],
+  price: { totalPrice: { originalPrice: 19900, discountPrice: 0, currencyCode: "ZAR" } },
+  promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(now - 3600), endDate: iso(now + 86400), discountSetting: { discountPercentage: 0 } }] }] },
+  ...over,
+});
+const epicBody = (...elements: any[]) => ({ data: { Catalog: { searchStore: { elements } } } });
+const fetcherFor = (body: unknown, status = 200) => async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
+const admin = (env: any, method: string, path: string, body?: unknown, token = "admin-token") =>
+  handleDiscoverAdmin(new Request("https://worker.test/api/admin/discover/" + path, {
+    method, headers: { ...(token ? { Authorization: "Bearer " + token } : {}), ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  }), path.split("?")[0]!, env);
+const pub = (env: any, path = "", init?: RequestInit) => handleDiscoverPublic(new Request("https://worker.test/api/public/discover/" + path, init), path, env);
+const items = async (env: any) => ((await (await pub(env)).json()) as any).items as any[];
+
+console.log("\nBoztik Discover");
+
+await test("Epic: only paid titles at 100% off inside a valid window are free to keep", () => {
+  const upcoming = epicElement({ id: "up", price: { totalPrice: { originalPrice: 100, discountPrice: 100, currencyCode: "ZAR" } }, promotions: { upcomingPromotionalOffers: [{ promotionalOffers: [{ startDate: iso(now + 86400), endDate: iso(now + 172800), discountSetting: { discountPercentage: 0 } }] }] } });
+  const discountOnly = epicElement({ id: "d", promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(now - 10), endDate: iso(now + 10000), discountSetting: { discountPercentage: 20 } }] }] } });
+  const f2p = epicElement({ id: "f", price: { totalPrice: { originalPrice: 0, discountPrice: 0, currencyCode: "ZAR" } } });
+  const ended = epicElement({ id: "e", promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(now - 999), endDate: iso(now - 1), discountSetting: { discountPercentage: 0 } }] }] } });
+  const inconsistent = epicElement({ id: "i", price: { totalPrice: { originalPrice: 100, discountPrice: 100, currencyCode: "ZAR" } } });
+  const out = parseEpic(epicBody(epicElement(), upcoming, discountOnly, f2p, ended, inconsistent, null), now);
+  assert.equal(out.length, 2);
+  assert.equal(out[0]!.offerType, "free_to_keep");
+  assert.equal(out[0]!.url, "https://store.epicgames.com/en-US/p/sample-game");
+  assert.equal(out[0]!.currency, "ZAR");
+  assert.ok(out[1]!.startsAt! > now);
+});
+
+await test("Steam: a 100% discount on a real price is a giveaway; free-to-play and add-ons are treated differently", () => {
+  const app = (type: string, price: unknown) => ({ "10": { success: true, data: { type, name: "Thing", price_overview: price } } });
+  assert.equal(parseSteamApp(app("game", { currency: "ZAR", initial: 100, discount_percent: 100 }), "10")!.autoPublish, true);
+  assert.equal(parseSteamApp(app("dlc", { currency: "ZAR", initial: 100, discount_percent: 100 }), "10")!.autoPublish, false);
+  assert.equal(parseSteamApp(app("game", undefined), "10"), null);
+  assert.equal(parseSteamApp(app("game", { initial: 100, discount_percent: 90 }), "10"), null);
+  const deals = parseSteamDeals({ specials: { items: [
+    { id: 1, name: "Deal", final_price: 100, original_price: 400, discount_percent: 75, currency: "ZAR", discount_expiration: now + 1000 },
+    { id: 2, name: "Small", final_price: 90, original_price: 100, discount_percent: 10 },
+    { id: 3, name: "Over", final_price: 1, original_price: 100, discount_percent: 99, discount_expiration: now - 5 },
+  ] } }, now);
+  assert.deepEqual(deals.map((d) => [d.title, d.autoPublish]), [["Deal", false]]);
+});
+
+await test("feeds: RSS and Atom headlines only; markup stripped, unsafe links and stale entries dropped; nothing auto-publishes", () => {
+  const rss = `<rss><channel><item><title><![CDATA[Patch <b>now</b> &amp; stay safe]]></title><link>https://www.example.com/a/?utm_source=rss</link><pubDate>${new Date(now * 1000).toUTCString()}</pubDate><description>&lt;script&gt;alert(1)&lt;/script&gt; text</description></item>
+    <item><title>Bad</title><link>javascript:alert(1)</link></item><item><title>Old</title><link>https://example.com/old</link><pubDate>Mon, 01 Jan 2024 00:00:00 GMT</pubDate></item></channel></rss>`;
+  const out = parseFeed(rss, sourceById("news-bleeping")!, now);
+  assert.equal(out.length, 1);
+  assert.equal(out[0]!.title, "Patch now & stay safe");
+  assert.ok(!/[<>]/.test(out[0]!.excerpt));
+  assert.equal(out[0]!.autoPublish, false);
+  const atom = `<feed><entry><title>2.0.0</title><link rel="alternate" href="https://github.com/o/r/releases/tag/2.0.0"/><updated>${iso(now)}</updated></entry><entry><title>2.1.0-rc1</title><link href="https://github.com/o/r/releases/tag/rc"/></entry></feed>`;
+  assert.deepEqual(parseFeed(atom, sourceById("release-obs")!, now).map((c) => c.title), ["OBS Project release: 2.0.0"]);
+});
+
+await test("URLs: canonical form removes tracking; only store CDN images are accepted", () => {
+  assert.equal(canonicalUrl("https://WWW.Example.com/p/?utm_medium=x&b=2&a=1#h"), "https://example.com/p?a=1&b=2");
+  assert.equal(canonicalUrl("http://example.com"), "");
+  assert.equal(safeImageUrl("https://evil.example/x.png"), "");
+  assert.equal(safeImageUrl("https://epicgames.com.evil.example/x.png"), "");
+  assert.ok(safeImageUrl("https://shared.fastly.steamstatic.com/a.jpg"));
+});
+
+await test("collection is idempotent, publishes confirmed Epic giveaways and expires them", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  assert.equal((await collectSource(env, src, now, fetcherFor(epicBody(epicElement())))).added, 1);
+  assert.equal((await collectSource(env, src, now + 60, fetcherFor(epicBody(epicElement())))).added, 0);
+  assert.equal((await items(env)).length, 1);
+  await expireAndPrune(env, now + 90000);
+  assert.equal((db.raw.prepare("SELECT status FROM discover_items").get() as any).status, "expired");
+});
+
+await test("public API hides offers that ended or were not re-verified, even before the cron runs", async () => {
+  const { env, db } = await makeEnv();
+  await collectSource(env, sourceById("epic-free")!, now, fetcherFor(epicBody(epicElement())));
+  db.raw.prepare("UPDATE discover_items SET last_verified_at=?").run(now - VERIFY_STALE_SEC - 1);
+  assert.equal((await items(env)).length, 0);
+  const slug = (db.raw.prepare("SELECT slug FROM discover_items").get() as any).slug;
+  assert.equal(((await (await pub(env, "item/" + slug)).json()) as any).state, "unconfirmed");
+  db.raw.prepare("UPDATE discover_items SET last_verified_at=?, ends_at=?").run(now, now - 1);
+  assert.equal((await items(env)).length, 0);
+  assert.equal(((await (await pub(env, "item/" + slug)).json()) as any).state, "ended");
+});
+
+await test("source failures are recorded with back-off and never throw", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  assert.equal((await collectSource(env, src, now, fetcherFor("x", 503))).error, "HTTP 503");
+  assert.equal((await collectSource(env, src, now, fetcherFor({ nope: 1 }))).ok, false);
+  const row = db.raw.prepare("SELECT * FROM discover_sources WHERE id='epic-free'").get() as any;
+  assert.equal(row.consecutive_failures, 2);
+  assert.equal(row.next_due_at, now + 7200);
+  assert.equal((await collectSource(env, src, now, fetcherFor("<html>"))).error, "Invalid JSON from source");
+  assert.equal((await collectSource(env, sourceById("news-github")!, now, fetcherFor("<html></html>"))).error, "Response is not a feed");
+});
+
+await test("a scheduler tick runs exactly one due source and skips paused ones", async () => {
+  const { env, db } = await makeEnv();
+  let calls = 0;
+  const f = async () => { calls += 1; return new Response(JSON.stringify(epicBody())); };
+  assert.equal((await runDiscoverTick(env, now, f))!.source, SOURCES[0]!.id);
+  assert.equal(calls, 1);
+  for (const s of SOURCES) db.raw.prepare("INSERT INTO discover_sources(id,enabled) VALUES(?,0) ON CONFLICT(id) DO UPDATE SET enabled=0").run(s.id);
+  assert.equal(await runDiscoverTick(env, now, f), null);
+});
+
+await test("Discover has its own cron invocation, separate from Spotlight rotation and maintenance", async () => {
+  const { env, db } = await makeEnv();
+  for (const source of SOURCES) {
+    db.raw.prepare("INSERT INTO discover_sources(id, enabled) VALUES(?, 0) ON CONFLICT(id) DO UPDATE SET enabled=0").run(source.id);
+  }
+  const tasks: Promise<unknown>[] = [];
+  await runScheduled(
+    { cron: "* * * * *", scheduledTime: (Math.floor(now / 600) * 600 + 5 * 60) * 1000 } as any,
+    env,
+    { waitUntil: (task: Promise<unknown>) => tasks.push(task) } as any,
+  );
+  assert.equal(tasks.length, 1, "the Discover cron registers only its own background task");
+  await Promise.all(tasks);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_sources").get() as any).n, SOURCES.length);
+  const overlappingMinuteTasks: Promise<unknown>[] = [];
+  await runScheduled(
+    { cron: "* * * * *", scheduledTime: (Math.floor(now / 600) * 600) * 1000 } as any,
+    env,
+    { waitUntil: (task: Promise<unknown>) => overlappingMinuteTasks.push(task) } as any,
+  );
+  assert.equal(overlappingMinuteTasks.length, 0, "the minute trigger must not duplicate the */10 maintenance run");
+});
+
+await test("collector lease prevents overlapping manual and scheduled runs", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  let calls = 0, entered!: () => void, release!: () => void;
+  const started = new Promise<void>((resolve) => { entered = resolve; });
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const fetcher = async () => {
+    calls += 1;
+    entered();
+    await gate;
+    return new Response(JSON.stringify(epicBody(epicElement())));
+  };
+  const first = collectSource(env, src, now, fetcher);
+  await started;
+  const second = await collectSource(env, src, now + 1, fetcher);
+  assert.equal(second.skipped, true);
+  assert.equal(calls, 1, "only the lease owner makes outbound requests");
+  release();
+  const completed = await first;
+  assert.equal(completed.ok, true);
+  assert.equal((db.raw.prepare("SELECT lease_until FROM discover_sources WHERE id=?").get(src.id) as any).lease_until, null);
+  assert.ok(COLLECT_LEASE_SEC >= 120 && COLLECT_LEASE_SEC <= 300);
+});
+
+await test("Steam verification is bounded and rotates oldest-verified known apps first", async () => {
+  const src = sourceById("steam-free")!;
+  const search = { items: Array.from({ length: 20 }, (_, i) => ({ name: "App " + (100 + i), logo: "https://cdn.akamai.steamstatic.com/steam/apps/" + (100 + i) + "/capsule.jpg" })) };
+  const known = new Map<string, number | null>([["100", now - 100], ["101", now - 1000]]);
+  const called: string[] = [];
+  const detail = (id: string) => ({ [id]: { success: true, data: { type: "game", name: "App " + id, price_overview: { currency: "ZAR", initial: 10000, discount_percent: 100 } } } });
+  await gather(src, now, async (url) => {
+    if (url === src.url) return new Response(JSON.stringify(search));
+    const id = /appids=(\d+)/.exec(url)?.[1] ?? "";
+    called.push(id);
+    return new Response(JSON.stringify(detail(id)));
+  }, known);
+  assert.equal(called.length, STEAM_VERIFY_LIMIT);
+  assert.equal(called[0], "101", "least recently verified known app is checked first");
+  assert.equal(called[1], "100");
+  assert.deepEqual(called.slice(2), ["102", "103", "104"]);
+});
+
+await test("manual refresh reports a busy source and preserves its cooldown", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  db.raw.prepare("INSERT INTO discover_sources(id, lease_until) VALUES(?, ?)").run(src.id, now + 60);
+  const response = await admin(env, "POST", "refresh", { source: src.id });
+  assert.equal(response.status, 409);
+  const row = db.raw.prepare("SELECT manual_at, lease_until FROM discover_sources WHERE id=?").get(src.id) as any;
+  assert.equal(row.manual_at, null, "a refresh that did not run must not consume the manual cooldown");
+  assert.equal(row.lease_until, now + 60, "the active collector retains its lease");
+});
+
+await test("duplicates are skipped and the pending queue is capped", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("news-bleeping")!;
+  const make = (i: number, url = `https://example.com/n/${i}`) => ({ ...parseFeed(`<rss><item><title>N${i}</title><link>${url}</link></item></rss>`, src, now)[0]! });
+  assert.equal(await storeCandidates(env, src, [make(1)], now), 1);
+  assert.equal(await storeCandidates(env, src, [{ ...make(2, "https://example.com/n/1"), dedupeKey: "other-key" }], now), 0);
+  for (let b = 0; b < 9; b++) await storeCandidates(env, src, Array.from({ length: 20 }, (_, i) => make(100 + b * 20 + i)), now);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='pending'").get() as any).n, MAX_PENDING);
+});
+
+await test("editorial rules: news needs an original summary; edits survive recollection; rejected stays rejected", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("news-bleeping")!;
+  const excerpt = "A long publisher description that easily exceeds the eighty character minimum for a news summary field.";
+  const feed = `<rss><item><title>Story</title><link>https://example.com/s</link><description>${excerpt}</description></item></rss>`;
+  await collectSource(env, src, now, fetcherFor(feed));
+  const id = (db.raw.prepare("SELECT id FROM discover_items").get() as any).id;
+  assert.equal((await items(env)).length, 0);
+  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve" })).status, 422);
+  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: excerpt })).status, 422);
+  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: "My own explanation of why this development matters to people who edit and share photos online." })).status, 200);
+  const list = await items(env);
+  assert.equal(list.length, 1);
+  assert.ok(!("source_excerpt" in list[0]));
+  await admin(env, "PATCH", "items/" + id, { action: "reject" });
+  await collectSource(env, src, now + 99, fetcherFor(feed));
+  assert.equal((db.raw.prepare("SELECT status FROM discover_items").get() as any).status, "rejected");
+  assert.equal((await pub(env, "item/" + (db.raw.prepare("SELECT slug FROM discover_items").get() as any).slug)).status, 404);
+});
+
+await test("admin routes reject anonymous and wrong tokens; manual items are validated; refresh has a cooldown", async () => {
+  const { env } = await makeEnv();
+  for (const [m, p, b] of [["GET", "overview"], ["GET", "items"], ["POST", "items", {}], ["POST", "refresh", { source: "epic-free" }], ["PATCH", "sources/epic-free", { enabled: false }]] as const) {
+    assert.equal((await admin(env, m, p, b, "")).status, 401, p);
+    assert.equal((await admin(env, m, p, b, "wrong")).status, 401, p);
+  }
+  const good = { title: "Tool", url: "https://example.com/tool", category: "free-finds", offer_type: "free_resource", summary: "A genuinely useful free tool for resizing images." };
+  assert.equal((await admin(env, "POST", "items", { ...good, url: "javascript:alert(1)" })).status, 422);
+  assert.equal((await admin(env, "POST", "items", { ...good, image_url: "https://evil.example/a.png" })).status, 422);
+  const created = await admin(env, "POST", "items", { ...good, status: "published", auto_published: true });
+  assert.equal(created.status, 201);
+  assert.equal((await items(env)).length, 0, "status cannot be set by the client");
+  const id = ((await created.json()) as any).id;
+  assert.equal((await admin(env, "PATCH", "items/" + id, { featured: true })).status, 422);
+  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", featured: true })).status, 200);
+  assert.equal((await admin(env, "POST", "items", good)).status, 409);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify(epicBody()))) as any;
+  try {
+    assert.equal((await admin(env, "POST", "refresh", { source: "epic-free" })).status, 200);
+    assert.equal((await admin(env, "POST", "refresh", { source: "epic-free" })).status, 429);
+    assert.equal((await admin(env, "POST", "refresh", { source: "https://evil.example" })).status, 422);
+  } finally { globalThis.fetch = realFetch; }
+  assert.equal((await admin(env, "GET", "overview")).status, 200);
+  assert.equal((await admin(env, "GET", "items?status=expiring")).status, 200);
+  assert.equal((await admin(env, "GET", "items?status=published")).status, 200);
+});
+
+await test("events count only published items, reject foreign origins, and appear in analytics", async () => {
+  const { env, db } = await makeEnv();
+  await collectSource(env, sourceById("epic-free")!, now, fetcherFor(epicBody(epicElement())));
+  const id = (await items(env))[0].id;
+  let seq = 0;
+  const send = (body: any, origin = "https://www.boztik.com") => pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain", Origin: origin }, body: JSON.stringify({ eid: "a1b2c3d4e5f6" + String(++seq).padStart(6, "0"), ...body }) });
+  assert.equal(((await (await send({ id, type: "click" })).json()) as any).counted, true);
+  assert.equal(((await (await send({ id: "dc-" + "0".repeat(20), type: "view" })).json()) as any).counted, false);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM discover_event_seen WHERE event_id=?").get("a1b2c3d4e5f6000002").n, 0,
+    "unknown item ids must not consume idempotency-table rows");
+  assert.equal((await pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ id, type: "view", eid: "b1b2c3d4e5f6000001" }) })).status, 403,
+    "event ingestion requires a first-party Origin header");
+  assert.equal((await send({ id, type: "click" }, "https://evil.example")).status, 403);
+  assert.equal((await send({ id, type: "publish" })).status, 422);
+  assert.equal(((await (await admin(env, "GET", "overview")).json()) as any).totals_30d.clicks, 1);
+});
+
+await test("worker routing: public list is cacheable; admin is closed", async () => {
+  const { env } = await makeEnv();
+  const ctx = { waitUntil() {} } as any;
+  const ok = await worker.fetch(new Request("https://w.test/api/public/discover"), env, ctx);
+  assert.equal(ok.status, 200);
+  assert.match(ok.headers.get("Cache-Control")!, /max-age=300/);
+  assert.equal((await worker.fetch(new Request("https://w.test/api/admin/discover/overview"), env, ctx)).status, 401);
+});
+
+
+// ---------------------------------------------------------------------------------------------------------------
+// Release-blocker regressions (data integrity). Each reproduces a failure found in the pre-merge review.
+// ---------------------------------------------------------------------------------------------------------------
+import { readFileSync, existsSync } from "node:fs";
+import { plainText } from "../src/lib/discover-sources.ts";
+import { FEED_CONFIRM_SEC, MANUAL_CONFIRM_SEC } from "../src/lib/discover-collect.ts";
+const ROOT = new URL("../../../", import.meta.url);
+const readSite = (p: string) => readFileSync(new URL(p, ROOT), "utf8");
+
+function insertItem(db: SqliteD1, o: Record<string, any>) {
+  const r = { id: "dc-" + Math.random().toString(16).slice(2).padEnd(20, "0").slice(0, 20), slug: "s-" + Math.random().toString(36).slice(2, 10), source_id: "epic-free",
+    title: "Item", category: "free-games", offer_type: "free_to_keep", status: "published", auto_published: 1, edited: 0, first_seen_at: now - 100, last_verified_at: now,
+    published_at: now - 100, updated_at: now, price_minor: null, original_minor: null, currency: null, discount_percent: null, starts_at: null, ends_at: null, image_url: "", ...o };
+  r.dedupe_key = r.dedupe_key ?? `k:${r.id}`;
+  r.canonical_url = r.canonical_url ?? `https://example.com/${r.id}`;
+  db.raw.prepare(`INSERT INTO discover_items (id,slug,dedupe_key,source_id,source_url,canonical_url,title,category,offer_type,status,auto_published,edited,first_seen_at,last_verified_at,published_at,updated_at,price_minor,original_minor,currency,discount_percent,starts_at,ends_at,image_url)
+    VALUES (@id,@slug,@dedupe_key,@source_id,@canonical_url,@canonical_url,@title,@category,@offer_type,@status,@auto_published,@edited,@first_seen_at,@last_verified_at,@published_at,@updated_at,@price_minor,@original_minor,@currency,@discount_percent,@starts_at,@ends_at,@image_url)`).run(r);
+  return r;
+}
+const row = (db: SqliteD1, id: string) => db.raw.prepare("SELECT * FROM discover_items WHERE id=?").get(id) as any;
+
+await test("REGRESSION 1: a collector re-run never overwrites facts an administrator edited or approved by hand", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  await collectSource(env, src, now, fetcherFor(epicBody(epicElement())));
+  const id = (db.raw.prepare("SELECT id FROM discover_items").get() as any).id;
+  // The administrator corrects the facts and marks the item edited.
+  db.raw.prepare("UPDATE discover_items SET edited=1, price_minor=1234, original_minor=5678, currency='USD', discount_percent=77, ends_at=?, image_url='https://cdn1.epicgames.com/mine.jpg' WHERE id=?").run(now + 5000, id);
+  await collectSource(env, src, now + 600, fetcherFor(epicBody(epicElement({ price: { totalPrice: { originalPrice: 99900, discountPrice: 0, currencyCode: "ZAR" } } }))));
+  const a = row(db, id);
+  assert.deepEqual([a.price_minor, a.original_minor, a.currency, a.discount_percent, a.ends_at, a.image_url], [1234, 5678, "USD", 77, now + 5000, "https://cdn1.epicgames.com/mine.jpg"]);
+  assert.equal(a.last_verified_at, now + 600, "verification still refreshes");
+  // An item approved by hand (auto_published=0) but never edited is protected the same way.
+  db.raw.prepare("UPDATE discover_items SET edited=0, auto_published=0, price_minor=111, ends_at=? WHERE id=?").run(now + 9000, id);
+  await collectSource(env, src, now + 1200, fetcherFor(epicBody(epicElement())));
+  const b = row(db, id);
+  assert.equal(b.price_minor, 111);
+  assert.equal(b.ends_at, now + 9000);
+});
+
+await test("REGRESSION 1b: an untouched automatic item still refreshes, and a source that omits a value never blanks one we hold", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  await collectSource(env, src, now, fetcherFor(epicBody(epicElement())));
+  const id = (db.raw.prepare("SELECT id FROM discover_items").get() as any).id;
+  const newEnd = now + 172800;
+  await collectSource(env, src, now + 600, fetcherFor(epicBody(epicElement({ promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(now - 3600), endDate: iso(newEnd), discountSetting: { discountPercentage: 0 } }] }] } }))));
+  assert.equal(row(db, id).ends_at, newEnd);
+  db.raw.prepare("UPDATE discover_items SET currency='ZAR' WHERE id=?").run(id);
+  const { storeCandidates: store } = await import("../src/lib/discover-collect.ts");
+  const c = parseEpic(epicBody(epicElement()), now)[0]!;
+  await store(env, src, [{ ...c, currency: null, endsAt: null }], now + 700);
+  const r = row(db, id);
+  assert.equal(r.currency, "ZAR");
+  assert.equal(r.ends_at, newEnd);
+});
+
+await test("REGRESSION 2: nightly pruning keeps manual entries, hand-edited drafts and anything an administrator touched", async () => {
+  const { env, db } = await makeEnv();
+  const old = now - 40 * 86400;
+  const manualDraft = insertItem(db, { source_id: "manual", status: "pending", auto_published: 0, published_at: null, first_seen_at: old, ends_at: now - 86400 });
+  const editedFeed = insertItem(db, { source_id: "news-bleeping", status: "pending", auto_published: 0, edited: 1, published_at: null, first_seen_at: old, offer_type: "news", category: "tech-news" });
+  const manualRejected = insertItem(db, { source_id: "manual", status: "rejected", auto_published: 0, published_at: null, updated_at: now - 200 * 86400 });
+  const editedRejected = insertItem(db, { source_id: "news-bleeping", status: "rejected", auto_published: 0, edited: 1, published_at: null, updated_at: now - 200 * 86400, offer_type: "news", category: "tech-news" });
+  const stalePending = insertItem(db, { source_id: "news-bleeping", status: "pending", auto_published: 0, published_at: null, first_seen_at: old, offer_type: "news", category: "tech-news" });
+  const staleRejected = insertItem(db, { source_id: "news-bleeping", status: "rejected", auto_published: 0, published_at: null, updated_at: now - 200 * 86400, offer_type: "news", category: "tech-news" });
+  await expireAndPrune(env, now);
+  for (const kept of [manualDraft, editedFeed, manualRejected, editedRejected]) assert.ok(row(db, kept.id), "kept " + kept.id);
+  for (const gone of [stalePending, staleRejected]) assert.equal(row(db, gone.id), undefined, "untouched automatic candidate is still pruned");
+});
+
+await test("editorial news and release notes expire after 45 days and old records are pruned safely", async () => {
+  const { env, db } = await makeEnv();
+  const oldNews = insertItem(db, { source_id: "news-cloudflare", offer_type: "news", category: "tech-news", published_at: now - 46 * 86400, updated_at: now - 46 * 86400 });
+  const oldRelease = insertItem(db, { source_id: "release-obs", offer_type: "free_software", category: "useful-software", published_at: now - 46 * 86400, updated_at: now - 46 * 86400 });
+  const freshNews = insertItem(db, { source_id: "news-github", offer_type: "news", category: "tech-news", published_at: now - 20 * 86400 });
+  assert.equal((await items(env)).some((x: any) => x.id === oldNews.id), false);
+  assert.equal(((await (await pub(env, "item/" + oldNews.slug)).json()) as any).state, "ended");
+  await expireAndPrune(env, now);
+  assert.equal(row(db, oldNews.id).status, "expired");
+  assert.equal(row(db, oldRelease.id).status, "expired");
+  assert.equal(row(db, freshNews.id).status, "published");
+
+  const oldExpiredDeal = insertItem(db, { status: "expired", source_id: "steam-deals", offer_type: "discount", updated_at: now - 91 * 86400 });
+  const recentExpiredDeal = insertItem(db, { status: "expired", source_id: "steam-deals", offer_type: "discount", updated_at: now - 30 * 86400 });
+  const manualExpiredDeal = insertItem(db, { status: "expired", source_id: "manual", offer_type: "discount", updated_at: now - 400 * 86400 });
+  const editedExpiredDeal = insertItem(db, { status: "expired", source_id: "steam-deals", offer_type: "discount", edited: 1, updated_at: now - 400 * 86400 });
+  const addMetric = db.raw.prepare("INSERT INTO discover_metrics_daily (item_id,day,views,clicks) VALUES (?, ?, 2, 1)");
+  const metricDay = new Date((now - 90 * 86400) * 1000).toISOString().slice(0,10);
+  for (const item of [oldNews, oldRelease, oldExpiredDeal]) addMetric.run(item.id, metricDay);
+  await expireAndPrune(env, now);
+  assert.equal(row(db, oldExpiredDeal.id), undefined, "expired feed deal older than 90 days is pruned");
+  assert.ok(row(db, recentExpiredDeal.id), "recent expired deal remains available for admin review");
+  assert.ok(row(db, manualExpiredDeal.id), "manually entered record is protected");
+  assert.ok(row(db, editedExpiredDeal.id), "copy-edited expired feed record is protected");
+
+  await expireAndPrune(env, now + 181 * 86400);
+  assert.equal(row(db, oldNews.id), undefined, "editorial record is removed 180 days after expiry");
+  assert.equal(row(db, oldRelease.id), undefined, "software release record is removed 180 days after expiry");
+  assert.equal((db.raw.prepare("SELECT COUNT(*) AS n FROM discover_metrics_daily WHERE item_id IN (?,?,?)").get(oldExpiredDeal.id, oldNews.id, oldRelease.id) as any).n, 0);
+});
+
+await test("REGRESSION 3: open-ended offers without an end date expire under the documented policy; nothing invents a date", async () => {
+  const { env, db } = await makeEnv();
+  const feedFresh = insertItem(db, { last_verified_at: now - FEED_CONFIRM_SEC + 60 });
+  const feedLapsed = insertItem(db, { last_verified_at: now - FEED_CONFIRM_SEC - 60 });
+  const manualFresh = insertItem(db, { source_id: "manual", auto_published: 0, last_verified_at: now - MANUAL_CONFIRM_SEC + 60 });
+  const manualLapsed = insertItem(db, { source_id: "manual", auto_published: 0, last_verified_at: now - MANUAL_CONFIRM_SEC - 60 });
+  const discountLapsed = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "discount", last_verified_at: now - MANUAL_CONFIRM_SEC - 60 });
+  const trialLapsed = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_trial", last_verified_at: now - MANUAL_CONFIRM_SEC - 60 });
+  const evergreen = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software", last_verified_at: now - 400 * 86400 });
+  const withEnd = insertItem(db, { source_id: "manual", auto_published: 0, ends_at: now + 3600, last_verified_at: now - 400 * 86400 });
+  // An offer WITH an end date follows that date, whatever its verification age.
+  const ids = (await items(env)).map((i: any) => i.id);
+  // Hidden by the public API immediately, before any cron runs.
+  for (const hidden of [feedLapsed, manualLapsed, discountLapsed, trialLapsed]) assert.ok(!ids.includes(hidden.id), "hidden: " + hidden.id);
+  for (const shown of [feedFresh, manualFresh, evergreen, withEnd]) assert.ok(ids.includes(shown.id), "shown: " + shown.id);
+  assert.equal(((await (await pub(env, "item/" + manualLapsed.slug)).json()) as any).state, "unconfirmed");
+  await expireAndPrune(env, now);
+  for (const gone of [feedLapsed, manualLapsed, discountLapsed, trialLapsed]) assert.equal(row(db, gone.id).status, "expired");
+  for (const live of [feedFresh, manualFresh, evergreen]) assert.equal(row(db, live.id).status, "published");
+  for (const r of [feedLapsed, manualLapsed]) assert.equal(row(db, r.id).ends_at, null, "no end date was invented");
+  // Verify revives a lapsed manual offer, and the policy applies again afterwards.
+  db.raw.prepare("UPDATE discover_items SET status='published' WHERE id=?").run(manualLapsed.id);
+  assert.equal((await admin(env, "PATCH", "items/" + manualLapsed.id, { action: "verify" })).status, 200);
+  assert.ok((await items(env)).some((i: any) => i.id === manualLapsed.id));
+});
+
+await test("Steam: one failing appdetails call keeps the apps that verified; every call failing is a source error", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("steam-free")!;
+  const search = { items: [{ name: "A", logo: "https://x/steam/apps/1001/capsule.jpg" }, { name: "B", logo: "https://x/steam/apps/1002/capsule.jpg" }] };
+  const good = { "1002": { success: true, data: { type: "game", name: "B Game", price_overview: { currency: "ZAR", initial: 10000, discount_percent: 100 } } } };
+  const fetcher = async (url: string) => {
+    if (url.includes("appids=1001")) return new Response("boom", { status: 500 });
+    if (url.includes("appids=1002")) return new Response(JSON.stringify(good));
+    return new Response(JSON.stringify(search));
+  };
+  const r = await collectSource(env, src, now, fetcher as any);
+  assert.equal(r.ok, true);
+  assert.equal(r.added, 1);
+  const allFail = async (url: string) => url.includes("appdetails") ? new Response("x", { status: 500 }) : new Response(JSON.stringify(search));
+  const bad = await collectSource(env, sourceById("steam-free")!, now + 7 * 3600, allFail as any);
+  assert.equal(bad.ok, false);
+  assert.equal((db.raw.prepare("SELECT status FROM discover_items").get() as any).status, "published", "existing item untouched by a failed run");
+});
+
+await test("a source claims its next slot before fetching (a killed run cannot be retried every tick)", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  const fetcher = async () => { throw new Error("killed"); };
+  await collectSource(env, src, now, fetcher as any);
+  assert.ok((db.raw.prepare("SELECT next_due_at n FROM discover_sources WHERE id='epic-free'").get() as any).n >= now + 3600);
+});
+
+await test("public list: busy categories cannot crowd out others (per-category cap)", async () => {
+  const { env, db } = await makeEnv();
+  for (let i = 0; i < 130; i++) insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_resource", category: "free-finds", published_at: now - i });
+  const lone = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_resource", category: "useful-software", published_at: now - 99999 });
+  const list = await items(env);
+  assert.ok(list.some((i: any) => i.id === lone.id));
+  assert.equal(list.filter((i: any) => i.category === "free-finds").length, 40);
+});
+
+await test("plainText strips tags in linear time on hostile input", () => {
+  const t0 = Date.now();
+  assert.equal(typeof plainText("<".repeat(100000), 140), "string");
+  assert.equal(plainText("a <b>bold</b> c", 50), "a bold c");
+  assert.ok(Date.now() - t0 < 500);
+});
+
+await test("admin cannot blank an item's title", async () => {
+  const { env, db } = await makeEnv();
+  const it = insertItem(db, { source_id: "manual", auto_published: 0, status: "pending", published_at: null });
+  assert.equal((await admin(env, "PATCH", "items/" + it.id, { title: "   " })).status, 422);
+});
+
+await test("Editor's Picks stay unpublished by default: nothing approved, no badge, page noindex and out of the sitemap", () => {
+  const picks = JSON.parse(readSite("discover/data/picks.json"));
+  assert.deepEqual(picks.approvedPicks, []);
+  for (const f of ["discover/index.html", "discover/editors-picks/index.html"]) {
+    assert.ok(existsSync(new URL(f, ROOT)), f + " exists");
+    assert.ok(!readSite(f).includes("dc-badge--pick"), "no pick badge on " + f);
+  }
+  const ep = readSite("discover/editors-picks/index.html");
+  assert.match(ep, /noindex/);
+  assert.match(ep, /No Editor.s Picks have been published yet/);
+  assert.ok(!readSite("sitemap.xml").includes("/discover/editors-picks/"));
+});
+
+await test("darktable, KeePassXC and Squoosh are held back: no page, listing, sitemap entry or link anywhere on the public site", () => {
+  const picks = JSON.parse(readSite("discover/data/picks.json"));
+  for (const slug of ["darktable", "keepassxc", "squoosh"]) {
+    assert.equal(picks.picks.find((p: any) => p.slug === slug)?.held, true, slug + " is flagged held");
+    assert.ok(!existsSync(new URL(`discover/item/${slug}/index.html`, ROOT)), slug + " page must not exist");
+  }
+  for (const f of ["sitemap.xml", "discover/index.html", "discover/free-finds/index.html", "discover/useful-software/index.html", "discover/editors-picks/index.html",
+    ...["bitwarden", "gimp", "inkscape", "krita", "photopea"].map((s) => `discover/item/${s}/index.html`)]) {
+    const t = readSite(f);
+    assert.ok(!/\/discover\/item\/(darktable|keepassxc|squoosh)\//.test(t), "no link to a held item in " + f);
+    if (f !== "discover/item/krita/index.html") assert.ok(!/KeePassXC|Squoosh|darktable/.test(t), "no mention in " + f);
+  }
+});
+
+await test("homepage showcase CSS only stacks slides when JavaScript is running (html.js), never keyed to a late class", () => {
+  const css = readSite("homepage-showcase.css");
+  assert.match(css, /html\.js \.homepage \.showcase/);
+  assert.ok(!/\.homepage \.showcase\.is-ready/.test(css), "layout must not depend on .is-ready");
+});
+
+
+// ---------------------------------------------------------------------------------------------------------------
+// Second review round: admin integrity, analytics integrity, Steam promotion identity.
+// ---------------------------------------------------------------------------------------------------------------
+import { STEAM_NEW_PROMOTION_GAP_SEC } from "../src/lib/discover-collect.ts";
+
+await test("Approve with unsaved edits: edits and approval are applied together to the latest saved version", async () => {
+  const { env, db } = await makeEnv();
+  const it = insertItem(db, { source_id: "manual", auto_published: 0, status: "pending", published_at: null, title: "Old title", offer_type: "free_software", category: "useful-software" });
+  db.raw.prepare("UPDATE discover_items SET summary='Saved summary that is comfortably longer than forty characters.' WHERE id=?").run(it.id);
+  // Another admin tab saved a newer summary in the meantime; the edit below only touches the title.
+  db.raw.prepare("UPDATE discover_items SET summary='Newest saved summary, written in another tab, long enough to publish.' WHERE id=?").run(it.id);
+  const res = await admin(env, "PATCH", "items/" + it.id, { title: "Edited title", action: "approve" });
+  assert.equal(res.status, 200);
+  const r = row(db, it.id);
+  assert.equal(r.title, "Edited title", "unsaved edit was kept");
+  assert.equal(r.status, "published");
+  assert.match(r.summary, /^Newest saved summary/, "fields not edited keep the latest saved value");
+  assert.equal(r.edited, 1);
+  // An invalid edit refuses the approval and publishes nothing.
+  const bad = insertItem(db, { source_id: "manual", auto_published: 0, status: "pending", published_at: null, offer_type: "free_software", category: "useful-software" });
+  assert.equal((await admin(env, "PATCH", "items/" + bad.id, { title: "", action: "approve" })).status, 422);
+  assert.equal(row(db, bad.id).status, "pending");
+});
+
+await test("overview 'Active' counts only items visitors can see", async () => {
+  const { env, db } = await makeEnv();
+  const shown = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software" });
+  const hiddenUnavailable = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software" });
+  db.raw.prepare("UPDATE discover_items SET availability='unavailable' WHERE id=?").run(hiddenUnavailable.id);
+  insertItem(db, { last_verified_at: now - VERIFY_STALE_SEC - 100 });                                   // auto item not re-verified
+  insertItem(db, { source_id: "manual", auto_published: 0, last_verified_at: now - MANUAL_CONFIRM_SEC - 100 }); // lapsed open-ended
+  insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "news", category: "tech-news", published_at: now - 50 * 86400 }); // old news
+  const publicCount = (await items(env)).length;
+  const active = ((await (await admin(env, "GET", "overview")).json()) as any).counts.active;
+  assert.equal(publicCount, 1);
+  assert.equal(active, publicCount, "Active equals what the public API shows");
+  assert.ok(shown.id);
+});
+
+await test("ANALYTICS: duplicate, retried or replayed events are counted once; missing event id is rejected", async () => {
+  const { env, db } = await makeEnv();
+  const it = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software" });
+  const post = (body: any) => pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain", Origin: "https://www.boztik.com" }, body: JSON.stringify(body) });
+  const ev = { id: it.id, type: "click", eid: "deadbeefdeadbeef01" };
+  assert.equal(((await (await post(ev)).json()) as any).counted, true);
+  for (let i = 0; i < 5; i++) assert.equal(((await (await post(ev)).json()) as any).counted, false, "replay " + i);
+  assert.equal(((await (await post({ ...ev, type: "view" })).json()) as any).counted, false, "same id cannot be reused for another type");
+  assert.equal((await post({ id: it.id, type: "click" })).status, 422, "no event id");
+  assert.equal((await post({ ...ev, eid: "not hex!" })).status, 422);
+  const m = db.raw.prepare("SELECT SUM(clicks) c, SUM(views) v FROM discover_metrics_daily").get() as any;
+  assert.deepEqual([m.c, m.v], [1, 0]);
+  // Event ids are forgotten after two days.
+  db.raw.prepare("UPDATE discover_event_seen SET seen_at=?").run(now - 3 * 86400);
+  await expireAndPrune(env, now);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_event_seen").get() as any).n, 0);
+});
+
+await test("Steam: a repeated sighting is the same promotion; a return after a long gap is a new one and is not suppressed", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("steam-free")!;
+  const search = { items: [{ name: "A", logo: "https://x/steam/apps/2001/capsule.jpg" }] };
+  const detail = { "2001": { success: true, data: { type: "game", name: "A Game", price_overview: { currency: "ZAR", initial: 10000, discount_percent: 100 } } } };
+  const fetcher = async (url: string) => new Response(JSON.stringify(url.includes("appdetails") ? detail : search));
+  assert.equal((await collectSource(env, src, now, fetcher as any)).added, 1);
+  assert.equal((await collectSource(env, src, now + 6 * 3600, fetcher as any)).added, 0, "repeat sighting");
+  assert.equal((await collectSource(env, src, now + 3 * 86400, fetcher as any)).added, 0, "still the same promotion after an outage");
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items").get() as any).n, 1);
+  // The promotion ends (item expires), and the app is free again weeks later.
+  await expireAndPrune(env, now + 3 * 86400 + 5 * 86400);
+  const later = now + 3 * 86400 + STEAM_NEW_PROMOTION_GAP_SEC + 86400;
+  await expireAndPrune(env, later);
+  assert.equal((await collectSource(env, src, later, fetcher as any)).added, 1, "new promotion becomes a new item");
+  const rows = db.raw.prepare("SELECT dedupe_key, status FROM discover_items ORDER BY first_seen_at").all() as any[];
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].status, "expired");
+  assert.equal(rows[1].status, "published");
+  // Repeated sightings of the new promotion keep updating it.
+  assert.equal((await collectSource(env, src, later + 6 * 3600, fetcher as any)).added, 0);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items").get() as any).n, 2);
+  // A rejected promotion stays rejected while it is still running.
+  db.raw.prepare("UPDATE discover_items SET status='rejected' WHERE status='published'").run();
+  await collectSource(env, src, later + 12 * 3600, fetcher as any);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='published'").get() as any).n, 0);
+});
+
+console.log(`\n${passed} passed, 0 failed`);

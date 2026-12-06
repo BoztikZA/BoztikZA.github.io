@@ -1,5 +1,6 @@
 import type { Env } from "./types";
 import { rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
+import { runDiscoverTick } from "./lib/discover-collect";
 import { computeUsage } from "./learning/usage";
 
 /** Remove expired one-time codes and verified assessment identities inactive for 12 months.
@@ -20,12 +21,23 @@ export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Dat
   ]);
 }
 
-/** The minute cron rotates Spotlight; the 10-minute cron runs heavier maintenance. */
+/** The minute cron assigns :05, :15 ... :55 exclusively to Discover; Spotlight uses the other non-maintenance minutes. */
 export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-  if (event.cron === "* * * * *" && new Date(event.scheduledTime).getUTCMinutes() % 10 !== 0) {
-    ctx.waitUntil(rotateSpotlightFeature(env).then(rotation => {
-      if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation));
-    }).catch(error => console.error("spotlight featured rotation failed",error)));
+  if (event.cron === "* * * * *") {
+    const minute = new Date(event.scheduledTime).getUTCMinutes();
+    if (minute % 10 === 5) {
+      ctx.waitUntil(runDiscoverTick(env).then(result => {
+        if (result) console.log("discover collection", JSON.stringify(result));
+      }).catch(error => console.error("discover collection failed", error)));
+      return;
+    }
+    if (minute % 10 !== 0) {
+      ctx.waitUntil(rotateSpotlightFeature(env).then(rotation => {
+        if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation));
+      }).catch(error => console.error("spotlight featured rotation failed",error)));
+      return;
+    }
+    // The */10 trigger owns maintenance at these minutes. The overlapping minute trigger must do nothing.
     return;
   }
   const report = await runMaintenance(env);

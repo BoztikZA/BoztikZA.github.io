@@ -48,6 +48,7 @@ const NAV = `<header>
         <a href="/creative-toolkit.html">Creative Toolkit</a>
         <a href="/guides.html">Guides</a>
         <a class="nav-learning-link" href="/learning/" aria-label="Boztik Learning Hub" aria-current="page">Learn</a>
+        <a href="/discover/">Discover</a>
         <a class="nav-spotlight-link" href="/spotlight/" aria-label="Explore Boztik Spotlight">Spotlight</a>
         <a class="nav-store-link" href="/stores.html" aria-label="Boztik Stores" title="Boztik Stores"><img class="nav-store-logo" src="/images/boztik-mark.png" alt="" width="320" height="295"><span class="nav-store-sign" aria-hidden="true">OPEN</span></a>
         <a href="/about.html">About</a>
@@ -67,8 +68,10 @@ const FOOTER = `<footer>
       <a href="/learning/resources/">Free learning resources</a>
       <a href="/learning/dashboard/">My learning</a>
       <a href="/learning/verify/">Verify a certificate</a>
-      <a href="/spotlight/">Spotlight</a>
       <a href="/creative-toolkit.html">Creative Toolkit</a>
+      <a href="/discover/">Discover</a>
+      <a href="/spotlight/">Spotlight</a>
+      <a href="/services.html">Creative Services</a>
       <a href="/guides.html">Guides</a>
       <a href="/stores.html">Boztik Stores</a>
       <a href="/learning/privacy/">Learning privacy</a>
@@ -122,7 +125,7 @@ ${(o.jsonld ?? []).map((j) => `  <script type="application/ld+json">${JSON.strin
 ${o.body}
   </main>
   ${FOOTER}
-${o.analytics ? `  <script defer src="/js/pageview.js?v=4"></script>\n` : ""}  <script src="/js/site.js?v=20261127a-learning-hub"></script>
+${o.analytics ? `  <script defer src="/js/pageview.js?v=4"></script>\n` : ""}  <script src="/js/site.js?v=20261205-discover"></script>
 ${o.script ? `  <script type="module" src="${o.script}?v=${V}"></script>\n` : ""}</body>
 </html>
 `;

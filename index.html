@@ -14,24 +14,24 @@
   <script>document.documentElement.className += ' js';</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Boztik | Discover Digital Tools, Creators &amp; Learning</title>
-  <meta name="description" content="Discover apps, software, games, independent creators and practical learning at Boztik. Explore Spotlight, Creative Toolkit and more.">
+  <title>Boztik | Photo Restoration, Creative Toolkit &amp; Discoveries</title>
+  <meta name="description" content="Professional photo restoration and editing, the free Boztik Creative Toolkit browser extension, plus useful discoveries, independent creators and free courses.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Boztik">
   <meta name='impact-site-verification' value='e03817fe-86f2-487e-acbd-6fff22c69298'>
   <meta name="theme-color" content="#8eff3d">
-  <meta property="og:title" content="Boztik | Discover Digital Tools, Creators &amp; Learning">
+  <meta property="og:title" content="Boztik | Photo Restoration, Creative Toolkit &amp; Discoveries">
   <meta property="og:site_name" content="Boztik">
   <meta property="og:locale" content="en">
-  <meta property="og:description" content="Discover apps, software, games, independent creators, creative technology and practical learning at Boztik.">
+  <meta property="og:description" content="Professional photo restoration and editing, the free Boztik Creative Toolkit browser extension, plus useful discoveries, independent creators and free courses.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://www.boztik.com/images/boztik-og.png">
   <meta property="og:image:alt" content="Boztik — discover, create, learn and grow">
   <meta property="og:url" content="https://www.boztik.com/">
   <link rel="canonical" href="https://www.boztik.com/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Boztik | Discover Digital Tools, Creators &amp; Learning">
-  <meta name="twitter:description" content="Discover useful digital tools, independent creators, browser-based creative software and practical learning at Boztik.">
+  <meta name="twitter:title" content="Boztik | Photo Restoration, Creative Toolkit &amp; Discoveries">
+  <meta name="twitter:description" content="Professional photo restoration and editing, the free Boztik Creative Toolkit browser extension, plus useful discoveries, independent creators and free courses.">
   <meta name="twitter:image" content="https://www.boztik.com/images/boztik-og.png">
   <meta name="twitter:image:alt" content="Boztik — discover, create, learn and grow">
   <link rel="icon" type="image/png" href="images/boztik-favicon.png">
@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="homepage-platform.css?v=20261124a">
   <link rel="stylesheet" href="homepage-signature.css?v=20261124a">
   <link rel="stylesheet" href="homepage-learning.css?v=20261125a">
+  <link rel="stylesheet" href="homepage-showcase.css?v=3">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3739684241868984"
        crossorigin="anonymous"></script>
   <script type="application/ld+json">
@@ -158,7 +159,7 @@
       </button>
       <div class="nav-links" id="primary-navigation">
         <a href="index.html" aria-current="page">Home</a>
-        <a href="#discover-highlights">Discover</a>
+        <a href="/discover/">Discover</a>
         <a class="nav-spotlight-link" href="/spotlight/" aria-label="Explore Boztik Spotlight">Spotlight</a>
         <a href="creative-toolkit.html">Creative Toolkit</a>
         <a class="nav-learning-link" href="/learning/" aria-label="Boztik Learning Hub">Learn</a>
@@ -170,29 +171,42 @@
   </header>
 
   <main id="main-content">
-    <section class="hm-hero home-hero" aria-labelledby="hero-title">
-      <div class="hm-wrap hm-hero__grid">
-        <div class="hm-hero__copy bz-reveal">
-          <p class="hm-hero__kicker">AN INDEPENDENT DIGITAL PLATFORM</p>
-          <h1 class="hm-hero__title" id="hero-title"><span>Find your next</span> <span class="home-hero__accent bz-signature-accent">good idea.</span></h1>
-          <p class="hm-hero__lede">Useful digital discoveries, independent creators, creative technology and practical learning — brought together in one place, with room to grow.</p>
-          <div class="hm-hero__cta">
-            <a class="hm-btn hm-btn--primary" href="#explore-platform">Explore Boztik <span aria-hidden="true">↘</span></a>
-            <a class="hm-btn hm-btn--ghost" href="/spotlight/">Meet the creators</a>
-          </div>
-          <ul class="home-hero__signals" aria-label="Explore the Boztik platform">
-            <li>Discover useful things</li><li>Create with better tools</li><li>Keep learning</li>
-          </ul>
+    <section class="hm-hero showcase" aria-roledescription="carousel" aria-label="Boztik creative highlights" data-showcase>
+      <div class="hm-wrap">
+        <div class="showcase__stage">
+          <article class="showcase__slide is-active" id="showcase-services" role="group" aria-roledescription="slide" aria-label="1 of 2: Creative Services">
+            <div class="showcase__copy">
+              <p class="showcase__kicker">BOZTIK CREATIVE SERVICES</p>
+              <h1 class="showcase__title" id="hero-title">Photo restoration and editing, <em>done by a person.</em></h1>
+              <p class="showcase__lede">Damaged family photographs, portraits that need a careful touch, distractions that should not be there. Send the image and get natural, considered work back.</p>
+              <ul class="showcase__points"><li>Photo restoration</li><li>Retouching</li><li>Image enhancement</li><li>Object removal</li></ul>
+              <div class="showcase__cta"><a class="hm-btn hm-btn--primary" href="services.html">Explore Creative Services</a><a class="hm-btn hm-btn--ghost" href="portfolio.html">View Portfolio</a></div>
+            </div>
+            <figure class="showcase__visual">
+              <picture><source srcset="images/portfolio/portfolio-04-photo-restoration.webp" type="image/webp"><img src="images/portfolio/portfolio-04-photo-restoration.jpg" alt="Before and after: a badly damaged black-and-white portrait restored and colourised by Boztik" width="780" height="533" fetchpriority="high" decoding="async"></picture>
+              <figcaption>From the Boztik portfolio: damaged original and restored result.</figcaption>
+            </figure>
+          </article>
+          <article class="showcase__slide" id="showcase-toolkit" role="group" aria-roledescription="slide" aria-label="2 of 2: Creative Toolkit">
+            <div class="showcase__copy">
+              <p class="showcase__kicker">BOZTIK CREATIVE TOOLKIT</p>
+              <h2 class="showcase__title">Your image workbench, <em>inside the browser.</em></h2>
+              <p class="showcase__lede">A free extension for inspecting and editing your own pictures, with Boztik Studio for layers, text, selections and adjustments.</p>
+              <ul class="showcase__points"><li>Image inspection</li><li>Layers and text</li><li>Adjustments</li><li>Chrome, Edge and Brave</li></ul>
+              <div class="showcase__cta"><a class="hm-btn hm-btn--primary" href="creative-toolkit.html">Explore Creative Toolkit</a><a class="hm-btn hm-btn--ghost" href="#downloads">Install the extension</a></div>
+            </div>
+            <figure class="showcase__visual">
+              <picture><source srcset="images/creative-toolkit/screenshot-1-editor.webp" type="image/webp"><img src="images/creative-toolkit/screenshot-1-editor.png" alt="Boztik Studio editor with adjustment sliders, a layers panel and editable text over a sunset scene" width="1280" height="800" loading="lazy" decoding="async"></picture>
+              <figcaption>Boztik Studio, part of the Creative Toolkit.</figcaption>
+            </figure>
+          </article>
         </div>
-        <figure class="home-hero-art bz-reveal">
-          <div class="home-hero-art__topline"><span>BOZTIK / FIELD NOTES</span><span>01 — 04</span></div>
-          <div class="home-hero-art__frame">
-            <picture style="display:contents"><source srcset="images/creative-toolkit/promo-marquee-1400x560.webp" type="image/webp"><img src="images/creative-toolkit/promo-marquee-1400x560.png" alt="Boztik Creative Toolkit browser editing workspace, part of the Boztik digital platform" width="1400" height="560" fetchpriority="high" decoding="async"></picture>
-          </div>
-          <div class="home-hero-art__footer"><span><i aria-hidden="true"></i>A PLATFORM IN MOTION</span><span>TOOLS · PEOPLE · IDEAS</span></div>
-          <span class="home-hero-art__index" aria-hidden="true"><img src="images/boztik-mark.png" alt=""></span>
-          <figcaption>One place to discover, make and learn.</figcaption>
-        </figure>
+        <div class="showcase__controls" hidden data-showcase-controls>
+          <button type="button" class="showcase__tab" data-slide="0" aria-controls="showcase-services" aria-current="true"><span>Creative Services</span><i aria-hidden="true"></i></button>
+          <button type="button" class="showcase__tab" data-slide="1" aria-controls="showcase-toolkit" aria-current="false"><span>Creative Toolkit</span><i aria-hidden="true"></i></button>
+          <button type="button" class="showcase__pause" data-showcase-pause>Pause</button>
+        </div>
+        <p class="showcase__more">Also on Boztik: <a href="/discover/">Discover</a> <a href="/spotlight/">Spotlight</a> <a href="/learning/">Learning Hub</a> <a href="#explore-platform">Explore everything</a></p>
       </div>
     </section>
 
@@ -204,10 +218,10 @@
           <p>Start with what interests you. Each part of Boztik has its own purpose, and they all belong to the same bigger picture.</p>
         </div>
         <div class="home-path-grid">
-          <a class="home-path-card home-path-card--discover bz-reveal" href="#discover-highlights">
+          <a class="home-path-card home-path-card--discover bz-reveal" href="/discover/">
             <span class="home-path-card__top"><span>01 / EXPLORE</span><span aria-hidden="true">↗</span></span><span class="home-path-card__symbol" aria-hidden="true">⌘</span>
-            <h3>Discover</h3><p>Find useful resources, creative ideas and independent projects worth a closer look.</p>
-            <span class="home-path-card__link">Find your starting point <span aria-hidden="true">→</span></span>
+            <h3>Discover</h3><p>Free games while they last, useful software, free tools and technology updates.</p>
+            <span class="home-path-card__link">Open Discover <span aria-hidden="true">→</span></span>
           </a>
           <a class="home-path-card home-path-card--spotlight bz-reveal" href="/spotlight/">
             <span class="home-path-card__top"><span>02 / CONNECT</span><span aria-hidden="true">↗</span></span><span class="home-path-card__symbol" aria-hidden="true">✦</span>
@@ -274,15 +288,15 @@
         <div class="home-section-heading bz-reveal">
           <p class="home-eyebrow">MORE TO EXPLORE</p>
           <h2 class="bz-section-title" id="discover-title">Good things are easier to find.</h2>
-          <p>Boztik Discover is growing into a curated place for useful apps, software, games and independent digital projects. Start with what is already here while more discoveries take shape.</p>
+          <p>Boztik Discover brings together time-limited free games, software worth knowing, free tools and technology developments, with dates and official links.</p>
         </div>
         <div class="home-discover-grid">
-          <article class="home-discover-card home-discover-card--soon bz-reveal">
-            <span class="home-discover-card__index">BOZTIK DISCOVER / EXPANDING</span>
+          <a class="home-discover-card home-discover-card--soon bz-reveal" href="/discover/">
+            <span class="home-discover-card__index">BOZTIK DISCOVER</span>
             <h3>Digital finds</h3>
-            <p>A considered mix of apps, software, games and useful digital finds is on the way.</p>
-            <span class="home-discover-card__link">More discoveries soon <span aria-hidden="true">✦</span></span>
-          </article>
+            <p>Free games, useful software and free online tools, each with its limits stated plainly.</p>
+            <span class="home-discover-card__link">Open Discover <span aria-hidden="true">↗</span></span>
+          </a>
           <a class="home-discover-card bz-reveal" href="guides.html">
             <span class="home-discover-card__index">FIELD GUIDE / 01</span>
             <h3>Ideas &amp; know-how</h3>
@@ -374,8 +388,8 @@
         </div>
         <div class="home-services__copy bz-reveal">
           <p class="home-eyebrow">WHEN A PROJECT NEEDS A HUMAN TOUCH</p>
-          <h2 class="bz-section-title" id="services-title">Professional creative services, still part of the picture.</h2>
-          <p>Photo restoration, portrait retouching, object removal and custom image work remain available through Boztik. They are one part of a wider platform built around useful tools, discovery and learning.</p>
+          <h2 class="bz-section-title" id="services-title">Professional creative services for images that matter.</h2>
+          <p>Old photo restoration, portrait retouching, object removal and custom image work, edited by hand. When a picture matters too much for a one-click filter, have it done properly.</p>
           <div class="home-services__actions"><a class="hm-btn hm-btn--primary" href="services.html">Explore Creative Services</a><a class="hm-link" href="portfolio.html">View selected work</a></div>
         </div>
       </div>
@@ -459,11 +473,21 @@
     <h3>BOZTIK</h3>
     <p>Discover useful digital tools, independent creators, creative technology and practical learning. One independent platform, with room to grow.</p>
     <div class="footer-links">
-      <a href="index.html">Home</a><a href="#discover-highlights">Discover</a><a href="spotlight/">Spotlight</a>
-      <a href="creative-toolkit.html">Creative Toolkit</a><a href="/learning/">Learning Hub</a><a href="guides.html">Guides</a>
-      <a href="services.html">Creative Services</a><a href="portfolio.html">Portfolio</a><a href="stores.html">Boztik Stores</a>
-      <a href="deliver.html">Deliver</a><a href="about.html">About</a><a href="support.html">Support</a><a href="contact.html">Contact</a>
-      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+      <a href="index.html">Home</a>
+      <a href="creative-toolkit.html">Creative Toolkit</a>
+      <a href="/discover/">Discover</a>
+      <a href="spotlight/">Spotlight</a>
+      <a href="services.html">Creative Services</a>
+      <a href="/learning/">Learning Hub</a>
+      <a href="stores.html">Boztik Stores</a>
+      <a href="guides.html">Guides</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="deliver.html">Deliver</a>
+      <a href="about.html">About</a>
+      <a href="support.html">Support</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
     </div>
     <div class="footer-available">
       <a href="https://chromewebstore.google.com/detail/boztik-creative-toolkit/maaebbajegilfcpmljlpcclebdpngign" target="_blank" rel="noopener noreferrer" data-toolkit-store="chrome_web_store" data-toolkit-placement="homepage">Chrome</a>
@@ -483,12 +507,14 @@
   </script>
   <script defer src="js/boztik-events.js?v=4"></script>
   <script defer src="js/store-clicks.js?v=2"></script>
-  <script src="js/site.js?v=20261203-footer-discovery"></script>
+  <script src="js/site.js?v=20261205-discover"></script>
   <script src="js/support.js"></script>
   <script defer src="js/home.js?v=20261102b"></script>
   <script defer src="js/home-stores.js?v=20261102b"></script>
   <script defer src="js/home-boost.js?v=20261111c"></script>
   <script defer src="js/homepage-signature.js?v=20261124a"></script>
+  <script defer src="js/home-showcase.js?v=1"></script>
+  <script>setTimeout(function () { var s = document.querySelector('[data-showcase]'); if (s && !s.classList.contains('is-ready')) s.setAttribute('data-showcase-failed', ''); }, 3500);</script>
   <script defer src="js/toolkit-install-analytics.js?v=1"></script>
 </body>
 </html>

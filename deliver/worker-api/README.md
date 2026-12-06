@@ -38,6 +38,34 @@ curl https://deliver-api.boztik.com/api/health
 test first on `*.workers.dev`, remember browser calls from www.boztik.com are still CORS-restricted to
 `ALLOWED_ORIGINS`.
 
+## Discover staged production release
+
+Discover must be released in two Worker/database stages, followed by the Pages merge. Do not merge this feature branch before Release B is live, because the Pages deployment publishes the Discover frontend and it depends on the Discover API.
+
+### Preflight
+
+1. Confirm the production D1 database is backed up and record a recovery point in Cloudflare.
+2. In the Cloudflare Worker dashboard, record the existing non-secret environment variable names and values as a recovery reference. The reviewed Discover branch sets keep_vars = true. Release A runs from main, which does not yet contain that setting, so use the --keep-vars deploy flag for Release A. Never copy secrets into Git or chat; confirm the required secret names are still configured.
+3. From main, run npx wrangler d1 migrations list boztik-deliver --remote and confirm the production migration history before proceeding. The expected production baseline for this staged release is migration 0027.
+
+### Release A — current main Worker and migration 0028
+
+1. Check out and update main only: git switch main, then git pull --ff-only.
+2. From deliver/worker-api, install the committed dependencies with npm ci and review the remote migration list again.
+3. Apply the pending migrations available on main with npm run db:migrate:remote. At this stage, main contains migration 0028 but not Discover migration 0029.
+4. Deploy the current main Worker with npx wrangler deploy --keep-vars so existing dashboard-managed variables are preserved.
+5. Verify the Worker health endpoint and the existing Learning Hub/Spotlight functions before proceeding.
+
+### Release B — Discover Worker and migration 0029
+
+1. Check out feat/boztik-discover and fast-forward it to the reviewed PR head.
+2. Confirm the remote migration list shows 0028 applied and 0029 pending.
+3. Apply migration 0029 with npm run db:migrate:remote, then deploy the Discover Worker with npm run deploy.
+4. Verify Worker health, the Discover public API, the Discover admin overview, and source collection before publishing the frontend.
+5. Only after Release B is healthy should PR #116 be merged to main. The Pages deployment then publishes the Discover frontend against the ready API.
+
+If any migration history differs from the expected sequence, stop and inspect it rather than forcing or faking a migration. Do not run the E2E suite against production.
+
 ## Analytics summary
 
 The authenticated, read-only endpoint `GET /api/admin/analytics/summary` powers the Command Centre Analytics

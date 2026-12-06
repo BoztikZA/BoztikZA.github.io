@@ -13,7 +13,7 @@
 
 export const PAGE_LABELS = {
   homepage: "Home",
-  discover: "Discover (retired URL)",
+  discover: "Boztik Discover",
   stores: "Boztik Stores",
   deliver: "Deliver (public page)",
   services: "Services",
@@ -32,11 +32,11 @@ export const PAGE_LABELS = {
 };
 /** Short names for journeys and flow tables. */
 export const SHORT_LABELS = {
-  homepage: "Home", discover: "Discover (legacy)", stores: "Stores", deliver: "Deliver", services: "Services", portfolio: "Portfolio",
+  homepage: "Home", discover: "Discover", stores: "Stores", deliver: "Deliver", services: "Services", portfolio: "Portfolio",
   toolkit: "Toolkit", tools: "Legacy Tools", guides: "Guides", about: "About", support: "Support", contact: "Contact", spotlight: "Spotlight", spotlight_submit: "Spotlight Apply", learning: "Learning", learning_course: "Learning course", learning_resource: "Learning resource"
 };
 /** Public pages that should normally receive traffic; used to spot pages with no recorded views. */
-export const KEY_PAGES = ["homepage", "stores", "deliver", "services", "portfolio", "toolkit", "guides", "about", "support", "contact", "spotlight", "spotlight_submit", "learning", "learning_resource"];
+export const KEY_PAGES = ["homepage", "stores", "deliver", "services", "portfolio", "toolkit", "guides", "about", "support", "contact", "spotlight", "spotlight_submit", "learning", "learning_resource", "discover"];
 
 export const TYPE_LABELS = {
   photoshop_battles: "PhotoshopBattles",
