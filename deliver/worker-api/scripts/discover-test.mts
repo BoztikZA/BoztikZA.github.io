@@ -112,7 +112,7 @@ await test("new sources: free software requires an SPDX licence and Hugging Face
   assert.ok(SOURCES.some((source) => source.id === "release-inkscape"));
 });
 
-await test("URLs: canonical form removes tracking; only store CDN images are accepted", () => {
+await test("URLs: canonical form removes tracking; only trusted store and publisher image hosts are accepted", () => {
   assert.equal(canonicalUrl("https://WWW.Example.com/p/?utm_medium=x&b=2&a=1#h"), "https://example.com/p?a=1&b=2");
   assert.equal(canonicalUrl("http://example.com"), "");
   assert.equal(safeImageUrl("https://evil.example/x.png"), "");
@@ -681,7 +681,7 @@ await test("Steam: a repeated sighting is the same promotion; a return after a l
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='published'").get() as any).n, 0);
 });
 
-await test("Discover source mix: gaming and AI feeds are categorised, Cloudflare is removed, and free-to-play games stay review-only", () => {
+await test("Discover source mix: gaming, AI, mobile and OS feeds are categorised, Cloudflare and GitHub Blog are removed, and free-to-play games stay review-only", () => {
   assert.ok(!SOURCES.some((s) => s.id === "news-cloudflare"));
   assert.ok(!SOURCES.some((s) => s.id === "news-github"), "GitHub Blog news removed");
   for (const id of ["game-pcgamer", "game-gamespot", "game-gamedeveloper", "ai-openai", "ai-huggingface", "ai-deepmind", "mobile-apple", "mobile-samsung", "mobile-androidauthority", "os-android", "os-apple", "os-windows", "os-chrome", "os-ubuntu"]) {
