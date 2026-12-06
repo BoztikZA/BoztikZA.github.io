@@ -158,7 +158,7 @@ function renderDiscoverActivity(data, state) {
   const top = Array.isArray(data.top_30d) ? data.top_30d.slice(0, 10) : [];
   const categories = Array.isArray(data.categories_30d) ? data.categories_30d : [];
   const sections = Array.isArray(data.sections_30d) ? data.sections_30d : categories.map(x => ({ ...x, section: x.category }));
-  const sectionNames = { mobile: "Mobile & Apps", "operating-systems": "Operating Systems", ai: "AI & Emerging Tools", gaming: "Gaming" };
+  const sectionNames = { mobile: "Mobile & Apps", "operating-systems": "Operating Systems", ai: "AI & Emerging Tools", gaming: "Gaming", "free-games": "Free Games", "game-deals": "Game Deals", "software-deals": "Software Deals", "useful-software": "Useful Software", "free-finds": "Free Finds", "tech-news": "Tech News", "editors-picks": "Editor’s Picks" };
   host.innerHTML = `
     <div class="an-kpis an-discover-kpis">${tiles.map(([label,value]) => `<article class="an-kpi"><header><span>${label}</span></header><strong class="an-kpi-val">${nf(value)}</strong><p class="an-kpi-sub">Last 30 days</p></article>`).join("")}</div>
     <p class="an-fine">Shares count completed native share-sheet actions. Link copies are separate. Neither reveals recipients, reposts or audience reach.</p>
