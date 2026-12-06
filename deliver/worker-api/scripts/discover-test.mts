@@ -241,7 +241,7 @@ await test("news candidates receive an editable, non-copied suggested summary an
   assert.notEqual(draft, it.source_excerpt);
   const approved = await admin(env, "PATCH", "items/" + it.id, { action: "approve" });
   assert.equal(approved.status, 200);
-  const saved = row(db, it.id);
+  const saved = db.raw.prepare("SELECT * FROM discover_items WHERE id=?").get(it.id) as any;
   assert.equal(saved.status, "published");
   assert.equal(saved.summary, draft, "server fallback persists the same suggested draft");
 });
