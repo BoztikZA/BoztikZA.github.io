@@ -159,7 +159,7 @@ function renderDiscoverActivity(data, state) {
   const categories = Array.isArray(data.categories_30d) ? data.categories_30d : [];
   host.innerHTML = `
     <div class="an-kpis an-discover-kpis">${tiles.map(([label,value]) => `<article class="an-kpi"><header><span>${label}</span></header><strong class="an-kpi-val">${nf(value)}</strong><p class="an-kpi-sub">Last 30 days</p></article>`).join("")}</div>
-    <p class="an-fine">Share actions count taps on the share control. Link copies are separate. Neither measures recipients, reposts or audience reach.</p>
+    <p class="an-fine">Shares count completed native share-sheet actions. Link copies are separate. Neither reveals recipients, reposts or audience reach.</p>
     <h3 class="an-h3">Most engaged discoveries</h3>
     ${top.length ? `<div class="an-table-wrap"><table class="an-table"><thead><tr><th>Listing</th><th>Views</th><th>Clicks</th><th>Shares</th><th>Copies</th></tr></thead><tbody>${top.map(x => `<tr><td>${V.esc(x.title)}</td><td>${nf(x.views)}</td><td>${nf(x.clicks)}</td><td>${nf(x.shares)}</td><td>${nf(x.copies)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="cc-muted">No Discover engagement has been recorded yet.</p>`}
     <h3 class="an-h3">Category performance</h3>
