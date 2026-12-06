@@ -260,7 +260,10 @@ async function updateItem(request: Request, env: Env, id: string): Promise<Respo
     if (action === "approve") {
       // Existing feed candidates get a reviewable draft if no editor-written summary has been supplied.
       // The UI shows this draft before publishing, and the server fallback keeps approval reliable.
-      if (!(f.summary ?? old.summary) && old.offer_type === "news") f.summary = suggestedNewsSummary({ ...old, ...f });
+      if (!(f.summary ?? old.summary) && old.offer_type === "news") {
+        f.summary = suggestedNewsSummary({ ...old, ...f });
+        f.edited = 1;
+      }
       assertPublishable({ ...old, ...f }, now);
       Object.assign(f, { status: "published", availability: "verified", last_verified_at: now, published_at: old.published_at ?? now });
     } else if (action === "reject") Object.assign(f, { status: "rejected", featured: 0 });
