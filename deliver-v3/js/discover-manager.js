@@ -134,7 +134,9 @@ function init() {
             say("Publishing item…");
             control.disabled = true;
             control.textContent = "Publishing…";
-            form.submitWith("approve");
+            Promise.resolve(form.submitWith("approve")).finally(() => {
+              if (control.isConnected) { control.disabled = false; control.textContent = "Approve & publish"; }
+            });
           } else {
             act({ action: "approve" }, "Published.", undefined, control);
           }
