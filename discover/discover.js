@@ -83,6 +83,12 @@
     });
     return p;
   }
+  function regionLabel(value) {
+    var label = String(value || "").trim();
+    if (!label) return "";
+    if (/^(Listed for South Africa|Check availability in your region)$/i.test(label)) return "Availability varies by region";
+    return label;
+  }
   function dateLine(item) {
     if (item.starts_at && item.starts_at > now() && item.offer_type !== "news") return "Starts " + when(item.starts_at);
     if (item.ends_at) return "Ends " + when(item.ends_at);
@@ -104,7 +110,7 @@
     var h = el("h3"), link = el("a", "", item.title); link.href = detailHref(item); h.appendChild(link); a.appendChild(h);
     if (item.summary) a.appendChild(el("p", "", item.summary));
     var price = priceLine(item); if (price) a.appendChild(price);
-    a.appendChild(el("p", "dc-meta", [item.publisher, dateLine(item), item.region].filter(Boolean).join(" · ")));
+    a.appendChild(el("p", "dc-meta", [item.publisher, dateLine(item), regionLabel(item.region)].filter(Boolean).join(" · ")));
     if (!(item.starts_at > now()) || news) {
       var row = el("div", "dc-actions");
       row.appendChild(outbound(item, news ? "Read the source" : item.offer_type === "free_to_keep" ? "Claim at the store" : "View offer"));
@@ -156,7 +162,7 @@
       if (item.details) { art.appendChild(el("h2", "", "Good to know")); item.details.split(/\n{2,}/).forEach(function (para) { art.appendChild(el("p", "", para)); }); }
       art.appendChild(el("h2", "", "Dates and source"));
       var facts = el("ul");
-      [["Publisher or store", item.publisher], ["Category", CATS[item.category]], ["Region", item.region], ["Starts", item.starts_at && when(item.starts_at)], ["Ends", item.ends_at ? when(item.ends_at) : ""], ["Last verified", item.last_verified_at && when(item.last_verified_at)]]
+      [["Publisher or store", item.publisher], ["Category", CATS[item.category]], ["Region", regionLabel(item.region)], ["Starts", item.starts_at && when(item.starts_at)], ["Ends", item.ends_at ? when(item.ends_at) : ""], ["Last verified", item.last_verified_at && when(item.last_verified_at)]]
         .forEach(function (f) { if (f[1]) facts.appendChild(el("li", "", f[0] + ": " + f[1])); });
       art.appendChild(facts);
       if (item.affiliate) art.appendChild(el("p", "dc-note", "Affiliate disclosure: Boztik may earn a commission if you buy through this link, at no extra cost to you."));
