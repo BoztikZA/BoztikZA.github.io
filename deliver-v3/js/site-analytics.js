@@ -11,7 +11,7 @@
 //   * the report, CSV and screen all read the same view-model (analytics/model.js)
 // The public exports (initSiteAnalytics, refreshSiteAnalytics) are unchanged: command-centre.js calls them as before.
 import { fetchPageAnalytics } from "./api.js";
-import { fetchSummary, fetchTrend, fetchSources, fetchFlow, fetchStore, fetchHealth, fetchSpotlight, AnalyticsError } from "./analytics/client.js?v=an6";
+import { fetchSummary, fetchTrend, fetchSources, fetchFlow, fetchStore, fetchHealth, fetchSpotlight, fetchDiscover, AnalyticsError } from "./analytics/client.js?v=an7";
 import { PRESETS, DEFAULT_RANGE, normalizeRange, rangeId, rangeLabel, validateCustom, windowMatches, addDays, MIN_CUSTOM_DAY } from "./analytics/range.js?v=an2";
 import { buildAnalyticsModel, metricPoints, METRICS } from "./analytics/model.js?v=an3";
 import { buildSignals } from "./analytics/signals.js?v=an2";
@@ -23,8 +23,8 @@ const $ = id => document.getElementById(id);
 const REFRESH_MS = 5 * 60 * 1000;
 const STORE_KEY = "boztik.analytics.view.v1";
 const OPT_OUT_COOKIE = "boztik_analytics_optout";
-const KEYS = ["summary", "trend", "sources", "flow", "store", "health", "spotlight"];
-const FETCH = { summary: fetchSummary, trend: fetchTrend, sources: fetchSources, flow: fetchFlow, store: fetchStore, spotlight: fetchSpotlight };
+const KEYS = ["summary", "trend", "sources", "flow", "store", "health", "spotlight", "discover"];
+const FETCH = { summary: fetchSummary, trend: fetchTrend, sources: fetchSources, flow: fetchFlow, store: fetchStore, spotlight: fetchSpotlight, discover: fetchDiscover };
 
 const S = {
   range: { ...DEFAULT_RANGE }, compare: true, metric: "website_views",
@@ -87,7 +87,7 @@ async function load() {
 
   const run = (key, promise) => promise.then(resp => {
     if (mine !== seq) return;
-    if (key !== "health" && !windowMatches(range, resp?.period)) throw new AnalyticsError("The deployed Worker answered for a different date range, so it was not shown. Deploy the updated Worker to use this range.", { status: 404 });
+    if (key !== "health" && key !== "discover" && !windowMatches(range, resp?.period)) throw new AnalyticsError("The deployed Worker answered for a different date range, so it was not shown. Deploy the updated Worker to use this range.", { status: 404 });
     S.data[key] = resp;
     S.states[key] = { status: "ok" };
   }).catch(err => {
@@ -117,7 +117,7 @@ function rebuild() {
   S.model = buildAnalyticsModel({ range: S.range, ...S.data, fallbackPages: S.data.summary ? null : S.fallback, states: S.states, generatedAt: S.lastOk || new Date() });
   S.signals = buildSignals(S.model);
 }
-const hasData = () => !!(S.model && (S.model.website?.available || S.model.trend || S.model.spotlight));
+const hasData = () => !!(S.model && (S.model.website?.available || S.model.trend || S.model.spotlight || S.data.discover));
 const timeText = d => (d ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "never");
 
 function render() {
@@ -135,9 +135,36 @@ function render() {
   set("cc-data-health", V.healthView(m));
   set("cc-site-deliver", V.deliverView(m));
   renderSpotlightPerformance(m.spotlight, S.states.spotlight);
+  renderDiscoverActivity(S.data.discover, S.states.discover);
   const btn = $("cc-report-btn"), csv = $("cc-report-csv");
   const ready = hasData();
   for (const b of [btn, csv]) if (b) { b.disabled = !ready; b.title = ready ? "" : "Available once data has loaded"; }
+}
+
+function renderDiscoverActivity(data, state) {
+  const host = $("cc-discover-activity");
+  if (!host) return;
+  if (!data) {
+    const message = state?.error || (state?.status === "loading" ? "Loading Discover activity…" : "Discover analytics are not available.");
+    host.innerHTML = `<p class="cc-muted" role="status">${V.esc(message)}</p>`;
+    return;
+  }
+  const totals = data.totals_30d || {};
+  const nf = value => Number(value || 0).toLocaleString();
+  const tiles = [
+    ["Listing views", totals.views], ["Official-link clicks", totals.clicks],
+    ["Share actions", totals.shares], ["Link copies", totals.copies],
+  ];
+  const top = Array.isArray(data.top_30d) ? data.top_30d.slice(0, 10) : [];
+  const categories = Array.isArray(data.categories_30d) ? data.categories_30d : [];
+  host.innerHTML = `
+    <div class="an-kpis an-discover-kpis">${tiles.map(([label,value]) => `<article class="an-kpi"><header><span>${label}</span></header><strong class="an-kpi-val">${nf(value)}</strong><p class="an-kpi-sub">Last 30 days</p></article>`).join("")}</div>
+    <p class="an-fine">Share actions count taps on the share control. Link copies are separate. Neither measures recipients, reposts or audience reach.</p>
+    <h3 class="an-h3">Most engaged discoveries</h3>
+    ${top.length ? `<div class="an-table-wrap"><table class="an-table"><thead><tr><th>Listing</th><th>Views</th><th>Clicks</th><th>Shares</th><th>Copies</th></tr></thead><tbody>${top.map(x => `<tr><td>${V.esc(x.title)}</td><td>${nf(x.views)}</td><td>${nf(x.clicks)}</td><td>${nf(x.shares)}</td><td>${nf(x.copies)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="cc-muted">No Discover engagement has been recorded yet.</p>`}
+    <h3 class="an-h3">Category performance</h3>
+    ${categories.length ? `<div class="an-table-wrap"><table class="an-table"><thead><tr><th>Category</th><th>Views</th><th>Clicks</th><th>Shares</th></tr></thead><tbody>${categories.map(x => `<tr><td>${V.esc(x.category)}</td><td>${nf(x.views)}</td><td>${nf(x.clicks)}</td><td>${nf(x.shares)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="cc-muted">Category activity will appear when listings receive views.</p>`}
+  `;
 }
 
 function renderSpotlightPerformance(data, state) {
@@ -288,7 +315,11 @@ function fillReport(focus) {
   panel.hidden = false;
   try {
     if (!hasData()) throw new Error("There is no data on screen yet. Wait for the figures to load, then try again.");
-    box.value = buildFullReport(S.model, { generatedAt: new Date() });
+    const base = buildFullReport(S.model, { generatedAt: new Date() });
+    const d = S.data.discover || {};
+    const totals = d.totals_30d || {};
+    const top = Array.isArray(d.top_30d) ? d.top_30d.slice(0, 10) : [];
+    box.value = base + "\\n\\nDISCOVER — LAST 30 DAYS\\nListing views: " + Number(totals.views || 0) + "\\nOfficial-link clicks: " + Number(totals.clicks || 0) + "\\nShare actions initiated: " + Number(totals.shares || 0) + "\\nShare links copied: " + Number(totals.copies || 0) + (top.length ? "\\nTop Discover listings:\\n" + top.map(x => "- " + x.title + ": " + Number(x.views || 0) + " views, " + Number(x.clicks || 0) + " clicks, " + Number(x.shares || 0) + " shares").join("\\n") : "");
     setReportStatus("");
     if (focus) { box.focus(); box.select(); panel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
   } catch (e) {
@@ -378,10 +409,27 @@ function startTimer() {
 }
 
 /* ------------------------------------------------------------------- public */
-export function initSiteAnalytics() {
+export const ACCORDION_KEY = "boztik.analytics.sections.v1";
+function wireAccordionSections() {
+  const sections = [...document.querySelectorAll("#panel-analytics details[data-analytics-section]")];
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(ACCORDION_KEY) || "{}");
+    for (const section of sections) if (typeof saved[section.dataset.analyticsSection] === "boolean") section.open = saved[section.dataset.analyticsSection];
+  } catch { /* session storage unavailable: use the page defaults */ }
+  for (const section of sections) section.addEventListener("toggle", () => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(ACCORDION_KEY) || "{}");
+      saved[section.dataset.analyticsSection] = section.open;
+      sessionStorage.setItem(ACCORDION_KEY, JSON.stringify(saved));
+    } catch { /* no persistence when storage is unavailable */ }
+  });
+}
+
+function initSiteAnalytics() {
   if (wired) return;
   wired = true;
   restore();
+  wireAccordionSections();
   renderControls();
   renderOptOut();
   const root = $("cc-site-analytics");
