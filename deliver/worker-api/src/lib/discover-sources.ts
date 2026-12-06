@@ -108,7 +108,7 @@ const IMAGE_HOSTS = [
   /(^|\.)pcgamer\.com$/, /(^|\.)futurecdn\.net$/, /(^|\.)gamespot\.com$/, /(^|\.)gamedeveloper\.com$/,
   /(^|\.)openai\.com$/, /(^|\.)huggingface\.co$/, /(^|\.)deepmind\.google$/,
   /(^|\.)apple\.com$/, /(^|\.)android\.com$/, /(^|\.)googleusercontent\.com$/,
-  /(^|\.)news\.samsung\.com$/, /(^|\.)androidauthority\.com$/, /(^|\.)windows\.com$/,
+  /(^|\.)news\.samsung\.com$/, /(^|\.)samsung\.com$/, /(^|\.)androidauthority\.com$/, /(^|\.)windows\.com$/,
   /(^|\.)microsoft\.com$/, /(^|\.)ubuntu\.com$/, /(^|\.)canonical\.com$/, /(^|\.)googleblog\.com$/,
 ];
 
