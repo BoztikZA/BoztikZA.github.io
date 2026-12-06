@@ -427,7 +427,7 @@ function wireAccordionSections() {
   });
 }
 
-function initSiteAnalytics() {
+export function initSiteAnalytics() {
   if (wired) return;
   wired = true;
   restore();
