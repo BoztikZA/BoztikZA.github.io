@@ -9,7 +9,7 @@ export const MANUAL_COOLDOWN_SEC = 10 * 60;
 const MAX_BYTES = 600 * 1024;
 const TIMEOUT_MS = 8_000;
 // Five detail requests plus the search request keeps a Steam tick to at most six external subrequests.
-const STEAM_VERIFY_LIMIT = 5;
+export const STEAM_VERIFY_LIMIT = 5;
 export const COLLECT_LEASE_SEC = 180;
 /** Expiry policy for time-limited offers (free to keep, discounts, free trials) that have NO end date.
  *  No end date is ever invented. Instead such an offer is shown only while someone has recently confirmed it:
