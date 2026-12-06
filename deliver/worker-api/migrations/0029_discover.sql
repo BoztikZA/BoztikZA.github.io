@@ -41,6 +41,7 @@ CREATE INDEX IF NOT EXISTS idx_discover_items_source ON discover_items(source_id
 CREATE INDEX IF NOT EXISTS idx_discover_items_steam_verify ON discover_items(source_id, status, last_verified_at);
 CREATE INDEX IF NOT EXISTS idx_discover_items_steam_history ON discover_items(source_id, first_seen_at DESC);
 CREATE INDEX IF NOT EXISTS idx_discover_items_ends ON discover_items(status, ends_at);
+CREATE INDEX IF NOT EXISTS idx_discover_items_retention ON discover_items(status, updated_at);
 
 CREATE TABLE IF NOT EXISTS discover_sources (
   id                   TEXT PRIMARY KEY,
