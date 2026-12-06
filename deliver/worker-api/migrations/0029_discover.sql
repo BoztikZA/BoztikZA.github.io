@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS discover_items (
   updated_at       INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_discover_items_public ON discover_items(status, category, featured DESC, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_discover_items_canonical ON discover_items(canonical_url, status);
 CREATE INDEX IF NOT EXISTS idx_discover_items_source ON discover_items(source_id, status);
 CREATE INDEX IF NOT EXISTS idx_discover_items_steam_verify ON discover_items(source_id, status, last_verified_at);
 CREATE INDEX IF NOT EXISTS idx_discover_items_steam_history ON discover_items(source_id, first_seen_at DESC);
