@@ -31,7 +31,7 @@ bucket_name = "boztik-deliveries"
 
 # ---------------------------------------------------------------------------
 # Cron: the minute trigger assigns :05, :15 ... :55 exclusively to Discover; other non-maintenance minutes rotate Spotlight.
-# The separate 10-minute trigger handles expiry, page-view cleanup, upload/orphan sweeps and reconciliation.
+# Discover performs its own expiry/retention housekeeping on each :05/:15/... tick. The separate 10-minute trigger handles Deliver expiry, page-view cleanup, upload/orphan sweeps and reconciliation.
 # ---------------------------------------------------------------------------
 [triggers]
 crons = ["*/10 * * * *", "* * * * *"]
