@@ -542,6 +542,18 @@ await test("overview 'Active' counts only items visitors can see", async () => {
   assert.ok(shown.id);
 });
 
+await test("expiring candidates match the items that are actually visible to visitors", async () => {
+  const { env, db } = await makeEnv();
+  const visible = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software", ends_at: now + 3600 });
+  insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software", ends_at: now + 3600, availability: "unavailable" });
+  insertItem(db, { source_id: "epic-free", auto_published: 1, edited: 0, last_verified_at: now - VERIFY_STALE_SEC - 1, ends_at: now + 3600 });
+  insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software", ends_at: now + 4 * 86400 });
+  const response = await admin(env, "GET", "items?status=expiring");
+  assert.equal(response.status, 200);
+  const listed = ((await response.json()) as any).items;
+  assert.deepEqual(listed.map((item: any) => item.id), [visible.id]);
+});
+
 await test("source health never reports an attempted source with no successful collection as healthy", async () => {
   const { env, db } = await makeEnv();
   db.raw.prepare("INSERT INTO discover_sources(id, last_attempt_at, last_success_at, consecutive_failures) VALUES(?,?,NULL,0)")
