@@ -542,6 +542,24 @@ await test("overview 'Active' counts only items visitors can see", async () => {
   assert.ok(shown.id);
 });
 
+await test("source health never reports an attempted source with no successful collection as healthy", async () => {
+  const { env, db } = await makeEnv();
+  db.raw.prepare("INSERT INTO discover_sources(id, last_attempt_at, last_success_at, consecutive_failures) VALUES(?,?,NULL,0)")
+    .run("epic-free", now);
+  db.raw.prepare("INSERT INTO discover_sources(id, last_attempt_at, last_success_at, consecutive_failures, last_error) VALUES(?,?,NULL,2,?)")
+    .run("steam-free", now, "Upstream timeout");
+  db.raw.prepare("INSERT INTO discover_sources(id, enabled) VALUES(?,0)").run("steam-deals");
+  db.raw.prepare("INSERT INTO discover_sources(id, last_attempt_at, last_success_at, consecutive_failures) VALUES(?,?,?,0)")
+    .run("news-bleeping", now, now - 60);
+  const overview = (await (await admin(env, "GET", "overview")).json()) as any;
+  const health = Object.fromEntries(overview.sources.map((s: any) => [s.id, s.health]));
+  assert.equal(health["epic-free"], "outdated", "interrupted first run has no successful collection");
+  assert.equal(health["steam-free"], "failing", "recorded failures remain failing");
+  assert.equal(health["steam-deals"], "paused", "disabled sources remain paused");
+  assert.equal(health["news-bleeping"], "ok", "recent successful source remains healthy");
+  assert.equal(health["news-cloudflare"], "never_run", "untouched source remains never-run");
+});
+
 await test("ANALYTICS: duplicate, retried or replayed events are counted once; missing event id is rejected", async () => {
   const { env, db } = await makeEnv();
   const it = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software" });
