@@ -6,6 +6,10 @@ import { Candidate, SOURCES, SourceDef, canonicalUrl, parseEpic, parseFeed, pars
 
 export const MAX_PENDING = 150;
 export const MANUAL_COOLDOWN_SEC = 10 * 60;
+// Editorial news and release announcements leave the public feed after 45 days.
+export const EDITORIAL_MAX_AGE_SEC = 45 * 86400;
+export const isStaleEditorial = (r: { offer_type: string; source_id: string; published_at: number | null }, now: number): boolean =>
+  (r.offer_type === "news" || r.source_id.startsWith("release-")) && (r.published_at ?? 0) < now - EDITORIAL_MAX_AGE_SEC;
 // Keep parsing bounded for the Workers Free cron CPU budget (10 ms per invocation).
 const MAX_BYTES = 256 * 1024;
 const TIMEOUT_MS = 8_000;
@@ -239,6 +243,16 @@ export async function expireAndPrune(env: Env, now = nowSec()): Promise<void> {
     // Open-ended time-limited offers lapse when nobody has re-confirmed them (see the policy above). No end date is invented.
     env.DB.prepare(`UPDATE discover_items SET status='expired', updated_at=?1 WHERE status='published' AND ${lapsedOpenEndedSql("?2", "?3")}`)
       .bind(now, now - FEED_CONFIRM_SEC, now - MANUAL_CONFIRM_SEC),
+    // Editorial news and software-release announcements leave the public feed after 45 days.
+    // Their detail pages then report "ended"; old editorial records are removed after a further 180 days.
+    env.DB.prepare("UPDATE discover_items SET status='expired', updated_at=?1 WHERE status='published' AND (offer_type='news' OR source_id LIKE 'release-%') AND COALESCE(published_at,0)<?2").bind(now, now - EDITORIAL_MAX_AGE_SEC),
+    // Remove per-item analytics before deleting the corresponding old editorial records.
+    env.DB.prepare("DELETE FROM discover_metrics_daily WHERE item_id IN (SELECT id FROM discover_items WHERE status='expired' AND (offer_type='news' OR source_id LIKE 'release-%') AND updated_at<?1 ORDER BY updated_at ASC LIMIT 100)").bind(now - 180 * 86400),
+    env.DB.prepare("DELETE FROM discover_items WHERE id IN (SELECT id FROM discover_items WHERE status='expired' AND (offer_type='news' OR source_id LIKE 'release-%') AND updated_at<?1 ORDER BY updated_at ASC LIMIT 100)").bind(now - 180 * 86400),
+    // Expired feed offers are retained for 90 days for admin review, then removed in bounded batches.
+    // Hand-entered and copy-edited records are protected; approval alone does not make a stale offer permanent.
+    env.DB.prepare("DELETE FROM discover_metrics_daily WHERE item_id IN (SELECT id FROM discover_items WHERE status='expired' AND offer_type<>'news' AND source_id NOT LIKE 'release-%' AND source_id<>'manual' AND edited=0 AND updated_at<?1 ORDER BY updated_at ASC LIMIT 100)").bind(now - 90 * 86400),
+    env.DB.prepare("DELETE FROM discover_items WHERE id IN (SELECT id FROM discover_items WHERE status='expired' AND offer_type<>'news' AND source_id NOT LIKE 'release-%' AND source_id<>'manual' AND edited=0 AND updated_at<?1 ORDER BY updated_at ASC LIMIT 100)").bind(now - 90 * 86400),
     // Unreviewed AUTOMATIC candidates only: stale or finished ones go so the queue cannot grow without bound.
     // Anything entered by hand (source "manual") or touched by an administrator (edited=1) is never deleted here.
     env.DB.prepare("DELETE FROM discover_items WHERE status='pending' AND published_at IS NULL AND source_id<>'manual' AND edited=0 AND (first_seen_at<?1 OR (ends_at IS NOT NULL AND ends_at<=?2))").bind(now - 21 * 86400, now),
