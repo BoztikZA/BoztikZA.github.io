@@ -7,6 +7,7 @@ import { COLLECT_LEASE_SEC, MAX_PENDING, STEAM_VERIFY_LIMIT, collectSource, expi
 import { handleDiscoverAdmin, handleDiscoverPublic, VERIFY_STALE_SEC } from "../src/routes/discover.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import worker from "../src/index.ts";
+import { scheduled as runScheduled } from "../src/scheduled.ts";
 
 let passed = 0;
 const test = async (name: string, fn: () => unknown) => { await fn(); passed += 1; console.log("  ok ", name); };
@@ -128,6 +129,22 @@ await test("a scheduler tick runs exactly one due source and skips paused ones",
   assert.equal(calls, 1);
   for (const s of SOURCES) db.raw.prepare("INSERT INTO discover_sources(id,enabled) VALUES(?,0) ON CONFLICT(id) DO UPDATE SET enabled=0").run(s.id);
   assert.equal(await runDiscoverTick(env, now, f), null);
+});
+
+await test("Discover has its own cron invocation, separate from Spotlight rotation and maintenance", async () => {
+  const { env, db } = await makeEnv();
+  for (const source of SOURCES) {
+    db.raw.prepare("INSERT INTO discover_sources(id, enabled) VALUES(?, 0) ON CONFLICT(id) DO UPDATE SET enabled=0").run(source.id);
+  }
+  const tasks: Promise<unknown>[] = [];
+  await runScheduled(
+    { cron: "5,15,25,35,45,55 * * * *", scheduledTime: now * 1000 } as any,
+    env,
+    { waitUntil: (task: Promise<unknown>) => tasks.push(task) } as any,
+  );
+  assert.equal(tasks.length, 1, "the Discover cron registers only its own background task");
+  await Promise.all(tasks);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_sources").get() as any).n, SOURCES.length);
 });
 
 await test("collector lease prevents overlapping manual and scheduled runs", async () => {
