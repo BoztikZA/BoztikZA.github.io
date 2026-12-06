@@ -68,9 +68,9 @@ export const SOURCES: readonly SourceDef[] = [
     url: "https://huggingface.co/blog/feed.xml" },
   { id: "ai-deepmind", label: "Google DeepMind research and releases", kind: "feed", publisher: "AI · Google DeepMind", category: "tech-news", intervalSec: 12 * HOUR,
     url: "https://deepmind.google/blog/rss.xml" },
-  { id: "mobile-apple", label: "Apple product and mobile announcements", kind: "feed", publisher: "Mobile · Apple Newsroom", category: "tech-news", intervalSec: 12 * HOUR,
+  { id: "mobile-apple", label: "Apple iPhone, iPad and iOS announcements", kind: "feed", publisher: "Mobile · Apple Newsroom", category: "tech-news", intervalSec: 12 * HOUR,
     url: "https://www.apple.com/newsroom/rss-feed.rss" },
-  { id: "mobile-samsung", label: "Samsung mobile and device announcements", kind: "feed", publisher: "Mobile · Samsung Newsroom", category: "tech-news", intervalSec: 12 * HOUR,
+  { id: "mobile-samsung", label: "Samsung Galaxy and mobile announcements", kind: "feed", publisher: "Mobile · Samsung Newsroom", category: "tech-news", intervalSec: 12 * HOUR,
     url: "https://news.samsung.com/global/feed" },
   { id: "mobile-androidauthority", label: "Android phones and apps", kind: "feed", publisher: "Mobile · Android Authority", category: "tech-news", intervalSec: 6 * HOUR,
     url: "https://www.androidauthority.com/feed/" },
@@ -334,6 +334,9 @@ export function parseFeed(xml: string, source: SourceDef, now: number, limit = 1
     const url = safeHttpsUrl(plainText(atomLink ?? tag(block, "link"), 600));
     const canonical = canonicalUrl(url);
     if (!title || !canonical) continue;
+    // Keep broad corporate newsroom feeds focused on the mobile products this section promises.
+    if (source.id === "mobile-apple" && !/\\b(iphone|ipad|ios|ipados|apple watch|airpods|vision pro)\\b/i.test(title)) continue;
+    if (source.id === "mobile-samsung" && !/\\b(galaxy|one ui|smartphone|mobile|tablet|fold|flip|buds|wearable)\\b/i.test(title)) continue;
     const when = epoch(plainText(tag(block, "pubDate") || tag(block, "published") || tag(block, "updated"), 60));
     if (when !== null && when < now - 14 * 86400) continue; // stale entries never enter the queue
     const isRelease = source.id.startsWith("release-");
