@@ -45,7 +45,7 @@ Discover must be released in two Worker/database stages, followed by the Pages m
 ### Preflight
 
 1. Confirm the production D1 database is backed up and record a recovery point in Cloudflare.
-2. In the Cloudflare Worker dashboard, record the existing non-secret environment variable names and values as a recovery reference. Wrangler is configured with keep_vars = true to preserve dashboard-managed variables during deploys. Never copy secrets into Git or chat; confirm the required secret names are still configured.
+2. In the Cloudflare Worker dashboard, record the existing non-secret environment variable names and values as a recovery reference. The reviewed Discover branch sets keep_vars = true. Release A runs from main, which does not yet contain that setting, so use the --keep-vars deploy flag for Release A. Never copy secrets into Git or chat; confirm the required secret names are still configured.
 3. From main, run npx wrangler d1 migrations list boztik-deliver --remote and confirm the production migration history before proceeding. The expected production baseline for this staged release is migration 0027.
 
 ### Release A — current main Worker and migration 0028
@@ -53,7 +53,7 @@ Discover must be released in two Worker/database stages, followed by the Pages m
 1. Check out and update main only: git switch main, then git pull --ff-only.
 2. From deliver/worker-api, install the committed dependencies with npm ci and review the remote migration list again.
 3. Apply the pending migrations available on main with npm run db:migrate:remote. At this stage, main contains migration 0028 but not Discover migration 0029.
-4. Deploy the current main Worker with npm run deploy.
+4. Deploy the current main Worker with npx wrangler deploy --keep-vars so existing dashboard-managed variables are preserved.
 5. Verify the Worker health endpoint and the existing Learning Hub/Spotlight functions before proceeding.
 
 ### Release B — Discover Worker and migration 0029
