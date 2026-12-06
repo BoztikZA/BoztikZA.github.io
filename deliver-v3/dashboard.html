@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="../styles-premium.css?v=20261128a">
   <link rel="stylesheet" href="css/deliver.css?v=13">
   <link rel="stylesheet" href="css/command-centre.css?v=4">
-  <link rel="stylesheet" href="css/analytics.css?v=an10">
+  <link rel="stylesheet" href="css/analytics.css?v=an11">
   <link rel="stylesheet" href="css/spotlight-manager.css?v=21">
   <link rel="stylesheet" href="css/learning-manager.css?v=1">
   <link rel="stylesheet" href="css/discover-manager.css?v=1">
@@ -1723,8 +1723,11 @@
             <p id="cc-report-status" class="cc-report-status" role="status" aria-live="polite"></p>
           </article>
 
+          <details class="an-section" open data-analytics-section="overview"><summary>Website overview</summary>
           <div class="an-kpis" id="cc-site-kpis" role="group" aria-label="1 · Overview"></div>
+          </details>
 
+          <details class="an-section" data-analytics-section="spotlight"><summary>Spotlight performance</summary>
           <article class="cc-card an-spotlight-card" aria-labelledby="cc-spotlight-performance-title">
             <header class="cc-card-head">
               <div><span class="cc-eyebrow">Spotlight · listing performance</span><h2 id="cc-spotlight-performance-title">Creator and business engagement</h2>
@@ -1732,7 +1735,9 @@
             </header>
             <div id="cc-spotlight-performance" aria-live="polite"><p class="cc-muted">Loading Spotlight performance…</p></div>
           </article>
+          </details>
 
+          <details class="an-section" data-analytics-section="website"><summary>Website traffic, pages and behaviour</summary>
           <div class="an-dashboard-grid">
           <article class="cc-card an-trend an-grid-wide" id="an-trend" aria-labelledby="an-trend-title">
             <header class="cc-card-head"><div><span class="cc-eyebrow">2 · Movement over time</span><h2 id="an-trend-title">Website and Deliver activity trend</h2>
@@ -1789,9 +1794,19 @@
             <div id="cc-site-deliver" aria-live="polite"><p class="cc-muted">Loading…</p></div>
           </article>
           </div>
+          </details>
+
+          <details class="an-section" data-analytics-section="discover"><summary>Discover activity</summary>
+            <article class="cc-card" aria-labelledby="cc-discover-analytics-title">
+              <header class="cc-card-head"><div><span class="cc-eyebrow">Discover · last 30 days</span><h2 id="cc-discover-analytics-title">What people are viewing and sharing</h2>
+                <p class="cc-card-desc">Listing views, official-link clicks, share actions and copied links. Share actions are not a measure of audience reach.</p></div></header>
+              <div id="cc-discover-activity" aria-live="polite"><p class="cc-muted">Loading Discover activity…</p></div>
+            </article>
+          </details>
 
         </div>
 
+        <details class="an-section" data-analytics-section="toolkit"><summary>Creative Toolkit</summary>
         <article class="cc-card tk-an-card" aria-labelledby="cc-toolkit-analytics-title">
           <header class="cc-card-head">
             <div>
@@ -1814,7 +1829,9 @@
           <p id="cc-toolkit-analytics-status" class="cc-muted" role="status"></p>
           <div id="cc-toolkit-analytics-data" aria-live="polite"><p class="cc-muted">Creative Toolkit analytics will appear here when the new tracker is live.</p></div>
         </article>
+        </details>
 
+        <details class="an-section" data-analytics-section="deliver"><summary>Deliver analytics</summary>
                 <article class="cc-card" aria-labelledby="cc-table-title">
           <header class="cc-card-head"><div><span class="cc-eyebrow">Every delivery</span><h2 id="cc-table-title">Delivery performance</h2><p class="cc-card-desc">Sorted by all-time views.</p></div></header>
           <div class="cc-table-wrap">
@@ -1888,6 +1905,7 @@
           <p><strong>Visitor movement</strong> is based on a subset of anonymous session events, so entrances, exits and journeys are indicative rather than a complete funnel. <strong>Deliver views, downloads and shares</strong> come from separate delivery counters and are never added to public website page views. Store clicks record link activations, not purchases.</p>
         </article></div></details>
           </div>
+        </details>
         </details>
 
       </section>
