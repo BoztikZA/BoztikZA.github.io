@@ -2,7 +2,7 @@
 // ONE source per invocation, bounded response sizes, a handful of subrequests and a small number of D1 queries.
 import type { Env } from "../types";
 import { nowSec } from "./db";
-import { Candidate, SOURCES, SourceDef, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamDeals, parseSteamSearch, parseGitHubTrending, parseHuggingFaceSpaces, sourceById } from "./discover-sources";
+import { Candidate, SOURCES, SourceDef, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamFreeToPlay, parseSteamDeals, parseSteamSearch, parseGitHubTrending, parseHuggingFaceSpaces, sourceById } from "./discover-sources";
 
 export const MAX_PENDING = 150;
 export const MANUAL_COOLDOWN_SEC = 10 * 60;
@@ -100,7 +100,7 @@ export async function gather(source: SourceDef, now: number, fetcher: Fetcher, k
     // One failing appdetails call must not discard the apps that did verify.
     try {
       const detail = parseJson(await fetchText(fetcher, `https://store.steampowered.com/api/appdetails?appids=${hit.appId}&cc=za&l=english&filters=basic,price_overview`, false));
-      const candidate = parseSteamApp(detail, hit.appId);
+      const candidate = source.kind === "steam-free-play" ? parseSteamFreeToPlay(detail, hit.appId) : parseSteamApp(detail, hit.appId);
       if (candidate) found.push(candidate);
     } catch (e) { failures += 1; lastError = e instanceof Error ? e.message : String(e); }
   }
