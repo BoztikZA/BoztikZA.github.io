@@ -37,7 +37,7 @@ export interface Candidate {
 export interface SourceDef {
   id: string;
   label: string;
-  kind: "epic" | "steam-free" | "steam-deals" | "feed";
+  kind: "epic" | "steam-free" | "steam-deals" | "feed" | "github-trending" | "hf-spaces";
   url: string;
   intervalSec: number;
   publisher: string;
@@ -62,6 +62,16 @@ export const SOURCES: readonly SourceDef[] = [
     url: "https://github.com/obsproject/obs-studio/releases.atom" },
   { id: "release-keepassxc", label: "KeePassXC releases", kind: "feed", publisher: "KeePassXC", category: "useful-software", intervalSec: 24 * HOUR,
     url: "https://github.com/keepassxreboot/keepassxc/releases.atom" },
+  { id: "release-inkscape", label: "Inkscape releases", kind: "feed", publisher: "Inkscape", category: "useful-software", intervalSec: 24 * HOUR,
+    url: "https://github.com/inkscape/inkscape/releases.atom" },
+  { id: "release-audacity", label: "Audacity releases", kind: "feed", publisher: "Audacity", category: "useful-software", intervalSec: 24 * HOUR,
+    url: "https://github.com/audacity/audacity/releases.atom" },
+  { id: "release-krita", label: "Krita releases", kind: "feed", publisher: "Krita", category: "useful-software", intervalSec: 24 * HOUR,
+    url: "https://github.com/KDE/krita/releases.atom" },
+  { id: "trending-software", label: "Trending open-source software", kind: "github-trending", publisher: "GitHub Trending", category: "useful-software", intervalSec: 12 * HOUR,
+    url: "https://api.github.com/search/repositories?q=stars%3A%3E100&pushed%3A%3E2026-11-01&sort=updated&order=desc&per_page=20" },
+  { id: "trending-hf-spaces", label: "Trending Hugging Face Spaces", kind: "hf-spaces", publisher: "Hugging Face", category: "free-finds", intervalSec: 6 * HOUR,
+    url: "https://huggingface.co/api/spaces?sort=trending&limit=20" },
 ];
 
 export const sourceById = (id: string) => SOURCES.find((s) => s.id === id);
@@ -220,6 +230,43 @@ export function parseSteamDeals(body: unknown, now: number): Candidate[] {
     });
   }
   return out.slice(0, 12);
+}
+
+/** GitHub search results are only surfaced when the repository declares an SPDX licence. */
+export function parseGitHubTrending(body: unknown): Candidate[] {
+  const out: Candidate[] = [];
+  for (const raw of list(rec(body).items)) {
+    const item = rec(raw), license = rec(item.license), spdx = String(license.spdx_id ?? "");
+    const url = safeHttpsUrl(item.html_url);
+    const name = plainText(String(item.full_name ?? ""), 140);
+    if (!url || !name || !spdx || spdx === "NOASSERTION" || spdx === "OTHER") continue;
+    const stars = int(item.stargazers_count) ?? 0;
+    out.push({ dedupeKey: `github-repo:${String(item.id ?? name)}`, url, title: name, category: "useful-software",
+      offerType: "free_software", publisher: `GitHub Trending · ${stars.toLocaleString()} stars · ${spdx}`,
+      excerpt: plainText(String(item.description ?? ""), 280), summary: "", priceMinor: null, originalMinor: null,
+      currency: null, discountPercent: null, region: "Open-source licence declared; check project terms",
+      imageUrl: "", startsAt: epoch(item.pushed_at), endsAt: null, autoPublish: false });
+  }
+  return out.slice(0, 20);
+}
+
+/** Public Hugging Face Spaces are review candidates, not assumed to be free or production-ready. */
+export function parseHuggingFaceSpaces(body: unknown): Candidate[] {
+  const out: Candidate[] = [];
+  for (const raw of list(body)) {
+    const item = rec(raw), id = String(item.id ?? "");
+    if (!/^[A-Za-z0-9_.-]{2,100}\/[A-Za-z0-9_.-]{2,100}$/.test(id)) continue;
+    const url = `https://huggingface.co/spaces/${id}`;
+    const title = plainText(id, 140);
+    const likes = int(item.likes) ?? 0;
+    out.push({ dedupeKey: `hf-space:${id}`, url, title, category: "free-finds", offerType: "free_resource",
+      publisher: `Hugging Face Spaces · ${likes.toLocaleString()} likes`,
+      excerpt: plainText(String(item.cardData?.short_description ?? item.description ?? ""), 280), summary: "",
+      priceMinor: null, originalMinor: null, currency: null, discountPercent: null,
+      region: "Access, sign-in and hardware requirements vary", imageUrl: "", startsAt: epoch(item.lastModified ?? item.createdAt),
+      endsAt: null, autoPublish: false });
+  }
+  return out.slice(0, 20);
 }
 
 const tag = (block: string, name: string) => new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, "i").exec(block)?.[1] ?? "";
