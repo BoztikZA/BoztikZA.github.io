@@ -1,4 +1,4 @@
--- Boztik Discover (additive only: three new tables, no existing table is altered, rebuilt or backfilled).
+-- Boztik Discover (additive only: four new tables, no existing table is altered, rebuilt or backfilled).
 -- Structured metadata only. No article bodies, images or media are copied into D1 or R2.
 CREATE TABLE IF NOT EXISTS discover_items (
   id               TEXT PRIMARY KEY,
