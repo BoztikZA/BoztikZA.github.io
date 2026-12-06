@@ -109,7 +109,8 @@ ${o.body}
   ${footer}
   <script defer src="/js/pageview.js?v=5"></script>
   <script src="/js/site.js?v=20261205-discover"></script>
-  <script defer src="/discover/discover.js?v=${JS_V}"></script>
+  <script defer src="/discover/discover.js?v=${JS_V}"></script>${o.path === "/discover/" ? '
+  <script defer src="/js/discover-promotions.js?v=1"></script>' : ""}
 </body>
 </html>
 `;
