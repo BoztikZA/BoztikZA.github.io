@@ -363,6 +363,33 @@ await test("REGRESSION 2: nightly pruning keeps manual entries, hand-edited draf
   for (const gone of [stalePending, staleRejected]) assert.equal(row(db, gone.id), undefined, "untouched automatic candidate is still pruned");
 });
 
+await test("editorial news and release notes expire after 45 days and old records are pruned safely", async () => {
+  const { env, db } = await makeEnv();
+  const oldNews = insertItem(db, { source_id: "news-cloudflare", offer_type: "news", category: "tech-news", published_at: now - 46 * 86400, updated_at: now - 46 * 86400 });
+  const oldRelease = insertItem(db, { source_id: "release-obs", offer_type: "free_software", category: "useful-software", published_at: now - 46 * 86400, updated_at: now - 46 * 86400 });
+  const freshNews = insertItem(db, { source_id: "news-github", offer_type: "news", category: "tech-news", published_at: now - 20 * 86400 });
+  assert.equal((await items(env)).some((x: any) => x.id === oldNews.id), false);
+  assert.equal(((await (await pub(env, "item/" + oldNews.slug)).json()) as any).state, "ended");
+  await expireAndPrune(env, now);
+  assert.equal(row(db, oldNews.id).status, "expired");
+  assert.equal(row(db, oldRelease.id).status, "expired");
+  assert.equal(row(db, freshNews.id).status, "published");
+
+  const oldExpiredDeal = insertItem(db, { status: "expired", source_id: "steam-deals", offer_type: "discount", updated_at: now - 91 * 86400 });
+  const recentExpiredDeal = insertItem(db, { status: "expired", source_id: "steam-deals", offer_type: "discount", updated_at: now - 30 * 86400 });
+  const manualExpiredDeal = insertItem(db, { status: "expired", source_id: "manual", offer_type: "discount", updated_at: now - 400 * 86400 });
+  db.raw.prepare("INSERT INTO discover_metrics_daily (item_id,day,views,clicks) VALUES (?, ?, 2, 1)").run(oldExpiredDeal.id, new Date((now - 90 * 86400) * 1000).toISOString().slice(0,10));
+  await expireAndPrune(env, now);
+  assert.equal(row(db, oldExpiredDeal.id), undefined, "expired feed deal older than 90 days is pruned");
+  assert.ok(row(db, recentExpiredDeal.id), "recent expired deal remains available for admin review");
+  assert.ok(row(db, manualExpiredDeal.id), "manually entered record is protected");
+
+  await expireAndPrune(env, now + 181 * 86400);
+  assert.equal(row(db, oldNews.id), undefined, "editorial record is removed 180 days after expiry");
+  assert.equal(row(db, oldRelease.id), undefined, "software release record is removed 180 days after expiry");
+  assert.equal((db.raw.prepare("SELECT COUNT(*) AS n FROM discover_metrics_daily WHERE item_id IN (?,?)").get(oldExpiredDeal.id, oldNews.id) as any).n, 0);
+});
+
 await test("REGRESSION 3: open-ended offers without an end date expire under the documented policy; nothing invents a date", async () => {
   const { env, db } = await makeEnv();
   const feedFresh = insertItem(db, { last_verified_at: now - FEED_CONFIRM_SEC + 60 });
