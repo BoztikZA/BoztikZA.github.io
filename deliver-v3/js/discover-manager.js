@@ -122,24 +122,20 @@ function init() {
       h("p", { class: "cc-muted", text: `Source: ${item.source_id} · found ${when(item.first_seen_at)} · verified ${when(item.last_verified_at)}${item.ends_at ? ` · ends ${when(item.ends_at)}` : ""}` }),
       flags.length ? h("p", {}, flags.map((f) => h("span", { class: "dm-pill", text: f }))) : null,
       item.duplicates ? h("p", { class: "dm-warn", text: `Possible duplicate: ${item.duplicates} other item(s) share this link or title.` }) : null,
-      h("p", { text: item.summary || "No summary yet. Write one in your own words before publishing." }),
+      h("p", { text: item.summary || (item.suggested_summary ? `Suggested draft — review before publishing: ${item.suggested_summary}` : "No summary yet. Add a short description before publishing.") }),
       item.source_excerpt ? h("details", {}, h("summary", { text: "Publisher's text (reference only, do not copy)" }), h("p", { class: "cc-muted", text: item.source_excerpt })) : null,
       url ? h("p", { class: "dm-url" }, h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: url })) : null,
       h("div", { class: "dm-actions" },
         // Unsaved edits travel WITH the approval in one request, so the item is published exactly as it is shown on screen.
         live ? null : button("Approve & publish", (event) => {
           const control = event.currentTarget;
-          if (form.hasChanges()) {
-            editBox.open = true;
-            say("Publishing item…");
-            control.disabled = true;
-            control.textContent = "Publishing…";
-            Promise.resolve(form.submitWith("approve")).finally(() => {
-              if (control.isConnected) { control.disabled = false; control.textContent = "Approve & publish"; }
-            });
-          } else {
-            act({ action: "approve" }, "Published.", undefined, control);
-          }
+          editBox.open = true;
+          control.disabled = true;
+          control.textContent = "Publishing…";
+          say("Publishing item…");
+          Promise.resolve(form.submitWith("approve")).finally(() => {
+            if (control.isConnected) { control.disabled = false; control.textContent = "Approve & publish"; }
+          });
         }, "dash-btn-primary"),
         live ? button(item.featured ? "Remove feature" : "Feature", (event) => act({ featured: !item.featured }, "Updated.", undefined, event.currentTarget)) : null,
         live ? button("Mark verified now", (event) => act({ action: "verify" }, "Verification time updated.", undefined, event.currentTarget)) : null,
@@ -154,9 +150,9 @@ function init() {
     const creating = !item.id;
     const fields = [];
     const toLocal = (u) => (u ? new Date(u * 1000 - new Date(u * 1000).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
-    const add = (key, text, control, read, wide) => { fields.push({ key, control, read, initial: control.type === "checkbox" ? control.checked : control.value }); return h("label", { class: wide ? "dm-wide" : null }, h("span", { text }), control); };
+    const add = (key, text, control, read, wide, initialValue) => { fields.push({ key, control, read, initial: initialValue !== undefined ? initialValue : control.type === "checkbox" ? control.checked : control.value }); return h("label", { class: wide ? "dm-wide" : null }, h("span", { text }), control); };
     const input = (key, text, value, attrs = {}, read = (c) => c.value.trim(), wide) => add(key, text, h("input", { type: "text", ...attrs, value: value ?? "" }), read, wide);
-    const area = (key, text, value, max) => { const el = h("textarea", { rows: 4, maxlength: max }); el.value = value || ""; return add(key, text, el, (c) => c.value.trim(), true); };
+    const area = (key, text, value, max, initialValue) => { const el = h("textarea", { rows: 4, maxlength: max }); el.value = value || ""; return add(key, text, el, (c) => c.value.trim(), true, initialValue); };
     const pick = (key, text, list, value) => add(key, text, h("select", {}, list.map(([v, t]) => h("option", { value: v, text: t, selected: v === value }))), (c) => c.value);
     const check = (key, text) => { const el = h("input", { type: "checkbox" }); el.checked = !!item[key]; return add(key, text, el, (c) => c.checked); };
     const cents = (c) => (c.value === "" ? null : Math.round(Number(c.value) * 100));
@@ -166,7 +162,7 @@ function init() {
       input("title", "Title", item.title, { maxlength: 140, required: true }, undefined, true),
       input("url", "Official link (https)", item.source_url, { type: "url", maxlength: 600, required: true }, undefined, true),
       pick("category", "Category", CATEGORIES, item.category || "useful-software"), pick("offer_type", "Offer type", TYPES, item.offer_type || "free_software"),
-      area("summary", "Your summary (own words; 40+ characters, news 80+)", item.summary, 600), area("details", "Details (optional)", item.details, 3000),
+      area("summary", item.suggested_summary && !item.summary ? "Suggested summary (review and edit before publishing)" : "Your summary (40+ characters; news 80+)", item.summary || item.suggested_summary, 600, item.summary || ""), area("details", "Details (optional)", item.details, 3000),
       input("publisher", "Publisher", item.publisher, { maxlength: 80 }), input("region", "Region / availability note", item.region, { maxlength: 120 }),
       input("price_minor", "Price now", amount(item.price_minor), { type: "number", min: 0, step: "0.01" }, cents), input("original_minor", "Original price", amount(item.original_minor), { type: "number", min: 0, step: "0.01" }, cents),
       input("currency", "Currency (as shown by source)", item.currency, { maxlength: 3, placeholder: "ZAR" }, (c) => c.value.trim() || null),

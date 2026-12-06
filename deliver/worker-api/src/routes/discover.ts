@@ -160,7 +160,10 @@ async function listItems(request: Request, env: Env): Promise<Response> {
        FROM discover_items d WHERE ${where} ORDER BY ${status === "expiring" ? "ends_at ASC" : "first_seen_at DESC"} LIMIT 100`,
   );
   const rows = (await (status === "expiring" ? stmt.bind(...liveArgs(now), now) : stmt.bind(now, status)).all<Row>()).results ?? [];
-  return json({ ok: true, items: rows });
+  return json({ ok: true, items: rows.map((item) => ({
+    ...item,
+    suggested_summary: item.summary || (item.offer_type === "news" ? suggestedNewsSummary(item) : ""),
+  })) });
 }
 
 const text = (v: unknown, max: number, name: string): string => {
@@ -203,6 +206,25 @@ function editable(body: Row): Row {
   return out;
 }
 
+/** Creates an editable editorial draft from the headline and trusted publisher metadata, never from copied feed prose. */
+function suggestedNewsSummary(r: Row): string {
+  const title = String(r.title ?? "").toLowerCase();
+  const publisher = String(r.publisher || "The publisher").trim();
+  if (/\b(ai|artificial intelligence|copilot|agents?)\b/.test(title) && /\b(secur|code|review|developer|vulnerabilit)\b/.test(title)) {
+    return `${publisher} examines how AI-assisted development is changing software security. The article's subject highlights the importance of reviewing generated code, identifying vulnerabilities and keeping secure development practices in place as AI becomes a bigger part of software work.`;
+  }
+  if (/\b(ai|artificial intelligence|copilot|agents?)\b/.test(title)) {
+    return `${publisher} explores a development in artificial intelligence and what it could mean for people who build or use digital products. The article provides context on the topic, the technology involved and why the change matters as AI tools become more widely used.`;
+  }
+  if (/\b(secur|cyber|vulnerabilit|threat|advisory|phishing|malware)\b/.test(title)) {
+    return `${publisher} reports on a cybersecurity or software security issue and why it matters. Readers should consult the original publication for the affected systems, risk details, recommended mitigations and any updates, so they can assess the information against their own environment.`;
+  }
+  if (/\b(post.quantum|dns|cloud|network|internet|infrastructure)\b/.test(title)) {
+    return `${publisher} covers a development in internet technology and infrastructure. The update gives readers context on the change and its potential relevance to developers, organisations and people who rely on secure, reliable online services. Consult the original publication for the full technical details.`;
+  }
+  return `${publisher} has published a technology update about this topic. It provides context for readers following software, digital services and the wider technology industry. Read the original publication for the complete explanation, supporting details and any practical recommendations before drawing conclusions.`;
+}
+
 function assertPublishable(r: Row, now: number): void {
   const need = r.offer_type === "news" ? MIN_NEWS_SUMMARY : MIN_SUMMARY;
   if ((r.summary ?? "").length < need) throw new HttpError(422, "summary_required", `Write your own summary of at least ${need} characters before publishing.`);
@@ -236,6 +258,12 @@ async function updateItem(request: Request, env: Env, id: string): Promise<Respo
   const action = body.action;
   if (action !== undefined) {
     if (action === "approve") {
+      // Existing feed candidates get a reviewable draft if no editor-written summary has been supplied.
+      // The UI shows this draft before publishing, and the server fallback keeps approval reliable.
+      if (!(f.summary ?? old.summary) && old.offer_type === "news") {
+        f.summary = suggestedNewsSummary({ ...old, ...f });
+        f.edited = 1;
+      }
       assertPublishable({ ...old, ...f }, now);
       Object.assign(f, { status: "published", availability: "verified", last_verified_at: now, published_at: old.published_at ?? now });
     } else if (action === "reject") Object.assign(f, { status: "rejected", featured: 0 });

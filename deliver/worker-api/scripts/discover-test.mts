@@ -224,7 +224,29 @@ await test("duplicates are skipped and the pending queue is capped", async () =>
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='pending'").get() as any).n, MAX_PENDING);
 });
 
-await test("editorial rules: news needs an original summary; edits survive recollection; rejected stays rejected", async () => {
+await test("news candidates receive an editable, non-copied suggested summary and can be approved without hand-writing one", async () => {
+  const { env, db } = await makeEnv();
+  const it = insertItem(db, {
+    source_id: "news-github", auto_published: 0, status: "pending", published_at: null,
+    offer_type: "news", category: "tech-news",
+    title: "How do you build securely when AI is writing more of the code?",
+  });
+  db.raw.prepare("UPDATE discover_items SET publisher=?, summary=?, source_excerpt=? WHERE id=?")
+    .run("GitHub", "", "Publisher wording kept only as a reference.", it.id);
+  const listed = ((await (await admin(env, "GET", "items?status=pending")).json()) as any).items;
+  const draft = listed.find((item: any) => item.id === it.id)?.suggested_summary;
+  assert.ok(typeof draft === "string" && draft.length >= 80);
+  assert.match(draft, /AI-assisted development/);
+  assert.match(draft, /reviewing generated code/);
+  assert.notEqual(draft, it.source_excerpt);
+  const approved = await admin(env, "PATCH", "items/" + it.id, { action: "approve" });
+  assert.equal(approved.status, 200);
+  const saved = db.raw.prepare("SELECT * FROM discover_items WHERE id=?").get(it.id) as any;
+  assert.equal(saved.status, "published");
+  assert.equal(saved.summary, draft, "server fallback persists the same suggested draft");
+});
+
+await test("editorial rules: news receives a draft; copied publisher text is rejected; edits survive recollection", async () => {
   const { env, db } = await makeEnv();
   const src = sourceById("news-bleeping")!;
   const excerpt = "A long publisher description that easily exceeds the eighty character minimum for a news summary field.";
@@ -232,7 +254,10 @@ await test("editorial rules: news needs an original summary; edits survive recol
   await collectSource(env, src, now, fetcherFor(feed));
   const id = (db.raw.prepare("SELECT id FROM discover_items").get() as any).id;
   assert.equal((await items(env)).length, 0);
-  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve" })).status, 422);
+  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve" })).status, 200, "blank news copy is populated from a reviewable draft");
+  const generated = db.raw.prepare("SELECT summary FROM discover_items WHERE id=?").get(id) as any;
+  assert.ok(generated.summary.length >= 80);
+  assert.notEqual(generated.summary, excerpt);
   assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: excerpt })).status, 422);
   assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: "My own explanation of why this development matters to people who edit and share photos online." })).status, 200);
   const list = await items(env);
