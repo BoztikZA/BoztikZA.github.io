@@ -1,6 +1,8 @@
 name = "boztik-deliver-api"
 main = "src/index.ts"
 compatibility_date = "2026-09-01"
+# Preserve existing dashboard-managed plaintext variables during Worker deployments.
+keep_vars = true
 
 # Public hostname. A Custom Domain covers every path on the hostname, so the
 # pattern is the bare hostname. One manual dashboard/DNS action may be needed
