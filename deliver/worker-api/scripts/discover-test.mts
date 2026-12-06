@@ -145,6 +145,13 @@ await test("Discover has its own cron invocation, separate from Spotlight rotati
   assert.equal(tasks.length, 1, "the Discover cron registers only its own background task");
   await Promise.all(tasks);
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_sources").get() as any).n, SOURCES.length);
+  const overlappingMinuteTasks: Promise<unknown>[] = [];
+  await runScheduled(
+    { cron: "* * * * *", scheduledTime: (Math.floor(now / 600) * 600) * 1000 } as any,
+    env,
+    { waitUntil: (task: Promise<unknown>) => overlappingMinuteTasks.push(task) } as any,
+  );
+  assert.equal(overlappingMinuteTasks.length, 0, "the minute trigger must not duplicate the */10 maintenance run");
 });
 
 await test("collector lease prevents overlapping manual and scheduled runs", async () => {
