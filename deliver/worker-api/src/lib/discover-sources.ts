@@ -69,9 +69,9 @@ export const SOURCES: readonly SourceDef[] = [
   { id: "release-krita", label: "Krita releases", kind: "feed", publisher: "Krita", category: "useful-software", intervalSec: 24 * HOUR,
     url: "https://github.com/KDE/krita/releases.atom" },
   { id: "trending-software", label: "Trending open-source software", kind: "github-trending", publisher: "GitHub Trending", category: "useful-software", intervalSec: 12 * HOUR,
-    url: "https://api.github.com/search/repositories?q=stars%3A%3E100&pushed%3A%3E2026-11-01&sort=updated&order=desc&per_page=20" },
+    url: "https://api.github.com/search/repositories?q=stars%3A%3E100&sort=updated&order=desc&per_page=20" },
   { id: "trending-hf-spaces", label: "Trending Hugging Face Spaces", kind: "hf-spaces", publisher: "Hugging Face", category: "free-finds", intervalSec: 6 * HOUR,
-    url: "https://huggingface.co/api/spaces?sort=trending&limit=20" },
+    url: "https://huggingface.co/api/spaces?sort=trending_score&limit=20&expand=cardData,likes,lastModified,createdAt,sdk,trendingScore" },
 ];
 
 export const sourceById = (id: string) => SOURCES.find((s) => s.id === id);
