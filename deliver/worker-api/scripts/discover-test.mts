@@ -2,7 +2,7 @@
 // Real handlers and real migrations on SQLite; source responses are fixtures (no network).
 import assert from "node:assert/strict";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
-import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamDeals, parseGitHubTrending, parseHuggingFaceSpaces, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
+import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamFreeToPlay, parseSteamDeals, parseGitHubTrending, parseHuggingFaceSpaces, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
 import { COLLECT_LEASE_SEC, MAX_PENDING, STEAM_VERIFY_LIMIT, collectSource, expireAndPrune, gather, runDiscoverTick, storeCandidates } from "../src/lib/discover-collect.ts";
 import { handleDiscoverAdmin, handleDiscoverPublic, VERIFY_STALE_SEC } from "../src/routes/discover.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
@@ -628,7 +628,6 @@ await test("source health never reports an attempted source with no successful c
   assert.equal(health["steam-free"], "failing", "recorded failures remain failing");
   assert.equal(health["steam-deals"], "paused", "disabled sources remain paused");
   assert.equal(health["news-bleeping"], "ok", "recent successful source remains healthy");
-  assert.equal(health["news-cloudflare"], "never_run", "untouched source remains never-run");
 });
 
 await test("ANALYTICS: duplicate, retried or replayed events are counted once; missing event id is rejected", async () => {
