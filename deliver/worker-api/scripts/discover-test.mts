@@ -224,6 +224,27 @@ await test("duplicates are skipped and the pending queue is capped", async () =>
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='pending'").get() as any).n, MAX_PENDING);
 });
 
+await test("news candidates receive an editable, non-copied suggested summary and can be approved without hand-writing one", async () => {
+  const { env, db } = await makeEnv();
+  const it = insertItem(db, {
+    source_id: "news-github", auto_published: 0, status: "pending", published_at: null,
+    offer_type: "news", category: "tech-news", publisher: "GitHub",
+    title: "How do you build securely when AI is writing more of the code?",
+    summary: "", source_excerpt: "Publisher wording kept only as a reference.",
+  });
+  const listed = ((await (await admin(env, "GET", "items?status=pending")).json()) as any).items;
+  const draft = listed.find((item: any) => item.id === it.id)?.suggested_summary;
+  assert.ok(typeof draft === "string" && draft.length >= 80);
+  assert.match(draft, /AI-assisted development/);
+  assert.match(draft, /reviewing generated code/);
+  assert.notEqual(draft, it.source_excerpt);
+  const approved = await admin(env, "PATCH", "items/" + it.id, { action: "approve" });
+  assert.equal(approved.status, 200);
+  const saved = row(db, it.id);
+  assert.equal(saved.status, "published");
+  assert.equal(saved.summary, draft, "server fallback persists the same suggested draft");
+});
+
 await test("editorial rules: news needs an original summary; edits survive recollection; rejected stays rejected", async () => {
   const { env, db } = await makeEnv();
   const src = sourceById("news-bleeping")!;
