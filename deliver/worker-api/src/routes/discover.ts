@@ -136,7 +136,9 @@ async function overview(env: Env): Promise<Response> {
     const r: Row = state.get(s.id) ?? {};
     const enabled = (r.enabled ?? 1) === 1;
     const health = !enabled ? "paused" : !r.last_attempt_at ? "never_run" : r.consecutive_failures > 0 ? "failing"
-      : now - r.last_success_at > s.intervalSec * 2 + 3600 ? "outdated" : "ok";
+      // An interrupted first attempt can leave last_success_at null without incrementing failures.
+      // Never report that source as healthy: it has no successful collection to prove it is working.
+      : !r.last_success_at || now - r.last_success_at > s.intervalSec * 2 + 3600 ? "outdated" : "ok";
     return { id: s.id, label: s.label, interval_seconds: s.intervalSec, enabled, health, last_attempt_at: r.last_attempt_at ?? null,
       last_success_at: r.last_success_at ?? null, last_error: r.last_error ?? "", failures: r.consecutive_failures ?? 0,
       seen: r.last_seen_count ?? 0, added: r.last_new_count ?? 0, next_due_at: r.next_due_at ?? null };
