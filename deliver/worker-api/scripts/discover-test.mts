@@ -189,7 +189,7 @@ await test("admin routes reject anonymous and wrong tokens; manual items are val
 });
 
 await test("events count only published items, reject foreign origins, and appear in analytics", async () => {
-  const { env } = await makeEnv();
+  const { env, db } = await makeEnv();
   await collectSource(env, sourceById("epic-free")!, now, fetcherFor(epicBody(epicElement())));
   const id = (await items(env))[0].id;
   let seq = 0;
