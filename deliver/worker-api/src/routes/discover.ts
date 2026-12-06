@@ -36,7 +36,7 @@ export function handleDiscoverPublic(request: Request, path: string, env: Env): 
     if (request.method !== "GET") return error("Method not allowed", 405);
     checkPublicRate(request, env, "discover");
     const now = nowSec();
-    const cache = { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=60" };
+    const cache = { "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=60" };
     if (path === "") {
       const rows = (await env.DB.prepare(`SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY featured DESC, COALESCE(published_at,0) DESC) AS rn
            FROM discover_items WHERE ${LIVE}) WHERE rn<=${PER_CATEGORY_LIMIT} ORDER BY featured DESC, COALESCE(published_at,0) DESC`)
