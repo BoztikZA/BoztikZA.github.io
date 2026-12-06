@@ -17,10 +17,10 @@
     if (!/^[A-Z]{3}$/.test(currency)) return Promise.resolve(null);
     if (currency === "USD") return Promise.resolve(1);
     if (usdRates[currency]) return usdRates[currency];
-    usdRates[currency] = fetch("https://api.frankfurter.app/latest?from=" + encodeURIComponent(currency) + "&to=USD", { credentials: "omit" })
+    usdRates[currency] = fetch("https://api.frankfurter.dev/v2/rate/" + encodeURIComponent(currency.toLowerCase()) + "/usd", { credentials: "omit" })
       .then(function (response) { if (!response.ok) throw new Error("Exchange rate unavailable"); return response.json(); })
       .then(function (data) {
-        var rate = data && data.rates && Number(data.rates.USD);
+        var rate = data && Number(data.rate);
         if (!Number.isFinite(rate) || rate <= 0) throw new Error("Invalid exchange rate");
         return rate;
       })
@@ -79,6 +79,7 @@
       var was = item.original_minor > (item.price_minor || 0) ? usdMoney(item.original_minor, rate) : "";
       if (was) p.appendChild(el("s", "", was));
       if (item.discount_percent && item.discount_percent < 100) p.appendChild(el("span", "", "  −" + item.discount_percent + "%"));
+      p.appendChild(el("small", "dc-price-note", "Converted to USD using daily reference rates from Frankfurter."));
     });
     return p;
   }
