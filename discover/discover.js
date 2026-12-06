@@ -172,7 +172,7 @@
       else list = live.concat(upcoming).filter(function (i) { return cat === "editors-picks" ? i.editors_pick : i.category === cat; });
       var section = target.closest("[data-optional]");
       if (section) section.hidden = !list.length;
-      if (list.length) target.replaceChildren(grid(list));
+      if (list.length) { target.replaceChildren(grid(list)); observeCards(target); }
       else if (target.hasAttribute("data-quiet")) target.replaceChildren();
       else target.replaceChildren(state(target.getAttribute("data-empty") || "No confirmed free offer is listed right now. New ones appear here once verified."));
     });
@@ -208,18 +208,41 @@
     }).catch(function () { message("This listing could not be loaded just now."); });
   }
 
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cardObserver = null;
+  if (!reducedMotion && "IntersectionObserver" in window) {
+    var mainEl = document.querySelector(".dc-main");
+    if (mainEl) mainEl.classList.add("dc-anim-ready");
+    cardObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        cardObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -24px 0px", threshold: 0.05 });
+  }
+  function observeCards(root) {
+    var cards = (root || document).querySelectorAll(".dc-card");
+    cards.forEach(function (c, idx) {
+      if (!cardObserver) { c.classList.add("is-visible"); return; }
+      c.style.setProperty("--dc-delay", ((idx % 6) * 45) + "ms");
+      cardObserver.observe(c);
+    });
+  }
+
   function wireFilter() {
     var form = document.querySelector("[data-filter]"); if (!form) return;
     var cards = Array.prototype.slice.call(document.querySelectorAll(".dc-card--static")), none = document.querySelector("[data-no-match]");
     function apply() {
       var q = form.elements.q.value.trim().toLowerCase(), cat = form.elements.category.value, shown = 0;
-      cards.forEach(function (c) { var ok = (!cat || c.dataset.category === cat) && (!q || c.dataset.search.indexOf(q) !== -1); c.hidden = !ok; if (ok) shown += 1; });
+      cards.forEach(function (c) { var ok = (!cat || c.dataset.category === cat) && (!q || c.dataset.search.indexOf(q) !== -1); c.hidden = !ok; if (ok) { shown += 1; c.classList.add("is-visible"); } });
       if (none) none.hidden = shown > 0;
     }
     form.hidden = false; form.addEventListener("input", apply); form.addEventListener("submit", function (e) { e.preventDefault(); });
   }
 
   wireFilter();
+  observeCards(document);
   var box = document.querySelector("[data-item]");
   if (box) renderItem(box);
   var feeds = document.querySelectorAll("[data-feed]");
