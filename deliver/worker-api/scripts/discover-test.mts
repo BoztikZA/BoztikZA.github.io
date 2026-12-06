@@ -697,6 +697,12 @@ await test("Discover source mix: gaming and AI feeds are categorised, Cloudflare
   assert.equal(imageCandidate.imageUrl, "https://www.apple.com/newsroom/images/example.jpg");
   const unsafeImageFeed = imageFeed.replace("https://www.apple.com/newsroom/images/example.jpg", "https://untrusted.example/image.jpg");
   assert.equal(parseFeed(unsafeImageFeed, sourceById("mobile-apple")!, now)[0]!.imageUrl, "");
+  const samsungFeed = '<rss><channel><item><title>Samsung announces a new home appliance</title><link>https://news.samsung.com/global/example/</link></item></channel></rss>';
+  assert.equal(parseFeed(samsungFeed, sourceById("mobile-samsung")!, now).length, 0, "Samsung newsroom non-mobile stories are filtered");
+  const galaxyFeed = samsungFeed.replace("Samsung announces a new home appliance", "Samsung introduces the Galaxy S series");
+  assert.equal(parseFeed(galaxyFeed, sourceById("mobile-samsung")!, now).length, 1, "Samsung Galaxy releases are retained");
+  const macFeed = imageFeed.replace("iOS update", "New MacBook Pro announced");
+  assert.equal(parseFeed(macFeed, sourceById("mobile-apple")!, now).length, 0, "Apple newsroom non-mobile stories are filtered");
   assert.equal(sourceById("steam-free-play")!.category, "free-games");
   const body = { "321": { success: true, data: { type: "game", is_free: true, name: "Fresh Free Game",
     short_description: "A new free-to-play game", release_date: { date: "Dec 2026" },
