@@ -676,4 +676,25 @@ await test("Steam: a repeated sighting is the same promotion; a return after a l
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='published'").get() as any).n, 0);
 });
 
+await test("Discover source mix: gaming and AI feeds are categorised, Cloudflare is removed, and free-to-play games stay review-only", () => {
+  assert.ok(!SOURCES.some((s) => s.id === "news-cloudflare"));
+  for (const id of ["news-github", "game-pcgamer", "game-gamespot", "game-gamedeveloper", "ai-openai", "ai-huggingface", "ai-deepmind"]) {
+    assert.ok(SOURCES.some((s) => s.id === id), "missing source " + id);
+  }
+  for (const id of ["game-pcgamer", "game-gamespot", "game-gamedeveloper", "ai-openai", "ai-huggingface", "ai-deepmind"]) {
+    assert.equal(sourceById(id)!.category, "tech-news");
+  }
+  assert.equal(sourceById("steam-free-play")!.category, "free-games");
+  const body = { "321": { success: true, data: { type: "game", is_free: true, name: "Fresh Free Game",
+    short_description: "A new free-to-play game", release_date: { date: "Dec 2026" },
+    header_image: "https://cdn.cloudflare.steamstatic.com/steam/apps/321/header.jpg" } } };
+  const game = parseSteamFreeToPlay(body, "321")!;
+  assert.equal(game.offerType, "free_to_play");
+  assert.equal(game.autoPublish, false);
+  assert.equal(game.category, "free-games");
+  assert.match(game.summary, /Optional purchases/);
+  assert.equal(parseSteamFreeToPlay({ "321": { success: true, data: { type: "game", is_free: false, name: "Paid" } } }, "321"), null);
+  assert.equal(parseSteamFreeToPlay({ "321": { success: true, data: { type: "dlc", is_free: true, name: "DLC" } } }, "321"), null);
+});
+
 console.log(`\n${passed} passed, 0 failed`);
