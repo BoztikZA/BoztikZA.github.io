@@ -45,7 +45,7 @@ Discover must be released in two Worker/database stages, followed by the Pages m
 ### Preflight
 
 1. Confirm the production D1 database is backed up and record a recovery point in Cloudflare.
-2. In the Cloudflare Worker dashboard, record the existing non-secret environment variables and their values. wrangler.toml does not currently declare every dashboard variable, so a deploy can change dashboard-managed configuration. Never copy secrets into Git or chat; confirm the required secret names are still configured.
+2. In the Cloudflare Worker dashboard, record the existing non-secret environment variable names and values as a recovery reference. Wrangler is configured with keep_vars = true to preserve dashboard-managed variables during deploys. Never copy secrets into Git or chat; confirm the required secret names are still configured.
 3. From main, run npx wrangler d1 migrations list boztik-deliver --remote and confirm the production migration history before proceeding. The expected production baseline for this staged release is migration 0027.
 
 ### Release A — current main Worker and migration 0028
