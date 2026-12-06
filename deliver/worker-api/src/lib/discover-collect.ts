@@ -207,7 +207,7 @@ export async function collectSource(env: Env, source: SourceDef, now = nowSec(),
         "SELECT dedupe_key, last_verified_at FROM discover_items WHERE source_id=? AND status='published' ORDER BY last_verified_at ASC LIMIT 500",
       ).bind(source.id).all<{ dedupe_key: string; last_verified_at: number | null }>()).results ?? [];
       for (const r of rows) {
-        const appId = /^steam-free:(\\d+)/.exec(r.dedupe_key)?.[1];
+        const appId = /^steam-free:(\d+)/.exec(r.dedupe_key)?.[1];
         if (appId && !known.has(appId)) known.set(appId, r.last_verified_at);
       }
     }
