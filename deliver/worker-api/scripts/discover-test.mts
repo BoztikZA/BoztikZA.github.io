@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamDeals, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
-import { MAX_PENDING, collectSource, expireAndPrune, runDiscoverTick, storeCandidates } from "../src/lib/discover-collect.ts";
+import { COLLECT_LEASE_SEC, MAX_PENDING, STEAM_VERIFY_LIMIT, collectSource, expireAndPrune, gather, runDiscoverTick, storeCandidates } from "../src/lib/discover-collect.ts";
 import { handleDiscoverAdmin, handleDiscoverPublic, VERIFY_STALE_SEC } from "../src/routes/discover.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import worker from "../src/index.ts";
@@ -128,6 +128,48 @@ await test("a scheduler tick runs exactly one due source and skips paused ones",
   assert.equal(calls, 1);
   for (const s of SOURCES) db.raw.prepare("INSERT INTO discover_sources(id,enabled) VALUES(?,0) ON CONFLICT(id) DO UPDATE SET enabled=0").run(s.id);
   assert.equal(await runDiscoverTick(env, now, f), null);
+});
+
+await test("collector lease prevents overlapping manual and scheduled runs", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  let calls = 0, entered!: () => void, release!: () => void;
+  const started = new Promise<void>((resolve) => { entered = resolve; });
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const fetcher = async () => {
+    calls += 1;
+    entered();
+    await gate;
+    return new Response(JSON.stringify(epicBody(epicElement())));
+  };
+  const first = collectSource(env, src, now, fetcher);
+  await started;
+  const second = await collectSource(env, src, now + 1, fetcher);
+  assert.equal(second.skipped, true);
+  assert.equal(calls, 1, "only the lease owner makes outbound requests");
+  release();
+  const completed = await first;
+  assert.equal(completed.ok, true);
+  assert.equal(db.raw.prepare("SELECT lease_until FROM discover_sources WHERE id=?").get(src.id).lease_until, null);
+  assert.ok(COLLECT_LEASE_SEC >= 120 && COLLECT_LEASE_SEC <= 300);
+});
+
+await test("Steam verification is bounded and rotates oldest-verified known apps first", async () => {
+  const src = sourceById("steam-free")!;
+  const search = { items: Array.from({ length: 20 }, (_, i) => ({ name: "App " + (100 + i), logo: "https://cdn.akamai.steamstatic.com/steam/apps/" + (100 + i) + "/capsule.jpg" })) };
+  const known = new Map<string, number | null>([["100", now - 100], ["101", now - 1000]]);
+  const called: string[] = [];
+  const detail = (id: string) => ({ [id]: { success: true, data: { type: "game", name: "App " + id, price_overview: { currency: "ZAR", initial: 10000, discount_percent: 100 } } } });
+  await gather(src, now, async (url) => {
+    if (url === src.url) return new Response(JSON.stringify(search));
+    const id = /appids=(\\d+)/.exec(url)?.[1] ?? "";
+    called.push(id);
+    return new Response(JSON.stringify(detail(id)));
+  }, known);
+  assert.equal(called.length, STEAM_VERIFY_LIMIT);
+  assert.equal(called[0], "101", "least recently verified known app is checked first");
+  assert.equal(called[1], "100");
+  assert.deepEqual(called.slice(2), ["102", "103", "104"]);
 });
 
 await test("duplicates are skipped and the pending queue is capped", async () => {
