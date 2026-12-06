@@ -157,13 +157,15 @@ function renderDiscoverActivity(data, state) {
   ];
   const top = Array.isArray(data.top_30d) ? data.top_30d.slice(0, 10) : [];
   const categories = Array.isArray(data.categories_30d) ? data.categories_30d : [];
+  const sections = Array.isArray(data.sections_30d) ? data.sections_30d : categories.map(x => ({ ...x, section: x.category }));
+  const sectionNames = { mobile: "Mobile & Apps", "operating-systems": "Operating Systems", ai: "AI & Emerging Tools", gaming: "Gaming" };
   host.innerHTML = `
     <div class="an-kpis an-discover-kpis">${tiles.map(([label,value]) => `<article class="an-kpi"><header><span>${label}</span></header><strong class="an-kpi-val">${nf(value)}</strong><p class="an-kpi-sub">Last 30 days</p></article>`).join("")}</div>
     <p class="an-fine">Shares count completed native share-sheet actions. Link copies are separate. Neither reveals recipients, reposts or audience reach.</p>
     <h3 class="an-h3">Most engaged discoveries</h3>
     ${top.length ? `<div class="an-table-wrap"><table class="an-table"><thead><tr><th>Listing</th><th>Views</th><th>Clicks</th><th>Shares</th><th>Copies</th></tr></thead><tbody>${top.map(x => `<tr><td>${V.esc(x.title)}</td><td>${nf(x.views)}</td><td>${nf(x.clicks)}</td><td>${nf(x.shares)}</td><td>${nf(x.copies)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="cc-muted">No Discover engagement has been recorded yet.</p>`}
-    <h3 class="an-h3">Category performance</h3>
-    ${categories.length ? `<div class="an-table-wrap"><table class="an-table"><thead><tr><th>Category</th><th>Views</th><th>Clicks</th><th>Shares</th></tr></thead><tbody>${categories.map(x => `<tr><td>${V.esc(x.category)}</td><td>${nf(x.views)}</td><td>${nf(x.clicks)}</td><td>${nf(x.shares)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="cc-muted">Category activity will appear when listings receive views.</p>`}
+    <h3 class="an-h3">Editorial section performance</h3>
+    ${sections.length ? `<div class="an-table-wrap"><table class="an-table"><thead><tr><th>Section</th><th>Views</th><th>Clicks</th><th>Shares</th><th>Copies</th></tr></thead><tbody>${sections.map(x => `<tr><td>${V.esc(sectionNames[x.section] || x.section)}</td><td>${nf(x.views)}</td><td>${nf(x.clicks)}</td><td>${nf(x.shares)}</td><td>${nf(x.copies)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="cc-muted">Editorial section activity will appear when listings receive views.</p>`}
   `;
 }
 
