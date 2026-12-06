@@ -60,23 +60,25 @@
     field.style.position = "fixed"; field.style.opacity = "0"; document.body.appendChild(field);
     field.select(); var ok = false;
     try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-    field.remove(); if (ok) done();
+    field.remove(); if (ok) done(); return ok;
   }
-  function copyShareLink(item) {
-    var url = location.origin + detailHref(item), done = function () { track(item, "copy"); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url, done); });
-    else fallbackCopy(url, done);
+  function copyShareLink(item, button) {
+    var url = location.origin + detailHref(item);
+    function done() { track(item, "copy"); if (button) button.textContent = "Link copied"; }
+    function failed() { if (button) button.textContent = "Copy unavailable"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function () { if (!fallbackCopy(url, done)) failed(); });
+    else if (!fallbackCopy(url, done)) failed();
   }
   function shareButton(item) {
     var b = el("button", "dc-btn dc-share", "Share"); b.type = "button";
     b.addEventListener("click", function () {
       var url = location.origin + detailHref(item);
       if (navigator.share) {
-        // This records a share action initiated on Boztik, not confirmed recipients or reach.
-        track(item, "share");
+        // Count only when the native share sheet resolves; this still does not reveal recipients or reach.
         navigator.share({ title: item.title, text: item.summary || ("Discover " + item.title + " on Boztik"), url: url })
-          .catch(function (err) { if (!err || err.name !== "AbortError") copyShareLink(item); });
-      } else copyShareLink(item);
+          .then(function () { track(item, "share"); })
+          .catch(function (err) { if (!err || err.name !== "AbortError") copyShareLink(item, b); });
+      } else copyShareLink(item, b);
     });
     return b;
   }
