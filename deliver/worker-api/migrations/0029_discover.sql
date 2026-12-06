@@ -35,8 +35,10 @@ CREATE TABLE IF NOT EXISTS discover_items (
   published_at     INTEGER,
   updated_at       INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_discover_items_public ON discover_items(status, category, published_at);
+CREATE INDEX IF NOT EXISTS idx_discover_items_public ON discover_items(status, category, featured DESC, published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_discover_items_source ON discover_items(source_id, status);
+CREATE INDEX IF NOT EXISTS idx_discover_items_steam_verify ON discover_items(source_id, status, last_verified_at);
+CREATE INDEX IF NOT EXISTS idx_discover_items_steam_history ON discover_items(source_id, first_seen_at DESC);
 CREATE INDEX IF NOT EXISTS idx_discover_items_ends ON discover_items(status, ends_at);
 
 CREATE TABLE IF NOT EXISTS discover_sources (
@@ -49,7 +51,8 @@ CREATE TABLE IF NOT EXISTS discover_sources (
   last_new_count       INTEGER NOT NULL DEFAULT 0,
   next_due_at          INTEGER NOT NULL DEFAULT 0,
   enabled              INTEGER NOT NULL DEFAULT 1,
-  manual_at            INTEGER
+  manual_at            INTEGER,
+  lease_until          INTEGER
 );
 
 -- Anonymous daily counters. No visitor identifier, IP address or referrer is stored.
