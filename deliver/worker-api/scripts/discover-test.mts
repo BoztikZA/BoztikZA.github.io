@@ -138,7 +138,7 @@ await test("Discover has its own cron invocation, separate from Spotlight rotati
   }
   const tasks: Promise<unknown>[] = [];
   await runScheduled(
-    { cron: "5,15,25,35,45,55 * * * *", scheduledTime: now * 1000 } as any,
+    { cron: "* * * * *", scheduledTime: (Math.floor(now / 600) * 600 + 5 * 60) * 1000 } as any,
     env,
     { waitUntil: (task: Promise<unknown>) => tasks.push(task) } as any,
   );
