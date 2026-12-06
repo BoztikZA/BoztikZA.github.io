@@ -79,7 +79,7 @@
       var was = item.original_minor > (item.price_minor || 0) ? usdMoney(item.original_minor, rate) : "";
       if (was) p.appendChild(el("s", "", was));
       if (item.discount_percent && item.discount_percent < 100) p.appendChild(el("span", "", "  −" + item.discount_percent + "%"));
-      p.appendChild(el("small", "dc-price-note", "Converted to USD using daily reference rates from Frankfurter."));
+      if (currency !== "USD") p.appendChild(el("small", "dc-price-note", "Converted to USD using daily reference rates from Frankfurter."));
     });
     return p;
   }
