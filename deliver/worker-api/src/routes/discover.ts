@@ -152,14 +152,14 @@ async function listItems(request: Request, env: Env): Promise<Response> {
   const q = new URL(request.url).searchParams;
   const status = q.get("status") ?? "pending";
   const now = nowSec();
-  const where = status === "expiring" ? "status='published' AND ends_at>?1 AND ends_at<=?1+259200"
+  const where = status === "expiring" ? `${LIVE} AND ends_at>?5 AND ends_at<=?5+259200`
     : ["pending", "published", "rejected", "unpublished", "expired"].includes(status) ? "status=?2 AND ?1>0" : "";
   if (!where) throw new HttpError(422, "invalid_status", "Unknown status filter.");
   const stmt = env.DB.prepare(
     `SELECT d.*, (SELECT COUNT(*) FROM discover_items x WHERE x.id<>d.id AND (x.canonical_url=d.canonical_url OR lower(x.title)=lower(d.title))) AS duplicates
        FROM discover_items d WHERE ${where} ORDER BY ${status === "expiring" ? "ends_at ASC" : "first_seen_at DESC"} LIMIT 100`,
   );
-  const rows = (await (status === "expiring" ? stmt.bind(now) : stmt.bind(now, status)).all<Row>()).results ?? [];
+  const rows = (await (status === "expiring" ? stmt.bind(...liveArgs(now), now) : stmt.bind(now, status)).all<Row>()).results ?? [];
   return json({ ok: true, items: rows });
 }
 
