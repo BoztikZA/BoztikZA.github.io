@@ -378,16 +378,20 @@ await test("editorial news and release notes expire after 45 days and old record
   const oldExpiredDeal = insertItem(db, { status: "expired", source_id: "steam-deals", offer_type: "discount", updated_at: now - 91 * 86400 });
   const recentExpiredDeal = insertItem(db, { status: "expired", source_id: "steam-deals", offer_type: "discount", updated_at: now - 30 * 86400 });
   const manualExpiredDeal = insertItem(db, { status: "expired", source_id: "manual", offer_type: "discount", updated_at: now - 400 * 86400 });
-  db.raw.prepare("INSERT INTO discover_metrics_daily (item_id,day,views,clicks) VALUES (?, ?, 2, 1)").run(oldExpiredDeal.id, new Date((now - 90 * 86400) * 1000).toISOString().slice(0,10));
+  const editedExpiredDeal = insertItem(db, { status: "expired", source_id: "steam-deals", offer_type: "discount", edited: 1, updated_at: now - 400 * 86400 });
+  const addMetric = db.raw.prepare("INSERT INTO discover_metrics_daily (item_id,day,views,clicks) VALUES (?, ?, 2, 1)");
+  const metricDay = new Date((now - 90 * 86400) * 1000).toISOString().slice(0,10);
+  for (const item of [oldNews, oldRelease, oldExpiredDeal]) addMetric.run(item.id, metricDay);
   await expireAndPrune(env, now);
   assert.equal(row(db, oldExpiredDeal.id), undefined, "expired feed deal older than 90 days is pruned");
   assert.ok(row(db, recentExpiredDeal.id), "recent expired deal remains available for admin review");
   assert.ok(row(db, manualExpiredDeal.id), "manually entered record is protected");
+  assert.ok(row(db, editedExpiredDeal.id), "copy-edited expired feed record is protected");
 
   await expireAndPrune(env, now + 181 * 86400);
   assert.equal(row(db, oldNews.id), undefined, "editorial record is removed 180 days after expiry");
   assert.equal(row(db, oldRelease.id), undefined, "software release record is removed 180 days after expiry");
-  assert.equal((db.raw.prepare("SELECT COUNT(*) AS n FROM discover_metrics_daily WHERE item_id IN (?,?)").get(oldExpiredDeal.id, oldNews.id) as any).n, 0);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) AS n FROM discover_metrics_daily WHERE item_id IN (?,?,?)").get(oldExpiredDeal.id, oldNews.id, oldRelease.id) as any).n, 0);
 });
 
 await test("REGRESSION 3: open-ended offers without an end date expire under the documented policy; nothing invents a date", async () => {
