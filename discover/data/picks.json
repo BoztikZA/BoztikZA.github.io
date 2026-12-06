@@ -3,7 +3,7 @@
   "approvedPicks": [],
   "picks": [
     {
-      "slug": "darktable", "name": "darktable", "category": "useful-software", "type": "free_software", "pick": true,
+      "slug": "darktable", "held": true, "name": "darktable", "category": "useful-software", "type": "free_software", "pick": true,
       "url": "https://www.darktable.org/", "publisher": "darktable project",
       "title": "darktable: free, open-source raw photo developer",
       "description": "What darktable does, who it suits and its limits: a free GPL raw developer and photo workflow app with non-destructive editing.",
@@ -51,7 +51,7 @@
       "related": [["/guide-logo-file-formats.html", "Guide: logo file formats"], ["/guide-logo-design-brief.html", "Guide: writing a logo brief"]]
     },
     {
-      "slug": "keepassxc", "name": "KeePassXC", "category": "useful-software", "type": "free_software", "pick": true,
+      "slug": "keepassxc", "held": true, "name": "KeePassXC", "category": "useful-software", "type": "free_software", "pick": true,
       "url": "https://keepassxc.org/", "publisher": "KeePassXC Team",
       "title": "KeePassXC: free offline password manager",
       "description": "KeePassXC is a free, open-source password manager that keeps passwords in an encrypted file you control, on Windows, macOS and Linux.",
@@ -75,7 +75,7 @@
       "related": [["/learning/courses/cybersecurity-digital-safety/", "Free course: cybersecurity and digital safety"], ["/discover/item/keepassxc/", "Compare: KeePassXC, the offline option"]]
     },
     {
-      "slug": "squoosh", "name": "Squoosh", "category": "free-finds", "type": "free_resource", "pick": true,
+      "slug": "squoosh", "held": true, "name": "Squoosh", "category": "free-finds", "type": "free_resource", "pick": true,
       "url": "https://squoosh.app/", "publisher": "Google Chrome Labs",
       "title": "Squoosh: compress images in your browser without uploading them",
       "description": "Squoosh is a free browser image optimiser that processes images on your device so you can compare codecs before saving. It collects basic usage analytics.",

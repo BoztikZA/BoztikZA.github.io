@@ -83,6 +83,8 @@ function init() {
 
   function itemCard(item) {
     const act = async (patch, done, ask) => {
+      // Re-rendering the list would silently throw away anything typed into the edit form.
+      if (form.hasChanges() && !confirm("You have unsaved edits on this item. This action will discard them. Continue?")) return;
       if (ask && !confirm(ask)) return;
       try { await send(`items/${item.id}`, "PATCH", patch); say(done); go("candidates"); } catch (e) { say(`${item.title}: ${e.message}`, true); }
     };
@@ -90,6 +92,7 @@ function init() {
       await send(`items/${item.id}`, "PATCH", action ? { ...changes, action } : changes);
       say(action === "approve" ? "Published." : "Saved."); go("candidates");
     });
+    const editBox = h("details", {}, h("summary", { text: "Edit details" }), form);
     const flags = [item.featured && "Featured", item.editors_pick && "Editor's pick", item.sponsored && "Sponsored", item.affiliate && "Affiliate", item.auto_published && "Auto-published", item.availability !== "verified" && item.availability].filter(Boolean);
     const price = item.price_minor == null ? "" : ` · ${money(item.price_minor, item.currency)}${item.original_minor != null ? ` (was ${money(item.original_minor, item.currency)})` : ""}`;
     const url = httpsOnly(item.source_url);
@@ -104,13 +107,14 @@ function init() {
       item.source_excerpt ? h("details", {}, h("summary", { text: "Publisher's text (reference only, do not copy)" }), h("p", { class: "cc-muted", text: item.source_excerpt })) : null,
       url ? h("p", { class: "dm-url" }, h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: url })) : null,
       h("div", { class: "dm-actions" },
-        live ? null : button("Approve & publish", () => act({ action: "approve" }, "Published."), "dash-btn-primary"),
+        // Unsaved edits travel WITH the approval in one request, so the item is published exactly as it is shown on screen.
+        live ? null : button("Approve & publish", () => { if (form.hasChanges()) { editBox.open = true; form.submitWith("approve"); } else act({ action: "approve" }, "Published."); }, "dash-btn-primary"),
         live ? button(item.featured ? "Remove feature" : "Feature", () => act({ featured: !item.featured }, "Updated.")) : null,
         live ? button("Mark verified now", () => act({ action: "verify" }, "Verification time updated.")) : null,
         live ? button("Mark unavailable", () => act({ action: "unavailable" }, "Marked unavailable."), "dm-danger") : null,
         live ? button("Unpublish", () => act({ action: "unpublish" }, "Unpublished.", `Unpublish “${item.title}”?`), "dm-danger") : null,
         item.status === "pending" ? button("Reject", () => act({ action: "reject" }, "Rejected.", `Reject “${item.title}”?`), "dm-danger") : null),
-      h("details", {}, h("summary", { text: "Edit details" }), form));
+      editBox);
   }
 
   /** One form for both editing and manual creation. Only changed fields are submitted when editing. */
@@ -140,12 +144,16 @@ function init() {
       check("editors_pick", "Editor's pick"), check("sponsored", "Sponsored (shown as such)"), check("affiliate", "Affiliate link (disclosed)"),
     ];
     const error = h("p", { class: "dm-error", role: "alert" });
-    const go_ = async (action) => {
+    const collect = () => {
       const changes = {};
       for (const f of fields) {
         const current = f.control.type === "checkbox" ? f.control.checked : f.control.value;
         if (creating ? current !== "" : current !== f.initial) changes[f.key] = f.read(f.control);
       }
+      return changes;
+    };
+    const go_ = async (action) => {
+      const changes = collect();
       error.textContent = "";
       form.querySelectorAll("button").forEach((b) => (b.disabled = true));
       try { await submit(changes, action); } catch (e) { error.textContent = e.message; }
@@ -154,6 +162,8 @@ function init() {
     const form = h("form", { class: "dm-form", onsubmit: (e) => { e.preventDefault(); go_(); } }, parts, error,
       h("div", { class: "dm-actions dm-wide" }, h("button", { type: "submit", class: "dash-btn dash-btn-primary", text: creating ? "Save as pending" : "Save changes" }),
         !creating && item.status !== "published" ? button("Save & publish", () => { if (form.reportValidity()) go_("approve"); }) : null));
+    form.hasChanges = () => Object.keys(collect()).length > 0;
+    form.submitWith = (action) => { if (form.reportValidity()) return go_(action); };
     return form;
   }
 

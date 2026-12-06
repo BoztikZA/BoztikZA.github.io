@@ -11,6 +11,11 @@ const data = JSON.parse(readFileSync(join(root, "discover/data/picks.json"), "ut
 // "pick": true only PROPOSES an Editor's pick. It is shown publicly only when its slug is also listed in "approvedPicks",
 // which is edited by the site owner and nobody else.
 const approved = new Set<string>(data.approvedPicks ?? []);
+// "held": true keeps a library entry completely out of the public site (no page, listing, sitemap entry or related link)
+// until the site owner has reviewed and approved it. Held items are dropped here, before anything is generated.
+const heldPaths = new Set<string>(data.picks.filter((p: any) => p.held === true).map((p: any) => `/discover/item/${p.slug}/`));
+data.picks = data.picks.filter((p: any) => p.held !== true);
+for (const p of data.picks) p.related = p.related.filter(([u]: [string, string]) => !heldPaths.has(u));
 const isPick = (p: any) => p.pick === true && approved.has(p.slug);
 const SITE = "https://www.boztik.com";
 const CSS_V = "1", JS_V = "1";

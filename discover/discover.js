@@ -19,7 +19,15 @@
   }
   function track(item, type) {
     if (optedOut()) return;
-    var body = JSON.stringify({ id: item.id, type: type, featured: !!item.featured });
+    // A view counts once per listing per browser tab session; a click is ignored if repeated within 3 seconds.
+    var key = "dc:" + type + ":" + item.id, stamp = Date.now();
+    try {
+      var last = Number(sessionStorage.getItem(key) || 0);
+      if (type === "view" ? last : stamp - last < 3000) return;
+      sessionStorage.setItem(key, String(stamp));
+    } catch (e) { /* storage unavailable: the server still counts each event id once */ }
+    var eid = ""; try { var a = new Uint8Array(12); crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) eid += ("0" + a[i].toString(16)).slice(-2); } catch (e) { eid = (stamp.toString(16) + Math.random().toString(16).slice(2)).replace(/[^a-f0-9]/g, "").padEnd(16, "0").slice(0, 24); }
+    var body = JSON.stringify({ id: item.id, type: type, featured: !!item.featured, eid: eid });
     try { fetch(API + "/event", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body, keepalive: true, credentials: "omit" }).catch(function () {}); } catch (e) { /* never block the click */ }
   }
   function outbound(item, label) {

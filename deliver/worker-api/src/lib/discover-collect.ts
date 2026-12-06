@@ -96,7 +96,33 @@ export const newItemId = () => `dc-${crypto.randomUUID().replace(/-/g, "").slice
 
 /** Inserts new candidates and refreshes verification facts on known ones. Administrator copy is never overwritten,
  *  and rejected / unpublished items stay that way however often the source repeats them. */
-export async function storeCandidates(env: Env, source: SourceDef, found: Candidate[], now: number): Promise<number> {
+/** Steam gives no promotion id or window, so identity is inferred from sightings. An app seen again within this gap of its last
+ *  sighting is the SAME promotion (a repeated feed entry, or a collector outage): it updates the existing item. An app that has been
+ *  absent longer than this and then returns is a NEW promotion and becomes a new item under `steam-free:<app>:<first-seen time>`, so a
+ *  future giveaway is never suppressed by an old one. An administrator's reject/unpublish applies to the promotion they decided on. */
+export const STEAM_NEW_PROMOTION_GAP_SEC = 7 * 86400;
+
+async function resolveSteamPromotions(env: Env, found: Candidate[], now: number): Promise<Candidate[]> {
+  const bases = found.filter((c) => /^steam-free:\d+$/.test(c.dedupeKey));
+  if (!bases.length) return found;
+  const rows = (await env.DB.prepare(
+    "SELECT dedupe_key, last_verified_at, first_seen_at FROM discover_items WHERE dedupe_key LIKE 'steam-free:%' ORDER BY first_seen_at DESC LIMIT 500",
+  ).all<{ dedupe_key: string; last_verified_at: number | null; first_seen_at: number }>()).results ?? [];
+  const newest = new Map<string, { key: string; seen: number }>();
+  for (const r of rows) {
+    const base = /^(steam-free:\d+)/.exec(r.dedupe_key)?.[1];
+    if (base && !newest.has(base)) newest.set(base, { key: r.dedupe_key, seen: r.last_verified_at ?? r.first_seen_at });
+  }
+  return found.map((c) => {
+    if (!/^steam-free:\d+$/.test(c.dedupeKey)) return c;
+    const prev = newest.get(c.dedupeKey);
+    if (!prev) return c;
+    return now - prev.seen < STEAM_NEW_PROMOTION_GAP_SEC ? { ...c, dedupeKey: prev.key } : { ...c, dedupeKey: `${c.dedupeKey}:${now}` };
+  });
+}
+
+export async function storeCandidates(env: Env, source: SourceDef, foundRaw: Candidate[], now: number): Promise<number> {
+  const found = source.kind === "steam-free" ? await resolveSteamPromotions(env, foundRaw, now) : foundRaw;
   const unique = [...new Map(found.map((c) => [c.dedupeKey, c])).values()].slice(0, 20);
   if (!unique.length) return 0;
   const marks = unique.map(() => "?").join(",");
@@ -196,6 +222,7 @@ export async function expireAndPrune(env: Env, now = nowSec()): Promise<void> {
     // Anything entered by hand (source "manual") or touched by an administrator (edited=1) is never deleted here.
     env.DB.prepare("DELETE FROM discover_items WHERE status='pending' AND published_at IS NULL AND source_id<>'manual' AND edited=0 AND (first_seen_at<?1 OR (ends_at IS NOT NULL AND ends_at<=?2))").bind(now - 21 * 86400, now),
     env.DB.prepare("DELETE FROM discover_items WHERE status='rejected' AND published_at IS NULL AND source_id<>'manual' AND edited=0 AND updated_at<?1").bind(now - 90 * 86400),
+    env.DB.prepare("DELETE FROM discover_event_seen WHERE seen_at<?1").bind(now - 2 * 86400),
     env.DB.prepare("DELETE FROM discover_metrics_daily WHERE day<?1").bind(new Date((now - 400 * 86400) * 1000).toISOString().slice(0, 10)),
   ]);
 }

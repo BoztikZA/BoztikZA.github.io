@@ -24,7 +24,9 @@ export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Dat
 /** The minute cron rotates Spotlight; the 10-minute cron runs heavier maintenance. */
 export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
   if (event.cron === "* * * * *" && new Date(event.scheduledTime).getUTCMinutes() % 10 !== 0) {
-    // Discover collects on its own minute (:05, :15 ...) so it never shares a CPU/query budget with maintenance.
+    // Discover collects on minutes ending in 5 (:05, :15 ...), so it never coincides with the heavier 10-minute maintenance run (:00, :10 ...).
+    // It does share this invocation with the Spotlight rotation below: each task has its own catch handler, so one failing cannot stop
+    // the other, but they draw on the same per-invocation CPU and subrequest budget.
     if (new Date(event.scheduledTime).getUTCMinutes() % 10 === 5) {
       ctx.waitUntil(runDiscoverTick(env).then(result => {
         if (result) console.log("discover collection", JSON.stringify(result));

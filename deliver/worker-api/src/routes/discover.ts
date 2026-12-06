@@ -65,7 +65,11 @@ async function recordEvent(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request, 1024);
   const id = typeof body.id === "string" && /^dc-[a-f0-9]{20}$/.test(body.id) ? body.id : "";
   const type = body.type === "view" || body.type === "click" ? body.type : "";
-  if (!id || !type) throw new HttpError(422, "invalid_event", "Unknown event.");
+  const eventId = typeof body.eid === "string" && /^[a-f0-9]{16,32}$/.test(body.eid) ? body.eid : "";
+  if (!id || !type || !eventId) throw new HttpError(422, "invalid_event", "Unknown event.");
+  // One random id per event: a retry, a double delivery or a replayed request carries the same id and is counted once.
+  const first = await env.DB.prepare("INSERT OR IGNORE INTO discover_event_seen (event_id, seen_at) VALUES (?1, ?2)").bind(eventId, nowSec()).run();
+  if ((first.meta.changes ?? 0) === 0) return json({ ok: true, counted: false, duplicate: true });
   const day = new Date((nowSec() + Number(env.ANALYTICS_UTC_OFFSET_MINUTES ?? 120) * 60) * 1000).toISOString().slice(0, 10);
   const featured = type === "click" && body.featured === true ? 1 : 0;
   // INSERT ... SELECT means unknown or unpublished ids create no rows at all.
@@ -96,15 +100,17 @@ export function handleDiscoverAdmin(request: Request, path: string, env: Env): P
 async function overview(env: Env): Promise<Response> {
   const now = nowSec();
   const since = new Date((now - 30 * 86400) * 1000).toISOString().slice(0, 10);
-  const [counts, sources, categories, top] = await Promise.all([
+  const [counts, live, sources, categories, top] = await Promise.all([
     env.DB.prepare(
-      `SELECT COALESCE(SUM(status='published' AND (ends_at IS NULL OR ends_at>?1)),0) AS active,
-              COALESCE(SUM(status='pending'),0) AS pending,
+      `SELECT COALESCE(SUM(status='pending'),0) AS pending,
               COALESCE(SUM(status='pending' AND first_seen_at>?2),0) AS new_candidates,
-              COALESCE(SUM(status='published' AND ends_at>?1 AND ends_at<=?3),0) AS expiring_soon,
               COALESCE(SUM(status='expired' OR (status='published' AND ends_at<=?1)),0) AS expired
          FROM discover_items`,
-    ).bind(now, now - 86400, now + 72 * 3600).first<Row>(),
+    ).bind(now, now - 86400).first<Row>(),
+    // "Active" and "expiring soon" count only what visitors can actually see: the same LIVE rule as the public list, so
+    // unavailable, unconfirmed (stale or lapsed) and old-news items are excluded.
+    env.DB.prepare(`SELECT COUNT(*) AS active, COALESCE(SUM(ends_at IS NOT NULL AND ends_at<=?5),0) AS expiring_soon FROM discover_items WHERE ${LIVE}`)
+      .bind(...liveArgs(now), now + 72 * 3600).first<Row>(),
     env.DB.prepare("SELECT * FROM discover_sources").all<Row>(),
     env.DB.prepare(
       `SELECT i.category, SUM(m.views) AS views, SUM(m.clicks) AS clicks FROM discover_metrics_daily m JOIN discover_items i ON i.id=m.item_id
@@ -126,7 +132,7 @@ async function overview(env: Env): Promise<Response> {
       seen: r.last_seen_count ?? 0, added: r.last_new_count ?? 0, next_due_at: r.next_due_at ?? null };
   });
   const totals = (categories.results ?? []).reduce((t, c) => ({ views: t.views + c.views, clicks: t.clicks + c.clicks }), { views: 0, clicks: 0 });
-  return json({ ok: true, counts, totals_30d: totals, categories_30d: categories.results ?? [], top_30d: top.results ?? [], sources: sourceList,
+  return json({ ok: true, counts: { ...counts, active: live?.active ?? 0, expiring_soon: live?.expiring_soon ?? 0 }, totals_30d: totals, categories_30d: categories.results ?? [], top_30d: top.results ?? [], sources: sourceList,
     last_success_at: Math.max(0, ...sourceList.map((s) => s.last_success_at ?? 0)) || null });
 }
 

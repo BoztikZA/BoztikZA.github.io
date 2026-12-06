@@ -62,3 +62,11 @@ CREATE TABLE IF NOT EXISTS discover_metrics_daily (
   PRIMARY KEY (item_id, day)
 );
 CREATE INDEX IF NOT EXISTS idx_discover_metrics_day ON discover_metrics_daily(day);
+
+-- Random per-event ids sent by the page, kept for two days only so a retry or duplicate delivery of the SAME event is counted once.
+-- The id is random, not derived from the visitor, and is removed by the nightly clean-up.
+CREATE TABLE IF NOT EXISTS discover_event_seen (
+  event_id TEXT PRIMARY KEY,
+  seen_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_discover_event_seen_at ON discover_event_seen(seen_at);

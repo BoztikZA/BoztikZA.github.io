@@ -192,7 +192,8 @@ await test("events count only published items, reject foreign origins, and appea
   const { env } = await makeEnv();
   await collectSource(env, sourceById("epic-free")!, now, fetcherFor(epicBody(epicElement())));
   const id = (await items(env))[0].id;
-  const send = (body: unknown, origin = "https://www.boztik.com") => pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain", Origin: origin }, body: JSON.stringify(body) });
+  let seq = 0;
+  const send = (body: any, origin = "https://www.boztik.com") => pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain", Origin: origin }, body: JSON.stringify({ eid: "a1b2c3d4e5f6" + String(++seq).padStart(6, "0"), ...body }) });
   assert.equal(((await (await send({ id, type: "click" })).json()) as any).counted, true);
   assert.equal(((await (await send({ id: "dc-" + "0".repeat(20), type: "view" })).json()) as any).counted, false);
   assert.equal((await send({ id, type: "click" }, "https://evil.example")).status, 403);
@@ -359,7 +360,7 @@ await test("admin cannot blank an item's title", async () => {
 await test("Editor's Picks stay unpublished by default: nothing approved, no badge, page noindex and out of the sitemap", () => {
   const picks = JSON.parse(readSite("discover/data/picks.json"));
   assert.deepEqual(picks.approvedPicks, []);
-  for (const f of ["discover/index.html", "discover/editors-picks/index.html", "discover/item/darktable/index.html", "discover/item/keepassxc/index.html", "discover/item/squoosh/index.html"]) {
+  for (const f of ["discover/index.html", "discover/editors-picks/index.html"]) {
     assert.ok(existsSync(new URL(f, ROOT)), f + " exists");
     assert.ok(!readSite(f).includes("dc-badge--pick"), "no pick badge on " + f);
   }
@@ -369,19 +370,110 @@ await test("Editor's Picks stay unpublished by default: nothing approved, no bad
   assert.ok(!readSite("sitemap.xml").includes("/discover/editors-picks/"));
 });
 
-await test("KeePassXC and Squoosh wording: no unverified licence version; Squoosh discloses analytics", () => {
-  const kp = readSite("discover/item/keepassxc/index.html"), sq = readSite("discover/item/squoosh/index.html");
-  assert.ok(!/GPLv3|GPL v3|GPL-3/.test(kp));
-  assert.match(kp, /open-source/i);
-  assert.match(sq, /analytics/i);
-  assert.match(sq, /Google Chrome Labs/);
-  assert.ok(!/never (sends|uploads)|no analytics/i.test(sq));
+await test("darktable, KeePassXC and Squoosh are held back: no page, listing, sitemap entry or link anywhere on the public site", () => {
+  const picks = JSON.parse(readSite("discover/data/picks.json"));
+  for (const slug of ["darktable", "keepassxc", "squoosh"]) {
+    assert.equal(picks.picks.find((p: any) => p.slug === slug)?.held, true, slug + " is flagged held");
+    assert.ok(!existsSync(new URL(`discover/item/${slug}/index.html`, ROOT)), slug + " page must not exist");
+  }
+  for (const f of ["sitemap.xml", "discover/index.html", "discover/free-finds/index.html", "discover/useful-software/index.html", "discover/editors-picks/index.html",
+    ...["bitwarden", "gimp", "inkscape", "krita", "photopea"].map((s) => `discover/item/${s}/index.html`)]) {
+    const t = readSite(f);
+    assert.ok(!/\/discover\/item\/(darktable|keepassxc|squoosh)\//.test(t), "no link to a held item in " + f);
+    if (f !== "discover/item/krita/index.html") assert.ok(!/KeePassXC|Squoosh|darktable/.test(t), "no mention in " + f);
+  }
 });
 
 await test("homepage showcase CSS only stacks slides when JavaScript is running (html.js), never keyed to a late class", () => {
   const css = readSite("homepage-showcase.css");
   assert.match(css, /html\.js \.homepage \.showcase/);
   assert.ok(!/\.homepage \.showcase\.is-ready/.test(css), "layout must not depend on .is-ready");
+});
+
+
+// ---------------------------------------------------------------------------------------------------------------
+// Second review round: admin integrity, analytics integrity, Steam promotion identity.
+// ---------------------------------------------------------------------------------------------------------------
+import { STEAM_NEW_PROMOTION_GAP_SEC } from "../src/lib/discover-collect.ts";
+
+await test("Approve with unsaved edits: edits and approval are applied together to the latest saved version", async () => {
+  const { env, db } = await makeEnv();
+  const it = insertItem(db, { source_id: "manual", auto_published: 0, status: "pending", published_at: null, title: "Old title", offer_type: "free_software", category: "useful-software" });
+  db.raw.prepare("UPDATE discover_items SET summary='Saved summary that is comfortably longer than forty characters.' WHERE id=?").run(it.id);
+  // Another admin tab saved a newer summary in the meantime; the edit below only touches the title.
+  db.raw.prepare("UPDATE discover_items SET summary='Newest saved summary, written in another tab, long enough to publish.' WHERE id=?").run(it.id);
+  const res = await admin(env, "PATCH", "items/" + it.id, { title: "Edited title", action: "approve" });
+  assert.equal(res.status, 200);
+  const r = row(db, it.id);
+  assert.equal(r.title, "Edited title", "unsaved edit was kept");
+  assert.equal(r.status, "published");
+  assert.match(r.summary, /^Newest saved summary/, "fields not edited keep the latest saved value");
+  assert.equal(r.edited, 1);
+  // An invalid edit refuses the approval and publishes nothing.
+  const bad = insertItem(db, { source_id: "manual", auto_published: 0, status: "pending", published_at: null, offer_type: "free_software", category: "useful-software" });
+  assert.equal((await admin(env, "PATCH", "items/" + bad.id, { title: "", action: "approve" })).status, 422);
+  assert.equal(row(db, bad.id).status, "pending");
+});
+
+await test("overview 'Active' counts only items visitors can see", async () => {
+  const { env, db } = await makeEnv();
+  const shown = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software" });
+  const hiddenUnavailable = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software" });
+  db.raw.prepare("UPDATE discover_items SET availability='unavailable' WHERE id=?").run(hiddenUnavailable.id);
+  insertItem(db, { last_verified_at: now - VERIFY_STALE_SEC - 100 });                                   // auto item not re-verified
+  insertItem(db, { source_id: "manual", auto_published: 0, last_verified_at: now - MANUAL_CONFIRM_SEC - 100 }); // lapsed open-ended
+  insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "news", category: "tech-news", published_at: now - 50 * 86400 }); // old news
+  const publicCount = (await items(env)).length;
+  const active = ((await (await admin(env, "GET", "overview")).json()) as any).counts.active;
+  assert.equal(publicCount, 1);
+  assert.equal(active, publicCount, "Active equals what the public API shows");
+  assert.ok(shown.id);
+});
+
+await test("ANALYTICS: duplicate, retried or replayed events are counted once; missing event id is rejected", async () => {
+  const { env, db } = await makeEnv();
+  const it = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software" });
+  const post = (body: any) => pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain", Origin: "https://www.boztik.com" }, body: JSON.stringify(body) });
+  const ev = { id: it.id, type: "click", eid: "deadbeefdeadbeef01" };
+  assert.equal(((await (await post(ev)).json()) as any).counted, true);
+  for (let i = 0; i < 5; i++) assert.equal(((await (await post(ev)).json()) as any).counted, false, "replay " + i);
+  assert.equal(((await (await post({ ...ev, type: "view" })).json()) as any).counted, false, "same id cannot be reused for another type");
+  assert.equal((await post({ id: it.id, type: "click" })).status, 422, "no event id");
+  assert.equal((await post({ ...ev, eid: "not hex!" })).status, 422);
+  const m = db.raw.prepare("SELECT SUM(clicks) c, SUM(views) v FROM discover_metrics_daily").get() as any;
+  assert.deepEqual([m.c, m.v], [1, 0]);
+  // Event ids are forgotten after two days.
+  db.raw.prepare("UPDATE discover_event_seen SET seen_at=?").run(now - 3 * 86400);
+  await expireAndPrune(env, now);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_event_seen").get() as any).n, 0);
+});
+
+await test("Steam: a repeated sighting is the same promotion; a return after a long gap is a new one and is not suppressed", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("steam-free")!;
+  const search = { items: [{ name: "A", logo: "https://x/steam/apps/2001/capsule.jpg" }] };
+  const detail = { "2001": { success: true, data: { type: "game", name: "A Game", price_overview: { currency: "ZAR", initial: 10000, discount_percent: 100 } } } };
+  const fetcher = async (url: string) => new Response(JSON.stringify(url.includes("appdetails") ? detail : search));
+  assert.equal((await collectSource(env, src, now, fetcher as any)).added, 1);
+  assert.equal((await collectSource(env, src, now + 6 * 3600, fetcher as any)).added, 0, "repeat sighting");
+  assert.equal((await collectSource(env, src, now + 3 * 86400, fetcher as any)).added, 0, "still the same promotion after an outage");
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items").get() as any).n, 1);
+  // The promotion ends (item expires), and the app is free again weeks later.
+  await expireAndPrune(env, now + 3 * 86400 + 5 * 86400);
+  const later = now + 3 * 86400 + STEAM_NEW_PROMOTION_GAP_SEC + 86400;
+  await expireAndPrune(env, later);
+  assert.equal((await collectSource(env, src, later, fetcher as any)).added, 1, "new promotion becomes a new item");
+  const rows = db.raw.prepare("SELECT dedupe_key, status FROM discover_items ORDER BY first_seen_at").all() as any[];
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].status, "expired");
+  assert.equal(rows[1].status, "published");
+  // Repeated sightings of the new promotion keep updating it.
+  assert.equal((await collectSource(env, src, later + 6 * 3600, fetcher as any)).added, 0);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items").get() as any).n, 2);
+  // A rejected promotion stays rejected while it is still running.
+  db.raw.prepare("UPDATE discover_items SET status='rejected' WHERE status='published'").run();
+  await collectSource(env, src, later + 12 * 3600, fetcher as any);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='published'").get() as any).n, 0);
 });
 
 console.log(`\n${passed} passed, 0 failed`);

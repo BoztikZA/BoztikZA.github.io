@@ -38,3 +38,16 @@ html.js .homepage .showcase__controls[hidden]{display:flex;visibility:hidden}
 @media (max-width:900px){.homepage .showcase__slide{grid-template-columns:minmax(0,1fr);align-content:start;gap:22px}.homepage .showcase__visual{order:-1;max-width:640px;width:100%}.homepage .showcase__tab{flex:1 1 0}.homepage .showcase__pause{margin-left:0}}
 @media (max-width:480px){.homepage .showcase__points{display:none}.homepage .showcase__cta .hm-btn{flex:1 1 100%;justify-content:center;text-align:center}.homepage .showcase__visual figcaption{display:none}}
 @media (prefers-reduced-motion:reduce){html.js .homepage .showcase .showcase__slide,html.js .homepage .showcase .showcase__slide.is-active{transition:none}}
+
+/* FAILSAFE: if home-showcase.js never starts (blocked, 404, error), a short inline script marks the section data-showcase-failed
+   and both slides simply read one after the other, exactly as they do without JavaScript. */
+html.js .homepage .showcase[data-showcase-failed] .showcase__stage{gap:48px}
+html.js .homepage .showcase[data-showcase-failed] .showcase__slide{grid-area:auto;opacity:1;visibility:visible;transition:none}
+
+/* DESKTOP HEADER: site.js regroups the navigation into dropdowns after first paint, which shrinks a two-row link bar (111px)
+   to its final 83px and moved the whole page. Until the groups exist, hold the header at its final height; the hold is
+   released automatically after 2.5s so a failed script can never leave the navigation clipped. */
+@media (min-width:1201px){
+  html.js .homepage header:not(:has(.nav-group)){max-height:83px;overflow:hidden;animation:header-hold-release 0s linear 2.5s forwards}
+}
+@keyframes header-hold-release{to{max-height:none;overflow:visible}}
