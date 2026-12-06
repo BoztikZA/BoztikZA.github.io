@@ -246,7 +246,7 @@ await test("news candidates receive an editable, non-copied suggested summary an
   assert.equal(saved.summary, draft, "server fallback persists the same suggested draft");
 });
 
-await test("editorial rules: news needs an original summary; edits survive recollection; rejected stays rejected", async () => {
+await test("editorial rules: news receives a draft; copied publisher text is rejected; edits survive recollection", async () => {
   const { env, db } = await makeEnv();
   const src = sourceById("news-bleeping")!;
   const excerpt = "A long publisher description that easily exceeds the eighty character minimum for a news summary field.";
@@ -254,7 +254,10 @@ await test("editorial rules: news needs an original summary; edits survive recol
   await collectSource(env, src, now, fetcherFor(feed));
   const id = (db.raw.prepare("SELECT id FROM discover_items").get() as any).id;
   assert.equal((await items(env)).length, 0);
-  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve" })).status, 422);
+  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve" })).status, 200, "blank news copy is populated from a reviewable draft");
+  const generated = db.raw.prepare("SELECT summary FROM discover_items WHERE id=?").get(id) as any;
+  assert.ok(generated.summary.length >= 80);
+  assert.notEqual(generated.summary, excerpt);
   assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: excerpt })).status, 422);
   assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: "My own explanation of why this development matters to people who edit and share photos online." })).status, 200);
   const list = await items(env);
