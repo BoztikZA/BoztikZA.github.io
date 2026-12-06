@@ -3,14 +3,13 @@ import type { Env } from "../types";
 import { HttpError } from "../types";
 import { requireSession } from "../lib/auth";
 import { nowSec } from "../lib/db";
-import { MANUAL_COOLDOWN_SEC, MANUAL_CONFIRM_SEC, collectSource, isLapsedOpenEnded, lapsedOpenEndedSql, newItemId, slugify } from "../lib/discover-collect";
+import { EDITORIAL_MAX_AGE_SEC, MANUAL_COOLDOWN_SEC, MANUAL_CONFIRM_SEC, collectSource, isLapsedOpenEnded, isStaleEditorial, lapsedOpenEndedSql, newItemId, slugify } from "../lib/discover-collect";
 import { CATEGORIES, OFFER_TYPES, SOURCES, canonicalUrl, safeHttpsUrl, safeImageUrl, sourceById } from "../lib/discover-sources";
 import { allowedOrigins, checkPublicRate, error, json, readJson, requireIngestBody, requireJson, wrap } from "./util";
 
 type Row = Record<string, any>;
 /** A time-limited free offer that has not been re-confirmed within this window is hidden rather than shown as current. */
 export const VERIFY_STALE_SEC = 48 * 3600;
-const NEWS_MAX_AGE_SEC = 45 * 86400;
 const MIN_NEWS_SUMMARY = 80;
 const MIN_SUMMARY = 40;
 
@@ -24,9 +23,9 @@ const publicDto = (r: Row) => ({
 
 const LIVE = `status='published' AND availability<>'unavailable' AND (ends_at IS NULL OR ends_at>?1)
   AND NOT (auto_published=1 AND edited=0 AND COALESCE(last_verified_at,0)<?2)
-  AND NOT (offer_type='news' AND COALESCE(published_at,0)<?3)
+  AND NOT ((offer_type='news' OR source_id LIKE 'release-%') AND COALESCE(published_at,0)<?3)
   AND NOT ${lapsedOpenEndedSql("?2", "?4")}`;
-const liveArgs = (now: number) => [now, now - VERIFY_STALE_SEC, now - NEWS_MAX_AGE_SEC, now - MANUAL_CONFIRM_SEC];
+const liveArgs = (now: number) => [now, now - VERIFY_STALE_SEC, now - EDITORIAL_MAX_AGE_SEC, now - MANUAL_CONFIRM_SEC];
 /** Newest items of EACH category, so a busy category can never push the others out of the list. */
 const PER_CATEGORY_LIMIT = 40;
 
@@ -48,7 +47,7 @@ export function handleDiscoverPublic(request: Request, path: string, env: Env): 
       const row = await env.DB.prepare("SELECT * FROM discover_items WHERE slug=?").bind(slug).first<Row>();
       // Drafts and rejected candidates do not exist publicly. Finished offers say so, without a claim link.
       if (!row || !row.published_at || row.status === "pending" || row.status === "rejected" || row.status === "unpublished") return error("Not found", 404);
-      const ended = row.status === "expired" || (row.ends_at !== null && row.ends_at <= now);
+      const ended = row.status === "expired" || (row.ends_at !== null && row.ends_at <= now) || isStaleEditorial(row as any, now);
       const stale = !ended && ((row.auto_published === 1 && row.edited === 0 && (row.last_verified_at ?? 0) < now - VERIFY_STALE_SEC) || isLapsedOpenEnded(row as any, now));
       const related = (await env.DB.prepare(`SELECT * FROM discover_items WHERE ${LIVE} AND category=?5 AND id<>?6 ORDER BY published_at DESC LIMIT 3`)
         .bind(...liveArgs(now), row.category, row.id).all<Row>()).results ?? [];
@@ -115,9 +114,9 @@ async function overview(env: Env): Promise<Response> {
     env.DB.prepare(
       `SELECT COALESCE(SUM(status='pending'),0) AS pending,
               COALESCE(SUM(status='pending' AND first_seen_at>?2),0) AS new_candidates,
-              COALESCE(SUM(status='expired' OR (status='published' AND ends_at<=?1)),0) AS expired
+              COALESCE(SUM(status='expired' OR (status='published' AND ends_at<=?1) OR (status='published' AND (offer_type='news' OR source_id LIKE 'release-%') AND COALESCE(published_at,0)<?3)),0) AS expired
          FROM discover_items`,
-    ).bind(now, now - 86400).first<Row>(),
+    ).bind(now, now - 86400, now - EDITORIAL_MAX_AGE_SEC).first<Row>(),
     // "Active" and "expiring soon" count only what visitors can actually see: the same LIVE rule as the public list, so
     // unavailable, unconfirmed (stale or lapsed) and old-news items are excluded.
     env.DB.prepare(`SELECT COUNT(*) AS active, COALESCE(SUM(ends_at IS NOT NULL AND ends_at<=?5),0) AS expiring_soon FROM discover_items WHERE ${LIVE}`)
