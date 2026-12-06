@@ -37,7 +37,16 @@ function init() {
   const card = (title, ...kids) => h("article", { class: "cc-card dm-card" }, h("div", { class: "cc-card-head" }, h("h3", { text: title })), ...kids);
   const table = (heads, rows) => h("div", { class: "dm-tablewrap" }, h("table", { class: "dm-table" }, h("thead", {}, h("tr", {}, heads.map((x) => h("th", { scope: "col", text: x })))), h("tbody", {}, rows.length ? rows : h("tr", {}, h("td", { colspan: heads.length, class: "cc-muted", text: "Nothing to show yet." })))));
   const row = (cells) => h("tr", {}, cells.map((c) => h("td", {}, c)));
-  const button = (text, onclick, extra = "") => h("button", { type: "button", class: `dash-btn dash-compact ${extra}`, text, onclick });
+  // Bind button actions directly rather than routing callbacks through generic attribute handling.
+  // This keeps every manager action reliably clickable and gives the caller the real click event.
+  const button = (text, onclick, extra = "") => {
+    const el = h("button", { type: "button", class: `dash-btn dash-compact ${extra}`, text });
+    el.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (!el.disabled && typeof onclick === "function") onclick(event);
+    });
+    return el;
+  };
 
   const views = { overview, candidates, add, sources, analytics };
   const nav = h("div", { class: "dm-nav", role: "group", "aria-label": "Discover sections" });
@@ -82,11 +91,21 @@ function init() {
   }
 
   function itemCard(item) {
-    const act = async (patch, done, ask) => {
+    const act = async (patch, done, ask, control) => {
       // Re-rendering the list would silently throw away anything typed into the edit form.
       if (form.hasChanges() && !confirm("You have unsaved edits on this item. This action will discard them. Continue?")) return;
       if (ask && !confirm(ask)) return;
-      try { await send(`items/${item.id}`, "PATCH", patch); say(done); go("candidates"); } catch (e) { say(`${item.title}: ${e.message}`, true); }
+      const originalLabel = control?.textContent;
+      if (control) { control.disabled = true; control.textContent = "Working…"; }
+      say(patch.action === "approve" ? "Publishing item…" : "Saving change…");
+      try {
+        await send(`items/${item.id}`, "PATCH", patch);
+        say(done);
+        go("candidates");
+      } catch (e) {
+        say(`${item.title}: ${e.message}`, true);
+        if (control?.isConnected) { control.disabled = false; control.textContent = originalLabel; }
+      }
     };
     const form = editForm(item, async (changes, action) => {
       await send(`items/${item.id}`, "PATCH", action ? { ...changes, action } : changes);
@@ -108,12 +127,25 @@ function init() {
       url ? h("p", { class: "dm-url" }, h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: url })) : null,
       h("div", { class: "dm-actions" },
         // Unsaved edits travel WITH the approval in one request, so the item is published exactly as it is shown on screen.
-        live ? null : button("Approve & publish", () => { if (form.hasChanges()) { editBox.open = true; form.submitWith("approve"); } else act({ action: "approve" }, "Published."); }, "dash-btn-primary"),
-        live ? button(item.featured ? "Remove feature" : "Feature", () => act({ featured: !item.featured }, "Updated.")) : null,
-        live ? button("Mark verified now", () => act({ action: "verify" }, "Verification time updated.")) : null,
-        live ? button("Mark unavailable", () => act({ action: "unavailable" }, "Marked unavailable."), "dm-danger") : null,
-        live ? button("Unpublish", () => act({ action: "unpublish" }, "Unpublished.", `Unpublish “${item.title}”?`), "dm-danger") : null,
-        item.status === "pending" ? button("Reject", () => act({ action: "reject" }, "Rejected.", `Reject “${item.title}”?`), "dm-danger") : null),
+        live ? null : button("Approve & publish", (event) => {
+          const control = event.currentTarget;
+          if (form.hasChanges()) {
+            editBox.open = true;
+            say("Publishing item…");
+            control.disabled = true;
+            control.textContent = "Publishing…";
+            Promise.resolve(form.submitWith("approve")).finally(() => {
+              if (control.isConnected) { control.disabled = false; control.textContent = "Approve & publish"; }
+            });
+          } else {
+            act({ action: "approve" }, "Published.", undefined, control);
+          }
+        }, "dash-btn-primary"),
+        live ? button(item.featured ? "Remove feature" : "Feature", (event) => act({ featured: !item.featured }, "Updated.", undefined, event.currentTarget)) : null,
+        live ? button("Mark verified now", (event) => act({ action: "verify" }, "Verification time updated.", undefined, event.currentTarget)) : null,
+        live ? button("Mark unavailable", (event) => act({ action: "unavailable" }, "Marked unavailable.", undefined, event.currentTarget), "dm-danger") : null,
+        live ? button("Unpublish", (event) => act({ action: "unpublish" }, "Unpublished.", `Unpublish “${item.title}”?`, event.currentTarget), "dm-danger") : null,
+        item.status === "pending" ? button("Reject", (event) => act({ action: "reject" }, "Rejected.", `Reject “${item.title}”?`, event.currentTarget), "dm-danger") : null),
       editBox);
   }
 
@@ -156,7 +188,14 @@ function init() {
       const changes = collect();
       error.textContent = "";
       form.querySelectorAll("button").forEach((b) => (b.disabled = true));
-      try { await submit(changes, action); } catch (e) { error.textContent = e.message; }
+      try {
+        if (action === "approve") say("Publishing item…");
+        await submit(changes, action);
+      } catch (e) {
+        error.textContent = e.message;
+        say(e.message, true);
+        form.querySelectorAll("button").forEach((b) => (b.disabled = false));
+      }
       form.querySelectorAll("button").forEach((b) => (b.disabled = false));
     };
     const form = h("form", { class: "dm-form", onsubmit: (e) => { e.preventDefault(); go_(); } }, parts, error,
