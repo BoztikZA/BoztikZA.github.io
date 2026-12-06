@@ -67,7 +67,7 @@ async function recordEvent(request: Request, env: Env): Promise<Response> {
   requireIngestBody(request);
   const body = await readJson(request, 1024);
   const id = typeof body.id === "string" && /^dc-[a-f0-9]{20}$/.test(body.id) ? body.id : "";
-  const type = ["view", "click", "share", "copy"].includes(body.type) ? body.type : "";
+  const type = typeof body.type === "string" && ["view", "click", "share", "copy"].includes(body.type) ? body.type : "";
   const eventId = typeof body.eid === "string" && /^[a-f0-9]{16,32}$/.test(body.eid) ? body.eid : "";
   if (!id || !type || !eventId) throw new HttpError(422, "invalid_event", "Unknown event.");
   // Only reserve an id for a real published item. This prevents arbitrary item ids from filling the
