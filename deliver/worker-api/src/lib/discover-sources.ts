@@ -37,7 +37,7 @@ export interface Candidate {
 export interface SourceDef {
   id: string;
   label: string;
-  kind: "epic" | "steam-free" | "steam-deals" | "feed" | "github-trending" | "hf-spaces";
+  kind: "epic" | "steam-free" | "steam-free-play" | "steam-deals" | "feed" | "github-trending" | "hf-spaces";
   url: string;
   intervalSec: number;
   publisher: string;
@@ -50,14 +50,26 @@ export const SOURCES: readonly SourceDef[] = [
     url: "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=ZA&allowCountries=ZA" },
   { id: "steam-free", label: "Steam 100% off promotions", kind: "steam-free", publisher: "Steam", category: "free-games", intervalSec: 6 * HOUR,
     url: "https://store.steampowered.com/search/results/?maxprice=free&specials=1&json=1&cc=za&l=english" },
+  { id: "steam-free-play", label: "New free-to-play Steam games", kind: "steam-free-play", publisher: "Steam", category: "free-games", intervalSec: 12 * HOUR,
+    url: "https://store.steampowered.com/search/results/?maxprice=free&category1=998&sort_by=Released_DESC&json=1&cc=za&l=english" },
   { id: "steam-deals", label: "Steam featured specials (ZAR)", kind: "steam-deals", publisher: "Steam", category: "game-deals", intervalSec: 12 * HOUR,
     url: "https://store.steampowered.com/api/featuredcategories?cc=za&l=english" },
   { id: "news-bleeping", label: "CISA Cybersecurity Advisories", kind: "feed", publisher: "CISA", category: "tech-news", intervalSec: 4 * HOUR,
     url: "https://www.cisa.gov/cybersecurity-advisories/all.xml" },
-  { id: "news-cloudflare", label: "Cloudflare Blog", kind: "feed", publisher: "Cloudflare", category: "tech-news", intervalSec: 12 * HOUR,
-    url: "https://blog.cloudflare.com/rss/" },
   { id: "news-github", label: "GitHub Blog", kind: "feed", publisher: "GitHub", category: "tech-news", intervalSec: 12 * HOUR,
     url: "https://github.blog/feed/" },
+  { id: "game-pcgamer", label: "PC Gamer news", kind: "feed", publisher: "Gaming · PC Gamer", category: "tech-news", intervalSec: 4 * HOUR,
+    url: "https://www.pcgamer.com/rss/" },
+  { id: "game-gamespot", label: "GameSpot news", kind: "feed", publisher: "Gaming · GameSpot", category: "tech-news", intervalSec: 4 * HOUR,
+    url: "https://www.gamespot.com/feeds/news/" },
+  { id: "game-gamedeveloper", label: "Game Developer industry news", kind: "feed", publisher: "Gaming · Game Developer", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://www.gamedeveloper.com/rss.xml" },
+  { id: "ai-openai", label: "OpenAI announcements", kind: "feed", publisher: "AI · OpenAI", category: "tech-news", intervalSec: 6 * HOUR,
+    url: "https://openai.com/news/rss.xml" },
+  { id: "ai-huggingface", label: "Hugging Face AI and open models", kind: "feed", publisher: "AI · Hugging Face", category: "tech-news", intervalSec: 6 * HOUR,
+    url: "https://huggingface.co/blog/feed.xml" },
+  { id: "ai-deepmind", label: "Google DeepMind research and releases", kind: "feed", publisher: "AI · Google DeepMind", category: "tech-news", intervalSec: 12 * HOUR,
+    url: "https://deepmind.google/blog/rss.xml" },
   { id: "release-obs", label: "OBS Studio releases", kind: "feed", publisher: "OBS Project", category: "useful-software", intervalSec: 24 * HOUR,
     url: "https://github.com/obsproject/obs-studio/releases.atom" },
   { id: "release-keepassxc", label: "KeePassXC releases", kind: "feed", publisher: "KeePassXC", category: "useful-software", intervalSec: 24 * HOUR,
@@ -230,6 +242,25 @@ export function parseSteamDeals(body: unknown, now: number): Candidate[] {
     });
   }
   return out.slice(0, 12);
+}
+
+/** Steam free-to-play search candidates; these are not giveaways and always require review. */
+export function parseSteamFreeToPlay(body: unknown, appId: string): Candidate | null {
+  const wrapper = rec(rec(body)[appId]);
+  if (wrapper.success !== true) return null;
+  const d = rec(wrapper.data);
+  if (d.type !== "game" || d.is_free !== true) return null;
+  const title = plainText(String(d.name ?? ""), 140);
+  if (!title) return null;
+  return {
+    dedupeKey: `steam-free-play:${appId}`, url: `https://store.steampowered.com/app/${appId}/`, title,
+    category: "free-games", offerType: "free_to_play", publisher: "Steam",
+    excerpt: plainText(String(d.short_description ?? ""), 280),
+    summary: `${title} is listed as free-to-play on Steam. Optional purchases or in-game monetisation may apply; check the store page for details.`,
+    priceMinor: 0, originalMinor: null, currency: null, discountPercent: null,
+    region: "Availability varies by region", imageUrl: safeImageUrl(d.header_image),
+    startsAt: epoch(rec(d.release_date).date), endsAt: null, autoPublish: false,
+  };
 }
 
 /** GitHub search results are only surfaced when the repository declares an SPDX licence. */
