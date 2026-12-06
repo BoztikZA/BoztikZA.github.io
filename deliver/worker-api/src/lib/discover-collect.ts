@@ -6,7 +6,8 @@ import { Candidate, SOURCES, SourceDef, canonicalUrl, parseEpic, parseFeed, pars
 
 export const MAX_PENDING = 150;
 export const MANUAL_COOLDOWN_SEC = 10 * 60;
-const MAX_BYTES = 600 * 1024;
+// Keep parsing bounded for the Workers Free cron CPU budget (10 ms per invocation).
+const MAX_BYTES = 256 * 1024;
 const TIMEOUT_MS = 8_000;
 // Five detail requests plus the search request keeps a Steam tick to at most six external subrequests.
 export const STEAM_VERIFY_LIMIT = 5;
