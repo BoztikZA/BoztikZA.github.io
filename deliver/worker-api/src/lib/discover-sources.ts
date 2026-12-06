@@ -52,8 +52,8 @@ export const SOURCES: readonly SourceDef[] = [
     url: "https://store.steampowered.com/search/results/?maxprice=free&specials=1&json=1&cc=za&l=english" },
   { id: "steam-deals", label: "Steam featured specials (ZAR)", kind: "steam-deals", publisher: "Steam", category: "game-deals", intervalSec: 12 * HOUR,
     url: "https://store.steampowered.com/api/featuredcategories?cc=za&l=english" },
-  { id: "news-bleeping", label: "BleepingComputer (security)", kind: "feed", publisher: "BleepingComputer", category: "tech-news", intervalSec: 4 * HOUR,
-    url: "https://www.bleepingcomputer.com/feed/" },
+  { id: "news-bleeping", label: "CISA Cybersecurity Advisories", kind: "feed", publisher: "CISA", category: "tech-news", intervalSec: 4 * HOUR,
+    url: "https://www.cisa.gov/cybersecurity-advisories/all.xml" },
   { id: "news-cloudflare", label: "Cloudflare Blog", kind: "feed", publisher: "Cloudflare", category: "tech-news", intervalSec: 12 * HOUR,
     url: "https://blog.cloudflare.com/rss/" },
   { id: "news-github", label: "GitHub Blog", kind: "feed", publisher: "GitHub", category: "tech-news", intervalSec: 12 * HOUR,
@@ -184,10 +184,11 @@ export function parseSteamApp(body: unknown, appId: string): Candidate | null {
   const title = plainText(String(d.name ?? ""), 140);
   if (!title) return null;
   const isGame = d.type === "game";
-  const what = isGame ? "game" : d.type === "dlc" ? "add-on (DLC; the base game may be required)" : "item";
+  const isDlc = d.type === "dlc";
+  const what = isGame ? "game" : isDlc ? "DLC add-on (the base game may be required)" : "item";
   return {
     dedupeKey: `steam-free:${appId}`,
-    url: `https://store.steampowered.com/app/${appId}/`, title, category: "free-games", offerType: "free_to_keep", publisher: "Steam",
+    url: `https://store.steampowered.com/app/${appId}/`, title, category: isDlc ? "free-finds" : "free-games", offerType: isDlc ? "free_resource" : "free_to_keep", publisher: "Steam",
     excerpt: plainText(String(d.short_description ?? ""), 280),
     summary: `${title} is a Steam ${what} currently discounted by 100%. Check the Steam page for the end date before you claim it.`,
     priceMinor: 0, originalMinor: original, currency: typeof price.currency === "string" ? price.currency.slice(0, 3) : null,
@@ -237,7 +238,7 @@ export function parseFeed(xml: string, source: SourceDef, now: number, limit = 1
     const when = epoch(plainText(tag(block, "pubDate") || tag(block, "published") || tag(block, "updated"), 60));
     if (when !== null && when < now - 14 * 86400) continue; // stale entries never enter the queue
     const isRelease = source.id.startsWith("release-");
-    if (isRelease && /\b(alpha|beta|rc ?\d*|preview|snapshot)\b/i.test(title)) continue;
+    if (isRelease && /(?:^|[\s._-])(?:alpha|beta|preview|snapshot)(?:[\s._-]*\d+)?(?:$|[\s._-])|(?:^|[\s._-])rc[\s._-]*\d*(?:$|[\s._-])/i.test(title)) continue;
     out.push({
       dedupeKey: `url:${canonical}`, url,
       title: isRelease ? plainText(`${source.publisher} release: ${title}`, 140) : title,
