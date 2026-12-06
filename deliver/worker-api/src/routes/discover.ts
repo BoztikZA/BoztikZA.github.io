@@ -5,7 +5,7 @@ import { requireSession } from "../lib/auth";
 import { nowSec } from "../lib/db";
 import { MANUAL_COOLDOWN_SEC, MANUAL_CONFIRM_SEC, collectSource, isLapsedOpenEnded, lapsedOpenEndedSql, newItemId, slugify } from "../lib/discover-collect";
 import { CATEGORIES, OFFER_TYPES, SOURCES, canonicalUrl, safeHttpsUrl, safeImageUrl, sourceById } from "../lib/discover-sources";
-import { assertSameSiteOrigin, checkPublicRate, error, json, readJson, requireIngestBody, requireJson, wrap } from "./util";
+import { allowedOrigins, checkPublicRate, error, json, readJson, requireIngestBody, requireJson, wrap } from "./util";
 
 type Row = Record<string, any>;
 /** A time-limited free offer that has not been re-confirmed within this window is hidden rather than shown as current. */
@@ -61,7 +61,7 @@ export function handleDiscoverPublic(request: Request, path: string, env: Env): 
 async function recordEvent(request: Request, env: Env): Promise<Response> {
   checkPublicRate(request, env, "discover-event", 1);
   const origin = request.headers.get("Origin");
-  if (!origin || ![env.PUBLIC_ORIGIN, ...(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim())].filter(Boolean).includes(origin)) {
+  if (!origin || !allowedOrigins(env).includes(origin)) {
     throw new HttpError(403, "forbidden_origin", "A first-party origin is required.");
   }
   requireIngestBody(request);
