@@ -153,7 +153,7 @@ export function parseEpic(body: unknown, now: number): Candidate[] {
       excerpt: plainText(String(e.description ?? ""), 280),
       summary: `${title} is a time-limited giveaway on the Epic Games Store. Claim it with an Epic account during the offer window and it stays in your library.`,
       priceMinor: 0, originalMinor: original, currency: typeof price.currencyCode === "string" ? price.currencyCode.slice(0, 3) : null,
-      discountPercent: 100, region: price.currencyCode === "ZAR" ? "Listed for South Africa" : "Check availability in your region",
+      discountPercent: 100, region: "Availability varies by region",
       imageUrl: safeImageUrl(rec(image).url), startsAt: window.start, endsAt: window.end, autoPublish: true,
     });
   }
@@ -192,7 +192,7 @@ export function parseSteamApp(body: unknown, appId: string): Candidate | null {
     excerpt: plainText(String(d.short_description ?? ""), 280),
     summary: `${title} is a Steam ${what} currently discounted by 100%. Check the Steam page for the end date before you claim it.`,
     priceMinor: 0, originalMinor: original, currency: typeof price.currency === "string" ? price.currency.slice(0, 3) : null,
-    discountPercent: 100, region: price.currency === "ZAR" ? "Listed for South Africa" : "Check availability in your region",
+    discountPercent: 100, region: "Availability varies by region",
     imageUrl: safeImageUrl(d.header_image), startsAt: null, endsAt: null,
     autoPublish: isGame, // add-ons need a human decision
   };
@@ -215,7 +215,7 @@ export function parseSteamDeals(body: unknown, now: number): Candidate[] {
       url: `https://store.steampowered.com/app/${id}/`, title, category: "game-deals", offerType: "discount", publisher: "Steam",
       excerpt: "", summary: "", priceMinor: final, originalMinor: original,
       currency: typeof i.currency === "string" ? i.currency.slice(0, 3) : null, discountPercent: pct,
-      region: i.currency === "ZAR" ? "Listed for South Africa" : "Check availability in your region",
+      region: "Availability varies by region",
       imageUrl: safeImageUrl(i.header_image), startsAt: null, endsAt: ends, autoPublish: false,
     });
   }
