@@ -228,10 +228,11 @@ await test("news candidates receive an editable, non-copied suggested summary an
   const { env, db } = await makeEnv();
   const it = insertItem(db, {
     source_id: "news-github", auto_published: 0, status: "pending", published_at: null,
-    offer_type: "news", category: "tech-news", publisher: "GitHub",
+    offer_type: "news", category: "tech-news",
     title: "How do you build securely when AI is writing more of the code?",
-    summary: "", source_excerpt: "Publisher wording kept only as a reference.",
   });
+  db.raw.prepare("UPDATE discover_items SET publisher=?, summary=?, source_excerpt=? WHERE id=?")
+    .run("GitHub", "", "Publisher wording kept only as a reference.", it.id);
   const listed = ((await (await admin(env, "GET", "items?status=pending")).json()) as any).items;
   const draft = listed.find((item: any) => item.id === it.id)?.suggested_summary;
   assert.ok(typeof draft === "string" && draft.length >= 80);
