@@ -327,6 +327,7 @@ await test("events count only published items, reject foreign origins, and appea
   const { env, db } = await makeEnv();
   await collectSource(env, sourceById("epic-free")!, now, fetcherFor(epicBody(epicElement())));
   const id = (await items(env))[0].id;
+  db.raw.prepare("UPDATE discover_items SET publisher='Mobile · Apple Newsroom', category='tech-news' WHERE id=?").run(id);
   let seq = 0;
   const send = (body: any, origin = "https://www.boztik.com") => pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain", Origin: origin }, body: JSON.stringify({ eid: "a1b2c3d4e5f6" + String(++seq).padStart(6, "0"), ...body }) });
   assert.equal(((await (await send({ id, type: "click" })).json()) as any).counted, true);
@@ -343,6 +344,7 @@ await test("events count only published items, reject foreign origins, and appea
   assert.equal(analytics.totals_30d.clicks, 1);
   assert.equal(analytics.totals_30d.shares, 1);
   assert.equal(analytics.totals_30d.copies, 1);
+  assert.equal(analytics.sections_30d.find((section: any) => section.section === "mobile")?.shares, 1);
 });
 
 await test("worker routing: public list is cacheable; admin is closed", async () => {
