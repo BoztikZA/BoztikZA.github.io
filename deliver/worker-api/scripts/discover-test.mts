@@ -56,7 +56,11 @@ await test("Epic: only paid titles at 100% off inside a valid window are free to
 await test("Steam: a 100% discount on a real price is a giveaway; free-to-play and add-ons are treated differently", () => {
   const app = (type: string, price: unknown) => ({ "10": { success: true, data: { type, name: "Thing", price_overview: price } } });
   assert.equal(parseSteamApp(app("game", { currency: "ZAR", initial: 100, discount_percent: 100 }), "10")!.autoPublish, true);
-  assert.equal(parseSteamApp(app("dlc", { currency: "ZAR", initial: 100, discount_percent: 100 }), "10")!.autoPublish, false);
+  const dlc = parseSteamApp(app("dlc", { currency: "ZAR", initial: 100, discount_percent: 100 }), "10")!;
+  assert.equal(dlc.autoPublish, false);
+  assert.equal(dlc.category, "free-finds");
+  assert.equal(dlc.offerType, "free_resource");
+  assert.match(dlc.summary, /DLC add-on/);
   assert.equal(parseSteamApp(app("game", undefined), "10"), null);
   assert.equal(parseSteamApp(app("game", { initial: 100, discount_percent: 90 }), "10"), null);
   const deals = parseSteamDeals({ specials: { items: [
@@ -75,8 +79,11 @@ await test("feeds: RSS and Atom headlines only; markup stripped, unsafe links an
   assert.equal(out[0]!.title, "Patch now & stay safe");
   assert.ok(!/[<>]/.test(out[0]!.excerpt));
   assert.equal(out[0]!.autoPublish, false);
-  const atom = `<feed><entry><title>2.0.0</title><link rel="alternate" href="https://github.com/o/r/releases/tag/2.0.0"/><updated>${iso(now)}</updated></entry><entry><title>2.1.0-rc1</title><link href="https://github.com/o/r/releases/tag/rc"/></entry></feed>`;
+  const atom = `<feed><entry><title>2.0.0</title><link rel="alternate" href="https://github.com/o/r/releases/tag/2.0.0"/><updated>${iso(now)}</updated></entry><entry><title>2.1.0-rc1</title><link href="https://github.com/o/r/releases/tag/rc"/></entry><entry><title>OBS Studio 33.1.0-beta1</title><link href="https://github.com/o/r/releases/tag/beta1"/></entry><entry><title>OBS Studio 33.1.0-alpha</title><link href="https://github.com/o/r/releases/tag/alpha"/></entry></feed>`;
   assert.deepEqual(parseFeed(atom, sourceById("release-obs")!, now).map((c) => c.title), ["OBS Project release: 2.0.0"]);
+  const securitySource = sourceById("news-bleeping")!;
+  assert.equal(securitySource.publisher, "CISA");
+  assert.equal(securitySource.url, "https://www.cisa.gov/cybersecurity-advisories/all.xml");
 });
 
 await test("URLs: canonical form removes tracking; only store CDN images are accepted", () => {
