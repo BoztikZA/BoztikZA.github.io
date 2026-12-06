@@ -21,19 +21,22 @@ export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Dat
   ]);
 }
 
-/** Spotlight, maintenance and Discover use separate cron invocations so their CPU budgets are isolated. */
+/** The minute cron assigns :05, :15 ... :55 exclusively to Discover; Spotlight uses the other non-maintenance minutes. */
 export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-  if (event.cron === "5,15,25,35,45,55 * * * *") {
-    ctx.waitUntil(runDiscoverTick(env).then(result => {
-      if (result) console.log("discover collection", JSON.stringify(result));
-    }).catch(error => console.error("discover collection failed", error)));
-    return;
-  }
-  if (event.cron === "* * * * *" && new Date(event.scheduledTime).getUTCMinutes() % 10 !== 0) {
-    ctx.waitUntil(rotateSpotlightFeature(env).then(rotation => {
-      if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation));
-    }).catch(error => console.error("spotlight featured rotation failed",error)));
-    return;
+  if (event.cron === "* * * * *") {
+    const minute = new Date(event.scheduledTime).getUTCMinutes();
+    if (minute % 10 === 5) {
+      ctx.waitUntil(runDiscoverTick(env).then(result => {
+        if (result) console.log("discover collection", JSON.stringify(result));
+      }).catch(error => console.error("discover collection failed", error)));
+      return;
+    }
+    if (minute % 10 !== 0) {
+      ctx.waitUntil(rotateSpotlightFeature(env).then(rotation => {
+        if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation));
+      }).catch(error => console.error("spotlight featured rotation failed",error)));
+      return;
+    }
   }
   const report = await runMaintenance(env);
   try { const rotation = await rotateSpotlightFeature(env); if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation)); }
