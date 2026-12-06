@@ -9,10 +9,27 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function https(url) { return typeof url === "string" && url.indexOf("https://") === 0 ? url : ""; }
   function when(ts) { return new Date(ts * 1000).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
-  function money(minor, currency) {
-    if (minor == null || !currency) return "";
-    try { return new Intl.NumberFormat("en-ZA", { style: "currency", currency: currency }).format(minor / 100); }
-    catch (e) { return currency + " " + (minor / 100).toFixed(2); }
+  // Public Discover prices are normalised to USD for an international audience.
+  // Original source amounts remain untouched in the API and Command Centre.
+  var usdRates = Object.create(null);
+  function usdRate(currency) {
+    currency = String(currency || "").toUpperCase();
+    if (!/^[A-Z]{3}$/.test(currency)) return Promise.resolve(null);
+    if (currency === "USD") return Promise.resolve(1);
+    if (usdRates[currency]) return usdRates[currency];
+    usdRates[currency] = fetch("https://api.frankfurter.app/latest?from=" + encodeURIComponent(currency) + "&to=USD", { credentials: "omit" })
+      .then(function (response) { if (!response.ok) throw new Error("Exchange rate unavailable"); return response.json(); })
+      .then(function (data) {
+        var rate = data && data.rates && Number(data.rates.USD);
+        if (!Number.isFinite(rate) || rate <= 0) throw new Error("Invalid exchange rate");
+        return rate;
+      })
+      .catch(function () { delete usdRates[currency]; return null; });
+    return usdRates[currency];
+  }
+  function usdMoney(minor, rate) {
+    if (minor == null || !Number.isFinite(Number(minor)) || !Number.isFinite(rate)) return "";
+    return "USD " + ((Math.round(Number(minor) * rate)) / 100).toFixed(2);
   }
   function optedOut() {
     return navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true || document.cookie.indexOf("boztik_analytics_optout=1") !== -1;
@@ -47,12 +64,22 @@
   }
   function priceLine(item) {
     var p = el("p", "dc-price");
-    var current = item.offer_type === "free_to_keep" ? "Free" : money(item.price_minor, item.currency);
-    if (!current) return null;
-    p.appendChild(el("strong", "", current));
-    var was = item.original_minor > (item.price_minor || 0) ? money(item.original_minor, item.currency) : "";
-    if (was) p.appendChild(el("s", "", was));
-    if (item.discount_percent && item.discount_percent < 100) p.appendChild(el("span", "", "  −" + item.discount_percent + "%"));
+    if (item.offer_type === "free_to_keep") {
+      p.appendChild(el("strong", "", "Free"));
+      return p;
+    }
+    // Never invent a price: omit it when the source amount/currency or a usable FX rate is missing.
+    if (item.price_minor == null || !item.currency) return null;
+    var currency = String(item.currency).toUpperCase();
+    usdRate(currency).then(function (rate) {
+      if (rate == null) { p.remove(); return; }
+      var current = usdMoney(item.price_minor, rate);
+      if (!current) { p.remove(); return; }
+      p.appendChild(el("strong", "", current));
+      var was = item.original_minor > (item.price_minor || 0) ? usdMoney(item.original_minor, rate) : "";
+      if (was) p.appendChild(el("s", "", was));
+      if (item.discount_percent && item.discount_percent < 100) p.appendChild(el("span", "", "  −" + item.discount_percent + "%"));
+    });
     return p;
   }
   function dateLine(item) {
