@@ -540,3 +540,436 @@ body.deliver-dashboard-body .dash-analytics-body small { color: var(--cc-dim); }
   .cc-flow-cols { grid-template-columns: minmax(0, 1fr); }
   .cc-flow-stats { gap: 6px 14px; }
 }
+
+
+/* =============================================================================
+   SAAS APP SHELL — Collapsible Sidebar + Sticky Topbar + Unified Workspace
+   ============================================================================= */
+body.deliver-dashboard-body .dash-page:has(.cc-app-shell) {
+  max-width: 1560px;
+  padding: 20px 24px 96px;
+}
+
+.cc-app-shell {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  transition: grid-template-columns 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-app-shell.is-collapsed {
+  grid-template-columns: 76px minmax(0, 1fr);
+}
+
+/* Sidebar */
+.cc-sidebar {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, transparent 45%), var(--cc-card);
+  border: 1px solid var(--cc-line);
+  box-shadow: var(--cc-shadow);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.cc-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px 12px;
+  border-bottom: 1px solid var(--cc-line);
+}
+
+.cc-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--cc-text);
+  min-width: 0;
+}
+
+.cc-sidebar-brand img {
+  width: 30px;
+  height: auto;
+  flex: none;
+}
+
+.cc-sidebar-brand span {
+  display: grid;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.cc-sidebar-brand strong {
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  color: var(--cc-text);
+}
+
+.cc-sidebar-brand small {
+  font-size: 0.7rem;
+  color: var(--cc-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-sidebar-toggle,
+.cc-mobile-nav-btn {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  border: 1px solid var(--cc-line-2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--cc-muted);
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.cc-sidebar-toggle:hover,
+.cc-mobile-nav-btn:hover {
+  color: var(--cc-text);
+  border-color: var(--cc-accent-line);
+  background: var(--cc-accent-soft);
+}
+
+/* Override legacy horizontal .dash-tabs inside sidebar */
+body.deliver-dashboard-body .cc-sidebar .dash-tabs.cc-nav-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.cc-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cc-nav-label {
+  padding: 0 10px 4px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cc-dim);
+}
+
+body.deliver-dashboard-body .cc-sidebar .dash-tab {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cc-muted);
+  text-align: left;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+body.deliver-dashboard-body .cc-sidebar .dash-tab:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cc-text);
+  border-color: var(--cc-line);
+}
+
+body.deliver-dashboard-body .cc-sidebar .dash-tab.is-active {
+  background: var(--cc-accent-soft);
+  color: var(--cc-text);
+  border-color: var(--cc-accent-line);
+  box-shadow: inset 3px 0 0 var(--cc-accent);
+}
+
+body.deliver-dashboard-body .cc-sidebar .dash-tab-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cc-muted);
+  font-size: 0.92rem;
+}
+
+body.deliver-dashboard-body .cc-sidebar .dash-tab.is-active .dash-tab-icon {
+  background: rgba(142, 255, 61, 0.15);
+  color: var(--cc-accent);
+}
+
+body.deliver-dashboard-body .cc-sidebar .cc-tab-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+body.deliver-dashboard-body .cc-sidebar .cc-tab-text strong {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body.deliver-dashboard-body .cc-sidebar .cc-tab-text small {
+  font-size: 0.72rem;
+  color: var(--cc-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Collapsed sidebar state */
+.cc-app-shell.is-collapsed .cc-sidebar-brand span,
+.cc-app-shell.is-collapsed .cc-nav-label,
+.cc-app-shell.is-collapsed .cc-tab-text {
+  display: none;
+}
+
+.cc-app-shell.is-collapsed .cc-sidebar-head {
+  justify-content: center;
+  padding-bottom: 10px;
+}
+
+.cc-app-shell.is-collapsed .cc-sidebar-brand {
+  display: none;
+}
+
+.cc-app-shell.is-collapsed .cc-sidebar .dash-tab {
+  justify-content: center;
+  padding: 10px;
+}
+
+/* Workspace & Topbar */
+.cc-workspace {
+  min-width: 0;
+}
+
+.cc-topbar-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cc-mobile-nav-btn {
+  display: none;
+}
+
+.cc-sidebar-backdrop[hidden] {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .cc-app-shell,
+  .cc-app-shell.is-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .cc-mobile-nav-btn {
+    display: inline-grid;
+  }
+
+  .cc-sidebar-toggle {
+    display: none;
+  }
+
+  .cc-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 120;
+    width: min(290px, 84vw);
+    max-height: 100vh;
+    border-radius: 0 18px 18px 0;
+    transform: translateX(-105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cc-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .cc-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 115;
+    background: rgba(3, 5, 8, 0.72);
+    backdrop-filter: blur(3px);
+  }
+}
+
+@media (max-width: 640px) {
+  body.deliver-dashboard-body .dash-page:has(.cc-app-shell) {
+    padding: 12px 12px 72px;
+  }
+
+  .cc-topbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 4px 0 16px;
+  }
+
+  .cc-topbar-side {
+    justify-items: start;
+  }
+
+  .cc-status-strip,
+  .cc-topbar-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-app-shell,
+  .cc-sidebar,
+  body.deliver-dashboard-body .cc-sidebar .dash-tab {
+    transition: none !important;
+  }
+}
+
+
+/* =============================================================================
+   PHASE 2 — AUTHENTICATED WORKSPACE, KPIs, TABLES, FORMS & MODALS
+   ============================================================================= */
+
+/* Unified section headings across all management panels */
+body.deliver-dashboard-body .cc-workspace .dash-section-heading {
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--cc-line);
+}
+body.deliver-dashboard-body .cc-workspace .dash-section-heading h2 {
+  margin: 6px 0 4px;
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  letter-spacing: -0.02em;
+  color: var(--cc-text);
+}
+body.deliver-dashboard-body .cc-workspace .dash-section-heading p {
+  margin: 0;
+  color: var(--cc-muted);
+  font-size: 0.9rem;
+  max-width: 68ch;
+  line-height: 1.5;
+}
+body.deliver-dashboard-body .cc-workspace .dash-section-eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cc-accent);
+}
+
+/* Unified surface for .dash-panel and .cc-card */
+body.deliver-dashboard-body .cc-workspace .dash-panel,
+body.deliver-dashboard-body .cc-workspace .cc-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 40%), var(--cc-card);
+  border: 1px solid var(--cc-line);
+  border-radius: 16px;
+  box-shadow: var(--cc-shadow);
+}
+
+/* Responsive KPI grids so 4-column grids never squish alongside the sidebar */
+@media (max-width: 1280px) {
+  body.deliver-dashboard-body .cc-workspace .cc-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  body.deliver-dashboard-body .cc-workspace .cc-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+body.deliver-dashboard-body .cc-workspace .cc-kpi {
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+body.deliver-dashboard-body .cc-workspace .cc-kpi:hover {
+  border-color: var(--cc-line-2);
+  transform: translateY(-1px);
+}
+
+/* Unified table system (.dash-table & .cc-table) */
+body.deliver-dashboard-body .cc-workspace .dash-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+  border: 1px solid var(--cc-line);
+  background: rgba(255, 255, 255, 0.01);
+}
+body.deliver-dashboard-body .cc-workspace .dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+body.deliver-dashboard-body .cc-workspace .dash-table th,
+body.deliver-dashboard-body .cc-workspace .dash-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--cc-line);
+  vertical-align: middle;
+}
+body.deliver-dashboard-body .cc-workspace .dash-table thead th {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cc-dim);
+  background: rgba(255, 255, 255, 0.02);
+  white-space: nowrap;
+}
+body.deliver-dashboard-body .cc-workspace .dash-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+body.deliver-dashboard-body .cc-workspace .dash-table tbody tr:hover,
+body.deliver-dashboard-body .cc-workspace .cc-table tbody tr:hover {
+  background: rgba(142, 255, 61, 0.03);
+}
+
+/* Unified form controls across all management sections */
+body.deliver-dashboard-body .cc-workspace :is(input[type="text"], input[type="email"], input[type="url"], input[type="number"], input[type="search"], input[type="date"], select, textarea) {
+  background: #090d12;
+  border: 1px solid var(--cc-line-2);
+  border-radius: 10px;
+  color: var(--cc-text);
+  font-family: inherit;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+body.deliver-dashboard-body .cc-workspace :is(input[type="text"], input[type="email"], input[type="url"], input[type="number"], input[type="search"], input[type="date"], select, textarea):focus {
+  outline: none;
+  border-color: var(--cc-accent);
+  box-shadow: 0 0 0 3px rgba(142, 255, 61, 0.14);
+}
+
+/* Modals */
+body.deliver-dashboard-body .dash-modal-card {
+  background: var(--cc-card);
+  border: 1px solid var(--cc-line-2);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}

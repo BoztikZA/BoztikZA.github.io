@@ -21,7 +21,7 @@
 
   <link rel="stylesheet" href="../styles-premium.css?v=20261128a">
   <link rel="stylesheet" href="css/deliver.css?v=13">
-  <link rel="stylesheet" href="css/command-centre.css?v=4">
+  <link rel="stylesheet" href="css/command-centre.css?v=6">
   <link rel="stylesheet" href="css/analytics.css?v=an11">
   <link rel="stylesheet" href="css/spotlight-manager.css?v=21">
   <link rel="stylesheet" href="css/learning-manager.css?v=1">
@@ -271,71 +271,96 @@
            COMMAND CENTRE TOP BAR
       ================================================== -->
 
-      <div class="cc-topbar">
-        <div class="cc-topbar-main">
-          <span class="cc-eyebrow"><span class="cc-pulse" aria-hidden="true"></span>Boztik Command Centre</span>
-          <h1>Command Centre</h1>
-          <p>Your private control room for deliveries, storage and site activity.</p>
-        </div>
-
-        <div class="cc-topbar-side">
-          <ul class="cc-status-strip" aria-label="System status">
-            <li id="cc-health" class="cc-chip is-loading"><span class="cc-dot" aria-hidden="true"></span><span>Checking API…</span></li>
-            <li id="cc-session" class="cc-chip"></li>
-          </ul>
-          <div class="cc-topbar-actions">
-            <span id="cc-refreshed" class="cc-muted" role="status"></span>
-            <button type="button" class="dash-btn dash-compact cc-btn-ghost" id="dash-refresh">
-              <svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Refresh
-            </button>
-            <button type="button" class="dash-btn dash-compact" id="dash-overview-create">
-              <svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg> New delivery
+      <div class="cc-app-shell" id="cc-app-shell">
+        <div class="cc-sidebar-backdrop" id="cc-sidebar-backdrop" hidden></div>
+        <aside class="cc-sidebar" id="cc-sidebar" aria-label="Command Centre navigation">
+          <div class="cc-sidebar-head">
+            <a class="cc-sidebar-brand" href="../index.html">
+              <img src="../images/boztik-mark.png" alt="Boztik logo" width="32" height="30">
+              <span><strong>BOZTIK</strong><small>Command Centre</small></span>
+            </a>
+            <button type="button" class="cc-sidebar-toggle" id="cc-sidebar-toggle" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+              <svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-list"/></svg>
             </button>
           </div>
-        </div>
-      </div>
 
+          <div class="dash-tabs cc-nav-groups" role="tablist" aria-label="Command Centre sections" aria-orientation="vertical">
+            <div class="cc-nav-group">
+              <span class="cc-nav-label">Overview</span>
+              <button type="button" class="dash-tab is-active" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0" data-tab="overview">
+                <span class="dash-tab-icon"><svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-pulse"/></svg></span>
+                <span class="cc-tab-text"><strong>Overview</strong><small>What needs attention</small></span>
+              </button>
+              <button type="button" class="dash-tab" id="tab-analytics" role="tab" aria-selected="false" aria-controls="panel-analytics" tabindex="-1" data-tab="analytics">
+                <span class="dash-tab-icon"><svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg></span>
+                <span class="cc-tab-text"><strong>Analytics</strong><small>Traffic &amp; performance</small></span>
+              </button>
+            </div>
 
-      <!-- =================================================
-           DASHBOARD TABS
-      ================================================== -->
+            <div class="cc-nav-group">
+              <span class="cc-nav-label">Delivery &amp; Store</span>
+              <button type="button" class="dash-tab" id="tab-deliveries" role="tab" aria-selected="false" aria-controls="panel-deliveries" tabindex="-1" data-tab="deliveries">
+                <span class="dash-tab-icon"><svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-box"/></svg></span>
+                <span class="cc-tab-text"><strong>Deliveries</strong><small>Manage &amp; edit</small></span>
+              </button>
+              <button type="button" class="dash-tab" id="tab-create" role="tab" aria-selected="false" aria-controls="panel-create" tabindex="-1" data-tab="create">
+                <span class="dash-tab-icon"><svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></span>
+                <span class="cc-tab-text"><strong>New delivery</strong><small>Upload &amp; share</small></span>
+              </button>
+              <button type="button" class="dash-tab" id="tab-promotions" role="tab" aria-selected="false" aria-controls="panel-promotions" tabindex="-1" data-tab="promotions">
+                <span class="dash-tab-icon">✦</span>
+                <span class="cc-tab-text"><strong>Store Promotions</strong><small>Publish &amp; feature</small></span>
+              </button>
+            </div>
 
-      <div class="dash-tabs" role="tablist" aria-label="Command Centre sections">
+            <div class="cc-nav-group">
+              <span class="cc-nav-label">Platform</span>
+              <button type="button" class="dash-tab" id="tab-spotlight" role="tab" aria-selected="false" aria-controls="panel-spotlight" tabindex="-1" data-tab="spotlight">
+                <span class="dash-tab-icon">✳</span>
+                <span class="cc-tab-text"><strong>Spotlight <b id="sp-admin-tab-unread" class="sp-admin-tab-unread" hidden>0 unread</b></strong><small>Review &amp; feature creators</small></span>
+              </button>
+              <button type="button" class="dash-tab" id="tab-discover" role="tab" aria-selected="false" aria-controls="panel-discover" tabindex="-1" data-tab="discover">
+                <span class="dash-tab-icon">◎</span>
+                <span class="cc-tab-text"><strong>Discover <b id="discover-tab-unread" class="sp-admin-tab-unread" hidden>0 new</b></strong><small>Offers, news &amp; sources</small></span>
+              </button>
+              <button type="button" class="dash-tab" id="tab-learning" role="tab" aria-selected="false" aria-controls="panel-learning" tabindex="-1" data-tab="learning">
+                <span class="dash-tab-icon">✎</span>
+                <span class="cc-tab-text"><strong>Learning</strong><small>Courses, learners &amp; certificates</small></span>
+              </button>
+            </div>
+          </div>
+        </aside>
 
-        <button type="button" class="dash-tab is-active" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0" data-tab="overview">
-          <span class="dash-tab-icon"><svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-pulse"/></svg></span>
-          <span><strong>Overview</strong><small>What needs attention</small></span>
-        </button>
+        <div class="cc-workspace">
+          <div class="cc-topbar">
+            <div class="cc-topbar-main">
+              <div class="cc-topbar-title-row">
+                <button type="button" class="cc-mobile-nav-btn" id="cc-mobile-nav-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="cc-sidebar">
+                  <svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-list"/></svg>
+                </button>
+                <div>
+                  <span class="cc-eyebrow"><span class="cc-pulse" aria-hidden="true"></span>Boztik Command Centre</span>
+                  <h1 id="cc-active-section-title">Overview</h1>
+                </div>
+              </div>
+            </div>
 
-        <button type="button" class="dash-tab" id="tab-create" role="tab" aria-selected="false" aria-controls="panel-create" tabindex="-1" data-tab="create">
-          <span class="dash-tab-icon"><svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></span>
-          <span><strong>New delivery</strong><small>Upload &amp; share</small></span>
-        </button>
-
-        <button type="button" class="dash-tab" id="tab-deliveries" role="tab" aria-selected="false" aria-controls="panel-deliveries" tabindex="-1" data-tab="deliveries">
-          <span class="dash-tab-icon"><svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-box"/></svg></span>
-          <span><strong>Deliveries</strong><small>Manage &amp; edit</small></span>
-        </button>
-
-        <button type="button" class="dash-tab" id="tab-promotions" role="tab" aria-selected="false" aria-controls="panel-promotions" tabindex="-1" data-tab="promotions">
-          <span class="dash-tab-icon">✦</span><span><strong>Store Promotions</strong><small>Publish &amp; feature</small></span>
-        </button>
-
-        <button type="button" class="dash-tab" id="tab-spotlight" role="tab" aria-selected="false" aria-controls="panel-spotlight" tabindex="-1" data-tab="spotlight">
-          <span class="dash-tab-icon">✳</span><span><strong>Spotlight <b id="sp-admin-tab-unread" class="sp-admin-tab-unread" hidden>0 unread</b></strong><small>Review &amp; feature creators</small></span>
-        </button>
-        <button type="button" class="dash-tab" id="tab-learning" role="tab" aria-selected="false" aria-controls="panel-learning" tabindex="-1" data-tab="learning">
-          <span class="dash-tab-icon">✎</span><span><strong>Learning</strong><small>Courses, learners &amp; certificates</small></span>
-        </button>
-        <button type="button" class="dash-tab" id="tab-discover" role="tab" aria-selected="false" aria-controls="panel-discover" tabindex="-1" data-tab="discover">
-          <span class="dash-tab-icon">◎</span><span><strong>Discover <b id="discover-tab-unread" class="sp-admin-tab-unread" hidden>0 new</b></strong><small>Offers, news &amp; sources</small></span>
-        </button>
-        <button type="button" class="dash-tab" id="tab-analytics" role="tab" aria-selected="false" aria-controls="panel-analytics" tabindex="-1" data-tab="analytics">
-          <span class="dash-tab-icon"><svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg></span>
-          <span><strong>Analytics</strong><small>Traffic & performance</small></span>
-        </button>
-
-      </div>
+            <div class="cc-topbar-side">
+              <ul class="cc-status-strip" aria-label="System status">
+                <li id="cc-health" class="cc-chip is-loading"><span class="cc-dot" aria-hidden="true"></span><span>Checking API…</span></li>
+                <li id="cc-session" class="cc-chip"></li>
+              </ul>
+              <div class="cc-topbar-actions">
+                <span id="cc-refreshed" class="cc-muted" role="status"></span>
+                <button type="button" class="dash-btn dash-compact cc-btn-ghost" id="dash-refresh">
+                  <svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Refresh
+                </button>
+                <button type="button" class="dash-btn dash-compact" id="dash-overview-create">
+                  <svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg> New delivery
+                </button>
+              </div>
+            </div>
+          </div>
 
 
 <!-- =================================================
@@ -2686,6 +2711,9 @@
         </span>
 
       </div>
+
+        </div><!-- /.cc-workspace -->
+      </div><!-- /.cc-app-shell -->
 
     </section>
 

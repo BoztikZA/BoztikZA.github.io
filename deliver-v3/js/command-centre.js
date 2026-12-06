@@ -311,3 +311,61 @@ export async function refreshAnalyticsExtras({ deliveries, overview }) {
   await renderShares();
   await Promise.all([siteDone, toolkitDone]);
 }
+
+
+/** Initializes the collapsible SaaS sidebar, mobile drawer, and dynamic topbar title. */
+function initAppShell() {
+  const shell = document.getElementById("cc-app-shell");
+  const sidebar = document.getElementById("cc-sidebar");
+  const collapseBtn = document.getElementById("cc-sidebar-toggle");
+  const mobileBtn = document.getElementById("cc-mobile-nav-toggle");
+  const backdrop = document.getElementById("cc-sidebar-backdrop");
+  const titleEl = document.getElementById("cc-active-section-title");
+  if (!shell || !sidebar) return;
+
+  const STORAGE_KEY = "boztik_cc_sidebar_collapsed";
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === "1") {
+      shell.classList.add("is-collapsed");
+      if (collapseBtn) collapseBtn.setAttribute("aria-expanded", "false");
+    }
+  } catch { /* storage unavailable */ }
+
+  if (collapseBtn) {
+    collapseBtn.addEventListener("click", () => {
+      const collapsed = shell.classList.toggle("is-collapsed");
+      collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+      collapseBtn.setAttribute("title", collapsed ? "Expand sidebar" : "Collapse sidebar");
+      try { localStorage.setItem(STORAGE_KEY, collapsed ? "1" : "0"); } catch { /* ignore */ }
+    });
+  }
+
+  function setMobileOpen(open) {
+    sidebar.classList.toggle("is-open", open);
+    if (backdrop) backdrop.hidden = !open;
+    if (mobileBtn) mobileBtn.setAttribute("aria-expanded", String(open));
+  }
+
+  if (mobileBtn) mobileBtn.addEventListener("click", () => setMobileOpen(!sidebar.classList.contains("is-open")));
+  if (backdrop) backdrop.addEventListener("click", () => setMobileOpen(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sidebar.classList.contains("is-open")) setMobileOpen(false);
+  });
+
+  function syncTitle(btn) {
+    if (!titleEl || !btn) return;
+    const strong = btn.querySelector(".cc-tab-text strong");
+    if (strong && strong.firstChild) titleEl.textContent = strong.firstChild.textContent.trim();
+  }
+
+  const tabs = sidebar.querySelectorAll(".dash-tab[data-tab]");
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      syncTitle(btn);
+      if (sidebar.classList.contains("is-open")) setMobileOpen(false);
+    });
+  });
+  syncTitle(sidebar.querySelector(".dash-tab.is-active"));
+}
+
+initAppShell();
