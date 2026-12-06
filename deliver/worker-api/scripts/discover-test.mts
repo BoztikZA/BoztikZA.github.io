@@ -333,7 +333,7 @@ await test("events count only published items, reject foreign origins, and appea
   assert.equal(((await (await send({ id, type: "share" })).json()) as any).counted, true);
   assert.equal(((await (await send({ id, type: "copy" })).json()) as any).counted, true);
   assert.equal(((await (await send({ id: "dc-" + "0".repeat(20), type: "view" })).json()) as any).counted, false);
-  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM discover_event_seen WHERE event_id=?").get("a1b2c3d4e5f6000002").n, 0,
+  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM discover_event_seen WHERE event_id=?").get("a1b2c3d4e5f6000004").n, 0,
     "unknown item ids must not consume idempotency-table rows");
   assert.equal((await pub(env, "event", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ id, type: "view", eid: "b1b2c3d4e5f6000001" }) })).status, 403,
     "event ingestion requires a first-party Origin header");
