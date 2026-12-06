@@ -209,4 +209,179 @@ await test("worker routing: public list is cacheable; admin is closed", async ()
   assert.equal((await worker.fetch(new Request("https://w.test/api/admin/discover/overview"), env, ctx)).status, 401);
 });
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// Release-blocker regressions (data integrity). Each reproduces a failure found in the pre-merge review.
+// ---------------------------------------------------------------------------------------------------------------
+import { readFileSync, existsSync } from "node:fs";
+import { plainText } from "../src/lib/discover-sources.ts";
+import { FEED_CONFIRM_SEC, MANUAL_CONFIRM_SEC } from "../src/lib/discover-collect.ts";
+const ROOT = new URL("../../../", import.meta.url);
+const readSite = (p: string) => readFileSync(new URL(p, ROOT), "utf8");
+
+function insertItem(db: SqliteD1, o: Record<string, any>) {
+  const r = { id: "dc-" + Math.random().toString(16).slice(2).padEnd(20, "0").slice(0, 20), slug: "s-" + Math.random().toString(36).slice(2, 10), source_id: "epic-free",
+    title: "Item", category: "free-games", offer_type: "free_to_keep", status: "published", auto_published: 1, edited: 0, first_seen_at: now - 100, last_verified_at: now,
+    published_at: now - 100, updated_at: now, price_minor: null, original_minor: null, currency: null, discount_percent: null, starts_at: null, ends_at: null, image_url: "", ...o };
+  r.dedupe_key = r.dedupe_key ?? `k:${r.id}`;
+  r.canonical_url = r.canonical_url ?? `https://example.com/${r.id}`;
+  db.raw.prepare(`INSERT INTO discover_items (id,slug,dedupe_key,source_id,source_url,canonical_url,title,category,offer_type,status,auto_published,edited,first_seen_at,last_verified_at,published_at,updated_at,price_minor,original_minor,currency,discount_percent,starts_at,ends_at,image_url)
+    VALUES (@id,@slug,@dedupe_key,@source_id,@canonical_url,@canonical_url,@title,@category,@offer_type,@status,@auto_published,@edited,@first_seen_at,@last_verified_at,@published_at,@updated_at,@price_minor,@original_minor,@currency,@discount_percent,@starts_at,@ends_at,@image_url)`).run(r);
+  return r;
+}
+const row = (db: SqliteD1, id: string) => db.raw.prepare("SELECT * FROM discover_items WHERE id=?").get(id) as any;
+
+await test("REGRESSION 1: a collector re-run never overwrites facts an administrator edited or approved by hand", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  await collectSource(env, src, now, fetcherFor(epicBody(epicElement())));
+  const id = (db.raw.prepare("SELECT id FROM discover_items").get() as any).id;
+  // The administrator corrects the facts and marks the item edited.
+  db.raw.prepare("UPDATE discover_items SET edited=1, price_minor=1234, original_minor=5678, currency='USD', discount_percent=77, ends_at=?, image_url='https://cdn1.epicgames.com/mine.jpg' WHERE id=?").run(now + 5000, id);
+  await collectSource(env, src, now + 600, fetcherFor(epicBody(epicElement({ price: { totalPrice: { originalPrice: 99900, discountPrice: 0, currencyCode: "ZAR" } } }))));
+  const a = row(db, id);
+  assert.deepEqual([a.price_minor, a.original_minor, a.currency, a.discount_percent, a.ends_at, a.image_url], [1234, 5678, "USD", 77, now + 5000, "https://cdn1.epicgames.com/mine.jpg"]);
+  assert.equal(a.last_verified_at, now + 600, "verification still refreshes");
+  // An item approved by hand (auto_published=0) but never edited is protected the same way.
+  db.raw.prepare("UPDATE discover_items SET edited=0, auto_published=0, price_minor=111, ends_at=? WHERE id=?").run(now + 9000, id);
+  await collectSource(env, src, now + 1200, fetcherFor(epicBody(epicElement())));
+  const b = row(db, id);
+  assert.equal(b.price_minor, 111);
+  assert.equal(b.ends_at, now + 9000);
+});
+
+await test("REGRESSION 1b: an untouched automatic item still refreshes, and a source that omits a value never blanks one we hold", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  await collectSource(env, src, now, fetcherFor(epicBody(epicElement())));
+  const id = (db.raw.prepare("SELECT id FROM discover_items").get() as any).id;
+  const newEnd = now + 172800;
+  await collectSource(env, src, now + 600, fetcherFor(epicBody(epicElement({ promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(now - 3600), endDate: iso(newEnd), discountSetting: { discountPercentage: 0 } }] }] } }))));
+  assert.equal(row(db, id).ends_at, newEnd);
+  db.raw.prepare("UPDATE discover_items SET currency='ZAR' WHERE id=?").run(id);
+  const { storeCandidates: store } = await import("../src/lib/discover-collect.ts");
+  const c = parseEpic(epicBody(epicElement()), now)[0]!;
+  await store(env, src, [{ ...c, currency: null, endsAt: null }], now + 700);
+  const r = row(db, id);
+  assert.equal(r.currency, "ZAR");
+  assert.equal(r.ends_at, newEnd);
+});
+
+await test("REGRESSION 2: nightly pruning keeps manual entries, hand-edited drafts and anything an administrator touched", async () => {
+  const { env, db } = await makeEnv();
+  const old = now - 40 * 86400;
+  const manualDraft = insertItem(db, { source_id: "manual", status: "pending", auto_published: 0, published_at: null, first_seen_at: old, ends_at: now - 86400 });
+  const editedFeed = insertItem(db, { source_id: "news-bleeping", status: "pending", auto_published: 0, edited: 1, published_at: null, first_seen_at: old, offer_type: "news", category: "tech-news" });
+  const manualRejected = insertItem(db, { source_id: "manual", status: "rejected", auto_published: 0, published_at: null, updated_at: now - 200 * 86400 });
+  const editedRejected = insertItem(db, { source_id: "news-bleeping", status: "rejected", auto_published: 0, edited: 1, published_at: null, updated_at: now - 200 * 86400, offer_type: "news", category: "tech-news" });
+  const stalePending = insertItem(db, { source_id: "news-bleeping", status: "pending", auto_published: 0, published_at: null, first_seen_at: old, offer_type: "news", category: "tech-news" });
+  const staleRejected = insertItem(db, { source_id: "news-bleeping", status: "rejected", auto_published: 0, published_at: null, updated_at: now - 200 * 86400, offer_type: "news", category: "tech-news" });
+  await expireAndPrune(env, now);
+  for (const kept of [manualDraft, editedFeed, manualRejected, editedRejected]) assert.ok(row(db, kept.id), "kept " + kept.id);
+  for (const gone of [stalePending, staleRejected]) assert.equal(row(db, gone.id), undefined, "untouched automatic candidate is still pruned");
+});
+
+await test("REGRESSION 3: open-ended offers without an end date expire under the documented policy; nothing invents a date", async () => {
+  const { env, db } = await makeEnv();
+  const feedFresh = insertItem(db, { last_verified_at: now - FEED_CONFIRM_SEC + 60 });
+  const feedLapsed = insertItem(db, { last_verified_at: now - FEED_CONFIRM_SEC - 60 });
+  const manualFresh = insertItem(db, { source_id: "manual", auto_published: 0, last_verified_at: now - MANUAL_CONFIRM_SEC + 60 });
+  const manualLapsed = insertItem(db, { source_id: "manual", auto_published: 0, last_verified_at: now - MANUAL_CONFIRM_SEC - 60 });
+  const discountLapsed = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "discount", last_verified_at: now - MANUAL_CONFIRM_SEC - 60 });
+  const trialLapsed = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_trial", last_verified_at: now - MANUAL_CONFIRM_SEC - 60 });
+  const evergreen = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_software", category: "useful-software", last_verified_at: now - 400 * 86400 });
+  const withEnd = insertItem(db, { source_id: "manual", auto_published: 0, ends_at: now + 3600, last_verified_at: now - 400 * 86400 });
+  // An offer WITH an end date follows that date, whatever its verification age.
+  const ids = (await items(env)).map((i: any) => i.id);
+  // Hidden by the public API immediately, before any cron runs.
+  for (const hidden of [feedLapsed, manualLapsed, discountLapsed, trialLapsed]) assert.ok(!ids.includes(hidden.id), "hidden: " + hidden.id);
+  for (const shown of [feedFresh, manualFresh, evergreen, withEnd]) assert.ok(ids.includes(shown.id), "shown: " + shown.id);
+  assert.equal(((await (await pub(env, "item/" + manualLapsed.slug)).json()) as any).state, "unconfirmed");
+  await expireAndPrune(env, now);
+  for (const gone of [feedLapsed, manualLapsed, discountLapsed, trialLapsed]) assert.equal(row(db, gone.id).status, "expired");
+  for (const live of [feedFresh, manualFresh, evergreen]) assert.equal(row(db, live.id).status, "published");
+  for (const r of [feedLapsed, manualLapsed]) assert.equal(row(db, r.id).ends_at, null, "no end date was invented");
+  // Verify revives a lapsed manual offer, and the policy applies again afterwards.
+  db.raw.prepare("UPDATE discover_items SET status='published' WHERE id=?").run(manualLapsed.id);
+  assert.equal((await admin(env, "PATCH", "items/" + manualLapsed.id, { action: "verify" })).status, 200);
+  assert.ok((await items(env)).some((i: any) => i.id === manualLapsed.id));
+});
+
+await test("Steam: one failing appdetails call keeps the apps that verified; every call failing is a source error", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("steam-free")!;
+  const search = { items: [{ name: "A", logo: "https://x/steam/apps/1001/capsule.jpg" }, { name: "B", logo: "https://x/steam/apps/1002/capsule.jpg" }] };
+  const good = { "1002": { success: true, data: { type: "game", name: "B Game", price_overview: { currency: "ZAR", initial: 10000, discount_percent: 100 } } } };
+  const fetcher = async (url: string) => {
+    if (url.includes("appids=1001")) return new Response("boom", { status: 500 });
+    if (url.includes("appids=1002")) return new Response(JSON.stringify(good));
+    return new Response(JSON.stringify(search));
+  };
+  const r = await collectSource(env, src, now, fetcher as any);
+  assert.equal(r.ok, true);
+  assert.equal(r.added, 1);
+  const allFail = async (url: string) => url.includes("appdetails") ? new Response("x", { status: 500 }) : new Response(JSON.stringify(search));
+  const bad = await collectSource(env, sourceById("steam-free")!, now + 7 * 3600, allFail as any);
+  assert.equal(bad.ok, false);
+  assert.equal((db.raw.prepare("SELECT status FROM discover_items").get() as any).status, "published", "existing item untouched by a failed run");
+});
+
+await test("a source claims its next slot before fetching (a killed run cannot be retried every tick)", async () => {
+  const { env, db } = await makeEnv();
+  const src = sourceById("epic-free")!;
+  const fetcher = async () => { throw new Error("killed"); };
+  await collectSource(env, src, now, fetcher as any);
+  assert.ok((db.raw.prepare("SELECT next_due_at n FROM discover_sources WHERE id='epic-free'").get() as any).n >= now + 3600);
+});
+
+await test("public list: busy categories cannot crowd out others (per-category cap)", async () => {
+  const { env, db } = await makeEnv();
+  for (let i = 0; i < 130; i++) insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_resource", category: "free-finds", published_at: now - i });
+  const lone = insertItem(db, { source_id: "manual", auto_published: 0, offer_type: "free_resource", category: "useful-software", published_at: now - 99999 });
+  const list = await items(env);
+  assert.ok(list.some((i: any) => i.id === lone.id));
+  assert.equal(list.filter((i: any) => i.category === "free-finds").length, 40);
+});
+
+await test("plainText strips tags in linear time on hostile input", () => {
+  const t0 = Date.now();
+  assert.equal(typeof plainText("<".repeat(100000), 140), "string");
+  assert.equal(plainText("a <b>bold</b> c", 50), "a bold c");
+  assert.ok(Date.now() - t0 < 500);
+});
+
+await test("admin cannot blank an item's title", async () => {
+  const { env, db } = await makeEnv();
+  const it = insertItem(db, { source_id: "manual", auto_published: 0, status: "pending", published_at: null });
+  assert.equal((await admin(env, "PATCH", "items/" + it.id, { title: "   " })).status, 422);
+});
+
+await test("Editor's Picks stay unpublished by default: nothing approved, no badge, page noindex and out of the sitemap", () => {
+  const picks = JSON.parse(readSite("discover/data/picks.json"));
+  assert.deepEqual(picks.approvedPicks, []);
+  for (const f of ["discover/index.html", "discover/editors-picks/index.html", "discover/item/darktable/index.html", "discover/item/keepassxc/index.html", "discover/item/squoosh/index.html"]) {
+    assert.ok(existsSync(new URL(f, ROOT)), f + " exists");
+    assert.ok(!readSite(f).includes("dc-badge--pick"), "no pick badge on " + f);
+  }
+  const ep = readSite("discover/editors-picks/index.html");
+  assert.match(ep, /noindex/);
+  assert.match(ep, /No Editor.s Picks have been published yet/);
+  assert.ok(!readSite("sitemap.xml").includes("/discover/editors-picks/"));
+});
+
+await test("KeePassXC and Squoosh wording: no unverified licence version; Squoosh discloses analytics", () => {
+  const kp = readSite("discover/item/keepassxc/index.html"), sq = readSite("discover/item/squoosh/index.html");
+  assert.ok(!/GPLv3|GPL v3|GPL-3/.test(kp));
+  assert.match(kp, /open-source/i);
+  assert.match(sq, /analytics/i);
+  assert.match(sq, /Google Chrome Labs/);
+  assert.ok(!/never (sends|uploads)|no analytics/i.test(sq));
+});
+
+await test("homepage showcase CSS only stacks slides when JavaScript is running (html.js), never keyed to a late class", () => {
+  const css = readSite("homepage-showcase.css");
+  assert.match(css, /html\.js \.homepage \.showcase/);
+  assert.ok(!/\.homepage \.showcase\.is-ready/.test(css), "layout must not depend on .is-ready");
+});
+
 console.log(`\n${passed} passed, 0 failed`);

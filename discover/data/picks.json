@@ -1,5 +1,6 @@
 {
   "checked": "2026-12-05",
+  "approvedPicks": [],
   "picks": [
     {
       "slug": "darktable", "name": "darktable", "category": "useful-software", "type": "free_software", "pick": true,
@@ -53,11 +54,11 @@
       "slug": "keepassxc", "name": "KeePassXC", "category": "useful-software", "type": "free_software", "pick": true,
       "url": "https://keepassxc.org/", "publisher": "KeePassXC Team",
       "title": "KeePassXC: free offline password manager",
-      "description": "KeePassXC is a free GPLv3 password manager that keeps passwords in an encrypted file you control, on Windows, macOS and Linux.",
+      "description": "KeePassXC is a free, open-source password manager that keeps passwords in an encrypted file you control, on Windows, macOS and Linux.",
       "summary": "A password manager that keeps everything in an encrypted file you store yourself, with no account on anyone's server.",
       "does": ["Stores passwords in an offline, encrypted database file.", "Runs on Windows, macOS and Linux.", "Publishes its source code openly."],
       "who": "People who prefer to control where their password database lives.",
-      "pricing": "Free and open source under the GPLv3.",
+      "pricing": "Free and open source, released under the GNU General Public License. Check the project's licence page for the exact version.",
       "limits": "Syncing between devices and backing up the file are your responsibility. If you lose the master password or the only copy of the file, nobody can recover it for you.",
       "related": [["/learning/courses/cybersecurity-digital-safety/", "Free course: cybersecurity and digital safety"], ["/learning/resources/spot-and-report-phishing/", "Resource: spotting phishing"]]
     },
@@ -75,11 +76,11 @@
     },
     {
       "slug": "squoosh", "name": "Squoosh", "category": "free-finds", "type": "free_resource", "pick": true,
-      "url": "https://squoosh.app/", "publisher": "Squoosh",
+      "url": "https://squoosh.app/", "publisher": "Google Chrome Labs",
       "title": "Squoosh: compress images in your browser without uploading them",
-      "description": "Squoosh is a free browser image optimiser that processes files locally so you can compare codecs before saving.",
+      "description": "Squoosh is a free browser image optimiser that processes images on your device so you can compare codecs before saving. It collects basic usage analytics.",
       "summary": "A browser-based image optimiser that compares compression options side by side and does the work on your own device.",
-      "does": ["Compresses images and compares results across different codecs.", "Processes locally: the site states images never leave your device.", "Lets you save the version you prefer."],
+      "does": ["Compresses images and compares results across different codecs.", "Processes images on your device: the project states it does not send your image to a server.", "Lets you save the version you prefer.", "Collects basic usage analytics (Google Analytics), including before-and-after file sizes, but not your image."],
       "who": "Anyone shrinking photos for a website, an upload limit or email.",
       "pricing": "Free to use in a modern browser with JavaScript enabled.",
       "limits": "It is built for optimising images, not retouching them, and suits one-at-a-time work better than large batches. Keep your original file: heavy compression cannot be undone.",

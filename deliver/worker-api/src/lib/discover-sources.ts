@@ -106,7 +106,7 @@ export function plainText(value: string, max: number): string {
     }
     return ENTITIES[e.toLowerCase()] ?? m;
   });
-  const text = decode(decode(value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")).replace(/<[^>]*>/g, " "))
+  const text = decode(decode(value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")).replace(/<[^<>]*>/g, " "))
     .replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }

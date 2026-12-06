@@ -9,6 +9,22 @@ export const MANUAL_COOLDOWN_SEC = 10 * 60;
 const MAX_BYTES = 600 * 1024;
 const TIMEOUT_MS = 10_000;
 const STEAM_VERIFY_LIMIT = 8;
+/** Expiry policy for time-limited offers (free to keep, discounts, free trials) that have NO end date.
+ *  No end date is ever invented. Instead such an offer is shown only while someone has recently confirmed it:
+ *   - from an automated store source: re-confirmed by the collector within 48 hours;
+ *   - entered or approved by hand (source "manual"): confirmed (approved or "Verify") within 14 days.
+ *  An administrator can keep one live by pressing Verify, or by entering a real end date. Offers WITH an end date follow it. */
+export const OPEN_ENDED_TYPES = ["free_to_keep", "discount", "free_trial"] as const;
+export const FEED_CONFIRM_SEC = 48 * 3600;
+export const MANUAL_CONFIRM_SEC = 14 * 86400;
+const OPEN_ENDED_SQL = OPEN_ENDED_TYPES.map((t) => `'${t}'`).join(",");
+/** SQL predicate: this row is an open-ended time-limited offer whose confirmation has lapsed. ?a = feed cutoff, ?b = manual cutoff. */
+export const lapsedOpenEndedSql = (feedCutoff: string, manualCutoff: string) =>
+  `(ends_at IS NULL AND offer_type IN (${OPEN_ENDED_SQL}) AND COALESCE(last_verified_at,0) < CASE WHEN source_id='manual' THEN ${manualCutoff} ELSE ${feedCutoff} END)`;
+export const isLapsedOpenEnded = (r: { ends_at: number | null; offer_type: string; source_id: string; last_verified_at: number | null }, now: number): boolean =>
+  r.ends_at === null && (OPEN_ENDED_TYPES as readonly string[]).includes(r.offer_type)
+  && (r.last_verified_at ?? 0) < now - (r.source_id === "manual" ? MANUAL_CONFIRM_SEC : FEED_CONFIRM_SEC);
+
 const USER_AGENT = "BoztikDiscover/1.0 (+https://www.boztik.com/discover/)";
 
 type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
@@ -38,7 +54,7 @@ const parseJson = (text: string): unknown => {
   try { return JSON.parse(text); } catch { throw new Error("Invalid JSON from source"); }
 };
 
-export async function gather(source: SourceDef, now: number, fetcher: Fetcher): Promise<Candidate[]> {
+export async function gather(source: SourceDef, now: number, fetcher: Fetcher, knownApps: ReadonlySet<string> = new Set()): Promise<Candidate[]> {
   if (source.kind === "feed") {
     const xml = await fetchText(fetcher, source.url, true);
     if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error("Response is not a feed");
@@ -55,11 +71,18 @@ export async function gather(source: SourceDef, now: number, fetcher: Fetcher): 
   }
   if (!Array.isArray(body?.items)) throw new Error("Unexpected Steam search shape");
   const found: Candidate[] = [];
-  for (const hit of parseSteamSearch(body).slice(0, STEAM_VERIFY_LIMIT)) {
-    const detail = parseJson(await fetchText(fetcher, `https://store.steampowered.com/api/appdetails?appids=${hit.appId}&cc=za&l=english&filters=basic,price_overview`, false));
-    const candidate = parseSteamApp(detail, hit.appId);
-    if (candidate) found.push(candidate);
+  // Apps we already list are verified first, so a long search result can never push a live giveaway out of its re-check.
+  const hits = parseSteamSearch(body).sort((a, b) => Number(knownApps.has(b.appId)) - Number(knownApps.has(a.appId))).slice(0, STEAM_VERIFY_LIMIT);
+  let failures = 0, lastError = "";
+  for (const hit of hits) {
+    // One failing appdetails call must not discard the apps that did verify.
+    try {
+      const detail = parseJson(await fetchText(fetcher, `https://store.steampowered.com/api/appdetails?appids=${hit.appId}&cc=za&l=english&filters=basic,price_overview`, false));
+      const candidate = parseSteamApp(detail, hit.appId);
+      if (candidate) found.push(candidate);
+    } catch (e) { failures += 1; lastError = e instanceof Error ? e.message : String(e); }
   }
+  if (hits.length > 0 && failures === hits.length) throw new Error(`Steam verification failed for every app (${lastError})`.slice(0, 200));
   return found;
 }
 
@@ -91,10 +114,18 @@ export async function storeCandidates(env: Env, source: SourceDef, found: Candid
   for (let i = 0; i < unique.length; i++) {
     const c = unique[i]!, url = canon[i]!;
     if (byKey.has(c.dedupeKey)) {
+      // Verification fields always refresh. Facts (price, discount, dates, image) refresh only on items nobody has touched:
+      // an item an administrator edited or approved by hand (edited=1 or auto_published=0) keeps what they set, and a
+      // source that omits a value never blanks one we already hold.
       writes.push(env.DB.prepare(
         `UPDATE discover_items SET last_verified_at=?1, availability=CASE WHEN availability='unavailable' THEN availability ELSE 'verified' END,
-           price_minor=?2, original_minor=?3, currency=?4, discount_percent=?5, starts_at=COALESCE(?6, starts_at), ends_at=?7,
-           image_url=CASE WHEN ?8<>'' THEN ?8 ELSE image_url END,
+           price_minor=CASE WHEN edited=1 OR auto_published=0 THEN price_minor ELSE COALESCE(?2, price_minor) END,
+           original_minor=CASE WHEN edited=1 OR auto_published=0 THEN original_minor ELSE COALESCE(?3, original_minor) END,
+           currency=CASE WHEN edited=1 OR auto_published=0 THEN currency ELSE COALESCE(?4, currency) END,
+           discount_percent=CASE WHEN edited=1 OR auto_published=0 THEN discount_percent ELSE COALESCE(?5, discount_percent) END,
+           starts_at=CASE WHEN edited=1 OR auto_published=0 THEN starts_at ELSE COALESCE(?6, starts_at) END,
+           ends_at=CASE WHEN edited=1 OR auto_published=0 THEN ends_at ELSE COALESCE(?7, ends_at) END,
+           image_url=CASE WHEN edited=1 OR auto_published=0 THEN image_url WHEN ?8<>'' THEN ?8 ELSE image_url END,
            status=CASE WHEN status='expired' AND auto_published=1 AND (?7 IS NULL OR ?7>?1) THEN 'published' ELSE status END, updated_at=?1
          WHERE dedupe_key=?9`,
       ).bind(now, c.priceMinor, c.originalMinor, c.currency, c.discountPercent, c.startsAt, c.endsAt, c.imageUrl, c.dedupeKey));
@@ -123,7 +154,18 @@ export interface CollectResult { source: string; ok: boolean; seen: number; adde
 
 export async function collectSource(env: Env, source: SourceDef, now = nowSec(), fetcher: Fetcher = (u, i) => fetch(u, i)): Promise<CollectResult> {
   try {
-    const found = await gather(source, now, fetcher);
+    // Claim the slot BEFORE any outbound work: if this invocation is killed (CPU or memory) the source is still pushed back an hour
+    // instead of being retried on every tick and starving the others.
+    await env.DB.prepare(
+      `INSERT INTO discover_sources (id,last_attempt_at,next_due_at) VALUES (?1,?2,?2+3600)
+       ON CONFLICT(id) DO UPDATE SET last_attempt_at=?2,next_due_at=?2+3600`,
+    ).bind(source.id, now).run();
+    let known = new Set<string>();
+    if (source.kind === "steam-free") {
+      const rows = (await env.DB.prepare("SELECT dedupe_key FROM discover_items WHERE source_id=? AND status='published'").bind(source.id).all<{ dedupe_key: string }>()).results ?? [];
+      known = new Set(rows.map((r) => r.dedupe_key.replace(/^steam-free:/, "")));
+    }
+    const found = await gather(source, now, fetcher, known);
     const added = await storeCandidates(env, source, found, now);
     await env.DB.prepare(
       `INSERT INTO discover_sources (id,last_attempt_at,last_success_at,last_error,consecutive_failures,last_seen_count,last_new_count,next_due_at)
@@ -147,11 +189,13 @@ export async function collectSource(env: Env, source: SourceDef, now = nowSec(),
 export async function expireAndPrune(env: Env, now = nowSec()): Promise<void> {
   await env.DB.batch([
     env.DB.prepare("UPDATE discover_items SET status='expired', updated_at=?1 WHERE status='published' AND ends_at IS NOT NULL AND ends_at<=?1").bind(now),
-    // Steam does not publish an end date for 100% off offers: once it stops listing one for 48 hours, it is over.
-    env.DB.prepare("UPDATE discover_items SET status='expired', updated_at=?1 WHERE status='published' AND source_id='steam-free' AND auto_published=1 AND ends_at IS NULL AND last_verified_at<?2").bind(now, now - 48 * 3600),
-    // Unreviewed candidates only (never published): drop stale or finished ones so the queue cannot grow without bound.
-    env.DB.prepare("DELETE FROM discover_items WHERE status='pending' AND published_at IS NULL AND (first_seen_at<?1 OR (ends_at IS NOT NULL AND ends_at<=?2))").bind(now - 21 * 86400, now),
-    env.DB.prepare("DELETE FROM discover_items WHERE status='rejected' AND published_at IS NULL AND updated_at<?1").bind(now - 90 * 86400),
+    // Open-ended time-limited offers lapse when nobody has re-confirmed them (see the policy above). No end date is invented.
+    env.DB.prepare(`UPDATE discover_items SET status='expired', updated_at=?1 WHERE status='published' AND ${lapsedOpenEndedSql("?2", "?3")}`)
+      .bind(now, now - FEED_CONFIRM_SEC, now - MANUAL_CONFIRM_SEC),
+    // Unreviewed AUTOMATIC candidates only: stale or finished ones go so the queue cannot grow without bound.
+    // Anything entered by hand (source "manual") or touched by an administrator (edited=1) is never deleted here.
+    env.DB.prepare("DELETE FROM discover_items WHERE status='pending' AND published_at IS NULL AND source_id<>'manual' AND edited=0 AND (first_seen_at<?1 OR (ends_at IS NOT NULL AND ends_at<=?2))").bind(now - 21 * 86400, now),
+    env.DB.prepare("DELETE FROM discover_items WHERE status='rejected' AND published_at IS NULL AND source_id<>'manual' AND edited=0 AND updated_at<?1").bind(now - 90 * 86400),
     env.DB.prepare("DELETE FROM discover_metrics_daily WHERE day<?1").bind(new Date((now - 400 * 86400) * 1000).toISOString().slice(0, 10)),
   ]);
 }

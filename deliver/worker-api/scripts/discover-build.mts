@@ -8,6 +8,10 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const check = process.argv.includes("--check");
 const data = JSON.parse(readFileSync(join(root, "discover/data/picks.json"), "utf8"));
+// "pick": true only PROPOSES an Editor's pick. It is shown publicly only when its slug is also listed in "approvedPicks",
+// which is edited by the site owner and nobody else.
+const approved = new Set<string>(data.approvedPicks ?? []);
+const isPick = (p: any) => p.pick === true && approved.has(p.slug);
 const SITE = "https://www.boztik.com";
 const CSS_V = "1", JS_V = "1";
 
@@ -50,7 +54,7 @@ const CATS: Cat[] = [
   { slug: "editors-picks", name: "Editor’s Picks", index: true, feed: true,
     title: "Editor’s Picks: Selected Tools and Discoveries | Boztik Discover", description: "Hand-selected tools and discoveries from Boztik, chosen for practical value.",
     h1: "Editor’s picks", intro: "Selected by hand for practical value. A pick is not a paid placement; anything sponsored or affiliate-linked is labelled.",
-    empty: "", extra: "" },
+    empty: "No Editor’s Picks have been published yet.", extra: "" },
 ];
 
 const nav = `<a href="/index.html">Home</a><a href="/discover/" aria-current="page">Discover</a><a href="/services.html">Services</a><a href="/portfolio.html">Portfolio</a><a href="/deliver.html">Deliver</a><a href="/creative-toolkit.html">Creative Toolkit</a><a href="/guides.html">Guides</a><a href="/learning/">Learn</a><a class="nav-spotlight-link" href="/spotlight/">Spotlight</a><a class="nav-store-link" href="/stores.html" aria-label="Boztik Stores" title="Boztik Stores"><img class="nav-store-logo" src="/images/boztik-mark.png" alt="" width="320" height="295"><span class="nav-store-sign" aria-hidden="true">OPEN</span></a><a href="/about.html">About</a><a href="/support.html">Support</a><a href="/contact.html">Contact</a>`;
@@ -109,7 +113,7 @@ ${o.body}
 const catNav = (current: string) => `<nav class="dc-cats" aria-label="Discover categories"><a href="/discover/"${current === "" ? ' aria-current="page"' : ""}>Overview</a>${CATS.map((c) => `<a href="/discover/${c.slug}/"${current === c.slug ? ' aria-current="page"' : ""}>${esc(c.name)}</a>`).join("")}</nav>`;
 const crumbs = (trail: [string, string][]) => `<nav class="dc-crumbs" aria-label="Breadcrumb"><ol>${trail.map(([n, u], i) => i === trail.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${u}">${esc(n)}</a></li>`).join("")}</ol></nav>`;
 const crumbLd = (trail: [string, string][]) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: trail.map(([name, u], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + u })) });
-const pickCard = (p: any) => `<article class="dc-card dc-card--static" data-category="${p.category}" data-search="${esc(`${p.name} ${p.summary} ${p.publisher}`.toLowerCase())}"><p class="dc-badges"><span class="dc-badge">${TYPE[p.type]}</span>${p.pick ? '<span class="dc-badge dc-badge--pick">Editor’s pick</span>' : ""}</p><h3><a href="/discover/item/${p.slug}/">${esc(p.name)}</a></h3><p>${esc(p.summary)}</p><p class="dc-meta">${esc(p.publisher)}</p></article>`;
+const pickCard = (p: any) => `<article class="dc-card dc-card--static" data-category="${p.category}" data-search="${esc(`${p.name} ${p.summary} ${p.publisher}`.toLowerCase())}"><p class="dc-badges"><span class="dc-badge">${TYPE[p.type]}</span>${isPick(p) ? '<span class="dc-badge dc-badge--pick">Editor’s pick</span>' : ""}</p><h3><a href="/discover/item/${p.slug}/">${esc(p.name)}</a></h3><p>${esc(p.summary)}</p><p class="dc-meta">${esc(p.publisher)}</p></article>`;
 const grid = (cards: any[]) => `<div class="dc-grid">${cards.map(pickCard).join("")}</div>`;
 const checkedOn = new Date(data.checked + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -134,12 +138,14 @@ ${grid(data.picks)}<p class="dc-state" data-no-match hidden>Nothing in the libra
 }));
 
 for (const c of CATS) {
-  const picks = data.picks.filter((p: any) => c.slug === "editors-picks" ? p.pick : p.category === c.slug);
+  const picks = data.picks.filter((p: any) => c.slug === "editors-picks" ? isPick(p) : p.category === c.slug);
   const trail: [string, string][] = [["Home", "/"], ["Discover", "/discover/"], [c.name, `/discover/${c.slug}/`]];
-  if (c.index) sitemap.push([`/discover/${c.slug}/`, c.slug === "free-games" ? "daily" : "weekly"]);
+  // The Editor's Picks page is indexed and listed only once at least one pick has been approved.
+  const indexed = c.slug === "editors-picks" ? c.index && approved.size > 0 : c.index;
+  if (indexed) sitemap.push([`/discover/${c.slug}/`, c.slug === "free-games" ? "daily" : "weekly"]);
   const live = `<div data-feed="category" data-category="${c.slug}" data-empty="${esc(c.empty)}"${c.empty ? "" : " data-quiet"} aria-live="polite">${c.empty ? '<p class="dc-state">Loading current listings…</p>' : ""}</div>`;
   files.set(`discover/${c.slug}/index.html`, page({
-    path: `/discover/${c.slug}/`, index: c.index, title: c.title, description: c.description, ld: [crumbLd(trail)],
+    path: `/discover/${c.slug}/`, index: indexed, title: c.title, description: c.description, ld: [crumbLd(trail)],
     body: `${crumbs(trail)}<section class="dc-hero dc-hero--small"><h1>${esc(c.h1)}</h1><p>${esc(c.intro)}</p></section>${catNav(c.slug)}
 <section class="dc-section" aria-label="Current listings">${live}${picks.length ? grid(picks) + `<p class="dc-note">Library details checked against official sites on ${checkedOn}.</p>` : ""}</section>${c.extra}`,
   }));
@@ -153,7 +159,7 @@ for (const p of data.picks) {
   const related = data.picks.filter((x: any) => x.slug !== p.slug && x.category === p.category).slice(0, 3);
   files.set(`discover/item/${p.slug}/index.html`, page({
     path, index: true, title: `${p.title} | Boztik Discover`, description: p.description, ld: [crumbLd(trail)],
-    body: `${crumbs(trail)}<article class="dc-article"><p class="dc-badges"><span class="dc-badge">${TYPE[p.type]}</span>${p.pick ? '<span class="dc-badge dc-badge--pick">Editor’s pick</span>' : ""}</p><h1>${esc(p.title)}</h1><p class="dc-lede">${esc(p.summary)}</p>
+    body: `${crumbs(trail)}<article class="dc-article"><p class="dc-badges"><span class="dc-badge">${TYPE[p.type]}</span>${isPick(p) ? '<span class="dc-badge dc-badge--pick">Editor’s pick</span>' : ""}</p><h1>${esc(p.title)}</h1><p class="dc-lede">${esc(p.summary)}</p>
 <p><a class="dc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Visit the official ${esc(p.name)} site <span aria-hidden="true">↗</span></a></p>
 <h2>What it does</h2><ul>${p.does.map((d: string) => `<li>${esc(d)}</li>`).join("")}</ul>
 <h2>Who it suits</h2><p>${esc(p.who)}</p><h2>Price</h2><p>${esc(p.pricing)}</p><h2>Limits to know about</h2><p>${esc(p.limits)}</p>

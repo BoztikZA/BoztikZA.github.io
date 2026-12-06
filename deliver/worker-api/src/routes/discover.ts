@@ -3,7 +3,7 @@ import type { Env } from "../types";
 import { HttpError } from "../types";
 import { requireSession } from "../lib/auth";
 import { nowSec } from "../lib/db";
-import { MANUAL_COOLDOWN_SEC, collectSource, newItemId, slugify } from "../lib/discover-collect";
+import { MANUAL_COOLDOWN_SEC, MANUAL_CONFIRM_SEC, collectSource, isLapsedOpenEnded, lapsedOpenEndedSql, newItemId, slugify } from "../lib/discover-collect";
 import { CATEGORIES, OFFER_TYPES, SOURCES, canonicalUrl, safeHttpsUrl, safeImageUrl, sourceById } from "../lib/discover-sources";
 import { assertSameSiteOrigin, checkPublicRate, error, json, readJson, requireIngestBody, requireJson, wrap } from "./util";
 
@@ -24,8 +24,11 @@ const publicDto = (r: Row) => ({
 
 const LIVE = `status='published' AND availability<>'unavailable' AND (ends_at IS NULL OR ends_at>?1)
   AND NOT (auto_published=1 AND edited=0 AND COALESCE(last_verified_at,0)<?2)
-  AND NOT (offer_type='news' AND COALESCE(published_at,0)<?3)`;
-const liveArgs = (now: number) => [now, now - VERIFY_STALE_SEC, now - NEWS_MAX_AGE_SEC];
+  AND NOT (offer_type='news' AND COALESCE(published_at,0)<?3)
+  AND NOT ${lapsedOpenEndedSql("?2", "?4")}`;
+const liveArgs = (now: number) => [now, now - VERIFY_STALE_SEC, now - NEWS_MAX_AGE_SEC, now - MANUAL_CONFIRM_SEC];
+/** Newest items of EACH category, so a busy category can never push the others out of the list. */
+const PER_CATEGORY_LIMIT = 40;
 
 export function handleDiscoverPublic(request: Request, path: string, env: Env): Promise<Response> {
   return wrap(async () => {
@@ -35,7 +38,8 @@ export function handleDiscoverPublic(request: Request, path: string, env: Env): 
     const now = nowSec();
     const cache = { "Cache-Control": "public, max-age=300" };
     if (path === "") {
-      const rows = (await env.DB.prepare(`SELECT * FROM discover_items WHERE ${LIVE} ORDER BY featured DESC, COALESCE(published_at,0) DESC LIMIT 120`)
+      const rows = (await env.DB.prepare(`SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY featured DESC, COALESCE(published_at,0) DESC) AS rn
+           FROM discover_items WHERE ${LIVE}) WHERE rn<=${PER_CATEGORY_LIMIT} ORDER BY featured DESC, COALESCE(published_at,0) DESC`)
         .bind(...liveArgs(now)).all<Row>()).results ?? [];
       return json({ ok: true, generated_at: now, items: rows.map(publicDto) }, 200, cache);
     }
@@ -45,8 +49,8 @@ export function handleDiscoverPublic(request: Request, path: string, env: Env): 
       // Drafts and rejected candidates do not exist publicly. Finished offers say so, without a claim link.
       if (!row || !row.published_at || row.status === "pending" || row.status === "rejected" || row.status === "unpublished") return error("Not found", 404);
       const ended = row.status === "expired" || (row.ends_at !== null && row.ends_at <= now);
-      const stale = !ended && row.auto_published === 1 && row.edited === 0 && (row.last_verified_at ?? 0) < now - VERIFY_STALE_SEC;
-      const related = (await env.DB.prepare(`SELECT * FROM discover_items WHERE ${LIVE} AND category=?4 AND id<>?5 ORDER BY published_at DESC LIMIT 3`)
+      const stale = !ended && ((row.auto_published === 1 && row.edited === 0 && (row.last_verified_at ?? 0) < now - VERIFY_STALE_SEC) || isLapsedOpenEnded(row as any, now));
+      const related = (await env.DB.prepare(`SELECT * FROM discover_items WHERE ${LIVE} AND category=?5 AND id<>?6 ORDER BY published_at DESC LIMIT 3`)
         .bind(...liveArgs(now), row.category, row.id).all<Row>()).results ?? [];
       return json({ ok: true, item: publicDto(row), state: ended ? "ended" : stale || row.availability === "unavailable" ? "unconfirmed" : "live", related: related.map(publicDto) }, 200, cache);
     }
@@ -156,7 +160,7 @@ const optionalInt = (v: unknown, name: string, max: number): number | null => {
 /** Validates editable fields. Only keys listed here can ever reach the database. */
 function editable(body: Row): Row {
   const out: Row = {};
-  if ("title" in body) out.title = text(body.title, 140, "Title");
+  if ("title" in body) { out.title = text(body.title, 140, "Title"); if (!out.title) throw new HttpError(422, "title_required", "A title is required."); }
   if ("summary" in body) out.summary = text(body.summary, 600, "Summary");
   if ("details" in body) out.details = text(body.details, 3000, "Details");
   if ("publisher" in body) out.publisher = text(body.publisher, 80, "Publisher");
