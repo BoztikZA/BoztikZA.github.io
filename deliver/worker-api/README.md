@@ -38,6 +38,24 @@ curl https://deliver-api.boztik.com/api/health
 test first on `*.workers.dev`, remember browser calls from www.boztik.com are still CORS-restricted to
 `ALLOWED_ORIGINS`.
 
+### Admin password: which value is live
+
+`scripts/hash-password.mjs` writes **only** the hash to stdout (prompts go to stderr, typing is hidden), so it can be
+piped straight into `npx wrangler secret put ADMIN_PASSWORD_HASH`.
+
+A row in the D1 table `admin_credentials` (written by password recovery, or by a manual recovery) **overrides**
+`ADMIN_PASSWORD_HASH`. While that row exists, changing the secret has no effect on sign-in. Check without printing the hash:
+
+```bash
+npx wrangler d1 execute boztik-deliver --remote --command "SELECT email, datetime(updated_at,'unixepoch') FROM admin_credentials"
+```
+
+To change the password, use Command Centre → **Backup Code** to generate codes, sign out, then **Use backup code**.
+Delete the row only after confirming that the `ADMIN_PASSWORD_HASH` secret is a hash you can sign in with.
+
+If sign-in says "Incorrect email or password" for credentials you trust, check Workers Logs for
+`ADMIN_PASSWORD_HASH is missing or malformed`: the stored value is not a valid hash.
+
 ## Discover staged production release
 
 Discover must be released in two Worker/database stages, followed by the Pages merge. Do not merge this feature branch before Release B is live, because the Pages deployment publishes the Discover frontend and it depends on the Discover API.

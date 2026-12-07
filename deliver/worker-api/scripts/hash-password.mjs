@@ -10,8 +10,12 @@
 // The printed ADMIN_PASSWORD_HASH is a PBKDF2-SHA256 string in the format
 //   pbkdf2$<iterations>$<saltHex>$<dkHex>
 // Set it as the Worker secret:  wrangler secret put ADMIN_PASSWORD_HASH
+//
+// stdout carries ONLY the hash. Prompts and notes go to stderr and typed passwords
+// are not echoed, so the output is safe to pipe straight into wrangler.
 import { randomBytes } from "node:crypto";
 import { createInterface } from "node:readline";
+import { Writable } from "node:stream";
 
 if (process.argv.includes("--salt")) {
   console.log(randomBytes(64).toString("hex"));
@@ -22,7 +26,11 @@ const argvIdx = process.argv.indexOf("--password");
 let password = argvIdx !== -1 ? process.argv[argvIdx + 1] : null;
 
 if (!password) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  // readline echoes keystrokes to its output stream, so give it one that discards them.
+  const discard = new Writable({ write: (_chunk, _encoding, done) => done() });
+  const rl = createInterface({ input: process.stdin, output: discard, terminal: Boolean(process.stdin.isTTY) });
+  // With raw-mode input, Ctrl+C arrives here instead of killing the process.
+  rl.on("SIGINT", () => { process.stderr.write("\n"); process.exit(130); });
   password = await ask(rl, "Enter admin password: ");
   const confirm = await ask(rl, "Confirm admin password: ");
   rl.close();
@@ -49,7 +57,11 @@ console.error("(Keep it private. It cannot be recovered once set.)");
 console.log(encoded);
 
 async function ask(rl, q) {
-  return new Promise((resolve) => rl.question(q, resolve));
+  process.stderr.write(q); // never stdout: that stream is reserved for the hash
+  return new Promise((resolve) => rl.question("", (answer) => {
+    process.stderr.write("\n");
+    resolve(answer);
+  }));
 }
 
 async function pbkdf2Password(password, salt, iterations, keyLen) {

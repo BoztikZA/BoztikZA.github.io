@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { createSession, hashPassword, verifyPassword } from "../src/lib/auth.ts";
 import {
@@ -120,6 +120,29 @@ function postJson(path: string, body: unknown, ip = "198.51.100.1"): Request {
   });
 }
 
+/** Drives scripts/hash-password.mjs the way a person does: answer each prompt, with both output streams captured. */
+function runHashGeneratorInteractively(password: string): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ["scripts/hash-password.mjs"], { stdio: ["pipe", "pipe", "pipe"] });
+    let stdout = "";
+    let stderr = "";
+    let answered = 0;
+    const timer = setTimeout(() => { child.kill(); reject(new Error("hash generator timed out")); }, 15_000);
+    const answerPrompts = () => {
+      const prompts = (stdout + stderr).match(/password: /g)?.length ?? 0;
+      while (answered < Math.min(prompts, 2)) {
+        answered += 1;
+        child.stdin.write(`${password}\n`);
+        if (answered === 2) child.stdin.end();
+      }
+    };
+    child.stdout.on("data", (chunk) => { stdout += chunk; answerPrompts(); });
+    child.stderr.on("data", (chunk) => { stderr += chunk; answerPrompts(); });
+    child.on("error", reject);
+    child.on("close", (code) => { clearTimeout(timer); resolve({ code, stdout, stderr }); });
+  });
+}
+
 // ---------------------------------------------------------------------------
 // 1. Cryptographic & helper tests
 // ---------------------------------------------------------------------------
@@ -146,6 +169,20 @@ function postJson(path: string, body: unknown, ip = "198.51.100.1"): Request {
   const cliHash = cliOutput.replace(/\r?\n$/, "");
   assert.equal(/^pbkdf2\$100000\$[0-9a-f]{32}\$[0-9a-f]{64}$/i.test(cliHash), true, "CLI stdout must contain only the encoded hash");
   assert.equal(await verifyPassword(pw, cliHash), true);
+
+  // Regression: the INTERACTIVE path must also keep stdout clean. The prompts used to be written to stdout, so
+  // piping or capturing the generator stored "Enter admin password: ...pbkdf2$..." as ADMIN_PASSWORD_HASH,
+  // which the Worker rejects as "Incorrect email or password." for every attempt.
+  const interactive = await runHashGeneratorInteractively(pw);
+  assert.equal(interactive.code, 0, "interactive generator must exit cleanly");
+  assert.match(
+    interactive.stdout.replace(/\r?\n$/, ""),
+    /^pbkdf2\$100000\$[0-9a-f]{32}\$[0-9a-f]{64}$/,
+    "interactive CLI stdout must contain only the encoded hash",
+  );
+  assert.equal(await verifyPassword(pw, interactive.stdout.trim()), true);
+  assert.match(interactive.stderr, /Enter admin password: [\s\S]*Confirm admin password: /, "prompts belong on stderr");
+  assert.equal((interactive.stdout + interactive.stderr).includes(pw), false, "the password must never be written out");
 
   const code = generateBackupCode();
   assert.equal(code.split("-").length, 8);

@@ -11,6 +11,9 @@ admin-hash.txt
 *.sqlite-shm
 *.sqlite-wal
 
+# D1 exports contain customer data and credential hashes; this repository is PUBLIC
+deliver/worker-api/backups/
+
 # Environment files
 .env
 .env.*
