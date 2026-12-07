@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { hashPassword, verifyPassword } from "../src/lib/auth.ts";
+import { createSession, hashPassword, verifyPassword } from "../src/lib/auth.ts";
 import {
   generateBackupCode,
   generateResetToken,
@@ -294,7 +294,52 @@ function postJson(path: string, body: unknown, ip = "198.51.100.1"): Request {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Concurrent recovery attempts cannot exceed the configured IP limit
+// 5. Backup code set generation: ten unique hashes, status count, single-use.
+// ---------------------------------------------------------------------------
+{
+  const { db, d1 } = createLocalD1();
+  const env = makeEnv(d1);
+  const session = await createSession(env, env.ADMIN_USERNAME);
+  const headers = {
+    Origin: "https://www.boztik.com",
+    Authorization: `Bearer ${session.token}`,
+    "CF-Connecting-IP": "198.51.100.44",
+  };
+  const generated = await handleAuth(new Request("https://deliver-api.boztik.com/api/auth/backup-code/regenerate", {
+    method: "POST",
+    headers,
+    body: "{}",
+  }), "/backup-code/regenerate", env);
+  assert.equal(generated.status, 200);
+  const payload = await generated.json() as { codes: string[]; count: number };
+  assert.equal(payload.count, 10);
+  assert.equal(payload.codes.length, 10);
+  assert.equal(new Set(payload.codes).size, 10, "generated recovery codes must be unique");
+  const stored = db.prepare("SELECT COUNT(*) AS n FROM backup_recovery_codes WHERE used_at IS NULL AND revoked_at IS NULL")
+    .get() as { n: number };
+  assert.equal(stored.n, 10, "all ten code hashes should be active");
+
+  const status = await handleAuth(new Request("https://deliver-api.boztik.com/api/auth/backup-code", {
+    method: "GET",
+    headers,
+  }), "/backup-code", env);
+  const statusPayload = await status.json() as { active_count: number; has_active_code: boolean };
+  assert.equal(statusPayload.active_count, 10);
+  assert.equal(statusPayload.has_active_code, true);
+
+  const recovered = await handleAuth(postJson("/api/auth/backup-recovery", {
+    code: payload.codes[0],
+    password: "Backup-Set-Password-2026!",
+  }, "198.51.100.45"), "/backup-recovery", env);
+  assert.equal(recovered.status, 200, "a generated code should successfully reset the password");
+  const remaining = db.prepare("SELECT COUNT(*) AS n FROM backup_recovery_codes WHERE used_at IS NULL AND revoked_at IS NULL")
+    .get() as { n: number };
+  assert.equal(remaining.n, 9, "using one code must leave the other nine codes active");
+  console.log("  ok  ten-code backup set generation, status, and single-use recovery");
+}
+
+// ---------------------------------------------------------------------------
+// 6. Concurrent recovery attempts cannot exceed the configured IP limit
 // ---------------------------------------------------------------------------
 {
   const { d1 } = createLocalD1();
