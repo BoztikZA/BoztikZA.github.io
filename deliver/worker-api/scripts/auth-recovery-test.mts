@@ -1,0 +1,316 @@
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { hashPassword, verifyPassword } from "../src/lib/auth.ts";
+import {
+  generateBackupCode,
+  generateResetToken,
+  hashBackupCode,
+  hashResetToken,
+  normalizeBackupCode,
+  trustedPublicOrigin,
+} from "../src/lib/recovery.ts";
+import { handleAuth } from "../src/routes/auth.ts";
+import type { Env } from "../src/types.ts";
+
+// ---------------------------------------------------------------------------
+// Lightweight D1-shaped adapter backed by in-memory SQLite (node:sqlite).
+// ---------------------------------------------------------------------------
+function createLocalD1() {
+  const db = new DatabaseSync(":memory:");
+  db.exec(`
+    CREATE TABLE sessions (
+      token_hash TEXT PRIMARY KEY,
+      email      TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      revoked    INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE auth_throttle (
+      key          TEXT PRIMARY KEY,
+      window_start INTEGER NOT NULL,
+      failures     INTEGER NOT NULL
+    );
+    CREATE TABLE admin_credentials (
+      id            INTEGER PRIMARY KEY CHECK (id = 1),
+      email         TEXT    NOT NULL,
+      password_hash TEXT    NOT NULL,
+      updated_at    INTEGER NOT NULL
+    );
+    CREATE TABLE password_reset_tokens (
+      token_hash TEXT    PRIMARY KEY,
+      email      TEXT    NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      used_at    INTEGER
+    );
+    CREATE TABLE backup_recovery_codes (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      code_hash  TEXT    NOT NULL UNIQUE,
+      created_at INTEGER NOT NULL,
+      used_at    INTEGER,
+      revoked_at INTEGER
+    );
+  `);
+
+  const wrapStmt = (sql: string, params: unknown[] = []) => ({
+    bind: (...args: unknown[]) => wrapStmt(sql, args),
+    first: async <T = unknown>() => {
+      const row = db.prepare(sql).get(...(params as any[]));
+      return (row ?? null) as T | null;
+    },
+    run: async () => {
+      const res = db.prepare(sql).run(...(params as any[]));
+      return { success: true, meta: { changes: Number(res.changes ?? 0) } };
+    },
+  });
+
+  const d1 = {
+    prepare: (sql: string) => wrapStmt(sql),
+    batch: async (stmts: Array<ReturnType<typeof wrapStmt>>) => {
+      db.exec("BEGIN");
+      try {
+        const results = [];
+        for (const s of stmts) {
+          results.push(await s.run());
+        }
+        db.exec("COMMIT");
+        return results;
+      } catch (err) {
+        db.exec("ROLLBACK");
+        throw err;
+      }
+    },
+  };
+  return { db, d1: d1 as unknown as D1Database };
+}
+
+function makeEnv(d1: D1Database, extra: Partial<Env> = {}): Env {
+  return {
+    DB: d1,
+    BUCKET: {} as R2Bucket,
+    PUBLIC_ORIGIN: "https://www.boztik.com",
+    ALLOWED_ORIGINS: "https://www.boztik.com",
+    STORAGE_LIMIT_BYTES: "3221225472",
+    MAX_UPLOAD_BYTES: "94371840",
+    MAX_FILES_PER_DELIVERY: "20",
+    SESSION_HOURS: "24",
+    DEFAULT_EXPIRY_HOURS: "24",
+    ABANDONED_UPLOAD_GRACE_HOURS: "6",
+    RATE_LIMIT_PUBLIC_PER_MINUTE: "120",
+    LOGIN_MAX_FAILURES: "8",
+    PAGE_ANALYTICS_ALLOWED: "1",
+    ADMIN_USERNAME: "admin@boztik.com",
+    ADMIN_PASSWORD_HASH: "pbkdf2$100000$" + "11".repeat(16) + "$" + "22".repeat(32),
+    AUTH_TOKEN_SALT: "s".repeat(32),
+    ADMIN_RECOVERY_EMAIL: "boztiktech@gmail.com",
+    ...extra,
+  };
+}
+
+function postJson(path: string, body: unknown, ip = "198.51.100.1"): Request {
+  return new Request(`https://deliver-api.boztik.com${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: "https://www.boztik.com",
+      "CF-Connecting-IP": ip,
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 1. Cryptographic & helper tests
+// ---------------------------------------------------------------------------
+{
+  const t1 = generateResetToken();
+  const t2 = generateResetToken();
+  assert.notEqual(t1, t2);
+  assert.ok(t1.length >= 43);
+  const h1 = await hashResetToken(t1, "a".repeat(32));
+  const h2 = await hashResetToken(t1, "b".repeat(32));
+  assert.equal(h1.length, 64);
+  assert.notEqual(h1, h2);
+
+  const pw = "Correct-Horse-Battery-Staple-2026!";
+  const encoded = await hashPassword(pw);
+  assert.ok(encoded.startsWith("pbkdf2$100000$"));
+  assert.equal(await verifyPassword(pw, encoded), true);
+  assert.equal(await verifyPassword("wrong-password", encoded), false);
+
+  const code = generateBackupCode();
+  assert.equal(code.split("-").length, 8);
+  assert.equal(normalizeBackupCode(code.toLowerCase()).length, 32);
+  assert.equal(await hashBackupCode(code, "salt".repeat(8)), await hashBackupCode(normalizeBackupCode(code), "salt".repeat(8)));
+
+  assert.equal(trustedPublicOrigin({ PUBLIC_ORIGIN: "https://www.boztik.com/" } as Env), "https://www.boztik.com");
+  assert.throws(() => trustedPublicOrigin({ PUBLIC_ORIGIN: "http://evil.example.com" } as Env));
+  console.log("  ok  crypto helpers, password hash compatibility, and origin validation");
+}
+
+// ---------------------------------------------------------------------------
+// 2. SQLite adapter: valid reset, session revocation, single-use, expired, invalid
+// ---------------------------------------------------------------------------
+{
+  const { db, d1 } = createLocalD1();
+  const env = makeEnv(d1);
+  const now = Math.floor(Date.now() / 1000);
+  const olderToken = generateResetToken();
+  const olderTokenHash = await hashResetToken(olderToken, env.AUTH_TOKEN_SALT);
+  db.prepare("INSERT INTO password_reset_tokens (token_hash, email, created_at, expires_at, used_at) VALUES (?, ?, ?, ?, NULL)")
+    .run(olderTokenHash, "boztiktech@gmail.com", now - 60, now + 840);
+  const token = generateResetToken();
+  const tokenHash = await hashResetToken(token, env.AUTH_TOKEN_SALT);
+
+  db.prepare("INSERT INTO password_reset_tokens (token_hash, email, created_at, expires_at, used_at) VALUES (?, ?, ?, ?, NULL)")
+    .run(tokenHash, "boztiktech@gmail.com", now, now + 900);
+  db.prepare("INSERT INTO sessions (token_hash, email, created_at, expires_at, revoked) VALUES (?, ?, ?, ?, 0)")
+    .run("existing-session-hash", "admin@boztik.com", now, now + 3600);
+
+  // Valid reset
+  const res = await handleAuth(postJson("/api/auth/reset-password", { token, password: "New-Strong-Password-2026!" }), "/reset-password", env);
+  assert.equal(res.status, 200);
+
+  // Existing session must be revoked
+  const sessCount = db.prepare("SELECT COUNT(*) AS n FROM sessions").get() as { n: number };
+  assert.equal(sessCount.n, 0, "Existing sessions must be revoked after password reset");
+
+  const olderValidation = await handleAuth(
+    postJson("/api/auth/reset-password/validate", { token: olderToken }),
+    "/reset-password/validate",
+    env,
+  );
+  assert.equal(olderValidation.status, 400, "other unused reset tokens for the account must be invalidated");
+
+  const passwordBeforeOldTokenAttempt = db.prepare("SELECT password_hash FROM admin_credentials WHERE id = 1")
+    .get() as { password_hash: string };
+  db.prepare("INSERT INTO sessions (token_hash, email, created_at, expires_at, revoked) VALUES (?, ?, ?, ?, 0)")
+    .run("post-reset-session-hash", "admin@boztik.com", now, now + 3600);
+
+  // Reusing the same token must fail
+  const reuse = await handleAuth(postJson("/api/auth/reset-password", { token, password: "Another-Password-2026!" }), "/reset-password", env);
+  assert.equal(reuse.status, 400);
+  const oldTokenReset = await handleAuth(
+    postJson("/api/auth/reset-password", { token: olderToken, password: "Another-Password-2026!" }),
+    "/reset-password",
+    env,
+  );
+  assert.equal(oldTokenReset.status, 400, "an invalidated token must not reset the password");
+  const passwordAfterOldTokenAttempt = db.prepare("SELECT password_hash FROM admin_credentials WHERE id = 1")
+    .get() as { password_hash: string };
+  assert.equal(passwordAfterOldTokenAttempt.password_hash, passwordBeforeOldTokenAttempt.password_hash);
+  const sessionsAfterOldTokenAttempt = db.prepare("SELECT COUNT(*) AS n FROM sessions").get() as { n: number };
+  assert.equal(sessionsAfterOldTokenAttempt.n, 1, "an invalidated token must not revoke sessions");
+
+  // Expired token must fail
+  const expToken = generateResetToken();
+  const expHash = await hashResetToken(expToken, env.AUTH_TOKEN_SALT);
+  db.prepare("INSERT INTO password_reset_tokens (token_hash, email, created_at, expires_at, used_at) VALUES (?, ?, ?, ?, NULL)")
+    .run(expHash, "boztiktech@gmail.com", now - 1000, now - 10);
+  const expRes = await handleAuth(postJson("/api/auth/reset-password", { token: expToken, password: "Another-Password-2026!" }), "/reset-password", env);
+  assert.equal(expRes.status, 400);
+
+  // Invalid token must fail
+  const invRes = await handleAuth(postJson("/api/auth/reset-password", { token: generateResetToken(), password: "Another-Password-2026!" }), "/reset-password", env);
+  assert.equal(invRes.status, 400);
+
+  console.log("  ok  SQLite adapter reset: session revocation, single-use, expired, invalid");
+}
+
+// ---------------------------------------------------------------------------
+// 3. SQLite adapter rollback on credential update failure
+// ---------------------------------------------------------------------------
+{
+  const { db, d1 } = createLocalD1();
+  const env = makeEnv(d1);
+  const now = Math.floor(Date.now() / 1000);
+  const token = generateResetToken();
+  const tokenHash = await hashResetToken(token, env.AUTH_TOKEN_SALT);
+  const otherValidToken = generateResetToken();
+  const otherValidTokenHash = await hashResetToken(otherValidToken, env.AUTH_TOKEN_SALT);
+  db.prepare("INSERT INTO password_reset_tokens (token_hash, email, created_at, expires_at, used_at) VALUES (?, ?, ?, ?, NULL)")
+    .run(tokenHash, "boztiktech@gmail.com", now, now + 900);
+  db.prepare("INSERT INTO password_reset_tokens (token_hash, email, created_at, expires_at, used_at) VALUES (?, ?, ?, ?, NULL)")
+    .run(otherValidTokenHash, "boztiktech@gmail.com", now - 60, now + 840);
+
+  db.exec(`CREATE TRIGGER fail_cred_insert BEFORE INSERT ON admin_credentials BEGIN SELECT RAISE(ABORT, 'simulated_db_failure'); END;`);
+
+  const originalConsoleError = console.error;
+  console.error = (...args: unknown[]) => {
+    if (args[0] === "unhandled error" && args[1] instanceof Error && args[1].message === "simulated_db_failure") return;
+    originalConsoleError(...args);
+  };
+  let failRes: Response;
+  try {
+    failRes = await handleAuth(postJson("/api/auth/reset-password", { token, password: "New-Strong-Password-2026!" }), "/reset-password", env);
+  } finally {
+    console.error = originalConsoleError;
+  }
+  assert.equal(failRes.status, 500);
+
+  const row = db.prepare("SELECT used_at FROM password_reset_tokens WHERE token_hash = ?").get(tokenHash) as { used_at: number | null };
+  assert.equal(row.used_at, null, "Failed credential update must roll back token claim");
+  const otherTokenValidation = await handleAuth(
+    postJson("/api/auth/reset-password/validate", { token: otherValidToken }),
+    "/reset-password/validate",
+    env,
+  );
+  assert.equal(otherTokenValidation.status, 200, "failed reset must leave other valid reset tokens usable");
+  console.log("  ok  SQLite adapter rollback preserves token when credential update fails");
+}
+
+// ---------------------------------------------------------------------------
+// 4. SQLite adapter: backup code single-use, revoked, invalid, and bootstrap
+// ---------------------------------------------------------------------------
+{
+  const { db, d1 } = createLocalD1();
+  const bootstrapCode = generateBackupCode();
+  const bootstrapHash = await hashBackupCode(bootstrapCode, "s".repeat(32));
+  const env = makeEnv(d1, { INITIAL_BACKUP_RECOVERY_CODE_HASH: bootstrapHash });
+  const now = Math.floor(Date.now() / 1000);
+
+  // Bootstrap code works once
+  const b1 = await handleAuth(postJson("/api/auth/backup-recovery", { code: bootstrapCode, password: "Bootstrap-Password-2026!" }, "198.51.100.2"), "/backup-recovery", env);
+  assert.equal(b1.status, 200);
+  const b2 = await handleAuth(postJson("/api/auth/backup-recovery", { code: bootstrapCode, password: "Bootstrap-Password-2026!" }, "198.51.100.2"), "/backup-recovery", env);
+  assert.equal(b2.status, 400);
+
+  // Normal D1 backup code works once, revoked code rejected
+  const c1 = generateBackupCode();
+  const c1Hash = await hashBackupCode(c1, env.AUTH_TOKEN_SALT);
+  const cRev = generateBackupCode();
+  const cRevHash = await hashBackupCode(cRev, env.AUTH_TOKEN_SALT);
+  db.prepare("INSERT INTO backup_recovery_codes (code_hash, created_at, used_at, revoked_at) VALUES (?, ?, NULL, NULL)").run(c1Hash, now);
+  db.prepare("INSERT INTO backup_recovery_codes (code_hash, created_at, used_at, revoked_at) VALUES (?, ?, NULL, ?)").run(cRevHash, now, now);
+
+  const okBackup = await handleAuth(postJson("/api/auth/backup-recovery", { code: c1, password: "Backup-Password-2026!" }, "198.51.100.3"), "/backup-recovery", env);
+  assert.equal(okBackup.status, 200);
+  const reuseBackup = await handleAuth(postJson("/api/auth/backup-recovery", { code: c1, password: "Backup-Password-2026!" }, "198.51.100.3"), "/backup-recovery", env);
+  assert.equal(reuseBackup.status, 400);
+  const revRes = await handleAuth(postJson("/api/auth/backup-recovery", { code: cRev, password: "Backup-Password-2026!" }, "198.51.100.3"), "/backup-recovery", env);
+  assert.equal(revRes.status, 400);
+
+  console.log("  ok  SQLite adapter backup code: single-use, revoked rejected, bootstrap one-time");
+}
+
+// ---------------------------------------------------------------------------
+// 5. Concurrent recovery attempts cannot exceed the configured IP limit
+// ---------------------------------------------------------------------------
+{
+  const { d1 } = createLocalD1();
+  const env = makeEnv(d1);
+  const token = "x".repeat(43);
+  const requests = Array.from({ length: 23 }, () =>
+    handleAuth(
+      postJson("/api/auth/reset-password/validate", { token }, "198.51.100.55"),
+      "/reset-password/validate",
+      env,
+    ),
+  );
+  const responses = await Promise.all(requests);
+  assert.equal(responses.filter((response) => response.status === 400).length, 20);
+  assert.equal(responses.filter((response) => response.status === 429).length, 3);
+  console.log("  ok  concurrent recovery attempts respect the atomic IP limit");
+}
+
+console.log("\nAll auth recovery SQLite adapter unit tests passed.");

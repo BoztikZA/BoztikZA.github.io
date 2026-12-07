@@ -242,13 +242,104 @@
           role="alert"
         ></p>
 
-
-        <p class="dash-login-help">
-          Password reset is handled securely through
-          your Boztik Deliver account.
-        </p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;">
+          <button type="button" id="dash-forgot-link" class="dash-btn ghost" style="padding:6px 10px;font-size:13px;color:#8eff3d;">
+            Forgot password?
+          </button>
+          <button type="button" id="dash-backup-link" class="dash-btn ghost" style="padding:6px 10px;font-size:13px;">
+            Use backup code
+          </button>
+        </div>
 
       </form>
+
+      <!-- FORGOT PASSWORD -->
+      <form id="dash-forgot-form" hidden>
+        <div class="dash-field">
+          <label for="dash-forgot-email">Recovery email</label>
+          <input id="dash-forgot-email" type="email" autocomplete="email" placeholder="boztiktech@gmail.com" required>
+        </div>
+        <button type="submit" class="dash-btn primary" id="dash-forgot-btn" style="width:100%;margin-top:10px;">
+          Send recovery link
+        </button>
+        <p class="dash-login-error" id="dash-forgot-error" hidden role="alert"></p>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;gap:12px;">
+          <button type="button" class="dash-btn ghost dash-back-signin" style="padding:6px 10px;font-size:13px;">Back to sign in</button>
+          <button type="button" id="dash-forgot-to-backup" class="dash-btn ghost" style="padding:6px 10px;font-size:13px;">Use backup code</button>
+        </div>
+      </form>
+
+      <!-- EMAIL SENT -->
+      <div id="dash-forgot-sent" hidden>
+        <p style="color:#d1d5db;margin:0 0 16px;">If that email is registered, a password recovery link has been sent. The link expires in <strong>15 minutes</strong> and can only be used once.</p>
+        <button type="button" class="dash-btn primary dash-back-signin" style="width:100%;">Back to sign in</button>
+      </div>
+
+      <!-- NEW PASSWORD (FROM EMAIL LINK) -->
+      <form id="dash-reset-form" hidden>
+        <div class="dash-field">
+          <label for="dash-reset-password">New password (min 10 characters)</label>
+          <input id="dash-reset-password" type="password" autocomplete="new-password" minlength="10" required>
+        </div>
+        <div class="dash-field">
+          <label for="dash-reset-confirm">Confirm new password</label>
+          <input id="dash-reset-confirm" type="password" autocomplete="new-password" minlength="10" required>
+        </div>
+        <button type="submit" class="dash-btn primary" id="dash-reset-btn" style="width:100%;margin-top:10px;">
+          Set new password
+        </button>
+        <p class="dash-login-error" id="dash-reset-error" hidden role="alert"></p>
+      </form>
+
+      <!-- INVALID / EXPIRED LINK -->
+      <div id="dash-reset-invalid" hidden>
+        <p class="dash-login-error" style="display:block;margin:0 0 16px;" role="alert">This password recovery link is invalid or has expired.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="dash-invalid-retry" class="dash-btn primary" style="flex:1;">Request new link</button>
+          <button type="button" class="dash-btn ghost dash-back-signin" style="flex:1;">Back to sign in</button>
+        </div>
+      </div>
+
+      <!-- RETRYABLE RESET VALIDATION FAILURE -->
+      <div id="dash-reset-validation-failed" hidden>
+        <p class="dash-login-error" id="dash-reset-validation-error" role="alert"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="dash-reset-validation-retry" class="dash-btn primary" style="flex:1;">Try again</button>
+          <button type="button" class="dash-btn ghost dash-back-signin" style="flex:1;">Back to sign in</button>
+        </div>
+      </div>
+
+      <!-- BACKUP RECOVERY CODE -->
+      <form id="dash-backup-form" hidden>
+        <div class="dash-field">
+          <label for="dash-backup-code">Backup recovery code</label>
+          <input id="dash-backup-code" type="text" autocomplete="one-time-code" placeholder="XXXX-XXXX-XXXX-XXXX-..." required>
+        </div>
+        <div class="dash-field">
+          <label for="dash-backup-password">New password (min 10 characters)</label>
+          <input id="dash-backup-password" type="password" autocomplete="new-password" minlength="10" required>
+        </div>
+        <div class="dash-field">
+          <label for="dash-backup-confirm">Confirm new password</label>
+          <input id="dash-backup-confirm" type="password" autocomplete="new-password" minlength="10" required>
+        </div>
+        <button type="submit" class="dash-btn primary" id="dash-backup-btn" style="width:100%;margin-top:10px;">
+          Reset password with backup code
+        </button>
+        <p class="dash-login-error" id="dash-backup-error" hidden role="alert"></p>
+        <div style="margin-top:14px;">
+          <button type="button" class="dash-btn ghost dash-back-signin" style="padding:6px 10px;font-size:13px;">Back to sign in</button>
+        </div>
+      </form>
+
+      <!-- PASSWORD RESET SUCCESS -->
+      <div id="dash-reset-success" hidden>
+        <p style="color:#8eff3d;font-weight:600;margin:0 0 10px;">Password updated successfully.</p>
+        <p style="color:#d1d5db;margin:0 0 16px;">All previous sessions have been signed out. You can now sign in with your new password.</p>
+        <button type="button" class="dash-btn primary dash-back-signin" style="width:100%;">Sign in now</button>
+      </div>
+
+      <!-- AUTHENTICATED BACKUP CODE MANAGEMENT (shown inside dashboard when signed in via recovery.js) -->
 
     </section>
 
@@ -2782,6 +2873,7 @@
   <script type="module" src="js/spotlight-manager.js?v=30"></script>
   <script type="module" src="js/learning-manager.js?v=3"></script>
   <script type="module" src="js/discover-manager.js?v=5"></script>
+  <script type="module" src="js/recovery.js?v=1"></script>
 
 </body>
 </html>

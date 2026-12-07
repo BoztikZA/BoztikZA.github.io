@@ -59,3 +59,71 @@ export function onAuthChange(callback) {
   window.addEventListener("storage", onStorage);
   return { data: { subscription: { unsubscribe() { listeners.delete(callback); window.removeEventListener("storage", onStorage); } } } };
 }
+
+/** Validates the current session with the Worker and applies sliding renewal if extended. */
+export async function refreshSession() {
+  const s = read();
+  if (!s) return null;
+  try {
+    const response = await fetch(`${config.apiBaseUrl}/api/auth/me`, { headers: authHeaders() });
+    if (response.status === 401) { clearLocalSession(); return null; }
+    const data = await response.json().catch(() => null);
+    if (response.ok && data?.expires_at && data.expires_at !== s.expires_at) {
+      localStorage.setItem(KEY, JSON.stringify({ ...s, expires_at: data.expires_at }));
+    }
+    return getSession();
+  } catch {
+    return getSession();
+  }
+}
+
+async function authPost(path, body) {
+  let response;
+  try {
+    response = await fetch(`${config.apiBaseUrl}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body ?? {}),
+    });
+  } catch {
+    throw new Error("Could not reach the Boztik Deliver server. Check your connection and try again.");
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error(data?.error || `Request failed (HTTP ${response.status}).`);
+    error.status = response.status;
+    error.code = data?.code;
+    throw error;
+  }
+  return data ?? {};
+}
+
+export const requestPasswordReset = email => authPost("/api/auth/forgot-password", { email });
+
+export async function validateResetToken(token) {
+  let data;
+  try {
+    data = await authPost("/api/auth/reset-password/validate", { token });
+  } catch (error) {
+    if (error?.status === 400) error.code = "invalid_reset_token";
+    throw error;
+  }
+  if (!data?.valid) {
+    const error = new Error(data?.error || "This recovery link is invalid or has expired.");
+    error.status = 400;
+    error.code = "invalid_reset_token";
+    throw error;
+  }
+  return true;
+}
+
+export const confirmPasswordReset = (token, password) => authPost("/api/auth/reset-password", { token, password });
+export const recoverWithBackupCode = (code, password) => authPost("/api/auth/backup-recovery", { code, password });
+export const regenerateBackupCode = () => authPost("/api/auth/backup-code/regenerate", {});
+
+export async function getBackupCodeStatus() {
+  const response = await fetch(`${config.apiBaseUrl}/api/auth/backup-code`, { headers: authHeaders() });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.error || "Could not load backup code status.");
+  return data;
+}

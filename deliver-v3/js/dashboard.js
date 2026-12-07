@@ -4,6 +4,7 @@
 // through auth.js / api.js / shared.js — no direct network calls here.
 
 import { getSession, signIn, signOut, onAuthChange } from "./auth.js";
+import { resolveInitialDashboardState } from "./recovery-ui-state.mjs";
 import {
   listDeliveries,
   createDelivery,
@@ -2251,14 +2252,17 @@ async function init() {
   initCommandCentre({ onAction: handleAttentionAction, labelOf: sourceLabelOf, groupOf: uiSourceOf });
 
   let session = null;
+  let showDashboard = false;
 
   try {
-    session = await getSession();
+    const state = await resolveInitialDashboardState(getSession, () => window.location.hash);
+    session = state.session;
+    showDashboard = state.showDashboard;
   } catch (error) {
     console.error("[Boztik Deliver] getSession failed:", error);
   }
 
-  if (session) {
+  if (session && showDashboard) {
     showDashboardView();
     await bootstrapDashboard();
   } else {

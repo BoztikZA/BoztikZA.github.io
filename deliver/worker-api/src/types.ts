@@ -21,6 +21,8 @@ export interface Env {
   ADMIN_USERNAME: string;
   ADMIN_PASSWORD_HASH: string;
   AUTH_TOKEN_SALT: string;
+  ADMIN_RECOVERY_EMAIL?: string;
+  INITIAL_BACKUP_RECOVERY_CODE_HASH?: string;
 
   // Milestone notification emails (backend-only; all optional).
   // MILESTONE_EMAILS_ENABLED  var,   default "1"; set "0" to disable the feature.

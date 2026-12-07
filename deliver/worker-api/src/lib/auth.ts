@@ -37,6 +37,19 @@ export async function verifyPassword(password: string, encodedHash: string): Pro
   return timingSafeEqual(bytesToHex(new Uint8Array(bits)), expected.toLowerCase());
 }
 
+/** Hashes a password with PBKDF2-HMAC-SHA256 (100k iterations, 16-byte salt). */
+export async function hashPassword(password: string): Promise<string> {
+  const salt = new Uint8Array(16);
+  crypto.getRandomValues(salt);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations: MAX_PBKDF2_ITERATIONS },
+    key,
+    256,
+  );
+  return `pbkdf2$${MAX_PBKDF2_ITERATIONS}$${bytesToHex(salt)}$${bytesToHex(new Uint8Array(bits))}`;
+}
+
 /** A well-formed hash whose password nobody knows; used so that a wrong
  *  username costs the same PBKDF2 time as a wrong password. */
 const DECOY_HASH = `pbkdf2$100000$${"00".repeat(16)}$${"00".repeat(32)}`;
@@ -50,9 +63,26 @@ export function requireSecrets(env: Env): void {
 
 export async function authenticate(env: Env, username: string, password: string): Promise<boolean> {
   requireSecrets(env);
-  const userOk = timingSafeEqual(username, env.ADMIN_USERNAME);
-  const passOk = await verifyPassword(password, userOk ? env.ADMIN_PASSWORD_HASH : DECOY_HASH);
+  const row = await env.DB.prepare("SELECT email, password_hash FROM admin_credentials WHERE id = 1 LIMIT 1")
+    .first<{ email: string; password_hash: string }>();
+  const expectedUser = row?.email || env.ADMIN_USERNAME;
+  const expectedHash = row?.password_hash || env.ADMIN_PASSWORD_HASH;
+  const userOk = timingSafeEqual(username.toLowerCase(), expectedUser.toLowerCase()) ||
+    timingSafeEqual(username.toLowerCase(), env.ADMIN_USERNAME.toLowerCase());
+  const passOk = await verifyPassword(password, userOk ? expectedHash : DECOY_HASH);
   return userOk && passOk;
+}
+
+export async function updateAdminPassword(env: Env, email: string, newPassword: string): Promise<void> {
+  const hash = await hashPassword(newPassword);
+  const now = nowSec();
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO admin_credentials (id, email, password_hash, updated_at) VALUES (1, ?1, ?2, ?3)
+       ON CONFLICT(id) DO UPDATE SET email = ?1, password_hash = ?2, updated_at = ?3`,
+    ).bind(email, hash, now),
+    env.DB.prepare("DELETE FROM sessions"),
+  ]);
 }
 
 export const sessionTokenHash = (token: string, salt: string): Promise<string> => sha256Hex(`session:${salt}:${token}`);
@@ -88,17 +118,32 @@ export async function requireSession(request: Request, env: Env): Promise<string
   return email;
 }
 
-/** Like requireSession but returns null instead of throwing (used by the public
- *  view endpoint to honour an admin's `preview` flag). */
-export async function optionalSession(request: Request, env: Env): Promise<string | null> {
+export async function getSessionDetails(request: Request, env: Env): Promise<{ email: string; expires_at: number } | null> {
   const token = bearerToken(request);
   if (!token || token.length > 128 || !env.AUTH_TOKEN_SALT) return null;
   const hash = await sessionTokenHash(token, env.AUTH_TOKEN_SALT);
   const row = await env.DB.prepare("SELECT email, expires_at, revoked FROM sessions WHERE token_hash = ? LIMIT 1")
     .bind(hash)
     .first<{ email: string; expires_at: number; revoked: number }>();
-  if (!row || row.revoked !== 0 || row.expires_at <= nowSec()) return null;
-  return row.email;
+  const now = nowSec();
+  if (!row || row.revoked !== 0 || row.expires_at <= now) return null;
+
+  const hours = Math.min(72, Math.max(1, Number(env.SESSION_HOURS || 12)));
+  const ttl = hours * 3600;
+  let expiresAt = row.expires_at;
+  // Sliding renewal: if less than half the session lifetime remains, extend it.
+  if (expiresAt - now < ttl / 2) {
+    expiresAt = now + ttl;
+    await env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").bind(expiresAt, hash).run();
+  }
+  return { email: row.email, expires_at: expiresAt };
+}
+
+/** Like requireSession but returns null instead of throwing (used by the public
+ *  view endpoint to honour an admin's `preview` flag). */
+export async function optionalSession(request: Request, env: Env): Promise<string | null> {
+  const details = await getSessionDetails(request, env);
+  return details ? details.email : null;
 }
 
 export async function revokeSession(request: Request, env: Env): Promise<void> {
