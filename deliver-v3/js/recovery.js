@@ -263,7 +263,7 @@ async function openBackupCodeModal() {
       try {
         const res = await regenerateBackupCode();
         if (!Array.isArray(res.codes) || res.codes.length !== 10) throw new Error("The server did not return the complete set of 10 codes. Please check status before trying again.");
-        $("dash-backup-modal-codes").textContent = res.codes.join("\\n");
+        $("dash-backup-modal-codes").textContent = res.codes.join("\n");
         $("dash-backup-modal-code-box").hidden = false;
         $("dash-backup-modal-status").textContent = "10 new single-use codes are active. All previous unused codes have been invalidated. Save or download this set before closing.";
       } catch (err) {
