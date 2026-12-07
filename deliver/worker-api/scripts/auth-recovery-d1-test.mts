@@ -497,7 +497,10 @@ try {
     token: session,
   });
   assert.equal(firstCodeResponse.status, 200);
-  const firstCode = (await firstCodeResponse.json() as { code: string }).code;
+  const firstPayload = await firstCodeResponse.json() as { codes: string[]; count: number };
+  assert.equal(firstPayload.count, 10);
+  assert.equal(firstPayload.codes.length, 10);
+  const firstCode = firstPayload.codes[0]!;
   assert.ok(firstCode);
 
   const secondCodeResponse = await api("/api/auth/backup-code/regenerate", {
@@ -506,13 +509,18 @@ try {
     token: session,
   });
   assert.equal(secondCodeResponse.status, 200);
-  const secondCode = (await secondCodeResponse.json() as { code: string }).code;
+  const secondPayload = await secondCodeResponse.json() as { codes: string[]; count: number };
+  assert.equal(secondPayload.count, 10);
+  assert.equal(secondPayload.codes.length, 10);
+  const secondCode = secondPayload.codes[0]!;
   assert.ok(secondCode);
   assert.notEqual(firstCode, secondCode);
 
   const statusResponse = await api("/api/auth/backup-code", { token: session });
   assert.equal(statusResponse.status, 200);
-  assert.equal((await statusResponse.json() as { has_active_code: boolean }).has_active_code, true);
+  const statusPayload = await statusResponse.json() as { has_active_code: boolean; active_count: number };
+  assert.equal(statusPayload.has_active_code, true);
+  assert.equal(statusPayload.active_count, 10);
 
   assert.equal(
     (await recoveryRequest("/api/auth/backup-recovery", {

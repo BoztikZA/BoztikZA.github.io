@@ -12,7 +12,7 @@ const MIN_PBKDF2_ITERATIONS = 10_000;
  *  (PBKDF2-HMAC-SHA256). Always performs the derivation when the hash is
  *  well-formed and compares in constant time. */
 export async function verifyPassword(password: string, encodedHash: string): Promise<boolean> {
-  const parts = (encodedHash || "").split("$");
+  const parts = (encodedHash || "").trim().split("$");
   if (parts.length !== 4 || parts[0] !== "pbkdf2") {
     console.error("ADMIN_PASSWORD_HASH is missing or malformed (expected pbkdf2$iterations$saltHex$hashHex)");
     return false;
@@ -65,10 +65,11 @@ export async function authenticate(env: Env, username: string, password: string)
   requireSecrets(env);
   const row = await env.DB.prepare("SELECT email, password_hash FROM admin_credentials WHERE id = 1 LIMIT 1")
     .first<{ email: string; password_hash: string }>();
-  const expectedUser = row?.email || env.ADMIN_USERNAME;
-  const expectedHash = row?.password_hash || env.ADMIN_PASSWORD_HASH;
-  const userOk = timingSafeEqual(username.toLowerCase(), expectedUser.toLowerCase()) ||
-    timingSafeEqual(username.toLowerCase(), env.ADMIN_USERNAME.toLowerCase());
+  const expectedUser = (row?.email || env.ADMIN_USERNAME).trim();
+  const expectedHash = (row?.password_hash || env.ADMIN_PASSWORD_HASH).trim();
+  const normalizedUser = username.trim().toLowerCase();
+  const userOk = timingSafeEqual(normalizedUser, expectedUser.toLowerCase()) ||
+    timingSafeEqual(normalizedUser, env.ADMIN_USERNAME.trim().toLowerCase());
   const passOk = await verifyPassword(password, userOk ? expectedHash : DECOY_HASH);
   return userOk && passOk;
 }

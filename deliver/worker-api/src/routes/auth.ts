@@ -87,7 +87,7 @@ async function login(request: Request, env: Env): Promise<Response> {
     throw new HttpError(401, "invalid_credentials", "Incorrect email or password.");
   }
   await clearLoginFailures(env, ip);
-  const session = await createSession(env, env.ADMIN_USERNAME);
+  const session = await createSession(env, env.ADMIN_USERNAME.trim());
   return json({
     ok: true,
     token: session.token,

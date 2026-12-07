@@ -367,4 +367,64 @@ function postJson(path: string, body: unknown, ip = "198.51.100.1"): Request {
   console.log("  ok  concurrent recovery attempts respect the atomic IP limit");
 }
 
+// ---------------------------------------------------------------------------
+// 7. Login normalization, invalid hash handling, session lifecycle, and throttle
+// ---------------------------------------------------------------------------
+{
+  const { d1 } = createLocalD1();
+  const pw = "Deliver-Admin-Login-2026!";
+  const validHash = await hashPassword(pw);
+  const env = makeEnv(d1, {
+    ADMIN_USERNAME: "  BoztikTech@gmail.com\r\n",
+    ADMIN_PASSWORD_HASH: ` ${validHash}\n`,
+    LOGIN_MAX_FAILURES: "2",
+  });
+
+  // Invalid/malformed hashes must fail closed.
+  assert.equal(await verifyPassword(pw, "not-a-hash"), false);
+  assert.equal(await verifyPassword(pw, "pbkdf2$999999$" + "11".repeat(16) + "$" + "22".repeat(32)), false);
+  assert.equal(await verifyPassword(pw, "pbkdf2$100000$zz$" + "22".repeat(32)), false);
+
+  // Wrong password returns 401 and increments IP throttle.
+  const badLogin = await handleAuth(postJson("/api/auth/login", {
+    username: "boztiktech@gmail.com",
+    password: "wrong-password",
+  }, "198.51.100.77"), "/login", env);
+  assert.equal(badLogin.status, 401);
+
+  // Trimmed/case-insensitive username and trimmed hash succeed, issuing a valid session.
+  const goodLogin = await handleAuth(postJson("/api/auth/login", {
+    username: "  boztiktech@gmail.com ",
+    password: pw,
+  }, "198.51.100.77"), "/login", env);
+  assert.equal(goodLogin.status, 200);
+  const session = await goodLogin.json() as { ok: boolean; token: string; user: { email: string } };
+  assert.equal(session.ok, true);
+  assert.equal(session.user.email, "BoztikTech@gmail.com");
+
+  const meRes = await handleAuth(new Request("https://deliver-api.boztik.com/api/auth/me", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${session.token}` },
+  }), "/me", env);
+  assert.equal(meRes.status, 200);
+
+  // Rate limit triggers after LOGIN_MAX_FAILURES consecutive failures.
+  const fail1 = await handleAuth(postJson("/api/auth/login", {
+    username: "boztiktech@gmail.com",
+    password: "wrong",
+  }, "198.51.100.78"), "/login", env);
+  assert.equal(fail1.status, 401);
+  const fail2 = await handleAuth(postJson("/api/auth/login", {
+    username: "boztiktech@gmail.com",
+    password: "wrong",
+  }, "198.51.100.78"), "/login", env);
+  assert.equal(fail2.status, 401);
+  const blocked = await handleAuth(postJson("/api/auth/login", {
+    username: "boztiktech@gmail.com",
+    password: pw,
+  }, "198.51.100.78"), "/login", env);
+  assert.equal(blocked.status, 429);
+  console.log("  ok  login normalization, invalid hash handling, session verification, and rate limiting");
+}
+
 console.log("\nAll auth recovery SQLite adapter unit tests passed.");
