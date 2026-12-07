@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { createSession, hashPassword, verifyPassword } from "../src/lib/auth.ts";
 import {
@@ -137,6 +138,14 @@ function postJson(path: string, body: unknown, ip = "198.51.100.1"): Request {
   assert.ok(encoded.startsWith("pbkdf2$100000$"));
   assert.equal(await verifyPassword(pw, encoded), true);
   assert.equal(await verifyPassword("wrong-password", encoded), false);
+
+  const cliOutput = execFileSync(process.execPath, ["scripts/hash-password.mjs", "--password", pw], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const cliHash = cliOutput.replace(/\r?\n$/, "");
+  assert.equal(/^pbkdf2\$100000\$[0-9a-f]{32}\$[0-9a-f]{64}$/i.test(cliHash), true, "CLI stdout must contain only the encoded hash");
+  assert.equal(await verifyPassword(pw, cliHash), true);
 
   const code = generateBackupCode();
   assert.equal(code.split("-").length, 8);

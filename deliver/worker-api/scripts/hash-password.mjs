@@ -44,9 +44,9 @@ const salt = randomBytes(16);
 const dk = await pbkdf2Password(password, salt, ITERATIONS, dkLen);
 
 const encoded = `pbkdf2$${ITERATIONS}$${salt.toString("hex")}$${dk.toString("hex")}`;
-console.log("\nSet this as the Worker secret ADMIN_PASSWORD_HASH:\n");
+console.error("Set this as the Worker secret ADMIN_PASSWORD_HASH:");
+console.error("(Keep it private. It cannot be recovered once set.)");
 console.log(encoded);
-console.log("\n(Keep it private. It cannot be recovered once set.)");
 
 async function ask(rl, q) {
   return new Promise((resolve) => rl.question(q, resolve));
