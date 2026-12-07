@@ -90,15 +90,15 @@ export const sessionTokenHash = (token: string, salt: string): Promise<string> =
 export async function createSession(env: Env, email: string): Promise<{ token: string; email: string; expires_at: number }> {
   const raw = newSessionTokenRaw();
   const hash = await sessionTokenHash(raw, env.AUTH_TOKEN_SALT);
-  const hours = Math.min(72, Math.max(1, Number(env.SESSION_HOURS || 12)));
+  const hours = Math.min(72, Math.max(1, Number(env.SESSION_HOURS || 24)));
   const created = nowSec();
   const expiresAt = created + hours * 3600;
   await env.DB.batch([
-    // Housekeeping: drop dead sessions and cap concurrent sessions at 10.
+    // Housekeeping: drop dead sessions and cap concurrent sessions at 25.
     env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ? OR revoked = 1").bind(created),
     env.DB.prepare(
       `DELETE FROM sessions WHERE token_hash IN (
-         SELECT token_hash FROM sessions ORDER BY created_at DESC LIMIT -1 OFFSET 8)`,
+         SELECT token_hash FROM sessions ORDER BY created_at DESC LIMIT -1 OFFSET 24)`,
     ),
     env.DB.prepare("INSERT INTO sessions (token_hash, email, created_at, expires_at, revoked) VALUES (?, ?, ?, ?, 0)")
       .bind(hash, email, created, expiresAt),
@@ -128,7 +128,7 @@ export async function getSessionDetails(request: Request, env: Env): Promise<{ e
   const now = nowSec();
   if (!row || row.revoked !== 0 || row.expires_at <= now) return null;
 
-  const hours = Math.min(72, Math.max(1, Number(env.SESSION_HOURS || 12)));
+  const hours = Math.min(72, Math.max(1, Number(env.SESSION_HOURS || 24)));
   const ttl = hours * 3600;
   let expiresAt = row.expires_at;
   // Sliding renewal: if less than half the session lifetime remains, extend it.

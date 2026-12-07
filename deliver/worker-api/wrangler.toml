@@ -53,7 +53,7 @@ ALLOWED_ORIGINS = "https://www.boztik.com,https://boztik.com"
 STORAGE_LIMIT_BYTES = "3221225472"          # 3 GiB
 MAX_UPLOAD_BYTES = "94371840"               # 90 MiB / file (Workers request bodies are capped at 100 MB)
 MAX_FILES_PER_DELIVERY = "20"
-SESSION_HOURS = "12"
+SESSION_HOURS = "24"
 ADMIN_RECOVERY_EMAIL = "boztiktech@gmail.com"
 DEFAULT_EXPIRY_HOURS = "24"
 # Uploads that reserved space but never delivered bytes are released after 2 h;
