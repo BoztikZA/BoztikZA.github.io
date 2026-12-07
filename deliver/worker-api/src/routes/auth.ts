@@ -304,28 +304,37 @@ async function backupRecovery(request: Request, env: Env): Promise<Response> {
 
 async function getBackupCodeStatus(env: Env): Promise<Response> {
   const row = await env.DB.prepare(
-    "SELECT created_at FROM backup_recovery_codes WHERE used_at IS NULL AND revoked_at IS NULL ORDER BY id DESC LIMIT 1",
-  ).first<{ created_at: number }>();
+    "SELECT COUNT(*) AS active_count, MAX(created_at) AS created_at FROM backup_recovery_codes WHERE used_at IS NULL AND revoked_at IS NULL",
+  ).first<{ active_count: number; created_at: number | null }>();
+  const activeCount = Number(row?.active_count ?? 0);
   return json({
     ok: true,
-    has_active_code: Boolean(row),
-    created_at: row ? new Date(row.created_at * 1000).toISOString() : null,
+    has_active_code: activeCount > 0,
+    active_count: activeCount,
+    created_at: row?.created_at ? new Date(row.created_at * 1000).toISOString() : null,
   });
 }
 
 async function regenerateBackupCode(env: Env): Promise<Response> {
   requireSecrets(env);
-  const code = generateBackupCode();
-  const codeHash = await hashBackupCode(code, env.AUTH_TOKEN_SALT);
+  // Ten independent single-use codes provide recovery redundancy without
+  // ever storing the plaintext codes in D1.
+  const codes = Array.from({ length: 10 }, () => generateBackupCode());
   const now = nowSec();
-  await env.DB.batch([
+  const statements = [
     env.DB.prepare("UPDATE backup_recovery_codes SET revoked_at = ? WHERE used_at IS NULL AND revoked_at IS NULL").bind(now),
-    env.DB.prepare("INSERT INTO backup_recovery_codes (code_hash, created_at, used_at, revoked_at) VALUES (?, ?, NULL, NULL)")
-      .bind(codeHash, now),
-  ]);
+    ...await Promise.all(codes.map(async (code) => {
+      const codeHash = await hashBackupCode(code, env.AUTH_TOKEN_SALT);
+      return env.DB.prepare(
+        "INSERT INTO backup_recovery_codes (code_hash, created_at, used_at, revoked_at) VALUES (?, ?, NULL, NULL)",
+      ).bind(codeHash, now);
+    })),
+  ];
+  await env.DB.batch(statements);
   return json({
     ok: true,
-    code,
+    codes,
+    count: codes.length,
     created_at: new Date(now * 1000).toISOString(),
   });
 }
