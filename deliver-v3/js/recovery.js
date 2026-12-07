@@ -215,36 +215,46 @@ async function openBackupCodeModal() {
   if (!modal) {
     modal = document.createElement("div");
     modal.id = "dash-backup-modal";
-    modal.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;padding:16px;";
+    modal.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;";
     modal.innerHTML = `
-      <div style="width:100%;max-width:460px;background:#121418;border:1px solid #242830;border-radius:14px;padding:24px;color:#f3f4f6;">
+      <div style="width:100%;max-width:520px;max-height:90vh;overflow:auto;background:#121418;border:1px solid #242830;border-radius:14px;padding:24px;color:#f3f4f6;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:18px;color:#fff;">Backup Recovery Code</h2>
+          <h2 style="margin:0;font-size:18px;color:#fff;">Backup Recovery Codes</h2>
           <button type="button" id="dash-backup-modal-close" class="dash-btn ghost" style="padding:4px 10px;">Close</button>
         </div>
         <p id="dash-backup-modal-status" style="font-size:14px;color:#9ca3af;margin:0 0 16px;">Checking status…</p>
         <div id="dash-backup-modal-code-box" hidden style="margin:0 0 16px;padding:14px;background:#0a0b0d;border:1px solid #8eff3d;border-radius:8px;">
-          <div style="font-size:12px;color:#8eff3d;margin-bottom:6px;font-weight:600;">Save this code offline now — it will not be shown again:</div>
-          <code id="dash-backup-modal-code" style="display:block;font-size:15px;letter-spacing:0.06em;color:#fff;word-break:break-all;margin-bottom:10px;"></code>
-          <button type="button" id="dash-backup-modal-copy" class="dash-btn ghost" style="font-size:12px;padding:4px 10px;">Copy code</button>
+          <div style="font-size:12px;color:#8eff3d;margin-bottom:8px;font-weight:600;">SAVE ALL 10 CODES NOW. Each code works once. They will not be shown again.</div>
+          <pre id="dash-backup-modal-codes" style="white-space:pre-wrap;font:13px/1.8 ui-monospace,monospace;color:#fff;overflow-wrap:anywhere;margin:0 0 12px;"></pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="dash-backup-modal-copy" class="dash-btn ghost" style="font-size:12px;padding:6px 10px;">Copy all codes</button>
+            <button type="button" id="dash-backup-modal-download" class="dash-btn ghost" style="font-size:12px;padding:6px 10px;">Download .txt</button>
+          </div>
         </div>
-        <button type="button" id="dash-backup-modal-regen" class="dash-btn primary" style="width:100%;">Generate New Backup Code</button>
+        <button type="button" id="dash-backup-modal-regen" class="dash-btn primary" style="width:100%;">Generate 10 New Backup Codes</button>
       </div>
     `;
     document.body.appendChild(modal);
     $("dash-backup-modal-close")?.addEventListener("click", () => { modal.hidden = true; });
     $("dash-backup-modal-copy")?.addEventListener("click", async () => {
-      const copyBtn = $("dash-backup-modal-copy");
-      const code = $("dash-backup-modal-code")?.textContent || "";
-      if (!code || !copyBtn) return;
+      const text = $("dash-backup-modal-codes")?.textContent || "";
       try {
-        if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
-        await navigator.clipboard.writeText(code);
-        copyBtn.textContent = "Copied!";
+        await navigator.clipboard.writeText(text);
+        $("dash-backup-modal-copy").textContent = "Copied!";
       } catch {
-        copyBtn.textContent = "Copy manually";
+        $("dash-backup-modal-copy").textContent = "Select and copy the codes";
       }
-      setTimeout(() => { copyBtn.textContent = "Copy code"; }, 2000);
+    });
+    $("dash-backup-modal-download")?.addEventListener("click", () => {
+      const text = $("dash-backup-modal-codes")?.textContent || "";
+      if (!text) return;
+      const blob = new Blob([`Boztik Command Centre backup recovery codes\\nGenerated: ${new Date().toISOString()}\\n\\n${text}\\n\\nKeep this file private and offline. Each code can be used once.\\n`], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "boztik-command-centre-backup-codes.txt";
+      link.click();
+      URL.revokeObjectURL(url);
     });
     $("dash-backup-modal-regen")?.addEventListener("click", async () => {
       const regenBtn = $("dash-backup-modal-regen");
@@ -252,24 +262,26 @@ async function openBackupCodeModal() {
       regenBtn.textContent = "Generating…";
       try {
         const res = await regenerateBackupCode();
-        $("dash-backup-modal-code").textContent = res.code;
+        if (!Array.isArray(res.codes) || res.codes.length !== 10) throw new Error("The server did not return the complete set of 10 codes. Please check status before trying again.");
+        $("dash-backup-modal-codes").textContent = res.codes.join("\\n");
         $("dash-backup-modal-code-box").hidden = false;
-        $("dash-backup-modal-status").textContent = "A new single-use backup recovery code is active. Any previous code has been invalidated.";
+        $("dash-backup-modal-status").textContent = "10 new single-use codes are active. All previous unused codes have been invalidated. Save or download this set before closing.";
       } catch (err) {
-        $("dash-backup-modal-status").textContent = err?.message || "Failed to generate backup code.";
+        $("dash-backup-modal-status").textContent = err?.message || "Failed to generate backup codes.";
       } finally {
         regenBtn.disabled = false;
-        regenBtn.textContent = "Generate New Backup Code";
+        regenBtn.textContent = "Generate 10 New Backup Codes";
       }
     });
   }
   modal.hidden = false;
   $("dash-backup-modal-code-box").hidden = true;
+  $("dash-backup-modal-codes").textContent = "";
   try {
     const status = await getBackupCodeStatus();
-    $("dash-backup-modal-status").textContent = status.has_active_code
-      ? `An active single-use backup code is configured (created ${new Date(status.created_at).toLocaleString()}). Regenerating will invalidate it.`
-      : "No active backup recovery code is configured. Generate one and store it securely offline.";
+    $("dash-backup-modal-status").textContent = status.active_count > 0
+      ? `${status.active_count} unused backup code(s) are active (created ${new Date(status.created_at).toLocaleString()}). Generating a new set will invalidate every unused code in the current set.`
+      : "No active backup codes are configured. Generate a set of 10 and store them securely offline.";
   } catch (err) {
     $("dash-backup-modal-status").textContent = err?.message || "Could not load backup code status.";
   }
