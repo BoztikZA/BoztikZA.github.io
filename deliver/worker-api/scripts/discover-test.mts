@@ -445,12 +445,13 @@ await test("REGRESSION 2: every unapproved candidate expires after 24 hours with
   const editedFeed = insertItem(db, { source_id: "news-bleeping", status: "pending", auto_published: 0, edited: 1, published_at: null, first_seen_at: old, offer_type: "news", category: "tech-news" });
   const stalePending = insertItem(db, { source_id: "news-bleeping", status: "pending", auto_published: 0, published_at: null, first_seen_at: now - 86400, offer_type: "news", category: "tech-news" });
   const freshPending = insertItem(db, { source_id: "manual", status: "pending", auto_published: 0, published_at: null, first_seen_at: now - 23 * 3600 });
+  const endedPending = insertItem(db, { source_id: "manual", status: "pending", auto_published: 0, published_at: null, first_seen_at: now - 3600, ends_at: now - 1 });
   const publishedOffer = insertItem(db, { source_id: "manual", status: "published", auto_published: 0, published_at: now - 40 * 86400, first_seen_at: old });
   const manualRejected = insertItem(db, { source_id: "manual", status: "rejected", auto_published: 0, published_at: null, updated_at: now - 200 * 86400 });
   const editedRejected = insertItem(db, { source_id: "news-bleeping", status: "rejected", auto_published: 0, edited: 1, published_at: null, updated_at: now - 200 * 86400, offer_type: "news", category: "tech-news" });
   const staleRejected = insertItem(db, { source_id: "news-bleeping", status: "rejected", auto_published: 0, published_at: null, updated_at: now - 200 * 86400, offer_type: "news", category: "tech-news" });
   await expireAndPrune(env, now);
-  for (const expired of [manualDraft, editedFeed, stalePending]) {
+  for (const expired of [manualDraft, editedFeed, stalePending, endedPending]) {
     assert.ok(row(db, expired.id), "expired record retained: " + expired.id);
     assert.equal(row(db, expired.id).status, "expired", "expired regardless of manual/edited origin: " + expired.id);
   }
