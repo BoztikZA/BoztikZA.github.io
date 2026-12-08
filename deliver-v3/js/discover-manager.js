@@ -86,7 +86,7 @@ function init() {
     const troubled = d.sources.filter((s) => s.health === "failing" || s.health === "outdated");
     return [
       h("div", { class: "cc-kpis" },
-        kpi("Active", c.active, "Published and current."), kpi("New candidates", c.new_candidates, "Found in the last 24 hours."), kpi("Pending review", c.pending, "Maximum 20; unapproved items expire after 24 hours."),
+        kpi("Active", c.active, "Published and current."), kpi("New candidates", c.new_candidates, "Found in the last 24 hours."), kpi("Pending review", c.pending),
         kpi("Expiring soon", c.expiring_soon, "Within 72 hours."), kpi("Expired", c.expired), kpi("Outbound clicks", d.totals_30d.clicks, "Last 30 days."),
         kpi("Source problems", troubled.length, troubled.map((s) => s.label).join(", ") || "None reported."), kpi("Last successful collection", d.last_success_at ? when(d.last_success_at) : "Never")),
       h("div", { class: "dm-actions" }, button("Review pending", () => { filter = "pending"; go("candidates"); }, "dash-btn-primary"), button("Show expiring", () => { filter = "expiring"; go("candidates"); }),
@@ -98,8 +98,7 @@ function init() {
     const select = h("select", { "aria-label": "Show items", onchange: (e) => { filter = e.target.value; go("candidates"); } },
       [["pending", "Pending review"], ["published", "Published"], ["expiring", "Expiring soon"], ["unpublished", "Unpublished"], ["rejected", "Rejected"], ["expired", "Expired"]].map(([v, t]) => h("option", { value: v, text: t, selected: v === filter })));
     const { items } = await api(`items?status=${filter}`);
-    const queueNote = filter === "pending" ? h("p", { class: "cc-muted", text: "Unapproved candidates expire automatically 24 hours after they are first collected. The queue is limited to 20 pending submissions. Approved and published offers are unaffected." }) : null;
-    return [h("div", { class: "dm-actions" }, select, h("span", { class: "cc-muted", text: `${items.length} item${items.length === 1 ? "" : "s"}${items.length === 100 ? " (first 100)" : ""}` })), queueNote,
+    return [h("div", { class: "dm-actions" }, select, h("span", { class: "cc-muted", text: `${items.length} item${items.length === 1 ? "" : "s"}${items.length === 100 ? " (first 100)" : ""}` })),
       ...(items.length ? items.map(itemCard) : [h("p", { class: "cc-muted", text: "Nothing in this list." })])];
   }
 
@@ -129,7 +128,6 @@ function init() {
     const price = item.price_minor == null ? "" : ` · ${money(item.price_minor, item.currency)}${item.original_minor != null ? ` (was ${money(item.original_minor, item.currency)})` : ""}`;
     const url = httpsOnly(item.source_url);
     const live = item.status === "published";
-    const canApprove = item.status !== "expired" || !!item.published_at;
     return h("article", { class: "cc-card dm-card" },
       h("h3", { text: item.title }),
       h("p", { class: "cc-muted", text: `${label(CATEGORIES, item.category)} · ${label(TYPES, item.offer_type)} · ${item.status}${price}` }),
@@ -141,7 +139,7 @@ function init() {
       url ? h("p", { class: "dm-url" }, h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: url })) : null,
       h("div", { class: "dm-actions" },
         // Unsaved edits travel WITH the approval in one request, so the item is published exactly as it is shown on screen.
-        live || !canApprove ? null : button("Approve & publish", (event) => {
+        live ? null : button("Approve & publish", (event) => {
           const control = event.currentTarget;
           editBox.open = true;
           control.disabled = true;
