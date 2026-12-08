@@ -175,6 +175,8 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      - name: Wait for artifact indexing
+        run: sleep 10
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
