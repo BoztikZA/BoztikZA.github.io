@@ -109,7 +109,7 @@ ${o.body}
   ${footer}
   <script defer src="/js/pageview.js?v=5"></script>
   <script src="/js/site.js?v=20261205-discover"></script>
-  <script defer src="/discover/discover.js?v=${o.path === "/discover/" ? "4" : JS_V}"></script>${o.path === "/discover/" ? "\n  <script defer src=\"/js/discover-promotions.js?v=1\"></script>" : ""}
+  <script defer src="/discover/discover.js?v=${JS_V}"></script>${o.path === "/discover/" ? "\n  <script defer src=\"/js/discover-promotions.js?v=1\"></script>" : ""}
 </body>
 </html>
 `;
@@ -130,7 +130,7 @@ files.set("discover/index.html", page({
   title: "Boztik Discover: Free Games, AI, Mobile & Software Finds",
   description: "Discover free games, new mobile releases, operating-system updates, AI tools, useful software and technology news, with clear dates and official links.",
   ld: [crumbLd([["Home", "/"], ["Discover", "/discover/"]])],
-  body: `<section class="dc-hero"><div class="dc-hero__glow" aria-hidden="true"></div><p class="dc-kicker">BOZTIK DISCOVER</p><h1>Worth finding. <span>Worth your time.</span></h1><p>Free games while they last, software that earns its place, and technology changes that actually affect you, with dates and official links.</p></section>
+  body: `<section class="dc-hero"><p class="dc-kicker">BOZTIK DISCOVER</p><h1>Worth finding. <span>Worth your time.</span></h1><p>Free games while they last, software that earns its place, and technology changes that actually affect you, with dates and official links.</p></section>
 ${catNav("")}
 <section class="dc-section" aria-labelledby="dc-free-title"><div class="dc-head"><h2 id="dc-free-title">Free right now</h2><a href="/discover/free-games/">All free games</a></div><div data-feed="free-now" aria-live="polite"><p class="dc-state">Loading current offers…</p><noscript><p class="dc-state">Live offers need JavaScript.</p>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"]])}</noscript></div></section>
 <section class="dc-section" data-optional aria-labelledby="dc-soon-title" hidden><div class="dc-head"><h2 id="dc-soon-title">Coming next</h2></div><div data-feed="upcoming"></div></section>
