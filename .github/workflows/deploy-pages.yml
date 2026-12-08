@@ -72,7 +72,7 @@ jobs:
             fi
           done
 
-          expected_ads='google.com, pub-3739684241868984, DIRECT, f08c47fec0942fa0'
+          expected_ads='google.com, pub-3739684241868984, DIRECT, f08c47fec0942fa2'
           printf '%s\n' "$expected_ads" > "$RUNNER_TEMP/expected-ads.txt"
           if ! cmp --silent "$RUNNER_TEMP/expected-ads.txt" _site/ads.txt; then
             echo "::error::The staged ads.txt does not exactly match the expected publisher declaration."
@@ -218,7 +218,7 @@ jobs:
           }
 
           expected_ads="$RUNNER_TEMP/expected-live-ads.txt"
-          printf '%s\n' 'google.com, pub-3739684241868984, DIRECT, f08c47fec0942fa0' > "$expected_ads"
+          printf '%s\n' 'google.com, pub-3739684241868984, DIRECT, f08c47fec0942fa2' > "$expected_ads"
 
           # Record the DNS answers seen by the GitHub runner. These are diagnostic;
           # they help distinguish an HTTP/redirect problem from a DNS problem.
