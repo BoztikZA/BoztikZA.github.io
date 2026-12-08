@@ -56,6 +56,9 @@ class AdminDb {
       this.outbox.set(String(id), { id, profile_id, kind, recipient, state: "pending", attempts: 0, next_attempt_at, created_at });
       return { meta: { changes: 1 } };
     }
+    if (sql.startsWith("UPDATE sessions SET expires_at = ? WHERE token_hash = ?")) {
+      return { meta: { changes: 1 } };
+    }
     throw new Error("Unexpected run() SQL: " + sql);
   }
   async all(sql: string) {
