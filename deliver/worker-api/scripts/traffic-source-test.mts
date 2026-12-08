@@ -152,6 +152,7 @@ await check("admin aggregation endpoint returns only aggregates to a valid sessi
         return {
           bind(...values: unknown[]) { params = values; return this; },
           async all() { return { results: [] }; },
+          async run() { return { success: true, meta: { changes: 0 } }; },
           async first() {
             if (sql.includes("SELECT email, expires_at, revoked")) {
               return params[0] === tokenHash ? { email: "admin@example.test", expires_at: Math.floor(Date.now() / 1000) + 3600, revoked: 0 } : null;
