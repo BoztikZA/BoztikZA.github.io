@@ -3,7 +3,7 @@ import type { Env } from "../types";
 import { HttpError } from "../types";
 import { requireSession } from "../lib/auth";
 import { nowSec } from "../lib/db";
-import { EDITORIAL_MAX_AGE_SEC, MANUAL_COOLDOWN_SEC, MANUAL_CONFIRM_SEC, collectSource, isLapsedOpenEnded, isStaleEditorial, lapsedOpenEndedSql, newItemId, slugify } from "../lib/discover-collect";
+import { EDITORIAL_MAX_AGE_SEC, MANUAL_COOLDOWN_SEC, MANUAL_CONFIRM_SEC, MAX_PENDING, PENDING_REVIEW_MAX_AGE_SEC, collectSource, expirePendingDiscoverItems, isLapsedOpenEnded, isStaleEditorial, lapsedOpenEndedSql, newItemId, slugify } from "../lib/discover-collect";
 import { CATEGORIES, OFFER_TYPES, SOURCES, canonicalUrl, safeHttpsUrl, safeImageUrl, sourceById } from "../lib/discover-sources";
 import { allowedOrigins, checkPublicRate, error, json, readJson, requireIngestBody, requireJson, wrap } from "./util";
 
@@ -250,12 +250,16 @@ async function createItem(request: Request, env: Env): Promise<Response> {
   requireJson(request);
   const f = editable(await readJson(request));
   if (!f.title || !f.source_url || !f.category || !f.offer_type) throw new HttpError(422, "missing_fields", "Title, link, category and type are required.");
+  const now = nowSec();
+  await expirePendingDiscoverItems(env, now);
   const clash = await env.DB.prepare("SELECT id, title FROM discover_items WHERE canonical_url=? AND status IN ('pending','published') LIMIT 1").bind(f.canonical_url).first<Row>();
   if (clash) throw new HttpError(409, "duplicate", `This link is already in Discover as “${clash.title}”.`);
-  const now = nowSec(), id = newItemId(), key = `manual:${id}`;
+  const id = newItemId(), key = `manual:${id}`;
   const row: Row = { id, slug: slugify(f.title, key), dedupe_key: key, source_id: "manual", status: "pending", availability: "unverified", edited: 1, first_seen_at: now, updated_at: now, ...f };
   const cols = Object.keys(row);
-  await env.DB.prepare(`INSERT INTO discover_items (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`).bind(...Object.values(row)).run();
+  const inserted = await env.DB.prepare(`INSERT INTO discover_items (${cols.join(",")}) SELECT ${cols.map(() => "?").join(",")} WHERE (SELECT COUNT(*) FROM discover_items WHERE status='pending') < ?`)
+    .bind(...Object.values(row), MAX_PENDING).run();
+  if (!(inserted.meta.changes ?? 0)) throw new HttpError(429, "discover_queue_full", `Discover is reviewing its maximum of ${MAX_PENDING} submissions. Please try again later.`);
   return json({ ok: true, id }, 201);
 }
 
@@ -271,6 +275,9 @@ async function updateItem(request: Request, env: Env, id: string): Promise<Respo
   const action = body.action;
   if (action !== undefined) {
     if (action === "approve") {
+      if (old.status === "pending" && old.first_seen_at <= now - PENDING_REVIEW_MAX_AGE_SEC) {
+        throw new HttpError(409, "candidate_expired", "This candidate’s 24-hour review window has expired.");
+      }
       // Existing feed candidates get a reviewable draft if no editor-written summary has been supplied.
       // The UI shows this draft before publishing, and the server fallback keeps approval reliable.
       if (!(f.summary ?? old.summary) && old.offer_type === "news") {
@@ -288,7 +295,16 @@ async function updateItem(request: Request, env: Env, id: string): Promise<Respo
   if (f.featured === 1 && (f.status ?? old.status) !== "published") throw new HttpError(422, "publish_first", "Only published items can be featured.");
   f.updated_at = now;
   const cols = Object.keys(f);
-  await env.DB.prepare(`UPDATE discover_items SET ${cols.map((c) => `${c}=?`).join(",")} WHERE id=?`).bind(...Object.values(f), id).run();
+  const approvalGuard = action === "approve"
+    ? "id=? AND ((status='pending' AND first_seen_at>?) OR status IN ('rejected','unpublished','published') OR (status='expired' AND published_at IS NOT NULL))"
+    : "id=?";
+  const statement = env.DB.prepare(`UPDATE discover_items SET ${cols.map((c) => `${c}=?`).join(",")} WHERE ${approvalGuard}`);
+  const updated = action === "approve"
+    ? await statement.bind(...Object.values(f), id, now - PENDING_REVIEW_MAX_AGE_SEC).run()
+    : await statement.bind(...Object.values(f), id).run();
+  if (action === "approve" && !(updated.meta.changes ?? 0)) {
+    throw new HttpError(409, "candidate_expired", "This candidate is no longer eligible for approval.");
+  }
   return json({ ok: true });
 }
 

@@ -4,7 +4,8 @@ import type { Env } from "../types";
 import { nowSec } from "./db";
 import { Candidate, SOURCES, SourceDef, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamFreeToPlay, parseSteamDeals, parseSteamSearch, parseGitHubTrending, parseHuggingFaceSpaces, sourceById } from "./discover-sources";
 
-export const MAX_PENDING = 150;
+export const MAX_PENDING = 20;
+export const PENDING_REVIEW_MAX_AGE_SEC = 24 * 3600;
 export const MANUAL_COOLDOWN_SEC = 10 * 60;
 // Editorial news and release announcements leave the public feed after 45 days.
 export const EDITORIAL_MAX_AGE_SEC = 45 * 86400;
@@ -145,6 +146,7 @@ async function resolveSteamPromotions(env: Env, found: Candidate[], now: number)
 
 export async function storeCandidates(env: Env, source: SourceDef, foundRaw: Candidate[], now: number): Promise<number> {
   const found = source.kind === "steam-free" ? await resolveSteamPromotions(env, foundRaw, now) : foundRaw;
+  await expirePendingDiscoverItems(env, now);
   const unique = [...new Map(found.map((c) => [c.dedupeKey, c])).values()].slice(0, 20);
   if (!unique.length) return 0;
   const marks = unique.map(() => "?").join(",");
@@ -158,7 +160,7 @@ export async function storeCandidates(env: Env, source: SourceDef, foundRaw: Can
   const pending = (await env.DB.prepare("SELECT COUNT(*) AS n FROM discover_items WHERE status='pending'").first<{ n: number }>())?.n ?? 0;
   let room = Math.max(0, MAX_PENDING - pending);
   const writes = [];
-  let added = 0;
+  const insertIndexes: number[] = [];
   for (let i = 0; i < unique.length; i++) {
     const c = unique[i]!, url = canon[i]!;
     if (byKey.has(c.dedupeKey)) {
@@ -184,18 +186,19 @@ export async function storeCandidates(env: Env, source: SourceDef, foundRaw: Can
     const publish = c.autoPublish;
     if (!publish) { if (room <= 0) continue; room -= 1; }
     liveUrls.add(url);
-    added += 1;
+    insertIndexes.push(writes.length);
     writes.push(env.DB.prepare(
       `INSERT OR IGNORE INTO discover_items (id, slug, dedupe_key, source_id, source_url, canonical_url, title, summary, source_excerpt, category, offer_type,
          publisher, price_minor, original_minor, currency, discount_percent, region, image_url, starts_at, ends_at, status, availability, auto_published,
          first_seen_at, last_verified_at, published_at, updated_at)
-       VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,'verified',?22,?23,?23,?24,?23)`,
+       SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,'verified',?22,?23,?23,?24,?23
+       WHERE ?21='published' OR (SELECT COUNT(*) FROM discover_items WHERE status='pending') < ?25`,
     ).bind(newItemId(), slugify(c.title, c.dedupeKey), c.dedupeKey, source.id, c.url, url, c.title, c.summary, c.excerpt, c.category, c.offerType,
       c.publisher, c.priceMinor, c.originalMinor, c.currency, c.discountPercent, c.region, c.imageUrl, c.startsAt, c.endsAt,
-      publish ? "published" : "pending", publish ? 1 : 0, now, publish ? now : null));
+      publish ? "published" : "pending", publish ? 1 : 0, now, publish ? now : null, MAX_PENDING));
   }
-  if (writes.length) await env.DB.batch(writes);
-  return added;
+  const results = writes.length ? await env.DB.batch(writes) : [];
+  return insertIndexes.reduce((total, index) => total + Number(results[index]?.meta?.changes ?? 0), 0);
 }
 
 export interface CollectResult { source: string; ok: boolean; seen: number; added: number; error?: string; skipped?: boolean }
@@ -244,8 +247,17 @@ export async function collectSource(env: Env, source: SourceDef, now = nowSec(),
   }
 }
 
+/** Expire every unapproved submission 24 hours after it first entered the review queue. Keep the record for audit/history. */
+export async function expirePendingDiscoverItems(env: Env, now = nowSec()): Promise<number> {
+  const result = await env.DB.prepare(
+    "UPDATE discover_items SET status='expired', updated_at=?1 WHERE status='pending' AND published_at IS NULL AND (first_seen_at<=?2 OR (ends_at IS NOT NULL AND ends_at<=?1))",
+  ).bind(now, now - PENDING_REVIEW_MAX_AGE_SEC).run();
+  return result.meta.changes ?? 0;
+}
+
 /** Expiry and housekeeping. Public queries also filter on ends_at, so a missed run can never show a finished offer. */
 export async function expireAndPrune(env: Env, now = nowSec()): Promise<void> {
+  await expirePendingDiscoverItems(env, now);
   await env.DB.batch([
     env.DB.prepare("UPDATE discover_items SET status='expired', updated_at=?1 WHERE status='published' AND ends_at IS NOT NULL AND ends_at<=?1").bind(now),
     // Open-ended time-limited offers lapse when nobody has re-confirmed them (see the policy above). No end date is invented.
@@ -261,9 +273,7 @@ export async function expireAndPrune(env: Env, now = nowSec()): Promise<void> {
     // Hand-entered and copy-edited records are protected; approval alone does not make a stale offer permanent.
     env.DB.prepare("DELETE FROM discover_metrics_daily WHERE item_id IN (SELECT id FROM discover_items WHERE status='expired' AND offer_type<>'news' AND source_id NOT LIKE 'release-%' AND source_id<>'manual' AND edited=0 AND updated_at<?1 ORDER BY updated_at ASC LIMIT 100)").bind(now - 90 * 86400),
     env.DB.prepare("DELETE FROM discover_items WHERE id IN (SELECT id FROM discover_items WHERE status='expired' AND offer_type<>'news' AND source_id NOT LIKE 'release-%' AND source_id<>'manual' AND edited=0 AND updated_at<?1 ORDER BY updated_at ASC LIMIT 100)").bind(now - 90 * 86400),
-    // Unreviewed AUTOMATIC candidates only: stale or finished ones go so the queue cannot grow without bound.
-    // Anything entered by hand (source "manual") or touched by an administrator (edited=1) is never deleted here.
-    env.DB.prepare("DELETE FROM discover_items WHERE status='pending' AND published_at IS NULL AND source_id<>'manual' AND edited=0 AND (first_seen_at<?1 OR (ends_at IS NOT NULL AND ends_at<=?2))").bind(now - 21 * 86400, now),
+    // All unapproved candidates, including manual and edited submissions, are expired by the 24-hour rule above.
     env.DB.prepare("DELETE FROM discover_items WHERE status='rejected' AND published_at IS NULL AND source_id<>'manual' AND edited=0 AND updated_at<?1").bind(now - 90 * 86400),
     env.DB.prepare("DELETE FROM discover_event_seen WHERE seen_at<?1").bind(now - 2 * 86400),
     env.DB.prepare("DELETE FROM discover_metrics_daily WHERE day<?1").bind(new Date((now - 400 * 86400) * 1000).toISOString().slice(0, 10)),

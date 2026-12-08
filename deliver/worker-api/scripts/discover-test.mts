@@ -178,13 +178,17 @@ await test("Discover has its own cron invocation, separate from Spotlight rotati
   assert.equal(tasks.length, 1, "the Discover cron registers only its own background task");
   await Promise.all(tasks);
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_sources").get() as any).n, SOURCES.length);
+  const overdue = insertItem(db, { source_id: "manual", status: "pending", auto_published: 0, published_at: null, first_seen_at: now - 86401 });
   const overlappingMinuteTasks: Promise<unknown>[] = [];
   await runScheduled(
     { cron: "* * * * *", scheduledTime: (Math.floor(now / 600) * 600) * 1000 } as any,
     env,
     { waitUntil: (task: Promise<unknown>) => overlappingMinuteTasks.push(task) } as any,
   );
-  assert.equal(overlappingMinuteTasks.length, 0, "the minute trigger must not duplicate the */10 maintenance run");
+  assert.equal(overlappingMinuteTasks.length, 1, "the minute trigger runs lightweight pending expiry, not full maintenance");
+  await Promise.all(overlappingMinuteTasks);
+  assert.equal((db.raw.prepare("SELECT status FROM discover_items WHERE id=?").get(overdue.id) as any).status, "expired", "pending moderation expires on the minute cron");
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_sources").get() as any).n, SOURCES.length, "the minute trigger does not duplicate source collection");
 });
 
 await test("collector lease prevents overlapping manual and scheduled runs", async () => {
@@ -247,6 +251,26 @@ await test("duplicates are skipped and the pending queue is capped", async () =>
   assert.equal(await storeCandidates(env, src, [make(1)], now), 1);
   assert.equal(await storeCandidates(env, src, [{ ...make(2, "https://example.com/n/1"), dedupeKey: "other-key" }], now), 0);
   for (let b = 0; b < 9; b++) await storeCandidates(env, src, Array.from({ length: 20 }, (_, i) => make(100 + b * 20 + i)), now);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='pending'").get() as any).n, MAX_PENDING);
+});
+
+await test("manual submissions share the 20-item pending cap and concurrent submissions cannot exceed it", async () => {
+  const { env, db } = await makeEnv();
+  for (let i = 0; i < MAX_PENDING - 1; i++) {
+    insertItem(db, { source_id: "manual", status: "pending", auto_published: 0, published_at: null, first_seen_at: now });
+  }
+  const makeBody = (n: number) => ({
+    title: "Manual discovery " + n,
+    url: "https://example.com/manual/" + n,
+    category: "free-finds",
+    offer_type: "free_resource",
+    summary: "A useful free resource with a clear benefit for people visiting Boztik Discover.",
+  });
+  const responses = await Promise.all([
+    admin(env, "POST", "items", makeBody(1)),
+    admin(env, "POST", "items", makeBody(2)),
+  ]);
+  assert.deepEqual(responses.map(r => r.status).sort(), [201, 429], "only one request can claim the final queue slot");
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='pending'").get() as any).n, MAX_PENDING);
 });
 
@@ -414,18 +438,29 @@ await test("REGRESSION 1b: an untouched automatic item still refreshes, and a so
   assert.equal(r.ends_at, newEnd);
 });
 
-await test("REGRESSION 2: nightly pruning keeps manual entries, hand-edited drafts and anything an administrator touched", async () => {
+await test("REGRESSION 2: every unapproved candidate expires after 24 hours without deleting its audit record", async () => {
   const { env, db } = await makeEnv();
   const old = now - 40 * 86400;
   const manualDraft = insertItem(db, { source_id: "manual", status: "pending", auto_published: 0, published_at: null, first_seen_at: old, ends_at: now - 86400 });
   const editedFeed = insertItem(db, { source_id: "news-bleeping", status: "pending", auto_published: 0, edited: 1, published_at: null, first_seen_at: old, offer_type: "news", category: "tech-news" });
+  const stalePending = insertItem(db, { source_id: "news-bleeping", status: "pending", auto_published: 0, published_at: null, first_seen_at: now - 86400, offer_type: "news", category: "tech-news" });
+  const freshPending = insertItem(db, { source_id: "manual", status: "pending", auto_published: 0, published_at: null, first_seen_at: now - 23 * 3600 });
+  const endedPending = insertItem(db, { source_id: "manual", status: "pending", auto_published: 0, published_at: null, first_seen_at: now - 3600, ends_at: now - 1 });
+  const publishedOffer = insertItem(db, { source_id: "manual", status: "published", auto_published: 0, published_at: now - 40 * 86400, first_seen_at: old });
   const manualRejected = insertItem(db, { source_id: "manual", status: "rejected", auto_published: 0, published_at: null, updated_at: now - 200 * 86400 });
   const editedRejected = insertItem(db, { source_id: "news-bleeping", status: "rejected", auto_published: 0, edited: 1, published_at: null, updated_at: now - 200 * 86400, offer_type: "news", category: "tech-news" });
-  const stalePending = insertItem(db, { source_id: "news-bleeping", status: "pending", auto_published: 0, published_at: null, first_seen_at: old, offer_type: "news", category: "tech-news" });
   const staleRejected = insertItem(db, { source_id: "news-bleeping", status: "rejected", auto_published: 0, published_at: null, updated_at: now - 200 * 86400, offer_type: "news", category: "tech-news" });
   await expireAndPrune(env, now);
-  for (const kept of [manualDraft, editedFeed, manualRejected, editedRejected]) assert.ok(row(db, kept.id), "kept " + kept.id);
-  for (const gone of [stalePending, staleRejected]) assert.equal(row(db, gone.id), undefined, "untouched automatic candidate is still pruned");
+  for (const expired of [manualDraft, editedFeed, stalePending, endedPending]) {
+    assert.ok(row(db, expired.id), "expired record retained: " + expired.id);
+    assert.equal(row(db, expired.id).status, "expired", "expired regardless of manual/edited origin: " + expired.id);
+  }
+  for (const kept of [freshPending, publishedOffer, manualRejected, editedRejected]) assert.ok(row(db, kept.id), "kept " + kept.id);
+  assert.equal(row(db, freshPending.id).status, "pending", "a candidate younger than 24 hours remains pending");
+  assert.equal(row(db, publishedOffer.id).status, "published", "published offers are not affected by moderation expiry");
+  assert.equal(row(db, staleRejected.id), undefined, "the separate long-term rejected-record retention still applies");
+  const denied = await admin(env, "PATCH", "items/" + stalePending.id, { action: "approve" });
+  assert.equal(denied.status, 409, "an expired unapproved candidate cannot be revived through the approval endpoint");
 });
 
 await test("editorial news and release notes expire after 45 days and old records are pruned safely", async () => {
