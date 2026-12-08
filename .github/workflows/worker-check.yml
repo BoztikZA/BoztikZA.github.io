@@ -19,7 +19,6 @@ on:
       - "creative-toolkit.html"
       - "privacy.html"
       - "deliver-v3/js/spotlight-manager.js"
-      - "deliver-v3/js/discover-manager.js"
       - "deliver-v3/js/learning-manager.js"
       - ".github/workflows/deploy-pages.yml"
       - "spotlight/**/*.js"
@@ -42,7 +41,6 @@ on:
       - "creative-toolkit.html"
       - "privacy.html"
       - "deliver-v3/js/spotlight-manager.js"
-      - "deliver-v3/js/discover-manager.js"
       - "spotlight/**/*.js"
       - ".github/workflows/worker-check.yml"
 
@@ -76,7 +74,6 @@ jobs:
           node --input-type=module --check < deliver-v3/js/toolkit-analytics.js
           node --check < js/toolkit-install-analytics.js
           node --input-type=module --check < deliver-v3/js/spotlight-manager.js
-          node --input-type=module --check < deliver-v3/js/discover-manager.js
           node --input-type=module --check < deliver-v3/js/learning-manager.js
           node --input-type=module --check < spotlight/spotlight.js
           node --input-type=module --check < spotlight/media.js
