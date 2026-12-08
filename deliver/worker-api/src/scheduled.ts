@@ -1,6 +1,6 @@
 import type { Env } from "./types";
 import { rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
-import { runDiscoverTick } from "./lib/discover-collect";
+import { expirePendingDiscoverItems, runDiscoverTick } from "./lib/discover-collect";
 import { computeUsage } from "./learning/usage";
 
 /** Remove expired one-time codes and verified assessment identities inactive for 12 months.
@@ -30,6 +30,12 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
         if (result) console.log("discover collection", JSON.stringify(result));
       }).catch(error => console.error("discover collection failed", error)));
       return;
+    }
+    // Expire pending moderation items every minute; the :05 Discover tick also performs the full housekeeping pass.
+    if (minute % 10 !== 5) {
+      ctx.waitUntil(expirePendingDiscoverItems(env).then(count => {
+        if (count) console.log("discover pending submissions expired", count);
+      }).catch(error => console.error("discover pending expiry failed", error)));
     }
     if (minute % 10 !== 0) {
       ctx.waitUntil(rotateSpotlightFeature(env).then(rotation => {
