@@ -250,7 +250,7 @@ export async function collectSource(env: Env, source: SourceDef, now = nowSec(),
 /** Expire every unapproved submission 24 hours after it first entered the review queue. Keep the record for audit/history. */
 export async function expirePendingDiscoverItems(env: Env, now = nowSec()): Promise<number> {
   const result = await env.DB.prepare(
-    "UPDATE discover_items SET status='expired', updated_at=?1 WHERE status='pending' AND published_at IS NULL AND first_seen_at<=?2",
+    "UPDATE discover_items SET status='expired', updated_at=?1 WHERE status='pending' AND published_at IS NULL AND (first_seen_at<=?2 OR (ends_at IS NOT NULL AND ends_at<=?1))",
   ).bind(now, now - PENDING_REVIEW_MAX_AGE_SEC).run();
   return result.meta.changes ?? 0;
 }
