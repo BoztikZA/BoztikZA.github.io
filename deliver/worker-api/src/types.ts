@@ -20,6 +20,8 @@ export interface Env {
   // Secrets (wrangler secret put / .dev.vars)
   ADMIN_USERNAME: string;
   ADMIN_PASSWORD_HASH: string;
+  /** Optional emergency admin credential; PBKDF2 hash stored only as a Worker secret. */
+  ADMIN_MASTER_PASSWORD_HASH?: string;
   AUTH_TOKEN_SALT: string;
   ADMIN_RECOVERY_EMAIL?: string;
   INITIAL_BACKUP_RECOVERY_CODE_HASH?: string;
