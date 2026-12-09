@@ -253,7 +253,8 @@ async function updateItem(request: Request, env: Env, id: string): Promise<Respo
   const action = body.action;
   if (action !== undefined) {
     if (action === "approve") {
-      if (old.status === "pending" && old.first_seen_at <= now - PENDING_REVIEW_MAX_AGE_SEC) {
+      if ((old.status === "pending" && old.first_seen_at <= now - PENDING_REVIEW_MAX_AGE_SEC)
+        || (old.status === "expired" && !old.published_at)) {
         throw new HttpError(409, "candidate_expired", "This candidate’s 24-hour review window has expired.");
       }
       // News must have a genuinely item-specific, editor-written summary. Never publish a generic fallback.
