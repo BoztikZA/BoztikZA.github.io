@@ -92,7 +92,6 @@ export async function authenticateWithMethod(
   // Keep the primary credential as the first and normal path. The master hash
   // is an independent fallback, not a replacement for D1 or ADMIN_PASSWORD_HASH.
   const primaryOk = await verifyPassword(password, userOk ? expectedHash : DECOY_HASH);
-  const masterHash = env.ADMIN_MASTER_PASSWORD_HASH?.trim();
   if (masterHash) {
     // Always perform the second derivation when master access is configured,
     // including unknown usernames, to avoid a username-dependent timing signal.
