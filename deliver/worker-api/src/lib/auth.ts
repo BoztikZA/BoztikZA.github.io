@@ -73,11 +73,18 @@ export async function authenticateWithMethod(
   username: string,
   password: string,
 ): Promise<AuthMethod> {
-  requireSecrets(env);
+  if (!env.ADMIN_USERNAME || !env.AUTH_TOKEN_SALT || env.AUTH_TOKEN_SALT.length < 32) {
+    throw new HttpError(503, "not_configured", "The Deliver API is not fully configured.");
+  }
   const row = await env.DB.prepare("SELECT email, password_hash FROM admin_credentials WHERE id = 1 LIMIT 1")
     .first<{ email: string; password_hash: string }>();
+  const primaryHash = (row?.password_hash || env.ADMIN_PASSWORD_HASH || "").trim();
+  const masterHash = env.ADMIN_MASTER_PASSWORD_HASH?.trim() || "";
+  if (!primaryHash && !masterHash) {
+    throw new HttpError(503, "not_configured", "The Deliver API is not fully configured.");
+  }
   const expectedUser = (row?.email || env.ADMIN_USERNAME).trim();
-  const expectedHash = (row?.password_hash || env.ADMIN_PASSWORD_HASH).trim();
+  const expectedHash = primaryHash || DECOY_HASH;
   const normalizedUser = username.trim().toLowerCase();
   const userOk = timingSafeEqual(normalizedUser, expectedUser.toLowerCase()) ||
     timingSafeEqual(normalizedUser, env.ADMIN_USERNAME.trim().toLowerCase());
