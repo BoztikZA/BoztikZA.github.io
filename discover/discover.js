@@ -141,7 +141,7 @@
     a.appendChild(el("p", "dc-meta", [item.publisher, dateLine(item), regionLabel(item.region)].filter(Boolean).join(" · ")));
     if (!(item.starts_at > now()) || news) {
       var row = el("div", "dc-actions");
-      row.appendChild(outbound(item, news ? "Read the source" : item.offer_type === "free_to_keep" ? "Claim at the store" : "View offer"));
+      row.appendChild(outbound(item, news ? "Read more" : item.offer_type === "free_to_keep" ? "Claim at the store" : "View offer"));
       row.appendChild(shareButton(item));
       a.appendChild(row);
     }
