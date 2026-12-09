@@ -288,7 +288,7 @@ await test("news candidates require an item-specific editor-written summary befo
   assert.equal(candidate.suggested_summary, undefined, "the API must not invent a generic news description");
   const missing = await admin(env, "PATCH", "items/" + it.id, { action: "approve" });
   assert.equal(missing.status, 422, "news cannot publish without an editor-written summary");
-  assert.equal(row(db, it.id).status, "pending");
+  assert.equal((db.raw.prepare("SELECT status FROM discover_items WHERE id=?").get(it.id) as any).status, "pending");
   const original = "This report explains a newly identified security concern affecting software development workflows. It outlines why teams should review their exposure and follow the publisher's technical guidance for affected products and recommended mitigations.";
   const approved = await admin(env, "PATCH", "items/" + it.id, { summary: original, action: "approve" });
   assert.equal(approved.status, 200);
