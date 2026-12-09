@@ -56,6 +56,24 @@ Delete the row only after confirming that the `ADMIN_PASSWORD_HASH` secret is a 
 If sign-in says "Incorrect email or password" for credentials you trust, check Workers Logs for
 `ADMIN_PASSWORD_HASH is missing or malformed`: the stored value is not a valid hash.
 
+### Emergency master password (optional, independent recovery)
+
+The Worker supports an optional `ADMIN_MASTER_PASSWORD_HASH` secret for emergency administrator access.
+It is checked only for the configured administrator username, after the normal D1/Worker password fails.
+It does **not** replace or update the normal password, bypass login throttling, or bypass session creation.
+Emergency use is recorded as a secret-free warning in Worker logs.
+
+To configure it without a terminal:
+
+1. Generate a separate strong password (do not reuse the normal administrator password).
+2. In `deliver/worker-api`, run the existing `node scripts/hash-password.mjs` generator locally, entering that emergency password. The generator prints only the PBKDF2 hash; never commit or share the hash.
+3. In Cloudflare Dashboard, open **Workers & Pages → boztik-deliver-api → Settings → Variables and Secrets**.
+4. Add a **Secret** named `ADMIN_MASTER_PASSWORD_HASH` and paste the generated PBKDF2 hash as its value. Save/deploy the updated Worker configuration.
+5. Store the plaintext emergency password in a trusted password manager. Do not put it in GitHub, source code, screenshots, or chat.
+
+The hash uses the same `pbkdf2$100000$<saltHex>$<digestHex>` format as `ADMIN_PASSWORD_HASH`.
+The master password remains inactive until this Worker secret is configured. Rotating it means generating a new hash and replacing the secret in the Cloudflare Dashboard.
+
 ## Discover staged production release
 
 Discover must be released in two Worker/database stages, followed by the Pages merge. Do not merge this feature branch before Release B is live, because the Pages deployment publishes the Discover frontend and it depends on the Discover API.
