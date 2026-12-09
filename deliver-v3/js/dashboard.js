@@ -2272,17 +2272,34 @@ async function init() {
   let session = null;
   let showDashboard = false;
 
+  // Do not default to an authenticator prompt before the server confirms that
+  // TOTP is actually enabled. This avoids locking the administrator out when
+  // an older Worker has not yet been deployed with the TOTP mode endpoint.
+  els.legacyFields.hidden = true;
+  els.totpField.hidden = true;
+  if (els.code) els.code.required = false;
+  if (els.loginBtn) els.loginBtn.disabled = true;
+
   try {
     const loginMode = await getLoginMode();
     const passwordMode = loginMode === "password";
     els.legacyFields.hidden = !passwordMode;
     els.totpField.hidden = passwordMode;
-    if (passwordMode) $("dash-login-intro").textContent = "Sign in with the existing administrator password to enrol Google Authenticator.";
+    if (els.code) els.code.required = !passwordMode;
+    if (els.loginBtn) els.loginBtn.disabled = false;
+    if (passwordMode) $("dash-login-intro").textContent = "Sign in with your administrator email and password.";
     const state = await resolveInitialDashboardState(getSession, () => window.location.hash);
     session = state.session;
     showDashboard = state.showDashboard;
   } catch (error) {
-    console.error("[Boztik Deliver] getSession failed:", error);
+    console.error("[Boztik Deliver] Could not determine sign-in mode:", error);
+    if (els.legacyFields) els.legacyFields.hidden = true;
+    if (els.totpField) els.totpField.hidden = true;
+    if (els.loginBtn) els.loginBtn.disabled = true;
+    if (els.loginError) {
+      els.loginError.textContent = "Boztik could not verify the sign-in method. Please refresh the page or contact support. No code has been requested or changed.";
+      els.loginError.hidden = false;
+    }
   }
 
   if (session && showDashboard) {

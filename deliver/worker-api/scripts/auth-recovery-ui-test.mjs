@@ -3,6 +3,7 @@ import {
   classifyResetValidationError,
   resolveInitialDashboardState,
 } from "../../../deliver-v3/js/recovery-ui-state.mjs";
+import { resolveLoginModeResponse } from "../../../deliver-v3/js/auth.js";
 
 {
   let hash = "#reset_token=private-token-value";
@@ -38,6 +39,12 @@ import {
   );
   assert.equal(state.showDashboard, true, "existing dashboard behavior must remain when there is no reset link");
 }
+
+assert.equal(resolveLoginModeResponse(200, { method: "totp" }), "totp");
+assert.equal(resolveLoginModeResponse(200, { method: "password" }), "password");
+assert.equal(resolveLoginModeResponse(404, { error: "Not found" }), "password", "an older deployed Worker must use its supported password login flow");
+assert.throws(() => resolveLoginModeResponse(503, { error: "Unavailable" }), /sign-in configuration/);
+assert.throws(() => resolveLoginModeResponse(200, { method: "unknown" }), /sign-in configuration/);
 
 assert.equal(classifyResetValidationError({ status: 400 }).kind, "invalid");
 assert.equal(classifyResetValidationError({ status: 503 }).kind, "server");

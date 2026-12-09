@@ -45,11 +45,23 @@ export async function signIn(code, password = null) {
   return getSession();
 }
 
+/** Interpret the sign-in mode response. A 404 means the deployed Worker predates
+ * the TOTP mode endpoint, so its compatible login flow is the legacy password
+ * flow. Other failures must fail closed rather than displaying an unverified
+ * authenticator prompt.
+ */
+export function resolveLoginModeResponse(status, data) {
+  if (status === 404) return "password";
+  if (status < 200 || status >= 300 || !["password", "totp"].includes(data?.method)) {
+    throw new Error("Could not load sign-in configuration.");
+  }
+  return data.method;
+}
+
 export async function getLoginMode() {
   const response = await fetch(`${config.apiBaseUrl}/api/auth/totp/mode`);
   const data = await response.json().catch(() => null);
-  if (!response.ok || !data?.method) throw new Error("Could not load sign-in configuration.");
-  return data.method;
+  return resolveLoginModeResponse(response.status, data);
 }
 
 export async function signInWithRecoveryCode(recoveryCode) {
