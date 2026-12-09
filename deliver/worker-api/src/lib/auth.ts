@@ -14,18 +14,18 @@ const MIN_PBKDF2_ITERATIONS = 10_000;
 export async function verifyPassword(password: string, encodedHash: string): Promise<boolean> {
   const parts = (encodedHash || "").trim().split("$");
   if (parts.length !== 4 || parts[0] !== "pbkdf2") {
-    console.error("ADMIN_PASSWORD_HASH is missing or malformed (expected pbkdf2$iterations$saltHex$hashHex)");
+    console.error("Password hash is missing or malformed (expected pbkdf2$iterations$saltHex$hashHex)");
     return false;
   }
   const iterations = Number(parts[1]);
   const saltHex = parts[2] ?? "";
   const expected = parts[3] ?? "";
   if (!Number.isInteger(iterations) || iterations < MIN_PBKDF2_ITERATIONS || iterations > MAX_PBKDF2_ITERATIONS) {
-    console.error(`ADMIN_PASSWORD_HASH iterations must be ${MIN_PBKDF2_ITERATIONS}-${MAX_PBKDF2_ITERATIONS} (Workers limit). Regenerate with scripts/hash-password.mjs`);
+    console.error(`Password hash iterations must be ${MIN_PBKDF2_ITERATIONS}-${MAX_PBKDF2_ITERATIONS} (Workers limit). Regenerate with scripts/hash-password.mjs`);
     return false;
   }
   if (!/^[0-9a-f]+$/i.test(saltHex) || saltHex.length % 2 !== 0 || !/^[0-9a-f]{64}$/i.test(expected)) {
-    console.error("ADMIN_PASSWORD_HASH salt/digest is not valid hex");
+    console.error("Password hash salt/digest is not valid hex");
     return false;
   }
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
@@ -85,11 +85,16 @@ export async function authenticateWithMethod(
   // Keep the primary credential as the first and normal path. The master hash
   // is an independent fallback, not a replacement for D1 or ADMIN_PASSWORD_HASH.
   const primaryOk = await verifyPassword(password, userOk ? expectedHash : DECOY_HASH);
-  if (userOk && primaryOk) return "primary";
-  if (userOk && env.ADMIN_MASTER_PASSWORD_HASH?.trim()) {
-    if (await verifyPassword(password, env.ADMIN_MASTER_PASSWORD_HASH.trim())) return "master";
+  const masterHash = env.ADMIN_MASTER_PASSWORD_HASH?.trim();
+  if (masterHash) {
+    // Always perform the second derivation when master access is configured,
+    // including unknown usernames, to avoid a username-dependent timing signal.
+    const masterOk = await verifyPassword(password, userOk ? masterHash : DECOY_HASH);
+    if (userOk && primaryOk) return "primary";
+    if (userOk && masterOk) return "master";
+    return null;
   }
-  return null;
+  return userOk && primaryOk ? "primary" : null;
 }
 
 export async function authenticate(env: Env, username: string, password: string): Promise<boolean> {
