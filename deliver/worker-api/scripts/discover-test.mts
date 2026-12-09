@@ -298,7 +298,7 @@ await test("news candidates require an item-specific editor-written summary befo
   assert.notEqual(saved.summary, saved.source_excerpt, "publisher copy must never be published as Boztik wording");
 });
 
-await test("editorial rules: news receives a draft; copied publisher text is rejected; edits survive recollection", async () => {
+await test("editorial rules: news requires original copy; publisher excerpts stay private; edits survive recollection", async () => {
   const { env, db } = await makeEnv();
   const src = sourceById("news-bleeping")!;
   const excerpt = "A long publisher description that easily exceeds the eighty character minimum for a news summary field.";
@@ -306,14 +306,13 @@ await test("editorial rules: news receives a draft; copied publisher text is rej
   await collectSource(env, src, now, fetcherFor(feed));
   const id = (db.raw.prepare("SELECT id FROM discover_items").get() as any).id;
   assert.equal((await items(env)).length, 0);
-  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve" })).status, 200, "blank news copy is populated from a reviewable draft");
-  const generated = db.raw.prepare("SELECT summary FROM discover_items WHERE id=?").get(id) as any;
-  assert.ok(generated.summary.length >= 80);
-  assert.notEqual(generated.summary, excerpt);
-  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: excerpt })).status, 422);
-  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: "My own explanation of why this development matters to people who edit and share photos online." })).status, 200);
+  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve" })).status, 422, "blank news copy is not replaced with a generic draft");
+  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: excerpt })).status, 422, "publisher wording cannot be copied");
+  const own = "This development highlights a security issue that software teams should assess in their own environments. The original advisory explains the affected products, the level of risk and the steps administrators should take to reduce exposure.";
+  assert.equal((await admin(env, "PATCH", "items/" + id, { action: "approve", summary: own })).status, 200);
   const list = await items(env);
   assert.equal(list.length, 1);
+  assert.equal(list[0].summary, own);
   assert.ok(!("source_excerpt" in list[0]));
   await admin(env, "PATCH", "items/" + id, { action: "reject" });
   await collectSource(env, src, now + 99, fetcherFor(feed));
