@@ -292,7 +292,7 @@ await test("news candidates require an item-specific editor-written summary befo
   const original = "This report explains a newly identified security concern affecting software development workflows. It outlines why teams should review their exposure and follow the publisher's technical guidance for affected products and recommended mitigations.";
   const approved = await admin(env, "PATCH", "items/" + it.id, { summary: original, action: "approve" });
   assert.equal(approved.status, 200);
-  const saved = row(db, it.id);
+  const saved = db.raw.prepare("SELECT * FROM discover_items WHERE id=?").get(it.id) as any;
   assert.equal(saved.status, "published");
   assert.equal(saved.summary, original);
   assert.notEqual(saved.summary, saved.source_excerpt, "publisher copy must never be published as Boztik wording");
