@@ -61,7 +61,18 @@ export function requireSecrets(env: Env): void {
   }
 }
 
-export async function authenticate(env: Env, username: string, password: string): Promise<boolean> {
+export type AuthMethod = "primary" | "master" | null;
+
+/**
+ * Verifies the configured administrator identity against the current D1/Worker
+ * password and, when configured, an independent emergency Worker-secret hash.
+ * The emergency credential never changes or overrides the normal password.
+ */
+export async function authenticateWithMethod(
+  env: Env,
+  username: string,
+  password: string,
+): Promise<AuthMethod> {
   requireSecrets(env);
   const row = await env.DB.prepare("SELECT email, password_hash FROM admin_credentials WHERE id = 1 LIMIT 1")
     .first<{ email: string; password_hash: string }>();
@@ -70,8 +81,19 @@ export async function authenticate(env: Env, username: string, password: string)
   const normalizedUser = username.trim().toLowerCase();
   const userOk = timingSafeEqual(normalizedUser, expectedUser.toLowerCase()) ||
     timingSafeEqual(normalizedUser, env.ADMIN_USERNAME.trim().toLowerCase());
-  const passOk = await verifyPassword(password, userOk ? expectedHash : DECOY_HASH);
-  return userOk && passOk;
+
+  // Keep the primary credential as the first and normal path. The master hash
+  // is an independent fallback, not a replacement for D1 or ADMIN_PASSWORD_HASH.
+  const primaryOk = await verifyPassword(password, userOk ? expectedHash : DECOY_HASH);
+  if (userOk && primaryOk) return "primary";
+  if (userOk && env.ADMIN_MASTER_PASSWORD_HASH?.trim()) {
+    if (await verifyPassword(password, env.ADMIN_MASTER_PASSWORD_HASH.trim())) return "master";
+  }
+  return null;
+}
+
+export async function authenticate(env: Env, username: string, password: string): Promise<boolean> {
+  return (await authenticateWithMethod(env, username, password)) !== null;
 }
 
 export async function updateAdminPassword(env: Env, email: string, newPassword: string): Promise<void> {
