@@ -274,7 +274,7 @@ await test("manual submissions share the 20-item pending cap and concurrent subm
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='pending'").get() as any).n, MAX_PENDING);
 });
 
-await test("news candidates receive an editable, non-copied suggested summary and can be approved without hand-writing one", async () => {
+await test("news candidates require an item-specific editor-written summary before publishing", async () => {
   const { env, db } = await makeEnv();
   const it = insertItem(db, {
     source_id: "news-bleeping", auto_published: 0, status: "pending", published_at: null,
@@ -282,18 +282,20 @@ await test("news candidates receive an editable, non-copied suggested summary an
     title: "How do you build securely when AI is writing more of the code?",
   });
   db.raw.prepare("UPDATE discover_items SET publisher=?, summary=?, source_excerpt=? WHERE id=?")
-    .run("GitHub", "", "Publisher wording kept only as a reference.", it.id);
+    .run("CISA", "", "Publisher wording kept only as a reference.", it.id);
   const listed = ((await (await admin(env, "GET", "items?status=pending")).json()) as any).items;
-  const draft = listed.find((item: any) => item.id === it.id)?.suggested_summary;
-  assert.ok(typeof draft === "string" && draft.length >= 80);
-  assert.match(draft, /AI-assisted development/);
-  assert.match(draft, /reviewing generated code/);
-  assert.notEqual(draft, it.source_excerpt);
-  const approved = await admin(env, "PATCH", "items/" + it.id, { action: "approve" });
+  const candidate = listed.find((item: any) => item.id === it.id);
+  assert.equal(candidate.suggested_summary, undefined, "the API must not invent a generic news description");
+  const missing = await admin(env, "PATCH", "items/" + it.id, { action: "approve" });
+  assert.equal(missing.status, 422, "news cannot publish without an editor-written summary");
+  assert.equal(row(db, it.id).status, "pending");
+  const original = "This report explains a newly identified security concern affecting software development workflows. It outlines why teams should review their exposure and follow the publisher's technical guidance for affected products and recommended mitigations.";
+  const approved = await admin(env, "PATCH", "items/" + it.id, { summary: original, action: "approve" });
   assert.equal(approved.status, 200);
-  const saved = db.raw.prepare("SELECT * FROM discover_items WHERE id=?").get(it.id) as any;
+  const saved = row(db, it.id);
   assert.equal(saved.status, "published");
-  assert.equal(saved.summary, draft, "server fallback persists the same suggested draft");
+  assert.equal(saved.summary, original);
+  assert.notEqual(saved.summary, saved.source_excerpt, "publisher copy must never be published as Boztik wording");
 });
 
 await test("editorial rules: news receives a draft; copied publisher text is rejected; edits survive recollection", async () => {
