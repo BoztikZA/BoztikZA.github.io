@@ -486,6 +486,18 @@ function runHashGeneratorInteractively(password: string): Promise<{ code: number
     password: primaryPassword,
   }, "198.51.100.80"), "/login", masterEnv);
   assert.equal(primaryStillWorks.status, 200, "master login must not replace the primary password");
+
+  // The emergency credential must also remain available if the primary Worker
+  // hash is absent and there is no D1 credential row.
+  const masterOnlyEnv = makeEnv(createLocalD1().d1, {
+    ADMIN_PASSWORD_HASH: "",
+    ADMIN_MASTER_PASSWORD_HASH: await hashPassword(masterPassword),
+  });
+  const masterOnlyLogin = await handleAuth(postJson("/api/auth/login", {
+    username: masterOnlyEnv.ADMIN_USERNAME,
+    password: masterPassword,
+  }, "198.51.100.81"), "/login", masterOnlyEnv);
+  assert.equal(masterOnlyLogin.status, 200, "master login must work independently of the primary password hash");
   console.log("  ok  independent emergency master password, D1 precedence, and normal session issuance");
   console.log("  ok  login normalization, invalid hash handling, session verification, and rate limiting");
 }
