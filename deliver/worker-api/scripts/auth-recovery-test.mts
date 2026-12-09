@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
-import { createSession, hashPassword, verifyPassword } from "../src/lib/auth.ts";
+import { authenticateWithMethod, createSession, hashPassword, verifyPassword } from "../src/lib/auth.ts";
 import {
   generateBackupCode,
   generateResetToken,
@@ -461,6 +461,32 @@ function runHashGeneratorInteractively(password: string): Promise<{ code: number
     password: pw,
   }, "198.51.100.78"), "/login", env);
   assert.equal(blocked.status, 429);
+  // Emergency master password remains usable when a D1 password row overrides
+  // ADMIN_PASSWORD_HASH, but it never changes the primary credential.
+  const masterDb = createLocalD1();
+  const primaryPassword = "Primary-D1-Password-2026!";
+  const masterPassword = "Emergency-Master-Password-2026!";
+  const masterEnv = makeEnv(masterDb.d1, {
+    ADMIN_MASTER_PASSWORD_HASH: await hashPassword(masterPassword),
+  });
+  masterDb.db.prepare(
+    "INSERT INTO admin_credentials (id, email, password_hash, updated_at) VALUES (1, ?, ?, ?)",
+  ).run(masterEnv.ADMIN_USERNAME, await hashPassword(primaryPassword), Math.floor(Date.now() / 1000));
+  assert.equal(await authenticateWithMethod(masterEnv, masterEnv.ADMIN_USERNAME, primaryPassword), "primary");
+  assert.equal(await authenticateWithMethod(masterEnv, masterEnv.ADMIN_USERNAME, masterPassword), "master");
+  assert.equal(await authenticateWithMethod(masterEnv, masterEnv.ADMIN_USERNAME, "not-the-master"), null);
+  assert.equal(await authenticateWithMethod(masterEnv, "attacker@example.test", masterPassword), null);
+  const masterLogin = await handleAuth(postJson("/api/auth/login", {
+    username: masterEnv.ADMIN_USERNAME,
+    password: masterPassword,
+  }, "198.51.100.79"), "/login", masterEnv);
+  assert.equal(masterLogin.status, 200, "emergency master password should issue a normal revocable session");
+  const primaryStillWorks = await handleAuth(postJson("/api/auth/login", {
+    username: masterEnv.ADMIN_USERNAME,
+    password: primaryPassword,
+  }, "198.51.100.80"), "/login", masterEnv);
+  assert.equal(primaryStillWorks.status, 200, "master login must not replace the primary password");
+  console.log("  ok  independent emergency master password, D1 precedence, and normal session issuance");
   console.log("  ok  login normalization, invalid hash handling, session verification, and rate limiting");
 }
 
