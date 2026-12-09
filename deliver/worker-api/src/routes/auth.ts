@@ -10,9 +10,15 @@ import {
   RESET_TOKEN_TTL_SEC, sendRecoveryEmail, trustedPublicOrigin,
 } from "../lib/recovery";
 import { timingSafeEqual } from "../lib/ids";
+import { decryptTotpSecret, encryptTotpSecret, newTotpSecret, totpUri, verifyTotpCode } from "../lib/totp";
 import { assertSameSiteOrigin, clientIp, error, json, readJson, requireJson, segments, wrap } from "./util";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
+
+async function rejectLegacyRecoveryAfterTotp(env: Env): Promise<void> {
+  const active = await env.DB.prepare("SELECT id FROM admin_totp WHERE id = 1 LIMIT 1").first<{ id: number }>();
+  if (active) throw new HttpError(410, "password_recovery_retired", "Password recovery has been retired. Use a recovery code to sign in.");
+}
 
 export function handleAuth(request: Request, path: string, env: Env): Promise<Response> {
   return wrap(async () => {
@@ -37,6 +43,13 @@ export function handleAuth(request: Request, path: string, env: Env): Promise<Re
         user: { email: details.email },
         expires_at: new Date(details.expires_at * 1000).toISOString(),
       });
+    }
+    if (action === "totp") {
+      if (parts[1] === "mode" && request.method === "GET") return totpMode(env);
+      if (parts[1] === "status" && request.method === "GET") return totpStatus(request, env);
+      if (parts[1] === "enrollment" && parts.length === 2 && request.method === "POST") return beginTotpEnrollment(request, env);
+      if (parts[1] === "enrollment" && parts[2] === "confirm" && request.method === "POST") return confirmTotpEnrollment(request, env);
+      if (parts[1] === "recovery-login" && request.method === "POST") return totpRecoveryLogin(request, env);
     }
     if (action === "forgot-password") {
       if (request.method !== "POST") return error("Method not allowed", 405);
@@ -71,6 +84,11 @@ export function handleAuth(request: Request, path: string, env: Env): Promise<Re
   });
 }
 
+async function totpMode(env: Env): Promise<Response> {
+  const active = await env.DB.prepare("SELECT id FROM admin_totp WHERE id = 1").first<{ id: number }>();
+  return json({ ok: true, method: active ? "totp" : "password" });
+}
+
 async function login(request: Request, env: Env): Promise<Response> {
   requireJson(request);
   assertSameSiteOrigin(request, env);
@@ -78,6 +96,12 @@ async function login(request: Request, env: Env): Promise<Response> {
   await assertLoginAllowed(env, ip);
 
   const body = await readJson(request, 4 * 1024);
+  const configured = await env.DB.prepare("SELECT secret_ciphertext, iv, last_counter FROM admin_totp WHERE id = 1 LIMIT 1")
+    .first<{ secret_ciphertext: string; iv: string; last_counter: number }>();
+  if (configured) return totpLogin(env, body, ip, configured);
+
+  // Transitional path: password sign-in remains available only before the
+  // administrator has completed TOTP enrollment. It is never used afterward.
   const username = typeof body.username === "string" ? body.username.trim().slice(0, 256) : "";
   const password = typeof body.password === "string" ? body.password.slice(0, 256) : "";
   if (!username || !password) throw new HttpError(400, "missing_credentials", "Enter your email and password.");
@@ -101,6 +125,114 @@ async function login(request: Request, env: Env): Promise<Response> {
   });
 }
 
+function requireTotpEncryptionKey(env: Env): string {
+  if (!env.AUTH_TOKEN_SALT || env.AUTH_TOKEN_SALT.length < 32 || !env.TOTP_ENCRYPTION_KEY) {
+    throw new HttpError(503, "totp_not_configured", "Two-factor sign-in is not configured.");
+  }
+  return env.TOTP_ENCRYPTION_KEY;
+}
+
+async function totpLogin(
+  env: Env,
+  body: Record<string, unknown>,
+  ip: string,
+  configured: { secret_ciphertext: string; iv: string; last_counter: number },
+): Promise<Response> {
+  const code = typeof body.code === "string" ? body.code.trim() : "";
+  const secret = await decryptTotpSecret(configured.secret_ciphertext, configured.iv, requireTotpEncryptionKey(env));
+  const counter = await verifyTotpCode(secret, code);
+  if (counter === null) {
+    await recordLoginFailure(env, ip);
+    throw new HttpError(401, "invalid_totp", "Enter a valid six-digit authenticator code.");
+  }
+  // Claiming the time-step in SQL makes a code single-use even across Worker isolates.
+  const claimed = await env.DB.prepare("UPDATE admin_totp SET last_counter = ? WHERE id = 1 AND last_counter < ?")
+    .bind(counter, counter).run();
+  if ((claimed.meta?.changes ?? 0) !== 1) {
+    await recordLoginFailure(env, ip);
+    throw new HttpError(401, "totp_replayed", "That authenticator code has already been used. Wait for a new code.");
+  }
+  await clearLoginFailures(env, ip);
+  const session = await createSession(env, env.ADMIN_USERNAME.trim());
+  return json({ ok: true, token: session.token, expires_at: new Date(session.expires_at * 1000).toISOString(), user: { email: session.email } });
+}
+
+async function totpStatus(request: Request, env: Env): Promise<Response> {
+  await requireSession(request, env);
+  const active = await env.DB.prepare("SELECT enrolled_at FROM admin_totp WHERE id = 1 LIMIT 1").first<{ enrolled_at: number }>();
+  return json({ ok: true, enrolled: Boolean(active), enrolled_at: active ? new Date(active.enrolled_at * 1000).toISOString() : null });
+}
+
+async function beginTotpEnrollment(request: Request, env: Env): Promise<Response> {
+  assertSameSiteOrigin(request, env);
+  const email = await requireSession(request, env);
+  const key = requireTotpEncryptionKey(env);
+  const existing = await env.DB.prepare("SELECT id FROM admin_totp WHERE id = 1").first<{ id: number }>();
+  if (existing) throw new HttpError(409, "totp_already_enrolled", "Two-factor sign-in is already enrolled.");
+  const secret = newTotpSecret();
+  const encrypted = await encryptTotpSecret(secret, key);
+  const expires = nowSec() + 10 * 60;
+  await env.DB.prepare(
+    "INSERT INTO admin_totp_enrollments (id, secret_ciphertext, iv, expires_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET secret_ciphertext = excluded.secret_ciphertext, iv = excluded.iv, expires_at = excluded.expires_at",
+  ).bind(encrypted.ciphertext, encrypted.iv, expires).run();
+  // The URI is returned only over this already authenticated HTTPS request. The
+  // browser draws its QR locally; no QR or secret is sent to another service.
+  return json({ ok: true, secret, otpauth_uri: totpUri(secret, email), expires_at: new Date(expires * 1000).toISOString() });
+}
+
+async function confirmTotpEnrollment(request: Request, env: Env): Promise<Response> {
+  assertSameSiteOrigin(request, env);
+  await requireSession(request, env);
+  requireJson(request);
+  const body = await readJson(request, 2 * 1024);
+  const code = typeof body.code === "string" ? body.code.trim() : "";
+  const pending = await env.DB.prepare("SELECT secret_ciphertext, iv, expires_at FROM admin_totp_enrollments WHERE id = 1 LIMIT 1")
+    .first<{ secret_ciphertext: string; iv: string; expires_at: number }>();
+  if (!pending || pending.expires_at <= nowSec()) throw new HttpError(400, "totp_enrollment_expired", "Start enrollment again and scan the new code.");
+  const secret = await decryptTotpSecret(pending.secret_ciphertext, pending.iv, requireTotpEncryptionKey(env));
+  const counter = await verifyTotpCode(secret, code);
+  if (counter === null) throw new HttpError(400, "invalid_totp", "Enter the current six-digit code from Google Authenticator.");
+  const codes = Array.from({ length: 10 }, () => generateBackupCode());
+  const now = nowSec();
+  const codeStatements = await Promise.all(codes.map(async (value) => env.DB.prepare(
+    "INSERT INTO backup_recovery_codes (code_hash, created_at, used_at, revoked_at) VALUES (?, ?, NULL, NULL)",
+  ).bind(await hashBackupCode(value, env.AUTH_TOKEN_SALT), now)));
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM admin_totp WHERE id = 1"),
+    env.DB.prepare("INSERT INTO admin_totp (id, secret_ciphertext, iv, enrolled_at, last_counter) VALUES (1, ?, ?, ?, ?)")
+      .bind(pending.secret_ciphertext, pending.iv, now, counter),
+    env.DB.prepare("DELETE FROM admin_totp_enrollments WHERE id = 1"),
+    env.DB.prepare("UPDATE backup_recovery_codes SET revoked_at = ? WHERE used_at IS NULL AND revoked_at IS NULL").bind(now),
+    ...codeStatements,
+  ]);
+  return json({ ok: true, codes, count: codes.length });
+}
+
+async function totpRecoveryLogin(request: Request, env: Env): Promise<Response> {
+  requireJson(request);
+  assertSameSiteOrigin(request, env);
+  const ip = clientIp(request);
+  await assertLoginAllowed(env, ip);
+  const body = await readJson(request, 2 * 1024);
+  const code = typeof body.recovery_code === "string" ? normalizeBackupCode(body.recovery_code) : "";
+  if (code.length < 16 || code.length > 64) {
+    await recordLoginFailure(env, ip);
+    throw new HttpError(401, "invalid_recovery_code", "Invalid or already used recovery code.");
+  }
+  const active = await env.DB.prepare("SELECT id FROM admin_totp WHERE id = 1").first<{ id: number }>();
+  if (!active) throw new HttpError(409, "totp_not_enrolled", "Two-factor sign-in has not been enrolled.");
+  const claimed = await env.DB.prepare(
+    "UPDATE backup_recovery_codes SET used_at = ? WHERE code_hash = ? AND used_at IS NULL AND revoked_at IS NULL",
+  ).bind(nowSec(), await hashBackupCode(code, env.AUTH_TOKEN_SALT)).run();
+  if ((claimed.meta?.changes ?? 0) !== 1) {
+    await recordLoginFailure(env, ip);
+    throw new HttpError(401, "invalid_recovery_code", "Invalid or already used recovery code.");
+  }
+  await clearLoginFailures(env, ip);
+  const session = await createSession(env, env.ADMIN_USERNAME.trim());
+  return json({ ok: true, token: session.token, expires_at: new Date(session.expires_at * 1000).toISOString(), user: { email: session.email }, recovery_code_used: true });
+}
+
 function validateNewPassword(password: unknown): string {
   if (typeof password !== "string" || password.length < 10 || password.length > 256) {
     throw new HttpError(400, "weak_password", "Password must be between 10 and 256 characters.");
@@ -109,6 +241,7 @@ function validateNewPassword(password: unknown): string {
 }
 
 async function forgotPassword(request: Request, env: Env): Promise<Response> {
+  await rejectLegacyRecoveryAfterTotp(env);
   requireSecrets(env);
   requireJson(request);
   assertSameSiteOrigin(request, env);
@@ -152,6 +285,7 @@ async function forgotPassword(request: Request, env: Env): Promise<Response> {
 }
 
 async function validateResetToken(request: Request, env: Env): Promise<Response> {
+  await rejectLegacyRecoveryAfterTotp(env);
   requireSecrets(env);
   requireJson(request);
   assertSameSiteOrigin(request, env);
@@ -176,6 +310,7 @@ async function validateResetToken(request: Request, env: Env): Promise<Response>
 }
 
 async function resetPassword(request: Request, env: Env): Promise<Response> {
+  await rejectLegacyRecoveryAfterTotp(env);
   requireSecrets(env);
   requireJson(request);
   assertSameSiteOrigin(request, env);
@@ -241,6 +376,7 @@ async function resetPassword(request: Request, env: Env): Promise<Response> {
 }
 
 async function backupRecovery(request: Request, env: Env): Promise<Response> {
+  await rejectLegacyRecoveryAfterTotp(env);
   requireSecrets(env);
   requireJson(request);
   assertSameSiteOrigin(request, env);

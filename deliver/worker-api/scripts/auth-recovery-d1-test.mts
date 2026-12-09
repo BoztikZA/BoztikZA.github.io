@@ -228,6 +228,10 @@ try {
     join(workerRoot, "migrations", "0030_auth_recovery.sql"),
     join(migrationsPath, "0030_auth_recovery.sql"),
   );
+  await copyFile(
+    join(workerRoot, "migrations", "0031_command_centre_totp.sql"),
+    join(migrationsPath, "0031_command_centre_totp.sql"),
+  );
 
   const passwordHash = await hashPassword(initialPassword);
   const mainPath = join(workerRoot, "src", "index.ts").replace(/\\/g, "/");
@@ -314,7 +318,7 @@ try {
   });
 
   await waitForWorker();
-  console.log("  ok  migration 0030 applied to an isolated local D1 database");
+  console.log("  ok  migrations 0030 and 0031 applied to an isolated local D1 database");
 
   let now = Math.floor(Date.now() / 1000);
   const olderToken = await seedResetToken(configPath, now + 840, null, now - 60);

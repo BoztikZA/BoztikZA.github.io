@@ -3,7 +3,7 @@
 // including the Photoshop Battles delivery type. Talks to the Boztik Deliver Worker only
 // through auth.js / api.js / shared.js — no direct network calls here.
 
-import { getSession, signIn, signOut, onAuthChange } from "./auth.js";
+import { getLoginMode, getSession, signIn, signInWithRecoveryCode, signOut, onAuthChange } from "./auth.js";
 import { resolveInitialDashboardState } from "./recovery-ui-state.mjs";
 import {
   listDeliveries,
@@ -45,8 +45,13 @@ const els = {
 
   loginView: $("dash-login-view"),
   loginForm: $("dash-login-form"),
+  code: $("dash-code"),
+  legacyFields: $("dash-legacy-fields"),
+  totpField: $("dash-totp-field"),
   email: $("dash-email"),
   password: $("dash-password"),
+  recoveryForm: $("dash-recovery-form"),
+  recoveryCode: $("dash-recovery-code"),
   loginBtn: $("dash-login-btn"),
   loginError: $("dash-login-error"),
 
@@ -570,13 +575,13 @@ function setLoginError(message = "") {
 async function handleLoginSubmit(event) {
   event.preventDefault();
 
-  const email = els.email?.value.trim() || "";
-  const password = els.password?.value || "";
+  const code = els.code?.value || "";
+  const usingPassword = !els.legacyFields?.hidden;
 
   setLoginError("");
 
-  if (!email || !password) {
-    setLoginError("Enter your email and password.");
+  if (!usingPassword && !/^\d{6}$/.test(code.replace(/\s/g, ""))) {
+    setLoginError("Enter the current six-digit code from Google Authenticator.");
     return;
   }
 
@@ -586,16 +591,14 @@ async function handleLoginSubmit(event) {
   }
 
   try {
-    await signIn(email, password);
-    if (els.password) els.password.value = "";
+    await signIn(usingPassword ? (els.email?.value || "") : code, usingPassword ? (els.password?.value || "") : null);
+    if (els.code) els.code.value = "";
     showDashboardView();
     await bootstrapDashboard();
   } catch (error) {
     console.error("[Boztik Deliver] Sign-in failed:", error);
     setLoginError(
-      error?.message?.includes("Invalid login credentials")
-        ? "Incorrect email or password."
-        : (error?.message || "Sign-in failed. Please try again.")
+      error?.message || "Sign-in failed. Please try again."
     );
   } finally {
     if (els.loginBtn) {
@@ -603,6 +606,18 @@ async function handleLoginSubmit(event) {
       els.loginBtn.textContent = "Sign in";
     }
   }
+}
+
+async function handleRecoveryLoginSubmit(event) {
+  event.preventDefault();
+  const recoveryCode = els.recoveryCode?.value || "";
+  setLoginError("");
+  try {
+    await signInWithRecoveryCode(recoveryCode);
+    if (els.recoveryCode) els.recoveryCode.value = "";
+    showDashboardView();
+    await bootstrapDashboard();
+  } catch (error) { setLoginError(error?.message || "Recovery sign-in failed."); }
 }
 
 async function handleLogout(event) {
@@ -620,6 +635,8 @@ async function handleLogout(event) {
 
 function setupAuth() {
   els.loginForm?.addEventListener("submit", handleLoginSubmit);
+  $("dash-recovery-link")?.addEventListener("click", () => { els.loginForm.hidden = true; els.recoveryForm.hidden = false; els.recoveryCode?.focus(); });
+  $("dash-code-link")?.addEventListener("click", () => { els.recoveryForm.hidden = true; els.loginForm.hidden = false; els.code?.focus(); });
   els.logoutLink?.addEventListener("click", handleLogout);
 
   // Session expiring/being revoked elsewhere (e.g. another tab signs out,
@@ -2239,6 +2256,7 @@ async function bootstrapDashboard() {
 
 async function init() {
   setupAuth();
+  els.recoveryForm?.addEventListener("submit", handleRecoveryLoginSubmit);
   setupTabs();
   setupSourceSelection();
   setupFileSelection();
@@ -2255,6 +2273,11 @@ async function init() {
   let showDashboard = false;
 
   try {
+    const loginMode = await getLoginMode();
+    const passwordMode = loginMode === "password";
+    els.legacyFields.hidden = !passwordMode;
+    els.totpField.hidden = passwordMode;
+    if (passwordMode) $("dash-login-intro").textContent = "Sign in with the existing administrator password to enrol Google Authenticator.";
     const state = await resolveInitialDashboardState(getSession, () => window.location.hash);
     session = state.session;
     showDashboard = state.showDashboard;

@@ -23,6 +23,8 @@ export interface Env {
   /** Optional emergency admin credential; PBKDF2 hash stored only as a Worker secret. */
   ADMIN_MASTER_PASSWORD_HASH?: string;
   AUTH_TOKEN_SALT: string;
+  /** 32 random bytes encoded as base64; AES-GCM key for encrypted TOTP secrets. */
+  TOTP_ENCRYPTION_KEY?: string;
   ADMIN_RECOVERY_EMAIL?: string;
   INITIAL_BACKUP_RECOVERY_CODE_HASH?: string;
 

@@ -26,12 +26,12 @@ export async function getSession() {
   return { ...s, user: { email: s.email } };
 }
 
-export async function signIn(email, password) {
+export async function signIn(code, password = null) {
   let response;
   try {
     response = await fetch(`${config.apiBaseUrl}/api/auth/login`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: String(email || "").trim(), password })
+      body: JSON.stringify(password === null ? { code: String(code || "").replace(/\s/g, "") } : { username: String(code || "").trim(), password })
     });
   } catch { throw new Error("Could not reach the Boztik Deliver server. Check your connection and try again."); }
   const data = await response.json().catch(() => null);
@@ -40,7 +40,29 @@ export async function signIn(email, password) {
       ? "Too many failed attempts. Please wait a few minutes and try again."
       : data?.error || "Sign-in failed.");
   }
-  localStorage.setItem(KEY, JSON.stringify({ token: data.token, email: data.user?.email || email, expires_at: data.expires_at }));
+  localStorage.setItem(KEY, JSON.stringify({ token: data.token, email: data.user?.email || "admin", expires_at: data.expires_at }));
+  notify();
+  return getSession();
+}
+
+export async function getLoginMode() {
+  const response = await fetch(`${config.apiBaseUrl}/api/auth/totp/mode`);
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data?.method) throw new Error("Could not load sign-in configuration.");
+  return data.method;
+}
+
+export async function signInWithRecoveryCode(recoveryCode) {
+  let response;
+  try {
+    response = await fetch(`${config.apiBaseUrl}/api/auth/totp/recovery-login`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recovery_code: String(recoveryCode || "").trim() })
+    });
+  } catch { throw new Error("Could not reach the Boztik Deliver server. Check your connection and try again."); }
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data?.token) throw new Error(response.status === 429 ? "Too many failed attempts. Please wait a few minutes and try again." : data?.error || "Sign-in failed.");
+  localStorage.setItem(KEY, JSON.stringify({ token: data.token, email: data.user?.email || "admin", expires_at: data.expires_at }));
   notify();
   return getSession();
 }
@@ -120,6 +142,14 @@ export async function validateResetToken(token) {
 export const confirmPasswordReset = (token, password) => authPost("/api/auth/reset-password", { token, password });
 export const recoverWithBackupCode = (code, password) => authPost("/api/auth/backup-recovery", { code, password });
 export const regenerateBackupCode = () => authPost("/api/auth/backup-code/regenerate", {});
+export const beginTotpEnrollment = () => authPost("/api/auth/totp/enrollment", {});
+export const confirmTotpEnrollment = code => authPost("/api/auth/totp/enrollment/confirm", { code });
+export const getTotpStatus = async () => {
+  const response = await fetch(`${config.apiBaseUrl}/api/auth/totp/status`, { headers: authHeaders() });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.error || "Could not load two-factor sign-in status.");
+  return data;
+};
 
 export async function getBackupCodeStatus() {
   const response = await fetch(`${config.apiBaseUrl}/api/auth/backup-code`, { headers: authHeaders() });

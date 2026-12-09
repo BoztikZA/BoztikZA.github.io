@@ -178,47 +178,18 @@
         Welcome back.
       </h1>
 
-      <p>
-        Sign in with the administrator account created
-        in this Deliver project.
-      </p>
+      <p id="dash-login-intro">Sign in with the current code from Google Authenticator.</p>
 
 
       <form id="dash-login-form">
 
-        <!-- EMAIL -->
-
-        <div class="dash-field">
-
-          <label for="dash-email">
-            Email
-          </label>
-
-          <input
-            id="dash-email"
-            type="email"
-            autocomplete="username"
-            required
-          >
-
+        <div class="dash-field" id="dash-totp-field">
+          <label for="dash-code">Authenticator code</label>
+          <input id="dash-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
         </div>
-
-
-        <!-- PASSWORD -->
-
-        <div class="dash-field">
-
-          <label for="dash-password">
-            Password
-          </label>
-
-          <input
-            id="dash-password"
-            type="password"
-            autocomplete="current-password"
-            required
-          >
-
+        <div id="dash-legacy-fields" hidden>
+          <div class="dash-field"><label for="dash-email">Email</label><input id="dash-email" type="email" autocomplete="username"></div>
+          <div class="dash-field"><label for="dash-password">Password</label><input id="dash-password" type="password" autocomplete="current-password"></div>
         </div>
 
         <!-- LOGIN BUTTON -->
@@ -243,14 +214,15 @@
         ></p>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;">
-          <button type="button" id="dash-forgot-link" class="dash-btn ghost" style="padding:6px 10px;font-size:13px;color:#8eff3d;">
-            Forgot password?
-          </button>
-          <button type="button" id="dash-backup-link" class="dash-btn ghost" style="padding:6px 10px;font-size:13px;">
-            Use backup code
-          </button>
+          <button type="button" id="dash-recovery-link" class="dash-btn ghost" style="padding:6px 10px;font-size:13px;">Use recovery code</button>
         </div>
 
+      </form>
+
+      <form id="dash-recovery-form" hidden>
+        <div class="dash-field"><label for="dash-recovery-code">Recovery code</label><input id="dash-recovery-code" autocomplete="one-time-code" placeholder="XXXX-XXXX-XXXX-XXXX-..." required></div>
+        <button type="submit" class="dash-btn primary" style="width:100%;margin-top:10px;">Sign in with recovery code</button>
+        <button type="button" id="dash-code-link" class="dash-btn ghost" style="margin-top:14px;padding:6px 10px;font-size:13px;">Use authenticator code</button>
       </form>
 
       <!-- FORGOT PASSWORD -->
@@ -2873,7 +2845,9 @@
   <script type="module" src="js/spotlight-manager.js?v=30"></script>
   <script type="module" src="js/learning-manager.js?v=3"></script>
   <script type="module" src="js/discover-manager.js?v=5"></script>
-  <script type="module" src="js/recovery.js?v=2"></script>
+  <!-- The encoder runs in this browser; the otpauth secret is never requested by a QR service. -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.min.js" defer></script>
+  <script type="module" src="js/totp-enrollment.js?v=1"></script>
 
 </body>
 </html>

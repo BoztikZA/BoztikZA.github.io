@@ -11,6 +11,7 @@ import {
   trustedPublicOrigin,
 } from "../src/lib/recovery.ts";
 import { handleAuth } from "../src/routes/auth.ts";
+import { decryptTotpSecret, encryptTotpSecret, totpCode, verifyTotpCode } from "../src/lib/totp.ts";
 import type { Env } from "../src/types.ts";
 
 // ---------------------------------------------------------------------------
@@ -50,6 +51,13 @@ function createLocalD1() {
       created_at INTEGER NOT NULL,
       used_at    INTEGER,
       revoked_at INTEGER
+    );
+    CREATE TABLE admin_totp (
+      id INTEGER PRIMARY KEY CHECK (id = 1), secret_ciphertext TEXT NOT NULL, iv TEXT NOT NULL,
+      enrolled_at INTEGER NOT NULL, last_counter INTEGER NOT NULL DEFAULT -1
+    );
+    CREATE TABLE admin_totp_enrollments (
+      id INTEGER PRIMARY KEY CHECK (id = 1), secret_ciphertext TEXT NOT NULL, iv TEXT NOT NULL, expires_at INTEGER NOT NULL
     );
   `);
 
@@ -103,9 +111,57 @@ function makeEnv(d1: D1Database, extra: Partial<Env> = {}): Env {
     ADMIN_USERNAME: "admin@boztik.com",
     ADMIN_PASSWORD_HASH: "pbkdf2$100000$" + "11".repeat(16) + "$" + "22".repeat(32),
     AUTH_TOKEN_SALT: "s".repeat(32),
+    TOTP_ENCRYPTION_KEY: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
     ADMIN_RECOVERY_EMAIL: "boztiktech@gmail.com",
     ...extra,
   };
+}
+
+// ---------------------------------------------------------------------------
+// TOTP encryption, valid codes, replay prevention, recovery code single use,
+// enrollment, and normal session issuance.
+// ---------------------------------------------------------------------------
+{
+  const { db, d1 } = createLocalD1();
+  const env = makeEnv(d1);
+  const secret = "JBSWY3DPEHPK3PXP";
+  const encrypted = await encryptTotpSecret(secret, env.TOTP_ENCRYPTION_KEY!);
+  assert.equal(await decryptTotpSecret(encrypted.ciphertext, encrypted.iv, env.TOTP_ENCRYPTION_KEY!), secret);
+  const counter = Math.floor(Date.now() / 1000 / 30);
+  const validCode = await totpCode(secret, counter);
+  assert.equal(await verifyTotpCode(secret, validCode), counter);
+  assert.equal(await verifyTotpCode(secret, "000000"), null, "invalid TOTP codes must fail");
+  db.prepare("INSERT INTO admin_totp (id, secret_ciphertext, iv, enrolled_at, last_counter) VALUES (1, ?, ?, ?, -1)")
+    .run(encrypted.ciphertext, encrypted.iv, Math.floor(Date.now() / 1000));
+  const good = await handleAuth(postJson("/api/auth/login", { code: validCode }, "198.51.100.90"), "/login", env);
+  assert.equal(good.status, 200, "valid TOTP code must issue the existing session type");
+  const replay = await handleAuth(postJson("/api/auth/login", { code: validCode }, "198.51.100.90"), "/login", env);
+  assert.equal(replay.status, 401, "a TOTP time-step may not be replayed");
+  const retiredPasswordReset = await handleAuth(postJson("/api/auth/forgot-password", { email: env.ADMIN_USERNAME }, "198.51.100.90"), "/forgot-password", env);
+  assert.equal(retiredPasswordReset.status, 410, "password-reset routes must retire after TOTP activation");
+  const recovery = generateBackupCode();
+  db.prepare("INSERT INTO backup_recovery_codes (code_hash, created_at, used_at, revoked_at) VALUES (?, ?, NULL, NULL)")
+    .run(await hashBackupCode(recovery, env.AUTH_TOKEN_SALT), Math.floor(Date.now() / 1000));
+  const recoveryLogin = await handleAuth(postJson("/api/auth/totp/recovery-login", { recovery_code: recovery }, "198.51.100.91"), "/totp/recovery-login", env);
+  assert.equal(recoveryLogin.status, 200);
+  const recoveryReplay = await handleAuth(postJson("/api/auth/totp/recovery-login", { recovery_code: recovery }, "198.51.100.91"), "/totp/recovery-login", env);
+  assert.equal(recoveryReplay.status, 401, "recovery codes must be single-use");
+  const sessionPayload = await good.json() as { token: string };
+  const enrollHeaders = { Origin: "https://www.boztik.com", Authorization: `Bearer ${sessionPayload.token}`, "Content-Type": "application/json" };
+  // Enrolment requires an authenticated current session and yields a one-time pending secret.
+  const fresh = createLocalD1();
+  const freshEnv = makeEnv(fresh.d1);
+  const freshSession = await createSession(freshEnv, freshEnv.ADMIN_USERNAME);
+  const begin = await handleAuth(new Request("https://deliver-api.boztik.com/api/auth/totp/enrollment", { method: "POST", headers: { ...enrollHeaders, Authorization: `Bearer ${freshSession.token}` }, body: "{}" }), "/totp/enrollment", freshEnv);
+  assert.equal(begin.status, 200);
+  const enrollment = await begin.json() as { secret: string; otpauth_uri: string };
+  assert.match(enrollment.otpauth_uri, /^otpauth:\/\/totp\//);
+  const confirmCode = await totpCode(enrollment.secret, Math.floor(Date.now() / 1000 / 30));
+  const confirm = await handleAuth(new Request("https://deliver-api.boztik.com/api/auth/totp/enrollment/confirm", { method: "POST", headers: { ...enrollHeaders, Authorization: `Bearer ${freshSession.token}` }, body: JSON.stringify({ code: confirmCode }) }), "/totp/enrollment/confirm", freshEnv);
+  assert.equal(confirm.status, 200);
+  const confirmed = await confirm.json() as { codes: string[] };
+  assert.equal(confirmed.codes.length, 10, "enrollment must mint ten recovery codes");
+  console.log("  ok  TOTP encryption, invalid/replayed codes, recovery reuse, enrollment, and session handling");
 }
 
 function postJson(path: string, body: unknown, ip = "198.51.100.1"): Request {
