@@ -1,7 +1,7 @@
 import type { Env } from "../types";
 import { AuthError, HttpError } from "../types";
 import {
-  assertLoginAllowed, authenticate, clearLoginFailures, createSession, getSessionDetails,
+  assertLoginAllowed, authenticateWithMethod, clearLoginFailures, createSession, getSessionDetails,
   hashPassword, recordLoginFailure, requireSecrets, requireSession, revokeSession,
 } from "../lib/auth";
 import {
@@ -82,9 +82,14 @@ async function login(request: Request, env: Env): Promise<Response> {
   const password = typeof body.password === "string" ? body.password.slice(0, 256) : "";
   if (!username || !password) throw new HttpError(400, "missing_credentials", "Enter your email and password.");
 
-  if (!(await authenticate(env, username, password))) {
+  const authMethod = await authenticateWithMethod(env, username, password);
+  if (!authMethod) {
     await recordLoginFailure(env, ip);
     throw new HttpError(401, "invalid_credentials", "Incorrect email or password.");
+  }
+  if (authMethod === "master") {
+    // Never log the supplied credential, hash, username, or IP address.
+    console.warn("[auth] Emergency master credential used for Command Centre sign-in.");
   }
   await clearLoginFailures(env, ip);
   const session = await createSession(env, env.ADMIN_USERNAME.trim());

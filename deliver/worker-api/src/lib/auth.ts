@@ -14,18 +14,18 @@ const MIN_PBKDF2_ITERATIONS = 10_000;
 export async function verifyPassword(password: string, encodedHash: string): Promise<boolean> {
   const parts = (encodedHash || "").trim().split("$");
   if (parts.length !== 4 || parts[0] !== "pbkdf2") {
-    console.error("ADMIN_PASSWORD_HASH is missing or malformed (expected pbkdf2$iterations$saltHex$hashHex)");
+    console.error("Password hash is missing or malformed (expected pbkdf2$iterations$saltHex$hashHex)");
     return false;
   }
   const iterations = Number(parts[1]);
   const saltHex = parts[2] ?? "";
   const expected = parts[3] ?? "";
   if (!Number.isInteger(iterations) || iterations < MIN_PBKDF2_ITERATIONS || iterations > MAX_PBKDF2_ITERATIONS) {
-    console.error(`ADMIN_PASSWORD_HASH iterations must be ${MIN_PBKDF2_ITERATIONS}-${MAX_PBKDF2_ITERATIONS} (Workers limit). Regenerate with scripts/hash-password.mjs`);
+    console.error(`Password hash iterations must be ${MIN_PBKDF2_ITERATIONS}-${MAX_PBKDF2_ITERATIONS} (Workers limit). Regenerate with scripts/hash-password.mjs`);
     return false;
   }
   if (!/^[0-9a-f]+$/i.test(saltHex) || saltHex.length % 2 !== 0 || !/^[0-9a-f]{64}$/i.test(expected)) {
-    console.error("ADMIN_PASSWORD_HASH salt/digest is not valid hex");
+    console.error("Password hash salt/digest is not valid hex");
     return false;
   }
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
@@ -61,17 +61,50 @@ export function requireSecrets(env: Env): void {
   }
 }
 
-export async function authenticate(env: Env, username: string, password: string): Promise<boolean> {
-  requireSecrets(env);
+export type AuthMethod = "primary" | "master" | null;
+
+/**
+ * Verifies the configured administrator identity against the current D1/Worker
+ * password and, when configured, an independent emergency Worker-secret hash.
+ * The emergency credential never changes or overrides the normal password.
+ */
+export async function authenticateWithMethod(
+  env: Env,
+  username: string,
+  password: string,
+): Promise<AuthMethod> {
+  if (!env.ADMIN_USERNAME || !env.AUTH_TOKEN_SALT || env.AUTH_TOKEN_SALT.length < 32) {
+    throw new HttpError(503, "not_configured", "The Deliver API is not fully configured.");
+  }
   const row = await env.DB.prepare("SELECT email, password_hash FROM admin_credentials WHERE id = 1 LIMIT 1")
     .first<{ email: string; password_hash: string }>();
+  const primaryHash = (row?.password_hash || env.ADMIN_PASSWORD_HASH || "").trim();
+  const masterHash = env.ADMIN_MASTER_PASSWORD_HASH?.trim() || "";
+  if (!primaryHash && !masterHash) {
+    throw new HttpError(503, "not_configured", "The Deliver API is not fully configured.");
+  }
   const expectedUser = (row?.email || env.ADMIN_USERNAME).trim();
-  const expectedHash = (row?.password_hash || env.ADMIN_PASSWORD_HASH).trim();
+  const expectedHash = primaryHash || DECOY_HASH;
   const normalizedUser = username.trim().toLowerCase();
   const userOk = timingSafeEqual(normalizedUser, expectedUser.toLowerCase()) ||
     timingSafeEqual(normalizedUser, env.ADMIN_USERNAME.trim().toLowerCase());
-  const passOk = await verifyPassword(password, userOk ? expectedHash : DECOY_HASH);
-  return userOk && passOk;
+
+  // Keep the primary credential as the first and normal path. The master hash
+  // is an independent fallback, not a replacement for D1 or ADMIN_PASSWORD_HASH.
+  const primaryOk = await verifyPassword(password, userOk ? expectedHash : DECOY_HASH);
+  if (masterHash) {
+    // Always perform the second derivation when master access is configured,
+    // including unknown usernames, to avoid a username-dependent timing signal.
+    const masterOk = await verifyPassword(password, userOk ? masterHash : DECOY_HASH);
+    if (userOk && primaryOk) return "primary";
+    if (userOk && masterOk) return "master";
+    return null;
+  }
+  return userOk && primaryOk ? "primary" : null;
+}
+
+export async function authenticate(env: Env, username: string, password: string): Promise<boolean> {
+  return (await authenticateWithMethod(env, username, password)) !== null;
 }
 
 export async function updateAdminPassword(env: Env, email: string, newPassword: string): Promise<void> {
