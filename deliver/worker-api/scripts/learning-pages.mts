@@ -8,11 +8,14 @@ import { fileURLToPath } from "node:url";
 import { GLOBAL_DISCLAIMER } from "../src/learning/certificate-pdf.ts";
 import { LEARNING_CATEGORIES } from "../src/learning/types.ts";
 import { LEARNING_RESOURCES } from "./learning-resources.mts";
+import { openLastmodLedger } from "./lib/sitemap-lastmod.mts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "../../..");
 const ORIGIN = "https://www.boztik.com";
 const check = process.argv.includes("--check");
+// Page-specific sitemap dates (and Article dateModified): see scripts/lib/sitemap-lastmod.mts. Never a deploy date.
+const lastmods = openLastmodLedger({ file: join(ROOT, "deliver/worker-api/scripts/data/sitemap-lastmod.json"), check });
 const V = "20261130a";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -31,7 +34,7 @@ const CATEGORY_TEXT: Record<string, { name: string; blurb: string }> = {
 };
 const COMING_SOON = "Something exciting is on the way! We're developing new learning experiences for this category. New courses will be added soon.";
 
-interface PageOpts { analytics?: boolean; path: string; title: string; description: string; robots?: "index" | "noindex"; body: string; script?: string; jsonld?: unknown[]; bodyClass?: string; ogImage?: string; ogType?: "website" | "article"; sitemapPriority?: string; sitemapChangefreq?: string }
+interface PageOpts { analytics?: boolean; path: string; title: string; description: string; robots?: "index" | "noindex"; body: string; script?: string; jsonld?: unknown[] | ((lastmod: string) => unknown[]); bodyClass?: string; ogImage?: string; ogType?: "website" | "article"; sitemapPriority?: string; sitemapChangefreq?: string }
 
 const NAV = `<header>
     <nav class="navbar" aria-label="Primary navigation">
@@ -82,7 +85,7 @@ const FOOTER = `<footer>
     <div class="copyright">© 2026 Boztik. All Rights Reserved.</div>
   </footer>`;
 
-function page(o: PageOpts): string {
+function page(o: Omit<PageOpts, "jsonld"> & { jsonld?: unknown[] }): string {
   const canonical = `${ORIGIN}${o.path}`;
   const og = o.ogImage ?? `${ORIGIN}/images/boztik-og.png`;
   const index = (o.robots ?? "index") === "index";
@@ -148,8 +151,13 @@ function card(c: any): string {
 }
 
 const pages: { path: string; html: string }[] = [];
-const sitemap: { loc: string; priority: string; changefreq: string }[] = [];
-const add = (o: PageOpts) => { pages.push({ path: o.path, html: page(o) }); if ((o.robots ?? "index") === "index") sitemap.push({ loc: `${ORIGIN}${o.path}`, priority: o.sitemapPriority ?? (o.path === "/learning/" ? "0.8" : "0.7"), changefreq: o.sitemapChangefreq ?? "weekly" }); };
+const sitemap: { loc: string; priority: string; changefreq: string; lastmod: string }[] = [];
+const add = (o: PageOpts) => {
+  const indexable = (o.robots ?? "index") === "index";
+  const lastmod = indexable ? lastmods.resolve(o.path, o.title, o.description, o.body) : "";
+  pages.push({ path: o.path, html: page(typeof o.jsonld === "function" ? { ...o, jsonld: o.jsonld(lastmod) } : o) });
+  if (indexable) sitemap.push({ loc: `${ORIGIN}${o.path}`, priority: o.sitemapPriority ?? (o.path === "/learning/" ? "0.8" : "0.7"), changefreq: o.sitemapChangefreq ?? "weekly", lastmod });
+};
 
 // ---------------------------------------------------------------------------- Home
 const liveCats = new Set(catalogue.map((c) => c.category));
@@ -372,8 +380,8 @@ for (const r of LEARNING_RESOURCES) {
     title: `${r.title} | Boztik Learning`,
     description: r.description,
     ogType: "article",
-    jsonld: [
-      { "@context": "https://schema.org", "@type": "Article", headline: r.title, description: r.description, datePublished: r.publishedAt, dateModified: r.publishedAt, author: { "@type": "Organization", name: "Boztik Learning Editorial Team" }, publisher: { "@type": "Organization", name: "Boztik", url: ORIGIN }, mainEntityOfPage: url, inLanguage: "en" },
+    jsonld: (lastmod: string) => [
+      { "@context": "https://schema.org", "@type": "Article", headline: r.title, description: r.description, datePublished: r.publishedAt, dateModified: lastmod, author: { "@type": "Organization", name: "Boztik Learning Editorial Team" }, publisher: { "@type": "Organization", name: "Boztik", url: ORIGIN }, mainEntityOfPage: url, inLanguage: "en" },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Boztik", item: `${ORIGIN}/` },
         { "@type": "ListItem", position: 2, name: "Learning Hub", item: `${ORIGIN}/learning/` },
@@ -434,9 +442,11 @@ for (const p of pages) {
   if (cur !== p.html) { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, p.html); console.log("wrote", file.replace(ROOT + "/", "")); }
 }
 
+for (const path of lastmods.finish()) { console.error(`STALE: sitemap date ledger (content of ${path} changed without a recorded date)`); stale = true; }
+
 // Sitemap: a delimited block so reruns are idempotent and the rest of the file is untouched.
 const START = "  <!-- learning:start -->", END = "  <!-- learning:end -->";
-const block = `${START}\n${sitemap.map((s) => `  <url><loc>${s.loc}</loc><lastmod>2026-11-26</lastmod><changefreq>${s.changefreq}</changefreq><priority>${s.priority}</priority></url>`).join("\n")}\n${END}`;
+const block = `${START}\n${sitemap.map((s) => `  <url><loc>${s.loc}</loc><lastmod>${s.lastmod}</lastmod><changefreq>${s.changefreq}</changefreq><priority>${s.priority}</priority></url>`).join("\n")}\n${END}`;
 const smPath = join(ROOT, "sitemap.xml");
 let sm = readFileSync(smPath, "utf8");
 const next = sm.includes(START) ? sm.replace(new RegExp(`${START}[\\s\\S]*?${END}`), block) : sm.replace("</urlset>", `${block}\n</urlset>`);

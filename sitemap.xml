@@ -1,63 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.boztik.com/</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://www.boztik.com/services.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://www.boztik.com/creative-toolkit.html</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://www.boztik.com/portfolio.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-<url><loc>https://www.boztik.com/guides.html</loc><lastmod>2026-11-30</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.boztik.com/about.html</loc><lastmod>2026-12-04</lastmod><changefreq>yearly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.boztik.com/deliver.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.boztik.com/stores.html</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/spotlight/</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.boztik.com/services.html</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.boztik.com/creative-toolkit.html</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.boztik.com/portfolio.html</loc><lastmod>2026-11-10</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://www.boztik.com/guides.html</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.boztik.com/about.html</loc><lastmod>2026-11-26</lastmod><changefreq>yearly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.boztik.com/deliver.html</loc><lastmod>2026-10-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.boztik.com/stores.html</loc><lastmod>2026-11-14</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/spotlight/</loc><lastmod>2026-12-01</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/spotlight/weekly/</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/guide-photo-restoration.html</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/guide-object-removal.html</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/guide-natural-portrait-retouching.html</loc><lastmod>2026-12-04</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/guide-faded-photo-colour-correction.html</loc><lastmod>2026-12-04</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/guide-photo-restoration.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/guide-object-removal.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/guide-natural-portrait-retouching.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/guide-faded-photo-colour-correction.html</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/guide-scanning-old-photos.html</loc><lastmod>2026-10-31</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/guide-ai-vs-professional-editing.html</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/guide-overedited-look.html</loc><lastmod>2026-11-08</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/guide-overedited-look.html</loc><lastmod>2026-10-31</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/guide-layers-and-masks.html</loc><lastmod>2026-10-31</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
   <url><loc>https://www.boztik.com/guide-image-resolution-dpi.html</loc><lastmod>2026-11-06</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
   <url><loc>https://www.boztik.com/guide-jpeg-png-tiff.html</loc><lastmod>2026-11-06</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
   <url><loc>https://www.boztik.com/guide-logo-design-brief.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/guide-logo-typography.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/guide-logo-colour.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/guide-logo-variations.html</loc><lastmod>2026-12-04</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/guide-logo-file-formats.html</loc><lastmod>2026-12-04</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/guide-logo-variations.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/guide-logo-file-formats.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/guide-logo-brand-guidelines.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/guide-prepare-photos-for-print.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/guide-photo-colour-management.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/guide-sharpening-and-noise-reduction.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/support.html</loc><lastmod>2026-11-10</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://www.boztik.com/contact.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://www.boztik.com/privacy.html</loc><lastmod>2026-11-09</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://www.boztik.com/terms.html</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.boztik.com/support.html</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.boztik.com/contact.html</loc><lastmod>2026-10-31</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.boztik.com/privacy.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.boztik.com/terms.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <!-- discover:start -->
   <url><loc>https://www.boztik.com/discover/</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.boztik.com/discover/free-games/</loc><lastmod>2026-12-05</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/discover/useful-software/</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/discover/free-finds/</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/discover/item/gimp/</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/discover/item/krita/</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/discover/item/inkscape/</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/discover/item/bitwarden/</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/discover/item/photopea/</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/discover/free-games/</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/discover/useful-software/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/discover/free-finds/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/discover/item/gimp/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/discover/item/krita/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/discover/item/inkscape/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/discover/item/bitwarden/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.boztik.com/discover/item/photopea/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <!-- discover:end -->
   <!-- learning:start -->
-  <url><loc>https://www.boztik.com/learning/</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.boztik.com/learning/</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.boztik.com/learning/courses/practical-ai-productivity/</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.boztik.com/learning/courses/cybersecurity-digital-safety/</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.boztik.com/learning/courses/data-analysis-spreadsheets/</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.boztik.com/learning/courses/advanced-workplace-productivity/</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.boztik.com/learning/courses/digital-marketing-social-media/</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.boztik.com/learning/courses/project-management-coordination/</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.boztik.com/learning/courses/advanced-workplace-productivity/</loc><lastmod>2026-11-30</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.boztik.com/learning/courses/digital-marketing-social-media/</loc><lastmod>2026-11-30</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.boztik.com/learning/courses/project-management-coordination/</loc><lastmod>2026-11-30</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.boztik.com/learning/resources/</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.boztik.com/learning/resources/write-better-ai-prompts/</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/learning/resources/spot-and-report-phishing/</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/learning/resources/clean-spreadsheet-data/</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/learning/resources/build-your-first-pivottable/</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.boztik.com/learning/resources/add-online-course-certificates-to-your-cv/</loc><lastmod>2026-11-26</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.boztik.com/learning/privacy/</loc><lastmod>2026-11-26</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.boztik.com/learning/privacy/</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <!-- learning:end -->
 </urlset>
