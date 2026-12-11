@@ -48,3 +48,7 @@
   #discover-root .dm-form :is(input,select,textarea){font-size:16px}
   #discover-root .dm-status{font-size:.9rem}
 }
+
+#discover-root .dm-summary{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--cc-line,rgba(246,255,244,.12));border-radius:10px;background:rgba(255,255,255,.025)}
+#discover-root .dm-summary-label{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cc-muted,#9fb0a0)}
+#discover-root .dm-summary p{line-height:1.55}
