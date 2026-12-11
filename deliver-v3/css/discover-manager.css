@@ -21,3 +21,30 @@
 #discover-root .dm-form input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:#8eff3d}
 #discover-root .dm-wide,#discover-root .dm-form>.dm-error{grid-column:1/-1}
 @media(max-width:700px){#discover-root .dm-form{grid-template-columns:1fr}}
+
+
+/* Discover moderation: compact, touch-friendly cards that remain usable on phones. */
+#discover-root{min-width:0}
+#discover-root .dm-nav{position:relative;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 1px 8px;scrollbar-width:thin}
+#discover-root .dm-nav .dm-tab{flex:0 0 auto;min-height:42px;white-space:nowrap}
+#discover-root .dm-body{grid-template-columns:minmax(0,1fr)}
+#discover-root .dm-card{padding:clamp(14px,2.2vw,22px);border:1px solid var(--cc-line,rgba(246,255,244,.12));border-radius:16px;background:var(--cc-panel,rgba(255,255,255,.025));box-shadow:0 8px 28px rgba(0,0,0,.12)}
+#discover-root .dm-card h3{font-size:1.02rem;line-height:1.35}
+#discover-root .dm-actions{align-items:center}
+#discover-root .dm-actions .dash-btn{min-height:40px}
+#discover-root .dm-status{padding:0 2px}
+#discover-root .dm-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#discover-root .dm-form label{min-width:0}
+#discover-root .dm-form :is(input,select,textarea){width:100%;box-sizing:border-box}
+#discover-root .dm-form textarea{min-height:112px;resize:vertical;line-height:1.5}
+#discover-root .dm-table{min-width:680px}
+#discover-root .dm-pill{line-height:1.5}
+@media(max-width:700px){
+  #discover-root .dm-form{grid-template-columns:minmax(0,1fr)}
+  #discover-root .dm-actions{align-items:stretch}
+  #discover-root .dm-actions>.dash-btn,#discover-root .dm-actions>a{flex:1 1 auto;justify-content:center;text-align:center}
+  #discover-root .dm-actions select{width:100%;min-height:44px}
+  #discover-root .dm-card{border-radius:12px}
+  #discover-root .dm-form :is(input,select,textarea){font-size:16px}
+  #discover-root .dm-status{font-size:.9rem}
+}
