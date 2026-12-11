@@ -1,6 +1,7 @@
 // Boztik Discover: parsers, collection, expiry, duplicates, failures, publishing rules and admin security.
 // Real handlers and real migrations on SQLite; source responses are fixtures (no network).
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamFreeToPlay, parseSteamDeals, parseGitHubTrending, parseHuggingFaceSpaces, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
 import { COLLECT_LEASE_SEC, MAX_PENDING, STEAM_VERIFY_LIMIT, collectSource, expireAndPrune, gather, runDiscoverTick, storeCandidates } from "../src/lib/discover-collect.ts";
@@ -402,6 +403,254 @@ function insertItem(db: SqliteD1, o: Record<string, any>) {
   return r;
 }
 const row = (db: SqliteD1, id: string) => db.raw.prepare("SELECT * FROM discover_items WHERE id=?").get(id) as any;
+
+await test("homepage Editor's Picks consume the public editor marker and preserve Discover cards below Spotlight", async () => {
+  const { env, db } = await makeEnv();
+  const pick = insertItem(db, { title: "Public Editor's Pick" });
+  const regular = insertItem(db, { title: "Regular listing" });
+  db.raw.prepare("UPDATE discover_items SET editors_pick=? WHERE id=?").run(1, pick.id);
+
+  const publicItems = ((await (await pub(env)).json()) as any).items as any[];
+  assert.ok(publicItems.find((item) => item.id === pick.id)?.editors_pick);
+  assert.ok(!publicItems.find((item) => item.id === regular.id)?.editors_pick);
+
+  const homepage = readSite("index.html");
+  assert.match(homepage, /Discover Editor.s Picks/);
+  const picksIndex = homepage.indexOf('id="discover-highlights"');
+  const spotlightIndex = homepage.indexOf('id="spotlight"');
+  const discoverIndex = homepage.indexOf('id="discover-more"');
+  assert.ok(picksIndex >= 0 && picksIndex < spotlightIndex, "Editor's Picks appear before Spotlight");
+  assert.ok(spotlightIndex < discoverIndex, "Original Discover cards appear below Spotlight");
+  assert.match(homepage, /<h3>Digital finds<\/h3>/);
+  assert.match(homepage, /<h3>Ideas &amp; know-how<\/h3>/);
+  assert.match(homepage, /<h3>Boztik Stores<\/h3>/);
+  assert.match(homepage, /href="\/discover\/"/);
+  assert.match(homepage, /href="guides\.html"/);
+  assert.match(homepage, /href="stores\.html"/);
+  const ids = (homepage.match(/\bid="[^"]+"/g) ?? []).map((attribute) => attribute.slice(4, -1));
+  assert.equal(new Set(ids).size, ids.length, "Homepage HTML IDs are unique");
+  assert.match(homepage, /js\/home-discover-picks\.js/);
+  assert.match(homepage, /id="discover-picks-grid" aria-live="off"/);
+  assert.match(homepage, /data-discover-picks-status aria-live="off"/);
+  assert.match(readSite("js/home-discover-picks.js"), /item\.editors_pick\s*!==\s*true/);
+});
+
+await test("homepage Editor's Picks cancel overlapping transitions and announce only manual navigation", async () => {
+  class FakeElement {
+    children: FakeElement[] = [];
+    listeners: Record<string, ((event: any) => void)[]> = {};
+    attributes: Record<string, string> = {};
+    selectors: Record<string, FakeElement> = {};
+    className = "";
+    textContent = "";
+    hidden = false;
+    href = "";
+    src = "";
+    alt = "";
+    onerror: (() => void) | null = null;
+    loading = "";
+    decoding = "";
+    referrerPolicy = "";
+    classList = {
+      add: (...names: string[]) => { this.setClasses(names, true); },
+      remove: (...names: string[]) => { this.setClasses(names, false); },
+    };
+
+    constructor(readonly tagName: string) {}
+
+    private setClasses(names: string[], add: boolean) {
+      const current = new Set(this.className.split(/\s+/).filter(Boolean));
+      names.forEach((name) => add ? current.add(name) : current.delete(name));
+      this.className = Array.from(current).join(" ");
+    }
+
+    appendChild(child: FakeElement) {
+      if (child.tagName === "#fragment") this.children.push(...child.children);
+      else this.children.push(child);
+      return child;
+    }
+
+    replaceChildren(...children: FakeElement[]) {
+      this.children = [];
+      children.forEach((child) => this.appendChild(child));
+    }
+
+    addEventListener(name: string, callback: (event: any) => void) {
+      (this.listeners[name] ??= []).push(callback);
+    }
+
+    dispatch(name: string, event: any = {}) {
+      (this.listeners[name] ?? []).forEach((callback) => callback(event));
+    }
+
+    querySelector(selector: string) {
+      return this.selectors[selector] ?? null;
+    }
+
+    setAttribute(name: string, value: string) {
+      this.attributes[name] = value;
+    }
+
+    getAttribute(name: string) {
+      return this.attributes[name] ?? null;
+    }
+
+    contains(target: FakeElement | null) {
+      return target === this || this.children.some((child) => child.contains(target));
+    }
+  }
+
+  const section = new FakeElement("section");
+  const grid = new FakeElement("div");
+  const nav = new FakeElement("div");
+  const prev = new FakeElement("button");
+  const next = new FakeElement("button");
+  const status = new FakeElement("span");
+  status.setAttribute("aria-live", "off");
+  section.selectors = {
+    "#discover-picks-grid": grid,
+    "[data-discover-picks-nav]": nav,
+    "[data-discover-picks-prev]": prev,
+    "[data-discover-picks-next]": next,
+    "[data-discover-picks-status]": status,
+  };
+  section.appendChild(grid);
+  section.appendChild(nav);
+  nav.appendChild(prev);
+  nav.appendChild(status);
+  nav.appendChild(next);
+
+  const timeoutTasks = new Map<number, { callback: () => void; delay: number; active: boolean }>();
+  const intervalTasks = new Map<number, { callback: () => void; active: boolean }>();
+  const frameTasks = new Map<number, { callback: () => void; active: boolean }>();
+  let nextTaskId = 0;
+  const schedule = (tasks: Map<number, { callback: () => void; active: boolean }>, callback: () => void) => {
+    const id = ++nextTaskId;
+    tasks.set(id, { callback, active: true });
+    return id;
+  };
+  const documentListeners: Record<string, (() => void)[]> = {};
+  const document = {
+    visibilityState: "visible",
+    activeElement: null as FakeElement | null,
+    querySelector: () => section,
+    createElement: (tag: string) => new FakeElement(tag),
+    createDocumentFragment: () => new FakeElement("#fragment"),
+    addEventListener: (name: string, callback: () => void) => { (documentListeners[name] ??= []).push(callback); },
+    dispatch: (name: string) => { (documentListeners[name] ?? []).forEach((callback) => callback()); },
+  };
+  const window = {
+    matchMedia: () => ({ matches: false, addEventListener: () => {} }),
+    setTimeout: (callback: () => void, delay: number) => {
+      const id = ++nextTaskId;
+      timeoutTasks.set(id, { callback, delay, active: true });
+      return id;
+    },
+    clearTimeout: (id: number) => { const task = timeoutTasks.get(id); if (task) task.active = false; },
+    setInterval: (callback: () => void) => schedule(intervalTasks, callback),
+    clearInterval: (id: number) => { const task = intervalTasks.get(id); if (task) task.active = false; },
+    requestAnimationFrame: (callback: () => void) => schedule(frameTasks, callback),
+    cancelAnimationFrame: (id: number) => { const task = frameTasks.get(id); if (task) task.active = false; },
+  };
+  const listingData = {
+    items: Array.from({ length: 7 }, (_, index) => ({
+      id: "pick-" + index, slug: "pick-" + index, title: "Pick " + index, summary: "Summary " + index,
+      category: "useful-software", publisher: "Publisher", image_url: "", editors_pick: true,
+      starts_at: null, ends_at: null,
+    })),
+  };
+  const context = {
+    document,
+    window,
+    location: { hostname: "www.boztik.com", href: "https://www.boztik.com/" },
+    URL,
+    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(listingData) }),
+  };
+
+  vm.runInNewContext(readSite("js/home-discover-picks.js"), context);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+
+  const headings = () => {
+    const found: FakeElement[] = [];
+    const visit = (node: FakeElement) => {
+      if (node.tagName === "h3") found.push(node);
+      node.children.forEach(visit);
+    };
+    visit(grid);
+    return found.map((node) => node.textContent);
+  };
+  const runTimeout = (delay: number) => {
+    const active = Array.from(timeoutTasks.values()).filter((task) => task.active && task.delay === delay);
+    assert.equal(active.length, 1, "only one transition timeout is pending");
+    active[0]!.active = false;
+    active[0]!.callback();
+  };
+  const runFrames = () => {
+    for (let i = 0; i < 3; i += 1) {
+      const active = Array.from(frameTasks.values()).filter((task) => task.active);
+      active.forEach((task) => { task.active = false; task.callback(); });
+    }
+  };
+
+  assert.deepEqual(headings(), ["Pick 0", "Pick 1", "Pick 2"]);
+  assert.equal(status.getAttribute("aria-live"), "off");
+  next.dispatch("click");
+  next.dispatch("click");
+  assert.equal(Array.from(timeoutTasks.values()).filter((task) => task.active && task.delay === 700).length, 1);
+  assert.ok(Array.from(timeoutTasks.values()).some((task) => !task.active && task.delay === 700), "the superseded transition was cancelled");
+  runTimeout(700);
+  runFrames();
+  assert.deepEqual(headings(), ["Pick 6"], "the displayed group matches the latest navigation");
+  assert.equal(status.textContent, "Group 3 of 3");
+  assert.equal(status.getAttribute("aria-live"), "polite", "manual navigation is announced");
+
+  section.dispatch("keydown", { key: "ArrowRight", preventDefault: () => {} });
+  runTimeout(700);
+  runFrames();
+  assert.deepEqual(headings(), ["Pick 0", "Pick 1", "Pick 2"], "keyboard navigation still works");
+
+  const activeInterval = () => Array.from(intervalTasks.values()).filter((task) => task.active);
+  assert.equal(activeInterval().length, 1);
+  activeInterval()[0]!.callback();
+  assert.equal(status.getAttribute("aria-live"), "off", "automatic rotation is not announced");
+  runTimeout(700);
+  runFrames();
+  assert.deepEqual(headings(), ["Pick 3", "Pick 4", "Pick 5"], "automatic rotation advances to the next group");
+
+  const queuedAutomaticTick = activeInterval()[0]!.callback;
+  section.dispatch("mouseenter");
+  assert.equal(activeInterval().length, 0, "hover pauses automatic rotation");
+  section.dispatch("focusin");
+  assert.equal(activeInterval().length, 0, "focus remains paused while hovered");
+  queuedAutomaticTick();
+  assert.deepEqual(headings(), ["Pick 3", "Pick 4", "Pick 5"], "a queued tick cannot rotate while paused");
+  section.dispatch("mouseleave");
+  assert.equal(activeInterval().length, 0, "leaving hover does not resume while focus remains inside");
+  document.activeElement = new FakeElement("outside");
+  section.dispatch("focusout");
+  runTimeout(0);
+  assert.equal(activeInterval().length, 1, "rotation resumes after both hover and focus clear");
+
+  const secondQueuedAutomaticTick = activeInterval()[0]!.callback;
+  section.dispatch("focusin");
+  section.dispatch("mouseenter");
+  assert.equal(activeInterval().length, 0, "focus and hover both pause automatic rotation");
+  document.activeElement = new FakeElement("outside");
+  section.dispatch("focusout");
+  runTimeout(0);
+  assert.equal(activeInterval().length, 0, "leaving focus does not resume while hover remains");
+  secondQueuedAutomaticTick();
+  assert.deepEqual(headings(), ["Pick 3", "Pick 4", "Pick 5"], "a queued tick cannot rotate while hover remains");
+  section.dispatch("mouseleave");
+  assert.equal(activeInterval().length, 1, "rotation resumes after both focus and hover clear");
+
+  document.visibilityState = "hidden";
+  document.dispatch("visibilitychange");
+  assert.equal(activeInterval().length, 0, "a hidden tab pauses automatic rotation");
+  document.visibilityState = "visible";
+  document.dispatch("visibilitychange");
+  assert.equal(activeInterval().length, 1, "rotation resumes when the tab becomes visible");
+});
 
 await test("REGRESSION 1: a collector re-run never overwrites facts an administrator edited or approved by hand", async () => {
   const { env, db } = await makeEnv();
