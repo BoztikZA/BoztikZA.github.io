@@ -18,7 +18,7 @@
     <title>Privacy Policy | Boztik</title>
 
     <meta name="description"
-        content="Read how Boztik handles website analytics, photo editing enquiries, Creative Toolkit and Studio data, private file delivery, and Spotlight submissions.">
+        content="How Boztik handles personal information across Discover, Spotlight, Learning Hub, Creative Toolkit, private file delivery and its website.">
 
     <meta property="og:title" content="Privacy Policy | Boztik">
     <meta property="og:description"
@@ -250,7 +250,7 @@
 
 <p>
 
-Your privacy is important to us. This Privacy Policy explains how Boztik handles information across the public website, browser extension, photo editing enquiries, private file delivery and Spotlight directory. It describes what information is collected, why it is used, where it is stored and the choices available to you.
+Your privacy is important to us. This Privacy Policy explains how Boztik handles information across its public website, Discover listings, Spotlight directory, Learning Hub, Creative Toolkit, photo editing enquiries and private file delivery. It describes what information is collected, why it is used, where it is stored and the choices available to you.
 
 </p>
 
@@ -262,7 +262,7 @@ Boztik aims to minimise data collection. Many image inspection and creative-tool
 
 <div class="last-updated">
 
-Last Updated: November 2026
+Last Updated: December 2026
 
 </div>
 
@@ -467,6 +467,7 @@ on-page contact form.
 
 
 
+<section class="privacy-card"><h2>Discover listings and external destinations</h2><p>Boztik Discover is an editorial directory of software, games, free offers, technology information and other selected resources. Boztik may store and publish listing information such as titles, descriptions, categories, publisher or source names, images, offer details and destination URLs. Editor's Picks are editorial selections made by Boztik; the homepage may display a selection of those already-published listings. The homepage display does not create a separate account or collect additional personal information from visitors.</p><p>When you follow a listing, publisher, download, store or offer link, you leave Boztik and connect to the external provider. That provider may collect information such as your IP address, device/browser information, cookies, account details or purchase activity under its own privacy policy. Boztik does not control those external services. Some links may be affiliate links; where applicable, the listing or link is labelled accordingly. The relevant affiliate provider may use referral identifiers or cookies to attribute a visit or purchase. Boztik does not receive your payment-card details through an affiliate referral.</p></section>
 <section class="privacy-card">
 
 <h2>2. Local Storage</h2>
@@ -684,7 +685,7 @@ consent message or change a visitor's consent choices.
 </p>
 
 <p>
-When you leave Boztik Creative Toolkit and visit an external website, your interaction is governed by that website's own Privacy Policy and Terms of Service. Boztik Creative Toolkit is not responsible for the privacy practices or content of external websites.
+<p><strong>Infrastructure and communications providers:</strong> Boztik uses Cloudflare for website delivery, serverless application hosting (Workers), database services (D1) and object storage (R2). Resend is the configured outbound email delivery provider for Learning Hub verification and certain operational notifications. These providers process information on Boztik's behalf and may process it outside South Africa depending on their infrastructure and support arrangements. Google provides Analytics and AdSense services as described above. PayPal hosts checkout for optional Learning Hub contributions. Ko-fi may be used for voluntary support through an external link. Each provider processes information under its own terms and privacy notice.</p>When you leave Boztik Creative Toolkit and visit an external website, your interaction is governed by that website's own Privacy Policy and Terms of Service. Boztik Creative Toolkit is not responsible for the privacy practices or content of external websites.
 </p>
 
 </section>
@@ -725,31 +726,13 @@ AdSense have separate processing and retention governed by their settings and
 policies.
 </p>
 
-<p>
-Boztik Deliver, the separate private system used to send finished work to
-clients, stores delivery information needed to function — including the
-delivery ID and the client, project, and file details provided for each
-delivery — on Boztik-controlled Cloudflare infrastructure (D1 and R2). Files
-are removed through the delivery expiry cleanup process; delivery records
-and related analytics may remain after file removal. Their retention period
-is not specified here.
-</p>
+<p>Boztik Deliver stores delivery metadata (which may include a client name, project name, notes, delivery ID and file names or file details) in Cloudflare D1 and stores delivery files in Cloudflare R2. When a delivery expires, its stored file objects and file-row records are removed through scheduled cleanup; a small delivery record is retained as an expired-link tombstone so the public link can display an expired status and the Command Centre can retain delivery history. The current implementation does not define a fixed deletion period for these expired-delivery tombstones or their associated view/download analytics. A manual permanent-delete action removes the delivery's file objects and delivery records after successful storage deletion, but aggregate analytics records are intentionally retained. If storage deletion fails, the system does not mark deletion as complete and retries are required. This means some delivery metadata and analytics may remain after the files themselves are removed; do not include unnecessary sensitive information in client or project names or notes.</p>
 
 <p>
 For Learning Hub courses that require assessment eligibility checks, Boztik uses an email address to send a one-time verification code. The address is stored with the learner's private learning session and sent to the configured email delivery provider solely to deliver that code. A keyed, pseudonymous email identifier and masked email hint are used to enforce the per-course assessment attempt limit and manage reapplication requests. The verified-email identity and its linked attempt ledger, reapplication records and unused allowances are automatically deleted after 12 months without activity. Activity that successfully uses or verifies the email identity refreshes this inactivity period. When the identity expires, Boztik also clears the linked plaintext email from any surviving learner session. This means the assessment attempt limit can no longer be enforced for that identity after the 12-month inactivity period; a later return and verification may establish a new assessment identity. Issued certificates and their public verification records are retained separately and are not deleted by this identity cleanup. The identifier is pseudonymous personal data, not anonymous data. The email is not used for marketing. Expired one-time verification codes are deleted after their 15-minute validity period.
 </p>
 
-<p>
-For Boztik Spotlight, application details and moderation history are held in
-the Cloudflare D1 database, while uploaded profile images are held in the
-private Cloudflare R2 bucket. Published listings expire after 30 days. The
-scheduled cleanup process deletes the image objects first, then permanently
-deletes the profile and its linked moderation history and engagement records
-from D1. A failed object deletion leaves the expired profile record in place
-for a safe retry; it is not treated as completed. You may contact Boztik to
-request correction or removal, subject to applicable legal, security and
-record-keeping requirements.
-</p>
+<p>For Boztik Spotlight, application details and moderation history are held in Cloudflare D1 and uploaded profile images are held in a private Cloudflare R2 bucket. Published listings expire after 30 days and are then archived rather than simply erased: public visibility is removed, profile images are deleted where possible, and personal fields with no continuing operational need (including contact email and selected profile details) are redacted. Published-origin archived profiles are redacted at expiry. Declined or never-published applications retain contact details for a 30-day post-archive correspondence period before redaction. Administrative tombstone and decision-history records may remain after redaction. An image referenced by a published Spotlight of the Week archive entry may be retained as part of that approved public archive. Failed storage deletion is retried and is not treated as successful. You may contact Boztik to request access, correction or deletion, subject to applicable legal and operational requirements.</p>
 
 <p>
 Any settings stored using the Chrome Storage API remain on your own device until you uninstall the extension or clear your browser's extension storage.
@@ -758,6 +741,7 @@ Any settings stored using the Chrome Storage API remain on your own device until
 </section>
 
 
+<section class="privacy-card"><h2>Learning Hub information</h2><p>Boztik Learning creates a private learner session using a random private link. The link itself is not stored in plaintext; a hash is stored so the session can be accessed. Anyone who obtains the private link may be able to open that learning session, so it should be treated like a password. A recovery code can be used with the learner reference to replace a lost private link; the old link is then invalidated.</p><p>Depending on the course and features used, the Learning Hub may process the learner's name (required for a certificate), optional email address and country, lesson progress, assessment attempts and scores, and certificate details. Selected intermediate assessments require email verification. Verification emails are sent through the configured email delivery provider, currently Resend. Verification codes are single-use and expire after 15 minutes. The email is used for verification and assessment-attempt controls, not marketing. The pseudonymous verified-email identity, linked attempt ledger, reapplications and unused allowances are deleted after 12 months without successful activity; activity refreshes that period. Issued certificates and public verification records are retained separately unless the learner deletes them through the available controls.</p><p>Certificate verification pages disclose limited details by default. A learner may choose whether their name and score are displayed, and can change that choice. Optional Learning Hub contributions use PayPal-hosted checkout. Boztik records the contribution amount, status and PayPal order reference for service administration; PayPal processes checkout and payment details under its own privacy notice. Boztik does not receive or store payment-card details.</p><p>The Learning Hub has a separate, more detailed <a href="/learning/privacy/">Learning Privacy Notice</a>, which should be read together with this policy. Learning pages do not load Google Analytics or advertising scripts; public catalogue and resource pages use the first-party page-view counter described above. Private lessons, assessments, learner dashboards and certificate pages are excluded from that counter.</p></section>
 <section class="privacy-card">
 
 <h2>9. Data Security</h2>
@@ -845,6 +829,7 @@ The latest version of this Privacy Policy will always be available on this page.
 </section>
 
 
+<section class="privacy-card"><h2>Data subject rights and POPIA requests</h2><p>Where South African data-protection law applies, you may ask Boztik to confirm whether it holds personal information about you and request access to that information, correction of inaccurate or incomplete information, or deletion where the law permits or requires it. You may also object to processing in circumstances provided for by law and withdraw consent where processing is based on consent. These rights are subject to lawful grounds for retaining information, identity verification and applicable legal restrictions.</p><p>To make a privacy request, email <a href="mailto:boztiktech@gmail.com?subject=Privacy%20or%20POPIA%20request">boztiktech@gmail.com</a> with the subject “Privacy or POPIA request”. Describe the request and the service concerned. We may ask for reasonable proof of identity. Do not email passwords, private learner links, recovery codes or payment-card details.</p><p>You may also lodge a complaint with the South African Information Regulator: <a href="https://inforegulator.org.za/">inforegulator.org.za</a>, <a href="mailto:enquiries@inforegulator.org.za">enquiries@inforegulator.org.za</a>, telephone 010 023 5200, or <a href="mailto:popiacomplaints@inforegulator.org.za">popiacomplaints@inforegulator.org.za</a>. See its <a href="https://inforegulator.org.za/complaints/">complaints guidance</a>.</p><p><strong>Responsible-party identification still required:</strong> Boztik's full legal name and physical/business address, and the designated Information Officer's name and direct contact details, must be added before this notice can be treated as a complete POPIA collection notice. This policy does not invent those details.</p></section>
 <section class="privacy-card">
 
 <h2>13. Contact Us</h2>
