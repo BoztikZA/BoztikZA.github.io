@@ -171,6 +171,9 @@ export function parseEpic(body: unknown, now: number): Candidate[] {
     const price = rec(rec(e.price).totalPrice);
     const original = int(price.originalPrice);
     if (!original) continue; // already free (free to play) or unknown: never a "free to keep" offer
+    // The Free Games page is for full games, not DLC, add-ons or bundles. Those must never auto-publish as a game.
+    if (e.offerType && e.offerType !== "BASE_GAME") continue;
+    if (list(e.categories).some((c) => rec(c).path === "bundles")) continue;
     const windows = [...list(rec(e.promotions).promotionalOffers), ...list(rec(e.promotions).upcomingPromotionalOffers)]
       .flatMap((g) => list(rec(g).promotionalOffers))
       .filter((o) => rec(rec(o).discountSetting).discountPercentage === 0);
