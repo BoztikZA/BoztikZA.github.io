@@ -260,6 +260,8 @@ export function parseSteamDeals(body: unknown, now: number): Candidate[] {
       currency: typeof i.currency === "string" ? i.currency.slice(0, 3) : null, discountPercent: pct,
       region: "Availability varies by region",
       imageUrl: safeImageUrl(i.header_image), startsAt: null, endsAt: ends, autoPublish: false,
+      // Draft copy uses only structured store facts; an editor still reviews it before publication.
+      summary: title + " is discounted by " + pct + "% on Steam, from " + (original / 100).toFixed(2) + " " + String(i.currency ?? "").slice(0, 3) + " to " + (final / 100).toFixed(2) + " " + String(i.currency ?? "").slice(0, 3) + ". Check the store page for current pricing and availability.",
     });
   }
   return out.slice(0, 12);
@@ -295,7 +297,9 @@ export function parseGitHubTrending(body: unknown): Candidate[] {
     const stars = int(item.stargazers_count) ?? 0;
     out.push({ dedupeKey: `github-repo:${String(item.id ?? name)}`, url, title: name, category: "useful-software",
       offerType: "free_software", publisher: `GitHub Trending · ${stars.toLocaleString()} stars · ${spdx}`,
-      excerpt: plainText(String(item.description ?? ""), 280), summary: "", priceMinor: null, originalMinor: null,
+      excerpt: plainText(String(item.description ?? ""), 280),
+      summary: name + " is an open-source project listed on GitHub with " + stars.toLocaleString() + " stars and a declared " + spdx + " licence. Review its repository for features, requirements and licence terms.",
+      priceMinor: null, originalMinor: null,
       currency: null, discountPercent: null, region: "Open-source licence declared; check project terms",
       imageUrl: "", startsAt: epoch(item.pushed_at), endsAt: null, autoPublish: false });
   }
@@ -313,7 +317,8 @@ export function parseHuggingFaceSpaces(body: unknown): Candidate[] {
     const likes = int(item.likes) ?? 0;
     out.push({ dedupeKey: `hf-space:${id}`, url, title, category: "free-finds", offerType: "free_resource",
       publisher: `Hugging Face Spaces · ${likes.toLocaleString()} likes`,
-      excerpt: plainText(String(item.cardData?.short_description ?? item.description ?? ""), 280), summary: "",
+      excerpt: plainText(String(item.cardData?.short_description ?? item.description ?? ""), 280),
+      summary: title + " is a public interactive project hosted on Hugging Face Spaces. Review its model, data handling, access requirements and current availability before recommending it.",
       priceMinor: null, originalMinor: null, currency: null, discountPercent: null,
       region: "Access, sign-in and hardware requirements vary", imageUrl: "", startsAt: epoch(item.lastModified ?? item.createdAt),
       endsAt: null, autoPublish: false });
@@ -350,7 +355,9 @@ export function parseFeed(xml: string, source: SourceDef, now: number, limit = 1
       title: isRelease ? plainText(`${source.publisher} release: ${title}`, 140) : title,
       category: source.category, offerType: isRelease ? "free_software" : "news", publisher: source.publisher,
       excerpt: plainText(tag(block, "description") || tag(block, "summary") || tag(block, "content:encoded") || tag(block, "content"), 280),
-      summary: "", priceMinor: null, originalMinor: null, currency: null, discountPercent: null, region: "",
+      // Release-note drafts use the verified publisher and headline. News articles still require original editorial copy.
+      summary: isRelease ? source.publisher + " has published a software release: " + title + ". Review the official release notes for changes, compatibility and installation guidance." : "",
+      priceMinor: null, originalMinor: null, currency: null, discountPercent: null, region: "",
       imageUrl, startsAt: when, endsAt: null, autoPublish: false,
     });
   }
