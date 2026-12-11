@@ -365,7 +365,8 @@ await test("admin routes reject anonymous and wrong tokens; manual items are val
     assert.equal((await admin(env, "POST", "refresh", { source: "epic-free" })).status, 429);
     assert.equal((await admin(env, "POST", "refresh", { source: "https://evil.example" })).status, 422);
   } finally { globalThis.fetch = realFetch; }
-  assert.equal((await admin(env, "GET", "overview")).status, 200);
+  const overview = await (await admin(env, "GET", "overview")).json() as any;
+  assert.equal(overview.capabilities.delete_candidate, true);
   assert.equal((await admin(env, "GET", "items?status=expiring")).status, 200);
   assert.equal((await admin(env, "GET", "items?status=published")).status, 200);
 });
