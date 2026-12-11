@@ -158,7 +158,7 @@ async function overview(env: Env): Promise<Response> {
       seen: r.last_seen_count ?? 0, added: r.last_new_count ?? 0, next_due_at: r.next_due_at ?? null };
   });
   const totals = (categories.results ?? []).reduce((t, c) => ({ views: t.views + c.views, clicks: t.clicks + c.clicks, shares: t.shares + c.shares, copies: t.copies + c.copies }), { views: 0, clicks: 0, shares: 0, copies: 0 });
-  return json({ ok: true, counts: { ...counts, active: live?.active ?? 0, expiring_soon: live?.expiring_soon ?? 0 }, totals_30d: totals, categories_30d: categories.results ?? [], sections_30d: sections.results ?? [], top_30d: top.results ?? [], sources: sourceList,
+  return json({ ok: true, capabilities: { delete_candidate: true }, counts: { ...counts, active: live?.active ?? 0, expiring_soon: live?.expiring_soon ?? 0 }, totals_30d: totals, categories_30d: categories.results ?? [], sections_30d: sections.results ?? [], top_30d: top.results ?? [], sources: sourceList,
     last_success_at: Math.max(0, ...sourceList.map((s) => s.last_success_at ?? 0)) || null });
 }
 
