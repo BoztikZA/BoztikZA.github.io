@@ -86,6 +86,7 @@ jobs:
           node --input-type=module --check < spotlight/weekly/weekly.js
           node --input-type=module --check < spotlight/weekly-strip.js
           node --input-type=module --check < discover/discover.js
+          node --input-type=module --check < deliver-v3/js/discover-manager.js
           node --check < js/home-showcase.js
           node --input-type=module --check < deliver-v3/js/spotlight-v2-manager.js
       - name: Validate all D1 migrations locally

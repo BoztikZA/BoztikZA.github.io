@@ -134,7 +134,11 @@ function init() {
       h("p", { class: "cc-muted", text: `Source: ${item.source_id} · found ${when(item.first_seen_at)} · verified ${when(item.last_verified_at)}${item.ends_at ? ` · ends ${when(item.ends_at)}` : ""}` }),
       flags.length ? h("p", {}, flags.map((f) => h("span", { class: "dm-pill", text: f }))) : null,
       item.duplicates ? h("p", { class: "dm-warn", text: `Possible duplicate: ${item.duplicates} other item(s) share this link or title.` }) : null,
-      h("p", { text: item.summary || (item.offer_type === "news" ? "News summary needed: write a short, original description of this specific story before publishing." : "No summary yet. Add a short description before publishing.") }),
+      item.summary
+        ? h("div", { class: "dm-summary" },
+          h("span", { class: "dm-summary-label", text: item.edited ? "Editor-written summary" : item.status === "published" ? "Auto-generated description" : "Suggested draft · review before publishing" }),
+          h("p", { text: item.summary }))
+        : h("p", { class: "dm-warn", text: item.offer_type === "news" ? "Original news summary required: write a short description of this specific story before publishing." : "No summary yet. Add a short description before publishing." }),
       item.source_excerpt ? h("details", {}, h("summary", { text: "Publisher's text (reference only, do not copy)" }), h("p", { class: "cc-muted", text: item.source_excerpt })) : null,
       url ? h("p", { class: "dm-url" }, h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: url })) : null,
       h("div", { class: "dm-actions" },
@@ -153,7 +157,20 @@ function init() {
         live ? button("Mark verified now", (event) => act({ action: "verify" }, "Verification time updated.", undefined, event.currentTarget)) : null,
         live ? button("Mark unavailable", (event) => act({ action: "unavailable" }, "Marked unavailable.", undefined, event.currentTarget), "dm-danger") : null,
         live ? button("Unpublish", (event) => act({ action: "unpublish" }, "Unpublished.", `Unpublish “${item.title}”?`, event.currentTarget), "dm-danger") : null,
-        item.status === "pending" ? button("Reject", (event) => act({ action: "reject" }, "Rejected.", `Reject “${item.title}”?`, event.currentTarget), "dm-danger") : null),
+        item.status === "pending" ? button("Reject", (event) => act({ action: "reject" }, "Rejected.", `Reject “${item.title}”?`, event.currentTarget), "dm-danger") : null,
+        !item.published_at && ["pending", "rejected", "unpublished", "expired"].includes(item.status)
+          ? button("Delete", async (event) => {
+            const control = event.currentTarget;
+            if (!confirm(`Permanently delete “${item.title}”? This cannot be undone.`)) return;
+            control.disabled = true; control.textContent = "Deleting…"; say("Deleting candidate…");
+            try {
+              await api(`items/${item.id}`, { method: "DELETE" });
+              say("Candidate deleted."); go("candidates");
+            } catch (e) {
+              say(`${item.title}: ${e.message}`, true);
+              if (control.isConnected) { control.disabled = false; control.textContent = "Delete"; }
+            }
+          }, "dm-danger") : null),
       editBox);
   }
 
@@ -231,7 +248,7 @@ function init() {
         [h("span", { class: `dm-pill dm-${s.health}`, text: s.health.replace("_", " ") }), s.last_error ? h("p", { class: "dm-error", text: `${s.last_error} (${s.failures}×)` }) : null],
         when(s.last_success_at), s.enabled ? when(s.next_due_at) : "Paused", `${s.seen} seen, ${s.added} new`,
         h("div", { class: "dm-actions" },
-          button("Refresh now", () => call("refresh", "POST", { source: s.id }, (r) => (r.result && r.result.ok === false ? `Collection failed: ${r.result.error || "see source health"}` : "Collection finished."))),
+          button("Refresh now", () => call("refresh", "POST", { source: s.id }, (r) => (r.result && r.result.ok === false ? `Collection failed: ${r.result.error || "see source health"}` : `Checked ${r.result?.seen ?? 0} records · ${r.result?.added ?? 0} new candidates.`))),
           button(s.enabled ? "Pause" : "Resume", () => call(`sources/${s.id}`, "PATCH", { enabled: !s.enabled }, s.enabled ? "Source paused." : "Source resumed."))),
       ]))));
   }

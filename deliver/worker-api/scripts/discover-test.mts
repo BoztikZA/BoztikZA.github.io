@@ -46,7 +46,9 @@ await test("Epic: only paid titles at 100% off inside a valid window are free to
   const f2p = epicElement({ id: "f", price: { totalPrice: { originalPrice: 0, discountPrice: 0, currencyCode: "ZAR" } } });
   const ended = epicElement({ id: "e", promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(now - 999), endDate: iso(now - 1), discountSetting: { discountPercentage: 0 } }] }] } });
   const inconsistent = epicElement({ id: "i", price: { totalPrice: { originalPrice: 100, discountPrice: 100, currencyCode: "ZAR" } } });
-  const out = parseEpic(epicBody(epicElement(), upcoming, discountOnly, f2p, ended, inconsistent, null), now);
+  const addon = epicElement({ id: "addon", offerType: "ADD_ON" });
+  const bundle = epicElement({ id: "bundle", offerType: "BUNDLE" });
+  const out = parseEpic(epicBody(epicElement(), upcoming, discountOnly, f2p, ended, inconsistent, addon, bundle, null), now);
   assert.equal(out.length, 2);
   assert.equal(out[0]!.offerType, "free_to_keep");
   assert.equal(out[0]!.url, "https://store.epicgames.com/en-US/p/sample-game");
@@ -73,6 +75,7 @@ await test("Steam: a 100% discount on a real price is a giveaway; free-to-play a
     { id: 3, name: "Over", final_price: 1, original_price: 100, discount_percent: 99, discount_expiration: now - 5 },
   ] } }, now);
   assert.deepEqual(deals.map((d) => [d.title, d.autoPublish]), [["Deal", false]]);
+  assert.match(deals[0]!.summary, /discounted by 75% on Steam/);
   assert.equal(deals[0]!.region, "Availability varies by region");
 });
 
@@ -85,7 +88,10 @@ await test("feeds: RSS and Atom headlines only; markup stripped, unsafe links an
   assert.ok(!/[<>]/.test(out[0]!.excerpt));
   assert.equal(out[0]!.autoPublish, false);
   const atom = `<feed><entry><title>2.0.0</title><link rel="alternate" href="https://github.com/o/r/releases/tag/2.0.0"/><updated>${iso(now)}</updated></entry><entry><title>2.1.0-rc1</title><link href="https://github.com/o/r/releases/tag/rc"/></entry><entry><title>OBS Studio 33.1.0-beta1</title><link href="https://github.com/o/r/releases/tag/beta1"/></entry><entry><title>OBS Studio 33.1.0-alpha</title><link href="https://github.com/o/r/releases/tag/alpha"/></entry></feed>`;
-  assert.deepEqual(parseFeed(atom, sourceById("release-obs")!, now).map((c) => c.title), ["OBS Project release: 2.0.0"]);
+  const releaseDraft = parseFeed(atom, sourceById("release-obs")!, now)[0]!;
+  assert.equal(releaseDraft.title, "OBS Project release: 2.0.0");
+  assert.match(releaseDraft.summary, /official release notes/);
+  assert.equal(out[0]!.summary, "", "news still requires original editorial copy");
   const securitySource = sourceById("news-bleeping")!;
   assert.equal(securitySource.publisher, "CISA");
   assert.equal(securitySource.url, "https://www.cisa.gov/cybersecurity-advisories/all.xml");
@@ -100,6 +106,7 @@ await test("new sources: free software requires an SPDX licence and Hugging Face
   assert.equal(github.length, 1);
   assert.equal(github[0]!.offerType, "free_software");
   assert.equal(github[0]!.autoPublish, false);
+  assert.match(github[0]!.summary, /declared MIT licence/);
   const spaces = parseHuggingFaceSpaces([
     { id: "owner/demo", likes: 80, sdk: "gradio", cardData: { short_description: "Useful demo" } },
     { id: "../bad", likes: 999 },
@@ -107,6 +114,7 @@ await test("new sources: free software requires an SPDX licence and Hugging Face
   assert.equal(spaces.length, 1);
   assert.equal(spaces[0]!.url, "https://huggingface.co/spaces/owner/demo");
   assert.equal(spaces[0]!.autoPublish, false);
+  assert.match(spaces[0]!.summary, /Hugging Face Spaces/);
   assert.match(spaces[0]!.region, /requirements vary/);
   assert.ok(SOURCES.some((source) => source.id === "trending-software"));
   assert.ok(SOURCES.some((source) => source.id === "trending-hf-spaces"));
@@ -275,6 +283,19 @@ await test("manual submissions share the 20-item pending cap and concurrent subm
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='pending'").get() as any).n, MAX_PENDING);
 });
 
+await test("admin deletion removes only never-published moderation records and clears orphaned metrics", async () => {
+  const { env, db } = await makeEnv();
+  const pending = insertItem(db, { source_id: "manual", auto_published: 0, status: "pending", published_at: null });
+  db.raw.prepare("INSERT INTO discover_metrics_daily (item_id, day, views, clicks) VALUES (?, ?, 2, 1)").run(pending.id, "2026-12-11");
+  const deleted = await admin(env, "DELETE", "items/" + pending.id);
+  assert.equal(deleted.status, 200);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE id=?").get(pending.id).n, 0);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM discover_metrics_daily WHERE item_id=?").get(pending.id).n, 0);
+  const published = insertItem(db, { source_id: "manual", auto_published: 0, status: "unpublished", published_at: now - 100 });
+  assert.equal((await admin(env, "DELETE", "items/" + published.id)).status, 409, "published history cannot be erased");
+  assert.ok(db.raw.prepare("SELECT id FROM discover_items WHERE id=?").get(published.id));
+});
+
 await test("news candidates require an item-specific editor-written summary before publishing", async () => {
   const { env, db } = await makeEnv();
   const it = insertItem(db, {
@@ -323,7 +344,7 @@ await test("editorial rules: news requires original copy; publisher excerpts sta
 
 await test("admin routes reject anonymous and wrong tokens; manual items are validated; refresh has a cooldown", async () => {
   const { env } = await makeEnv();
-  for (const [m, p, b] of [["GET", "overview"], ["GET", "items"], ["POST", "items", {}], ["POST", "refresh", { source: "epic-free" }], ["PATCH", "sources/epic-free", { enabled: false }]] as const) {
+  for (const [m, p, b] of [["GET", "overview"], ["GET", "items"], ["POST", "items", {}], ["POST", "refresh", { source: "epic-free" }], ["PATCH", "sources/epic-free", { enabled: false }], ["DELETE", "items/dc-00000000000000000000"]] as const) {
     assert.equal((await admin(env, m, p, b, "")).status, 401, p);
     assert.equal((await admin(env, m, p, b, "wrong")).status, 401, p);
   }
