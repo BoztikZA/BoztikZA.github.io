@@ -620,15 +620,30 @@ await test("homepage Editor's Picks cancel overlapping transitions and announce 
   const queuedAutomaticTick = activeInterval()[0]!.callback;
   section.dispatch("mouseenter");
   assert.equal(activeInterval().length, 0, "hover pauses automatic rotation");
+  section.dispatch("focusin");
+  assert.equal(activeInterval().length, 0, "focus remains paused while hovered");
   queuedAutomaticTick();
   assert.deepEqual(headings(), ["Pick 3", "Pick 4", "Pick 5"], "a queued tick cannot rotate while paused");
   section.dispatch("mouseleave");
-  section.dispatch("focusin");
-  assert.equal(activeInterval().length, 0, "keyboard focus pauses automatic rotation");
+  assert.equal(activeInterval().length, 0, "leaving hover does not resume while focus remains inside");
   document.activeElement = new FakeElement("outside");
   section.dispatch("focusout");
   runTimeout(0);
-  assert.equal(activeInterval().length, 1, "rotation resumes after focus leaves");
+  assert.equal(activeInterval().length, 1, "rotation resumes after both hover and focus clear");
+
+  const secondQueuedAutomaticTick = activeInterval()[0]!.callback;
+  section.dispatch("focusin");
+  section.dispatch("mouseenter");
+  assert.equal(activeInterval().length, 0, "focus and hover both pause automatic rotation");
+  document.activeElement = new FakeElement("outside");
+  section.dispatch("focusout");
+  runTimeout(0);
+  assert.equal(activeInterval().length, 0, "leaving focus does not resume while hover remains");
+  secondQueuedAutomaticTick();
+  assert.deepEqual(headings(), ["Pick 3", "Pick 4", "Pick 5"], "a queued tick cannot rotate while hover remains");
+  section.dispatch("mouseleave");
+  assert.equal(activeInterval().length, 1, "rotation resumes after both focus and hover clear");
+
   document.visibilityState = "hidden";
   document.dispatch("visibilitychange");
   assert.equal(activeInterval().length, 0, "a hidden tab pauses automatic rotation");

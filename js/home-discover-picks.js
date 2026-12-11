@@ -17,7 +17,8 @@
   var transitionTimeout = null;
   var transitionFrames = [];
   var transitionVersion = 0;
-  var paused = false;
+  var pointerInside = section.matches ? section.matches(":hover") : false;
+  var focusInside = section.contains(document.activeElement);
   var touching = null;
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -175,11 +176,18 @@
     timer = null;
   }
 
+  function canAutoplay() {
+    return !pointerInside && !focusInside && document.visibilityState !== "hidden" && !reducedMotion.matches;
+  }
+
   function startTimer() {
     stopTimer();
-    if (paused || items.length <= 3 || document.visibilityState === "hidden" || reducedMotion.matches) return;
+    if (!canAutoplay() || items.length <= 3) return;
     timer = window.setInterval(function () {
-      if (paused || document.visibilityState === "hidden" || reducedMotion.matches) return;
+      if (!canAutoplay()) {
+        stopTimer();
+        return;
+      }
       page = (page + 1) % pageCount();
       render(true, false);
     }, 9000);
@@ -194,12 +202,13 @@
   prev.addEventListener("click", function () { resetAndRender(-1); });
   next.addEventListener("click", function () { resetAndRender(1); });
 
-  section.addEventListener("mouseenter", function () { paused = true; stopTimer(); });
-  section.addEventListener("mouseleave", function () { paused = false; startTimer(); });
-  section.addEventListener("focusin", function () { paused = true; stopTimer(); });
+  section.addEventListener("mouseenter", function () { pointerInside = true; stopTimer(); });
+  section.addEventListener("mouseleave", function () { pointerInside = false; startTimer(); });
+  section.addEventListener("focusin", function () { focusInside = true; stopTimer(); });
   section.addEventListener("focusout", function () {
     window.setTimeout(function () {
-      if (!section.contains(document.activeElement)) { paused = false; startTimer(); }
+      focusInside = section.contains(document.activeElement);
+      startTimer();
     }, 0);
   });
   section.addEventListener("keydown", function (event) {
