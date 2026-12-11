@@ -252,10 +252,13 @@ async function deleteItem(env: Env, id: string): Promise<Response> {
   if (!["pending", "rejected", "unpublished", "expired"].includes(old.status)) {
     throw new HttpError(409, "item_not_deletable", "Only unpublished moderation records can be deleted.");
   }
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM discover_metrics_daily WHERE item_id=?").bind(id),
-    env.DB.prepare("DELETE FROM discover_items WHERE id=? AND published_at IS NULL").bind(id),
+  const removed = await env.DB.batch([
+    env.DB.prepare("DELETE FROM discover_metrics_daily WHERE item_id=? AND EXISTS (SELECT 1 FROM discover_items WHERE id=? AND published_at IS NULL AND status IN ('pending','rejected','unpublished','expired'))").bind(id, id),
+    env.DB.prepare("DELETE FROM discover_items WHERE id=? AND published_at IS NULL AND status IN ('pending','rejected','unpublished','expired')").bind(id),
   ]);
+  if (!(removed[1]?.meta?.changes ?? 0)) {
+    throw new HttpError(409, "item_changed", "This item changed while it was being deleted. Refresh the list and try again.");
+  }
   return json({ ok: true, deleted: true });
 }
 
