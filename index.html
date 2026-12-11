@@ -53,6 +53,7 @@
   <link rel="stylesheet" href="homepage-signature.css?v=20261124a">
   <link rel="stylesheet" href="homepage-learning.css?v=20261125a">
   <link rel="stylesheet" href="homepage-showcase.css?v=3">
+  <link rel="stylesheet" href="homepage-discover-picks.css?v=1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3739684241868984"
        crossorigin="anonymous"></script>
   <script type="application/ld+json">
@@ -242,6 +243,29 @@
       </div>
     </section>
 
+    <section class="home-discover-picks hm-section" id="discover-highlights" aria-labelledby="discover-picks-title">
+      <div class="hm-wrap">
+        <div class="home-discover-picks__heading home-section-heading bz-reveal">
+          <p class="home-eyebrow">EDITORIAL SELECTION</p>
+          <h2 class="bz-section-title" id="discover-picks-title">Discover Editor’s Picks</h2>
+          <p>Handpicked software, useful tools, free games and digital discoveries worth your attention. Explore the finds selected by Boztik.</p>
+        </div>
+        <div class="home-discover-picks__carousel" data-discover-picks>
+          <div class="home-discover-picks__grid" id="discover-picks-grid" aria-live="off" aria-busy="true">
+            <div class="home-discover-picks__fallback">
+              <p>Loading Editor’s Picks…</p>
+              <a href="/discover/editors-picks/">Browse Editor’s Picks</a>
+            </div>
+          </div>
+          <div class="home-discover-picks__nav" data-discover-picks-nav hidden>
+            <button type="button" data-discover-picks-prev aria-label="Show previous Editor’s Picks"><span aria-hidden="true">←</span></button>
+            <span data-discover-picks-status aria-live="off"></span>
+            <button type="button" data-discover-picks-next aria-label="Show next Editor’s Picks"><span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="hm-spotlight home-spotlight" id="spotlight" aria-labelledby="hm-spotlight-title">
       <div class="hm-wrap">
         <div class="hm-spotlight-promo home-spotlight-promo bz-reveal">
@@ -283,7 +307,7 @@
       </div>
     </section>
 
-    <section class="home-discover hm-section" id="discover-highlights" aria-labelledby="discover-title">
+    <section class="home-discover hm-section" id="discover-more" aria-labelledby="discover-title">
       <div class="hm-wrap">
         <div class="home-section-heading bz-reveal">
           <p class="home-eyebrow">MORE TO EXPLORE</p>
@@ -312,6 +336,7 @@
         </div>
       </div>
     </section>
+
 
     <section id="downloads" class="hm-section hm-toolkit home-toolkit" aria-labelledby="toolkit-title">
       <div class="hm-wrap hm-toolkit__grid">
@@ -514,6 +539,7 @@
   <script defer src="js/home-boost.js?v=20261111c"></script>
   <script defer src="js/homepage-signature.js?v=20261124a"></script>
   <script defer src="js/home-showcase.js?v=1"></script>
+  <script defer src="js/home-discover-picks.js?v=1"></script>
   <script>setTimeout(function () { var s = document.querySelector('[data-showcase]'); if (s && !s.classList.contains('is-ready')) s.setAttribute('data-showcase-failed', ''); }, 3500);</script>
   <script defer src="js/toolkit-install-analytics.js?v=1"></script>
 </body>
