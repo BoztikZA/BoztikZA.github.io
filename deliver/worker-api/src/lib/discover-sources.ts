@@ -256,7 +256,7 @@ export function parseSteamDeals(body: unknown, now: number): Candidate[] {
     out.push({
       dedupeKey: `steam-deal:${id}:${ends ?? "open"}`,
       url: `https://store.steampowered.com/app/${id}/`, title, category: "game-deals", offerType: "discount", publisher: "Steam",
-      excerpt: "", summary: "", priceMinor: final, originalMinor: original,
+      excerpt: "", priceMinor: final, originalMinor: original,
       currency: typeof i.currency === "string" ? i.currency.slice(0, 3) : null, discountPercent: pct,
       region: "Availability varies by region",
       imageUrl: safeImageUrl(i.header_image), startsAt: null, endsAt: ends, autoPublish: false,
