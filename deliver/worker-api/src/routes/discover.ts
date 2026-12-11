@@ -104,6 +104,7 @@ export function handleDiscoverAdmin(request: Request, path: string, env: Env): P
     if (toggle && method === "PATCH") return setSource(request, env, toggle);
     const id = /^items\/(dc-[a-f0-9]{20})$/.exec(path)?.[1];
     if (id && method === "PATCH") return updateItem(request, env, id);
+    if (id && method === "DELETE") return deleteItem(env, id);
     return error("Not found", 404);
   });
 }
@@ -239,6 +240,23 @@ async function createItem(request: Request, env: Env): Promise<Response> {
     .bind(...Object.values(row), MAX_PENDING).run();
   if (!(inserted.meta.changes ?? 0)) throw new HttpError(429, "discover_queue_full", `Discover is reviewing its maximum of ${MAX_PENDING} submissions. Please try again later.`);
   return json({ ok: true, id }, 201);
+}
+
+/** Permanently remove only never-published moderation records. Published history is retained; unpublish it first. */
+async function deleteItem(env: Env, id: string): Promise<Response> {
+  const old = await env.DB.prepare("SELECT status, published_at FROM discover_items WHERE id=?").bind(id).first<Row>();
+  if (!old) return error("Not found", 404);
+  if (old.published_at !== null && old.published_at !== undefined) {
+    throw new HttpError(409, "published_history_protected", "This item has been published before. Unpublish it and retain its record for history and analytics.");
+  }
+  if (!["pending", "rejected", "unpublished", "expired"].includes(old.status)) {
+    throw new HttpError(409, "item_not_deletable", "Only unpublished moderation records can be deleted.");
+  }
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM discover_metrics_daily WHERE item_id=?").bind(id),
+    env.DB.prepare("DELETE FROM discover_items WHERE id=? AND published_at IS NULL").bind(id),
+  ]);
+  return json({ ok: true, deleted: true });
 }
 
 async function updateItem(request: Request, env: Env, id: string): Promise<Response> {
