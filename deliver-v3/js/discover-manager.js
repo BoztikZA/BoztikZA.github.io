@@ -153,7 +153,20 @@ function init() {
         live ? button("Mark verified now", (event) => act({ action: "verify" }, "Verification time updated.", undefined, event.currentTarget)) : null,
         live ? button("Mark unavailable", (event) => act({ action: "unavailable" }, "Marked unavailable.", undefined, event.currentTarget), "dm-danger") : null,
         live ? button("Unpublish", (event) => act({ action: "unpublish" }, "Unpublished.", `Unpublish “${item.title}”?`, event.currentTarget), "dm-danger") : null,
-        item.status === "pending" ? button("Reject", (event) => act({ action: "reject" }, "Rejected.", `Reject “${item.title}”?`, event.currentTarget), "dm-danger") : null),
+        item.status === "pending" ? button("Reject", (event) => act({ action: "reject" }, "Rejected.", `Reject “${item.title}”?`, event.currentTarget), "dm-danger") : null,
+        !item.published_at && ["pending", "rejected", "unpublished", "expired"].includes(item.status)
+          ? button("Delete", async (event) => {
+            const control = event.currentTarget;
+            if (!confirm(`Permanently delete “${item.title}”? This cannot be undone.`)) return;
+            control.disabled = true; control.textContent = "Deleting…"; say("Deleting candidate…");
+            try {
+              await api(`items/${item.id}`, { method: "DELETE" });
+              say("Candidate deleted."); go("candidates");
+            } catch (e) {
+              say(`${item.title}: ${e.message}`, true);
+              if (control.isConnected) { control.disabled = false; control.textContent = "Delete"; }
+            }
+          }, "dm-danger") : null),
       editBox);
   }
 
@@ -231,7 +244,7 @@ function init() {
         [h("span", { class: `dm-pill dm-${s.health}`, text: s.health.replace("_", " ") }), s.last_error ? h("p", { class: "dm-error", text: `${s.last_error} (${s.failures}×)` }) : null],
         when(s.last_success_at), s.enabled ? when(s.next_due_at) : "Paused", `${s.seen} seen, ${s.added} new`,
         h("div", { class: "dm-actions" },
-          button("Refresh now", () => call("refresh", "POST", { source: s.id }, (r) => (r.result && r.result.ok === false ? `Collection failed: ${r.result.error || "see source health"}` : "Collection finished."))),
+          button("Refresh now", () => call("refresh", "POST", { source: s.id }, (r) => (r.result && r.result.ok === false ? `Collection failed: ${r.result.error || "see source health"}` : `Checked ${r.result?.seen ?? 0} records · ${r.result?.added ?? 0} new candidates.`))),
           button(s.enabled ? "Pause" : "Resume", () => call(`sources/${s.id}`, "PATCH", { enabled: !s.enabled }, s.enabled ? "Source paused." : "Source resumed."))),
       ]))));
   }
