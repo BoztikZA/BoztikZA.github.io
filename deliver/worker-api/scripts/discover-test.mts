@@ -46,7 +46,9 @@ await test("Epic: only paid titles at 100% off inside a valid window are free to
   const f2p = epicElement({ id: "f", price: { totalPrice: { originalPrice: 0, discountPrice: 0, currencyCode: "ZAR" } } });
   const ended = epicElement({ id: "e", promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(now - 999), endDate: iso(now - 1), discountSetting: { discountPercentage: 0 } }] }] } });
   const inconsistent = epicElement({ id: "i", price: { totalPrice: { originalPrice: 100, discountPrice: 100, currencyCode: "ZAR" } } });
-  const out = parseEpic(epicBody(epicElement(), upcoming, discountOnly, f2p, ended, inconsistent, null), now);
+  const addon = epicElement({ id: "addon", offerType: "ADD_ON" });
+  const bundle = epicElement({ id: "bundle", offerType: "BUNDLE" });
+  const out = parseEpic(epicBody(epicElement(), upcoming, discountOnly, f2p, ended, inconsistent, addon, bundle, null), now);
   assert.equal(out.length, 2);
   assert.equal(out[0]!.offerType, "free_to_keep");
   assert.equal(out[0]!.url, "https://store.epicgames.com/en-US/p/sample-game");
