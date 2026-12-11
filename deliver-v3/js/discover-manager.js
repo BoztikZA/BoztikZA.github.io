@@ -134,7 +134,11 @@ function init() {
       h("p", { class: "cc-muted", text: `Source: ${item.source_id} · found ${when(item.first_seen_at)} · verified ${when(item.last_verified_at)}${item.ends_at ? ` · ends ${when(item.ends_at)}` : ""}` }),
       flags.length ? h("p", {}, flags.map((f) => h("span", { class: "dm-pill", text: f }))) : null,
       item.duplicates ? h("p", { class: "dm-warn", text: `Possible duplicate: ${item.duplicates} other item(s) share this link or title.` }) : null,
-      h("p", { text: item.summary || (item.offer_type === "news" ? "News summary needed: write a short, original description of this specific story before publishing." : "No summary yet. Add a short description before publishing.") }),
+      item.summary
+        ? h("div", { class: "dm-summary" },
+          h("span", { class: "dm-summary-label", text: item.edited ? "Editor-written summary" : item.status === "published" ? "Auto-generated description" : "Suggested draft · review before publishing" }),
+          h("p", { text: item.summary }))
+        : h("p", { class: "dm-warn", text: item.offer_type === "news" ? "Original news summary required: write a short description of this specific story before publishing." : "No summary yet. Add a short description before publishing." }),
       item.source_excerpt ? h("details", {}, h("summary", { text: "Publisher's text (reference only, do not copy)" }), h("p", { class: "cc-muted", text: item.source_excerpt })) : null,
       url ? h("p", { class: "dm-url" }, h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: url })) : null,
       h("div", { class: "dm-actions" },
