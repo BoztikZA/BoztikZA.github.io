@@ -52,7 +52,7 @@ function init() {
   const nav = h("div", { class: "dm-nav", role: "group", "aria-label": "Discover sections" });
   const status = h("p", { class: "dm-status", role: "status", "aria-live": "polite" });
   const body = h("div", { class: "dm-body" });
-  let active = "overview", signedIn = false, filter = "pending", run = 0;
+  let active = "overview", signedIn = false, filter = "pending", run = 0, deleteSupported = false;
   [["overview", "Overview"], ["candidates", "Candidates & offers"], ["add", "Add manually"], ["sources", "Automation"], ["analytics", "Analytics"]].forEach(([id, text]) =>
     nav.append(h("button", { type: "button", class: "dash-btn dm-tab", "data-v": id, text, onclick: () => { status.textContent = ""; go(id); } })));
   root.replaceChildren(nav, status, body);
@@ -97,6 +97,9 @@ function init() {
   async function candidates() {
     const select = h("select", { "aria-label": "Show items", onchange: (e) => { filter = e.target.value; go("candidates"); } },
       [["pending", "Pending review"], ["published", "Published"], ["expiring", "Expiring soon"], ["unpublished", "Unpublished"], ["rejected", "Rejected"], ["expired", "Expired"]].map(([v, t]) => h("option", { value: v, text: t, selected: v === filter })));
+    // Older deployed Workers do not yet advertise the delete route; keep the control hidden until it is available.
+    const capability = await api("overview");
+    deleteSupported = capability.capabilities?.delete_candidate === true;
     const { items } = await api(`items?status=${filter}`);
     return [h("div", { class: "dm-actions" }, select, h("span", { class: "cc-muted", text: `${items.length} item${items.length === 1 ? "" : "s"}${items.length === 100 ? " (first 100)" : ""}` })),
       ...(items.length ? items.map(itemCard) : [h("p", { class: "cc-muted", text: "Nothing in this list." })])];
@@ -158,7 +161,7 @@ function init() {
         live ? button("Mark unavailable", (event) => act({ action: "unavailable" }, "Marked unavailable.", undefined, event.currentTarget), "dm-danger") : null,
         live ? button("Unpublish", (event) => act({ action: "unpublish" }, "Unpublished.", `Unpublish “${item.title}”?`, event.currentTarget), "dm-danger") : null,
         item.status === "pending" ? button("Reject", (event) => act({ action: "reject" }, "Rejected.", `Reject “${item.title}”?`, event.currentTarget), "dm-danger") : null,
-        !item.published_at && ["pending", "rejected", "unpublished", "expired"].includes(item.status)
+        deleteSupported && !item.published_at && ["pending", "rejected", "unpublished", "expired"].includes(item.status)
           ? button("Delete", async (event) => {
             const control = event.currentTarget;
             if (!confirm(`Permanently delete “${item.title}”? This cannot be undone.`)) return;
