@@ -85,7 +85,7 @@ const f = flow.computeFlow(visits);
 await check("entries, exits, multi/single page counts", () => {
   assert.equal(f.visits, 5); assert.equal(f.multi_page_visits, 4); assert.equal(f.single_page_visits, 1);
   assert.deepEqual(f.entries.find((e: any) => e.page === "homepage"), { page: "homepage", visits: 4 });
-  assert.deepEqual(f.exits.map((e: any) => `${e.page}:${e.visits}`).sort(), ["about:1", "contact:1", "guides:1", "homepage:1", "services:1", "tools:1"]);
+  assert.deepEqual(f.exits.map((e: any) => `${e.page}:${e.visits}`).sort(), ["contact:1", "guides:1", "homepage:1", "services:1", "tools:1"]);
 });
 await check("transition support counts distinct visits and orders by support", () => {
   assert.deepEqual(f.transitions[0], { from: "homepage", to: "services", visits: 3 });
