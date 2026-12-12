@@ -113,7 +113,7 @@ test("model: totals reconcile with the summary and the chart", () => {
   const m = model();
   assert.equal(m.totals.website_views, 3000);
   assert.equal(m.pages.reduce((a, p) => a + p.views, 0), 3000);
-  assert.equal(m.pages[0].page, "homepage"); assert.equal(m.pages[0].share, 97.3);
+  assert.equal(m.pages[0].page, "homepage"); assert.equal(m.pages[0].share, 100); // all measured website views in this fixture are homepage views
   assert.equal(m.cmp.website_views.status, "ok"); assert.equal(m.cmp.website_views.change, 43); // (2900 / 2030) - 1, partial day left out
 });
 test("model: a never-recorded collector is 'not measured', not zero", () => {
