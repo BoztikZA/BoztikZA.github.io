@@ -445,10 +445,10 @@ await test("homepage Editor's Picks consume the public editor marker and preserv
   assert.ok(spotlightIndex < discoverIndex, "Original Discover cards appear below Spotlight");
   assert.match(homepage, /<h3>Digital finds<\/h3>/);
   assert.match(homepage, /<h3>Ideas &amp; know-how<\/h3>/);
-  assert.match(homepage, /<h3>Boztik Stores<\/h3>/);
+  assert.doesNotMatch(homepage, /<h3>Boztik Stores<\/h3>/, "retired Stores section stays absent");
   assert.match(homepage, /href="\/discover\/"/);
   assert.match(homepage, /href="guides\.html"/);
-  assert.match(homepage, /href="stores\.html"/);
+  assert.doesNotMatch(homepage, /href="stores\.html"/, "homepage has no retired Stores navigation or footer link");
   const ids = (homepage.match(/\bid="[^"]+"/g) ?? []).map((attribute) => attribute.slice(4, -1));
   assert.equal(new Set(ids).size, ids.length, "Homepage HTML IDs are unique");
   assert.match(homepage, /js\/home-discover-picks\.js/);
