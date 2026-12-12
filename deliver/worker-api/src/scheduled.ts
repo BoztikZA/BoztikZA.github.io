@@ -31,16 +31,16 @@ export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Dat
  */
 export async function purgeRetiredStorePromotionObjects(env: Env): Promise<number> {
   const markerKey = "_system/maintenance/retired-store-promotions-v1";
-  if (await env.BUCKET.head(markerKey)) return 0;
+  const completed = await env.DB.prepare("SELECT value FROM settings WHERE key = ?").bind(markerKey).first<{ value: string }>();
+  if (completed) return 0;
 
   const page = await env.BUCKET.list({ prefix: "promotions/", limit: 1000 });
   const keys = page.objects.map(object => object.key);
   if (keys.length) await env.BUCKET.delete(keys);
 
   if (!page.truncated) {
-    await env.BUCKET.put(markerKey, "completed", {
-      httpMetadata: { contentType: "text/plain; charset=utf-8" },
-    });
+    await env.DB.prepare("INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)")
+      .bind(markerKey, "completed", Math.floor(Date.now() / 1000)).run();
   }
   return keys.length;
 }
