@@ -93,7 +93,6 @@
         'spotlight/',
         'creative-toolkit.html',
         'learning/',
-        'stores.html',
         { label: 'More', items: ['services.html', 'portfolio.html', 'deliver.html', 'guides.html', 'about.html', 'support.html'] },
         'contact.html'
       ] : [
@@ -103,7 +102,6 @@
         'discover/',
         'spotlight/',
         'learning/',
-        'stores.html',
         { label: 'More', items: ['guides.html', 'about.html', 'support.html'] },
         'contact.html'
       ];

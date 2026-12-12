@@ -14,7 +14,6 @@
 export const PAGE_LABELS = {
   homepage: "Home",
   discover: "Boztik Discover",
-  stores: "Boztik Stores",
   deliver: "Deliver (public page)",
   services: "Services",
   portfolio: "Portfolio",
@@ -32,11 +31,11 @@ export const PAGE_LABELS = {
 };
 /** Short names for journeys and flow tables. */
 export const SHORT_LABELS = {
-  homepage: "Home", discover: "Discover", stores: "Stores", deliver: "Deliver", services: "Services", portfolio: "Portfolio",
+  homepage: "Home", discover: "Discover", deliver: "Deliver", services: "Services", portfolio: "Portfolio",
   toolkit: "Toolkit", tools: "Legacy Tools", guides: "Guides", about: "About", support: "Support", contact: "Contact", spotlight: "Spotlight", spotlight_submit: "Spotlight Apply", learning: "Learning", learning_course: "Learning course", learning_resource: "Learning resource"
 };
 /** Public pages that should normally receive traffic; used to spot pages with no recorded views. */
-export const KEY_PAGES = ["homepage", "stores", "deliver", "services", "portfolio", "toolkit", "guides", "about", "support", "contact", "spotlight", "spotlight_submit", "learning", "learning_resource", "discover"];
+export const KEY_PAGES = ["homepage", "deliver", "services", "portfolio", "toolkit", "guides", "about", "support", "contact", "spotlight", "spotlight_submit", "learning", "learning_resource", "discover"];
 
 export const TYPE_LABELS = {
   photoshop_battles: "PhotoshopBattles",
@@ -283,13 +282,7 @@ export function buildReport(model, { generatedAt = new Date() } = {}) {
 
   line();
   line("IMPORTANT ACTIONS (clicks)");
-  const storeClicks = model.storeClicks;
-  if (storeClicks) {
-    line(`Store-link clicks: ${fmt(storeClicks.total)} from ${fmt(storeClicks.unique_sessions)} anonymous sessions.`);
-    const storeLabels = { boztik_store: "Boztik Stores", redbubble: "Redbubble", teepublic: "TeePublic", kofi: "Ko-fi Wallpapers" };
-    storeClicks.by_destination.forEach(row => line(`- ${storeLabels[row.destination] || row.destination}: ${fmt(row.clicks)} clicks from ${fmt(row.unique_sessions)} sessions${row.top_source ? `; top placement: ${row.top_source}` : ""}.`));
-  } else line("Store-link click data is unavailable.");
-  line("Other clicks (Chrome Web Store, Edge store, PayPal, email, portfolio and other product links) are sent to GA4 as 'boztik_action' and are not available in Command Centre until the GA4 Data API is connected.");
+  line("External actions such as Creative Toolkit marketplace links, PayPal, email and portfolio links are sent to GA4 as boztik_action.");
 
   line();
   line("DELIVER USAGE (PRIVATE DELIVERY ACTIVITY — separate from website/GA4 traffic; the public Deliver page deliver.html is counted under website traffic above)");

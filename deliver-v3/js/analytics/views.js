@@ -71,9 +71,6 @@ export function kpiCards(model) {
   cards.push(d
     ? card({ label: "Deliver downloads", ic: "download", value: fmtInt(d.downloads), delta: deltaHtml(c.deliver_downloads, { noun: "downloads", today }), sub: `<b>${per100(d.downloads, d.views)}</b> downloads per 100 views (calculated)`, spk: spark("deliver_downloads") })
     : card({ label: "Deliver downloads", ic: "download", ...missing("summary", "Deliver downloads") }));
-  cards.push(t.store_clicks !== null && t.store_clicks !== undefined
-    ? card({ label: "Store-link clicks", ic: "chart", value: fmtInt(t.store_clicks), delta: deltaHtml(c.store_clicks, { noun: "clicks", today }), sub: "Tracked outbound store-link activations, not purchases.", spk: spark("store_clicks") })
-    : card({ label: "Store-link clicks", ic: "chart", value: dash, sub: "Store-link clicks have not been measured for this period.", basis: "unavailable" }));
   return cards.join("");
 }
 
@@ -114,7 +111,6 @@ export function trendBasis(model, metric) {
   else bits.push(`Daily totals, ${esc(model.timezone?.label || "local time")}.`);
   if (metric === "website_views" && model.granularity === "hour") bits.push(`Hour-by-hour page views come from per-visit session events (about ${cov?.website_views?.session_coverage_pct ?? "?"}% of today's page views), so the shape is an approximation; the daily total is exact.`);
   if (metric === "website_views" && model.granularity === "day") bits.push("Page views are counted page loads, not unique visitors.");
-  if (metric === "store_clicks") bits.push("Clicks on store links; not purchases.");
   if (model.trend?.truncated) bits.push("Very long ranges are summarised; see the table for the exact buckets.");
   return bits.join(" ");
 }
@@ -139,24 +135,14 @@ export function sourcesView(model) {
     ${camp}</details><p class="an-fine">${basisBadge("estimated")} One count per anonymous browser session, taken from the referrer the browser reports. Referrers can be hidden or stripped, so “Direct / unknown” is not proof anyone typed the address. A referring site shows where a visit started, not the whole journey.${prev}${s.dataSince ? ` Recording began ${esc(s.dataSince)}.` : ""}</p>`;
 }
 
-/* ------------------------------------------------------- visitor flow + store clicks */
+/* ------------------------------------------------------- visitor flow */
 const FLOW_LABELS = {
-  homepage: "Home", discover: "Discover (legacy)", stores: "Stores", deliver: "Deliver", services: "Services", portfolio: "Portfolio",
+  homepage: "Home", discover: "Discover (legacy)", deliver: "Deliver", services: "Services", portfolio: "Portfolio",
   toolkit: "Creative Toolkit", tools: "Legacy Tools", guides: "Guides", about: "About", support: "Support",
   contact: "Contact", spotlight: "Spotlight", spotlight_submit: "Spotlight Apply",
   learning: "Learning", learning_course: "Learning course",
 };
-const STORE_LABELS = {
-  redbubble: "Redbubble", teepublic: "TeePublic", kofi: "Ko-fi",
-  ko_fi: "Ko-fi", boztik_store: "Boztik Stores",
-};
-const PLACEMENT_LABELS = {
-  store_grid: "Store product cards", stores: "Stores page", homepage: "Homepage",
-  home: "Homepage", footer: "Footer", toolkit: "Creative Toolkit",
-  platform_card: "Store platform cards", bottom_cta: "Store bottom CTA", new_releases: "Homepage New Releases",
-};
 const pageName = key => FLOW_LABELS[key] || key;
-const placementName = value => PLACEMENT_LABELS[value] || String(value || "Not recorded").replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const number = value => fmtInt(Number(value) || 0);
 
 export function flowView(model) {
@@ -184,24 +170,6 @@ export function flowView(model) {
     <h3 class="an-h4">Most common visitor journeys</h3>${journeyRows}
     ${transitions.length ? `<details class="an-data-details"><summary>See page-to-page transitions</summary>${transitionRows}</details>` : ""}
     <p class="an-fine">${basisBadge("measured")} Built from anonymous first-party session events. A visit starts after 30 minutes without a recorded page event. “Last page observed” is not proof the visitor closed the site. Coverage is the share of page views with session events; older page views cannot be reconstructed.${f.session_data_since ? ` Path tracking began ${esc(f.session_data_since)}.` : ""}</p>${cap}`;
-}
-
-export function storeView(model) {
-  const s = model.store;
-  if (!s) return sectionStatus(model, "store", "Store-link performance") || `<p class="an-empty">Store-click data is not available.</p>`;
-  const destinations = (s.by_destination || []).filter(r => r.clicks > 0).sort((a, b) => b.clicks - a.clicks);
-  const placements = (s.sources || []).filter(r => r.clicks > 0).sort((a, b) => b.clicks - a.clicks);
-  const rows = destinations.length
-    ? `<div class="an-table-wrap"><table class="an-table"><thead><tr><th scope="col">Destination</th><th scope="col" class="num">Clicks</th><th scope="col" class="num">Sessions</th><th scope="col">Top placement</th></tr></thead><tbody>${destinations.map(r => `<tr><th scope="row">${esc(STORE_LABELS[r.destination] || r.destination)}</th><td class="num">${number(r.clicks)}</td><td class="num">${number(r.unique_sessions)}</td><td>${esc(placementName(r.top_source))}</td></tr>`).join("")}</tbody></table></div>`
-    : `<p class="an-empty">No store-link activations were recorded in this period.</p>`;
-  const placementRows = placements.length
-    ? `<ul class="an-flow-list">${placements.slice(0, 6).map(r => `<li><span>${esc(placementName(r.source_placement))}</span><b>${number(r.clicks)}</b></li>`).join("")}</ul>`
-    : `<p class="an-empty">No placement breakdown recorded.</p>`;
-  const previous = s.previous ? `Previous period: ${number(s.previous.total)} tracked clicks.` : "No comparable earlier period.";
-  return `<div class="an-stats"><span><b>${number(s.total)}</b> tracked link activations</span><span><b>${number(s.outbound_total)}</b> outbound store clicks</span><span><b>${number(s.unique_sessions)}</b> sessions with a click</span><span><b>${number(s.store_page_views)}</b> Stores page views</span><span><b>${number(s.product_card_clicks)}</b> product-card clicks</span></div>
-    ${rows}
-    <details class="an-data-details"><summary>Where clicks happened</summary>${placementRows}</details>
-    <p class="an-fine">${basisBadge("measured")} Link activations only — not purchases or revenue. ${esc(previous)} Store-page views are not a conversion denominator for all clicks because some placements are outside the Stores page.${s.data_since ? ` Click tracking began ${esc(s.data_since)}.` : ""}</p>`;
 }
 
 /* ------------------------------------------------------------------ pages */
@@ -322,7 +290,6 @@ export function healthView(model) {
     ${row("Page views (daily counter)", c.page_views, day(c.page_views.first_day), day(c.page_views.last_day))}
     ${row("Session events (journeys)", c.sessions, when(c.sessions.first_at), when(c.sessions.last_at))}
     ${row("Traffic sources", c.attribution, when(c.attribution.first_at), when(c.attribution.last_at))}
-    ${row("Store-link clicks", c.store_clicks, when(c.store_clicks.first_at), when(c.store_clicks.last_at))}
   </tbody></table></div>
     <ul class="an-notes"><li>“Quiet” means nothing arrived for 7 days. From the database alone, a quiet site and a broken collector look identical, so this is never reported as healthy or failed.</li>
     <li>Day boundaries use ${esc(h.timezone?.label || "the configured timezone")} (${esc(h.timezone?.boundary || "midnight")}). Session and source rows are kept ${fmtInt(h.retention_days)} days.</li>

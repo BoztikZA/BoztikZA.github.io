@@ -209,9 +209,6 @@ export const fetchShareAnalytics = () => request("GET", "/api/admin/analytics/sh
 export const fetchAnalyticsSummary = (period = "30d") => request("GET", `/api/admin/analytics/summary?period=${encodeURIComponent(period)}`);
 /** Isolated first-party traffic-source visits for the selected reporting period. */
 export const fetchTrafficSourceSummary = (period = "30d") => request("GET", `/api/admin/analytics/traffic-sources?period=${encodeURIComponent(period)}`);
-/** First-party clicks to the Boztik Store and its configured external storefronts. */
-export const fetchStoreClickSummary = (period = "30d") => request("GET", `/api/admin/analytics/store-clicks?period=${encodeURIComponent(period)}`);
-
 /** Period-aware visitor flow derived from stored session events: entries, exits, transitions, journeys, per-page entrances/exits and coverage. */
 export const fetchVisitorFlow = (period = "30d") => request("GET", `/api/admin/analytics/visitor-flow?period=${encodeURIComponent(period)}`);
 /** Data-health diagnostics: collector status, first/last event times, GA4 connection state, known gaps and privacy exclusions. */

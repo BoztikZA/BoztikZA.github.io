@@ -286,7 +286,7 @@ export function initCommandCentre(options) {
     if (b) cfg.onAction(b.dataset.att, b.dataset.id || null);
   });
   initSiteAnalytics(); // Website analytics report.
-  initToolkitAnalytics(); // Separate Creative Toolkit store-referral analytics.
+  initToolkitAnalytics(); // Separate Creative Toolkit browser-marketplace referral analytics.
 }
 
 /** Refreshes everything on the Overview tab that isn't owned by dashboard.js / insights.js. */

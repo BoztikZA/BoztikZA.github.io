@@ -92,13 +92,13 @@ test("model: today's hourly page views are not compared with a full day", () => 
 
 /* ------------------------------------------------------------ fixtures */
 const D = days("2026-09-27", 30);
-const bucket = (start, v, extra = {}) => ({ start, partial: false, future: false, website_views: v, deliver_views: v === null ? null : 2, deliver_downloads: 1, store_clicks: 0, new_deliveries: 0, ...extra });
+const bucket = (start, v, extra = {}) => ({ start, partial: false, future: false, website_views: v, deliver_views: v === null ? null : 2, deliver_downloads: 1, new_deliveries: 0, ...extra });
 const trendFor = (vals, prevVals = null) => ({
   granularity: "day", timezone: { label: "UTC+2" }, truncated: false,
   period: { key: "30d", since: D[0], until: D.at(-1), previous: { since: "2026-08-28", until: "2026-09-26" }, includes_today: true },
   buckets: vals.map((v, i) => bucket(D[i], v, i === vals.length - 1 ? { partial: true } : {})),
   previous_buckets: prevVals ? prevVals.map((v, i) => bucket(R.addDays("2026-08-28", i), v)) : null,
-  coverage: { website_views: { since: "2026-08-13", basis: "page_analytics", session_coverage_pct: null }, deliver: { since: "2026-08-13" }, store_clicks: { since: "2026-10-01" }, new_deliveries: { since: "2026-08-13" } },
+  coverage: { website_views: { since: "2026-08-13", basis: "page_analytics", session_coverage_pct: null }, deliver: { since: "2026-08-13" }, new_deliveries: { since: "2026-08-13" } },
   totals: { current: { website_views: vals.reduce((a, b) => a + (b ?? 0), 0) } }, page_series: { homepage: vals }, previous_page_series: null,
 });
 const summaryFor = (pages, total) => ({
@@ -107,13 +107,13 @@ const summaryFor = (pages, total) => ({
   deliver: { types: [{ type: "paid", deliveries_active: 2, views: 40, downloads: 5, shares: 1, prev_views: 30, prev_downloads: 4, prev_shares: 0 }], stored: {} },
 });
 const vals = D.map((_, i) => 100); vals[29] = 20; // last bucket is today (partial)
-const model = (over = {}) => M.buildAnalyticsModel({ range: "30d", summary: summaryFor([["homepage", 2920], ["stores", 80]], 3000), trend: trendFor(vals, D.map(() => 70)), states: {}, generatedAt: new Date("2026-10-26T10:00:00Z"), ...over });
+const model = (over = {}) => M.buildAnalyticsModel({ range: "30d", summary: summaryFor([["homepage", 3000]], 3000), trend: trendFor(vals, D.map(() => 70)), states: {}, generatedAt: new Date("2026-10-26T10:00:00Z"), ...over });
 
 test("model: totals reconcile with the summary and the chart", () => {
   const m = model();
   assert.equal(m.totals.website_views, 3000);
   assert.equal(m.pages.reduce((a, p) => a + p.views, 0), 3000);
-  assert.equal(m.pages[0].page, "homepage"); assert.equal(m.pages[0].share, 97.3);
+  assert.equal(m.pages[0].page, "homepage"); assert.equal(m.pages[0].share, 100); // all measured website views in this fixture are homepage views
   assert.equal(m.cmp.website_views.status, "ok"); assert.equal(m.cmp.website_views.change, 43); // (2900 / 2030) - 1, partial day left out
 });
 test("model: a never-recorded collector is 'not measured', not zero", () => {
@@ -149,14 +149,14 @@ test("views: current Analytics renderers escape API strings", () => {
   const m = model({
     summary,
     sources: { total: 5, sources: [{ source: "reddit", visits: 5 }], campaigns: [{ utm_campaign: EVIL, utm_source: EVIL, utm_medium: EVIL, visits: 5 }], previous: null, data_since: "2026-10-06" },
-    health: { generated_at: "2026-10-26T10:00:00Z", timezone: { label: EVIL, boundary: EVIL }, collectors: { page_views: { status: "receiving", first_day: EVIL, last_day: EVIL }, sessions: { status: "quiet" }, attribution: { status: "no_data_yet" }, store_clicks: { status: "receiving" } }, ga4: { detail: EVIL }, retention_days: 90, privacy_exclusions: [EVIL], known_gaps: [EVIL], page_views_before_session_tracking: 0 },
+    health: { generated_at: "2026-10-26T10:00:00Z", timezone: { label: EVIL, boundary: EVIL }, collectors: { page_views: { status: "receiving", first_day: EVIL, last_day: EVIL }, sessions: { status: "quiet" }, attribution: { status: "no_data_yet" } }, ga4: { detail: EVIL }, retention_days: 90, privacy_exclusions: [EVIL], known_gaps: [EVIL], page_views_before_session_tracking: 0 },
     flow: { pages: [{ page: EVIL, entrances: 1, exits: 1, session_events: 1, coverage_pct: 100 }], session_coverage_pct: 100 }
   });
   const html = [V.kpiCards(m), V.sourcesView(m), V.deliverView(m), V.healthView(m), V.pagesView(m, { q: EVIL }), V.pageDetail(m, EVIL), V.signalsView(buildSignals(m), m)].join("");
   assert.ok(!html.includes("<img"), "raw <img> reached the markup");
   assert.ok(!/onerror=alert/.test(html.replace(/&lt;img src=x onerror=alert\(1\)&gt;/g, "")), "event handler attribute reached the markup");
 });
-test("views: visitor-flow and store-click panels render measured details and escape API values", () => {
+test("views: visitor-flow renders measured details and escapes API values", () => {
   const flow = {
     status: "ok", visits: 25, multi_page_visits: 10, single_page_visits: 15,
     min_visits: 20, events_used: 25, events_capped: false, session_coverage_pct: 60,
@@ -167,30 +167,21 @@ test("views: visitor-flow and store-click panels render measured details and esc
     journeys: [{ path: ["homepage", "toolkit"], truncated: false, visits: 4 }],
     pages: [],
   };
-  const store = {
-    total: 8, outbound_total: 6, unique_sessions: 5, store_page_views: 20, product_card_clicks: 4,
-    by_destination: [{ destination: "redbubble", clicks: 3, unique_sessions: 2, top_source: "store_grid" }],
-    sources: [{ source_placement: "store_grid", clicks: 4 }],
-    previous: { total: 5 }, data_since: "2026-10-01",
-  };
-  const m = model({ flow, store });
-  const flowHtml = V.flowView(m), storeHtml = V.storeView(m);
+  const m = model({ flow });
+  const flowHtml = V.flowView(m);
   assert.ok(flowHtml.includes("Home") && flowHtml.includes("Creative Toolkit"));
   assert.ok(flowHtml.includes("Most common visitor journeys") && flowHtml.includes("60%"));
-  assert.ok(storeHtml.includes("Redbubble") && storeHtml.includes("6</b> outbound store clicks"));
-  assert.ok(storeHtml.includes("Store product cards") && storeHtml.includes("product-card clicks"));
   const report = buildFullReport(m), csv = buildCsv(m);
-  assert.ok(report.includes("VISITOR FLOW") && report.includes("Redbubble") && report.includes("Outbound store clicks"));
-  assert.ok(csv.includes("VISITOR JOURNEYS") && csv.includes("homepage -> toolkit") && csv.includes("store_grid"));
+  assert.ok(report.includes("VISITOR FLOW") && !report.includes("Boztik Stores"));
+  assert.ok(csv.includes("VISITOR JOURNEYS") && csv.includes("homepage -> toolkit"));
+  assert.ok(!csv.includes("STORE CLICKS") && !csv.includes("Boztik Stores"));
   const hostile = model({
     flow: { ...flow, entries: [{ page: EVIL, visits: 1 }], journeys: [{ path: [EVIL, "toolkit"], visits: 1 }] },
-    store: { ...store, by_destination: [{ destination: EVIL, clicks: 1, unique_sessions: 1, top_source: EVIL }], sources: [{ source_placement: EVIL, clicks: 1 }] },
   });
-  const safe = V.flowView(hostile) + V.storeView(hostile);
-  assert.ok(!safe.includes("<img"), "raw API markup reached the visitor/store panels");
+  const safe = V.flowView(hostile);
+  assert.ok(!safe.includes("<img"), "raw API markup reached the visitor panel");
   assert.ok(safe.includes("&lt;img"), "hostile text should be rendered as text");
 });
-
 test("views: sort puts null last in both directions; paginate clamps; filter is case-insensitive", () => {
   const rows = [{ label: "B", page: "b", views: 5, cmp: { change: null } }, { label: "A", page: "a", views: 5, cmp: { change: 10 } }, { label: "C", page: "c", views: 9, cmp: { change: -5 } }];
   assert.deepEqual(V.sortPages(rows, "change", "desc").map(r => r.label), ["A", "C", "B"]);

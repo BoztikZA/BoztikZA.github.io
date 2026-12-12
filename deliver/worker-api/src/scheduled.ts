@@ -21,6 +21,30 @@ export async function cleanupLearningEmailRecords(env: Env, now = Math.floor(Dat
   ]);
 }
 
+/**
+ * One-time removal of images uploaded by the retired Store Promotions feature.
+ * The promotions/ prefix was exclusively written by that feature; client delivery
+ * files and Learning assets use separate keys and are never touched.
+ *
+ * Delete at most 1,000 objects per maintenance tick. The marker is written only
+ * after the prefix is empty, so an interrupted run safely resumes next tick.
+ */
+export async function purgeRetiredStorePromotionObjects(env: Env): Promise<number> {
+  const markerKey = "_system/maintenance/retired-store-promotions-v1";
+  const completed = await env.DB.prepare("SELECT value FROM settings WHERE key = ?").bind(markerKey).first<{ value: string }>();
+  if (completed) return 0;
+
+  const page = await env.BUCKET.list({ prefix: "promotions/", limit: 1000 });
+  const keys = page.objects.map(object => object.key);
+  if (keys.length) await env.BUCKET.delete(keys);
+
+  if (!page.truncated) {
+    await env.DB.prepare("INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)")
+      .bind(markerKey, "completed", Math.floor(Date.now() / 1000)).run();
+  }
+  return keys.length;
+}
+
 /** The minute cron assigns :05, :15 ... :55 exclusively to Discover; Spotlight uses the other non-maintenance minutes. */
 export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
   if (event.cron === "* * * * *") {
@@ -45,6 +69,13 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     }
     // The */10 trigger owns maintenance at these minutes. The overlapping minute trigger must do nothing.
     return;
+  }
+  try {
+    const removed = await purgeRetiredStorePromotionObjects(env);
+    if (removed) console.log("retired Store Promotions R2 objects removed", removed);
+  } catch (error) {
+    // Do not block Deliver, Spotlight or Learning maintenance; retry on the next 10-minute tick.
+    console.error("retired Store Promotions R2 cleanup failed", error);
   }
   const report = await runMaintenance(env);
   try { const rotation = await rotateSpotlightFeature(env); if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation)); }

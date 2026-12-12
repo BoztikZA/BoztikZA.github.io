@@ -349,7 +349,7 @@ export async function recordShare(env: Env, id: string, method: string, ctx: Exe
 // Lessons, exams and learner dashboards are never counted.
 // "toolkit" = creative-toolkit.html. js/pageview.js has always sent it, but it was missing from this
 // allow-list, so those page views were silently dropped (recordPageView returns false for unknown keys).
-export const PAGE_KEYS = ["homepage", "stores", "portfolio", "tools", "toolkit", "guides", "about", "support", "contact", "services", "deliver", "spotlight", "spotlight_submit", "learning", "learning_course", "learning_resource", "discover"] as const;
+export const PAGE_KEYS = ["homepage", "portfolio", "tools", "toolkit", "guides", "about", "support", "contact", "services", "deliver", "spotlight", "spotlight_submit", "learning", "learning_course", "learning_resource", "discover"] as const;
 
 /** Records one public page view. Returns whether it was COUNTED.
  *  - Unknown page keys are never counted.
@@ -787,179 +787,6 @@ export async function getDeliveryDailySeries(env: Env, id: string, days = 30): P
   return labels.map((label) => ({ label, views: by.get(label)?.views ?? 0, downloads: by.get(label)?.downloads ?? 0 }));
 }
 
-/** Aggregated store-link click statistics for the Command Centre Stores
- *  Analytics tab. Bucketing follows the site's existing analytics timezone
- *  convention (ANALYTICS_UTC_OFFSET_MINUTES, default SAST/UTC+2). */
-export async function getStoreClickSummary(env: Env, input: WindowInput | PeriodWindow): Promise<StoreClickSummary> {
-  const w = asWindow(env, input);
-  const key = w.key;
-  const offset = utcOffsetSeconds(env);
-  // ROOT-CAUSE FIX: the old series query bound (offset, start, now) against a clause that referenced ?1/?2, so
-  // the offset was compared with created_at and D1 rejected the extra parameter => the Store card showed an error.
-  // Every query now numbers its own placeholders explicitly.
-  const clause = (n: number) => (w.startTs === null ? `created_at <= ?${n}` : `created_at >= ?${n} AND created_at <= ?${n + 1}`);
-  const bind = w.startTs === null ? [w.endTs] : [w.startTs, w.endTs];
-  const STORE_PAGE_PLACEMENTS = "('store_grid','stores')";
-
-  const [destRows, seriesRows, sourceRows, totalSessions, firstEvent, lastEvent, storePageClicks, storeViews, prevRows, prevStoreViews] = await Promise.all([
-    env.DB.prepare(`SELECT destination, COUNT(*) AS clicks, COUNT(DISTINCT session_id) AS unique_sessions FROM store_clicks WHERE ${clause(1)} GROUP BY destination`)
-      .bind(...bind).all<StoreClickDestinationRow>(),
-    env.DB.prepare(
-      `SELECT strftime('%Y-%m-%d', datetime(created_at + ?1, 'unixepoch')) AS day, destination, COUNT(*) AS clicks
-         FROM store_clicks WHERE ${clause(2)} GROUP BY day, destination`,
-    ).bind(offset, ...bind).all<StoreClickSeriesPoint>(),
-    env.DB.prepare(`SELECT destination, source_placement, COUNT(*) AS clicks FROM store_clicks WHERE ${clause(1)} GROUP BY destination, source_placement`)
-      .bind(...bind).all<{ destination: string; source_placement: string; clicks: number }>(),
-    env.DB.prepare(`SELECT COUNT(DISTINCT session_id) AS n FROM store_clicks WHERE ${clause(1)}`).bind(...bind).first<{ n: number }>(),
-    env.DB.prepare("SELECT MIN(created_at) AS created_at FROM store_clicks").first<{ created_at: number | null }>(),
-    env.DB.prepare("SELECT MAX(created_at) AS created_at FROM store_clicks").first<{ created_at: number | null }>(),
-    env.DB.prepare(`SELECT destination, COUNT(*) AS clicks FROM store_clicks WHERE ${clause(1)} AND source_placement IN ${STORE_PAGE_PLACEMENTS} GROUP BY destination`)
-      .bind(...bind).all<{ destination: string; clicks: number }>(),
-    w.since === null
-      ? env.DB.prepare("SELECT COALESCE(SUM(views), 0) AS v FROM page_analytics WHERE page = 'stores'").first<{ v: number }>()
-      : env.DB.prepare("SELECT COALESCE(SUM(views), 0) AS v FROM page_analytics WHERE page = 'stores' AND day >= ?1 AND day <= ?2").bind(w.since, w.until).first<{ v: number }>(),
-    w.previous
-      ? env.DB.prepare("SELECT destination, COUNT(*) AS clicks FROM store_clicks WHERE created_at >= ?1 AND created_at <= ?2 GROUP BY destination").bind(w.previous.startTs, w.previous.endTs).all<{ destination: string; clicks: number }>()
-      : Promise.resolve(null),
-    w.previous
-      ? env.DB.prepare("SELECT COALESCE(SUM(views), 0) AS v FROM page_analytics WHERE page = 'stores' AND day >= ?1 AND day <= ?2").bind(w.previous.since, w.previous.until).first<{ v: number }>()
-      : Promise.resolve(null),
-  ]);
-
-  const byDestination = new Map<string, { clicks: number; unique_sessions: number }>();
-  for (const r of destRows.results) byDestination.set(r.destination, { clicks: r.clicks, unique_sessions: r.unique_sessions });
-  const storePageByDest = new Map(storePageClicks.results.map(r => [r.destination, r.clicks]));
-
-  // Top placement per destination (ties broken alphabetically so the answer is stable).
-  const topSourceByDestination = new Map<string, string>();
-  const best = new Map<string, number>();
-  for (const r of [...sourceRows.results].sort((a, b) => a.source_placement.localeCompare(b.source_placement))) {
-    if (r.clicks > (best.get(r.destination) ?? 0)) { best.set(r.destination, r.clicks); topSourceByDestination.set(r.destination, r.source_placement); }
-  }
-
-  // One label per local calendar day from the window start (or the first recorded click for "all") to its end.
-  const dayLabels: string[] = [];
-  const firstLabel = w.since ?? (firstEvent?.created_at != null ? localDay(env, firstEvent.created_at) : w.until);
-  const spanDays = Math.min(MAX_CUSTOM_RANGE_DAYS, Math.max(1, dayDiff(firstLabel, w.until) + 1));
-  for (let d = spanDays - 1; d >= 0; d--) dayLabels.push(addDays(w.until, -d));
-
-  const clicksByDayDest = new Map<string, number>();
-  for (const r of seriesRows.results) clicksByDayDest.set(`${r.day}|${r.destination}`, r.clicks);
-  const series: StoreClickSeriesPoint[] = [];
-  for (const day of dayLabels) for (const destination of STORE_CLICK_DESTINATIONS) {
-    series.push({ day, destination, clicks: clicksByDayDest.get(`${day}|${destination}`) ?? 0 });
-  }
-
-  const by_destination = STORE_CLICK_DESTINATIONS.map(destination => {
-    const row = byDestination.get(destination);
-    return {
-      destination,
-      clicks: row?.clicks ?? 0,
-      unique_sessions: row?.unique_sessions ?? 0,
-      top_source: topSourceByDestination.get(destination) ?? null,
-      store_page_clicks: storePageByDest.get(destination) ?? 0,
-    };
-  });
-
-  const sourceTotals = new Map<string, number>();
-  for (const r of sourceRows.results) sourceTotals.set(r.source_placement, (sourceTotals.get(r.source_placement) ?? 0) + r.clicks);
-  const sources: StoreClickSourceRow[] = [];
-  for (const [source_placement, clicks] of sourceTotals) sources.push({ source_placement, clicks });
-  sources.sort((a, b) => b.clicks - a.clicks || a.source_placement.localeCompare(b.source_placement));
-
-  const sumOutbound = (rows: Array<{ destination: string; clicks: number }>) => rows.filter(r => STORE_OUTBOUND.includes(r.destination)).reduce((t, r) => t + r.clicks, 0);
-  const total = destRows.results.reduce((sum, r) => sum + r.clicks, 0);
-  return {
-    period: { key, since: w.since, until: w.until },
-    total,
-    outbound_total: sumOutbound(destRows.results),
-    unique_sessions: totalSessions?.n ?? 0,
-    by_destination,
-    series,
-    sources,
-    store_page_views: storeViews?.v ?? 0,
-    product_card_clicks: sourceRows.results.filter(r => r.source_placement === "store_grid").reduce((t, r) => t + r.clicks, 0),
-    previous: w.previous && prevRows ? {
-      since: w.previous.since, until: w.previous.until,
-      total: prevRows.results.reduce((t, r) => t + r.clicks, 0),
-      outbound_total: sumOutbound(prevRows.results),
-      store_page_views: prevStoreViews?.v ?? 0,
-    } : null,
-    data_since: firstEvent?.created_at != null ? localDay(env, firstEvent.created_at) : null,
-    last_event_at: lastEvent?.created_at != null ? iso(lastEvent.created_at) : null,
-  };
-}
-
-/* -----------------------------------------------------------------------------
-   Store-link clicks (Command Centre -> Stores Analytics)
-   ---------------------------------------------------------------------------- */
-
-export const STORE_CLICK_DESTINATIONS = ["boztik_store", "redbubble", "teepublic", "kofi"] as const;
-export type StoreClickDestination = (typeof STORE_CLICK_DESTINATIONS)[number];
-
-export interface StoreClickInput {
-  event_id: string;
-  destination: StoreClickDestination;
-  source_placement: string;
-  session_id: string;
-  event_version: number;
-}
-
-export interface StoreClickDestinationRow {
-  destination: string;
-  clicks: number;
-  unique_sessions: number;
-  top_source: string | null;
-  /** Clicks whose placement is the Store page itself (store_grid / stores) — numerator for Store-page click-through. */
-  store_page_clicks: number;
-}
-
-export interface StoreClickSeriesPoint {
-  day: string;
-  destination: string;
-  clicks: number;
-}
-
-export interface StoreClickSourceRow {
-  source_placement: string;
-  clicks: number;
-}
-
-/** Destinations that leave Boztik. "boztik_store" is an internal link to the Store page, not an outbound store click. */
-export const STORE_OUTBOUND: string[] = ["redbubble", "teepublic", "kofi"];
-
-export interface StoreClickSummary {
-  period: { key: SummaryPeriod | "custom"; since: string | null; until: string };
-  total: number;
-  /** Clicks to Redbubble + TeePublic + Ko-fi (leaves Boztik). A click is NOT a purchase. */
-  outbound_total: number;
-  /** Public Boztik Stores page views (first-party counter) in the same window — the denominator for click-through. */
-  store_page_views: number;
-  /** Clicks on product / release cards inside the Store page grid. */
-  product_card_clicks: number;
-  previous: { since: string; until: string; total: number; outbound_total: number; store_page_views: number } | null;
-  last_event_at: string | null;
-  unique_sessions: number;
-  by_destination: StoreClickDestinationRow[];
-  series: StoreClickSeriesPoint[];
-  sources: StoreClickSourceRow[];
-  data_since: string | null;
-}
-
-/** Records one store-link click. Idempotent: re-sending the same event_id is
- *  a no-op because event_id is the primary key. Returns whether the event was
- *  newly counted. */
-export async function recordStoreClick(env: Env, click: StoreClickInput): Promise<boolean> {
-  const result = await env.DB.prepare(
-    `INSERT OR IGNORE INTO store_clicks
-       (event_id, destination, source_placement, session_id, event_version, created_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6)`,
-  )
-    .bind(click.event_id, click.destination, click.source_placement, click.session_id, click.event_version, nowSec())
-    .run();
-  return (result.meta.changes ?? 0) > 0;
-}
-
 /* -----------------------------------------------------------------------------
    Creative Toolkit store referrals (aggregate-only; no visitor/session rows)
    ----------------------------------------------------------------------------- */
@@ -1198,7 +1025,6 @@ export interface AnalyticsHealth {
     page_views: { status: CollectorStatus; first_day: string | null; last_day: string | null };
     sessions: { status: CollectorStatus; first_at: string | null; last_at: string | null };
     attribution: { status: CollectorStatus; first_at: string | null; last_at: string | null };
-    store_clicks: { status: CollectorStatus; first_at: string | null; last_at: string | null };
   };
   ga4: { status: "not_connected"; detail: string };
   page_views_before_session_tracking: number;
@@ -1213,17 +1039,16 @@ const collectorStatus = (last: number | null, now: number): CollectorStatus => (
 
 export async function getAnalyticsHealth(env: Env): Promise<AnalyticsHealth> {
   const now = nowSec();
-  const [pv, se, ts, sc] = await Promise.all([
+  const [pv, se, ts] = await Promise.all([
     env.DB.prepare("SELECT MIN(day) AS first_day, MAX(day) AS last_day FROM page_analytics").first<{ first_day: string | null; last_day: string | null }>(),
     env.DB.prepare("SELECT MIN(seen_at) AS first_at, MAX(seen_at) AS last_at FROM page_session_events").first<{ first_at: number | null; last_at: number | null }>(),
     env.DB.prepare("SELECT MIN(seen_at) AS first_at, MAX(seen_at) AS last_at FROM traffic_source_visits").first<{ first_at: number | null; last_at: number | null }>(),
-    env.DB.prepare("SELECT MIN(created_at) AS first_at, MAX(created_at) AS last_at FROM store_clicks").first<{ first_at: number | null; last_at: number | null }>(),
   ]);
   const lastDayTs = pv?.last_day ? Math.floor(Date.parse(`${pv.last_day}T23:59:59Z`) / 1000) - utcOffsetSeconds(env) : null;
   const before = se?.first_at != null
     ? (await env.DB.prepare("SELECT COALESCE(SUM(views), 0) AS v FROM page_analytics WHERE day < ?1").bind(localDay(env, se.first_at)).first<{ v: number }>())?.v ?? 0
     : (await env.DB.prepare("SELECT COALESCE(SUM(views), 0) AS v FROM page_analytics").first<{ v: number }>())?.v ?? 0;
-  const lasts = [se?.last_at, ts?.last_at, sc?.last_at].filter((v): v is number => typeof v === "number");
+  const lasts = [se?.last_at, ts?.last_at].filter((v): v is number => typeof v === "number");
   const lastEvent = lasts.length ? Math.max(...lasts) : null;
   const iso0 = (v: number | null | undefined) => (v == null ? null : iso(v));
 
@@ -1232,8 +1057,6 @@ export async function getAnalyticsHealth(env: Env): Promise<AnalyticsHealth> {
   else gaps.push(`Visitor paths exist only from ${localDay(env, se.first_at)}. ${before.toLocaleString("en-US")} page views counted before that date have no path data.`);
   if (ts?.first_at == null) gaps.push("No traffic-source visit has ever been stored, so every source count is zero because nothing was recorded, not because there were no sources.");
   else gaps.push(`Traffic sources were first recorded on ${localDay(env, ts.first_at)}; earlier visits have no source and are not estimated.`);
-  if (sc?.first_at == null) gaps.push("No Store click has ever been stored.");
-  else gaps.push(`Store clicks were first recorded on ${localDay(env, sc.first_at)}.`);
   gaps.push("Page views are daily totals (no time of day) for the whole history; only session, source and click events have exact timestamps.");
   gaps.push("A page view is a counted page load, not a person. Reloads and returning visitors count again.");
 
@@ -1245,7 +1068,6 @@ export async function getAnalyticsHealth(env: Env): Promise<AnalyticsHealth> {
       page_views: { status: collectorStatus(lastDayTs, now), first_day: pv?.first_day ?? null, last_day: pv?.last_day ?? null },
       sessions: { status: collectorStatus(se?.last_at ?? null, now), first_at: iso0(se?.first_at), last_at: iso0(se?.last_at) },
       attribution: { status: collectorStatus(ts?.last_at ?? null, now), first_at: iso0(ts?.first_at), last_at: iso0(ts?.last_at) },
-      store_clicks: { status: collectorStatus(sc?.last_at ?? null, now), first_at: iso0(sc?.first_at), last_at: iso0(sc?.last_at) },
     },
     ga4: { status: "not_connected", detail: "No GA4 Data API credentials are configured on the Worker. GA4 numbers are never estimated or shown as zero." },
     page_views_before_session_tracking: before,
@@ -1283,12 +1105,11 @@ export interface TrendBucket {
   website_views: number | null;
   deliver_views: number | null;
   deliver_downloads: number | null;
-  store_clicks: number | null;
   /** Deliveries created that are still on record (a deleted delivery's row is removed, so this can undercount). */
   new_deliveries: number | null;
 }
-export type TrendMetric = "website_views" | "deliver_views" | "deliver_downloads" | "store_clicks" | "new_deliveries";
-export const TREND_METRICS: TrendMetric[] = ["website_views", "deliver_views", "deliver_downloads", "store_clicks", "new_deliveries"];
+export type TrendMetric = "website_views" | "deliver_views" | "deliver_downloads" | "new_deliveries";
+export const TREND_METRICS: TrendMetric[] = ["website_views", "deliver_views", "deliver_downloads", "new_deliveries"];
 export type TrendTotals = Record<TrendMetric, number | null>;
 
 export interface AnalyticsTrend {
@@ -1302,7 +1123,6 @@ export interface AnalyticsTrend {
   coverage: {
     website_views: { since: string | null; basis: "page_analytics" | "session_events"; session_coverage_pct: number | null };
     deliver: { since: string | null };
-    store_clicks: { since: string | null };
     new_deliveries: { since: string | null };
   };
   /** Sum of the measured buckets, so the chart can be reconciled with the summary endpoint. */
@@ -1315,10 +1135,10 @@ export interface AnalyticsTrend {
   truncated: boolean;
 }
 
-const emptyBucket = (start: string): TrendBucket => ({ start, partial: false, future: false, website_views: null, deliver_views: null, deliver_downloads: null, store_clicks: null, new_deliveries: null });
+const emptyBucket = (start: string): TrendBucket => ({ start, partial: false, future: false, website_views: null, deliver_views: null, deliver_downloads: null, new_deliveries: null });
 
 /** Counts rows per local bucket. `table`/`col` come from this fixed whitelist, never from user input. */
-async function countPerBucket(env: Env, table: "page_session_events" | "store_clicks" | "deliveries", col: "seen_at" | "created_at", fmt: "%Y-%m-%d" | "%Y-%m-%dT%H", startTs: number, endTs: number): Promise<Map<string, number>> {
+async function countPerBucket(env: Env, table: "page_session_events" | "deliveries", col: "seen_at" | "created_at", fmt: "%Y-%m-%d" | "%Y-%m-%dT%H", startTs: number, endTs: number): Promise<Map<string, number>> {
   const rows = (await env.DB.prepare(
     `SELECT strftime('${fmt}', datetime(${col} + ?1, 'unixepoch')) AS b, COUNT(*) AS n FROM ${table} WHERE ${col} >= ?2 AND ${col} <= ?3 GROUP BY b`,
   ).bind(utcOffsetSeconds(env), startTs, endTs).all<{ b: string; n: number }>()).results;
@@ -1333,17 +1153,15 @@ export async function getAnalyticsTrend(env: Env, input: WindowInput | PeriodWin
   const offset = utcOffsetSeconds(env);
 
   // ---- when did each collector start? (a bucket before this is "not measured")
-  const [pvFirst, dmFirst, delFirst, scFirst, evFirst] = await Promise.all([
+  const [pvFirst, dmFirst, delFirst, evFirst] = await Promise.all([
     env.DB.prepare("SELECT MIN(day) AS d FROM page_analytics").first<{ d: string | null }>(),
     env.DB.prepare("SELECT MIN(day) AS d FROM delivery_daily_metrics").first<{ d: string | null }>(),
     env.DB.prepare("SELECT MIN(created_at) AS t FROM deliveries").first<{ t: number | null }>(),
-    env.DB.prepare("SELECT MIN(created_at) AS t FROM store_clicks").first<{ t: number | null }>(),
     env.DB.prepare("SELECT MIN(seen_at) AS t FROM page_session_events").first<{ t: number | null }>(),
   ]);
   const firstDeliveryDay = delFirst?.t != null ? localDay(env, delFirst.t) : null;
   const deliverSince = [dmFirst?.d ?? null, firstDeliveryDay].filter((d): d is string => !!d).sort()[0] ?? null;
   const websiteSince = pvFirst?.d ?? null;
-  const storeSince = scFirst?.t != null ? localDay(env, scFirst.t) : null;
   const sessionSince = evFirst?.t != null ? localDay(env, evFirst.t) : null;
 
   // ---- the bucket labels for the current window (and the comparison window, index-aligned)
@@ -1356,7 +1174,7 @@ export async function getAnalyticsTrend(env: Env, input: WindowInput | PeriodWin
     return out;
   };
   // "all" starts at the earliest day any collector has data for.
-  const earliest = [websiteSince, deliverSince, storeSince, sessionSince].filter((d): d is string => !!d).sort()[0] ?? w.until;
+  const earliest = [websiteSince, deliverSince, sessionSince].filter((d): d is string => !!d).sort()[0] ?? w.until;
   const since = w.since ?? earliest;
   const labels = labelsFor(since, w.until);
   const prevLabels = w.previous ? labelsFor(hourly ? w.previous.since : addDays(w.previous.until, -(labels.length - 1)), w.previous.until) : null;
@@ -1367,8 +1185,7 @@ export async function getAnalyticsTrend(env: Env, input: WindowInput | PeriodWin
 
   const fill = async (ls: string[]): Promise<{ buckets: TrendBucket[]; pageViewsByDay: Map<string, number> }> => {
     const [a, b] = [ls[0]!.slice(0, 10), ls[ls.length - 1]!.slice(0, 10)];
-    const [store, created, events, pageDaily, deliverDaily, deliverHourly] = await Promise.all([
-      countPerBucket(env, "store_clicks", "created_at", fmt, spanStart(ls), spanEnd(ls)),
+    const [created, events, pageDaily, deliverDaily, deliverHourly] = await Promise.all([
       countPerBucket(env, "deliveries", "created_at", fmt, spanStart(ls), spanEnd(ls)),
       hourly ? countPerBucket(env, "page_session_events", "seen_at", fmt, spanStart(ls), spanEnd(ls)) : Promise.resolve(new Map<string, number>()),
       env.DB.prepare("SELECT day, COALESCE(SUM(views),0) AS v FROM page_analytics WHERE day >= ?1 AND day <= ?2 GROUP BY day").bind(a, b).all<{ day: string; v: number }>(),
@@ -1398,7 +1215,6 @@ export async function getAnalyticsTrend(env: Env, input: WindowInput | PeriodWin
         if (websiteSince !== null && day >= websiteSince) bk.website_views = pv.get(day) ?? 0;
         if (deliverOk) { bk.deliver_views = dd.get(day)?.v ?? 0; bk.deliver_downloads = dd.get(day)?.d ?? 0; }
       }
-      if (storeSince !== null && day >= storeSince) bk.store_clicks = store.get(start) ?? 0;
       if (firstDeliveryDay !== null && day >= firstDeliveryDay) bk.new_deliveries = created.get(start) ?? 0;
       return bk;
     });
@@ -1449,7 +1265,6 @@ export async function getAnalyticsTrend(env: Env, input: WindowInput | PeriodWin
     coverage: {
       website_views: hourly ? { since: sessionSince, basis: "session_events", session_coverage_pct: sessionCoveragePct } : { since: websiteSince, basis: "page_analytics", session_coverage_pct: null },
       deliver: { since: deliverSince },
-      store_clicks: { since: storeSince },
       new_deliveries: { since: firstDeliveryDay },
     },
     totals: { current: totalOf(cur.buckets), previous: prev ? totalOf(prev.buckets) : null },

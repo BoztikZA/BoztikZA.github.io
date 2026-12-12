@@ -29,7 +29,7 @@ export function buildCsv(model, { generatedAt = new Date() } = {}) {
   L.push(row(["Previous period", model.previous ? `${model.previous.since} to ${model.previous.until}` : "none"]));
   L.push(row(["Granularity", model.granularity === "hour" ? "hourly" : "daily"]));
   L.push(row(["Timezone", model.timezone?.label ?? ""]));
-  L.push(row(["Note", "Empty cell = not measured (never zero). Page views are counted page loads, not people. Website, Deliver and Store numbers are separate counters and are not added together."]));
+  L.push(row(["Note", "Empty cell = not measured (never zero). Page views are counted page loads, not people. Website and Deliver numbers are separate counters and are not added together."]));
   L.push("");
 
   L.push(row(["SUMMARY"]));
@@ -42,11 +42,11 @@ export function buildCsv(model, { generatedAt = new Date() } = {}) {
 
   if (model.trend) {
     L.push(row(["TREND"]));
-    L.push(row(["Bucket start", "In progress", "Page views", "Deliver views", "Deliver downloads", "Store clicks", "Deliveries created", "Previous bucket start", "Previous page views", "Previous deliver views", "Previous deliver downloads", "Previous store clicks", "Previous deliveries created"]));
+    L.push(row(["Bucket start", "In progress", "Page views", "Deliver views", "Deliver downloads", "Deliveries created", "Previous bucket start", "Previous page views", "Previous deliver views", "Previous deliver downloads", "Previous deliveries created"]));
     model.trend.buckets.forEach((b, i) => {
       if (b.future) return;
       const pb = model.trend.previous_buckets?.[i];
-      L.push(row([b.start, b.partial ? "yes" : "no", b.website_views, b.deliver_views, b.deliver_downloads, b.store_clicks, b.new_deliveries, pb?.start ?? "", pb?.website_views ?? null, pb?.deliver_views ?? null, pb?.deliver_downloads ?? null, pb?.store_clicks ?? null, pb?.new_deliveries ?? null]));
+      L.push(row([b.start, b.partial ? "yes" : "no", b.website_views, b.deliver_views, b.deliver_downloads, b.new_deliveries, pb?.start ?? "", pb?.website_views ?? null, pb?.deliver_views ?? null, pb?.deliver_downloads ?? null, pb?.new_deliveries ?? null]));
     });
     L.push("");
   }
@@ -76,19 +76,6 @@ export function buildCsv(model, { generatedAt = new Date() } = {}) {
     L.push("");
   }
 
-  if (model.store) {
-    L.push(row(["STORE CLICKS"]));
-    L.push(row(["Destination", "Clicks", "Sessions", "Top placement"]));
-    for (const d of model.store.by_destination ?? []) L.push(row([d.destination, d.clicks, d.unique_sessions, d.top_source]));
-    L.push(row(["Total tracked links", model.store.total, model.store.unique_sessions, ""]));
-    L.push(row(["Outbound store clicks", model.store.outbound_total, "", ""]));
-    L.push(row(["Stores page views", model.store.store_page_views, "", ""]));
-    L.push(row(["Store product-card clicks", model.store.product_card_clicks, "", ""]));
-    L.push(row(["Placement", "Clicks"]));
-    for (const placement of model.store.sources ?? []) L.push(row([placement.source_placement, placement.clicks]));
-    L.push("");
-  }
-
   if (model.spotlight) {
     const sp = model.spotlight;
     L.push(row(["SPOTLIGHT LISTINGS"]));
@@ -113,20 +100,18 @@ export function buildCsv(model, { generatedAt = new Date() } = {}) {
 export function buildFullReport(model, { generatedAt = new Date() } = {}) {
   const L = [], line = (s = "") => L.push(s);
   const n = v => (v === null || v === undefined || !Number.isFinite(Number(v)) ? "not measured" : fmtInt(Number(v)));
-  const w = model.website ?? {}, d = model.deliver, t = model.trend, sources = model.sources, s = model.store, f = model.flow;
+  const w = model.website ?? {}, d = model.deliver, t = model.trend, sources = model.sources, f = model.flow;
 
   line("BOZTIK WEBSITE TRAFFIC & PERFORMANCE REPORT");
   line(`Period: ${model.periodLabel || "Selected period"}${model.period?.since ? ` (${model.period.since} to ${model.period.until})` : ""}`);
   if (model.period?.previous) line(`Comparison: ${model.period.previous.since} to ${model.period.previous.until}`);
   line(`Generated: ${stamp(generatedAt)} (local time)`);
   if (model.timezone?.label) line(`Reporting timezone: ${model.timezone.label}`);
-  line("Purpose: understand which public pages attract attention, the traffic sources they receive, tracked store-link clicks and separate Deliver usage.");
+  line("Purpose: understand which public pages attract attention, the traffic sources they receive, visitor journeys and separate Deliver usage.");
 
   line(); line("1. EXECUTIVE SUMMARY");
   line(`- Page views (counted page loads): ${n(w.total)} (not unique people).`);
   line(`- Most-viewed page: ${model.top ? `${model.top.label} — ${fmtInt(model.top.views)} views (${model.top.share ?? "—"}% of counted page views)` : "No page recorded"}.`);
-  line(`- Tracked store-link activations: ${n(model.totals?.store_clicks)} (includes internal Boztik Stores links).`);
-  line(`- Outbound clicks to Redbubble, TeePublic and Ko-fi: ${n(model.store?.outbound_total)} (not purchases).`);
   line(`- Private Deliver views: ${d?.available ? fmtInt(d.totals.views) : "not available"} (separate counter; not website page views).`);
 
   line(); line("2. WEBSITE PAGE PERFORMANCE");
@@ -145,23 +130,12 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
     line("- Attribution uses the referrer hostname. Hidden referrers and visits without a referrer are grouped as Direct / unknown; this is not proof someone typed the address.");
   }
 
-  line(); line("4. TRACKED STORE-LINK CLICKS");
-  if (!s) line("- Store-click data is unavailable.");
-  else {
-    line(`- All tracked link activations: ${fmtInt(s.total)} (includes internal Boztik Stores navigation).`);
-    line(`- Outbound store clicks: ${fmtInt(s.outbound_total)}; sessions with a click: ${fmtInt(s.unique_sessions)}.`);
-    line(`- Stores page views: ${fmtInt(s.store_page_views)}; product-card clicks: ${fmtInt(s.product_card_clicks)}.`);
-    for (const row of s.by_destination ?? []) line(`- ${row.destination}: ${fmtInt(row.clicks)} clicks from ${fmtInt(row.unique_sessions)} sessions; top placement: ${row.top_source || "not recorded"}.`);
-    if (s.sources?.length) line("- Clicks by placement: " + s.sources.map(row => `${row.source_placement} ${fmtInt(row.clicks)}`).join("; ") + ".");
-  }
-  line("- Link activations are not completed purchases or revenue.");
-  
-  line(); line("5. VISITOR FLOW (anonymous recorded sessions)");
+  line(); line("4. VISITOR FLOW (anonymous recorded sessions)");
   if (!f) line("- Visitor-flow data is unavailable.");
   else {
     line(`- Recorded visits: ${fmtInt(f.visits)}; multi-page visits: ${fmtInt(f.multi_page_visits)}; single-page visits: ${fmtInt(f.single_page_visits)}.`);
     line(`- Session coverage: ${f.session_coverage_pct == null ? "not measured" : `${f.session_coverage_pct}%`} of counted page views.`);
-    const names = { homepage: "Home", stores: "Stores", deliver: "Deliver", services: "Services", portfolio: "Portfolio", toolkit: "Creative Toolkit", tools: "Tools", guides: "Guides", about: "About", support: "Support", contact: "Contact", spotlight: "Spotlight" };
+    const names = { homepage: "Home", deliver: "Deliver", services: "Services", portfolio: "Portfolio", toolkit: "Creative Toolkit", tools: "Tools", guides: "Guides", about: "About", support: "Support", contact: "Contact", spotlight: "Spotlight" };
     const label = key => names[key] || key;
     if (f.entries?.length) line("- Recorded entry pages: " + f.entries.slice(0, 8).map(row => `${label(row.page)} ${fmtInt(row.visits)}`).join("; ") + ".");
     if (f.exits?.length) line("- Last page observed: " + f.exits.slice(0, 8).map(row => `${label(row.page)} ${fmtInt(row.visits)}`).join("; ") + ".");
@@ -174,7 +148,7 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
     if (f.events_capped) line("- The Worker event safety cap was reached; flow results use a capped sample.");
     if (f.session_data_since) line(`- Visitor-path collection began: ${f.session_data_since}.`);
   }
-  line(); line("6. SPOTLIGHT LISTING PERFORMANCE (SEPARATE FIRST-PARTY COUNTERS)");
+  line(); line("5. SPOTLIGHT LISTING PERFORMANCE (SEPARATE FIRST-PARTY COUNTERS)");
   const sp = model.spotlight;
   if (!sp) line("- Spotlight listing analytics are unavailable for this reporting window.");
   else {
@@ -202,7 +176,7 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
     if ((sp.profiles ?? []).length >= 200) line("- The profile list reached the API's 200-profile cap; older listings beyond that cap are not represented in this report.");
   }
 
-  line(); line("7. DELIVER ACTIVITY (SEPARATE SYSTEM)");
+  line(); line("6. DELIVER ACTIVITY (SEPARATE SYSTEM)");
   if (!d?.available) line("- Deliver activity is unavailable for this period.");
   else {
     line(`- Views: ${fmtInt(d.totals.views)}; downloads: ${fmtInt(d.totals.downloads)}; shares: ${fmtInt(d.totals.shares)}; active deliveries: ${fmtInt(d.totals.active)}.`);
@@ -213,7 +187,7 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
     line("- Deliver views are private delivery-page or direct-image loads. They are not added to public website page views.");
   }
 
-  line(); line("8. TREND (like-for-like) — DAILY TRAFFIC & ACTIVITY");
+  line(); line("7. TREND (like-for-like) — DAILY TRAFFIC & ACTIVITY");
   if (!t?.buckets?.length) line("- Trend data is unavailable.");
   else {
     line(`- Bucket granularity: ${model.granularity === "hour" ? "hourly" : "daily"}.`);
@@ -226,36 +200,33 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
         : comparisonNote(c, { noun: meta.unit, today: model.granularity === "hour" }) || "comparison unavailable";
       line(`- ${meta.label}: ${n(total)}; ${comparison}.`);
     }
-    t.buckets.filter(b => !b.future).forEach(b => line(`- ${b.start}${b.partial ? " (in progress)" : ""}: page views ${n(b.website_views)}; Deliver views ${n(b.deliver_views)}; downloads ${n(b.deliver_downloads)}; store clicks ${n(b.store_clicks)}.`));
+    t.buckets.filter(b => !b.future).forEach(b => line(`- ${b.start}${b.partial ? " (in progress)" : ""}: page views ${n(b.website_views)}; Deliver views ${n(b.deliver_views)}; downloads ${n(b.deliver_downloads)}.`));
     line("- Null / not measured values are deliberately not treated as zero. The final in-progress bucket is included as partial data.");
   }
 
-  line(); line("9. WHAT STANDS OUT");
+  line(); line("8. WHAT STANDS OUT");
   const signals = buildSignals(model);
   if (!signals.length) line("- No pattern crossed the dashboard's reporting thresholds.");
   else signals.forEach(x => line(`- [${x.level.toUpperCase()}] ${x.title}: ${x.detail}`));
 
-  line(); line("10. DATA HEALTH & LIMITATIONS");
+  line(); line("9. DATA HEALTH & LIMITATIONS");
   if (model.limited) line("- Limited mode: the deployed Worker does not provide the selected reporting range; some sections may only show the fixed 30-day page counter.");
   if (f) line(`- Visitor-flow coverage: ${f.session_coverage_pct === null ? "not measured" : `${f.session_coverage_pct}%`}; this is a subset of page views, not every page load.`);
   if (model.website?.dataSince) line(`- Website page-view collection began: ${model.website.dataSince}.`);
-  if (s?.data_since) line(`- Store-click collection began: ${s.data_since}.`);
   if (model.health) {
     const c = model.health.collectors || {};
-    for (const [key, label] of [["page_views", "Page views"], ["sessions", "Session events"], ["attribution", "Traffic sources"], ["store_clicks", "Store clicks"]]) {
+    for (const [key, label] of [["page_views", "Page views"], ["sessions", "Session events"], ["attribution", "Traffic sources"]]) {
       if (c[key]?.status) line(`- ${label} collector: ${c[key].status}.`);
     }
     (model.health.known_gaps || []).forEach(x => line(`- Tracking note: ${x}`));
   }
   line("- Page views count page loads, not unique people. Session journeys use anonymous first-party events and cover only the measured share shown above.");
-  line("- Store clicks measure outbound link activation, not purchases. The report does not infer sales, revenue, bounce rate, unique visitors or engagement time.");
-  line("- Website, store-click and Deliver counters are separate measures and must not be added together.");
+  line("- Website and Deliver counters are separate measures and must not be added together.");
 
-  line(); line("11. ANALYSIS GUIDE");
+  line(); line("10. ANALYSIS GUIDE");
   line("- Identify the strongest entry pages and whether recorded visitors continue to another page or leave.");
   line("- Look for high-view pages with few onward transitions, and pages that repeatedly appear as exits.");
   line("- Compare Reddit/search/social/referral traffic with the pages and journeys that follow.");
-  line("- Assess which storefront destinations and page placements attract the most outbound clicks.");
   line("- Distinguish measured patterns from missing session coverage; do not infer purchases or visitor identity.");
   line("- Recommend only changes supported by the observed traffic, with a clear reason and expected benefit.");
 
@@ -263,7 +234,7 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
 }
 
 const PAGE_LABELS_FOR_REPORT = {
-  homepage: "Home", stores: "Boztik Stores", deliver: "Deliver", services: "Services", portfolio: "Portfolio",
+  homepage: "Home", deliver: "Deliver", services: "Services", portfolio: "Portfolio",
   toolkit: "Creative Toolkit", tools: "Tools", guides: "Guides", about: "About", support: "Support", contact: "Contact",
 };
 

@@ -36,7 +36,7 @@ const q = v => (v === null || v === undefined ? "NULL" : typeof v === "number" ?
 
 const sql = [];
 const clear = [
-  "DELETE FROM page_analytics", "DELETE FROM page_session_events", "DELETE FROM traffic_source_visits", "DELETE FROM store_clicks",
+  "DELETE FROM page_analytics", "DELETE FROM page_session_events", "DELETE FROM traffic_source_visits",
   "DELETE FROM site_hourly_metrics", "DELETE FROM delivery_daily_metrics", "DELETE FROM delivery_analytics", "DELETE FROM share_metrics",
   "DELETE FROM deliveries WHERE id LIKE 'BZ-TEST%'",
 ];
@@ -44,7 +44,7 @@ sql.push(...clear);
 
 if (!process.argv.includes("--clear")) {
   const TRACK_DAYS = 75;           // page-view counter "began" 75 days ago => a 90-day window has a 15-day unmeasured lead-in
-  const PAGES = [["homepage", 34], ["stores", 22], ["toolkit", 9], ["tools", 12], ["guides", 10], ["services", 6], ["deliver", 4], ["about", 2], ["support", 1], ["contact", 1]];
+  const PAGES = [["homepage", 34], ["toolkit", 9], ["tools", 12], ["guides", 10], ["services", 6], ["deliver", 4], ["about", 2], ["support", 1], ["contact", 1]];
   const pageWeight = PAGES.reduce((t, [, w]) => t + w, 0);
 
   // ---- daily page views: weekly pattern, slow growth, one Reddit-style spike, one quiet 2-day gap
@@ -65,8 +65,8 @@ if (!process.argv.includes("--clear")) {
   }
 
   // ---- anonymous sessions (last 30 days only: session tracking began later than the counters) + visits/journeys
-  const journeys = [["homepage"], ["homepage", "stores"], ["homepage", "toolkit"], ["homepage", "services"], ["stores"], ["tools"], ["guides"], ["guides", "tools"],
-    ["homepage", "stores", "toolkit"], ["toolkit"], ["deliver"], ["services", "contact"], ["homepage", "about", "contact"]];
+  const journeys = [["homepage"], ["homepage"], ["homepage", "toolkit"], ["homepage", "services"], ["homepage"], ["tools"], ["guides"], ["guides", "tools"],
+    ["homepage", "toolkit"], ["toolkit"], ["deliver"], ["services", "contact"], ["homepage", "about", "contact"]];
   const sessions = [];
   const EVENT_DAYS = 30;
   for (let i = 0; i < 260; i++) {
@@ -90,12 +90,6 @@ if (!process.argv.includes("--clear")) {
     const source = pickSource();
     const utm = source === "reddit" && rnd() < 0.5 ? ["reddit", "social", "photoshop_battles_oct"] : source === "social" && rnd() < 0.4 ? ["instagram", "social", "toolkit_launch"] : [null, null, null];
     sql.push(`INSERT OR IGNORE INTO traffic_source_visits (session_id, seen_at, source, utm_source, utm_medium, utm_campaign) VALUES (${q(s.sid)}, ${s.start}, ${q(source)}, ${q(utm[0])}, ${q(utm[1])}, ${q(utm[2])})`);
-  }
-
-  // ---- store clicks (last 25 days)
-  const dests = ["boztik_store", "redbubble", "teepublic", "kofi"], places = ["store_grid", "stores", "homepage_stores", "nav"];
-  for (let i = 0; i < 70; i++) {
-    sql.push(`INSERT OR IGNORE INTO store_clicks (event_id, destination, source_placement, session_id, event_version, created_at) VALUES (${q("sc" + hex32().slice(0, 24))}, ${q(pick(dests))}, ${q(pick(places))}, ${q(pick(sessions).sid)}, 1, ${Math.floor(now - rnd() * 25 * 86400)})`);
   }
 
   // ---- deliveries (synthetic ids BZ-TEST...) + daily/monthly/hourly metrics + shares

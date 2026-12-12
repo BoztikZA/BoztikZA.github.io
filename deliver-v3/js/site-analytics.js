@@ -11,7 +11,7 @@
 //   * the report, CSV and screen all read the same view-model (analytics/model.js)
 // The public exports (initSiteAnalytics, refreshSiteAnalytics) are unchanged: command-centre.js calls them as before.
 import { fetchPageAnalytics } from "./api.js";
-import { fetchSummary, fetchTrend, fetchSources, fetchFlow, fetchStore, fetchHealth, fetchSpotlight, fetchDiscover, AnalyticsError } from "./analytics/client.js?v=an7";
+import { fetchSummary, fetchTrend, fetchSources, fetchFlow, fetchHealth, fetchSpotlight, fetchDiscover, AnalyticsError } from "./analytics/client.js?v=an7";
 import { PRESETS, DEFAULT_RANGE, normalizeRange, rangeId, rangeLabel, validateCustom, windowMatches, addDays, MIN_CUSTOM_DAY } from "./analytics/range.js?v=an2";
 import { buildAnalyticsModel, metricPoints, METRICS } from "./analytics/model.js?v=an3";
 import { buildSignals } from "./analytics/signals.js?v=an2";
@@ -23,8 +23,8 @@ const $ = id => document.getElementById(id);
 const REFRESH_MS = 5 * 60 * 1000;
 const STORE_KEY = "boztik.analytics.view.v1";
 const OPT_OUT_COOKIE = "boztik_analytics_optout";
-const KEYS = ["summary", "trend", "sources", "flow", "store", "health", "spotlight", "discover"];
-const FETCH = { summary: fetchSummary, trend: fetchTrend, sources: fetchSources, flow: fetchFlow, store: fetchStore, spotlight: fetchSpotlight, discover: fetchDiscover };
+const KEYS = ["summary", "trend", "sources", "flow", "health", "spotlight", "discover"];
+const FETCH = { summary: fetchSummary, trend: fetchTrend, sources: fetchSources, flow: fetchFlow, spotlight: fetchSpotlight, discover: fetchDiscover };
 
 const S = {
   range: { ...DEFAULT_RANGE }, compare: true, metric: "website_views",
@@ -130,7 +130,6 @@ function render() {
   set("cc-standout-list", V.signalsView(S.signals, m));
   set("cc-traffic-sources", V.sourcesView(m));
   set("cc-visitor-flow", V.flowView(m));
-  set("cc-store-clicks", V.storeView(m));
   renderPages();
   set("cc-data-health", V.healthView(m));
   set("cc-site-deliver", V.deliverView(m));
@@ -218,7 +217,7 @@ function renderStatus() {
   else if (!hasData()) { kind = "failed"; label = "Unavailable"; }
   else if (S.refreshFailed) { kind = "failed"; label = "Refresh failed"; }
   else if (failed.length) { kind = "limited"; label = `${failed.length} section${failed.length === 1 ? "" : "s"} unavailable`; }
-  else if ((m.totals.website_views ?? 0) === 0 && (m.totals.deliver_views ?? 0) === 0 && (m.totals.store_clicks ?? 0) === 0) { kind = "empty"; label = "No data for this period"; }
+  else if ((m.totals.website_views ?? 0) === 0 && (m.totals.deliver_views ?? 0) === 0) { kind = "empty"; label = "No data for this period"; }
   if (status) {
     status.textContent = "";
     const pill = document.createElement("span"); pill.className = `cc-status-pill is-${kind}`; pill.textContent = label + (S.busy && hasData() ? " · updating" : "");
