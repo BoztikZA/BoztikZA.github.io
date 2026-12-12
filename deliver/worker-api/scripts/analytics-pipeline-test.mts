@@ -1,5 +1,5 @@
 // End-to-end analytics pipeline tests: pure flow logic, idempotent ingestion, reporting windows, period summaries,
-// visitor-flow statuses, store analytics (incl. the D1 binding regression), health, CORS, auth and the browser tracker
+// visitor-flow statuses, health, CORS, auth and the browser tracker
 // contract. Runs against a real SQLite database built from the repository's ACTUAL migrations (0001 → latest).
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -267,7 +267,7 @@ console.log("custom ranges, the today window and trend buckets");
     assert.equal(by["2026-10-22"].new_deliveries, 1);
     assert.equal(r.coverage.website_views.since, "2026-10-21"); assert.equal(r.coverage.website_views.basis, "page_analytics");
   });
-  await check("trend totals reconcile exactly with the summary and store endpoints for the same window", async () => {
+  await check("trend totals reconcile exactly with the analytics summary for the same window", async () => {
     const { env } = seed();
     for (const key of ["7d", "30d", "90d", "all"]) {
       const tr = await dbm.getAnalyticsTrend(env, key), sm = await dbm.getAnalyticsSummary(env, key);
