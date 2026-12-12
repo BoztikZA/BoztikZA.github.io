@@ -30,7 +30,6 @@ export const METRICS = Object.freeze({
   website_views: { label: "Page views", unit: "page views", scope: "website" },
   deliver_views: { label: "Deliver views", unit: "views", scope: "deliver" },
   deliver_downloads: { label: "Deliver downloads", unit: "downloads", scope: "deliver" },
-  store_clicks: { label: "Store clicks", unit: "clicks", scope: "store" },
   new_deliveries: { label: "Deliveries created", unit: "deliveries", scope: "deliver" },
 });
 
@@ -134,10 +133,10 @@ function sourceRows(sources) {
 
 /* ------------------------------------------------------------------- main */
 /**
- * @param {object} inputs  range, summary, trend, sources, flow, store, health, overview (each may be null) and
+ * @param {object} inputs  range, summary, trend, sources, flow, health, overview (each may be null) and
  *                         states: { summary: {status, error}, … } so the UI can show per-section loading/error.
  */
-export function buildAnalyticsModel({ range, summary = null, trend = null, sources = null, flow = null, store = null, health = null, overview = null, spotlight = null, fallbackPages = null, states = {}, generatedAt = new Date() } = {}) {
+export function buildAnalyticsModel({ range, summary = null, trend = null, sources = null, flow = null, health = null, overview = null, spotlight = null, fallbackPages = null, states = {}, generatedAt = new Date() } = {}) {
   const period = trend?.period ?? summary?.period ?? null;
   const granularity = trend?.granularity ?? (period?.key === "today" ? "hour" : "day");
   const includesToday = !!(period?.includes_today ?? period?.includesToday);
@@ -154,12 +153,11 @@ export function buildAnalyticsModel({ range, summary = null, trend = null, sourc
   const deliverTotals = legacy.deliver.available ? legacy.deliver.totals : null;
   // A total of 0 from a collector that has never recorded anything is "not measured", not a measured zero.
   const cov = trend?.coverage;
-  const neverRecorded = { website_views: legacy.website.available && legacy.website.dataSince === null, deliver_views: cov?.deliver?.since === null, deliver_downloads: cov?.deliver?.since === null, store_clicks: cov?.store_clicks?.since === null, new_deliveries: cov?.new_deliveries?.since === null };
+  const neverRecorded = { website_views: legacy.website.available && legacy.website.dataSince === null, deliver_views: cov?.deliver?.since === null, deliver_downloads: cov?.deliver?.since === null, new_deliveries: cov?.new_deliveries?.since === null };
   const metricTotal = m => {
     let v = null;
     if (m === "deliver_views" && deliverTotals) v = deliverTotals.views;
     else if (m === "deliver_downloads" && deliverTotals) v = deliverTotals.downloads;
-    else if (m === "store_clicks" && store) v = store.total;
     else if (m === "website_views") v = websiteTotal;
     else v = num(trend?.totals?.current?.[m]);
     return v === 0 && neverRecorded[m] ? null : v;
@@ -177,7 +175,7 @@ export function buildAnalyticsModel({ range, summary = null, trend = null, sourc
     // ---- additive fields
     askedRange: asked, period: period ? { key: period.key, since: period.since, until: period.until, days: period.days ?? null, previous: period.previous ?? null, includesToday } : null,
     granularity, includesToday, timezone: trend?.timezone ?? null, generatedAt,
-    states, summary, trend, sourcesRaw: sources, flow, store, health, overview, spotlight,
+    states, summary, trend, sourcesRaw: sources, flow, health, overview, spotlight,
     pages, sources: src, top, topSource,
     totals: Object.fromEntries(Object.keys(METRICS).map(m => [m, metricTotal(m)])),
     cmp,
@@ -185,6 +183,5 @@ export function buildAnalyticsModel({ range, summary = null, trend = null, sourc
     // keep the legacy fields the report builder reads
     websiteTimeseries: trend ? trend.buckets.filter(b => b.website_views !== null && !b.future).map(b => ({ day: b.start, views: b.website_views })) : null,
     pageFlow: flow?.journeys ? flow.journeys.filter(j => j.path.length > 1).map(j => ({ path: j.path.join(" → "), sessions: j.visits })) : [],
-    storeClicks: store,
   };
 }
