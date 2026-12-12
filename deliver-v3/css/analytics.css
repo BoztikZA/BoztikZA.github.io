@@ -649,7 +649,7 @@ g.is-active .an-bar { opacity: 1; filter: brightness(1.15); }
 @media(max-width:1050px){.an-spotlight-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.an-spotlight-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.an-spotlight-queue-list{grid-template-columns:1fr}.an-spotlight-tile strong{font-size:1.15rem}}
 
-/* Creative Toolkit store-referral analytics (aggregate-only). */
+/* Creative Toolkit marketplace-referral analytics (aggregate-only). */
 .tk-an-card { margin-top: 16px; min-width: 0; }
 .tk-an-controls { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
 .tk-an-controls label { color:var(--cc-muted); font-size:.72rem; font-weight:700; }
