@@ -325,7 +325,7 @@
 .hm-index button:hover { color: var(--hm-text); }
 .hm-index button[aria-current="true"] { border-top-color: var(--hm-neon); color: var(--hm-text); }
 
-/* ---------- 4. Boztik Stores ---------- */
+/* ---------- 5. Creative Toolkit (compact) ---------- */
 .hm-shop {
   padding-block: clamp(64px, 9vw, 112px);
   border-block: 1px solid var(--hm-line);
@@ -688,119 +688,4 @@
 }
 
 
-/* ---------- Boztik Stores auto-rotation polish ---------- */
-.hm-carousel__bar { align-items: center; }
-.hm-carousel__bar > .hm-deck-controls { flex: none; }
-.hm-rotation-toggle {
-  min-height: 38px;
-  padding: 0 13px;
-  border: 1px solid rgba(142, 255, 61, 0.28);
-  border-radius: 999px;
-  background: rgba(142, 255, 61, 0.07);
-  color: var(--hm-muted);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-.hm-rotation-toggle:hover,
-.hm-rotation-toggle:focus-visible {
-  border-color: var(--hm-neon);
-  background: rgba(142, 255, 61, 0.14);
-  color: var(--hm-text);
-}
-.hm-rotation-toggle:focus-visible { outline: 2px solid var(--hm-neon); outline-offset: 3px; }
-.hm-pslide__info { transition: transform 0.65s var(--hm-ease), border-color 0.4s ease, box-shadow 0.4s ease; }
-.hm-pslide[data-active="true"] .hm-pslide__info {
-  transform: translateY(0);
-  border-color: rgba(142, 255, 61, 0.5);
-  box-shadow: 0 28px 55px -18px #000, 0 0 28px rgba(142, 255, 61, 0.07);
-}
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes hm-store-arrive {
-    from { opacity: 0.72; transform: translateX(22px) scale(0.975); }
-    to { opacity: 1; transform: translateX(0) scale(1); }
-  }
-  .hm-pslide[data-active="true"] .hm-pslide__media { animation: hm-store-arrive 0.72s var(--hm-ease) both; }
-  .hm-pslide[data-active="true"] .hm-pslide__media img { animation: hm-store-image-settle 1.15s var(--hm-ease) both; }
-  @keyframes hm-store-image-settle {
-    from { transform: scale(1.075); filter: saturate(1.12); }
-    to { transform: scale(1); filter: saturate(1); }
-  }
-  .hm-pslide[data-active="true"] .hm-pslide__info { animation: hm-store-info-arrive 0.62s var(--hm-ease) 0.08s both; }
-  @keyframes hm-store-info-arrive {
-    from { opacity: 0.65; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-}
-@media (max-width: 720px) {
-  .hm-carousel__bar { gap: 12px; }
-  .hm-carousel__bar > .hm-deck-controls { flex-wrap: wrap; }
-  .hm-rotation-toggle { min-height: 42px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .homepage .hm-pslide[data-active="true"] .hm-pslide__media,
-  .homepage .hm-pslide[data-active="true"] .hm-pslide__media img,
-  .homepage .hm-pslide[data-active="true"] .hm-pslide__info { animation: none !important; }
-}
 
-
-/* Stores showcase: keep product artwork unobstructed. The information panel now
-   sits below the image instead of overlapping the image area. */
-.hm-pslide {
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 18px;
-}
-.hm-pslide__media {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  aspect-ratio: 16 / 9;
-  border: 1px solid rgba(142, 255, 61, 0.14);
-  border-radius: 18px;
-}
-.hm-pslide__media img {
-  padding: clamp(12px, 3vw, 30px);
-}
-.hm-pslide__info {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  align-self: stretch;
-  padding: clamp(18px, 2.5vw, 26px);
-  border-color: rgba(142, 255, 61, 0.2);
-  background: linear-gradient(135deg, rgba(15, 24, 17, 0.98), rgba(8, 13, 9, 0.98));
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22);
-  transform: none;
-}
-.hm-pslide__info h3 {
-  margin-top: 10px;
-  font-size: clamp(1.15rem, 2vw, 1.45rem);
-}
-.hm-pslide__info p {
-  max-width: 68ch;
-  margin-top: 8px;
-  margin-bottom: 14px;
-  -webkit-line-clamp: 2;
-}
-.hm-pslide__info .hm-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-}
-@media (max-width: 720px) {
-  .hm-pslide { row-gap: 12px; }
-  .hm-pslide__media { aspect-ratio: 4 / 3; border-radius: 14px; }
-  .hm-pslide__info { padding: 17px; border-radius: 14px; }
-  .hm-pslide__info p { -webkit-line-clamp: 3; }
-}
-
-
-/* The blurred artwork behind the carousel image is decorative only. A smaller
-   blur radius and scale keep the effect without a large mobile paint surface. */
-@media (max-width: 900px) {
-  .hm-pslide__media::before {
-    filter: blur(12px) saturate(1.05);
-    transform: scale(1.08);
-    opacity: 0.48;
-  }
-}

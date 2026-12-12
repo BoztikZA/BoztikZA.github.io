@@ -13,6 +13,8 @@
    * for what it is. Without JavaScript the original static navigation is untouched and still works.
    */
   if (nav && links) {
+    // Stores has been retired; remove legacy static links before navigation grouping.
+    links.querySelectorAll('a.nav-store-link, a[href$="stores.html"]').forEach((a) => a.remove());
     const guidesLink = links.querySelector('a[href$="guides.html"]');
     let learningLink = links.querySelector('a[href*="learning/"]');
     if (!learningLink) {
@@ -42,6 +44,7 @@
   /* Consistent public-site footer destinations. Guides and Learning Hub are
      separate destinations; keep both labels explicit and add links only once. */
   document.querySelectorAll('.footer-links').forEach((footer) => {
+    footer.querySelectorAll('a[href$="stores.html"]').forEach((a) => a.remove());
     const findLink = (href) => Array.from(footer.querySelectorAll('a')).find((a) => {
       const value = (a.getAttribute('href') || '').replace(/^\.\//, '').replace(/^\//, '');
       return value === href || value.endsWith('/' + href);
@@ -93,7 +96,6 @@
         'spotlight/',
         'creative-toolkit.html',
         'learning/',
-        'stores.html',
         { label: 'More', items: ['services.html', 'portfolio.html', 'deliver.html', 'guides.html', 'about.html', 'support.html'] },
         'contact.html'
       ] : [
