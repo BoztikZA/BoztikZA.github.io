@@ -50,9 +50,6 @@ function renderTiles() {
     alert: schedule?.due, onClick: () => openSection("reports"),
   }));
 
-  const promos = d.promotions?.value?.items, clicks = d.store?.value?.outbound_total;
-  list.push(tile({ label: "Store promos live", value: promos ? nf(promos.filter((p) => p.status === "published").length) : "—", note: clicks === undefined ? d.promotions?.error ?? "" : `${nf(clicks)} store clicks · 7 days`, onClick: () => openSection("promotions") }));
-
   const learners = d.learning?.value?.learners;
   list.push(tile({ label: "Learners active · 7 days", value: learners ? nf(learners.active7d) : "—", note: learners ? `${nf(learners.new7d)} new · ${nf(learners.total)} total` : d.learning?.error ?? "Loading…", onClick: () => openSection("learning") }));
 
@@ -104,7 +101,7 @@ export async function refreshOverview() {
   loading = true;
   const sources = {
     discover: "discover/overview", analytics: "analytics/overview", summary: "analytics/summary?period=7d",
-    reviews: "reviews", promotions: "promotions", store: "analytics/store-clicks?period=7d",
+    reviews: "reviews",
     learning: "learning/overview", published: "discover/items?status=published", expiring: "discover/items?status=expiring",
     activity: "activity?limit=8",
   };

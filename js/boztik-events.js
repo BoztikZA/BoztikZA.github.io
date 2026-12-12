@@ -33,7 +33,6 @@
     var PAGE_KEYS = {
       "/": "homepage",
       "/index.html": "homepage",
-      "/stores.html": "stores",
       "/services.html": "services",
       "/portfolio.html": "portfolio",
       "/creative-toolkit.html": "toolkit",
@@ -81,7 +80,6 @@
       "github.com": "social_link"
     };
     var INTERNAL = {
-      "/stores.html": "stores_page",
       "/guides.html": "guides_page",
       "/support.html": "support_page",
       "/spotlight/": "spotlight_page",

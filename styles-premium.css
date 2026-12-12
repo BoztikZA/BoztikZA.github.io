@@ -4487,4 +4487,4 @@ footer h3 {
 }
 
 /* Retired Stores navigation fallback: legacy markup may remain in older static pages. */
-.nav-links .nav-store-link, .footer-links a[href$="stores.html"] { display: none !important; }
+.nav-links .nav-store-link, footer a[href$="stores.html"] { display: none !important; }
