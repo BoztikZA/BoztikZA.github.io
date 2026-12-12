@@ -135,7 +135,7 @@ export function sourcesView(model) {
     ${camp}</details><p class="an-fine">${basisBadge("estimated")} One count per anonymous browser session, taken from the referrer the browser reports. Referrers can be hidden or stripped, so “Direct / unknown” is not proof anyone typed the address. A referring site shows where a visit started, not the whole journey.${prev}${s.dataSince ? ` Recording began ${esc(s.dataSince)}.` : ""}</p>`;
 }
 
-/* ------------------------------------------------------- visitor flow + store clicks */
+/* ------------------------------------------------------- visitor flow */
 const FLOW_LABELS = {
   homepage: "Home", discover: "Discover (legacy)", deliver: "Deliver", services: "Services", portfolio: "Portfolio",
   toolkit: "Creative Toolkit", tools: "Legacy Tools", guides: "Guides", about: "About", support: "Support",
