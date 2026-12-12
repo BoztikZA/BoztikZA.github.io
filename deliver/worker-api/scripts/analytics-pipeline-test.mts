@@ -245,7 +245,7 @@ console.log("custom ranges, the today window and trend buckets");
     const dm = db.prepare("INSERT INTO delivery_daily_metrics (delivery_id, day, views, downloads) VALUES (?, ?, ?, ?)");
     dm.run("BZ-AAAAAAAA", "2026-10-22", 6, 1); dm.run("BZ-AAAAAAAA", "2026-10-24", 3, 2); dm.run("BZ-BBBBBBBB", "2026-10-24", 1, 0);
     const ev = db.prepare("INSERT INTO page_session_events (session_id, seen_at, page, event_id) VALUES (?, ?, ?, ?)");
-    ev.run(S("a"), t("2026-10-25T06:10:00Z"), "homepage", "ev000001"); ev.run(S("b"), t("2026-10-25T08:05:00Z"), "homepage", "ev000003");
+    ev.run(S("a"), t("2026-10-25T06:10:00Z"), "homepage", "ev000001"); ev.run(S("a"), t("2026-10-25T06:20:00Z"), "services", "ev000002"); ev.run(S("b"), t("2026-10-25T08:05:00Z"), "homepage", "ev000003");
     ev.run(S("c"), t("2026-10-24T09:00:00Z"), "homepage", "ev000004");
     db.prepare("INSERT INTO deliveries (id, created_at, expires_at, source) VALUES (?, ?, ?, 'private')").run("BZ-AAAAAAAA", t("2026-10-22T08:00:00Z"), t("2026-11-01T00:00:00Z"));
     db.prepare("INSERT INTO site_hourly_metrics (hour, views, downloads) VALUES (?, ?, ?)").run("2026-10-25T09", 2, 1);   // 09:xx local
