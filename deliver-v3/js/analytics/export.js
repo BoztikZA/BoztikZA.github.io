@@ -120,7 +120,7 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
   if (model.period?.previous) line(`Comparison: ${model.period.previous.since} to ${model.period.previous.until}`);
   line(`Generated: ${stamp(generatedAt)} (local time)`);
   if (model.timezone?.label) line(`Reporting timezone: ${model.timezone.label}`);
-  line("Purpose: understand which public pages attract attention, the traffic sources they receive, traffic sources and separate Deliver usage.");
+  line("Purpose: understand which public pages attract attention, the traffic sources they receive, visitor journeys and separate Deliver usage.");
 
   line(); line("1. EXECUTIVE SUMMARY");
   line(`- Page views (counted page loads): ${n(w.total)} (not unique people).`);
@@ -161,7 +161,7 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
     if (f.events_capped) line("- The Worker event safety cap was reached; flow results use a capped sample.");
     if (f.session_data_since) line(`- Visitor-path collection began: ${f.session_data_since}.`);
   }
-  line(); line("6. SPOTLIGHT LISTING PERFORMANCE (SEPARATE FIRST-PARTY COUNTERS)");
+  line(); line("5. SPOTLIGHT LISTING PERFORMANCE (SEPARATE FIRST-PARTY COUNTERS)");
   const sp = model.spotlight;
   if (!sp) line("- Spotlight listing analytics are unavailable for this reporting window.");
   else {
@@ -189,7 +189,7 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
     if ((sp.profiles ?? []).length >= 200) line("- The profile list reached the API's 200-profile cap; older listings beyond that cap are not represented in this report.");
   }
 
-  line(); line("7. DELIVER ACTIVITY (SEPARATE SYSTEM)");
+  line(); line("6. DELIVER ACTIVITY (SEPARATE SYSTEM)");
   if (!d?.available) line("- Deliver activity is unavailable for this period.");
   else {
     line(`- Views: ${fmtInt(d.totals.views)}; downloads: ${fmtInt(d.totals.downloads)}; shares: ${fmtInt(d.totals.shares)}; active deliveries: ${fmtInt(d.totals.active)}.`);
@@ -200,7 +200,7 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
     line("- Deliver views are private delivery-page or direct-image loads. They are not added to public website page views.");
   }
 
-  line(); line("8. TREND (like-for-like) — DAILY TRAFFIC & ACTIVITY");
+  line(); line("7. TREND (like-for-like) — DAILY TRAFFIC & ACTIVITY");
   if (!t?.buckets?.length) line("- Trend data is unavailable.");
   else {
     line(`- Bucket granularity: ${model.granularity === "hour" ? "hourly" : "daily"}.`);
@@ -217,12 +217,12 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
     line("- Null / not measured values are deliberately not treated as zero. The final in-progress bucket is included as partial data.");
   }
 
-  line(); line("9. WHAT STANDS OUT");
+  line(); line("8. WHAT STANDS OUT");
   const signals = buildSignals(model);
   if (!signals.length) line("- No pattern crossed the dashboard's reporting thresholds.");
   else signals.forEach(x => line(`- [${x.level.toUpperCase()}] ${x.title}: ${x.detail}`));
 
-  line(); line("10. DATA HEALTH & LIMITATIONS");
+  line(); line("9. DATA HEALTH & LIMITATIONS");
   if (model.limited) line("- Limited mode: the deployed Worker does not provide the selected reporting range; some sections may only show the fixed 30-day page counter.");
   if (f) line(`- Visitor-flow coverage: ${f.session_coverage_pct === null ? "not measured" : `${f.session_coverage_pct}%`}; this is a subset of page views, not every page load.`);
   if (model.website?.dataSince) line(`- Website page-view collection began: ${model.website.dataSince}.`);
@@ -236,7 +236,7 @@ export function buildFullReport(model, { generatedAt = new Date() } = {}) {
   line("- Page views count page loads, not unique people. Session journeys use anonymous first-party events and cover only the measured share shown above.");
   line("- Website and Deliver counters are separate measures and must not be added together.");
 
-  line(); line("11. ANALYSIS GUIDE");
+  line(); line("10. ANALYSIS GUIDE");
   line("- Identify the strongest entry pages and whether recorded visitors continue to another page or leave.");
   line("- Look for high-view pages with few onward transitions, and pages that repeatedly appear as exits.");
   line("- Compare Reddit/search/social/referral traffic with the pages and journeys that follow.");
