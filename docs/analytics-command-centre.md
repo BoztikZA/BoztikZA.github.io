@@ -14,11 +14,11 @@ Code: Worker `deliver/worker-api/src/lib/db.ts` (+ `routes/admin.ts`), frontend 
 
 ## Range model
 Presets `today`, `7d`, `30d`, `90d`, `all`, or a custom `from`/`to` (whole local calendar days, `2020-01-01` ≤ from ≤ to ≤ today, at most 366 days).
-The Worker validates every range again (422 `invalid_range`) and answers with the window it actually used (`period`). The page refuses to show an answer whose `period` differs from the one requested (an older Worker silently falls back to 30 days). The Analytics tab also offers a browser-local opt-out cookie (`boztik_analytics_optout=1`) that suppresses first-party page/source/store-click tracking, Boztik's custom GA4 click events, and GA4 measurement on public pages for that browser; historical aggregates are unchanged. Deliver page activity remains separate.
+The Worker validates every range again (422 `invalid_range`) and answers with the window it actually used (`period`). The page refuses to show an answer whose `period` differs from the one requested (an older Worker silently falls back to 30 days). The Analytics tab also offers a browser-local opt-out cookie (`boztik_analytics_optout=1`) that suppresses first-party page/source tracking, Boztik's custom GA4 click events, and GA4 measurement on public pages for that browser; historical aggregates are unchanged. Deliver page activity remains separate.
 Day boundaries use `ANALYTICS_UTC_OFFSET_MINUTES` (default UTC+2 / SAST). The "previous" window is the equal-length window immediately before; `all` has none.
 
 ## Endpoints (all GET, admin Bearer session, read-only)
-`/api/admin/analytics/{summary,trend,traffic-sources,store-clicks,visitor-flow}?period=…|from=…&to=…` and `/health`.
+`/api/admin/analytics/{summary,trend,traffic-sources,visitor-flow}?period=…|from=…&to=…` and `/health`.
 `trend` is new: daily buckets (hourly for `today`), `previous_buckets`, per-collector `coverage`, `totals`, `page_series`, `previous_page_series`, `truncated`. Bucket flags: `partial` (in progress), `future` (not yet happened).
 
 ## Metrics
@@ -31,16 +31,15 @@ Day boundaries use `ANALYTICS_UTC_OFFSET_MINUTES` (default UTC+2 / SAST). The "p
 | Traffic sources | `traffic_source_visits` | One row per anonymous session, hostname-level. “Direct / unknown” includes hidden referrers. A referrer is not a full journey. |
 | Deliver views / downloads / shares | Deliver's own counters | Never added to website page views, never sent to GA4. A download rate is not a conversion rate. |
 | Deliveries created | `deliveries` | |
-| Store-link clicks | `store_clicks` | Activation of a store link, not a purchase. |
 
 ## Comparison rule (“vs previous”)
 Computed on **completed** buckets only (the in-progress day/hour is excluded), and only where both periods were measured. No percentage when the earlier period had too few events (20 overall, 10 per page, 8 hourly): the reason is printed instead. “From zero” is shown as *New*, never as an infinite %.
 
 ## Insights (“What stands out”)
-Rule-based, each with its evidence and basis: like-for-like change ≥ 25 %, a day ≥ 2.5× the median (and ≥ 15 views), page/source concentration ≥ 60 %, three completed zero days after real traffic, store page views with no outbound clicks, Deliver views with no downloads, and coverage caveats. No signal states a cause.
+Rule-based, each with its evidence and basis: like-for-like change ≥ 25 %, a day ≥ 2.5× the median (and ≥ 15 views), page/source concentration ≥ 60 %, three completed zero days after real traffic, Deliver views with no downloads, and coverage caveats. No signal states a cause.
 
 ## Not implementable honestly (and therefore absent)
-Unique visitors / users, sessions-per-user, engagement time, bounce rate, new vs returning, countries/devices, confirmed extension installs or downloads, conversion rate, revenue, ad revenue, and uninstrumented actions such as PayPal or email clicks. These need GA4 (not connected) or data the site deliberately does not collect. Creative Toolkit store-link activations are now tracked separately as aggregate clicks; they are not completed installs. Shown as *Not available*, never zero.
+Unique visitors / users, sessions-per-user, engagement time, bounce rate, new vs returning, countries/devices, confirmed extension installs or downloads, conversion rate, revenue, ad revenue, and uninstrumented actions such as PayPal or email clicks. These need GA4 (not connected) or data the site deliberately does not collect. Creative Toolkit browser-marketplace link activations are tracked separately as aggregate clicks; they are not completed installs. Shown as *Not available*, never zero.
 
 ## Export
 `Export CSV` and `Generate Analysis Report` read the same view-model as the screen (`analytics/model.js`), so the numbers match by construction. CSV: unmeasured = empty cell; cells starting `= + - @` are prefixed with `'` to block spreadsheet formula injection.
@@ -56,14 +55,14 @@ python3 -m http.server 8000                    # from the repo root, then open /
 ```
 
 ## Rollout and rollback
-1. **Deploy the Worker first** (`wrangler deploy` in `deliver/worker-api`). No migration is needed (0001–0011 are already applied); the change is additive (new route, new window parameters, one new response field). Old frontend keeps working.
-2. Verify read-only: `/api/admin/analytics/trend?period=30d` and `/health` return 200 with an admin session.
-3. **Then push the frontend** (GitHub Pages deploys on push to `main`). Cache chain: `dashboard.html → dashboard.js?v=cf-4 → command-centre.js?v=an2 → site-analytics.js?v=an2 → analytics/views.js?v=an2 + css/analytics.css?v=an2`. `api.js` is untouched.
-4. Rollback: revert the frontend commit (instant for new loads; allow ~10 min cache). The Worker change is backwards compatible, so it can stay; if it must go, `wrangler rollback`.
+1. Apply pending D1 migrations with `npm run db:migrate:remote` in `deliver/worker-api`. Migration `0011_retire_store_promotions.sql` removes the retired Stores tables and historical page analytics rows.
+2. Deploy the Worker with `npm run deploy`. Its scheduled maintenance safely deletes objects under the retired feature's exclusive `promotions/` R2 prefix in batches, without touching client deliveries or Learning assets.
+3. Push the frontend to `main`; GitHub Pages deploys the public site.
+4. Verify `/api/admin/analytics/trend?period=30d` and `/health` with an admin session. Roll back Worker code with `wrangler rollback` only if required; D1 table drops are intentionally not reversible without a backup.
 If the frontend ships before the Worker, the tab degrades per section (“needs the updated Worker”), shows fixed 30-day page views in a labelled limited mode, and never presents a different range as the one selected.
 
 
-## Creative Toolkit store referrals
-The Command Centre has a separate Creative Toolkit section backed by `toolkit_install_daily`. It records clicks that leave Boztik for the Chrome Web Store or Microsoft Edge Add-ons, grouped by SAST day, coarse browser family (Chrome, Edge, Brave, other), store, page placement and broad referrer category. The collector stores aggregate counts only: no event rows, visitor/session IDs, raw IP addresses, raw user-agent strings, full referrer URLs, query strings or files. It honours Do Not Track, Global Privacy Control and the existing `boztik_analytics_optout=1` preference.
+## Creative Toolkit browser marketplace referrals
+The Command Centre has a separate Creative Toolkit section backed by `toolkit_install_daily`. It records clicks that leave Boztik for the Chrome Web Store or Microsoft Edge Add-ons, grouped by SAST day, coarse browser family (Chrome, Edge, Brave, other), marketplace, page placement and broad referrer category. The collector stores aggregate counts only: no event rows, visitor/session IDs, raw IP addresses, raw user-agent strings, full referrer URLs, query strings or files. It honours Do Not Track, Global Privacy Control and the existing `boztik_analytics_optout=1` preference.
 
-**Important measurement boundary:** these are store-link activations, not confirmed installs or downloads. The extension stores do not provide Boztik's website with a reliable install-completion callback. Actual install totals must come from the respective store publisher dashboards if available. No install conversion rate is inferred from link clicks.
+**Important measurement boundary:** these are marketplace-link activations, not confirmed installs or downloads. The extension stores do not provide Boztik's website with a reliable install-completion callback. Actual install totals must come from the respective store publisher dashboards if available. No install conversion rate is inferred from link clicks.
