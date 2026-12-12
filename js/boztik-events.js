@@ -5,7 +5,7 @@
  *
  *   gtag('event', 'boztik_action', { action, destination, position, page_key })
  *
- *   action       e.g. chrome_web_store, edge_store, kofi, paypal, redbubble_store, teepublic_store, stores_page,
+ *   action       e.g. chrome_web_store, edge_store, kofi, paypal,
  *                contact_email, contact_page, portfolio_page, external_portfolio, creative_toolkit, image_inspector, services_page,
  *                creative_assistant, launchzone_listing, social_link, deliver, resource_partner, learning_hub, learning_course,
  *                guides_page, support_page, spotlight_page, spotlight_apply
@@ -69,8 +69,6 @@
       "ko-fi.com": "kofi",
       "paypal.me": "paypal",
       "paypal.com": "paypal",
-      "redbubble.com": "redbubble_store",
-      "teepublic.com": "teepublic_store",
       "launchzone.co": "launchzone_listing",
       "adobe.com": "resource_partner",
       "elements.envato.com": "resource_partner",
