@@ -5,7 +5,6 @@ import { handlePublic } from "./routes/public";
 import { handleLearning } from "./learning/routes";
 import { handleLearningAdmin } from "./learning/admin-routes";
 import { handleDiscoverAdmin, handleDiscoverPublic } from "./routes/discover";
-import { handlePromotionAdmin, handlePromotionPublic } from "./routes/promotions";
 import { handleSpotlightAdmin, handleSpotlightPublic } from "./routes/spotlight";
 import { handleReviewsAdmin } from "./routes/reviews";
 import { corsHeaders, error, json } from "./routes/util";
@@ -14,7 +13,7 @@ import { scheduled as runScheduled } from "./scheduled";
 
 const API = "/api";
 /** First-party analytics ingest endpoints (see corsHeaders "ingest"). */
-const INGEST_PATHS = new Set([`${API}/public/pageview`, `${API}/public/traffic-source`, `${API}/public/store-click`, `${API}/public/toolkit-install-click`, `${API}/public/discover/event`]);
+const INGEST_PATHS = new Set([`${API}/public/pageview`, `${API}/public/traffic-source`, `${API}/public/toolkit-install-click`, `${API}/public/discover/event`]);
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -37,8 +36,6 @@ export default {
         const publicPath = path.slice(`${API}/public/`.length);
         response = publicPath === "discover" || publicPath.startsWith("discover/")
           ? await handleDiscoverPublic(request, publicPath.slice("discover".length).replace(/^\//, ""), env)
-          : publicPath.startsWith("promotions") || publicPath.startsWith("promotion-image")
-          ? await handlePromotionPublic(request, publicPath.split("/").filter(Boolean), env)
           : publicPath.startsWith("spotlight")
             ? await handleSpotlightPublic(request, publicPath.slice("spotlight".length).replace("/", ""), env, ctx)
             : await handlePublic(request, publicPath, env, ctx);
@@ -55,8 +52,6 @@ export default {
           ? await handleReviewsAdmin(request, adminPath, env)
           : adminPath.startsWith("discover/")
           ? await handleDiscoverAdmin(request, adminPath.slice("discover/".length), env)
-          : adminPath.startsWith("promotions")
-          ? await handlePromotionAdmin(request, adminPath.split("/").filter(Boolean).slice(1), env)
           : adminPath.startsWith("spotlight")
             ? await handleSpotlightAdmin(request, adminPath.slice("spotlight".length).replace("/", ""), env)
             : await handleAdmin(request, adminPath, env, ctx);
