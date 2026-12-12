@@ -19,7 +19,7 @@ function allHtmlFiles(dir = "") {
   const base = join(root, dir);
   return readdirSync(base, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return allHtmlFiles(path);
+    if (entry.isDirectory()) return [".git", "node_modules", "deliver"].includes(entry.name) ? [] : allHtmlFiles(path);
     return entry.isFile() && entry.name.endsWith(".html") ? [path] : [];
   });
 }
