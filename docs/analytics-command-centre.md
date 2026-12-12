@@ -55,7 +55,7 @@ python3 -m http.server 8000                    # from the repo root, then open /
 ```
 
 ## Rollout and rollback
-1. Apply pending D1 migrations with `npm run db:migrate:remote` in `deliver/worker-api`. Migration `0011_retire_store_promotions.sql` removes the retired Stores tables and historical page analytics rows.
+1. Apply pending D1 migrations with `npm run db:migrate:remote` in `deliver/worker-api`. Migration `0033_retire_store_promotions.sql` removes the retired Stores tables and historical page analytics rows.
 2. Deploy the Worker with `npm run deploy`. Its scheduled maintenance safely deletes objects under the retired feature's exclusive `promotions/` R2 prefix in batches, without touching client deliveries or Learning assets.
 3. Push the frontend to `main`; GitHub Pages deploys the public site.
 4. Verify `/api/admin/analytics/trend?period=30d` and `/health` with an admin session. Roll back Worker code with `wrangler rollback` only if required; D1 table drops are intentionally not reversible without a backup.
