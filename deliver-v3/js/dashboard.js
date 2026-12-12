@@ -31,8 +31,6 @@ import { getImageDimensions } from "./fileinfo.js";
 import { loadInsights, openDeliveryAnalytics } from "./insights.js";
 import { initCommandCentre, refreshCommandCentre, refreshAnalyticsExtras, formatRate } from "./command-centre.js?v=an10";
 import { StorageLimitError, readStorageUsage, monitorLevel, storageLimitBytes, storageLimitLabel, usagePercent } from "./storage-guard.js";
-import { ANIMATION_CATALOG, getAnimation } from "./animations/registry.js";
-import { createDeliveryReactionController } from "./animations/reactions.js";
 
 const $ = id => document.getElementById(id);
 
@@ -118,10 +116,6 @@ const els = {
   battleImagePreviewImg: $("dash-battle-image-preview-img"),
   expirySelect: $("dash-expiry"),
   battleExpiryNote: $("dash-battle-expiry-note"),
-  animationSection: $("dash-animation-section"),
-  animation: $("dash-animation"),
-  animationSound: $("dash-animation-sound"),
-  animationPreviewBtn: $("dash-animation-preview"),
   createSubmit: $("dash-create-submit"),
   createSubmitLabel: $("dash-create-submit-label"),
   createSubmitSpinner: $("dash-create-submit-spinner"),
@@ -164,12 +158,6 @@ const els = {
   successBattleOpen: $("dash-success-battle-open"),
   successDone: $("dash-success-done"),
 
-  animationPreviewModal: $("dash-animation-preview-modal"),
-  animationPreviewClose: $("dash-animation-preview-close"),
-  animationPreviewTitle: $("dash-animation-preview-title"),
-  animationPreviewDescription: $("dash-animation-preview-description"),
-  animationPreviewStage: $("dash-animation-preview-stage"),
-  animationPreviewReplay: $("dash-animation-preview-replay"),
 
   editModal: $("dash-edit-modal"),
   editClose: $("dash-edit-close"),
@@ -184,10 +172,6 @@ const els = {
   editRedditFields: $("dash-edit-reddit-fields"),
   editRedditUrl: $("dash-edit-reddit-url"),
   editNotes: $("dash-edit-notes"),
-  editAnimationSection: $("dash-edit-animation-section"),
-  editAnimation: $("dash-edit-animation"),
-  editAnimationSound: $("dash-edit-animation-sound"),
-  editAnimationPreviewBtn: $("dash-edit-animation-preview"),
 
   editRedditSourceUrl: $("dash-edit-reddit-source-url"),
   editRedditSourceFetchBtn: $("dash-edit-reddit-source-fetch"),
@@ -697,156 +681,6 @@ function setupTabs() {
   });
 }
 
-/* =========================================================
-   PREMIUM DELIVERY ANIMATIONS
-   Entirely client-side and backend-free by design: nothing here
-   is ever sent to the Worker. The chosen animation travels to the
-   recipient as a query parameter on the delivery link itself
-   (see deliveryLink() in shared.js), so it works on any device
-   that opens the link. The small localStorage map below is purely
-   a Command Centre convenience — on THIS browser only — so the
-   deliveries list / edit modal can remember and re-offer a past
-   choice; it is never read by the public delivery page.
-========================================================= */
-const ANIM_LOCAL_STORE_KEY = "boztik-deliver-local-animations-v1";
-const ANIM_SOUND_STORE_KEY = "boztik-deliver-local-animation-sounds-v1";
-
-function readAnimStore() {
-  try { return JSON.parse(localStorage.getItem(ANIM_LOCAL_STORE_KEY) || "{}"); }
-  catch { return {}; }
-}
-function getLocalAnimation(deliveryId) {
-  return readAnimStore()[deliveryId] || null;
-}
-function setLocalAnimation(deliveryId, animationId) {
-  const store = readAnimStore();
-  if (animationId) store[deliveryId] = animationId; else delete store[deliveryId];
-  try { localStorage.setItem(ANIM_LOCAL_STORE_KEY, JSON.stringify(store)); }
-  catch (error) { console.error("[Boztik Deliver] Could not remember the chosen animation locally:", error); }
-}
-function readAnimSoundStore() {
-  try { return JSON.parse(localStorage.getItem(ANIM_SOUND_STORE_KEY) || "{}"); }
-  catch { return {}; }
-}
-function getLocalSound(deliveryId) { return readAnimSoundStore()[deliveryId] === true; }
-function setLocalSound(deliveryId, enabled) {
-  const store = readAnimSoundStore();
-  if (enabled) store[deliveryId] = true; else delete store[deliveryId];
-  try { localStorage.setItem(ANIM_SOUND_STORE_KEY, JSON.stringify(store)); }
-  catch (error) { console.error("[Boztik Deliver] Could not remember the sound preference locally:", error); }
-}
-
-/** Populates a <select> from the single animation catalog — the Command
- *  Centre never hand-duplicates this list. Called once per select at init. */
-function buildAnimationOptions(select) {
-  if (!select || select.dataset.animationOptionsBuilt) return;
-  const none = document.createElement("option");
-  none.value = "none";
-  none.textContent = "No reaction";
-  select.appendChild(none);
-  const groups = new Map();
-  const categoryOf = id => {
-    if (id === "big-laugh") return "Funny";
-    if (id === "halloween") return "Spooky";
-    if (["wedding", "anniversary", "with-love"].includes(id)) return "Romantic";
-    if (["congratulations", "birthday", "graduation", "achievement", "new-year", "christmas"].includes(id)) return "Celebrations";
-    return "Personal moments";
-  };
-  for (const entry of ANIMATION_CATALOG) {
-    const category = categoryOf(entry.id);
-    if (!groups.has(category)) {
-      const group = document.createElement("optgroup");
-      group.label = category;
-      groups.set(category, group);
-      select.appendChild(group);
-    }
-    const opt = document.createElement("option");
-    opt.value = entry.id;
-    opt.textContent = entry.id === "big-laugh" ? "Runaway download" : entry.id === "halloween" ? "Haunted glitch" : entry.name;
-    groups.get(category).appendChild(opt);
-  }
-  select.dataset.animationOptionsBuilt = "1";
-}
-
-let activeAnimationPreview = null;
-
-function stopAnimationPreview() {
-  activeAnimationPreview?.destroy();
-  activeAnimationPreview = null;
-}
-
-/** Runs the exact production animation implementation inside the Command
- *  Centre's preview stage — never a separate demo version. Purely local:
- *  no network call, no analytics, no effect on any stored delivery. */
-function runAnimationPreview(animationId, soundEnabled = false) {
-  const animation = getAnimation(animationId);
-  if (!els.animationPreviewModal || !els.animationPreviewStage || !animation) return;
-
-  if (els.animationPreviewTitle) els.animationPreviewTitle.textContent = animation.name;
-  if (els.animationPreviewDescription) els.animationPreviewDescription.textContent = animation.description;
-
-  openModal(els.animationPreviewModal);
-
-  const play = () => {
-    stopAnimationPreview();
-    els.animationPreviewStage.innerHTML = "";
-    const demoWrap = document.createElement("div");
-    demoWrap.className = "deliver-reaction-preview-wrap";
-    const demoButton = document.createElement("button");
-    demoButton.type = "button";
-    demoButton.className = "deliver-download-all";
-    demoButton.textContent = "Download";
-    demoButton.setAttribute("aria-label", "Preview download reaction");
-    demoWrap.appendChild(demoButton);
-    els.animationPreviewStage.appendChild(demoWrap);
-    try {
-      activeAnimationPreview = createDeliveryReactionController(
-        els.animationPreviewStage,
-        animationId,
-        { soundEnabled: soundEnabled === true }
-      );
-      activeAnimationPreview.play(demoButton);
-    } catch (error) {
-      console.error("[Boztik Deliver] Preview failed to play:", error);
-    }
-  };
-  play();
-
-  if (els.animationPreviewReplay) els.animationPreviewReplay.onclick = play;
-}
-
-function closeAnimationPreview() {
-  closeModal(els.animationPreviewModal);
-  stopAnimationPreview();
-  if (els.animationPreviewStage) els.animationPreviewStage.innerHTML = "";
-}
-
-function setupAnimationPreview() {
-  buildAnimationOptions(els.animation);
-  buildAnimationOptions(els.editAnimation);
-
-  const refreshPreviewEnabled = () => {
-    const enabled = Boolean(els.animation?.value && els.animation.value !== "none");
-    if (els.animationPreviewBtn) els.animationPreviewBtn.disabled = !enabled;
-    if (els.animationSound) els.animationSound.disabled = !enabled;
-  };
-  const refreshEditPreviewEnabled = () => {
-    const enabled = Boolean(els.editAnimation?.value && els.editAnimation.value !== "none");
-    if (els.editAnimationPreviewBtn) els.editAnimationPreviewBtn.disabled = !enabled;
-    if (els.editAnimationSound) els.editAnimationSound.disabled = !enabled;
-  };
-  refreshPreviewEnabled();
-  refreshEditPreviewEnabled();
-  els.animation?.addEventListener("change", refreshPreviewEnabled);
-  els.editAnimation?.addEventListener("change", refreshEditPreviewEnabled);
-
-  els.animationPreviewBtn?.addEventListener("click", () => runAnimationPreview(els.animation?.value, els.animationSound?.checked));
-  els.editAnimationPreviewBtn?.addEventListener("click", () => runAnimationPreview(els.editAnimation?.value, els.editAnimationSound?.checked));
-  wireModalDismiss(els.animationPreviewModal, els.animationPreviewClose, closeAnimationPreview);
-}
-
-
-
 function applySource(value) {
   const known = new Set([...DELIVERY_SOURCES, "photoshop_battles"]);
   const source = known.has(value) ? value : "private";
@@ -864,9 +698,6 @@ function applySource(value) {
   if (els.photoshopNotice) els.photoshopNotice.hidden = !isBattleMode;
   if (els.redditFields) els.redditFields.hidden = !isBattleMode;
   if (els.battleExpiryNote) els.battleExpiryNote.hidden = !isBattleMode;
-  // Photoshop Battles keeps its direct Reddit image URL, while the
-  // Boztik-hosted preview supports the same optional reaction experience.
-  if (els.animationSection) els.animationSection.hidden = false;
 
   if (els.clientFieldsNote) {
     els.clientFieldsNote.textContent = isBattleMode
@@ -1149,9 +980,6 @@ function resetCreateForm() {
   setCreateError("");
   applySource("private");
   createRedditSource.reset();
-  if (els.animation) els.animation.value = "none";
-  if (els.animationPreviewBtn) els.animationPreviewBtn.disabled = true;
-  if (els.animationSound) els.animationSound.disabled = true;
 }
 
 async function handleCreateSubmit(event) {
@@ -1192,10 +1020,6 @@ async function handleCreateSubmit(event) {
   }
 
   const id = deliveryId();
-  // Explicit opt-in only — never inferred from notes — and never sent to
-  // the Worker: the animation travels with the delivery link itself.
-  const animationId = els.animation?.value && els.animation.value !== "none" ? els.animation.value : null;
-  const soundEnabled = Boolean(animationId && els.animationSound?.checked);
 
   const metadata = {
     id,
@@ -1240,9 +1064,7 @@ async function handleCreateSubmit(event) {
       file_name: selectedFiles[0].name,
       file_size: selectedFiles.reduce((total, file) => total + file.size, 0)
     };
-    setLocalAnimation(created.id, animationId);
-    setLocalSound(created.id, soundEnabled);
-    showSuccessModal(created, animationId, soundEnabled);
+    showSuccessModal(created);
 
     resetCreateForm();
     await loadDeliveries();
@@ -1273,8 +1095,8 @@ function setupCreateForm() {
    SUCCESS MODAL
 ========================================================= */
 
-function showSuccessModal(delivery, animationId = null, soundEnabled = false) {
-  const url = deliveryLink(delivery.id, animationId, soundEnabled);
+function showSuccessModal(delivery) {
+  const url = deliveryLink(delivery.id);
   const battle = isBattle(delivery);
 
   if (els.successMessage) {
@@ -1393,7 +1215,7 @@ async function refreshInsights() {
 async function handleAttentionAction(kind, id) {
   const delivery = id ? deliveries.find(d => d.id === id) : null;
   if (kind === "extend" && delivery) { switchTab("deliveries"); openEditModal(delivery, true); return; }
-  if (kind === "copy" && delivery) { await copyToClipboard(deliveryLink(delivery.id, getLocalAnimation(delivery.id), getLocalSound(delivery.id)), "Delivery link"); return; }
+  if (kind === "copy" && delivery) { await copyToClipboard(deliveryLink(delivery.id), "Delivery link"); return; }
   if (kind === "deliveries") { if (els.statusFilter) els.statusFilter.value = "active"; if (els.sortSelect) els.sortSelect.value = "expires-asc"; switchTab("deliveries"); renderDeliveryList(); return; }
   if (kind === "cleanup" || kind === "reconcile") { await runUsageAction(kind); return; }
   if (kind === "refresh") { await loadDeliveries(); }
@@ -1623,10 +1445,10 @@ function renderDeliveryCard(delivery) {
   card.querySelector(".btn-edit")?.addEventListener("click", () => openEditModal(delivery));
   card.querySelector(".btn-extend")?.addEventListener("click", () => openEditModal(delivery, true));
 
-  card.querySelector(".btn-copy")?.addEventListener("click", () => copyToClipboard(deliveryLink(delivery.id, getLocalAnimation(delivery.id), getLocalSound(delivery.id)), "Delivery link"));
+  card.querySelector(".btn-copy")?.addEventListener("click", () => copyToClipboard(deliveryLink(delivery.id), "Delivery link"));
 
   card.querySelector(".btn-open")?.addEventListener("click", () => {
-    const url = new URL(deliveryLink(delivery.id, getLocalAnimation(delivery.id), getLocalSound(delivery.id)));
+    const url = new URL(deliveryLink(delivery.id));
     // client.js recognises this admin-only marker and intentionally skips recordView().
     url.searchParams.set("preview", "1");
     window.open(url.href, "_blank", "noopener,noreferrer");
@@ -1639,8 +1461,6 @@ function renderDeliveryCard(delivery) {
     btn.disabled = true;
     try {
       const newId = await duplicateDelivery(delivery);
-      setLocalAnimation(newId, getLocalAnimation(delivery.id));
-      setLocalSound(newId, getLocalSound(delivery.id));
       showToast("Delivery duplicated.");
       await loadDeliveries();
     } catch (error) {
@@ -1689,7 +1509,6 @@ function setEditSaving(saving) {
 function applyEditSourceFieldVisibility() {
   const battleMode = els.editSource?.value === "photoshop_battles";
   if (els.editRedditFields) els.editRedditFields.hidden = !battleMode;
-  if (els.editAnimationSection) els.editAnimationSection.hidden = false;
 }
 
 function toDateTimeLocal(value) {
@@ -1715,12 +1534,6 @@ function openEditModal(delivery, extensionMode = false) {
   if (els.editSource) els.editSource.value = uiSourceOf(delivery);
   if (els.editRedditUrl) els.editRedditUrl.value = delivery.source_meta?.redditUrl || "";
   if (els.editNotes) els.editNotes.value = delivery.notes || "";
-  if (els.editAnimation) els.editAnimation.value = getLocalAnimation(delivery.id) || "none";
-  if (els.editAnimationSound) {
-    els.editAnimationSound.checked = getLocalSound(delivery.id);
-    els.editAnimationSound.disabled = (els.editAnimation?.value || "none") === "none";
-  }
-  if (els.editAnimationPreviewBtn) els.editAnimationPreviewBtn.disabled = (els.editAnimation?.value || "none") === "none";
 
   editRedditSource.load(delivery.reddit_source || null);
 
@@ -1794,9 +1607,6 @@ async function handleEditSubmit(event) {
   // that never had one attached.
   updates.reddit_source = editRedditSource.get();
 
-  const animationId = els.editAnimation?.value && els.editAnimation.value !== "none" ? els.editAnimation.value : null;
-  const soundEnabled = Boolean(animationId && els.editAnimationSound?.checked);
-  const animationChanged = animationId !== getLocalAnimation(editingId) || soundEnabled !== getLocalSound(editingId);
 
   setEditSaving(true);
 
@@ -1806,17 +1616,12 @@ async function handleEditSubmit(event) {
     const index = deliveries.findIndex(d => d.id === editingId);
     if (index !== -1) deliveries[index] = { ...deliveries[index], ...updated };
 
-    setLocalAnimation(editingId, animationId);
-    setLocalSound(editingId, soundEnabled);
 
     renderOverview();
     renderDeliveryList();
     renderAnalytics();
 
-    // The animation only reaches the recipient through the link itself
-    // (see deliveryLink()) — an already-sent link is unaffected, so make
-    // that explicit whenever the choice actually changed.
-    showToast(animationChanged ? "Delivery updated. Re-copy the link so the client sees the new animation." : "Delivery updated.");
+    showToast("Delivery updated.");
     closeEditModal();
 
   } catch (error) {
@@ -2261,7 +2066,6 @@ async function init() {
   setupSourceSelection();
   setupFileSelection();
   setupCreateForm();
-  setupAnimationPreview();
   setupSuccessModal();
   setupDeliveriesTab();
   setupEditModal();

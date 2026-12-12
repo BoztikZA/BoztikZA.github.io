@@ -26,7 +26,6 @@
   <link rel="stylesheet" href="css/spotlight-manager.css?v=21">
   <link rel="stylesheet" href="css/learning-manager.css?v=1">
   <link rel="stylesheet" href="css/discover-manager.css?v=3">
-  <link rel="stylesheet" href="css/deliver-animations.css?v=1">
   <link rel="stylesheet" href="css/deliver-experience.css?v=1">
 
   <style>
@@ -1061,70 +1060,6 @@
                 </div>
 
               </div>
-
-
-              <!-- =========================================
-                   DELIVERY EXPERIENCE — Premium Delivery Animations
-                   Entirely optional, explicit opt-in only. Never
-                   inferred from the notes above. Options are built
-                   from js/animations/registry.js at runtime — this
-                   list is never hand-duplicated in markup.
-              ========================================== -->
-
-              <div class="dash-form-section" id="dash-animation-section">
-
-                <div class="dash-form-section-heading">
-
-                  <span class="dash-section-eyebrow">
-                    Delivery Experience
-                  </span>
-
-                  <span class="dash-form-section-note">
-                    Optional
-                  </span>
-
-                </div>
-
-                <p class="dash-field-help">
-                  Plays when the client first clicks a download button.
-                  Choose a reaction, preview it, and optionally enable
-                  a locally generated sound effect. The download always
-                  works independently of the animation.
-                </p>
-
-                <div class="dash-field">
-
-                  <label for="dash-animation">
-                    Download reaction
-                  </label>
-
-                  <div class="dash-animation-row">
-
-                    <select
-                      id="dash-animation"
-                      name="animation"
-                    ></select>
-
-                    <button
-                      type="button"
-                      class="dash-btn--ghost dash-compact"
-                      id="dash-animation-preview"
-                      disabled
-                    >
-                      Preview
-                    </button>
-
-                  </div>
-
-                </div>
-
-                <label class="dash-animation-sound-option">
-                  <input type="checkbox" id="dash-animation-sound" name="animation_sound">
-                  <span><strong>Sound effects</strong><small>Optional audio, played only after the client clicks Download.</small></span>
-                </label>
-
-              </div>
-
 
               <!-- =========================================
                    REDDIT SOURCE (OPTIONAL)
@@ -2192,79 +2127,6 @@
 
       </div>
 
-
-      <!-- =================================================
-           ANIMATION PREVIEW MODAL
-           Shared by the Create form and Edit modal's Preview
-           buttons. Runs the exact production animation
-           implementation (js/animations/registry.js) — never a
-           separate demo version. Purely local: no network call,
-           no analytics, no effect on any stored delivery.
-      ================================================== -->
-
-      <div
-        id="dash-animation-preview-modal"
-        class="dash-modal"
-        hidden
-        aria-hidden="true"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="dash-animation-preview-title"
-      >
-
-        <div class="dash-modal-backdrop"></div>
-
-        <div class="dash-modal-card" id="dash-animation-preview-modal-card">
-
-          <button
-            type="button"
-            class="dash-modal-close"
-            id="dash-animation-preview-close"
-            aria-label="Close preview"
-          >
-            ×
-          </button>
-
-          <span class="dash-section-eyebrow">
-            ANIMATION PREVIEW
-          </span>
-
-          <h2 id="dash-animation-preview-title">
-            Animation
-          </h2>
-
-          <p
-            id="dash-animation-preview-description"
-            class="dash-field-help"
-          ></p>
-
-          <div
-            id="dash-animation-preview-stage"
-            class="dash-animation-preview-stage"
-          ></div>
-
-          <div class="dash-animation-preview-caption">
-
-            <span>
-              Plays automatically. Replaying here does not affect
-              any delivery.
-            </span>
-
-            <button
-              type="button"
-              class="dash-btn--ghost dash-compact"
-              id="dash-animation-preview-replay"
-            >
-              Replay
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
-
-
       <!-- =================================================
            EDIT DELIVERY MODAL
       ================================================== -->
@@ -2453,71 +2315,6 @@
               ></textarea>
 
             </div>
-
-
-            <!-- =========================================
-                 DELIVERY EXPERIENCE — Premium Delivery Animations
-                 Local-only: this choice reaches the client through
-                 the delivery LINK itself, never through the server.
-                 Remembered on this browser only, so it can be
-                 pre-filled here after the fact — but changing it
-                 has no effect on a link already sent; the client
-                 must be given a freshly copied link to see it.
-            ========================================== -->
-
-            <div class="dash-form-section" id="dash-edit-animation-section">
-
-              <div class="dash-form-section-heading">
-
-                <span class="dash-section-eyebrow">
-                  Delivery Experience
-                </span>
-
-                <span class="dash-form-section-note">
-                  Optional
-                </span>
-
-              </div>
-
-              <p class="dash-field-help">
-                The reaction plays on the client's first download click.
-                Changing it affects newly copied links only; existing links
-                remain unchanged until you share the updated link.
-              </p>
-
-              <div class="dash-field">
-
-                <label for="dash-edit-animation">
-                  Download reaction
-                </label>
-
-                <div class="dash-animation-row">
-
-                  <select
-                    id="dash-edit-animation"
-                    name="animation"
-                  ></select>
-
-                  <button
-                    type="button"
-                    class="dash-btn--ghost dash-compact"
-                    id="dash-edit-animation-preview"
-                    disabled
-                  >
-                    Preview
-                  </button>
-
-                </div>
-
-              </div>
-
-              <label class="dash-animation-sound-option">
-                <input type="checkbox" id="dash-edit-animation-sound" name="animation_sound">
-                <span><strong>Sound effects</strong><small>Optional audio, played only after the client clicks Download.</small></span>
-              </label>
-
-            </div>
-
 
             <!-- =========================================
                  REDDIT SOURCE (OPTIONAL)
@@ -2839,7 +2636,7 @@
 
   <script
     type="module"
-    src="js/dashboard.js?v=cf-11"
+    src="js/dashboard.js?v=cc2-1"
   ></script>
   <script type="module" src="js/promotions.js"></script>
   <script type="module" src="js/spotlight-manager.js?v=30"></script>

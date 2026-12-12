@@ -25,8 +25,6 @@ import {
   formatLabelFor
 } from "./fileinfo.js";
 
-import { createDeliveryReactionController } from "./animations/reactions.js";
-import { applyDeliveryTheme } from "./animations/theme.js";
 import { initShare } from "./share.js?v=spotlight-client-init-1";
 
 
@@ -59,8 +57,6 @@ const els = {
   errorDetail:
     $("deliver-error-detail"),
 
-  animationLayer:
-    $("deliver-animation-layer"),
 
   title:
     $("deliver-project-name"),
@@ -201,7 +197,6 @@ function applyPhotoshopBattlesPresentation() {
 let delivery =
   null;
 
-let deliveryReactionController = null;
 
 let timer =
   null;
@@ -3034,7 +3029,6 @@ async function download(
     button
   ) {
 
-    deliveryReactionController?.play(button);
 
     button.disabled =
       true;
@@ -3959,7 +3953,6 @@ async function init() {
                 multiple simultaneous downloads.
               */
 
-              deliveryReactionController?.play(els.all);
               let succeeded = 0;
 
               for (
@@ -4082,30 +4075,6 @@ async function init() {
       applyPhotoshopBattlesPresentation();
     }
 
-    /*
-      Delivery Experience 2.0: local reaction code is armed at page load,
-      but the effect only runs when the client first clicks Download.
-      Photoshop Battles receives the same Boztik-hosted experience on
-      this page; its separate direct image URL remains unchanged.
-    */
-    try {
-      const params = new URLSearchParams(location.search);
-      const animationId = params.get("anim")?.trim().toLowerCase() || null;
-      const soundEnabled = params.get("sfx") === "1";
-      try {
-        applyDeliveryTheme(animationId);
-      } catch (themeError) {
-        console.error("[Boztik Deliver] Theme failed to apply:", themeError);
-      }
-      deliveryReactionController = createDeliveryReactionController(
-        els.animationLayer,
-        animationId,
-        { soundEnabled }
-      );
-      deliveryReactionController.arm(document);
-    } catch (animationError) {
-      console.error("[Boztik Deliver] Reaction engine failed to initialize:", animationError);
-    }
 
 
   } catch (
