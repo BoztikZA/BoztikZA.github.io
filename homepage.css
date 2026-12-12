@@ -7,7 +7,7 @@
    shown as prints on pale matte mounts with crop marks.
 
    Motion rules: one orchestrated load sequence (hero), user-triggered crossfades
-   (gallery, stores), and a hairline that draws in once. Hiding rules only apply
+   (gallery), and a hairline that draws in once. Hiding rules only apply
    when JavaScript is running AND the visitor has not asked for reduced motion.
    ========================================================================== */
 
@@ -326,168 +326,6 @@
 .hm-index button[aria-current="true"] { border-top-color: var(--hm-neon); color: var(--hm-text); }
 
 /* ---------- 5. Creative Toolkit (compact) ---------- */
-.hm-shop {
-  padding-block: clamp(64px, 9vw, 112px);
-  border-block: 1px solid var(--hm-line);
-  background: linear-gradient(180deg, #07100a, #0a130c);
-}
-.hm-shop__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(32px, 6vw, 80px);
-  align-items: center;
-}
-.hm-shop__intro .stores-mark { margin-bottom: 22px; }
-.hm-shop__intro .hm-btn { margin-top: 28px; }
-.hm-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
-.hm-filter button {
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--hm-line);
-  border-radius: 99px;
-  background: transparent;
-  color: var(--hm-text);
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-.hm-filter button:hover { border-color: var(--hm-neon); }
-.hm-filter button[aria-pressed="true"] { border-color: var(--hm-neon); background: var(--hm-neon); color: #041107; }
-
-.hm-shop__window { min-width: 0; }
-.hm-carousel, .hm-empty, .hm-loading { display: none; }
-.js .hm-shop[data-state="loading"] .hm-fallback,
-.hm-shop[data-state="live"] .hm-fallback,
-.hm-shop[data-state="empty"] .hm-fallback { display: none; }
-.js .hm-shop[data-state="loading"] .hm-loading { display: flex; }
-.hm-shop[data-state="live"] .hm-carousel { display: block; }
-.hm-shop[data-state="empty"] .hm-empty { display: block; }
-
-.hm-loading { min-height: 360px; align-items: center; color: var(--hm-muted); }
-.hm-empty { padding: 40px 0; }
-.hm-empty h3 { font-size: 1.5rem; letter-spacing: -0.02em; }
-.hm-empty p { margin-top: 8px; color: var(--hm-muted); }
-
-.hm-fallback { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.hm-fallback a { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: #111a13; }
-.hm-fallback img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; transition: transform 0.6s var(--hm-ease); }
-.hm-fallback a:hover img { transform: scale(1.05); }
-.hm-fallback span {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: rgba(5, 8, 6, 0.88);
-  color: var(--hm-text);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.hm-carousel__stage { display: grid; padding-bottom: 44px; transition: opacity 0.25s ease; }
-.hm-carousel__stage.is-swapping { opacity: 0; }
-.hm-pslide {
-  position: relative;
-  display: grid;
-  grid-area: 1 / 1;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
-}
-.hm-pslide[data-active="true"] { opacity: 1; visibility: visible; transition: opacity 0.6s ease, visibility 0s; }
-.hm-pslide__media {
-  position: relative;
-  display: block;
-  grid-column: 1 / 10;
-  grid-row: 1;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 18px;
-  background: var(--hm-panel-2);
-}
-.hm-pslide__media::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--img) center / cover;
-  filter: blur(26px) saturate(1.1);
-  transform: scale(1.25);
-  opacity: 0.6;
-}
-.hm-pslide__media::after { content: ""; position: absolute; inset: 0; background: rgba(5, 8, 6, 0.38); }
-.hm-pslide__media img {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  padding: 6%;
-  object-fit: contain;
-  transform: scale(1.04);
-  transition: transform 1.2s var(--hm-ease);
-}
-.hm-pslide[data-active="true"] .hm-pslide__media img { transform: none; }
-.hm-pslide:hover .hm-pslide__media img { transform: scale(1.03); }
-.hm-pslide__info {
-  position: relative;
-  z-index: 2;
-  grid-column: 7 / 13;
-  grid-row: 1;
-  align-self: end;
-  padding: 22px 24px;
-  border: 1px solid var(--hm-line-strong);
-  border-radius: 16px;
-  background: var(--hm-panel-2);
-  box-shadow: 0 28px 50px -22px #000;
-  transform: translateY(44px);
-}
-.hm-chip {
-  display: inline-block;
-  padding: 3px 11px;
-  border: 1px solid rgba(142, 255, 61, 0.45);
-  border-radius: 99px;
-  color: var(--hm-neon);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-.hm-pslide__info h3 { margin: 12px 0 6px; font-size: 1.25rem; letter-spacing: -0.02em; line-height: 1.2; }
-.hm-pslide__info p {
-  display: -webkit-box;
-  margin-bottom: 14px;
-  overflow: hidden;
-  color: var(--hm-muted);
-  font-size: 0.95rem;
-  line-height: 1.55;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-}
-
-.hm-carousel__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; margin-top: 8px; }
-.hm-rail { display: flex; flex: 1; min-width: 0; gap: 8px; padding: 4px; overflow-x: auto; scroll-snap-type: x proximity; }
-.hm-rail button {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  overflow: hidden;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  background: var(--hm-panel-2);
-  cursor: pointer;
-  scroll-snap-align: start;
-  opacity: 0.6;
-  transition: opacity 0.2s ease, border-color 0.2s ease;
-}
-.hm-rail button:hover { opacity: 1; }
-.hm-rail button[aria-current="true"] { border-color: var(--hm-neon); opacity: 1; }
-.hm-rail img { width: 100%; height: 100%; object-fit: cover; }
-
-.hm-shop__links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; color: var(--hm-muted); font-size: 0.92rem; }
-.hm-shop__links a { color: var(--hm-text); text-decoration: underline; text-decoration-color: rgba(142, 255, 61, 0.45); text-underline-offset: 4px; }
-.hm-shop__links a:hover { text-decoration-color: var(--hm-neon); }
-
 /* ---------- 5. Creative Toolkit (compact) ---------- */
 .hm-toolkit { border-top: 1px solid var(--hm-line); }
 .hm-toolkit__grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
@@ -572,10 +410,6 @@
   .homepage .hm-gallery .hm-slide,
   .homepage .hm-gallery .hm-slide__text,
   .homepage .hm-gallery .hm-slide__print img,
-  .homepage .hm-pslide,
-  .homepage .hm-pslide__media img,
-  .homepage .hm-carousel__stage,
-  .homepage .hm-fallback img,
   .homepage .hm-btn,
   .homepage .hm-rule { transition: none !important; transform: none !important; }
 }
@@ -584,7 +418,6 @@
 @media (max-width: 900px) {
   .hm-hero__grid,
   .hm-studio__grid,
-  .hm-shop__grid,
   .hm-toolkit__grid { grid-template-columns: minmax(0, 1fr); }
   .hm-hero__grid { gap: 48px; }
   .hm-print { max-width: 520px; }
