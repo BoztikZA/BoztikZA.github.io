@@ -80,12 +80,12 @@ await check("different cookies never merge", () => {
 });
 
 console.log("flow metrics from real visits only");
-const visits = [["homepage", "services", "contact"], ["homepage", "services"], ["homepage"], ["guides", "tools"], ["homepage", "services", "contact", "support", "about", "stores"]];
+const visits = [["homepage", "services", "contact"], ["homepage", "services"], ["homepage"], ["guides", "tools"], ["homepage", "services", "contact", "support", "about"]];
 const f = flow.computeFlow(visits);
 await check("entries, exits, multi/single page counts", () => {
   assert.equal(f.visits, 5); assert.equal(f.multi_page_visits, 4); assert.equal(f.single_page_visits, 1);
   assert.deepEqual(f.entries.find((e: any) => e.page === "homepage"), { page: "homepage", visits: 4 });
-  assert.deepEqual(f.exits.map((e: any) => `${e.page}:${e.visits}`).sort(), ["contact:1", "homepage:1", "services:1", "stores:1", "tools:1"]);
+  assert.deepEqual(f.exits.map((e: any) => `${e.page}:${e.visits}`).sort(), ["contact:1", "homepage:1", "services:1", "tools:1"]);
 });
 await check("transition support counts distinct visits and orders by support", () => {
   assert.deepEqual(f.transitions[0], { from: "homepage", to: "services", visits: 3 });
@@ -148,10 +148,6 @@ console.log("idempotent ingestion");
     for (const k of ["admin", "privacy", "dashboard", "", "deliver-v3"]) assert.equal(await dbm.recordPageView(env, k, S("d"), "evt-zzzzzzzz"), false);
     assert.equal(Number((db.prepare("SELECT COUNT(*) n FROM page_analytics WHERE page IN ('admin','privacy','dashboard','','deliver-v3')").get() as any).n), 0);
   });
-  await check("the stores page key is accepted", async () => {
-    assert.equal(await dbm.recordPageView(env, "stores", S("e"), "evt-stores01"), true);
-    assert.equal(views("stores"), 1);
-  });
   await check("the Spotlight application page key is accepted", async () => {
     assert.equal(await dbm.recordPageView(env, "spotlight_submit", S("f"), "evt-spotapply01"), true);
     assert.equal(views("spotlight_submit"), 1);
@@ -171,38 +167,10 @@ console.log("period summaries on a seeded database");
   const env: any = { DB: { prepare: (sql: string) => d1.prepare(sql), batch: (s: any[]) => d1.batch(s.map((x: any) => ({ sql: x.sql, params: x.params }))) } };
   const t = (iso: string) => Date.parse(iso) / 1000;
   const pv = db.prepare("INSERT INTO page_analytics (day, page, views) VALUES (?, ?, ?)");
-  pv.run("2026-10-24", "homepage", 10); pv.run("2026-10-24", "stores", 8); pv.run("2026-10-10", "stores", 4); pv.run("2026-10-20", "deliver", 100);
-  const sc = db.prepare("INSERT INTO store_clicks (event_id, destination, source_placement, session_id, created_at) VALUES (?, ?, ?, ?, ?)");
-  sc.run("e0000001", "redbubble", "store_grid", S("a"), t("2026-10-24T08:00:00Z"));
-  sc.run("e0000002", "redbubble", "homepage", S("b"), t("2026-10-24T09:00:00Z"));
-  sc.run("e0000003", "teepublic", "store_grid", S("a"), t("2026-10-24T09:30:00Z"));
-  sc.run("e0000004", "boztik_store", "homepage", S("c"), t("2026-10-24T10:00:00Z"));
-  sc.run("e0000005", "kofi", "stores", S("d"), t("2026-10-12T10:00:00Z")); // previous 7d window (12–18 Oct)
+  pv.run("2026-10-24", "homepage", 10); pv.run("2026-10-20", "deliver", 100);
   const ts = db.prepare("INSERT INTO traffic_source_visits (session_id, seen_at, source) VALUES (?, ?, ?)");
   ts.run(S("a"), t("2026-10-24T08:00:00Z"), "reddit"); ts.run(S("b"), t("2026-10-24T09:00:00Z"), "direct_unknown"); ts.run(S("c"), t("2026-10-13T09:00:00Z"), "social");
 
-  await check("REGRESSION: Store summary no longer errors for any period (offset/placeholder misbinding)", async () => {
-    for (const k of ["7d", "30d", "90d", "all"]) { const r = await dbm.getStoreClickSummary(env, k); assert.ok(typeof r.total === "number", k); assert.ok(r.series.length > 0, k); }
-  });
-  await check("Store totals, outbound-only total, product-card clicks and store-page click-through inputs", async () => {
-    const r = await dbm.getStoreClickSummary(env, "7d");
-    assert.equal(r.total, 4); assert.equal(r.outbound_total, 3); // boztik_store is internal, not outbound
-    assert.equal(r.product_card_clicks, 2);
-    assert.equal(r.store_page_views, 8);
-    const rb = r.by_destination.find((x: any) => x.destination === "redbubble");
-    assert.equal(rb.clicks, 2); assert.equal(rb.store_page_clicks, 1); assert.equal(rb.unique_sessions, 2);
-    assert.equal(r.series.filter((p: any) => p.day === "2026-10-24" && p.destination === "redbubble")[0].clicks, 2);
-  });
-  await check("previous period comparison uses the adjacent equal window", async () => {
-    const r = await dbm.getStoreClickSummary(env, "7d");
-    assert.deepEqual(r.previous, { since: "2026-10-12", until: "2026-10-18", total: 1, outbound_total: 1, store_page_views: 0 });
-    assert.equal((await dbm.getStoreClickSummary(env, "all")).previous, null);
-  });
-  await check("a day with no clicks in the series is a real 0, and the all-time view starts at the first event", async () => {
-    const r = await dbm.getStoreClickSummary(env, "7d");
-    assert.equal(r.series.find((p: any) => p.day === "2026-10-22" && p.destination === "kofi").clicks, 0);
-    assert.equal((await dbm.getStoreClickSummary(env, "all")).data_since, "2026-10-12");
-  });
   await check("traffic sources: totals, previous total, first/last visit; empty source rows stay at 0", async () => {
     const r = await dbm.getTrafficSourceSummary(env, "7d");
     assert.equal(r.total, 2); assert.deepEqual(r.previous, { since: "2026-10-12", until: "2026-10-18", total: 1 });
@@ -272,14 +240,12 @@ console.log("custom ranges, the today window and trend buckets");
     const { db, env } = mkEnv();
     const pv = db.prepare("INSERT INTO page_analytics (day, page, views) VALUES (?, ?, ?)");
     // The page counter began on 2026-10-21; 10-23 was a genuinely quiet day (no rows). Today (10-25) is partial.
-    pv.run("2026-10-21", "homepage", 10); pv.run("2026-10-21", "stores", 2); pv.run("2026-10-22", "homepage", 7);
+    pv.run("2026-10-21", "homepage", 10); pv.run("2026-10-22", "homepage", 7);
     pv.run("2026-10-24", "homepage", 5); pv.run("2026-10-24", "tools", 3); pv.run("2026-10-25", "homepage", 4);
     const dm = db.prepare("INSERT INTO delivery_daily_metrics (delivery_id, day, views, downloads) VALUES (?, ?, ?, ?)");
     dm.run("BZ-AAAAAAAA", "2026-10-22", 6, 1); dm.run("BZ-AAAAAAAA", "2026-10-24", 3, 2); dm.run("BZ-BBBBBBBB", "2026-10-24", 1, 0);
-    const sc = db.prepare("INSERT INTO store_clicks (event_id, destination, source_placement, session_id, created_at) VALUES (?, ?, ?, ?, ?)");
-    sc.run("tr000001", "redbubble", "store_grid", S("a"), t("2026-10-24T08:00:00Z")); sc.run("tr000002", "kofi", "nav", S("b"), t("2026-10-25T07:00:00Z"));
     const ev = db.prepare("INSERT INTO page_session_events (session_id, seen_at, page, event_id) VALUES (?, ?, ?, ?)");
-    ev.run(S("a"), t("2026-10-25T06:10:00Z"), "homepage", "ev000001"); ev.run(S("a"), t("2026-10-25T06:20:00Z"), "stores", "ev000002"); ev.run(S("b"), t("2026-10-25T08:05:00Z"), "homepage", "ev000003");
+    ev.run(S("a"), t("2026-10-25T06:10:00Z"), "homepage", "ev000001"); ev.run(S("b"), t("2026-10-25T08:05:00Z"), "homepage", "ev000003");
     ev.run(S("c"), t("2026-10-24T09:00:00Z"), "homepage", "ev000004");
     db.prepare("INSERT INTO deliveries (id, created_at, expires_at, source) VALUES (?, ?, ?, 'private')").run("BZ-AAAAAAAA", t("2026-10-22T08:00:00Z"), t("2026-11-01T00:00:00Z"));
     db.prepare("INSERT INTO site_hourly_metrics (hour, views, downloads) VALUES (?, ?, ?)").run("2026-10-25T09", 2, 1);   // 09:xx local
@@ -297,7 +263,6 @@ console.log("custom ranges, the today window and trend buckets");
     assert.equal(by["2026-10-21"].website_views, 12);
     assert.equal(by["2026-10-23"].website_views, 0);                   // after it started and quiet: a real 0
     assert.deepEqual(r.buckets.filter((b: any) => b.partial).map((b: any) => b.start), ["2026-10-25"]);
-    assert.equal(by["2026-10-24"].store_clicks, 1); assert.equal(by["2026-10-21"].store_clicks, null); // clicks first seen 10-24
     assert.equal(by["2026-10-22"].deliver_views, 6); assert.equal(by["2026-10-21"].deliver_views, null);
     assert.equal(by["2026-10-22"].new_deliveries, 1);
     assert.equal(r.coverage.website_views.since, "2026-10-21"); assert.equal(r.coverage.website_views.basis, "page_analytics");
@@ -305,11 +270,10 @@ console.log("custom ranges, the today window and trend buckets");
   await check("trend totals reconcile exactly with the summary and store endpoints for the same window", async () => {
     const { env } = seed();
     for (const key of ["7d", "30d", "90d", "all"]) {
-      const tr = await dbm.getAnalyticsTrend(env, key), sm = await dbm.getAnalyticsSummary(env, key), st = await dbm.getStoreClickSummary(env, key);
+      const tr = await dbm.getAnalyticsTrend(env, key), sm = await dbm.getAnalyticsSummary(env, key);
       assert.equal(tr.totals.current.website_views, sm.website.total_views, `${key} website`);
       assert.equal(tr.totals.current.deliver_views, sm.deliver.types.reduce((a: number, x: any) => a + x.views, 0), `${key} deliver views`);
       assert.equal(tr.totals.current.deliver_downloads, sm.deliver.types.reduce((a: number, x: any) => a + x.downloads, 0), `${key} deliver downloads`);
-      assert.equal(tr.totals.current.store_clicks ?? 0, st.total, `${key} store clicks`);
       if (key !== "all") assert.equal(tr.totals.previous.website_views ?? 0, sm.website.prev_total_views, `${key} previous website`);
     }
   });
@@ -334,7 +298,7 @@ console.log("custom ranges, the today window and trend buckets");
   await check("a window entirely in the past has no partial bucket; an all-null series stays null (never 0)", async () => {
     const { env } = seed();
     const r = await dbm.getAnalyticsTrend(env, { from: "2026-10-12", to: "2026-10-18" });
-    assert.ok(r.buckets.every((b: any) => !b.partial && b.website_views === null && b.store_clicks === null));
+    assert.ok(r.buckets.every((b: any) => !b.partial && b.website_views === null));
     assert.equal(r.totals.current.website_views, null);                // nothing measured => null, not 0
     assert.equal(r.period.includes_today, false);
   });
@@ -359,7 +323,7 @@ console.log("custom ranges, the today window and trend buckets");
     for (const key of ["today", "7d", "30d", "all"]) {
       const r = await dbm.getAnalyticsTrend(env, key);
       assert.ok(r.buckets.length >= 1, key);
-      assert.ok(r.buckets.every((b: any) => ["website_views", "deliver_views", "store_clicks"].every(m => b[m] === null)), key);
+      assert.ok(r.buckets.every((b: any) => ["website_views", "deliver_views"].every(m => b[m] === null)), key);
       assert.equal(r.totals.current.website_views, null, key);
     }
   });
@@ -418,7 +382,7 @@ console.log("data health");
   const db = freshDb(); const d1: any = new SqliteD1(db); const env: any = { DB: { prepare: (s: string) => d1.prepare(s) } };
   await check("empty database: every collector is never received (not 'healthy', not 'failed'); GA4 is not connected", async () => {
     const h = await dbm.getAnalyticsHealth(env);
-    for (const k of ["page_views", "sessions", "attribution", "store_clicks"]) assert.equal(h.collectors[k].status, "no_data_yet", k);
+    for (const k of ["page_views", "sessions", "attribution"]) assert.equal(h.collectors[k].status, "no_data_yet", k);
     assert.equal(h.last_event_at, null); assert.equal(h.ga4.status, "not_connected");
     assert.ok(h.known_gaps.some((g: string) => /No visitor-path/.test(g)));
     assert.ok(h.privacy_exclusions.some((g: string) => /Do Not Track/.test(g)));
@@ -453,27 +417,20 @@ console.log("CORS, validation and authentication");
     assert.throws(() => util.requireIngestBody(r("application/x-www-form-urlencoded")), /Content-Type/);
   });
   const adminEnv: any = { DB: { prepare: () => ({ bind() { return this; }, async first() { return null; }, async all() { return { results: [] }; } }) }, ALLOWED_ORIGINS: "https://www.boztik.com", AUTH_TOKEN_SALT: "salt-salt-salt-salt" };
-  for (const route of ["analytics/visitor-flow", "analytics/health", "analytics/store-clicks", "analytics/traffic-sources"]) {
+  for (const route of ["analytics/visitor-flow", "analytics/health", "analytics/traffic-sources"]) {
     await check(`admin route ${route} rejects unauthenticated requests`, async () => {
       const res = await admin.handleAdmin(new Request(`https://x.test/api/admin/${route}`), route, adminEnv, {});
       assert.equal(res.status, 401);
     });
   }
-  await check("public ingest rejects a disallowed Origin with 403 (page views and store clicks)", async () => {
+  await check("public ingest rejects a disallowed Origin with 403", async () => {
     const env2: any = { ...env, PAGE_ANALYTICS_ALLOWED: "1", DB: {} };
-    for (const path of ["pageview", "store-click", "traffic-source"]) {
+    for (const path of ["pageview", "traffic-source"]) {
       const res = await pub.handlePublic(new Request(`https://x.test/api/public/${path}`, { method: "POST", headers: { Origin: "https://evil.example", "Content-Type": "text/plain" }, body: "{}" }), path, env2, {});
       assert.equal(res.status, 403, path);
     }
   });
-  await check("store-click validates destination, event id and session id", async () => {
-    const env2: any = { ...env, PAGE_ANALYTICS_ALLOWED: "1", DB: {} };
-    const post = (b: object) => pub.handlePublic(new Request("https://x.test/api/public/store-click", { method: "POST", headers: { Origin: "https://www.boztik.com", "Content-Type": "text/plain" }, body: JSON.stringify(b) }), "store-click", env2, {});
-    assert.equal((await post({ event_id: "abcdefgh1", destination: "evil", source_placement: "x" })).status, 422);
-    assert.equal((await post({ event_id: "!", destination: "kofi", source_placement: "x" })).status, 422);
-    assert.equal((await post({ event_id: "abcdefgh1", destination: "kofi", source_placement: "x", session_id: "nothex" })).status, 422);
-    assert.equal((await post({ event_id: "abcdefgh1", destination: "kofi", source_placement: "" })).status, 422);
-  });
+
 }
 
 console.log("browser tracker contract (real beacon path)");
@@ -503,10 +460,6 @@ console.log("browser tracker contract (real beacon path)");
     for (const s of sent) { assert.equal(s.kind, "beacon"); assert.match(s.type, /^text\/plain/); JSON.parse(s.body); }
     const pv = JSON.parse(sent.find(s => s.url.endsWith("/pageview"))!.body);
     assert.equal(pv.page, "homepage"); assert.match(pv.event_id, /^[a-f0-9]{24}$/); assert.match(pv.session_id, /^[a-f0-9]{32}$/);
-  });
-  await check("the Stores page is mapped to the 'stores' key", () => {
-    const pv = JSON.parse(run("../../../js/pageview.js", { path: "/stores.html" }).sent.find(s => s.url.endsWith("/pageview"))!.body);
-    assert.equal(pv.page, "stores");
   });
   await check("new guide articles and Spotlight applications use current page keys", () => {
     for (const [path, key] of [["/guide-faded-photo-colour-correction.html", "guides"], ["/guide-natural-portrait-retouching.html", "guides"], ["/spotlight/submit/", "spotlight_submit"]] as const) {
@@ -554,28 +507,12 @@ console.log("browser tracker contract (real beacon path)");
   for (const [label, o] of [["Do Not Track", { dnt: "1" }], ["Global Privacy Control", { gpc: true }]] as const) {
     await check(`${label} sends nothing from any tracker`, () => {
       assert.equal(run("../../../js/pageview.js", o).sent.length, 0);
-      const sc = run("../../../js/store-clicks.js", o); assert.equal(sc.listeners.size, 0);
     });
   }
   await check("private / unlisted pages send nothing", () => {
     for (const p of ["/privacy.html", "/deliver-v3/dashboard.html", "/deliver-v3/index.html", "/robots.txt"]) assert.equal(run("../../../js/pageview.js", { path: p }).sent.length, 0, p);
   });
-  await check("store-click beacon is text/plain, validated destination, never blocks navigation", () => {
-    const { sent, listeners, ctx } = run("../../../js/store-clicks.js", { path: "/stores.html" });
-    const link = { getAttribute: (n: string) => ({ href: "https://www.redbubble.com/people/Boztik-Designs/shop", "data-store-placement": "store_grid" } as any)[n] ?? null };
-    let prevented = false;
-    listeners.get("doc:click")!({ type: "click", target: { closest: () => link }, preventDefault() { prevented = true; } });
-    assert.equal(sent.length, 1); assert.match(sent[0].type, /^text\/plain/);
-    const b = JSON.parse(sent[0].body);
-    assert.equal(b.destination, "redbubble"); assert.equal(b.source_placement, "store_grid"); assert.match(b.event_id, /^[a-z0-9]{8,64}$/);
-    assert.equal(prevented, false); void ctx;
-  });
-  await check("an unconfigured external link is not tracked as a store click", () => {
-    const { sent, listeners } = run("../../../js/store-clicks.js");
-    const link = { getAttribute: (n: string) => ({ href: "https://www.redbubble.com/somewhere-else" } as any)[n] ?? null };
-    listeners.get("doc:click")!({ type: "click", target: { closest: () => link } });
-    assert.equal(sent.length, 0);
-  });
+
 }
 
 
