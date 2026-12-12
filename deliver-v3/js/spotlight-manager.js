@@ -259,6 +259,8 @@ async function load({ silent = false } = {}) {
     profiles = Array.isArray(profilesResponse.profiles) ? profilesResponse.profiles : [];
     moderation = profilesResponse;
     render();
+    // The Overview and notification centre reuse this result instead of polling again.
+    window.dispatchEvent(new CustomEvent("boztik:spotlight-data", { detail: { profiles, moderation } }));
     void v2Manager.load();
     void overview.load();
 
@@ -1160,6 +1162,13 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) void load({ silent: true });
 });
 window.addEventListener("boztik:refresh-spotlight", () => { void load(); });
+// Direct navigation from the notification centre or Overview.
+window.addEventListener("boztik:open-spotlight", async event => {
+  const id = event.detail?.id;
+  if (!profiles.some(item => item.id === id)) await load();
+  const profile = profiles.find(item => item.id === id);
+  if (profile) openReviewModal(profile);
+});
 startSpotlightLiveRefresh();
 
 let authChangeVersion = 0;

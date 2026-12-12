@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/learning-manager.css?v=1">
   <link rel="stylesheet" href="css/discover-manager.css?v=3">
   <link rel="stylesheet" href="css/deliver-experience.css?v=1">
+  <link rel="stylesheet" href="css/cc2.css?v=1">
 
   <style>
     /* =====================================================
@@ -357,6 +358,10 @@
                 <span class="dash-tab-icon"><svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg></span>
                 <span class="cc-tab-text"><strong>Analytics</strong><small>Traffic &amp; performance</small></span>
               </button>
+              <button type="button" class="dash-tab" id="tab-reports" role="tab" aria-selected="false" aria-controls="panel-reports" tabindex="-1" data-tab="reports">
+                <span class="dash-tab-icon">⟳</span>
+                <span class="cc-tab-text"><strong>Reports</strong><small>15-day performance review</small></span>
+              </button>
             </div>
 
             <div class="cc-nav-group">
@@ -414,6 +419,9 @@
               </ul>
               <div class="cc-topbar-actions">
                 <span id="cc-refreshed" class="cc-muted" role="status"></span>
+                <button type="button" class="cc-bell" id="cc-bell" aria-haspopup="dialog" aria-label="Notifications">
+                  🔔<span id="cc-bell-badge" class="cc-bell-badge" hidden>0</span>
+                </button>
                 <button type="button" class="dash-btn dash-compact cc-btn-ghost" id="dash-refresh">
                   <svg class="cc-i" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Refresh
                 </button>
@@ -428,6 +436,11 @@
 <!-- =================================================
            TAB: OVERVIEW
       ================================================== -->
+
+      <section id="panel-reports" class="dash-tab-panel" role="tabpanel" aria-labelledby="tab-reports" data-panel="reports" hidden>
+        <div class="dash-section-heading"><div><span class="dash-section-eyebrow">Performance review</span><h2>15-day report</h2><p>A report of the last 15 complete days versus the 15 before them, generated from the same data as the Analytics tab. Generating and viewing never change the schedule — only marking a report completed does.</p></div></div>
+        <div id="cc-reports-root">Sign in to load reports.</div>
+      </section>
 
       <section id="panel-promotions" class="dash-tab-panel" role="tabpanel" aria-labelledby="tab-promotions" data-panel="promotions" hidden>
         <div class="dash-section-heading"><div><span class="dash-section-eyebrow">Boztik Stores</span><h2>Store Promotions</h2><p>Draft, publish, reorder and feature store releases — including Ko-fi wallpapers — on the homepage New Releases.</p></div></div>
@@ -510,6 +523,28 @@
           <ul id="cc-attention-list" class="cc-attention-list" aria-live="polite">
             <li class="cc-att cc-att--loading"><div class="cc-att-main"><strong>Checking deliveries, storage and the API…</strong></div></li>
           </ul>
+        </article>
+
+        <!-- ACTION TILES — one tap to the section that needs it; every number is server-sourced -->
+        <article class="cc-card" aria-labelledby="cco-tiles-title">
+          <header class="cc-card-head"><div><span class="cc-eyebrow">At a glance</span><h2 id="cco-tiles-title">What needs doing</h2></div></header>
+          <div id="cco-tiles" class="cco-tiles" aria-live="polite"></div>
+        </article>
+
+        <div class="cc-grid-2">
+          <article class="cc-card" data-cc-collapse aria-labelledby="cco-pub-title">
+            <header class="cc-card-head"><div><span class="cc-eyebrow">Recently published</span><h2 id="cco-pub-title">Recent publications</h2></div></header>
+            <ul id="cco-publications" class="cco-list"></ul>
+          </article>
+          <article class="cc-card" data-cc-collapse aria-labelledby="cco-up-title">
+            <header class="cc-card-head"><div><span class="cc-eyebrow">Coming up</span><h2 id="cco-up-title">Upcoming</h2></div></header>
+            <ul id="cco-upcoming" class="cco-list"></ul>
+          </article>
+        </div>
+
+        <article class="cc-card" data-cc-collapse aria-labelledby="cco-activity-title">
+          <header class="cc-card-head"><div><span class="cc-eyebrow">Audit trail</span><h2 id="cco-activity-title">Recent admin activity</h2></div></header>
+          <ul id="cco-activity" class="cco-list"></ul>
         </article>
 
         <!-- KEY NUMBERS -->
@@ -1697,6 +1732,8 @@
 
       <section id="panel-analytics" class="dash-tab-panel" role="tabpanel" aria-labelledby="tab-analytics" data-panel="analytics" hidden>
 
+        <div id="cc-analytics-nav" class="cc-analytics-nav" role="group" aria-label="Jump to analytics section"></div>
+
         <!-- ===== Website & business decision dashboard (js/site-analytics.js) =====
              Website numbers = Boztik's first-party page-view counter. Deliver numbers = Deliver's own counters.
              The two are rendered in separate cards and are never added together. -->
@@ -2629,6 +2666,28 @@
     <div class="dash-sm-meta" id="dash-sm-meta"></div>
   </aside>
 
+  <!-- =====================================================
+       BOTTOM NAVIGATION (phones only; css/cc2.css)
+  ====================================================== -->
+  <nav id="cc-bottom-nav" class="cc-bottom-nav" aria-label="Command Centre sections">
+    <button type="button" data-go="overview"><span class="cc-bn-icon">⌂</span>Overview</button>
+    <button type="button" data-go="deliveries"><span class="cc-bn-icon">▦</span>Deliveries</button>
+    <button type="button" data-go="discover"><span class="cc-bn-icon">◎</span>Discover<b id="cc-badge-discover" class="cc-bn-badge" hidden></b></button>
+    <button type="button" data-go="spotlight"><span class="cc-bn-icon">✳</span>Spotlight<b id="cc-badge-spotlight" class="cc-bn-badge" hidden></b></button>
+    <button type="button" id="cc-bottom-more"><span class="cc-bn-icon">⋯</span>More</button>
+  </nav>
+
+  <!-- =====================================================
+       NOTIFICATION CENTRE
+  ====================================================== -->
+  <dialog id="cc-notify" class="cc-notify-dialog" aria-label="Notifications">
+    <div class="cc-notify-head">
+      <h2>Notifications</h2>
+      <button type="button" id="cc-notify-close" class="cc-btn" aria-label="Close">✕</button>
+    </div>
+    <div id="cc-notify-alerts" class="cc-notify-alerts"></div>
+    <div id="cc-notify-body"></div>
+  </dialog>
 
   <!-- =====================================================
        SCRIPTS
@@ -2642,6 +2701,10 @@
   <script type="module" src="js/spotlight-manager.js?v=30"></script>
   <script type="module" src="js/learning-manager.js?v=3"></script>
   <script type="module" src="js/discover-manager.js?v=8"></script>
+  <script type="module" src="js/cc-overview.js?v=1"></script>
+  <script type="module" src="js/cc-notify.js?v=1"></script>
+  <script type="module" src="js/cc-reports.js?v=1"></script>
+  <script type="module" src="js/cc-shell.js?v=1"></script>
   <!-- The encoder runs in this browser; the otpauth secret is never requested by a QR service. -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.0/qrcode.min.js" defer></script>
   <script type="module" src="js/totp-enrollment.js?v=1"></script>

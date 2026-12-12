@@ -52,7 +52,7 @@ function init() {
   const nav = h("div", { class: "dm-nav", role: "group", "aria-label": "Discover sections" });
   const status = h("p", { class: "dm-status", role: "status", "aria-live": "polite" });
   const body = h("div", { class: "dm-body" });
-  let active = "overview", signedIn = false, filter = "pending", run = 0, deleteSupported = false;
+  let active = "overview", signedIn = false, filter = "pending", run = 0, deleteSupported = false, searchTerm = "", picksFilter = false;
   [["overview", "Overview"], ["candidates", "Candidates & offers"], ["add", "Add manually"], ["sources", "Automation"], ["analytics", "Analytics"]].forEach(([id, text]) =>
     nav.append(h("button", { type: "button", class: "dash-btn dm-tab", "data-v": id, text, onclick: () => { status.textContent = ""; go(id); } })));
   root.replaceChildren(nav, status, body);
@@ -97,11 +97,18 @@ function init() {
   async function candidates() {
     const select = h("select", { "aria-label": "Show items", onchange: (e) => { filter = e.target.value; go("candidates"); } },
       [["pending", "Pending review"], ["published", "Published"], ["expiring", "Expiring soon"], ["unpublished", "Unpublished"], ["rejected", "Rejected"], ["expired", "Expired"]].map(([v, t]) => h("option", { value: v, text: t, selected: v === filter })));
-    // Older deployed Workers do not yet advertise the delete route; keep the control hidden until it is available.
+    const search = h("input", { type: "search", placeholder: "Search title or publisher…", "aria-label": "Search items", value: searchTerm });
+    let searchTimer;
+    search.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { searchTerm = search.value; go("candidates"); }, 350); });
+    const picksOnly = h("label", { class: "dm-check" }, h("input", { type: "checkbox", checked: picksFilter, onchange: (e) => { picksFilter = e.target.checked; go("candidates"); } }), " Editorial Selection only");
+    // Older deployed Workers do not yet advertise the delete route or search/picks query params; both degrade quietly.
     const capability = await api("overview");
     deleteSupported = capability.capabilities?.delete_candidate === true;
-    const { items } = await api(`items?status=${filter}`);
-    return [h("div", { class: "dm-actions" }, select, h("span", { class: "cc-muted", text: `${items.length} item${items.length === 1 ? "" : "s"}${items.length === 100 ? " (first 100)" : ""}` })),
+    const params = new URLSearchParams({ status: filter });
+    if (searchTerm.trim()) params.set("q", searchTerm.trim());
+    if (picksFilter) params.set("picks", "1");
+    const { items } = await api(`items?${params.toString()}`);
+    return [h("div", { class: "dm-actions" }, select, search, picksOnly, h("span", { class: "cc-muted", text: `${items.length} item${items.length === 1 ? "" : "s"}${items.length === 100 ? " (first 100)" : ""}` })),
       ...(items.length ? items.map(itemCard) : [h("p", { class: "cc-muted", text: "Nothing in this list." })])];
   }
 
@@ -267,6 +274,12 @@ function init() {
     ];
   }
 
+  window.addEventListener("boztik:open-discover", (event) => {
+    const requested = event.detail?.filter;
+    if (requested === "sources") { go("sources"); return; }
+    if (["pending", "published", "expiring", "unpublished", "rejected", "expired"].includes(requested)) filter = requested;
+    go("candidates");
+  });
   document.getElementById("tab-discover")?.addEventListener("click", () => go(active));
   signedIn = !!authHeaders().Authorization;
   if (signedIn) void updateNewListingBadge();

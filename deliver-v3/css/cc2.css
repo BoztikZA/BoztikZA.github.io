@@ -1,0 +1,116 @@
+/* Command Centre 2.0 — mobile shell, action tiles, notifications, analytics switcher, reports.
+   Loaded after command-centre.css; only adds rules, never overrides the sidebar/topbar layout rules there. */
+
+/* ---------------------------------------------------------------- Overview action tiles */
+.cco-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cco-tile {
+  display: grid; gap: 4px; text-align: left; padding: 14px; border-radius: 12px;
+  border: 1px solid var(--cc-line); background: rgba(255, 255, 255, 0.02); color: inherit; cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.cco-tile:hover, .cco-tile:focus-visible { border-color: var(--cc-accent-line); background: var(--cc-accent-soft); outline: none; }
+.cco-tile.is-alert { border-color: rgba(251, 191, 36, 0.45); }
+.cco-tile.is-alert .cco-tile-value { color: var(--cc-warn); }
+.cco-tile-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cc-dim); }
+.cco-tile-value { font-size: 1.5rem; font-weight: 800; color: var(--cc-text); font-family: "Plus Jakarta Sans", Inter, sans-serif; }
+.cco-tile small { color: var(--cc-muted); font-size: 0.78rem; }
+
+/* ---------------------------------------------------------------- Lists (publications / upcoming / activity) */
+.cco-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.cco-list li { border-top: 1px solid var(--cc-line); }
+.cco-list li:first-child { border-top: none; }
+.cco-row {
+  width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  background: none; border: none; color: inherit; text-align: left; padding: 10px 2px; cursor: pointer; font: inherit;
+}
+.cco-row:hover, .cco-row:focus-visible { color: var(--cc-accent); outline: none; }
+.cco-row strong { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cco-row small { color: var(--cc-dim); flex: none; }
+.cco-log { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; align-items: baseline; }
+.cco-log strong { font-weight: 600; font-size: 0.9rem; }
+.cco-log small { color: var(--cc-dim); flex: none; }
+.cco-empty { padding: 14px 2px; color: var(--cc-dim); font-size: 0.88rem; }
+.cco-schedule p { margin: 0 0 10px; }
+
+/* ---------------------------------------------------------------- Foldable secondary cards (phones) */
+.cc-fold {
+  appearance: none; border: 1px solid var(--cc-line-2); background: rgba(255, 255, 255, 0.03); color: var(--cc-muted);
+  width: 30px; height: 30px; border-radius: 9px; cursor: pointer; display: none; align-items: center; justify-content: center;
+  transition: transform 0.15s ease;
+}
+.cc-foldable.is-folded .cc-fold { transform: rotate(-90deg); }
+
+/* ---------------------------------------------------------------- Notification bell */
+.cc-bell { position: relative; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--cc-line-2); background: rgba(255, 255, 255, 0.03); font-size: 1rem; cursor: pointer; display: inline-grid; place-items: center; }
+.cc-bell:hover { border-color: var(--cc-accent-line); }
+.cc-bell-badge {
+  position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+  background: var(--cc-accent); color: #04140a; font-size: 0.65rem; font-weight: 800; display: grid; place-items: center; line-height: 1;
+}
+.cc-notify-dialog { padding: 0; border: 1px solid var(--cc-line); border-radius: 16px; background: var(--cc-card); color: var(--cc-text); width: min(440px, calc(100vw - 32px)); max-height: 80vh; }
+.cc-notify-dialog::backdrop { background: rgba(3, 5, 8, 0.6); }
+.cc-notify-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--cc-line); }
+.cc-notify-head h2 { margin: 0; font-size: 1rem; }
+.cc-notify-alerts { padding: 10px 16px; border-bottom: 1px solid var(--cc-line); }
+#cc-notify-body { padding: 4px 16px 16px; overflow-y: auto; max-height: 60vh; }
+.cc-note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.cc-note-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--cc-line); }
+.cc-note-list li:first-child .cc-note-row { border-top: none; }
+.cc-note-row.is-unread strong::before { content: "●"; color: var(--cc-accent); margin-right: 6px; font-size: 0.6rem; vertical-align: middle; }
+.cc-note-row strong { font-size: 0.88rem; }
+.cc-note-row small { display: block; color: var(--cc-dim); margin-top: 2px; }
+.cc-note-actions { display: flex; gap: 6px; flex: none; }
+
+/* ---------------------------------------------------------------- Analytics section switcher */
+.cc-analytics-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; position: sticky; top: 0; z-index: 5; padding: 8px 0; background: var(--cc-bg); }
+
+/* ---------------------------------------------------------------- Reports */
+.cc-report-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 10px 0; }
+.cc-report-stat { display: grid; gap: 2px; padding: 10px; border: 1px solid var(--cc-line); border-radius: 10px; }
+.cc-report-stat span { font-size: 0.72rem; color: var(--cc-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+.cc-report-stat strong { font-size: 1.2rem; }
+.cc-report-stat small { color: var(--cc-muted); }
+.cc-report-section { margin: 18px 0; }
+.cc-report-section h3 { font-size: 0.95rem; margin: 0 0 8px; }
+.cc-report-output textarea, #cc-reports-root textarea { width: 100%; box-sizing: border-box; font: inherit; }
+
+/* ---------------------------------------------------------------- Bottom navigation (phones only) */
+.cc-bottom-nav { display: none; }
+
+@media (max-width: 720px) {
+  body.deliver-dashboard-body .dash-page:has(.cc-app-shell) { padding-bottom: 86px; }
+
+  .cc-bottom-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 140;
+    background: var(--cc-card); border-top: 1px solid var(--cc-line);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .cc-bottom-nav button {
+    appearance: none; background: none; border: none; color: var(--cc-dim); font-size: 0.65rem; font-weight: 600;
+    display: grid; justify-items: center; gap: 2px; padding: 8px 4px 10px; cursor: pointer; position: relative; min-height: 48px;
+  }
+  .cc-bottom-nav button[aria-current="page"], .cc-bottom-nav button.is-current { color: var(--cc-accent); }
+  .cc-bn-icon { font-size: 1.15rem; line-height: 1; }
+  .cc-bn-badge {
+    position: absolute; top: 2px; right: 18%; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px;
+    background: var(--cc-accent); color: #04140a; font-size: 0.58rem; font-weight: 800; display: grid; place-items: center; line-height: 1;
+  }
+
+  .cc-fold { display: inline-flex; }
+  .cc-foldable.is-folded > :not(.cc-card-head) { display: none; }
+
+  .cco-tiles { grid-template-columns: repeat(2, 1fr); }
+
+  /* The floating storage monitor must sit above the bottom nav bar, never behind or overlapping it. */
+  body.deliver-dashboard-body .dash-storage-monitor { bottom: calc(70px + env(safe-area-inset-bottom, 0)); }
+  .cc-analytics-nav { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+  .cc-analytics-nav::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-fold { transition: none; }
+}
+
+/* ---------------------------------------------------------------- Discover manager additions */
+.dm-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--cc-muted); white-space: nowrap; }
+.dm-actions input[type="search"] { min-width: 0; flex: 1 1 180px; }

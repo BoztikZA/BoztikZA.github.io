@@ -1,0 +1,216 @@
+// Command Centre → Reports. Builds the 15-day performance review from the same analytics endpoints the
+// Analytics tab uses (never invents a number), lets Clint generate, export and mark it completed, and shows
+// the review history. The due date lives entirely on the Worker (performance_reviews.completed_at); this module
+// only displays it. On an older, not-yet-updated Worker the generator still works locally, but history/schedule
+// and saving are unavailable — that limitation is shown, not hidden.
+import { ccApi, h, onDashboardShown, openSection } from "./cc-api.js";
+import { onAuthChange } from "./auth.js";
+import { config } from "./config.js";
+import { authHeaders } from "./auth.js";
+
+const root = document.getElementById("cc-reports-root");
+if (root) init();
+
+function init() {
+  const day = (d) => d.toISOString().slice(0, 10);
+  const addDays = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return day(d); };
+  const today = day(new Date());
+  let from = addDays(today, -14), to = today; // last 15 complete-ish days by default
+  let lastReport = null, signedIn = false;
+
+  const fmtWhen = (sec) => new Date(sec * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
+  const fmtDay = (sec) => new Date(sec * 1000).toLocaleDateString("en-ZA", { dateStyle: "medium" });
+  const pctChange = (cur, prev) => (prev == null || prev === 0 ? null : Math.round(((cur - prev) / prev) * 1000) / 10);
+  const arrow = (p) => (p == null ? "" : p > 0 ? `▲ ${p}%` : p < 0 ? `▼ ${Math.abs(p)}%` : "No change");
+
+  const status = h("p", { class: "cc-muted", role: "status", "aria-live": "polite" });
+  const scheduleBox = h("div", { class: "cco-schedule" });
+  const controls = h("div", { class: "dm-actions" });
+  const fromInput = h("input", { type: "date", value: from, "aria-label": "Period start" });
+  const toInput = h("input", { type: "date", value: to, "aria-label": "Period end" });
+  const notesField = h("textarea", { rows: 3, placeholder: "Owner notes for this period (optional)…", maxlength: 4000 });
+  const reportBox = h("div", { class: "cc-report-output" });
+  const historyBox = h("div", { class: "cc-report-history" });
+
+  function say(msg, bad) { status.textContent = msg; status.classList.toggle("dm-error", !!bad); }
+
+  async function renderSchedule() {
+    scheduleBox.replaceChildren(h("p", { class: "cc-muted", text: "Checking schedule…" }));
+    try {
+      const { schedule, reviews } = await ccApi("reviews");
+      const due = schedule.due;
+      scheduleBox.replaceChildren(
+        h("p", { class: due ? "dm-warn" : "cc-muted" },
+          due ? "A review is due now." : `Next review due ${fmtDay(schedule.next_due_at)}.`,
+          schedule.last_completed_at ? ` Last completed ${fmtDay(schedule.last_completed_at)}.` : " No review has been completed yet."),
+        renderHistory(reviews));
+    } catch (e) {
+      scheduleBox.replaceChildren(h("p", { class: "dm-warn", text: e.needsWorkerUpdate ? "Review history needs the Worker update (migration 0032). The report below can still be generated and exported." : `Could not load the schedule: ${e.message}` }));
+    }
+  }
+
+  function renderHistory(reviews) {
+    if (!reviews.length) return h("p", { class: "cc-muted", text: "No reviews recorded yet." });
+    return h("ul", { class: "cco-list" }, reviews.map((r) => h("li", {},
+      h("button", { type: "button", class: "cco-row", onclick: () => { from = r.period_from; to = r.period_to; fromInput.value = from; toInput.value = to; generate(); } },
+        h("strong", { text: `${r.period_from} → ${r.period_to}` }),
+        h("small", { text: `${r.completed_at ? `Completed ${fmtDay(r.completed_at)}` : "Draft"} · generated ${fmtWhen(r.generated_at)}` })))));
+  }
+
+  async function fetchJSON(path) {
+    try { return await ccApi(path); } catch (e) { return { __error: e.needsWorkerUpdate ? `${path.split("?")[0]} not available on this Worker yet.` : e.message }; }
+  }
+
+  function section(title, body) { return h("section", { class: "cc-report-section" }, h("h3", { text: title }), body); }
+  const stat = (label, cur, prev) => h("div", { class: "cc-report-stat" }, h("span", { text: label }), h("strong", { text: cur.toLocaleString() }), prev !== undefined ? h("small", { text: prev == null ? "no earlier period" : arrow(pctChange(cur, prev)) }) : null);
+  const missing = (label) => h("p", { class: "cc-muted", text: `${label}: not available.` });
+  const table = (head, rows) => h("table", { class: "dm-table" }, h("thead", {}, h("tr", {}, head.map((t) => h("th", { text: t })))), h("tbody", {}, rows));
+
+  function toMarkdown(data) {
+    const lines = [`# Boztik performance review`, ``, `**Period:** ${data.from} to ${data.to} (generated ${new Date().toISOString()})`, ``];
+    if (data.notes) lines.push(`**Notes:** ${data.notes}`, "");
+    const s = data.summary;
+    if (s) {
+      lines.push("## Website traffic", `- Total page views: ${s.website.total_views.toLocaleString()} (previous period: ${s.website.prev_total_views ?? "n/a"})`, "");
+      lines.push("### Top pages", "| Page | Views | Previous |", "|---|---|---|");
+      for (const p of s.website.pages.slice(0, 15)) lines.push(`| ${p.page} | ${p.views} | ${p.prev_views ?? "—"} |`);
+      lines.push("");
+    } else lines.push("## Website traffic", "Not available for this period.", "");
+    if (data.sources && !data.sources.__error) {
+      lines.push("## Traffic sources", "| Source | Visits |", "|---|---|");
+      for (const r of data.sources.sources ?? []) lines.push(`| ${r.source} | ${r.visits} |`);
+      lines.push("");
+    }
+    if (data.discover && !data.discover.__error) {
+      const c = data.discover.counts;
+      lines.push("## Discover (fixed 30-day window — not this report's period)", `- Active: ${c.active} · Pending: ${c.pending} · New candidates (24h): ${c.new_candidates} · Expiring soon: ${c.expiring_soon}`, "");
+    }
+    if (data.spotlight && !data.spotlight.__error) {
+      const rows = data.spotlight.profiles ?? [];
+      lines.push("## Spotlight", `- Profiles with activity: ${rows.length}`, `- Total views: ${rows.reduce((t, p) => t + Number(p.views || 0), 0)}`, "");
+    }
+    if (data.deliver) {
+      lines.push("## Deliver", "| Type | Views | Downloads | Shares |", "|---|---|---|---|");
+      for (const t of data.deliver.types) lines.push(`| ${t.type} | ${t.views} | ${t.downloads} | ${t.shares} |`);
+      lines.push("");
+    }
+    lines.push("## Outstanding / unavailable", ...data.unavailable.map((u) => `- ${u}`), "");
+    lines.push("## Search Console", data.searchConsole ? `${data.searchConsole.rows} row(s) imported from the uploaded CSV (manual upload; not automatically verified).` : "Not connected — no Search Console data in this report.", "");
+    return lines.join("\n");
+  }
+
+  function csvEscape(v) { const s = String(v ?? ""); return /^[=+\-@]/.test(s) ? `'${s}` : /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+  function toCSV(data) {
+    const rows = [["section", "metric", "value", "previous"]];
+    rows.push(["website", "total_views", data.summary?.website.total_views ?? "", data.summary?.website.prev_total_views ?? ""]);
+    for (const p of data.summary?.website.pages ?? []) rows.push(["website_page", p.page, p.views, p.prev_views ?? ""]);
+    for (const r of data.sources?.sources ?? []) rows.push(["traffic_source", r.source, r.visits, ""]);
+    for (const t of data.deliver?.types ?? []) rows.push(["deliver", t.type, t.views, t.prev_views ?? ""]);
+    return rows.map((r) => r.map(csvEscape).join(",")).join("\r\n");
+  }
+
+  function download(name, text, type) {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement("a"), { href: url, download: name });
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  let csvFile = null; // optional Search Console export the user uploads (browser-only parse, never guessed)
+  function parseSearchConsoleCSV(text) {
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    return { rows: Math.max(0, lines.length - 1) };
+  }
+
+  let currentData = null, generation = 0;
+
+  async function generate() {
+    if (toInput.value < fromInput.value) return say("The end date must not be before the start date.", true);
+    from = fromInput.value; to = toInput.value;
+    const mine = ++generation;
+    reportBox.replaceChildren(h("p", { class: "cc-muted", text: "Generating report…" }));
+    say("");
+    const [summary, sources, discover, spotlight] = await Promise.all([
+      fetchJSON(`analytics/summary?from=${from}&to=${to}`),
+      fetchJSON(`analytics/traffic-sources?from=${from}&to=${to}`),
+      fetchJSON("discover/overview"),
+      fetchJSON(`spotlight/analytics?from=${from}&to=${to}`),
+    ]);
+    if (mine !== generation) return;
+    const unavailable = [];
+    if (summary.__error) unavailable.push(`Website summary: ${summary.__error}`);
+    if (sources.__error) unavailable.push(`Traffic sources: ${sources.__error}`);
+    if (discover.__error) unavailable.push(`Discover: ${discover.__error}`);
+    if (spotlight.__error) unavailable.push(`Spotlight: ${spotlight.__error}`);
+    unavailable.push("Unique visitors, new vs returning visitors and geography: not tracked by this site's analytics.");
+    unavailable.push("Search engine / GA4 data: no Search Console or GA4 credentials are connected server-side.");
+    currentData = {
+      from, to, notes: notesField.value.trim(),
+      summary: summary.__error ? null : summary, sources: sources.__error ? null : sources,
+      discover: discover.__error ? null : discover, spotlight: spotlight.__error ? null : spotlight,
+      deliver: summary.__error ? null : summary.deliver, unavailable,
+      searchConsole: csvFile,
+    };
+    const s = currentData.summary;
+    reportBox.replaceChildren(
+      section("Website traffic", s ? h("div", { class: "cc-report-stats" },
+        stat("Total page views", s.website.total_views, s.website.prev_total_views),
+        stat("Deliver views", s.deliver.types.reduce((t, x) => t + x.views, 0), s.deliver.types.reduce((t, x) => t + (x.prev_views ?? 0), 0))) : missing("Website traffic")),
+      s ? section("Top pages", table(["Page", "Views", "Previous"], s.website.pages.slice(0, 12).map((p) => h("tr", {}, h("td", { text: p.page }), h("td", { text: p.views }), h("td", { text: p.prev_views ?? "—" }))))) : null,
+      currentData.sources ? section("Traffic sources", table(["Source", "Visits"], currentData.sources.sources.map((r) => h("tr", {}, h("td", { text: r.source }), h("td", { text: r.visits }))))) : section("Traffic sources", missing("Traffic sources")),
+      currentData.discover ? section("Discover (fixed 30-day window)", h("p", { text: `Active ${currentData.discover.counts.active} · Pending ${currentData.discover.counts.pending} · New (24h) ${currentData.discover.counts.new_candidates} · Expiring soon ${currentData.discover.counts.expiring_soon}` })) : section("Discover", missing("Discover")),
+      currentData.spotlight ? section("Spotlight", h("p", { text: `${(currentData.spotlight.profiles ?? []).length} profile(s) with activity · ${(currentData.spotlight.profiles ?? []).reduce((t, p) => t + Number(p.views || 0), 0)} views` })) : section("Spotlight", missing("Spotlight")),
+      section("Outstanding / unavailable metrics", h("ul", {}, unavailable.map((u) => h("li", { class: "cc-muted", text: u })))),
+      h("div", { class: "dm-actions" },
+        h("button", { type: "button", class: "dash-btn dash-btn-primary", text: "Save as review", onclick: save }),
+        h("button", { type: "button", class: "dash-btn dash-compact", text: "Download Markdown", onclick: () => download(`boztik-review-${from}-to-${to}.md`, toMarkdown(currentData), "text/markdown") }),
+        h("button", { type: "button", class: "dash-btn dash-compact", text: "Download CSV", onclick: () => download(`boztik-review-${from}-to-${to}.csv`, toCSV(currentData), "text/csv") }),
+        h("button", { type: "button", class: "dash-btn dash-compact", text: "Print / PDF", onclick: () => printReport(currentData) })));
+  }
+
+  function printReport(data) {
+    const w = window.open("", "_blank", "noopener");
+    if (!w) return say("Allow pop-ups to print the report.", true);
+    const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    w.document.write(`<!doctype html><html><head><title>Boztik review ${esc(data.from)} to ${esc(data.to)}</title><meta charset="utf-8"><style>body{font:14px/1.5 system-ui;color:#111;max-width:800px;margin:32px auto;padding:0 16px}h1,h2{color:#111}pre{white-space:pre-wrap}</style></head><body><pre>${esc(toMarkdown(data))}</pre></body></html>`);
+    w.document.close();
+    w.focus();
+    w.print();
+  }
+
+  async function save() {
+    if (!currentData) return;
+    say("Saving…");
+    try {
+      await ccApi("reviews", { method: "POST", body: { period_from: from, period_to: to, report_md: toMarkdown(currentData), data: currentData, notes: currentData.notes } });
+      say("Saved to review history.");
+      await renderSchedule();
+    } catch (e) { say(e.needsWorkerUpdate ? "Saving review history needs the Worker update. The report above can still be downloaded." : `Could not save: ${e.message}`, true); }
+  }
+
+  const csvUpload = h("input", { type: "file", accept: ".csv", "aria-label": "Upload a Search Console CSV export (optional)" });
+  csvUpload.addEventListener("change", async () => {
+    const file = csvUpload.files?.[0];
+    if (!file) { csvFile = null; return; }
+    csvFile = parseSearchConsoleCSV(await file.text());
+    say(`Imported ${csvFile.rows} Search Console row(s). Generate the report again to include them.`);
+  });
+
+  controls.append(
+    h("label", {}, "From ", fromInput), h("label", {}, "To ", toInput),
+    h("button", { type: "button", class: "dash-btn dash-btn-primary", text: "Generate report", onclick: generate }));
+
+  root.replaceChildren(
+    h("article", { class: "cc-card" }, h("header", { class: "cc-card-head" }, h("h3", { text: "Schedule & history" })), scheduleBox),
+    h("article", { class: "cc-card" },
+      h("header", { class: "cc-card-head" }, h("h3", { text: "Generate a report" })),
+      controls, status,
+      h("label", { class: "dm-wide" }, "Owner notes", notesField),
+      h("label", { class: "dm-wide" }, "Search Console CSV (optional — Queries/Pages/Dates export)", csvUpload),
+      reportBox));
+
+  const tab = document.getElementById("tab-reports");
+  tab?.addEventListener("click", () => { signedIn = !!authHeaders().Authorization; if (signedIn) renderSchedule(); });
+  onAuthChange((session) => { signedIn = !!session; if (!signedIn) scheduleBox.replaceChildren(h("p", { class: "cc-muted", text: "Sign in to load reviews." })); });
+}
