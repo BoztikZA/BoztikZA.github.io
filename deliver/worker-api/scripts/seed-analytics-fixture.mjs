@@ -65,8 +65,8 @@ if (!process.argv.includes("--clear")) {
   }
 
   // ---- anonymous sessions (last 30 days only: session tracking began later than the counters) + visits/journeys
-  const journeys = [["homepage"], ["homepage", "stores"], ["homepage", "toolkit"], ["homepage", "services"], ["stores"], ["tools"], ["guides"], ["guides", "tools"],
-    ["homepage", "stores", "toolkit"], ["toolkit"], ["deliver"], ["services", "contact"], ["homepage", "about", "contact"]];
+  const journeys = [["homepage"], ["homepage"], ["homepage", "toolkit"], ["homepage", "services"], ["homepage"], ["tools"], ["guides"], ["guides", "tools"],
+    ["homepage", "toolkit"], ["toolkit"], ["deliver"], ["services", "contact"], ["homepage", "about", "contact"]];
   const sessions = [];
   const EVENT_DAYS = 30;
   for (let i = 0; i < 260; i++) {
