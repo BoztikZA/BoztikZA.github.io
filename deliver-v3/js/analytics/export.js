@@ -76,19 +76,6 @@ export function buildCsv(model, { generatedAt = new Date() } = {}) {
     L.push("");
   }
 
-  if (model.store) {
-    L.push(row(["STORE CLICKS"]));
-    L.push(row(["Destination", "Clicks", "Sessions", "Top placement"]));
-    for (const d of model.store.by_destination ?? []) L.push(row([d.destination, d.clicks, d.unique_sessions, d.top_source]));
-    L.push(row(["Total tracked links", model.store.total, model.store.unique_sessions, ""]));
-    L.push(row(["Outbound store clicks", model.store.outbound_total, "", ""]));
-    L.push(row(["Stores page views", model.store.store_page_views, "", ""]));
-    L.push(row(["Store product-card clicks", model.store.product_card_clicks, "", ""]));
-    L.push(row(["Placement", "Clicks"]));
-    for (const placement of model.store.sources ?? []) L.push(row([placement.source_placement, placement.clicks]));
-    L.push("");
-  }
-
   if (model.spotlight) {
     const sp = model.spotlight;
     L.push(row(["SPOTLIGHT LISTINGS"]));
