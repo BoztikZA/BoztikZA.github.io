@@ -15,6 +15,16 @@ const sitemapFiles = [...read("sitemap.xml").matchAll(/<loc>https:\/\/www\.bozti
   .map(([, p]) => (p === "" || p.endsWith("/") ? p + "index.html" : p));
 const guides = readdirSync(root).filter((f) => /^guide-[a-z0-9-]+\.html$/.test(f));
 
+function allHtmlFiles(dir = "") {
+  const base = join(root, dir);
+  return readdirSync(base, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return allHtmlFiles(path);
+    return entry.isFile() && entry.name.endsWith(".html") ? [path] : [];
+  });
+}
+
+
 /** Runs js/pageview.js against a fake browser and returns the page key it would report. */
 function countedAs(pathname) {
   let key = null;
@@ -65,4 +75,15 @@ test("local links and image sources on sitemap pages resolve to files", () => {
   }
 });
 
+test("all public HTML pages are free of retired Boztik Stores navigation, footer links and storefront references", () => {
+  const forbidden = ["nav-store-link", "Boztik Stores", "store-promotion-grid", "js/stores.js", "redbubble.com", "teepublic.com"];
+  for (const f of allHtmlFiles()) {
+    const html = read(f);
+    for (const token of forbidden) assert.equal(html.includes(token), false, `${f} contains ${token}`);
+  }
+  const retired = read("stores.html");
+  assert.ok(retired.includes("name=\"robots\" content=\"noindex,follow\""));
+  assert.ok(retired.includes("https://www.boztik.com/"));
+  assert.ok(retired.includes("window.location.replace(\"/\")"));
+});
 console.log(`\n${passed} passed, 0 failed`);
