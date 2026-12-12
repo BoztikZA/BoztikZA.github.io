@@ -95,12 +95,23 @@ export const SOURCES: readonly SourceDef[] = [
   { id: "release-krita", label: "Krita releases", kind: "feed", publisher: "Krita", category: "useful-software", intervalSec: 24 * HOUR,
     url: "https://github.com/KDE/krita/releases.atom" },
   { id: "trending-software", label: "Trending open-source software", kind: "github-trending", publisher: "GitHub Trending", category: "useful-software", intervalSec: 12 * HOUR,
-    url: "https://api.github.com/search/repositories?q=stars%3A%3E100&sort=updated&order=desc&per_page=20" },
+    // New projects gaining traction, not old ones that happen to have been pushed today.
+    url: "https://api.github.com/search/repositories?q=created%3A%3E{since90}+stars%3A%3E500&sort=stars&order=desc&per_page=20" },
   { id: "trending-hf-spaces", label: "Trending Hugging Face Spaces", kind: "hf-spaces", publisher: "Hugging Face", category: "free-finds", intervalSec: 6 * HOUR,
     url: "https://huggingface.co/api/spaces?sort=trending_score&limit=20&expand=cardData,likes,lastModified,createdAt,sdk,trendingScore" },
 ];
 
 export const sourceById = (id: string) => SOURCES.find((s) => s.id === id);
+
+/** Fills date placeholders in a source address ("{since90}" = 90 days before now). */
+export const sourceUrl = (source: SourceDef, now: number): string =>
+  source.url.replace("{since90}", new Date((now - 90 * 86400) * 1000).toISOString().slice(0, 10));
+
+/** New repositories can gather stars artificially; obvious piracy and cheat bait never reaches the review queue. */
+const UNSAFE_REPO = /(^|[^a-z])(crack(ed)?|keygen|activator|aimbot|cheats?|spoofer|free[- _]?download)([^a-z]|$)/i;
+/** x.y.z with z > 0 is a maintenance release. It is only worth a listing when it fixes a security problem. */
+const PATCH_VERSION = /(^|[^\d._])v?\d+[._]\d+[._][1-9]\d*(?!\d)/i;
+const SECURITY_HINT = /security|vulnerab|CVE-\d/i;
 
 /** Hosts whose images may be hot-linked (the stores' own CDNs). Anything else is dropped; the UI has a fallback. */
 const IMAGE_HOSTS = [
@@ -297,6 +308,7 @@ export function parseGitHubTrending(body: unknown): Candidate[] {
     const url = safeHttpsUrl(item.html_url);
     const name = plainText(String(item.full_name ?? ""), 140);
     if (!url || !name || !spdx || spdx === "NOASSERTION" || spdx === "OTHER") continue;
+    if (UNSAFE_REPO.test(`${name} ${String(item.description ?? "")}`)) continue;
     const stars = int(item.stargazers_count) ?? 0;
     out.push({ dedupeKey: `github-repo:${String(item.id ?? name)}`, url, title: name, category: "useful-software",
       offerType: "free_software", publisher: `GitHub Trending · ${stars.toLocaleString()} stars · ${spdx}`,
@@ -353,6 +365,7 @@ export function parseFeed(xml: string, source: SourceDef, now: number, limit = 1
       ?? "";
     const imageUrl = safeImageUrl(plainText(mediaImage, 600));
     if (isRelease && /(?:^|[\s._-])(?:alpha|beta|preview|snapshot)(?:[\s._-]*\d+)?(?:$|[\s._-])|(?:^|[\s._-])rc[\s._-]*\d*(?:$|[\s._-])/i.test(title)) continue;
+    if (isRelease && PATCH_VERSION.test(title) && !SECURITY_HINT.test(`${title} ${tag(block, "content")} ${tag(block, "description")} ${tag(block, "summary")}`)) continue;
     out.push({
       dedupeKey: `url:${canonical}`, url,
       title: isRelease ? plainText(`${source.publisher} release: ${title}`, 140) : title,

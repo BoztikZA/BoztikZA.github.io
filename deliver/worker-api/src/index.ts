@@ -7,7 +7,9 @@ import { handleLearningAdmin } from "./learning/admin-routes";
 import { handleDiscoverAdmin, handleDiscoverPublic } from "./routes/discover";
 import { handlePromotionAdmin, handlePromotionPublic } from "./routes/promotions";
 import { handleSpotlightAdmin, handleSpotlightPublic } from "./routes/spotlight";
+import { handleReviewsAdmin } from "./routes/reviews";
 import { corsHeaders, error, json } from "./routes/util";
+import { captureFlags, recordActivity } from "./lib/activity";
 import { scheduled as runScheduled } from "./scheduled";
 
 const API = "/api";
@@ -23,6 +25,9 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders(request, env, scope) });
     }
+
+    // Taken before the route consumes the body; see lib/activity.ts.
+    const flags = scope === "admin" ? captureFlags(request) : null;
 
     let response: Response;
     try {
@@ -46,6 +51,8 @@ export default {
         const adminPath = path.slice(`${API}/admin/`.length);
         response = adminPath === "learning" || adminPath.startsWith("learning/")
           ? await handleLearningAdmin(request, adminPath.slice("learning".length), env)
+          : adminPath === "activity" || adminPath === "reviews" || adminPath.startsWith("reviews/")
+          ? await handleReviewsAdmin(request, adminPath, env)
           : adminPath.startsWith("discover/")
           ? await handleDiscoverAdmin(request, adminPath.slice("discover/".length), env)
           : adminPath.startsWith("promotions")
@@ -59,6 +66,10 @@ export default {
     } catch (err) {
       console.error("unhandled", err);
       response = error("Internal server error", 500);
+    }
+    if (flags && response.ok && request.method !== "GET") {
+      const logged = flags.then((f) => recordActivity(env, request.method, path, f));
+      if (ctx?.waitUntil) ctx.waitUntil(logged); else await logged;
     }
     return finalize(response, request, env, scope);
   },

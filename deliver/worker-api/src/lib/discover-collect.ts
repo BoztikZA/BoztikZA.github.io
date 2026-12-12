@@ -2,7 +2,7 @@
 // ONE source per invocation, bounded response sizes, a handful of subrequests and a small number of D1 queries.
 import type { Env } from "../types";
 import { nowSec } from "./db";
-import { Candidate, SOURCES, SourceDef, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamFreeToPlay, parseSteamDeals, parseSteamSearch, parseGitHubTrending, parseHuggingFaceSpaces, sourceById } from "./discover-sources";
+import { Candidate, SOURCES, SourceDef, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamFreeToPlay, parseSteamDeals, parseSteamSearch, parseGitHubTrending, parseHuggingFaceSpaces, sourceById, sourceUrl } from "./discover-sources";
 
 export const MAX_PENDING = 20;
 export const PENDING_REVIEW_MAX_AGE_SEC = 24 * 3600;
@@ -68,7 +68,7 @@ export async function gather(source: SourceDef, now: number, fetcher: Fetcher, k
     if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error("Response is not a feed");
     return parseFeed(xml, source, now);
   }
-  const body = parseJson(await fetchText(fetcher, source.url, false)) as any;
+  const body = parseJson(await fetchText(fetcher, sourceUrl(source, now), false)) as any;
   if (source.kind === "github-trending") {
     if (!Array.isArray(body?.items)) throw new Error("Unexpected GitHub repository search response");
     return parseGitHubTrending(body);

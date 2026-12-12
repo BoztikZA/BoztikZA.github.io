@@ -28,6 +28,8 @@ const LIVE = `status='published' AND availability<>'unavailable' AND (ends_at IS
 const liveArgs = (now: number) => [now, now - VERIFY_STALE_SEC, now - EDITORIAL_MAX_AGE_SEC, now - MANUAL_CONFIRM_SEC];
 /** Newest items of EACH category, so a busy category can never push the others out of the list. */
 const PER_CATEGORY_LIMIT = 40;
+/** Editorial Selection items stay listed this deep in their category. */
+const PICKS_LIMIT = 200;
 
 export function handleDiscoverPublic(request: Request, path: string, env: Env): Promise<Response> {
   return wrap(async () => {
@@ -38,7 +40,7 @@ export function handleDiscoverPublic(request: Request, path: string, env: Env): 
     const cache = { "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=60" };
     if (path === "") {
       const rows = (await env.DB.prepare(`SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY featured DESC, COALESCE(published_at,0) DESC) AS rn
-           FROM discover_items WHERE ${LIVE}) WHERE rn<=${PER_CATEGORY_LIMIT} ORDER BY featured DESC, COALESCE(published_at,0) DESC`)
+           FROM discover_items WHERE ${LIVE}) WHERE rn<=${PER_CATEGORY_LIMIT} OR (editors_pick=1 AND rn<=${PICKS_LIMIT}) ORDER BY featured DESC, COALESCE(published_at,0) DESC`)
         .bind(...liveArgs(now)).all<Row>()).results ?? [];
       return json({ ok: true, generated_at: now, items: rows.map(publicDto) }, 200, cache);
     }
@@ -169,11 +171,19 @@ async function listItems(request: Request, env: Env): Promise<Response> {
   const where = status === "expiring" ? `${LIVE} AND ends_at>?5 AND ends_at<=?5+259200`
     : ["pending", "published", "rejected", "unpublished", "expired"].includes(status) ? "status=?2 AND ?1>0" : "";
   if (!where) throw new HttpError(422, "invalid_status", "Unknown status filter.");
+  // Optional narrowing. The search text is bound, with LIKE wildcards escaped, never concatenated into SQL.
+  const search = (q.get("q") ?? "").trim().slice(0, 80);
+  const picks = q.get("picks") === "1" ? " AND d.editors_pick=1" : "";
+  const match = search ? " AND (d.title LIKE ?6 ESCAPE '\\' OR d.publisher LIKE ?6 ESCAPE '\\')" : "";
+  const extra = search ? [`%${search.replace(/[\\%_]/g, "\\$&")}%`] : [];
   const stmt = env.DB.prepare(
     `SELECT d.*, (SELECT COUNT(*) FROM discover_items x WHERE x.id<>d.id AND (x.canonical_url=d.canonical_url OR lower(x.title)=lower(d.title))) AS duplicates
-       FROM discover_items d WHERE ${where} ORDER BY ${status === "expiring" ? "ends_at ASC" : "first_seen_at DESC"} LIMIT 100`,
+       FROM discover_items d WHERE (${where})${picks}${match} ORDER BY ${status === "expiring" ? "ends_at ASC" : "first_seen_at DESC"} LIMIT 100`,
   );
-  const rows = (await (status === "expiring" ? stmt.bind(...liveArgs(now), now) : stmt.bind(now, status)).all<Row>()).results ?? [];
+  // ?6 must keep its position whichever status branch is used, so unused slots are padded.
+  const base: unknown[] = status === "expiring" ? [...liveArgs(now), now] : [now, status];
+  const args = search ? [...base, ...Array(5 - base.length).fill(null), ...extra] : base;
+  const rows = (await stmt.bind(...args).all<Row>()).results ?? [];
   return json({ ok: true, items: rows });
 }
 
@@ -286,7 +296,11 @@ async function updateItem(request: Request, env: Env, id: string): Promise<Respo
     else if (action === "verify") Object.assign(f, { availability: "verified", last_verified_at: now });
     else if (action === "unavailable") f.availability = "unavailable";
     else throw new HttpError(422, "invalid_action", "Unknown action.");
-  } else if (old.status === "published") assertPublishable({ ...old, ...f }, now);
+  } else if (old.status === "published") {
+    // Flipping a homepage flag is not a content edit: it must not fail on an older summary, and changes nothing else.
+    const flagsOnly = Object.keys(f).every((k) => k === "featured" || k === "editors_pick");
+    if (!flagsOnly) assertPublishable({ ...old, ...f }, now);
+  }
   if (f.featured === 1 && (f.status ?? old.status) !== "published") throw new HttpError(422, "publish_first", "Only published items can be featured.");
   f.updated_at = now;
   const cols = Object.keys(f);
