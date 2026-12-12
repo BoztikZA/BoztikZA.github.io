@@ -331,7 +331,8 @@ console.log("custom ranges, the today window and trend buckets");
     const { env } = seed();
     const w = { from: "2026-10-21", to: "2026-10-24" };
     const sm = await dbm.getAnalyticsSummary(env, w), tr = await dbm.getAnalyticsTrend(env, w), ts = await dbm.getTrafficSourceSummary(env, w), fl = await dbm.getVisitorFlow(env, w);
-    assert.equal(sm.website.total_views, 10 + 7 + 5 + 3); // no retired Stores page views assert.equal(sm.period.key, "custom"); assert.equal(sm.period.includes_today, false);
+    assert.equal(sm.website.total_views, 10 + 7 + 5 + 3); // no retired Stores page views
+    assert.equal(sm.period.key, "custom"); assert.equal(sm.period.includes_today, false);
     assert.equal(tr.totals.current.website_views, sm.website.total_views); assert.equal(tr.buckets.length, 4);
     assert.equal(ts.period.since, "2026-10-21"); assert.equal(fl.period.until, "2026-10-24");
     assert.equal(fl.events_used, 1);                                         // only the 10-24 session event falls in that window
