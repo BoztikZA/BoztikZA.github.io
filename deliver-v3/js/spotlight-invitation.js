@@ -2,7 +2,7 @@
 // Support and eligible Deliver pages. Promotions rotate in shuffled five-item cycles.
 
 const SESSION_KEY = "boztik-discovery-sequence-v5";
-const ROTATION_KEY = "boztik-discovery-rotation-v1";
+const ROTATION_KEY = "boztik-discovery-rotation-v2";
 const DISMISS_KEY = "boztik-discovery-dismissed-until-v1";
 const DISMISS_DAYS = 14;
 const AUTO_HIDE_MS = 15000;
@@ -46,15 +46,6 @@ const PROMOS = [
     icon: '<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3.5 3 8.5 3 12 0v-5M22 9v6"/>'
   },
   {
-    id: "stores",
-    eyebrow: "Boztik Stores · Original designs",
-    title: "Find something made with a little character.",
-    description: "Browse original Boztik designs, merchandise and digital finds across the Boztik Stores collection.",
-    action: "Browse Boztik Stores",
-    href: "https://www.boztik.com/stores.html",
-    icon: '<path d="M4 8h16l-1 12H5L4 8Z"/><path d="M8 8a4 4 0 0 1 8 0M9 12v.01M15 12v.01"/>'
-  },
-  {
     id: "services",
     eyebrow: "Boztik Creative Services · Image editing",
     title: "Give your images the attention they deserve.",
@@ -84,8 +75,8 @@ function selectPromo(allowSupport = false) {
         [queue[0], queue[1]] = [queue[1], queue[0]];
       }
     }
-    // Existing visitors may still have a saved five-item queue from before
-    // the support card was introduced. Add it so it joins the next rotation.
+    // Existing visitors may have a saved queue from an earlier promo set.
+    // Filtered IDs are discarded; ensure the support card joins the rotation.
     if (!queue.includes("support")) queue.push("support");
     // The support invitation is a homepage-only discovery card. Keep it in
     // the shared rotation queue, but do not show it on the Support or Deliver pages.
