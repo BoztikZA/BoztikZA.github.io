@@ -174,6 +174,7 @@ test("views: visitor-flow renders measured details and escapes API values", () =
   const report = buildFullReport(m), csv = buildCsv(m);
   assert.ok(report.includes("VISITOR FLOW") && !report.includes("Boztik Stores"));
   assert.ok(csv.includes("VISITOR JOURNEYS") && csv.includes("homepage -> toolkit"));
+  assert.ok(!csv.includes("STORE CLICKS") && !csv.includes("Boztik Stores"));
   const hostile = model({
     flow: { ...flow, entries: [{ page: EVIL, visits: 1 }], journeys: [{ path: [EVIL, "toolkit"], visits: 1 }] },
   });
