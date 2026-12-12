@@ -426,14 +426,12 @@
 }
 
 @media (max-width: 720px) {
-  .hm-carousel__stage { padding-bottom: 0; }
   .hm-gallery__side { flex-wrap: wrap; }
   .hm-index { flex: 1 1 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hm-guide-list a { grid-template-columns: minmax(0, 1fr); padding-right: 36px; }
 }
 
 @media (max-width: 560px) {
-  .hm-fallback { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hm-also__list { grid-template-columns: minmax(0, 1fr); }
   .hm-hero__cta .hm-btn,
   .hm-close__cta .hm-btn { width: 100%; }
@@ -441,7 +439,6 @@
 
 /* Let horizontal swipes reach the decks while vertical scrolling stays native. */
 .hm-gallery__stage,
-.hm-carousel__stage { touch-action: pan-y; }
 
 /* Creative Toolkit release highlight on the homepage. */
 .hm-toolkit__eyebrow {
