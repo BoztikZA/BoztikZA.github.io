@@ -260,7 +260,7 @@ console.log("custom ranges, the today window and trend buckets");
     const by = Object.fromEntries(r.buckets.map((b: any) => [b.start, b]));
     assert.equal(by["2026-10-19"].website_views, null);                // before the counter started: NOT 0
     assert.equal(by["2026-10-20"].website_views, null);
-    assert.equal(by["2026-10-21"].website_views, 12);
+    assert.equal(by["2026-10-21"].website_views, 10); // retired Stores page views are no longer part of the fixture
     assert.equal(by["2026-10-23"].website_views, 0);                   // after it started and quiet: a real 0
     assert.deepEqual(r.buckets.filter((b: any) => b.partial).map((b: any) => b.start), ["2026-10-25"]);
     assert.equal(by["2026-10-22"].deliver_views, 6); assert.equal(by["2026-10-21"].deliver_views, null);
