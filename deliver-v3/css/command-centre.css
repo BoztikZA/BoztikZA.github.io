@@ -220,9 +220,6 @@ body.deliver-dashboard-body .dash-tab.is-active::after { display: none; }
 .cc-kpi-delta { margin: 0; min-height: 1.2em; }
 .cc-kpi-sub { margin: auto 0 0; padding-top: 8px; font-size: 0.8rem; line-height: 1.45; color: var(--cc-dim); }
 .cc-kpi-sub b { color: var(--cc-text); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .cc-store-kpis { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
-  .cc-store-kpis span { padding: 8px 11px; border: 1px solid var(--cc-line); border-radius: 9px; background: rgba(255,255,255,0.025); color: var(--cc-muted); font-size: 0.84rem; }
-  .cc-store-kpis b { color: var(--cc-text); font-variant-numeric: tabular-nums; }
 .cc-delta { display: inline-flex; align-items: baseline; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--cc-muted); }
 .cc-delta small { font-weight: 500; color: var(--cc-dim); font-size: 0.74rem; }
 .cc-delta.is-up { color: var(--cc-ok); }
@@ -495,8 +492,6 @@ body.deliver-dashboard-body .dash-analytics-body small { color: var(--cc-dim); }
   .cc-standout-tag { justify-self: start; }
   .cc-report-text { min-height: 280px; font-size: 0.78rem; }
 }
-.promotion-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.promotion-form-grid label{display:grid;gap:7px;font-weight:700}.promotion-form-grid input,.promotion-form-grid select,.promotion-form-grid textarea{width:100%;box-sizing:border-box}.promotion-wide{grid-column:1/-1}.promotion-actions,.promotion-toolbar{display:flex;gap:12px;align-items:center;margin-top:20px;flex-wrap:wrap}.promotion-list{display:grid;gap:10px;margin-top:18px}.promotion-row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;border-top:1px solid rgba(255,255,255,.1);padding:10px 0}.promotion-row img{width:56px;height:56px;object-fit:cover;border-radius:8px}.promotion-row small{display:block;opacity:.72;margin-top:4px}.promotion-row button{margin-left:5px}@media(max-width:650px){.promotion-form-grid{grid-template-columns:1fr}.promotion-wide{grid-column:auto}.promotion-row{grid-template-columns:48px 1fr}.promotion-row>div:last-child{grid-column:1/-1}.promotion-row img{width:48px;height:48px}}
-
 /* ===================== Analytics tab: sources, flow, health (v4) ===================== */
 .cc-kpis--overview { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .cc-empty--error { border-color: rgba(255, 92, 92, 0.45); color: #ffd0d0; background: var(--cc-danger-soft); }
