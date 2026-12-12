@@ -31,7 +31,7 @@ export function isAllowedOrigin(request: Request, env: Env): boolean {
  *  Public read routes are world-readable capability URLs and use `*`. */
 export function corsHeaders(request: Request, env: Env, scope: "admin" | "public" | "ingest"): Record<string, string> {
   const base = { "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "600" };
-  // "ingest" = the three first-party analytics POST endpoints (pageview / traffic-source / store-click).
+  // "ingest" = the three first-party analytics POST endpoints (pageview / traffic-source / toolkit-install-click).
   // navigator.sendBeacon always sends with credentials mode "include", and a browser rejects the preflight of a
   // credentialed request when Access-Control-Allow-Origin is "*". That silently dropped every JSON beacon, so
   // for our OWN origins we echo the exact origin and allow credentials. No cookie is ever read by these routes.
