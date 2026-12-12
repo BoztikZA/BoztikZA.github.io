@@ -86,4 +86,10 @@ test("all public HTML pages are free of retired Boztik Stores navigation, footer
   assert.ok(retired.includes("https://www.boztik.com/"));
   assert.ok(retired.includes("window.location.replace(\"/\")"));
 });
+test("rotating discovery popup no longer includes the retired Stores promotion", () => {
+  const popup = read("deliver-v3/js/spotlight-invitation.js");
+  assert.equal(popup.includes('id: "stores"'), false);
+  assert.equal(popup.includes("Boztik Stores"), false);
+  assert.equal(popup.includes("stores.html"), false);
+});
 console.log(`\n${passed} passed, 0 failed`);
