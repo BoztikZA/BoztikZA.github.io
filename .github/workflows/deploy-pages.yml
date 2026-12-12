@@ -347,6 +347,10 @@ jobs:
           grep -Fq 'Boztik Discover' "$tmp_dir/discover.html"
           grep -Fq 'discover.js' "$tmp_dir/discover.html"
 
+          fetch_page 'https://www.boztik.com/discover/' "$tmp_dir/discover.html" 'https://www.boztik.com/discover/'
+          grep -Fq 'Boztik Discover' "$tmp_dir/discover.html"
+          grep -Fq 'discover.js' "$tmp_dir/discover.html"
+
           # The retired Stores URL remains only as a noindex redirect so old links do not break.
           fetch_page 'https://www.boztik.com/stores.html' "$tmp_dir/stores.html" 'https://www.boztik.com/stores.html'
           grep -Fq 'name="robots" content="noindex,follow"' "$tmp_dir/stores.html"
