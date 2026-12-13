@@ -131,7 +131,7 @@ export function courseCard(c, progress) {
   return h("article", { class: "lh-card" },
     h("img", { class: "lh-card__img", src: ill, alt: "", width: 800, height: 450, loading: "lazy" }),
     h("div", { class: "lh-card__body" },
-      h("div", { class: "lh-meta" }, h("span", { class: "lh-chip lh-chip--free", text: "Free" }), h("span", { class: "lh-chip", text: c.level }), h("span", { class: "lh-chip", text: c.estimatedHours })),
+      h("div", { class: "lh-meta" }, h("span", { class: "lh-chip lh-chip--free", text: "Free" }), h("span", { class: "lh-chip lh-chip--extensive", text: "Extensive course" }), h("span", { class: "lh-chip", text: c.level }), h("span", { class: "lh-chip", text: c.estimatedHours })),
       h("h3", { class: "lh-card__title" }, h("a", { href: `/learning/courses/${c.slug}/`, text: c.title })),
       h("p", { class: "lh-muted", text: c.summary }),
       progress ? h("div", {}, h("div", { class: "lh-bar", role: "progressbar", "aria-valuenow": progress.percent, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": "Your progress" }, h("span", { style: `width:${progress.percent}%` })), h("small", { class: "lh-muted", text: `${progress.percent}% complete` })) : null,
