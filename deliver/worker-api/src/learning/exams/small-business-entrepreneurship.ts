@@ -191,9 +191,9 @@ export const questions: ExamQuestion[] = [
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
   },
   {
     "id": "sbe-13",
@@ -385,9 +385,9 @@ export const questions: ExamQuestion[] = [
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
   },
   {
     "id": "sbe-25",
@@ -579,9 +579,9 @@ export const questions: ExamQuestion[] = [
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
   },
   {
     "id": "sbe-37",
@@ -773,9 +773,9 @@ export const questions: ExamQuestion[] = [
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
   },
   {
     "id": "sbe-49",
@@ -967,8 +967,8 @@ export const questions: ExamQuestion[] = [
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
   }
 ];
