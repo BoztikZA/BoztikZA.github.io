@@ -936,10 +936,11 @@ await test("private learner feedback cannot be approved for public display", asy
   const body = { courseSlug: AI, rating: 3, courseQuality: 3, learningExperience: 3, practicalUsefulness: 3, text: "The course was useful overall, although a few examples could be expanded with more practical detail.", displayMode: "first_name", publishConsent: false, achievementConsent: false };
   assert.equal((await call("POST", "/api/learning/reviews", { token: learner.l.token, body })).status, 201);
   const admin = await createSession(env, "admin@example.com");
-  const queue = await call("GET", "/api/admin/learning/reviews?status=pending", { token: admin.token });
+  const queue = await call("GET", "/api/admin/learning/reviews?status=private", { token: admin.token });
+  assert.equal(queue.data.reviews.length, 1);
   const id = queue.data.reviews[0].id;
   const denied = await call("POST", `/api/admin/learning/reviews/${id}/approve`, { token: admin.token, body: {} });
-  assert.equal(denied.status, 403);
+  assert.equal(denied.status, 409);
   assert.equal((await call("GET", "/api/learning/reviews")).data.count, 0);
 });
 
