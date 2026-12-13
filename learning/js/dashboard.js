@@ -38,7 +38,7 @@ async function render(me) {
   app.append(h("div", { style: "display:grid;gap:36px" },
     h("div", {}, h("span", { class: "lh-eyebrow", text: "My learning" }), h("h1", { style: "margin:10px 0 6px", text: `Hello, ${me.learner.name.split(" ")[0]}` }), h("p", { class: "lh-muted", text: `Reference ${me.learner.ref}` })),
     section("My courses", mine.length ? h("div", { class: "lh-grid lh-grid--3" }, mine.map((p) => { const c = all.find((x) => x.slug === p.courseSlug); return c ? courseCard(c, p) : null; })) : h("p", { class: "lh-muted" }, "You have not started a course yet. ", h("a", { href: "/learning/#courses", text: "Browse the courses" }), ".")),
-    mine.some((p) => p.passed) ? section("Share your learning experience", reviewsSection(mine.filter((p) => p.passed), all, reviewByCourse)) : null,
+    mine.some((p) => p.passed) ? section("Share your learning experience", reviewsSection(mine.filter((p) => p.passed), all, reviewByCourse, me.certificates)) : null,
     section("My certificates", me.certificates.length ? h("div", { class: "lh-grid lh-grid--2" }, me.certificates.map(certCard)) : h("p", { class: "lh-muted", text: "Certificates you earn will appear here. They are issued when you pass an assessment." })),
     section("Private link", h("div", { class: "lh-panel" },
       explainerNote(),
@@ -49,7 +49,7 @@ async function render(me) {
     section("Your data", h("div", { class: "lh-panel" }, h("p", { class: "lh-muted", text: "You can delete your private session, profile, plain-text email, country and saved progress. To prevent a new private link from resetting a course attempt limit, a keyed pseudonymous email identifier and a minimal course-specific attempt record (course, random attempt reference and start time) are retained; this is not a fully anonymous record." }), h("div", { class: "lh-btnrow", style: "margin-top:14px" }, h("button", { class: "lh-btn lh-btn--sm lh-btn--danger", type: "button", onclick: del, text: "Delete my data…" }))))));
 }
 
-function reviewsSection(passedCourses, all, reviewByCourse) {
+function reviewsSection(passedCourses, all, reviewByCourse, certificates) {
   const cards = passedCourses.map((progress) => {
     const course = all.find((x) => x.slug === progress.courseSlug);
     const existing = reviewByCourse.get(progress.courseSlug);
@@ -58,11 +58,21 @@ function reviewsSection(passedCourses, all, reviewByCourse) {
         existing.status === "rejected" ? "Reviewed by Boztik" :
         existing.status === "withdrawn" ? "Publication withdrawn" :
         existing.publish_consent ? "Awaiting moderation" : "Private feedback received";
+      const certificate = (certificates || []).find((item) => item.courseSlug === progress.courseSlug && !item.revoked);
       const status = h("div", { class: "lh-panel lh-panel--neon" },
         h("span", { class: "lh-eyebrow", text: "Your feedback" }),
         h("h3", { style: "margin:8px 0", text: course?.title || progress.courseSlug }),
         h("p", { class: "lh-muted", text: statusText }),
         h("p", { class: "lh-muted", text: "Your certificate and course access are never affected by reviews. You can withdraw publication permission at any time." }));
+      if (existing.achievement_consent && certificate?.verifyUrl) {
+        status.append(h("button", { class: "lh-btn lh-btn--sm", type: "button", text: "Share achievement link", onclick: async () => {
+          const shareData = { title: "Boztik Learning achievement", text: `I completed ${course?.title || progress.courseSlug} with Boztik Learning. View the certificate verification page:`, url: certificate.verifyUrl };
+          try {
+            if (navigator.share) await navigator.share(shareData);
+            else await copyText(`${shareData.text} ${shareData.url}`, "Achievement link copied");
+          } catch (e) { if (e?.name !== "AbortError") toast("Sharing was not available. You can copy your certificate verification link from My certificates."); }
+        }}));
+      }
       if (existing.status === "pending" || existing.status === "approved") {
         status.append(h("button", { class: "lh-btn lh-btn--sm lh-btn--quiet", type: "button", text: "Withdraw publication permission", onclick: async () => {
           if (!confirm("Withdraw permission to publish this review and share this achievement?")) return;
@@ -84,7 +94,7 @@ function reviewsSection(passedCourses, all, reviewByCourse) {
         h("option", { value: "anonymous", text: "No name — Boztik learner" }), h("option", { value: "first_name", text: "First name only" }), h("option", { value: "display_name", text: "Use a display name" }))),
       h("div", { class: "lh-field", id: `review-display-name-wrap-${progress.courseSlug}`, hidden: true }, h("label", { for: `review-display-name-${progress.courseSlug}`, text: "Display name" }), h("input", { id: `review-display-name-${progress.courseSlug}`, name: "displayName", maxlength: 40, placeholder: "Your chosen display name" })),
       h("label", { class: "lh-check" }, h("input", { type: "checkbox", name: "publishConsent" }), h("span", {}, h("strong", { text: "I give permission for my review to be published." }), " I understand it will only appear on the Boztik Learning website after moderation. I can withdraw this permission later.")),
-      h("label", { class: "lh-check" }, h("input", { type: "checkbox", name: "achievementConsent" }), h("span", {}, "I separately give permission for Boztik to share my course achievement. This is optional and does not publish my review.")),
+      h("label", { class: "lh-check" }, h("input", { type: "checkbox", name: "achievementConsent" }), h("span", {}, "I would like a shareable achievement link for my own use. This is optional and does not publish my review.")),
       h("p", { class: "lh-muted", style: "font-size:.88rem", text: "Reviews are voluntary. Your certificate, results and access are not affected if you skip this, give critical feedback or choose not to publish." }),
       h("p", { class: "lh-error", role: "alert", hidden: true }),
       h("button", { class: "lh-btn lh-btn--primary", type: "submit", text: "Send my feedback" }));
