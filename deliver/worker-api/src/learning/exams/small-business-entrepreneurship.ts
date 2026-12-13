@@ -53,7 +53,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-04",
     "module": "m01",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to entrepreneurial thinking and personal readiness. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A founder wants to resign immediately to pursue an idea that has not been tested. What is the most responsible next step?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -150,7 +150,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-10",
     "module": "m02",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to finding and evaluating opportunities. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A neighbourhood has several similar food businesses, but customers complain about long waits. What opportunity should be investigated?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -247,7 +247,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-16",
     "module": "m03",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to customer discovery and market validation. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "Friends praise a proposed product, but none have paid or committed. What evidence would better validate demand?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -344,7 +344,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-22",
     "module": "m04",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to value propositions and offer design. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "Customers understand the service but cannot see why it is different. What should the owner improve?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -441,7 +441,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-28",
     "module": "m05",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to business models and competitive positioning. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A venture has strong sales but relies on one platform and one supplier. Which business-model risk needs attention?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -538,7 +538,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-34",
     "module": "m06",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to pricing, costs and unit economics. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A service provider prices only by copying a competitor. Which calculation should be completed before setting a rate?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -635,7 +635,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-40",
     "module": "m07",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to cash flow and financial controls. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "An owner records profit on paper but cannot pay a supplier this week. What should be examined first?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -732,7 +732,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-46",
     "module": "m08",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to operations, suppliers and business risk. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A key supplier has repeated delays and holds critical stock. What operational control would improve resilience?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -829,7 +829,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-52",
     "module": "m09",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to marketing, sales and customer retention. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A campaign generates many enquiries but few completed purchases. Which part of the sales process should be investigated?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -926,7 +926,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-58",
     "module": "m10",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to launch planning and the founder pitch. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A lender asks how the venture will use its first 90 days and measure progress. What should the founder show?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
