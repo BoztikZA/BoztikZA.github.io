@@ -23,7 +23,7 @@ async function loadLearnerVoices() {
 
 function setupPublicContribution(config) {
   const section = $("#learning-support");
-  if (!section || config?.enabled !== true) return;
+  if (!section || config?.publicCheckoutEnabled !== true) return;
 
   const minCents = Number.isInteger(config.minCents) ? config.minCents : 500;
   const maxCents = Number.isInteger(config.maxCents) ? config.maxCents : 50_000;
