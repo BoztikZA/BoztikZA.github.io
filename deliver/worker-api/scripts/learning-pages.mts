@@ -221,7 +221,7 @@ add({
       </div>
     </section>
 
-    <section class="lh-section" id="course-ideas" style="padding-top:0">
+    <section class="lh-section" id="course-ideas" hidden style="padding-top:0">
       <div class="lh-wrap lh-split">
         <div>
           <span class="lh-eyebrow">Help shape what comes next</span>
