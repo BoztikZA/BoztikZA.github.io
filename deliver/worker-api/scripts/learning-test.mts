@@ -925,8 +925,11 @@ await test("course reviews require course completion, explicit publication conse
   assert.equal(published.data.count, 1);
   assert.equal(published.data.reviews[0].verifiedLearner, true);
   assert.equal(published.data.reviews[0].displayName, "Boztik learner");
-  const withdrawn = await call("POST", `/api/learning/reviews/${id}/withdraw`, { token: learner.token, body: {} });
-  assert.equal(withdrawn.status, 200, JSON.stringify(withdrawn.data));
+  const achievementWithdrawn = await call("POST", `/api/learning/reviews/${id}/withdraw-achievement`, { token: learner.token, body: {} });
+  assert.equal(achievementWithdrawn.status, 200, JSON.stringify(achievementWithdrawn.data));
+  assert.equal((await call("GET", "/api/learning/reviews")).data.count, 1, "withdrawing achievement sharing must not revoke review publication");
+  const publicationWithdrawn = await call("POST", `/api/learning/reviews/${id}/withdraw-publication`, { token: learner.token, body: {} });
+  assert.equal(publicationWithdrawn.status, 200, JSON.stringify(publicationWithdrawn.data));
   assert.equal((await call("GET", "/api/learning/reviews")).data.count, 0, "withdrawn reviews must disappear from public output");
   void passedCourse;
 });
