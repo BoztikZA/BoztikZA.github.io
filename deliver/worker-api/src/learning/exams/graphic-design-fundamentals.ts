@@ -53,7 +53,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-04",
     "module": "m01",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to visual communication and design foundations. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A client asks for a poster but gives no audience, message or placement. What should the designer clarify before choosing a layout?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -150,7 +150,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-10",
     "module": "m02",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to briefs, research and concept development. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A reference board contains attractive work from unrelated industries. How should the designer use it responsibly?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -247,7 +247,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-16",
     "module": "m03",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to elements and principles of design. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A page feels crowded even though every item seems relevant. Which adjustment should be tested first?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -344,7 +344,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-22",
     "module": "m04",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to typography and readable systems. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A heading looks stylish but is difficult to read at small sizes. What is the best design response?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -441,7 +441,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-28",
     "module": "m05",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to colour theory and accessible palettes. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A palette looks harmonious but text contrast is weak. Which requirement should take priority?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -538,7 +538,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-34",
     "module": "m06",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to composition, grids and layout. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A social graphic is being adapted from a print poster. What should be reviewed before exporting the new layout?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -635,7 +635,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-40",
     "module": "m07",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to image-making and visual storytelling. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A supplied photograph has inconsistent lighting and unclear usage rights. What should happen before it is placed in the campaign?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -732,7 +732,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-46",
     "module": "m08",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to brand identity and design systems. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A business wants a logo that resembles a famous competitor. How should the designer respond?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -829,7 +829,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-52",
     "module": "m09",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to production, accessibility and handover. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A printer reports unexpected colour and trim problems. Which handover practice would have reduced the risk?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -926,7 +926,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-58",
     "module": "m10",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to portfolio, critique and final design challenge. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A portfolio reviewer asks why a particular concept was selected. What should the designer present?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
