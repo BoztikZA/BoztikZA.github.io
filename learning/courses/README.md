@@ -79,8 +79,7 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 ## Exam banks (Worker only)
 
 `deliver/worker-api/src/learning/exams/<slug>.ts` exports `export const questions: ExamQuestion[]`
-(see `src/learning/types.ts`). Exactly **30** questions, **exactly 3 per module** (`module: "m01"` …),
-unique ids `<prefix>-01` … `<prefix>-30`.
+(see `src/learning/types.ts`). Each bank must contain at least **30** questions and at least **3 per module** (`module: "m01"` …), with unique ids. A course may draw a smaller balanced set per attempt (`questionsPerAttempt` in `rules.json`); every attempt uses a cryptographically random seed to select and order questions and shuffle answer options. Keep the correct answer positions varied. Newer courses use larger banks (60+) and a 30-question attempt; the original three courses use a 30-question bank and a balanced 25-question attempt until their banks are expanded.
 
 Mix: ~18 `single`, ~6 `scenario` (single answer, prompt opens with a short realistic situation),
 ~3 `multi` (prompt says "Select all that apply"; 2–3 correct of 4–5 options), ~3 `truefalse`.
