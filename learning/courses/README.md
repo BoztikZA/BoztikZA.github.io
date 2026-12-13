@@ -34,12 +34,21 @@ Knowledge checks inside lessons are formative, public, and deliberately differen
       ]
     }
   ],
-  "furtherLearning": ["2–4 plain-text suggestions for what to learn next"]
+  "furtherLearning": ["2–4 plain-text suggestions for what to learn next"],
+  "finalProject": {
+    "title": "A practical capstone title",
+    "brief": "A realistic task the learner can complete in work, study or a small business.",
+    "deliverables": ["Specific evidence or artefacts the learner will produce"],
+    "criteria": ["Observable criteria used to review the work"]
+  }
 }
 ```
 
 Every course has **exactly 10 modules (m01–m10)**, **2–3 lessons per module**
 (lesson ids `m01-l01`, `m01-l02`, …).
+
+
+A final project is required for every course. It should combine skills from multiple modules into a realistic, reusable output. List concrete deliverables and observable quality criteria; avoid vague criteria such as “good quality”. The course page displays the brief, deliverables and review criteria before enrolment.
 
 ## Lesson blocks
 
