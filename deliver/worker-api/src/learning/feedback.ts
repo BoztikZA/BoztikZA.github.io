@@ -168,8 +168,9 @@ export async function handleLearningFeedbackAdmin(request: Request, path: string
       if (!review || review.status !== "pending") throw new HttpError(409, "review_not_pending", "This review is no longer awaiting moderation.");
       if (c === "approve" && !review.publish_consent) throw new HttpError(403, "consent_required", "This learner did not consent to public publication. Keep this as private feedback or reject it.");
       const now = nowSec();
-      await env.DB.prepare("UPDATE learning_reviews SET status = ?, reviewed_at = ?, reviewed_by = ?, review_note = ?, updated_at = ? WHERE id = ? AND status = 'pending'")
+      const decision = await env.DB.prepare("UPDATE learning_reviews SET status = ?, reviewed_at = ?, reviewed_by = ?, review_note = ?, updated_at = ? WHERE id = ? AND status = 'pending'")
         .bind(c === "approve" ? "approved" : "rejected", now, admin, note || null, now, b).run();
+      if (decision.meta?.changes !== 1) throw new HttpError(409, "review_changed", "This review changed while you were moderating it. Refresh the queue and try again.");
       await audit(env, admin, c === "approve" ? "learning_review.approve" : "learning_review.reject", b, { publicConsent: Boolean(review.publish_consent) });
       return json({ ok: true, status: c === "approve" ? "approved" : "rejected" });
     }
