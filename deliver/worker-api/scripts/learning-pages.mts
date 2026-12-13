@@ -415,7 +415,7 @@ for (const c of catalogue) {
       <aside class="lh-course-aside" aria-label="Course details">
         <div class="lh-panel lh-panel--neon">
           <h3 style="margin-bottom:12px">Assessment and certificate</h3>
-          <dl class="lh-dl"><dt>Written exam</dt><dd>${c.questionCount} questions</dd><dt>Pass mark</dt><dd>${c.passMark}%</dd>${c.practicalPassMark != null ? `<dt>Practical</dt><dd>8 tasks · ${c.practicalPassMark}% to pass</dd>` : ""}<dt>Retakes</dt><dd>Allowed</dd><dt>Certificate</dt><dd>On passing</dd></dl>
+          <dl class="lh-dl"><dt>Written exam</dt><dd>${c.questionsPerAttempt ? `${c.questionsPerAttempt} questions per attempt` : `${c.questionCount} questions`}</dd>${c.questionsPerAttempt ? `<dt>Question bank</dt><dd>${c.questionCount} questions · random balanced draw</dd>` : ""}<dt>Pass mark</dt><dd>${c.passMark}%</dd>${c.practicalPassMark != null ? `<dt>Practical</dt><dd>8 tasks · ${c.practicalPassMark}% to pass</dd>` : ""}<dt>Retakes</dt><dd>Allowed</dd><dt>Certificate</dt><dd>On passing</dd></dl>
           <p class="lh-muted" style="margin-top:12px;font-size:.92rem">The assessment unlocks when you finish every lesson. It is marked on our server and your certificate is never locked behind a payment.</p>
         </div>
         <div class="lh-panel" id="share-slot"><h3 style="margin-bottom:12px">Learn together</h3></div>
