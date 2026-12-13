@@ -34,6 +34,7 @@ function init() {
   let active = "overview", signedIn = false;
   [["overview", "Overview"], ["courses", "Courses"], ["certificates", "Certificates"], ["learners", "Learner sessions"], ["reapplications", "Reapplications"], ["reviews", "Reviews & testimonials"], ["courseRequests", "Course ideas"], ["money", "Contributions & storage"]].forEach(([id, label]) =>
     nav.append(h("button", { type: "button", class: "dash-btn lm-tab", role: "tab", "data-v": id, "aria-selected": id === active ? "true" : "false", onclick: () => go(id), text: label })));
+  for (const id of ["reviews", "courseRequests"]) { const tab = nav.querySelector(`[data-v="${id}"]`); if (tab) tab.hidden = true; }
   root.replaceChildren(nav, body);
 
   function go(id) {
@@ -177,10 +178,11 @@ function init() {
       for (const [id, label, count] of items) {
         const tab = nav.querySelector(`[data-v="${id}"]`);
         if (!tab) continue;
+        tab.hidden = false;
         tab.replaceChildren(document.createTextNode(label));
         if (count) tab.append(h("span", { class: "lm-pill warn", text: String(count) }));
       }
-    } catch { /* The Learning tab remains usable if feedback counts cannot be loaded. */ }
+    } catch { for (const id of ["reviews", "courseRequests"]) { const tab = nav.querySelector(`[data-v="${id}"]`); if (tab) tab.hidden = true; } }
   }
 
   async function reviews() {
