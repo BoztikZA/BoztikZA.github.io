@@ -97,8 +97,8 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
       const publishConsent = body.publishConsent === true ? 1 : 0;
       const achievementConsent = body.achievementConsent === true ? 1 : 0;
       const id = newRowId(), now = nowSec();
-      const existing = await env.DB.prepare("SELECT id, status FROM learning_reviews WHERE learner_id = ? AND course_slug = ?").bind(learner.id, course.slug).first<{ id: string; status: string }>();
-      if (existing && !["rejected", "withdrawn"].includes(existing.status)) throw new HttpError(409, "review_exists", "You have already submitted feedback for this course. You can withdraw publication permission from your dashboard.");
+      const existing = await env.DB.prepare("SELECT id, status, publish_consent, achievement_consent FROM learning_reviews WHERE learner_id = ? AND course_slug = ?").bind(learner.id, course.slug).first<{ id: string; status: string; publish_consent: number; achievement_consent: number }>();
+      if (existing && !["rejected", "withdrawn"].includes(existing.status) && !(existing.status === "private" && !existing.publish_consent && !existing.achievement_consent)) throw new HttpError(409, "review_exists", "You have already submitted feedback for this course. You can withdraw publication permission from your dashboard.");
       if (existing) {
         await env.DB.prepare(
           `UPDATE learning_reviews SET overall_rating = ?, course_quality_rating = ?, learning_experience_rating = ?,
