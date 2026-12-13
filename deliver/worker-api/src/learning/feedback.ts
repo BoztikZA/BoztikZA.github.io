@@ -74,7 +74,7 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
     if (b === "mine" && method === "GET") {
       const rows = await env.DB.prepare("SELECT id, course_slug, status, publish_consent, achievement_consent, created_at FROM learning_reviews WHERE learner_id = ? ORDER BY created_at DESC")
         .bind(learner.id).all();
-      return json({ ok: true, reviews: (rows.results ?? []).map((r: any) => ({ ...r, course_title: getCourse(r.course_slug).title })) });
+      return json({ ok: true, feedbackEnabled: true, reviews: (rows.results ?? []).map((r: any) => ({ ...r, course_title: getCourse(r.course_slug).title })) });
     }
     if (!b && method === "POST") {
       requireJson(request);
