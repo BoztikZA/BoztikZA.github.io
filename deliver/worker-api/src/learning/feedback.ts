@@ -101,23 +101,23 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
         await env.DB.prepare(
           `UPDATE learning_reviews SET overall_rating = ?, course_quality_rating = ?, learning_experience_rating = ?,
              practical_usefulness_rating = ?, review_text = ?, display_mode = ?, display_name = ?, publish_consent = ?,
-             achievement_consent = ?, status = 'pending', created_at = ?, updated_at = ?, reviewed_at = NULL, reviewed_by = NULL, review_note = NULL
+             achievement_consent = ?, status = ?, created_at = ?, updated_at = ?, reviewed_at = NULL, reviewed_by = NULL, review_note = NULL
            WHERE id = ? AND learner_id = ?`,
-        ).bind(overall, quality, experience, usefulness, reviewText, displayMode, displayName, publishConsent, achievementConsent, now, now, existing.id, learner.id).run();
+        ).bind(overall, quality, experience, usefulness, reviewText, displayMode, displayName, publishConsent, achievementConsent, publishConsent ? 'pending' : 'private', now, now, existing.id, learner.id).run();
       } else {
         await env.DB.prepare(
           `INSERT INTO learning_reviews
             (id, learner_id, course_slug, overall_rating, course_quality_rating, learning_experience_rating,
              practical_usefulness_rating, review_text, display_mode, display_name, publish_consent,
              achievement_consent, status, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
-        ).bind(id, learner.id, course.slug, overall, quality, experience, usefulness, reviewText, displayMode, displayName, publishConsent, achievementConsent, now, now).run();
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).bind(id, learner.id, course.slug, overall, quality, experience, usefulness, reviewText, displayMode, displayName, publishConsent, achievementConsent, publishConsent ? 'pending' : 'private', now, now).run();
       }
       return json({ ok: true, status: "pending", publishConsent: Boolean(publishConsent), achievementConsent: Boolean(achievementConsent) }, 201);
     }
     if (b && method === "POST" && path.endsWith("/withdraw")) {
       const id = b;
-      const result = await env.DB.prepare("UPDATE learning_reviews SET publish_consent = 0, achievement_consent = 0, status = 'withdrawn', updated_at = ? WHERE id = ? AND learner_id = ? AND status IN ('pending','approved')")
+      const result = await env.DB.prepare("UPDATE learning_reviews SET publish_consent = 0, achievement_consent = 0, status = 'withdrawn', updated_at = ? WHERE id = ? AND learner_id = ? AND status IN ('pending','private','approved')")
         .bind(nowSec(), id, learner.id).run();
       if (result.meta?.changes !== 1) throw new HttpError(404, "review_not_found", "Review not found or already withdrawn.");
       return json({ ok: true, withdrawn: true });
@@ -132,7 +132,7 @@ export async function handleLearningFeedbackAdmin(request: Request, path: string
   if (a === "reviews") {
     if (!b && method === "GET") {
       const status = new URL(request.url).searchParams.get("status") || "pending";
-      if (!["pending", "approved", "rejected", "withdrawn", "all"].includes(status)) throw new HttpError(400, "invalid_status", "Choose a valid review status.");
+      if (!["pending", "private", "approved", "rejected", "withdrawn", "all"].includes(status)) throw new HttpError(400, "invalid_status", "Choose a valid review status.");
       const rows = await env.DB.prepare(
         `SELECT r.id, r.course_slug, r.overall_rating, r.course_quality_rating, r.learning_experience_rating,
                 r.practical_usefulness_rating, r.review_text, r.display_mode, r.display_name, r.publish_consent,
