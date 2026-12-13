@@ -22,13 +22,16 @@ export async function publicReviews(request: Request, env: Env): Promise<Respons
     checkPublicRate(request, env, "learn-reviews", 0.5);
     const slug = url.searchParams.get("course") || "";
     if (slug) getCourse(slug);
-    const rows = await env.DB.prepare(
-      `SELECT r.course_slug, r.overall_rating, r.course_quality_rating, r.learning_experience_rating,
-              r.practical_usefulness_rating, r.review_text, r.display_mode, r.display_name, r.created_at
-         FROM learning_reviews r
-        WHERE r.status = 'approved' AND r.publish_consent = 1 AND (?1 = '' OR r.course_slug = ?1)
-        ORDER BY r.created_at DESC LIMIT 30`,
-    ).bind(slug).all<Record<string, unknown>>();
+    const [rows, aggregate] = await Promise.all([
+      env.DB.prepare(
+        `SELECT r.course_slug, r.overall_rating, r.course_quality_rating, r.learning_experience_rating,
+                r.practical_usefulness_rating, r.review_text, r.display_mode, r.display_name, r.created_at
+           FROM learning_reviews r
+          WHERE r.status = 'approved' AND r.publish_consent = 1 AND (?1 = '' OR r.course_slug = ?1)
+          ORDER BY r.created_at DESC LIMIT 30`,
+      ).bind(slug).all<Record<string, unknown>>(),
+      env.DB.prepare("SELECT COUNT(*) AS count, ROUND(AVG(overall_rating), 1) AS average FROM learning_reviews WHERE status = 'approved' AND publish_consent = 1 AND (?1 = '' OR course_slug = ?1)").bind(slug).first<{ count: number; average: number | null }>(),
+    ]);
     const reviews = (rows.results ?? []).map((r) => ({
       courseSlug: r.course_slug,
       courseTitle: getCourse(r.course_slug).title,
@@ -41,8 +44,7 @@ export async function publicReviews(request: Request, env: Env): Promise<Respons
       createdAt: r.created_at,
       verifiedLearner: true,
     }));
-    const average = reviews.length ? Math.round((reviews.reduce((n, r) => n + Number(r.rating), 0) / reviews.length) * 10) / 10 : null;
-    return json({ ok: true, count: reviews.length, average, reviews });
+    return json({ ok: true, count: aggregate?.count ?? 0, average: aggregate?.average ?? null, reviews });
   });
 }
 
@@ -72,7 +74,7 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
     if (b === "mine" && method === "GET") {
       const rows = await env.DB.prepare("SELECT id, course_slug, status, publish_consent, achievement_consent, created_at FROM learning_reviews WHERE learner_id = ? ORDER BY created_at DESC")
         .bind(learner.id).all();
-      return json({ ok: true, reviews: rows.results ?? [] });
+      return json({ ok: true, reviews: (rows.results ?? []).map((r: any) => ({ ...r, course_title: getCourse(r.course_slug).title })) });
     }
     if (!b && method === "POST") {
       requireJson(request);
@@ -93,7 +95,16 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
       const publishConsent = body.publishConsent === true ? 1 : 0;
       const achievementConsent = body.achievementConsent === true ? 1 : 0;
       const id = newRowId(), now = nowSec();
-      try {
+      const existing = await env.DB.prepare("SELECT id, status FROM learning_reviews WHERE learner_id = ? AND course_slug = ?").bind(learner.id, course.slug).first<{ id: string; status: string }>();
+      if (existing && !["rejected", "withdrawn"].includes(existing.status)) throw new HttpError(409, "review_exists", "You have already submitted feedback for this course. You can withdraw publication permission from your dashboard.");
+      if (existing) {
+        await env.DB.prepare(
+          `UPDATE learning_reviews SET overall_rating = ?, course_quality_rating = ?, learning_experience_rating = ?,
+             practical_usefulness_rating = ?, review_text = ?, display_mode = ?, display_name = ?, publish_consent = ?,
+             achievement_consent = ?, status = 'pending', created_at = ?, updated_at = ?, reviewed_at = NULL, reviewed_by = NULL, review_note = NULL
+           WHERE id = ? AND learner_id = ?`,
+        ).bind(overall, quality, experience, usefulness, reviewText, displayMode, displayName, publishConsent, achievementConsent, now, now, existing.id, learner.id).run();
+      } else {
         await env.DB.prepare(
           `INSERT INTO learning_reviews
             (id, learner_id, course_slug, overall_rating, course_quality_rating, learning_experience_rating,
@@ -101,9 +112,6 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
              achievement_consent, status, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
         ).bind(id, learner.id, course.slug, overall, quality, experience, usefulness, reviewText, displayMode, displayName, publishConsent, achievementConsent, now, now).run();
-      } catch (e) {
-        if (String(e).includes("UNIQUE")) throw new HttpError(409, "review_exists", "You have already submitted feedback for this course. Contact Boztik if you need to change or withdraw it.");
-        throw e;
       }
       return json({ ok: true, status: "pending", publishConsent: Boolean(publishConsent), achievementConsent: Boolean(achievementConsent) }, 201);
     }
