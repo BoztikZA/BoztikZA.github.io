@@ -120,6 +120,7 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
       const result = await env.DB.prepare("UPDATE learning_reviews SET publish_consent = 0, achievement_consent = 0, status = 'withdrawn', updated_at = ? WHERE id = ? AND learner_id = ? AND status IN ('pending','private','approved')")
         .bind(nowSec(), id, learner.id).run();
       if (result.meta?.changes !== 1) throw new HttpError(404, "review_not_found", "Review not found or already withdrawn.");
+      await audit(env, learner.public_ref, "learning_review.withdraw", id, { publishConsent: false, achievementConsent: false });
       return json({ ok: true, withdrawn: true });
     }
     return error("Not found", 404);
