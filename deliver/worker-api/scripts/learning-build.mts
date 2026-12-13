@@ -36,6 +36,19 @@ for (const slug of slugs) {
   if (!r || !(r.passMark > 0 && r.passMark <= 100)) throw new Error(`${slug}: missing/invalid rules.json entry`);
   const exam = (await import(pathToFileURL(join(here, "../src/learning/exams", `${slug}.ts`)).href)).questions as ExamQuestion[];
   const lessons = c.modules.flatMap((m: any) => m.lessons);
+  const questionIds = new Set<string>();
+  const questionsByModule = new Map<string, number>();
+  for (const q of exam) {
+    if (!q.id || questionIds.has(q.id)) throw new Error(`${slug}: exam question ids must be present and unique`);
+    questionIds.add(q.id);
+    if (!c.modules.some((m: any) => m.id === q.module)) throw new Error(`${slug}: exam question ${q.id} references unknown module ${q.module}`);
+    if (!Array.isArray(q.options) || q.options.length < 2 || !Array.isArray(q.correct) || q.correct.length < 1 || q.correct.some((i) => !Number.isInteger(i) || i < 0 || i >= q.options.length)) throw new Error(`${slug}: exam question ${q.id} has invalid options or answer indexes`);
+    if ((q.kind === "single" || q.kind === "scenario" || q.kind === "truefalse") && q.correct.length !== 1) throw new Error(`${slug}: exam question ${q.id} must have exactly one correct answer`);
+    if (q.kind === "multi" && (q.correct.length < 2 || q.correct.length > 3)) throw new Error(`${slug}: multi-select question ${q.id} must have two or three correct answers`);
+    questionsByModule.set(q.module, (questionsByModule.get(q.module) ?? 0) + 1);
+  }
+  for (const m of c.modules) if ((questionsByModule.get(m.id) ?? 0) < 3) throw new Error(`${slug}: module ${m.id} needs at least three exam questions`);
+  if (r.minBankQuestions != null && exam.length < r.minBankQuestions) throw new Error(`${slug}: question bank has ${exam.length}; requires at least ${r.minBankQuestions}`);
   if (r.moduleCount != null && r.moduleCount !== c.modules.length) throw new Error(`${slug}: rules.json says ${r.moduleCount} modules, course.json has ${c.modules.length}`);
   if (r.questionsPerAttempt != null && !(Number.isInteger(r.questionsPerAttempt) && r.questionsPerAttempt >= 10 && r.questionsPerAttempt <= exam.length)) throw new Error(`${slug}: questionsPerAttempt must be an integer between 10 and the bank size (${exam.length})`);
   if (r.attemptPolicy && !(Number.isInteger(r.attemptPolicy.maxAttempts) && r.attemptPolicy.maxAttempts >= 1 && r.attemptPolicy.maxAttempts <= 10 && r.attemptPolicy.requireVerifiedEmail === true)) throw new Error(`${slug}: invalid attemptPolicy`);
