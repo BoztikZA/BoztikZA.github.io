@@ -88,7 +88,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-06",
     "module": "m01",
     "kind": "truefalse",
-    "prompt": "True or false: work involving career direction and strengths should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A CV should be tailored to a role without inventing qualifications or experience.",
     "options": [
       "True",
       "False"
@@ -96,7 +96,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Tailoring changes emphasis and language; it must remain truthful."
   },
   {
     "id": "clpr-07",
@@ -185,7 +185,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-12",
     "module": "m02",
     "kind": "truefalse",
-    "prompt": "True or false: work involving understanding the job market and employers should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A job title alone proves that a candidate has every skill listed in a role profile.",
     "options": [
       "True",
       "False"
@@ -193,7 +193,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Skills need evidence; titles do not establish every competency."
   },
   {
     "id": "clpr-13",
@@ -282,7 +282,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-18",
     "module": "m03",
     "kind": "truefalse",
-    "prompt": "True or false: work involving building a clear, evidence-led cv should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A strong achievement example explains the candidate's own contribution and result.",
     "options": [
       "True",
       "False"
@@ -290,7 +290,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Clear ownership and outcomes help an employer understand the evidence."
   },
   {
     "id": "clpr-19",
@@ -379,7 +379,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-24",
     "module": "m04",
     "kind": "truefalse",
-    "prompt": "True or false: work involving applications and professional written communication should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "An applicant should ignore a job advert's essential requirements and focus only on its title.",
     "options": [
       "True",
       "False"
@@ -387,7 +387,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "The requirements describe what the employer needs and should guide the application decision."
   },
   {
     "id": "clpr-25",
@@ -476,7 +476,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-30",
     "module": "m05",
     "kind": "truefalse",
-    "prompt": "True or false: work involving professional portfolios and digital presence should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Portfolio work must be shared with permission when it contains another organisation's confidential material.",
     "options": [
       "True",
       "False"
@@ -484,7 +484,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Confidentiality and permission apply even when the work would strengthen an application."
   },
   {
     "id": "clpr-31",
@@ -573,15 +573,15 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-36",
     "module": "m06",
     "kind": "truefalse",
-    "prompt": "True or false: work involving interview preparation and performance should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Interview preparation should include examples that demonstrate relevant behaviours.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Prepared examples help make claims specific and credible."
   },
   {
     "id": "clpr-37",
@@ -670,7 +670,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-42",
     "module": "m07",
     "kind": "truefalse",
-    "prompt": "True or false: work involving workplace communication and collaboration should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Active listening includes checking understanding rather than assuming a message was clear.",
     "options": [
       "True",
       "False"
@@ -678,7 +678,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Clarifying and summarising reduce avoidable misunderstanding."
   },
   {
     "id": "clpr-43",
@@ -767,7 +767,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-48",
     "module": "m08",
     "kind": "truefalse",
-    "prompt": "True or false: work involving professional conduct, ethics and responsibility should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Professionalism means agreeing to every request, even when it breaches policy or confidentiality.",
     "options": [
       "True",
       "False"
@@ -775,7 +775,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Professional conduct includes boundaries, ethical judgement and raising concerns appropriately."
   },
   {
     "id": "clpr-49",
@@ -864,7 +864,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-54",
     "module": "m09",
     "kind": "truefalse",
-    "prompt": "True or false: work involving critical thinking and workplace problem-solving should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A useful development goal identifies an action and a way to review progress.",
     "options": [
       "True",
       "False"
@@ -872,7 +872,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "A goal becomes actionable when progress can be observed and reviewed."
   },
   {
     "id": "clpr-55",
@@ -961,14 +961,14 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-60",
     "module": "m10",
     "kind": "truefalse",
-    "prompt": "True or false: work involving career strategy and employment challenge should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Constructive feedback is most useful when it focuses on observable work and specific improvements.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Specific, behaviour-focused feedback is easier to act on than personal judgement."
   }
 ];
