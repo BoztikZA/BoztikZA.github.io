@@ -186,6 +186,7 @@ function init() {
   async function reviews() {
     const filter = h("select", { "aria-label": "Filter learner reviews", onchange: () => load().catch((e) => out.replaceChildren(h("p", { class: "lm-error", text: e.message }))) },
       h("option", { value: "pending", text: "Pending moderation" }),
+      h("option", { value: "private", text: "Private feedback" }),
       h("option", { value: "approved", text: "Published" }),
       h("option", { value: "rejected", text: "Rejected" }),
       h("option", { value: "withdrawn", text: "Withdrawn" }),
