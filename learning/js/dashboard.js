@@ -53,7 +53,7 @@ function reviewsSection(passedCourses, all, reviewByCourse, certificates) {
   const cards = passedCourses.map((progress) => {
     const course = all.find((x) => x.slug === progress.courseSlug);
     const existing = reviewByCourse.get(progress.courseSlug);
-    if (existing && !["rejected", "withdrawn"].includes(existing.status)) {
+    if (existing && !["rejected", "withdrawn"].includes(existing.status) && !(existing.status === "private" && !existing.publish_consent && !existing.achievement_consent)) {
       const statusText = existing.status === "approved" ? "Approved and published" :
         existing.status === "rejected" ? "Reviewed by Boztik" :
         existing.status === "withdrawn" ? "Publication withdrawn" :
@@ -90,7 +90,7 @@ function reviewsSection(passedCourses, all, reviewByCourse, certificates) {
       return status;
     }
     const form = h("form", { class: "lh-panel lh-review-form" },
-      h("span", { class: "lh-eyebrow", text: "Course completed" }),
+      h("span", { class: "lh-eyebrow", text: existing?.status === "private" ? "Update private feedback" : "Course completed" }),
       h("h3", { style: "margin:8px 0", text: course?.title || progress.courseSlug }),
       h("p", { class: "lh-muted", text: "Your experience can help us improve lessons and choose what to build next. A review is optional and takes about two minutes." }),
       ...[
