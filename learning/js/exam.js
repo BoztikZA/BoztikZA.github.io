@@ -378,6 +378,11 @@ async function contribution(parent, courseSlug) {
         h("li", { class: "lh-contrib__use" }, h("strong", { text: "Free resources" }), h("span", { text: "Sharing educational resources with the wider community." }))
       ),
       h("p", { class: "lh-contrib__free", text: "All courses, assessments and certificates remain free. Your certificate never depends on this." }),
+      h("div", { class: "lh-contrib__notice" },
+        h("strong", { text: "Help us make the course better." }),
+        h("p", { class: "lh-muted", style: "margin:6px 0 10px", text: "A short, honest review is optional and helps future learners understand the course. Critical feedback is welcome too." }),
+        h("a", { class: "lh-btn lh-btn--sm", href: "/learning/dashboard/", text: "Share course feedback" })
+      ),
       h("h3", { id: "contrib-choice", class: "lh-contrib__choice-title", text: "Choose an amount (optional)" }),
       h("div", { class: "lh-amounts", role: "group", "aria-labelledby": "contrib-choice", style: "margin:14px 0" }, btns),
       h("div", { class: "lh-field" }, h("label", { for: "contrib-custom", text: "Or enter your own amount in US dollars" }), custom),
