@@ -89,8 +89,10 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
       const experience = rating(body.learningExperience, "Rate the learning experience from 1 to 5.");
       const usefulness = rating(body.practicalUsefulness, "Rate practical usefulness from 1 to 5.");
       const reviewText = cleanText(body.text, 40, 1800, "Please write at least 40 characters (maximum 1,800).");
-      const displayMode = ["anonymous", "first_name", "display_name"].includes(body.displayMode) ? body.displayMode : "anonymous";
-      const displayName = displayMode === "first_name" ? learner.name.split(/\s+/)[0].slice(0, 40)
+      const requestedDisplayMode = typeof body.displayMode === "string" ? body.displayMode : "";
+      const displayMode: "anonymous" | "first_name" | "display_name" = ["anonymous", "first_name", "display_name"].includes(requestedDisplayMode) ? requestedDisplayMode as "anonymous" | "first_name" | "display_name" : "anonymous";
+      const firstName = (learner.name || "Boztik learner").trim().split(/\s+/)[0] || "Boztik learner";
+      const displayName = displayMode === "first_name" ? firstName.slice(0, 40)
         : displayMode === "display_name" ? cleanText(body.displayName, 2, 40, "Enter a display name between 2 and 40 characters.") : null;
       const publishConsent = body.publishConsent === true ? 1 : 0;
       const achievementConsent = body.achievementConsent === true ? 1 : 0;
