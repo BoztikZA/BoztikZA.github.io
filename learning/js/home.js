@@ -45,8 +45,12 @@ function setupCourseIdeas() {
 }
 
 (async function () {
-  setupCourseIdeas();
-  await loadLearnerVoices();
+  const feedbackConfig = await api("GET", "config", undefined, { auth: false }).catch(() => null);
+  if (feedbackConfig?.feedbackEnabled === true) {
+    const ideas = $("#course-ideas"); if (ideas) ideas.hidden = false;
+    setupCourseIdeas();
+    await loadLearnerVoices();
+  }
   if (!session.get()) return;
   try {
     const [me, courses] = await Promise.all([api("GET", "me"), catalogue()]);
