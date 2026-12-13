@@ -29,7 +29,7 @@ function recovery() {
 
 async function render(me) {
   clear(app);
-  const [all, reviewData] = await Promise.all([catalogue().catch(() => []), api("GET", "reviews/mine").catch(() => ({ reviews: [] }))]);
+  const [all, reviewData] = await Promise.all([catalogue().catch(() => []), api("GET", "reviews/mine").catch(() => ({ reviews: [], feedbackEnabled: false }))]);
   const reviewByCourse = new Map((reviewData.reviews || []).map((r) => [r.course_slug, r]));
   const link = session.link(session.get().token);
   let shown = false;
@@ -38,7 +38,7 @@ async function render(me) {
   app.append(h("div", { style: "display:grid;gap:36px" },
     h("div", {}, h("span", { class: "lh-eyebrow", text: "My learning" }), h("h1", { style: "margin:10px 0 6px", text: `Hello, ${me.learner.name.split(" ")[0]}` }), h("p", { class: "lh-muted", text: `Reference ${me.learner.ref}` })),
     section("My courses", mine.length ? h("div", { class: "lh-grid lh-grid--3" }, mine.map((p) => { const c = all.find((x) => x.slug === p.courseSlug); return c ? courseCard(c, p) : null; })) : h("p", { class: "lh-muted" }, "You have not started a course yet. ", h("a", { href: "/learning/#courses", text: "Browse the courses" }), ".")),
-    mine.some((p) => p.passed) ? section("Share your learning experience", reviewsSection(mine.filter((p) => p.passed), all, reviewByCourse, me.certificates)) : null,
+    reviewData.feedbackEnabled && mine.some((p) => p.passed) ? section("Share your learning experience", reviewsSection(mine.filter((p) => p.passed), all, reviewByCourse, me.certificates)) : null,
     section("My certificates", me.certificates.length ? h("div", { class: "lh-grid lh-grid--2" }, me.certificates.map(certCard)) : h("p", { class: "lh-muted", text: "Certificates you earn will appear here. They are issued when you pass an assessment." })),
     section("Private link", h("div", { class: "lh-panel" },
       explainerNote(),
