@@ -104,6 +104,7 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       checkPublicRate(request, env, "learn-cfg");
       return json({
         ok: true,
+        feedbackEnabled: true,
         contributions: publicContributionConfig(env),
         courses: listCourses().map((x) => ({ slug: x.slug, title: x.title, category: x.category, passMark: x.passMark, practicalPassMark: x.practicalPassMark, questionCount: x.questionCount, lessonCount: x.lessonIds.length })),
       });
