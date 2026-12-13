@@ -248,6 +248,13 @@
 @media(prefers-reduced-motion:reduce){.lh-contrib *{scroll-behavior:auto;transition:none!important;animation:none!important}}
 
 
+/* Homepage contribution panel. */
+.lh-contrib--home{margin-top:0}
+.lh-contrib--home .lh-split{gap:clamp(22px,4vw,42px)}
+.lh-contrib--home .lh-contrib__free{margin:16px 0 0}
+.lh-contrib--home .lh-contrib__fine{max-width:68ch}
+.lh-contrib--home .lh-amounts{margin:14px 0}
+
 /* Editorial resources: scannable cards and readable long-form learning articles. */
 .lh-resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .lh-resource-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:22px;border:1px solid var(--lh-line);border-radius:var(--lh-r);background:var(--lh-panel);transition:border-color .2s,transform .2s}
