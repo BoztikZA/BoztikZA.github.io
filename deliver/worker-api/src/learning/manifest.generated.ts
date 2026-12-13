@@ -10,6 +10,7 @@ export const COURSE_RULES: CourseRules[] = [
     "passMark": 70,
     "practicalPassMark": null,
     "questionCount": 30,
+    "questionsPerAttempt": 25,
     "moduleIds": [
       "m01",
       "m02",
@@ -60,6 +61,7 @@ export const COURSE_RULES: CourseRules[] = [
     "passMark": 70,
     "practicalPassMark": null,
     "questionCount": 30,
+    "questionsPerAttempt": 25,
     "moduleIds": [
       "m01",
       "m02",
@@ -111,6 +113,7 @@ export const COURSE_RULES: CourseRules[] = [
     "passMark": 75,
     "practicalPassMark": 75,
     "questionCount": 30,
+    "questionsPerAttempt": 25,
     "moduleIds": [
       "m01",
       "m02",
