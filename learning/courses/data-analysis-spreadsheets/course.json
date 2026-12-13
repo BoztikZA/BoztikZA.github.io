@@ -3072,5 +3072,26 @@
         }
       ]
     }
-  ]
+  ],
+  "finalProject": {
+    "title": "A decision-ready spreadsheet analysis and management report",
+    "brief": "Use the supplied Boztik café practice dataset or a non-sensitive dataset you are authorised to use. Take it from raw records to a checked analysis, a clear visual summary and a short recommendation that a manager can act on.",
+    "deliverables": [
+      "A preserved raw-data copy and a documented cleaning log describing duplicates, missing values, inconsistent formats and any exclusions.",
+      "A structured analysis workbook with clear field names, consistent data types and formulas that can be inspected and reused.",
+      "A calculation sheet using suitable summary, conditional and lookup functions, with key results checked independently.",
+      "A summary table or PivotTable answering at least three useful business questions.",
+      "A small dashboard with clearly defined KPIs, reporting period, readable charts and notes on limitations.",
+      "A one-page management report that separates observed results from interpretation and recommendations.",
+      "A short quality-assurance checklist recording reconciliations, formula checks and known limitations."
+    ],
+    "criteria": [
+      "The raw source is preserved and cleaning decisions are documented.",
+      "Formulas use appropriate ranges, criteria and references and produce reproducible results.",
+      "Totals reconcile to the source data and at least two important findings are independently checked.",
+      "Charts match the question and avoid misleading scales or decoration.",
+      "The report distinguishes evidence, interpretation and recommendation.",
+      "The dashboard makes its audience, period and KPI definitions clear."
+    ]
+  }
 }
