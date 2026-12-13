@@ -96,6 +96,57 @@
       "questionCount": 64,
       "questionsPerAttempt": 30,
       "maxAttempts": 3
+    },
+    {
+      "slug": "graphic-design-fundamentals",
+      "title": "Graphic Design Fundamentals: From Brief to Brand",
+      "subtitle": "Learn visual communication, typography, colour, layout and identity through a complete client-style design project.",
+      "category": "design-creativity",
+      "level": "Beginner–Intermediate",
+      "summary": "A practical graphic design course covering visual principles, typography, colour, layout, branding and production, ending with a complete identity portfolio.",
+      "estimatedHours": "8–10 hours",
+      "modules": 10,
+      "lessons": 20,
+      "minutes": 320,
+      "passMark": 70,
+      "practicalPassMark": null,
+      "questionCount": 60,
+      "questionsPerAttempt": 30,
+      "maxAttempts": 3
+    },
+    {
+      "slug": "small-business-entrepreneurship",
+      "title": "Small Business & Entrepreneurship: Validate, Launch and Grow",
+      "subtitle": "Turn a promising idea into a tested offer, workable business model and realistic 90-day launch plan.",
+      "category": "business-entrepreneurship",
+      "level": "Beginner–Intermediate",
+      "summary": "Learn opportunity research, customer discovery, business models, pricing, cash flow, operations and sales through a practical venture-building challenge.",
+      "estimatedHours": "8–10 hours",
+      "modules": 10,
+      "lessons": 20,
+      "minutes": 320,
+      "passMark": 70,
+      "practicalPassMark": null,
+      "questionCount": 60,
+      "questionsPerAttempt": 30,
+      "maxAttempts": 3
+    },
+    {
+      "slug": "career-launch-professional-readiness",
+      "title": "Career Launch & Professional Readiness",
+      "subtitle": "Build a credible job-search portfolio, communicate professionally and prepare for real workplace expectations.",
+      "category": "career-professional-skills",
+      "level": "Beginner–Intermediate",
+      "summary": "Develop career direction, job-market research, CVs, applications, interviews, workplace communication, ethics and a practical 90-day career plan.",
+      "estimatedHours": "7–9 hours",
+      "modules": 10,
+      "lessons": 20,
+      "minutes": 320,
+      "passMark": 70,
+      "practicalPassMark": null,
+      "questionCount": 60,
+      "questionsPerAttempt": 30,
+      "maxAttempts": 3
     }
   ]
 }
