@@ -9,7 +9,7 @@ import {
 import { getOpenAttempt, getResult, listAttempts, startAttempt, submitAttempt } from "./exam";
 import { confirmLearningEmailCode, sendLearningEmailCode } from "./email-verification";
 import { certificatePdf, claimCertificate, listCertificates, setCertificateConsent, verifyCertificate } from "./certificates";
-import { contributionStatus, createContribution, handlePaypalWebhook, publicContributionConfig } from "./paypal";
+import { anonymousContributionStatus, contributionStatus, createContribution, handlePaypalWebhook, publicContributionConfig } from "./paypal";
 import { assertCapacityForNewLearner } from "./usage";
 import { handleLearnerFeedback, publicReviews, submitCourseRequest } from "./feedback";
 
@@ -95,6 +95,20 @@ export async function handleLearning(request: Request, path: string, env: Env): 
     const method = request.method;
     const ip = clientIp(request);
     const [a, b, c, d] = seg;
+
+    // Anonymous homepage contributions. Their random contribution id is the only public status capability.
+    if (a === "contributions" && b === "public" && !c && method === "POST") {
+      assertSameSiteOrigin(request, env); requireJson(request);
+      checkPublicRate(request, env, "learn-pp-create", 0.25);
+      await throttleCount(env, `contribution:${ip}`, 5, 60 * 60);
+      const body = await readJson(request, 1024);
+      if (body.courseSlug != null) throw new HttpError(400, "invalid_contribution", "Homepage contributions cannot be linked to a course.");
+      return json({ ok: true, ...(await createContribution(env, null, body)) }, 201);
+    }
+    if (a === "contributions" && b === "public" && c && !d && method === "GET") {
+      checkPublicRate(request, env, "learn-pp-status", 0.5);
+      return json({ ok: true, ...(await anonymousContributionStatus(env, c)) });
+    }
 
     // ---------------------------------------------------------------- unauthenticated
     if (a === "reviews" && !b && method === "GET") return publicReviews(request, env);
