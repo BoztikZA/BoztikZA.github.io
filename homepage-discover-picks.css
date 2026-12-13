@@ -5,8 +5,82 @@
   background: linear-gradient(180deg, #080e0a 0%, #0b120d 100%);
 }
 
-.homepage .home-discover-picks__heading {
-  max-width: 760px;
+.homepage .home-discover-picks__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+
+.homepage .home-discover-picks__top .home-discover-picks__heading {
+  max-width: 720px;
+  margin-bottom: 0;
+}
+
+.homepage .home-discover-picks__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid rgba(142, 255, 61, 0.34);
+  border-radius: 999px;
+  background: rgba(142, 255, 61, 0.08);
+  color: #baff9a;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.homepage .home-discover-picks__all:hover {
+  background: rgba(142, 255, 61, 0.16);
+  border-color: rgba(142, 255, 61, 0.65);
+  transform: translateY(-1px);
+}
+
+.homepage .home-discover-picks__tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 18px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.homepage .home-discover-picks__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.homepage .home-discover-picks__tabs[hidden] {
+  display: none;
+}
+
+.homepage .home-discover-picks__tab {
+  flex: none;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #aab7ad;
+  font: 700 0.8rem/1.2 Inter, sans-serif;
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.homepage .home-discover-picks__tab:hover {
+  color: #f0f6ef;
+  border-color: rgba(142, 255, 61, 0.38);
+  background: rgba(142, 255, 61, 0.06);
+}
+
+.homepage .home-discover-picks__tab.is-active {
+  background: #8eff3d;
+  border-color: #8eff3d;
+  color: #051107;
 }
 
 .homepage .home-discover-picks__grid {
@@ -15,7 +89,7 @@
   gap: 16px;
   min-height: 390px;
   opacity: 1;
-  transition: opacity 700ms ease;
+  transition: opacity 240ms ease;
 }
 
 .homepage .home-discover-picks__grid.is-transitioning {
@@ -45,10 +119,20 @@
 }
 
 .homepage .home-discover-picks__image {
+  position: relative;
   height: 188px;
   overflow: hidden;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   background: #101812;
+}
+
+.homepage .home-discover-picks__image::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 38%;
+  background: linear-gradient(to top, rgba(8, 14, 10, 0.45), transparent);
+  pointer-events: none;
 }
 
 .homepage .home-discover-picks__image img {
@@ -56,6 +140,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.homepage .home-discover-picks__card:hover .home-discover-picks__image:not(.home-discover-picks__image--fallback) img {
+  transform: scale(1.03);
+}
+
+.homepage .home-discover-picks__image--fallback::after {
+  display: none;
 }
 
 .homepage .home-discover-picks__image--fallback img {
@@ -140,6 +233,14 @@
   text-decoration: none;
 }
 
+.homepage .home-discover-picks__badge--free {
+  background: #8eff3d;
+  border-color: #8eff3d;
+  color: #051107;
+}
+
+.homepage .home-discover-picks__all:focus-visible,
+.homepage .home-discover-picks__tab:focus-visible,
 .homepage .home-discover-picks__cta:focus-visible,
 .homepage .home-discover-picks__nav button:focus-visible {
   outline: 2px solid #8eff3d;

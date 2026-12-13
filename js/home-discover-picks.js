@@ -9,9 +9,29 @@
   var prev = section.querySelector("[data-discover-picks-prev]");
   var next = section.querySelector("[data-discover-picks-next]");
   var status = section.querySelector("[data-discover-picks-status]");
+  var tabsWrap = section.querySelector("[data-discover-picks-tabs]");
   var API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : "https://deliver-api.boztik.com") + "/api/public/discover";
-  var CATS = { "free-games": "Free Games", "software-deals": "Software Deals", "game-deals": "Game Deals", "useful-software": "Useful Software", "free-finds": "Free Finds", "tech-news": "Tech News" };
-  var items = [];
+  var LIBRARY_URL = "/discover/data/picks.json";
+  var CATS = {
+    "free-games": "Free Games",
+    "software-deals": "Software Deals",
+    "game-deals": "Game Deals",
+    "useful-software": "Useful Software",
+    "free-finds": "Free Finds",
+    "tech-news": "Tech News"
+  };
+  var TYPES = {
+    free_to_keep: "Free to keep",
+    free_to_play: "Free to play",
+    free_software: "Free software",
+    freemium: "Freemium",
+    free_trial: "Free trial",
+    discount: "Deal",
+    free_resource: "Free tool",
+    news: "News"
+  };
+
+  var groups = [];
   var page = 0;
   var timer = null;
   var transitionTimeout = null;
@@ -40,16 +60,198 @@
   }
 
   function detailUrl(item) {
+    if (typeof item.detail_url === "string" && item.detail_url.indexOf("/discover/item/") === 0) {
+      return item.detail_url;
+    }
     var slug = typeof item.slug === "string" ? item.slug : "";
-    return /^[a-z0-9-]{3,90}$/.test(slug) ? "/discover/item/?id=" + encodeURIComponent(slug) : "/discover/editors-picks/";
+    return /^[a-z0-9-]{3,90}$/.test(slug) ? "/discover/item/?id=" + encodeURIComponent(slug) : "/discover/";
+  }
+
+  function formatShortDate(ts) {
+    if (!ts) return "";
+    try {
+      return new Date(Number(ts) * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function hashStr(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i += 1) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ((h >>> 0) % 1000000) / 1000000;
+  }
+
+  function dayKeyFromMs(ms) {
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+
+  function itemKey(item) {
+    return String(item.slug || item.id || item.title || "").toLowerCase();
+  }
+
+  function isGaming(item) {
+    return item.category === "free-games" ||
+      item.category === "game-deals" ||
+      (item.category === "tech-news" && /^Gaming\s*·/i.test(item.publisher || ""));
+  }
+
+  function isNews(item) {
+    return item.category === "tech-news" && !/^Gaming\s*·/i.test(item.publisher || "");
+  }
+
+  function isTools(item) {
+    return item.category === "useful-software" ||
+      item.category === "free-finds" ||
+      item.category === "software-deals";
+  }
+
+  function scoreItem(item, dayKey, nowSec, yesterdayKeys, poolSize) {
+    var key = itemKey(item);
+    var roll = hashStr(dayKey + ":" + key);
+    var recency = 0.08;
+    if (item.published_at) {
+      var ageDays = Math.max(0, (nowSec - Number(item.published_at)) / 86400);
+      if (ageDays <= 3) recency = 0.32;
+      else if (ageDays <= 14) recency = 0.18;
+      else recency = 0.06;
+    }
+    var relevance = 0;
+    if (item.offer_type === "free_to_keep") relevance += 0.14;
+    if (item.editors_pick === true) relevance += 0.08;
+    if (item.featured === true) relevance += 0.06;
+    var repeatPenalty = yesterdayKeys && yesterdayKeys.has(key) && poolSize > 12 ? -0.65 : 0;
+    return roll + recency + relevance + repeatPenalty;
+  }
+
+  function sortScored(pool, dayKey, nowSec, yesterdayKeys) {
+    return pool.slice().sort(function (a, b) {
+      var diff = scoreItem(b, dayKey, nowSec, yesterdayKeys, pool.length) -
+        scoreItem(a, dayKey, nowSec, yesterdayKeys, pool.length);
+      if (diff !== 0) return diff;
+      return itemKey(a).localeCompare(itemKey(b));
+    });
+  }
+
+  function takeUnused(ranked, used, predicate, limit) {
+    var picked = [];
+    for (var i = 0; i < ranked.length && picked.length < limit; i += 1) {
+      var item = ranked[i];
+      var key = itemKey(item);
+      if (used.has(key)) continue;
+      if (predicate && !predicate(item)) continue;
+      used.add(key);
+      picked.push(item);
+    }
+    return picked;
+  }
+
+  function allocateGroups(pool, dayKey, nowSec, yesterdayKeys) {
+    var ranked = sortScored(pool, dayKey, nowSec, yesterdayKeys);
+    var used = new Set();
+
+    var mix = [];
+    mix = mix.concat(takeUnused(ranked, used, isGaming, 1));
+    mix = mix.concat(takeUnused(ranked, used, isNews, 1));
+    mix = mix.concat(takeUnused(ranked, used, isTools, 1));
+    if (mix.length < 3) {
+      mix = mix.concat(takeUnused(ranked, used, null, 3 - mix.length));
+    }
+
+    var news = takeUnused(ranked, used, isNews, 3);
+    if (news.length < 3) {
+      news = news.concat(takeUnused(ranked, used, function (it) { return it.category === "tech-news"; }, 3 - news.length));
+    }
+
+    var gaming = takeUnused(ranked, used, isGaming, 3);
+    var tools = takeUnused(ranked, used, isTools, 3);
+
+    var defs = [
+      { key: "mix", label: "Daily Mix", items: mix },
+      { key: "news", label: "Tech & AI", items: news },
+      { key: "gaming", label: "Gaming & Freebies", items: gaming },
+      { key: "tools", label: "Tools & Software", items: tools }
+    ];
+
+    return defs.filter(function (g) { return g.items.length > 0; });
+  }
+
+  function buildDailyGroups(pool, nowMs) {
+    if (!pool.length) return [];
+    var nowSec = Math.floor(nowMs / 1000);
+    var todayKey = dayKeyFromMs(nowMs);
+    var yesterdayKeys = null;
+    if (pool.length > 12) {
+      var yKey = dayKeyFromMs(nowMs - 86400000);
+      var yGroups = allocateGroups(pool, yKey, nowSec - 86400, null);
+      yesterdayKeys = new Set();
+      yGroups.forEach(function (g) {
+        g.items.forEach(function (it) { yesterdayKeys.add(itemKey(it)); });
+      });
+    }
+    return allocateGroups(pool, todayKey, nowSec, yesterdayKeys);
+  }
+
+  function isEligible(item, nowSec) {
+    if (!item || typeof item !== "object") return false;
+    if (typeof item.title !== "string" || !item.title.trim()) return false;
+    if (typeof item.summary !== "string" || !item.summary.trim()) return false;
+    var hasDest = (typeof item.detail_url === "string" && item.detail_url.indexOf("/discover/item/") === 0) ||
+      (typeof item.slug === "string" && /^[a-z0-9-]{3,90}$/.test(item.slug));
+    if (!hasDest) return false;
+    if (item.starts_at && Number(item.starts_at) > nowSec && item.offer_type !== "news") return false;
+    if (item.ends_at && Number(item.ends_at) <= nowSec) return false;
+    return true;
+  }
+
+  function normalizeLibrary(data) {
+    if (!data || !Array.isArray(data.picks)) return [];
+    var approved = new Set(Array.isArray(data.approvedPicks) ? data.approvedPicks : []);
+    return data.picks.filter(function (p) {
+      return p && p.held !== true && typeof p.slug === "string" && p.slug.trim();
+    }).map(function (p) {
+      return {
+        id: "lib-" + p.slug,
+        slug: p.slug,
+        title: p.name || p.title,
+        summary: p.summary || p.description || "",
+        category: p.category || "useful-software",
+        offer_type: p.type || "free_software",
+        publisher: p.publisher || "Boztik Discover",
+        image_url: p.image_url || "",
+        editors_pick: p.pick === true && approved.has(p.slug),
+        featured: false,
+        starts_at: null,
+        ends_at: null,
+        published_at: null,
+        detail_url: "/discover/item/" + encodeURIComponent(p.slug) + "/",
+        is_library: true
+      };
+    });
+  }
+
+  function mergePools(apiItems, libraryItems, nowSec) {
+    var seen = new Set();
+    var merged = [];
+    apiItems.concat(libraryItems).forEach(function (item) {
+      if (!isEligible(item, nowSec)) return;
+      var key = itemKey(item);
+      if (seen.has(key)) return;
+      seen.add(key);
+      merged.push(item);
+    });
+    return merged;
   }
 
   function fallbackState() {
     grid.setAttribute("aria-busy", "false");
     var wrap = el("div", "home-discover-picks__fallback");
-    wrap.appendChild(el("p", "", "Editor’s Picks could not be loaded just now."));
-    var link = el("a", "", "Browse Editor’s Picks");
-    link.href = "/discover/editors-picks/";
+    wrap.appendChild(el("p", "", "Discover highlights could not be loaded just now."));
+    var link = el("a", "", "Explore Boztik Discover");
+    link.href = "/discover/";
     wrap.appendChild(link);
     grid.replaceChildren(wrap);
   }
@@ -57,7 +259,7 @@
   function zeroState() {
     grid.setAttribute("aria-busy", "false");
     var wrap = el("div", "home-discover-picks__fallback");
-    wrap.appendChild(el("p", "", "No active Editor’s Picks are listed right now."));
+    wrap.appendChild(el("p", "", "No active Discover highlights are listed right now."));
     var link = el("a", "", "Explore Discover");
     link.href = "/discover/";
     wrap.appendChild(link);
@@ -79,6 +281,7 @@
         img.onerror = null;
         img.src = "/images/boztik-mark.png";
         img.alt = "";
+        box.classList.add("home-discover-picks__image--fallback");
       };
     } else {
       img.src = "/images/boztik-mark.png";
@@ -89,6 +292,29 @@
     return box;
   }
 
+  function badgeTextFor(item) {
+    if (item.offer_type === "free_to_keep") return "Free to keep";
+    if (item.editors_pick) return "Editor’s Pick";
+    if (item.featured) return "Featured";
+    return TYPES[item.offer_type] || "Discover";
+  }
+
+  function metaDateFor(item) {
+    if (item.ends_at) {
+      var ends = formatShortDate(item.ends_at);
+      return ends ? "Ends " + ends : "";
+    }
+    if (item.published_at) return formatShortDate(item.published_at);
+    if (item.is_library) return "Evergreen guide";
+    return "";
+  }
+
+  function ctaLabelFor(item) {
+    if (item.offer_type === "free_to_keep") return "Claim free game";
+    if (item.offer_type === "news") return "Read summary";
+    return "View discovery";
+  }
+
   function card(item) {
     var article = el("article", "home-discover-picks__card");
     article.appendChild(imageFor(item));
@@ -96,14 +322,24 @@
     var copy = el("div", "home-discover-picks__copy");
     var meta = el("p", "home-discover-picks__meta");
     meta.appendChild(el("span", "", CATS[item.category] || "Discover"));
-    meta.appendChild(el("span", "home-discover-picks__badge", "Editor’s Pick"));
+    var badgeCls = "home-discover-picks__badge" + (item.offer_type === "free_to_keep" ? " home-discover-picks__badge--free" : "");
+    meta.appendChild(el("span", badgeCls, badgeTextFor(item)));
     copy.appendChild(meta);
 
     copy.appendChild(el("h3", "", typeof item.title === "string" ? item.title : "Discover listing"));
-    if (typeof item.summary === "string" && item.summary.trim()) copy.appendChild(el("p", "home-discover-picks__summary", item.summary));
-    if (typeof item.publisher === "string" && item.publisher.trim()) copy.appendChild(el("p", "home-discover-picks__publisher", item.publisher));
+    if (typeof item.summary === "string" && item.summary.trim()) {
+      copy.appendChild(el("p", "home-discover-picks__summary", item.summary));
+    }
 
-    var link = el("a", "home-discover-picks__cta", "View discovery");
+    var pubParts = [];
+    if (typeof item.publisher === "string" && item.publisher.trim()) pubParts.push(item.publisher.trim());
+    var dateStr = metaDateFor(item);
+    if (dateStr) pubParts.push(dateStr);
+    if (pubParts.length) {
+      copy.appendChild(el("p", "home-discover-picks__publisher", pubParts.join(" · ")));
+    }
+
+    var link = el("a", "home-discover-picks__cta", ctaLabelFor(item));
     link.href = detailUrl(item);
     link.appendChild(el("span", "", "↗"));
     copy.appendChild(link);
@@ -112,16 +348,56 @@
   }
 
   function pageCount() {
-    return Math.ceil(items.length / 3);
+    return groups.length;
+  }
+
+  function updateTabs() {
+    if (!tabsWrap) return;
+    var buttons = tabsWrap.children || [];
+    for (var i = 0; i < buttons.length; i += 1) {
+      var btn = buttons[i];
+      var active = i === page;
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      if (btn.classList) {
+        if (active) btn.classList.add("is-active");
+        else btn.classList.remove("is-active");
+      }
+    }
+  }
+
+  function renderTabs() {
+    if (!tabsWrap) return;
+    if (groups.length <= 1) {
+      tabsWrap.hidden = true;
+      tabsWrap.replaceChildren();
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    groups.forEach(function (group, idx) {
+      var btn = el("button", "home-discover-picks__tab" + (idx === page ? " is-active" : ""), group.label);
+      btn.type = "button";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", idx === page ? "true" : "false");
+      btn.addEventListener("click", function () {
+        if (page === idx) return;
+        page = idx;
+        render(true, true);
+        startTimer();
+      });
+      frag.appendChild(btn);
+    });
+    tabsWrap.replaceChildren(frag);
+    tabsWrap.hidden = false;
   }
 
   function updateStatus(announce) {
     status.setAttribute("aria-live", announce ? "polite" : "off");
-    if (items.length <= 3) {
+    if (groups.length <= 1) {
       status.textContent = "";
       return;
     }
-    status.textContent = "Group " + (page + 1) + " of " + pageCount();
+    var current = groups[page];
+    status.textContent = current.label + " · " + (page + 1) + " of " + pageCount();
   }
 
   function cancelTransition() {
@@ -135,14 +411,13 @@
 
   function render(animate, announce) {
     cancelTransition();
-    if (!items.length) {
+    if (!groups.length) {
       zeroState();
       return;
     }
-    var start = page * 3;
-    var group = items.slice(start, start + 3);
+    var current = groups[page] || groups[0];
     var fragment = document.createDocumentFragment();
-    group.forEach(function (item) { fragment.appendChild(card(item)); });
+    current.items.forEach(function (item) { fragment.appendChild(card(item)); });
 
     if (animate && !reducedMotion.matches) {
       var version = transitionVersion;
@@ -163,11 +438,12 @@
           transitionFrames.push(secondFrame);
         });
         transitionFrames.push(firstFrame);
-      }, 700);
+      }, 240);
     } else {
       grid.replaceChildren(fragment);
     }
     grid.setAttribute("aria-busy", "false");
+    updateTabs();
     updateStatus(announce);
   }
 
@@ -182,7 +458,7 @@
 
   function startTimer() {
     stopTimer();
-    if (!canAutoplay() || items.length <= 3) return;
+    if (!canAutoplay() || groups.length <= 1) return;
     timer = window.setInterval(function () {
       if (!canAutoplay()) {
         stopTimer();
@@ -194,6 +470,7 @@
   }
 
   function resetAndRender(direction) {
+    if (!groups.length) return;
     page = (page + direction + pageCount()) % pageCount();
     render(true, true);
     startTimer();
@@ -233,29 +510,40 @@
   });
   reducedMotion.addEventListener("change", startTimer);
 
-  fetch(API, { headers: { "Accept": "application/json" }, cache: "default" })
-    .then(function (response) {
-      if (!response.ok) throw new Error("Discover API unavailable");
-      return response.json();
-    })
-    .then(function (data) {
-      var now = Math.floor(Date.now() / 1000);
-      if (!data || !Array.isArray(data.items)) throw new Error("Invalid Discover response");
-      items = data.items.filter(function (item) {
-        if (!item || item.editors_pick !== true) return false;
-        if (typeof item.title !== "string" || !item.title.trim()) return false;
-        if (item.starts_at && Number(item.starts_at) > now) return false;
-        if (item.ends_at && Number(item.ends_at) <= now) return false;
-        return true;
+  function fetchJson(url) {
+    return fetch(url, { headers: { "Accept": "application/json" }, cache: "default" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("Unavailable");
+        return response.json();
       });
-      grid.setAttribute("aria-busy", "false");
-      if (!items.length) {
-        zeroState();
-        return;
-      }
-      nav.hidden = items.length <= 3;
-      render(false, false);
-      startTimer();
-    })
-    .catch(fallbackState);
+  }
+
+  Promise.all([
+    fetchJson(API).catch(function () { return null; }),
+    fetchJson(LIBRARY_URL).catch(function () { return null; })
+  ]).then(function (results) {
+    var apiData = results[0];
+    var libData = results[1];
+    var apiItems = apiData && Array.isArray(apiData.items) ? apiData.items : [];
+    var libItems = normalizeLibrary(libData);
+    var nowMs = Date.now();
+    var nowSec = Math.floor(nowMs / 1000);
+    var pool = mergePools(apiItems, libItems, nowSec);
+
+    if (!apiData && !libItems.length) {
+      fallbackState();
+      return;
+    }
+
+    groups = buildDailyGroups(pool, nowMs);
+    grid.setAttribute("aria-busy", "false");
+    if (!groups.length) {
+      zeroState();
+      return;
+    }
+    nav.hidden = groups.length <= 1;
+    renderTabs();
+    render(false, false);
+    startTimer();
+  }).catch(fallbackState);
 })();
