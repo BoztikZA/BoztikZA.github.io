@@ -51,6 +51,12 @@ for (const slug of slugs) {
   if (r.minBankQuestions != null && exam.length < r.minBankQuestions) throw new Error(`${slug}: question bank has ${exam.length}; requires at least ${r.minBankQuestions}`);
   if (r.moduleCount != null && r.moduleCount !== c.modules.length) throw new Error(`${slug}: rules.json says ${r.moduleCount} modules, course.json has ${c.modules.length}`);
   if (r.questionsPerAttempt != null && !(Number.isInteger(r.questionsPerAttempt) && r.questionsPerAttempt >= 10 && r.questionsPerAttempt <= exam.length)) throw new Error(`${slug}: questionsPerAttempt must be an integer between 10 and the bank size (${exam.length})`);
+  if (r.questionsPerAttempt != null) {
+    const perModule = Math.floor(r.questionsPerAttempt / c.modules.length);
+    const remainder = r.questionsPerAttempt % c.modules.length;
+    const minimumCandidates = perModule + (remainder > 0 ? 1 : 0);
+    for (const m of c.modules) if ((questionsByModule.get(m.id) ?? 0) < minimumCandidates) throw new Error(`${slug}: module ${m.id} needs at least ${minimumCandidates} bank questions for a balanced ${r.questionsPerAttempt}-question attempt`);
+  }
   if (r.attemptPolicy && !(Number.isInteger(r.attemptPolicy.maxAttempts) && r.attemptPolicy.maxAttempts >= 1 && r.attemptPolicy.maxAttempts <= 10 && r.attemptPolicy.requireVerifiedEmail === true)) throw new Error(`${slug}: invalid attemptPolicy`);
   // Optional fields are only emitted when set, so the three existing courses generate byte-identical entries.
   manifest.push({
