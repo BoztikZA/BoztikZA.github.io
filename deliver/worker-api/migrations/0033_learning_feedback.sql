@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS learning_reviews (
   display_name TEXT,
   publish_consent INTEGER NOT NULL DEFAULT 0 CHECK (publish_consent IN (0,1)),
   achievement_consent INTEGER NOT NULL DEFAULT 0 CHECK (achievement_consent IN (0,1)),
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected','withdrawn')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','private','approved','rejected','withdrawn')),
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
   reviewed_at INTEGER,
