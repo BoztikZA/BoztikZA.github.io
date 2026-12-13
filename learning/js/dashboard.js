@@ -73,10 +73,17 @@ function reviewsSection(passedCourses, all, reviewByCourse, certificates) {
           } catch (e) { if (e?.name !== "AbortError") toast("Sharing was not available. You can copy your certificate verification link from My certificates."); }
         }}));
       }
-      if (existing.status === "pending" || existing.status === "private" || existing.status === "approved") {
+      if (existing.publish_consent) {
         status.append(h("button", { class: "lh-btn lh-btn--sm lh-btn--quiet", type: "button", text: "Withdraw publication permission", onclick: async () => {
-          if (!confirm("Withdraw permission to publish this review and share this achievement?")) return;
-          try { await api("POST", `reviews/${encodeURIComponent(existing.id)}/withdraw`, {}); toast("Your sharing permission has been withdrawn"); location.reload(); }
+          if (!confirm("Remove this review from public display and keep it as private feedback?")) return;
+          try { await api("POST", `reviews/${encodeURIComponent(existing.id)}/withdraw-publication`, {}); toast("Publication permission withdrawn"); location.reload(); }
+          catch (e) { toast(e.message); }
+        }}));
+      }
+      if (existing.achievement_consent) {
+        status.append(h("button", { class: "lh-btn lh-btn--sm lh-btn--quiet", type: "button", text: "Withdraw achievement-sharing permission", onclick: async () => {
+          if (!confirm("Withdraw permission to create and share your achievement link?")) return;
+          try { await api("POST", `reviews/${encodeURIComponent(existing.id)}/withdraw-achievement`, {}); toast("Achievement-sharing permission withdrawn"); location.reload(); }
           catch (e) { toast(e.message); }
         }}));
       }
