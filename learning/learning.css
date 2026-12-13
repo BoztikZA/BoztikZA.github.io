@@ -61,6 +61,7 @@
 .lh-meta{display:flex;flex-wrap:wrap;gap:8px}
 .lh-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid var(--lh-line);font-size:.8rem;font-weight:600;color:var(--text-muted)}
 .lh-chip--free{border-color:var(--lh-line-neon);color:var(--lh-neon)}
+.lh-chip--extensive{border-color:rgba(142,255,61,.38);background:rgba(142,255,61,.08);color:var(--lh-neon)}
 .lh-chip svg{width:14px;height:14px}
 .lh-bar{height:8px;border-radius:99px;background:rgba(246,255,244,.1);overflow:hidden}
 .lh-bar>span{display:block;height:100%;background:var(--lh-neon);border-radius:99px;transition:width .5s ease}
