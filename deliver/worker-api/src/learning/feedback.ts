@@ -68,7 +68,7 @@ export async function submitCourseRequest(request: Request, env: Env, ip: string
 
 export async function handleLearnerFeedback(request: Request, path: string, env: Env, learner: Learner): Promise<Response> {
   return wrap(async () => {
-    const [a, b] = segments(path);
+    const [a, b, c] = segments(path);
     const method = request.method;
     if (a !== "reviews") return error("Not found", 404);
     if (b === "mine" && method === "GET") {
@@ -117,12 +117,25 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
       }
       return json({ ok: true, status: publishConsent ? "pending" : "private", publishConsent: Boolean(publishConsent), achievementConsent: Boolean(achievementConsent) }, 201);
     }
-    if (b && method === "POST" && path.endsWith("/withdraw")) {
-      const id = b;
-      const result = await env.DB.prepare("UPDATE learning_reviews SET publish_consent = 0, achievement_consent = 0, status = 'withdrawn', updated_at = ? WHERE id = ? AND learner_id = ? AND status IN ('pending','private','approved')")
-        .bind(nowSec(), id, learner.id).run();
-      if (result.meta?.changes !== 1) throw new HttpError(404, "review_not_found", "Review not found or already withdrawn.");
-      await audit(env, learner.public_ref, "learning_review.withdraw", id, { publishConsent: false, achievementConsent: false });
+    if (b && c === "withdraw-publication" && method === "POST") {
+      const result = await env.DB.prepare("UPDATE learning_reviews SET publish_consent = 0, status = CASE WHEN status IN ('pending','approved') THEN 'private' ELSE status END, updated_at = ? WHERE id = ? AND learner_id = ? AND status IN ('pending','private','approved') AND publish_consent = 1")
+        .bind(nowSec(), b, learner.id).run();
+      if (result.meta?.changes !== 1) throw new HttpError(404, "review_not_found", "Publication permission was not active for this review.");
+      await audit(env, learner.public_ref, "learning_review.withdraw_publication", b, { publishConsent: false });
+      return json({ ok: true, publicationWithdrawn: true });
+    }
+    if (b && c === "withdraw-achievement" && method === "POST") {
+      const result = await env.DB.prepare("UPDATE learning_reviews SET achievement_consent = 0, updated_at = ? WHERE id = ? AND learner_id = ? AND achievement_consent = 1")
+        .bind(nowSec(), b, learner.id).run();
+      if (result.meta?.changes !== 1) throw new HttpError(404, "review_not_found", "Achievement-sharing permission was not active.");
+      await audit(env, learner.public_ref, "learning_review.withdraw_achievement", b, { achievementConsent: false });
+      return json({ ok: true, achievementSharingWithdrawn: true });
+    }
+    if (b && c === "withdraw" && method === "POST") {
+      const result = await env.DB.prepare("UPDATE learning_reviews SET publish_consent = 0, achievement_consent = 0, status = 'withdrawn', updated_at = ? WHERE id = ? AND learner_id = ? AND status IN ('pending','private','approved') AND (publish_consent = 1 OR achievement_consent = 1)")
+        .bind(nowSec(), b, learner.id).run();
+      if (result.meta?.changes !== 1) throw new HttpError(404, "review_not_found", "No active sharing permissions were found for this review.");
+      await audit(env, learner.public_ref, "learning_review.withdraw_all", b, { publishConsent: false, achievementConsent: false });
       return json({ ok: true, withdrawn: true });
     }
     return error("Not found", 404);
