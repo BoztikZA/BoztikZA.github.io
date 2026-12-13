@@ -1514,14 +1514,18 @@
             },
             {
               "type": "exercise",
-              "title": "Applied task: Career strategy and employment challenge",
-              "intro": "Create a small piece of work that demonstrates development goals, networking and learning plans in a realistic situation.",
+              "title": "Your job-ready application and first-90-days portfolio",
+              "intro": "Select a real role that you could reasonably apply for now or after a defined period of development. Use the employer's requirements as evidence of what the role needs. Build an application package that presents your genuine experience clearly and shows how you would approach the first three months.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "A role analysis identifying essential requirements, preferred requirements and evidence you can honestly provide.",
+                "A tailored CV with concise achievement statements and relevant skills.",
+                "A role-specific cover letter or application response that connects your evidence to the employer's needs.",
+                "Three structured interview examples covering problem-solving, teamwork and handling responsibility.",
+                "A small portfolio item or work sample with a note explaining your contribution and any confidentiality limits.",
+                "A short interview preparation sheet with questions for the employer and a professional follow-up message.",
+                "A 30-60-90 day development plan with learning goals, relationships to build and ways to review progress."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Review your work against the success criteria. Which assumptions remain untested, what feedback changed your approach, and what is the next realistic improvement?"
             },
             {
               "type": "check",
@@ -1547,5 +1551,25 @@
   "furtherLearning": [
     "Continue with related Boztik courses and free learning resources.",
     "Develop the final project with feedback, further practice and a portfolio review."
-  ]
+  ],
+  "finalProject": {
+    "title": "Your job-ready application and first-90-days portfolio",
+    "brief": "Select a real role that you could reasonably apply for now or after a defined period of development. Use the employer's requirements as evidence of what the role needs. Build an application package that presents your genuine experience clearly and shows how you would approach the first three months.",
+    "deliverables": [
+      "A role analysis identifying essential requirements, preferred requirements and evidence you can honestly provide.",
+      "A tailored CV with concise achievement statements and relevant skills.",
+      "A role-specific cover letter or application response that connects your evidence to the employer's needs.",
+      "Three structured interview examples covering problem-solving, teamwork and handling responsibility.",
+      "A small portfolio item or work sample with a note explaining your contribution and any confidentiality limits.",
+      "A short interview preparation sheet with questions for the employer and a professional follow-up message.",
+      "A 30-60-90 day development plan with learning goals, relationships to build and ways to review progress."
+    ],
+    "criteria": [
+      "Every claim is accurate and supported by a specific example.",
+      "The CV and application are tailored, readable and free of avoidable errors.",
+      "Interview examples explain context, personal action and outcome.",
+      "Confidential information and professional boundaries are respected.",
+      "The development plan is specific, realistic and reviewable."
+    ]
+  }
 }
