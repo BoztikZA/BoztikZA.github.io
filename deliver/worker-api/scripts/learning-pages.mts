@@ -16,11 +16,11 @@ const ORIGIN = "https://www.boztik.com";
 const check = process.argv.includes("--check");
 // Page-specific sitemap dates (and Article dateModified): see scripts/lib/sitemap-lastmod.mts. Never a deploy date.
 const lastmods = openLastmodLedger({ file: join(ROOT, "deliver/worker-api/scripts/data/sitemap-lastmod.json"), check });
-const V = "20261213a";
+const V = "20261213b";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const catalogue = JSON.parse(readFileSync(join(ROOT, "learning/data/courses.json"), "utf8")).courses as any[];
-const ILLUSTRATION: Record<string, string> = { "practical-ai-productivity": "ai", "cybersecurity-digital-safety": "cyber", "data-analysis-spreadsheets": "data", "advanced-workplace-productivity": "ai", "digital-marketing-social-media": "data", "project-management-coordination": "data" };
+const ILLUSTRATION: Record<string, string> = { "practical-ai-productivity": "ai", "cybersecurity-digital-safety": "cyber", "data-analysis-spreadsheets": "data", "advanced-workplace-productivity": "ai", "digital-marketing-social-media": "data", "project-management-coordination": "data", "graphic-design-fundamentals": "design", "small-business-entrepreneurship": "business", "career-launch-professional-readiness": "career" };
 
 const CATEGORY_TEXT: Record<string, { name: string; blurb: string }> = {
   "ai-emerging-technology": { name: "AI & Emerging Technology", blurb: "Use AI tools well, check what they produce and stay ahead of new technology." },
@@ -163,11 +163,11 @@ const liveCats = new Set(catalogue.map((c) => c.category));
 add({
   path: "/learning/",
   title: "Boztik Learning Hub | Free Practical Courses with Certificates",
-  description: "Free online courses and practical guides in AI, cybersecurity and digital skills. Build useful skills and earn a Boztik certificate by passing.",
+  description: "Free online courses in graphic design, entrepreneurship, career readiness, AI, cybersecurity and digital skills. Learn practical skills and earn a Boztik certificate by passing.",
   script: "/learning/js/home.js",
   analytics: true,
   jsonld: [
-    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: "Free practical courses and beginner-friendly digital skills guides from Boztik.", isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: "Free practical courses in design, small business, career readiness and digital skills from Boztik.", isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Boztik", item: `${ORIGIN}/` },
       { "@type": "ListItem", position: 2, name: "Learning Hub", item: `${ORIGIN}/learning/` } ] },
@@ -240,7 +240,7 @@ add({
       <div class="lh-wrap">
         <span class="lh-eyebrow">Free learning resources</span>
         <h2 style="margin:10px 0 8px">Practical answers before you enrol</h2>
-        <p class="lh-lead" style="margin-bottom:24px">Explore straightforward guides on AI, online safety, spreadsheets and building your skills. Each guide is free and points to a relevant course when you are ready to go deeper.</p>
+        <p class="lh-lead" style="margin-bottom:24px">Explore straightforward guides on AI, online safety, spreadsheets, graphic design, business and career development. Each guide is free and points to a relevant course when you are ready to go deeper.</p>
         <div class="lh-grid lh-grid--3">
           ${LEARNING_RESOURCES.slice(0, 3).map((r) => `<article class="lh-resource-card"><span class="lh-chip">${esc(r.category)}</span><h3><a href="/learning/resources/${r.slug}/">${esc(r.title)}</a></h3><p class="lh-muted">${esc(r.excerpt)}</p><a class="lh-text-link" href="/learning/resources/${r.slug}/">Read guide <span aria-hidden="true">→</span></a></article>`).join("\n          ")}
         </div>

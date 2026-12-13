@@ -14,6 +14,9 @@ import * as dataExam from "./exams/data-analysis-spreadsheets";
 import * as workplaceExam from "./exams/advanced-workplace-productivity";
 import * as marketingExam from "./exams/digital-marketing-social-media";
 import * as projectExam from "./exams/project-management-coordination";
+import * as addedExam1 from "./exams/graphic-design-fundamentals";
+import * as addedExam2 from "./exams/small-business-entrepreneurship";
+import * as addedExam3 from "./exams/career-launch-professional-readiness";
 
 const BANKS: Record<string, ExamQuestion[]> = {
   "practical-ai-productivity": aiExam.questions,
@@ -22,6 +25,9 @@ const BANKS: Record<string, ExamQuestion[]> = {
   "advanced-workplace-productivity": workplaceExam.questions,
   "digital-marketing-social-media": marketingExam.questions,
   "project-management-coordination": projectExam.questions,
+  "graphic-design-fundamentals": addedExam1.questions,
+  "small-business-entrepreneurship": addedExam2.questions,
+  "career-launch-professional-readiness": addedExam3.questions,
 };
 export function bankFor(slug: string): ExamQuestion[] {
   const bank = BANKS[slug];

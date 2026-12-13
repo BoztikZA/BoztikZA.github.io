@@ -1,0 +1,1551 @@
+{
+  "slug": "graphic-design-fundamentals",
+  "title": "Graphic Design Fundamentals: From Brief to Brand",
+  "subtitle": "Learn visual communication, typography, colour, layout and identity through a complete client-style design project.",
+  "category": "design-creativity",
+  "level": "Beginner–Intermediate",
+  "summary": "A practical graphic design course covering visual principles, typography, colour, layout, branding and production, ending with a complete identity portfolio.",
+  "description": "Build a reliable design process from interpreting a brief to presenting a coherent visual identity. Learn to make purposeful decisions about typography, colour, hierarchy, layout, imagery and production, then apply them to a realistic client-style project.",
+  "estimatedHours": "8–10 hours",
+  "outcomes": [
+    "Analyse a brief, role or opportunity and define a clear outcome.",
+    "Gather relevant evidence and distinguish it from assumptions.",
+    "Apply recognised methods to create practical, audience-focused work.",
+    "Evaluate quality, risk and constraints before making decisions.",
+    "Communicate decisions clearly and respond constructively to feedback.",
+    "Produce a structured portfolio or plan that demonstrates applied learning.",
+    "Set measurable next steps for continued professional development."
+  ],
+  "audience": [
+    "Beginners seeking a structured introduction and practical portfolio evidence.",
+    "People changing careers or building confidence in a new skill area.",
+    "Freelancers, small teams and learners who need methods they can apply immediately."
+  ],
+  "prerequisites": "No formal qualification is required. Bring curiosity, a willingness to practise and access to a device for creating and saving your work.",
+  "modules": [
+    {
+      "id": "m01",
+      "title": "Visual communication and design foundations",
+      "summary": "Apply audience, message and context and visual hierarchy and attention to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of visual communication and design foundations.",
+        "Apply audience, message and context to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m01-l01",
+          "title": "Visual communication and design foundations",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful audience, message and context begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good visual communication and design foundations must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to audience, message and context; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For visual communication and design foundations, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Visual communication and design foundations",
+              "intro": "Create a small piece of work that demonstrates audience, message and context in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c1",
+              "kind": "single",
+              "prompt": "When applying visual communication and design foundations, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m01-l02",
+          "title": "Visual hierarchy and attention",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful visual hierarchy and attention begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good visual communication and design foundations must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to audience, message and context; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For visual communication and design foundations, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Visual communication and design foundations",
+              "intro": "Create a small piece of work that demonstrates audience, message and context in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c1",
+              "kind": "single",
+              "prompt": "When applying visual communication and design foundations, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "title": "Briefs, research and concept development",
+      "summary": "Apply turning a client request into a design problem and moodboards, references and idea selection to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of briefs, research and concept development.",
+        "Apply turning a client request into a design problem to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m02-l01",
+          "title": "Briefs, research and concept development",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful turning a client request into a design problem begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good briefs, research and concept development must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to turning a client request into a design problem; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For briefs, research and concept development, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Briefs, research and concept development",
+              "intro": "Create a small piece of work that demonstrates turning a client request into a design problem in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c1",
+              "kind": "single",
+              "prompt": "When applying briefs, research and concept development, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m02-l02",
+          "title": "Moodboards, references and idea selection",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful moodboards, references and idea selection begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good briefs, research and concept development must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to turning a client request into a design problem; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For briefs, research and concept development, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Briefs, research and concept development",
+              "intro": "Create a small piece of work that demonstrates turning a client request into a design problem in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c1",
+              "kind": "single",
+              "prompt": "When applying briefs, research and concept development, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "title": "Elements and principles of design",
+      "summary": "Apply shape, line, space, texture and scale and balance, contrast, rhythm and alignment to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of elements and principles of design.",
+        "Apply shape, line, space, texture and scale to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m03-l01",
+          "title": "Elements and principles of design",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful shape, line, space, texture and scale begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good elements and principles of design must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to shape, line, space, texture and scale; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For elements and principles of design, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Elements and principles of design",
+              "intro": "Create a small piece of work that demonstrates shape, line, space, texture and scale in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c1",
+              "kind": "single",
+              "prompt": "When applying elements and principles of design, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m03-l02",
+          "title": "Balance, contrast, rhythm and alignment",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful balance, contrast, rhythm and alignment begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good elements and principles of design must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to shape, line, space, texture and scale; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For elements and principles of design, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Elements and principles of design",
+              "intro": "Create a small piece of work that demonstrates shape, line, space, texture and scale in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c1",
+              "kind": "single",
+              "prompt": "When applying elements and principles of design, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "title": "Typography and readable systems",
+      "summary": "Apply typeface anatomy, classification and pairing and hierarchy, spacing and text composition to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of typography and readable systems.",
+        "Apply typeface anatomy, classification and pairing to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m04-l01",
+          "title": "Typography and readable systems",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful typeface anatomy, classification and pairing begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good typography and readable systems must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to typeface anatomy, classification and pairing; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For typography and readable systems, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Typography and readable systems",
+              "intro": "Create a small piece of work that demonstrates typeface anatomy, classification and pairing in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c1",
+              "kind": "single",
+              "prompt": "When applying typography and readable systems, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m04-l02",
+          "title": "Hierarchy, spacing and text composition",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful hierarchy, spacing and text composition begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good typography and readable systems must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to typeface anatomy, classification and pairing; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For typography and readable systems, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Typography and readable systems",
+              "intro": "Create a small piece of work that demonstrates typeface anatomy, classification and pairing in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c1",
+              "kind": "single",
+              "prompt": "When applying typography and readable systems, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "title": "Colour theory and accessible palettes",
+      "summary": "Apply hue, value, saturation and relationships and colour meaning, contrast and palette systems to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of colour theory and accessible palettes.",
+        "Apply hue, value, saturation and relationships to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m05-l01",
+          "title": "Colour theory and accessible palettes",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful hue, value, saturation and relationships begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good colour theory and accessible palettes must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to hue, value, saturation and relationships; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For colour theory and accessible palettes, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Colour theory and accessible palettes",
+              "intro": "Create a small piece of work that demonstrates hue, value, saturation and relationships in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c1",
+              "kind": "single",
+              "prompt": "When applying colour theory and accessible palettes, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m05-l02",
+          "title": "Colour meaning, contrast and palette systems",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful colour meaning, contrast and palette systems begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good colour theory and accessible palettes must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to hue, value, saturation and relationships; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For colour theory and accessible palettes, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Colour theory and accessible palettes",
+              "intro": "Create a small piece of work that demonstrates hue, value, saturation and relationships in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c1",
+              "kind": "single",
+              "prompt": "When applying colour theory and accessible palettes, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "title": "Composition, grids and layout",
+      "summary": "Apply margins, columns, modules and alignment and responsive hierarchy and information flow to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of composition, grids and layout.",
+        "Apply margins, columns, modules and alignment to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m06-l01",
+          "title": "Composition, grids and layout",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful margins, columns, modules and alignment begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good composition, grids and layout must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to margins, columns, modules and alignment; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For composition, grids and layout, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Composition, grids and layout",
+              "intro": "Create a small piece of work that demonstrates margins, columns, modules and alignment in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c1",
+              "kind": "single",
+              "prompt": "When applying composition, grids and layout, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m06-l02",
+          "title": "Responsive hierarchy and information flow",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful responsive hierarchy and information flow begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good composition, grids and layout must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to margins, columns, modules and alignment; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For composition, grids and layout, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Composition, grids and layout",
+              "intro": "Create a small piece of work that demonstrates margins, columns, modules and alignment in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c1",
+              "kind": "single",
+              "prompt": "When applying composition, grids and layout, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "title": "Image-making and visual storytelling",
+      "summary": "Apply image selection, cropping and visual meaning and retouching, consistency and image rights to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of image-making and visual storytelling.",
+        "Apply image selection, cropping and visual meaning to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m07-l01",
+          "title": "Image-making and visual storytelling",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful image selection, cropping and visual meaning begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good image-making and visual storytelling must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to image selection, cropping and visual meaning; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For image-making and visual storytelling, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Image-making and visual storytelling",
+              "intro": "Create a small piece of work that demonstrates image selection, cropping and visual meaning in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c1",
+              "kind": "single",
+              "prompt": "When applying image-making and visual storytelling, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m07-l02",
+          "title": "Retouching, consistency and image rights",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful retouching, consistency and image rights begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good image-making and visual storytelling must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to image selection, cropping and visual meaning; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For image-making and visual storytelling, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Image-making and visual storytelling",
+              "intro": "Create a small piece of work that demonstrates image selection, cropping and visual meaning in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c1",
+              "kind": "single",
+              "prompt": "When applying image-making and visual storytelling, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "title": "Brand identity and design systems",
+      "summary": "Apply logo concepts, wordmarks and symbol logic and building a repeatable visual identity to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of brand identity and design systems.",
+        "Apply logo concepts, wordmarks and symbol logic to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m08-l01",
+          "title": "Brand identity and design systems",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful logo concepts, wordmarks and symbol logic begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good brand identity and design systems must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to logo concepts, wordmarks and symbol logic; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For brand identity and design systems, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Brand identity and design systems",
+              "intro": "Create a small piece of work that demonstrates logo concepts, wordmarks and symbol logic in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c1",
+              "kind": "single",
+              "prompt": "When applying brand identity and design systems, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m08-l02",
+          "title": "Building a repeatable visual identity",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful building a repeatable visual identity begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good brand identity and design systems must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to logo concepts, wordmarks and symbol logic; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For brand identity and design systems, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Brand identity and design systems",
+              "intro": "Create a small piece of work that demonstrates logo concepts, wordmarks and symbol logic in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c1",
+              "kind": "single",
+              "prompt": "When applying brand identity and design systems, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "title": "Production, accessibility and handover",
+      "summary": "Apply digital export, print preparation and file hygiene and accessibility checks and professional delivery to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of production, accessibility and handover.",
+        "Apply digital export, print preparation and file hygiene to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m09-l01",
+          "title": "Production, accessibility and handover",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful digital export, print preparation and file hygiene begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good production, accessibility and handover must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to digital export, print preparation and file hygiene; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For production, accessibility and handover, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Production, accessibility and handover",
+              "intro": "Create a small piece of work that demonstrates digital export, print preparation and file hygiene in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m09-l01-c1",
+              "kind": "single",
+              "prompt": "When applying production, accessibility and handover, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m09-l02",
+          "title": "Accessibility checks and professional delivery",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful accessibility checks and professional delivery begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good production, accessibility and handover must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to digital export, print preparation and file hygiene; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For production, accessibility and handover, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Production, accessibility and handover",
+              "intro": "Create a small piece of work that demonstrates digital export, print preparation and file hygiene in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m09-l02-c1",
+              "kind": "single",
+              "prompt": "When applying production, accessibility and handover, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "title": "Portfolio, critique and final design challenge",
+      "summary": "Apply presenting rationale and responding to critique and refining and packaging a finished design system to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of portfolio, critique and final design challenge.",
+        "Apply presenting rationale and responding to critique to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m10-l01",
+          "title": "Portfolio, critique and final design challenge",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful presenting rationale and responding to critique begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good portfolio, critique and final design challenge must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to presenting rationale and responding to critique; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For portfolio, critique and final design challenge, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Portfolio, critique and final design challenge",
+              "intro": "Create a small piece of work that demonstrates presenting rationale and responding to critique in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m10-l01-c1",
+              "kind": "single",
+              "prompt": "When applying portfolio, critique and final design challenge, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m10-l02",
+          "title": "Refining and packaging a finished design system",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful refining and packaging a finished design system begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good portfolio, critique and final design challenge must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to presenting rationale and responding to critique; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For portfolio, critique and final design challenge, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Portfolio, critique and final design challenge",
+              "intro": "Create a small piece of work that demonstrates presenting rationale and responding to critique in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m10-l02-c1",
+              "kind": "single",
+              "prompt": "When applying portfolio, critique and final design challenge, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "furtherLearning": [
+    "Continue with related Boztik courses and free learning resources.",
+    "Develop the final project with feedback, further practice and a portfolio review."
+  ]
+}

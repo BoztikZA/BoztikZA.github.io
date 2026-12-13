@@ -1,0 +1,1551 @@
+{
+  "slug": "small-business-entrepreneurship",
+  "title": "Small Business & Entrepreneurship: Validate, Launch and Grow",
+  "subtitle": "Turn a promising idea into a tested offer, workable business model and realistic 90-day launch plan.",
+  "category": "business-entrepreneurship",
+  "level": "Beginner–Intermediate",
+  "summary": "Learn opportunity research, customer discovery, business models, pricing, cash flow, operations and sales through a practical venture-building challenge.",
+  "description": "Move beyond the idea stage and learn how to test whether a business solves a real problem. Build a customer-informed offer, understand costs and cash flow, plan operations and create a measured launch strategy for a small venture.",
+  "estimatedHours": "8–10 hours",
+  "outcomes": [
+    "Analyse a brief, role or opportunity and define a clear outcome.",
+    "Gather relevant evidence and distinguish it from assumptions.",
+    "Apply recognised methods to create practical, audience-focused work.",
+    "Evaluate quality, risk and constraints before making decisions.",
+    "Communicate decisions clearly and respond constructively to feedback.",
+    "Produce a structured portfolio or plan that demonstrates applied learning.",
+    "Set measurable next steps for continued professional development."
+  ],
+  "audience": [
+    "Beginners seeking a structured introduction and practical portfolio evidence.",
+    "People changing careers or building confidence in a new skill area.",
+    "Freelancers, small teams and learners who need methods they can apply immediately."
+  ],
+  "prerequisites": "No formal qualification is required. Bring curiosity, a willingness to practise and access to a device for creating and saving your work.",
+  "modules": [
+    {
+      "id": "m01",
+      "title": "Entrepreneurial thinking and personal readiness",
+      "summary": "Apply founder strengths, constraints and resources and risk, uncertainty and disciplined experimentation to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of entrepreneurial thinking and personal readiness.",
+        "Apply founder strengths, constraints and resources to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m01-l01",
+          "title": "Entrepreneurial thinking and personal readiness",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful founder strengths, constraints and resources begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good entrepreneurial thinking and personal readiness must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to founder strengths, constraints and resources; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For entrepreneurial thinking and personal readiness, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Entrepreneurial thinking and personal readiness",
+              "intro": "Create a small piece of work that demonstrates founder strengths, constraints and resources in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c1",
+              "kind": "single",
+              "prompt": "When applying entrepreneurial thinking and personal readiness, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m01-l02",
+          "title": "Risk, uncertainty and disciplined experimentation",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful risk, uncertainty and disciplined experimentation begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good entrepreneurial thinking and personal readiness must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to founder strengths, constraints and resources; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For entrepreneurial thinking and personal readiness, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Entrepreneurial thinking and personal readiness",
+              "intro": "Create a small piece of work that demonstrates founder strengths, constraints and resources in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c1",
+              "kind": "single",
+              "prompt": "When applying entrepreneurial thinking and personal readiness, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "title": "Finding and evaluating opportunities",
+      "summary": "Apply customer problems, unmet needs and alternatives and opportunity scoring and ethical value creation to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of finding and evaluating opportunities.",
+        "Apply customer problems, unmet needs and alternatives to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m02-l01",
+          "title": "Finding and evaluating opportunities",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful customer problems, unmet needs and alternatives begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good finding and evaluating opportunities must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to customer problems, unmet needs and alternatives; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For finding and evaluating opportunities, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Finding and evaluating opportunities",
+              "intro": "Create a small piece of work that demonstrates customer problems, unmet needs and alternatives in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c1",
+              "kind": "single",
+              "prompt": "When applying finding and evaluating opportunities, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m02-l02",
+          "title": "Opportunity scoring and ethical value creation",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful opportunity scoring and ethical value creation begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good finding and evaluating opportunities must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to customer problems, unmet needs and alternatives; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For finding and evaluating opportunities, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Finding and evaluating opportunities",
+              "intro": "Create a small piece of work that demonstrates customer problems, unmet needs and alternatives in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c1",
+              "kind": "single",
+              "prompt": "When applying finding and evaluating opportunities, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "title": "Customer discovery and market validation",
+      "summary": "Apply interview design and evidence quality and testing demand before investing heavily to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of customer discovery and market validation.",
+        "Apply interview design and evidence quality to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m03-l01",
+          "title": "Customer discovery and market validation",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful interview design and evidence quality begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good customer discovery and market validation must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to interview design and evidence quality; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For customer discovery and market validation, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Customer discovery and market validation",
+              "intro": "Create a small piece of work that demonstrates interview design and evidence quality in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c1",
+              "kind": "single",
+              "prompt": "When applying customer discovery and market validation, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m03-l02",
+          "title": "Testing demand before investing heavily",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful testing demand before investing heavily begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good customer discovery and market validation must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to interview design and evidence quality; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For customer discovery and market validation, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Customer discovery and market validation",
+              "intro": "Create a small piece of work that demonstrates interview design and evidence quality in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c1",
+              "kind": "single",
+              "prompt": "When applying customer discovery and market validation, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "title": "Value propositions and offer design",
+      "summary": "Apply customer outcomes, pain points and differentiation and packaging a clear product or service offer to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of value propositions and offer design.",
+        "Apply customer outcomes, pain points and differentiation to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m04-l01",
+          "title": "Value propositions and offer design",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful customer outcomes, pain points and differentiation begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good value propositions and offer design must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to customer outcomes, pain points and differentiation; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For value propositions and offer design, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Value propositions and offer design",
+              "intro": "Create a small piece of work that demonstrates customer outcomes, pain points and differentiation in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c1",
+              "kind": "single",
+              "prompt": "When applying value propositions and offer design, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m04-l02",
+          "title": "Packaging a clear product or service offer",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful packaging a clear product or service offer begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good value propositions and offer design must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to customer outcomes, pain points and differentiation; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For value propositions and offer design, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Value propositions and offer design",
+              "intro": "Create a small piece of work that demonstrates customer outcomes, pain points and differentiation in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c1",
+              "kind": "single",
+              "prompt": "When applying value propositions and offer design, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "title": "Business models and competitive positioning",
+      "summary": "Apply revenue logic, channels and key activities and competitor mapping and defensible positioning to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of business models and competitive positioning.",
+        "Apply revenue logic, channels and key activities to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m05-l01",
+          "title": "Business models and competitive positioning",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful revenue logic, channels and key activities begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good business models and competitive positioning must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to revenue logic, channels and key activities; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For business models and competitive positioning, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Business models and competitive positioning",
+              "intro": "Create a small piece of work that demonstrates revenue logic, channels and key activities in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c1",
+              "kind": "single",
+              "prompt": "When applying business models and competitive positioning, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m05-l02",
+          "title": "Competitor mapping and defensible positioning",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful competitor mapping and defensible positioning begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good business models and competitive positioning must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to revenue logic, channels and key activities; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For business models and competitive positioning, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Business models and competitive positioning",
+              "intro": "Create a small piece of work that demonstrates revenue logic, channels and key activities in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c1",
+              "kind": "single",
+              "prompt": "When applying business models and competitive positioning, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "title": "Pricing, costs and unit economics",
+      "summary": "Apply fixed costs, variable costs and contribution and break-even, margin and pricing decisions to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of pricing, costs and unit economics.",
+        "Apply fixed costs, variable costs and contribution to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m06-l01",
+          "title": "Pricing, costs and unit economics",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful fixed costs, variable costs and contribution begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good pricing, costs and unit economics must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to fixed costs, variable costs and contribution; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For pricing, costs and unit economics, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Pricing, costs and unit economics",
+              "intro": "Create a small piece of work that demonstrates fixed costs, variable costs and contribution in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c1",
+              "kind": "single",
+              "prompt": "When applying pricing, costs and unit economics, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m06-l02",
+          "title": "Break-even, margin and pricing decisions",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful break-even, margin and pricing decisions begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good pricing, costs and unit economics must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to fixed costs, variable costs and contribution; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For pricing, costs and unit economics, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Pricing, costs and unit economics",
+              "intro": "Create a small piece of work that demonstrates fixed costs, variable costs and contribution in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c1",
+              "kind": "single",
+              "prompt": "When applying pricing, costs and unit economics, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "title": "Cash flow and financial controls",
+      "summary": "Apply cash timing, working capital and forecasting and record keeping, tax awareness and financial discipline to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of cash flow and financial controls.",
+        "Apply cash timing, working capital and forecasting to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m07-l01",
+          "title": "Cash flow and financial controls",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful cash timing, working capital and forecasting begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good cash flow and financial controls must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to cash timing, working capital and forecasting; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For cash flow and financial controls, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Cash flow and financial controls",
+              "intro": "Create a small piece of work that demonstrates cash timing, working capital and forecasting in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c1",
+              "kind": "single",
+              "prompt": "When applying cash flow and financial controls, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m07-l02",
+          "title": "Record keeping, tax awareness and financial discipline",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful record keeping, tax awareness and financial discipline begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good cash flow and financial controls must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to cash timing, working capital and forecasting; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For cash flow and financial controls, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Cash flow and financial controls",
+              "intro": "Create a small piece of work that demonstrates cash timing, working capital and forecasting in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c1",
+              "kind": "single",
+              "prompt": "When applying cash flow and financial controls, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "title": "Operations, suppliers and business risk",
+      "summary": "Apply processes, service standards and supplier choices and risk registers, continuity and responsible data handling to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of operations, suppliers and business risk.",
+        "Apply processes, service standards and supplier choices to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m08-l01",
+          "title": "Operations, suppliers and business risk",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful processes, service standards and supplier choices begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good operations, suppliers and business risk must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to processes, service standards and supplier choices; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For operations, suppliers and business risk, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Operations, suppliers and business risk",
+              "intro": "Create a small piece of work that demonstrates processes, service standards and supplier choices in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c1",
+              "kind": "single",
+              "prompt": "When applying operations, suppliers and business risk, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m08-l02",
+          "title": "Risk registers, continuity and responsible data handling",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful risk registers, continuity and responsible data handling begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good operations, suppliers and business risk must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to processes, service standards and supplier choices; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For operations, suppliers and business risk, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Operations, suppliers and business risk",
+              "intro": "Create a small piece of work that demonstrates processes, service standards and supplier choices in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c1",
+              "kind": "single",
+              "prompt": "When applying operations, suppliers and business risk, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "title": "Marketing, sales and customer retention",
+      "summary": "Apply lead generation, sales conversations and conversion and customer experience, complaints and repeat business to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of marketing, sales and customer retention.",
+        "Apply lead generation, sales conversations and conversion to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m09-l01",
+          "title": "Marketing, sales and customer retention",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful lead generation, sales conversations and conversion begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good marketing, sales and customer retention must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to lead generation, sales conversations and conversion; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For marketing, sales and customer retention, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Marketing, sales and customer retention",
+              "intro": "Create a small piece of work that demonstrates lead generation, sales conversations and conversion in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m09-l01-c1",
+              "kind": "single",
+              "prompt": "When applying marketing, sales and customer retention, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m09-l02",
+          "title": "Customer experience, complaints and repeat business",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful customer experience, complaints and repeat business begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good marketing, sales and customer retention must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to lead generation, sales conversations and conversion; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For marketing, sales and customer retention, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Marketing, sales and customer retention",
+              "intro": "Create a small piece of work that demonstrates lead generation, sales conversations and conversion in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m09-l02-c1",
+              "kind": "single",
+              "prompt": "When applying marketing, sales and customer retention, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "title": "Launch planning and the founder pitch",
+      "summary": "Apply milestones, measures and 90-day execution and presenting a credible business case to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of launch planning and the founder pitch.",
+        "Apply milestones, measures and 90-day execution to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m10-l01",
+          "title": "Launch planning and the founder pitch",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful milestones, measures and 90-day execution begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good launch planning and the founder pitch must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to milestones, measures and 90-day execution; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For launch planning and the founder pitch, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Launch planning and the founder pitch",
+              "intro": "Create a small piece of work that demonstrates milestones, measures and 90-day execution in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m10-l01-c1",
+              "kind": "single",
+              "prompt": "When applying launch planning and the founder pitch, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m10-l02",
+          "title": "Presenting a credible business case",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful presenting a credible business case begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good launch planning and the founder pitch must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to milestones, measures and 90-day execution; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For launch planning and the founder pitch, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Launch planning and the founder pitch",
+              "intro": "Create a small piece of work that demonstrates milestones, measures and 90-day execution in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m10-l02-c1",
+              "kind": "single",
+              "prompt": "When applying launch planning and the founder pitch, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "furtherLearning": [
+    "Continue with related Boztik courses and free learning resources.",
+    "Develop the final project with feedback, further practice and a portfolio review."
+  ]
+}
