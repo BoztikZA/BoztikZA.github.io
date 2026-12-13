@@ -1,0 +1,1551 @@
+{
+  "slug": "career-launch-professional-readiness",
+  "title": "Career Launch & Professional Readiness",
+  "subtitle": "Build a credible job-search portfolio, communicate professionally and prepare for real workplace expectations.",
+  "category": "career-professional-skills",
+  "level": "Beginner–Intermediate",
+  "summary": "Develop career direction, job-market research, CVs, applications, interviews, workplace communication, ethics and a practical 90-day career plan.",
+  "description": "Prepare for the transition into work or your next career step with a structured, evidence-based approach. Translate experience into employer-relevant examples, produce strong application documents, practise interviews and build the habits expected in professional teams.",
+  "estimatedHours": "7–9 hours",
+  "outcomes": [
+    "Analyse a brief, role or opportunity and define a clear outcome.",
+    "Gather relevant evidence and distinguish it from assumptions.",
+    "Apply recognised methods to create practical, audience-focused work.",
+    "Evaluate quality, risk and constraints before making decisions.",
+    "Communicate decisions clearly and respond constructively to feedback.",
+    "Produce a structured portfolio or plan that demonstrates applied learning.",
+    "Set measurable next steps for continued professional development."
+  ],
+  "audience": [
+    "Beginners seeking a structured introduction and practical portfolio evidence.",
+    "People changing careers or building confidence in a new skill area.",
+    "Freelancers, small teams and learners who need methods they can apply immediately."
+  ],
+  "prerequisites": "No formal qualification is required. Bring curiosity, a willingness to practise and access to a device for creating and saving your work.",
+  "modules": [
+    {
+      "id": "m01",
+      "title": "Career direction and strengths",
+      "summary": "Apply skills evidence, interests and work values and setting realistic career goals to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of career direction and strengths.",
+        "Apply skills evidence, interests and work values to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m01-l01",
+          "title": "Career direction and strengths",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful skills evidence, interests and work values begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good career direction and strengths must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to skills evidence, interests and work values; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For career direction and strengths, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Career direction and strengths",
+              "intro": "Create a small piece of work that demonstrates skills evidence, interests and work values in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c1",
+              "kind": "single",
+              "prompt": "When applying career direction and strengths, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m01-l02",
+          "title": "Setting realistic career goals",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful setting realistic career goals begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good career direction and strengths must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to skills evidence, interests and work values; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For career direction and strengths, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Career direction and strengths",
+              "intro": "Create a small piece of work that demonstrates skills evidence, interests and work values in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c1",
+              "kind": "single",
+              "prompt": "When applying career direction and strengths, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "title": "Understanding the job market and employers",
+      "summary": "Apply reading job adverts and role requirements and researching organisations and evaluating fit to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of understanding the job market and employers.",
+        "Apply reading job adverts and role requirements to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m02-l01",
+          "title": "Understanding the job market and employers",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful reading job adverts and role requirements begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good understanding the job market and employers must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to reading job adverts and role requirements; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For understanding the job market and employers, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Understanding the job market and employers",
+              "intro": "Create a small piece of work that demonstrates reading job adverts and role requirements in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c1",
+              "kind": "single",
+              "prompt": "When applying understanding the job market and employers, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m02-l02",
+          "title": "Researching organisations and evaluating fit",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful researching organisations and evaluating fit begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good understanding the job market and employers must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to reading job adverts and role requirements; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For understanding the job market and employers, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Understanding the job market and employers",
+              "intro": "Create a small piece of work that demonstrates reading job adverts and role requirements in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c1",
+              "kind": "single",
+              "prompt": "When applying understanding the job market and employers, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "title": "Building a clear, evidence-led CV",
+      "summary": "Apply cv structure, relevance and achievement statements and tailoring without exaggerating to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of building a clear, evidence-led cv.",
+        "Apply cv structure, relevance and achievement statements to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m03-l01",
+          "title": "Building a clear, evidence-led CV",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful cv structure, relevance and achievement statements begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good building a clear, evidence-led cv must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to cv structure, relevance and achievement statements; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For building a clear, evidence-led cv, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Building a clear, evidence-led CV",
+              "intro": "Create a small piece of work that demonstrates cv structure, relevance and achievement statements in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c1",
+              "kind": "single",
+              "prompt": "When applying building a clear, evidence-led cv, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m03-l02",
+          "title": "Tailoring without exaggerating",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful tailoring without exaggerating begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good building a clear, evidence-led cv must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to cv structure, relevance and achievement statements; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For building a clear, evidence-led cv, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Building a clear, evidence-led CV",
+              "intro": "Create a small piece of work that demonstrates cv structure, relevance and achievement statements in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c1",
+              "kind": "single",
+              "prompt": "When applying building a clear, evidence-led cv, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "title": "Applications and professional written communication",
+      "summary": "Apply cover letters and application questions and email etiquette, clarity and tone to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of applications and professional written communication.",
+        "Apply cover letters and application questions to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m04-l01",
+          "title": "Applications and professional written communication",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful cover letters and application questions begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good applications and professional written communication must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to cover letters and application questions; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For applications and professional written communication, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Applications and professional written communication",
+              "intro": "Create a small piece of work that demonstrates cover letters and application questions in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c1",
+              "kind": "single",
+              "prompt": "When applying applications and professional written communication, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m04-l02",
+          "title": "Email etiquette, clarity and tone",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful email etiquette, clarity and tone begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good applications and professional written communication must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to cover letters and application questions; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For applications and professional written communication, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Applications and professional written communication",
+              "intro": "Create a small piece of work that demonstrates cover letters and application questions in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c1",
+              "kind": "single",
+              "prompt": "When applying applications and professional written communication, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "title": "Professional portfolios and digital presence",
+      "summary": "Apply selecting work samples and explaining contributions and responsible online reputation and privacy to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of professional portfolios and digital presence.",
+        "Apply selecting work samples and explaining contributions to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m05-l01",
+          "title": "Professional portfolios and digital presence",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful selecting work samples and explaining contributions begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good professional portfolios and digital presence must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to selecting work samples and explaining contributions; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For professional portfolios and digital presence, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Professional portfolios and digital presence",
+              "intro": "Create a small piece of work that demonstrates selecting work samples and explaining contributions in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c1",
+              "kind": "single",
+              "prompt": "When applying professional portfolios and digital presence, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m05-l02",
+          "title": "Responsible online reputation and privacy",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful responsible online reputation and privacy begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good professional portfolios and digital presence must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to selecting work samples and explaining contributions; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For professional portfolios and digital presence, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Professional portfolios and digital presence",
+              "intro": "Create a small piece of work that demonstrates selecting work samples and explaining contributions in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c1",
+              "kind": "single",
+              "prompt": "When applying professional portfolios and digital presence, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "title": "Interview preparation and performance",
+      "summary": "Apply structured examples using situation, action and result and listening, questions and follow-up to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of interview preparation and performance.",
+        "Apply structured examples using situation, action and result to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m06-l01",
+          "title": "Interview preparation and performance",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful structured examples using situation, action and result begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good interview preparation and performance must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to structured examples using situation, action and result; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For interview preparation and performance, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Interview preparation and performance",
+              "intro": "Create a small piece of work that demonstrates structured examples using situation, action and result in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c1",
+              "kind": "single",
+              "prompt": "When applying interview preparation and performance, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m06-l02",
+          "title": "Listening, questions and follow-up",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful listening, questions and follow-up begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good interview preparation and performance must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to structured examples using situation, action and result; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For interview preparation and performance, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Interview preparation and performance",
+              "intro": "Create a small piece of work that demonstrates structured examples using situation, action and result in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c1",
+              "kind": "single",
+              "prompt": "When applying interview preparation and performance, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "title": "Workplace communication and collaboration",
+      "summary": "Apply meetings, updates, feedback and active listening and working across roles and resolving friction to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of workplace communication and collaboration.",
+        "Apply meetings, updates, feedback and active listening to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m07-l01",
+          "title": "Workplace communication and collaboration",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful meetings, updates, feedback and active listening begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good workplace communication and collaboration must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to meetings, updates, feedback and active listening; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For workplace communication and collaboration, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Workplace communication and collaboration",
+              "intro": "Create a small piece of work that demonstrates meetings, updates, feedback and active listening in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c1",
+              "kind": "single",
+              "prompt": "When applying workplace communication and collaboration, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m07-l02",
+          "title": "Working across roles and resolving friction",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful working across roles and resolving friction begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good workplace communication and collaboration must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to meetings, updates, feedback and active listening; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For workplace communication and collaboration, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Workplace communication and collaboration",
+              "intro": "Create a small piece of work that demonstrates meetings, updates, feedback and active listening in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c1",
+              "kind": "single",
+              "prompt": "When applying workplace communication and collaboration, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "title": "Professional conduct, ethics and responsibility",
+      "summary": "Apply reliability, boundaries, confidentiality and integrity and digital professionalism and responsible ai use to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of professional conduct, ethics and responsibility.",
+        "Apply reliability, boundaries, confidentiality and integrity to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m08-l01",
+          "title": "Professional conduct, ethics and responsibility",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful reliability, boundaries, confidentiality and integrity begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good professional conduct, ethics and responsibility must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to reliability, boundaries, confidentiality and integrity; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For professional conduct, ethics and responsibility, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Professional conduct, ethics and responsibility",
+              "intro": "Create a small piece of work that demonstrates reliability, boundaries, confidentiality and integrity in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c1",
+              "kind": "single",
+              "prompt": "When applying professional conduct, ethics and responsibility, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m08-l02",
+          "title": "Digital professionalism and responsible AI use",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful digital professionalism and responsible ai use begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good professional conduct, ethics and responsibility must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to reliability, boundaries, confidentiality and integrity; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For professional conduct, ethics and responsibility, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Professional conduct, ethics and responsibility",
+              "intro": "Create a small piece of work that demonstrates reliability, boundaries, confidentiality and integrity in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c1",
+              "kind": "single",
+              "prompt": "When applying professional conduct, ethics and responsibility, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "title": "Critical thinking and workplace problem-solving",
+      "summary": "Apply clarifying problems and evaluating evidence and prioritising, decisions and continuous improvement to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of critical thinking and workplace problem-solving.",
+        "Apply clarifying problems and evaluating evidence to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m09-l01",
+          "title": "Critical thinking and workplace problem-solving",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful clarifying problems and evaluating evidence begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good critical thinking and workplace problem-solving must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to clarifying problems and evaluating evidence; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For critical thinking and workplace problem-solving, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Critical thinking and workplace problem-solving",
+              "intro": "Create a small piece of work that demonstrates clarifying problems and evaluating evidence in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m09-l01-c1",
+              "kind": "single",
+              "prompt": "When applying critical thinking and workplace problem-solving, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m09-l02",
+          "title": "Prioritising, decisions and continuous improvement",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful prioritising, decisions and continuous improvement begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good critical thinking and workplace problem-solving must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to clarifying problems and evaluating evidence; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For critical thinking and workplace problem-solving, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Critical thinking and workplace problem-solving",
+              "intro": "Create a small piece of work that demonstrates clarifying problems and evaluating evidence in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m09-l02-c1",
+              "kind": "single",
+              "prompt": "When applying critical thinking and workplace problem-solving, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "title": "Career strategy and employment challenge",
+      "summary": "Apply development goals, networking and learning plans and a practical first-90-days workplace plan to a practical, evidence-led task.",
+      "objectives": [
+        "Explain the principles of career strategy and employment challenge.",
+        "Apply development goals, networking and learning plans to a realistic brief or workplace situation.",
+        "Evaluate a result using evidence, constraints and feedback."
+      ],
+      "lessons": [
+        {
+          "id": "m10-l01",
+          "title": "Career strategy and employment challenge",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful development goals, networking and learning plans begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good career strategy and employment challenge must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to development goals, networking and learning plans; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For career strategy and employment challenge, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Career strategy and employment challenge",
+              "intro": "Create a small piece of work that demonstrates development goals, networking and learning plans in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m10-l01-c1",
+              "kind": "single",
+              "prompt": "When applying career strategy and employment challenge, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        },
+        {
+          "id": "m10-l02",
+          "title": "A practical first-90-days workplace plan",
+          "minutes": 16,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A useful a practical first-90-days workplace plan begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+            },
+            {
+              "type": "h",
+              "text": "A repeatable workflow"
+            },
+            {
+              "type": "steps",
+              "title": "Move from intention to evidence",
+              "items": [
+                {
+                  "title": "Define the result",
+                  "text": "Describe what good career strategy and employment challenge must achieve and who will judge it."
+                },
+                {
+                  "title": "Check the context",
+                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                },
+                {
+                  "title": "Choose and apply a method",
+                  "text": "Use a process suited to development goals, networking and learning plans; explain any trade-offs rather than hiding them."
+                },
+                {
+                  "title": "Review and improve",
+                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Professional standard",
+              "text": "For career strategy and employment challenge, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+            },
+            {
+              "type": "exercise",
+              "title": "Applied task: Career strategy and employment challenge",
+              "intro": "Create a small piece of work that demonstrates development goals, networking and learning plans in a realistic situation.",
+              "tasks": [
+                "Write the audience, intended outcome and two constraints.",
+                "List three pieces of evidence you need and identify assumptions.",
+                "Produce a first version, review it against the outcome and explain one improvement."
+              ],
+              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+            },
+            {
+              "type": "check",
+              "id": "m10-l02-c1",
+              "kind": "single",
+              "prompt": "When applying career strategy and employment challenge, which approach creates the strongest basis for a defensible result?",
+              "options": [
+                "Start with a familiar tool and decide the purpose later",
+                "Define the outcome, check evidence and review the result against the original need",
+                "Treat untested assumptions as confirmed facts",
+                "Avoid recording decisions so no one can question them"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "furtherLearning": [
+    "Continue with related Boztik courses and free learning resources.",
+    "Develop the final project with feedback, further practice and a portfolio review."
+  ]
+}
