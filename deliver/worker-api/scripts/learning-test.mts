@@ -179,7 +179,7 @@ await test("exam delivery never exposes answers; shuffle is stable on resume", a
   assert.deepEqual(again.data.attempt.questions.map((q: any) => q.id), a.data.attempt.questions.map((q: any) => q.id));
 });
 
-await test("marking uses the stored shuffle; pass mark is exact (70% passes, 66.7% fails)", async () => {
+await test("marking uses the stored shuffle and enforces the minimum whole-question pass threshold", async () => {
   const l = await enrol(); await completeAll(l.token, AI);
   const start = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
   const id = start.data.attempt.attemptId;
