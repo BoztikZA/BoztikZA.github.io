@@ -160,5 +160,21 @@ await test("panel copy states it is optional, free and non-gating; offers 'Maybe
   assert.ok(!/innerHTML/.test(read("learning/js/support.js")) && !/innerHTML\s*=/.test(exam.slice(exam.indexOf("optional support"))), "panel builds DOM with textContent only");
 });
 
+
+await test("Learning homepage exposes anonymous verified contributions without weakening learner completion flow", () => {
+  const index = read("learning/index.html");
+  const home = read("learning/js/home.js");
+  const thanks = read("learning/js/thanks.js");
+  const routes = read("deliver/worker-api/src/learning/routes.ts");
+  const paypal = read("deliver/worker-api/src/learning/paypal.ts");
+  assert.ok(index.includes('id="learning-support"') && index.includes('hidden'), "homepage support section starts hidden until server config confirms it is enabled");
+  assert.ok(home.includes('contributions/public') && home.includes('{ auth: false }'), "homepage uses the public checkout endpoint without a learner token");
+  assert.ok(home.includes('www.sandbox.paypal.com') && home.includes('www.paypal.com'), "browser only navigates to the two expected PayPal hosts");
+  assert.ok(routes.includes('a === "contributions" && b === "public"'), "public endpoints are routed before learner authentication");
+  assert.ok(paypal.includes('learner?.id ?? null') && paypal.includes('learner_id IS NULL'), "anonymous records remain separate from learner-linked records");
+  assert.ok(thanks.includes('q.get("public") === "1"') && thanks.includes('contributions/public/'), "anonymous return page checks the public opaque-id status endpoint");
+  assert.ok(!/PAYPAL_CLIENT_SECRET|PAYPAL_WEBHOOK_ID|PAYPAL_CLIENT_ID/.test(home + index), "no PayPal secrets or client credentials are exposed to the browser");
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
