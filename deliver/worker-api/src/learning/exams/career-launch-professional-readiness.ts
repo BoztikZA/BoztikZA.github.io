@@ -53,7 +53,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-04",
     "module": "m01",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to career direction and strengths. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A learner lists many interests but cannot identify a realistic next role. What evidence should guide the decision?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -150,7 +150,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-10",
     "module": "m02",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to understanding the job market and employers. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A job advert uses broad phrases such as 'good communicator' and 'self-starter'. How should an applicant interpret them?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -247,7 +247,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-16",
     "module": "m03",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to building a clear, evidence-led cv. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A CV lists duties but gives no indication of results. What change would make the evidence stronger?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -344,7 +344,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-22",
     "module": "m04",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to applications and professional written communication. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A candidate meets most requirements but lacks one preferred skill. How should the application address the gap?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -441,7 +441,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-28",
     "module": "m05",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to professional portfolios and digital presence. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A portfolio contains confidential work from a previous employer. What should the candidate do before sharing it?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -538,7 +538,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-34",
     "module": "m06",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to interview preparation and performance. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "An interview question asks about a difficult deadline. Which response structure makes the example clear and credible?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -635,7 +635,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-40",
     "module": "m07",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to workplace communication and collaboration. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A colleague misunderstands a written instruction and repeats the wrong task. What communication habit could prevent this?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -732,7 +732,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-46",
     "module": "m08",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to professional conduct, ethics and responsibility. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A manager asks an employee to share a client file through a personal messaging group. What should the employee consider?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -829,7 +829,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-52",
     "module": "m09",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to critical thinking and workplace problem-solving. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A team is stuck because members disagree about the cause of a recurring error. What should happen before choosing a fix?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
@@ -926,7 +926,7 @@ export const questions: ExamQuestion[] = [
     "id": "clpr-58",
     "module": "m10",
     "kind": "scenario",
-    "prompt": "A team is preparing work related to career strategy and employment challenge. The draft looks polished, but nobody has checked whether it meets the actual need. What should happen next?",
+    "prompt": "A new employee receives a 90-day review date but no agreed priorities. What should they establish with the manager?",
     "options": [
       "Publish immediately to avoid delay",
       "Defend the draft without reviewing the brief",
