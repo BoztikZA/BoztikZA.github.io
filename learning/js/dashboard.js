@@ -73,7 +73,7 @@ function reviewsSection(passedCourses, all, reviewByCourse, certificates) {
           } catch (e) { if (e?.name !== "AbortError") toast("Sharing was not available. You can copy your certificate verification link from My certificates."); }
         }}));
       }
-      if (existing.status === "pending" || existing.status === "approved") {
+      if (existing.status === "pending" || existing.status === "private" || existing.status === "approved") {
         status.append(h("button", { class: "lh-btn lh-btn--sm lh-btn--quiet", type: "button", text: "Withdraw publication permission", onclick: async () => {
           if (!confirm("Withdraw permission to publish this review and share this achievement?")) return;
           try { await api("POST", `reviews/${encodeURIComponent(existing.id)}/withdraw`, {}); toast("Your sharing permission has been withdrawn"); location.reload(); }
