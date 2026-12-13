@@ -62,9 +62,13 @@ function init() {
   }
 
   async function overview() {
-    const d = await api("overview"), D = d.definitions;
-    const pp = d.contributions.paypal;
-    body.replaceChildren(
+    const [d, feedback, ideas] = await Promise.all([
+      api("overview"),
+      api("reviews?status=pending").catch(() => null),
+      api("course-requests?status=new").catch(() => null)
+    ]);
+    const D = d.definitions, pp = d.contributions.paypal;
+    const blocks = [
       h("div", { class: "cc-kpis" },
         kpi("Learners", d.learners.total, D.learners), kpi("Active now", d.learners.activeNow, D.activeSessions, d.learners.activeNow ? "ok" : ""), kpi("Active, 7 days", d.learners.active7d, D.activeLearners7d),
         kpi("New, 30 days", d.learners.new30d, "Sessions created in the last 30 days."),
@@ -77,7 +81,17 @@ function init() {
         card("PayPal contributions", h("p", { class: "cc-muted", text: pp.enabled ? `Enabled in ${pp.env} mode.${pp.env === "sandbox" ? " Test mode: no real money moves." : ""}` : `Off. Missing: ${pp.missing.join(", ") || "nothing"}. Certificates and results never depend on this.` }),
           h("p", { class: "cc-muted", text: `Sandbox (test) confirmations: ${d.contributions.sandbox.completed} — never counted as income.` }))),
       card("Recent activity", table(["When", "Event", "Course", "Detail"], d.recentActivity.map((r) => h("tr", {}, h("td", { text: when(r.at) }), h("td", { text: r.kind.replace(/_/g, " ") }), h("td", { text: r.course || "" }), h("td", { text: r.detail || "" }))))),
-      card("What these numbers mean", h("dl", { class: "lm-defs" }, Object.entries(D).map(([k, v]) => [h("dt", { text: k.replace(/([A-Z])/g, " $1").toLowerCase() }), h("dd", { text: v })]))));
+      card("What these numbers mean", h("dl", { class: "lm-defs" }, Object.entries(D).map(([k, v]) => [h("dt", { text: k.replace(/([A-Z])/g, " $1").toLowerCase() }), h("dd", { text: v })])))
+    ];
+    if (feedback && ideas) blocks.splice(2, 0, card("Learner feedback & course ideas",
+      h("div", { class: "cc-kpis" },
+        kpi("Pending reviews", feedback.reviews.length, "Require moderation and explicit publication consent.", feedback.reviews.length ? "warn" : "ok"),
+        kpi("New course ideas", ideas.requests.length, "Private suggestions for future course planning.")),
+      h("div", { class: "lm-actions" },
+        h("button", { class: "dash-btn dash-compact dash-btn-primary", type: "button", text: "Moderate reviews", onclick: () => go("reviews") }),
+        h("button", { class: "dash-btn dash-compact", type: "button", text: "View course ideas", onclick: () => go("courseRequests") }))
+    ));
+    body.replaceChildren(...blocks);
   }
 
   async function courses() {
