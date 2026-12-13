@@ -882,5 +882,72 @@ await test("exam answers are not present anywhere in the public site tree", asyn
   for (const slug of [AI, "cybersecurity-digital-safety", DATA, WORKPLACE, MARKETING, PROJECT]) for (const q of bankFor(slug)) assert.ok(!blob.includes(q.prompt), `exam prompt leaked publicly: ${q.id}`);
 });
 
+
+await test("course ideas are private, separate from reviews, and manageable by admins", async () => {
+  const config = await call("GET", "/api/learning/config");
+  assert.equal(config.data.feedbackEnabled, true, "feedback UI should be enabled only when both feedback tables exist");
+  const submit = await call("POST", "/api/learning/course-requests", { body: {
+    suggestion: "Excel dashboards for small businesses", category: "data-analytics", reason: "Practical reporting and decision-making."
+  } });
+  assert.equal(submit.status, 201, JSON.stringify(submit.data));
+  const publicReviews = await call("GET", "/api/learning/reviews");
+  assert.equal(publicReviews.data.count, 0, "course ideas must never appear in public reviews");
+  const admin = await createSession(env, "admin@example.com");
+  const list = await call("GET", "/api/admin/learning/course-requests?status=new", { token: admin.token });
+  assert.equal(list.status, 200);
+  assert.equal(list.data.requests.length, 1);
+  assert.equal(list.data.requests[0].suggestion, "Excel dashboards for small businesses");
+  const id = list.data.requests[0].id;
+  const update = await call("POST", `/api/admin/learning/course-requests/${id}/update`, { token: admin.token, body: { status: "planned", note: "Consider for a future release." } });
+  assert.equal(update.status, 200, JSON.stringify(update.data));
+  const planned = await call("GET", "/api/admin/learning/course-requests?status=planned", { token: admin.token });
+  assert.equal(planned.data.requests.length, 1);
+});
+
+await test("course reviews require course completion, explicit publication consent and moderation; learners can withdraw", async () => {
+  const learner = await enrol(AI, "Review Learner");
+  const draft = { courseSlug: AI, rating: 5, courseQuality: 5, learningExperience: 4, practicalUsefulness: 5, text: "The lessons were clear, practical and easy to follow. The examples helped me apply the ideas with confidence.", displayMode: "anonymous", publishConsent: true, achievementConsent: true };
+  assert.equal((await call("POST", "/api/learning/reviews", { token: learner.token, body: draft })).status, 403, "a learner must pass before reviewing");
+  const passedCourse = await passCourse(AI, learner);
+  const submitted = await call("POST", "/api/learning/reviews", { token: learner.token, body: draft });
+  assert.equal(submitted.status, 201, JSON.stringify(submitted.data));
+  const mine = await call("GET", "/api/learning/reviews/mine", { token: learner.token });
+  assert.equal(mine.data.reviews.length, 1);
+  assert.equal(mine.data.reviews[0].status, "pending");
+  const beforeApproval = await call("GET", "/api/learning/reviews");
+  assert.equal(beforeApproval.data.count, 0, "pending reviews must not be public");
+  const admin = await createSession(env, "admin@example.com");
+  const queue = await call("GET", "/api/admin/learning/reviews?status=pending", { token: admin.token });
+  assert.equal(queue.status, 200);
+  assert.equal(queue.data.reviews.length, 1);
+  const id = queue.data.reviews[0].id;
+  const approved = await call("POST", `/api/admin/learning/reviews/${id}/approve`, { token: admin.token, body: { note: "Verified course completion and consent." } });
+  assert.equal(approved.status, 200, JSON.stringify(approved.data));
+  const published = await call("GET", "/api/learning/reviews");
+  assert.equal(published.data.count, 1);
+  assert.equal(published.data.reviews[0].verifiedLearner, true);
+  assert.equal(published.data.reviews[0].displayName, "Boztik learner");
+  const achievementWithdrawn = await call("POST", `/api/learning/reviews/${id}/withdraw-achievement`, { token: learner.token, body: {} });
+  assert.equal(achievementWithdrawn.status, 200, JSON.stringify(achievementWithdrawn.data));
+  assert.equal((await call("GET", "/api/learning/reviews")).data.count, 1, "withdrawing achievement sharing must not revoke review publication");
+  const publicationWithdrawn = await call("POST", `/api/learning/reviews/${id}/withdraw-publication`, { token: learner.token, body: {} });
+  assert.equal(publicationWithdrawn.status, 200, JSON.stringify(publicationWithdrawn.data));
+  assert.equal((await call("GET", "/api/learning/reviews")).data.count, 0, "withdrawn reviews must disappear from public output");
+  void passedCourse;
+});
+
+await test("private learner feedback cannot be approved for public display", async () => {
+  const learner = await passCourse(AI);
+  const body = { courseSlug: AI, rating: 3, courseQuality: 3, learningExperience: 3, practicalUsefulness: 3, text: "The course was useful overall, although a few examples could be expanded with more practical detail.", displayMode: "first_name", publishConsent: false, achievementConsent: false };
+  assert.equal((await call("POST", "/api/learning/reviews", { token: learner.l.token, body })).status, 201);
+  const admin = await createSession(env, "admin@example.com");
+  const queue = await call("GET", "/api/admin/learning/reviews?status=private", { token: admin.token });
+  assert.equal(queue.data.reviews.length, 1);
+  const id = queue.data.reviews[0].id;
+  const denied = await call("POST", `/api/admin/learning/reviews/${id}/approve`, { token: admin.token, body: {} });
+  assert.equal(denied.status, 409);
+  assert.equal((await call("GET", "/api/learning/reviews")).data.count, 0);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

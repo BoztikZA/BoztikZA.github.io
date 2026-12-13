@@ -16,7 +16,7 @@ const ORIGIN = "https://www.boztik.com";
 const check = process.argv.includes("--check");
 // Page-specific sitemap dates (and Article dateModified): see scripts/lib/sitemap-lastmod.mts. Never a deploy date.
 const lastmods = openLastmodLedger({ file: join(ROOT, "deliver/worker-api/scripts/data/sitemap-lastmod.json"), check });
-const V = "20261130a";
+const V = "20261213a";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const catalogue = JSON.parse(readFileSync(join(ROOT, "learning/data/courses.json"), "utf8")).courses as any[];
@@ -209,6 +209,47 @@ add({
           ${LEARNING_RESOURCES.slice(0, 3).map((r) => `<article class="lh-resource-card"><span class="lh-chip">${esc(r.category)}</span><h3><a href="/learning/resources/${r.slug}/">${esc(r.title)}</a></h3><p class="lh-muted">${esc(r.excerpt)}</p><a class="lh-text-link" href="/learning/resources/${r.slug}/">Read guide <span aria-hidden="true">→</span></a></article>`).join("\n          ")}
         </div>
         <p style="margin-top:20px"><a class="lh-btn" href="/learning/resources/">Browse all free learning resources</a></p>
+      </div>
+    </section>
+
+    <section class="lh-section" id="learner-voices" hidden aria-labelledby="learner-voices-title">
+      <div class="lh-wrap">
+        <span class="lh-eyebrow">Learner voices</span>
+        <h2 class="bz-section-title" id="learner-voices-title" style="margin:10px 0 8px">What learners are saying</h2>
+        <p class="lh-lead" id="learner-voices-summary" style="margin-bottom:24px">Feedback from learners who have completed a Boztik course. Reviews are voluntary and appear only after the learner gives permission and Boztik moderates the submission.</p>
+        <div class="lh-grid lh-grid--2" id="learner-voices-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="lh-section" id="course-ideas" hidden style="padding-top:0">
+      <div class="lh-wrap lh-split">
+        <div>
+          <span class="lh-eyebrow">Help shape what comes next</span>
+          <h2 class="bz-section-title" style="margin:10px 0 12px">What would you like to learn?</h2>
+          <p class="lh-muted">Have a practical skill, subject or course idea in mind? Tell us what would be useful. Suggestions are sent privately to the Boztik Learning team and are kept separate from public learner reviews and testimonials.</p>
+          <p class="lh-muted" style="margin-top:12px">We consider suggestions when planning future courses. Sending an idea does not guarantee that a course will be created or that we can reply individually.</p>
+        </div>
+        <form id="course-idea-form" class="lh-panel" style="display:grid;gap:14px">
+          <div class="lh-field">
+            <label for="course-idea">Course or topic you would like to see</label>
+            <input id="course-idea" name="suggestion" type="text" minlength="3" maxlength="100" required placeholder="e.g. Excel dashboards for small businesses">
+          </div>
+          <div class="lh-field">
+            <label for="course-idea-category">Category (optional)</label>
+            <select id="course-idea-category" name="category">
+              <option value="">Choose a category</option>
+              ${LEARNING_CATEGORIES.map((id) => `<option value="${esc(id)}">${esc(CATEGORY_TEXT[id]!.name)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="lh-field">
+            <label for="course-idea-reason">What would you want to learn? (optional)</label>
+            <textarea id="course-idea-reason" name="reason" rows="3" maxlength="500" placeholder="A sentence or two about the skills or practical problem this course should cover."></textarea>
+          </div>
+          <div class="lh-sr" aria-hidden="true"><label for="course-idea-website">Leave this field empty</label><input id="course-idea-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <p id="course-idea-status" class="lh-muted" role="status" aria-live="polite"></p>
+          <button class="lh-btn lh-btn--primary" type="submit">Send course idea</button>
+          <p class="lh-contrib__fine">Please do not include private, sensitive or confidential information.</p>
+        </form>
       </div>
     </section>
 
@@ -423,6 +464,12 @@ add({
       <p class="lh-muted">Deleting a learner session removes the profile, plain-text email, private link and link between that session and the verified email. A keyed pseudonymous email identifier and a minimal course-specific attempt ledger (course, random attempt reference and start time), together with any approved extra-attempt allowance, are retained so creating a new private link cannot reset the three-attempt limit. When no other learner session uses the address, its masked hint is replaced with “deleted”. This identifier is pseudonymous personal data, not fully anonymous data. If you request additional attempts, your reason is visible to authorised Boztik administrators; when you delete your learner session, the original reason is replaced with a deletion marker. The pseudonymous email identity, linked attempt ledger, reapplication records and unused allowances are retained for up to 12 months after the last successful activity on that identity. Successful verification or use refreshes this inactivity period. After 12 months without activity, the identity and its linked ledger and allowances are deleted; any linked plaintext email is cleared from surviving learner sessions. Issued certificates and their public verification records are retained separately. The assessment limit can no longer be enforced for an identity after its 12-month inactivity expiry, so a later return and verification may establish a new assessment identity.</p>
       <h2>Certificate verification</h2>
       <p class="lh-muted">A certificate can be checked by its ID. By default the verification page confirms the course and completion date only. It shows your name and score only if you tick “show my details”, and you can change that later. A person holding your certificate can type the name printed on it to confirm it matches, without the page revealing a name it was not given.</p>
+      <h2>Course reviews and course suggestions</h2>
+      <p class="lh-muted">After passing a course, you may optionally submit ratings and written feedback. A review is linked to your private learner session and the course so Boztik can confirm that it came from a learner who completed that course. It may include your ratings, review text, chosen display-name format and your separate choices about publication and achievement sharing. Submitting a review is voluntary and has no effect on your result, certificate or course access.</p>
+      <p class="lh-muted">A review is never published automatically. Boztik may publish it on the Learning Hub only when you have explicitly agreed to publication and an administrator has approved it. If you do not give publication permission, it remains private feedback for service improvement. You can withdraw publication permission from your dashboard; the review will then be removed from public display. Achievement-sharing permission can be withdrawn separately. Deleting your learner session also deletes its linked review.</p>
+      <p class="lh-muted">An optional achievement-sharing preference is separate from review publication. It enables a shareable certificate verification link for your own use; it does not make your review public or change the privacy settings on your certificate verification page.</p>
+      <p class="lh-muted">Course suggestions are collected separately from reviews. The suggestion, optional category and explanation are visible only to authorised Boztik administrators for course planning. They are not displayed in the testimonials section. The form does not ask for your name or email; please do not include private or sensitive information.</p>
+      <p class="lh-muted">Reviews and their consent and moderation records are retained while the linked learner session exists, unless removed earlier. Deleting your learner session deletes its linked review. Course ideas are kept for course planning and may be removed when no longer useful; no automatic expiry period is currently configured. You can contact Boztik to request removal of a course idea.</p>
       <h2>Your choices</h2>
       <p class="lh-muted">From your dashboard you can delete your session and data at any time, optionally including your certificates. Certificates you keep remain verifiable by ID but stop showing your name publicly.</p>
       <h2>Analytics</h2>

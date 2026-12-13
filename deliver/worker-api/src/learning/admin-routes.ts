@@ -7,6 +7,7 @@ import { error, json, readJson, requireJson, segments, wrap } from "../routes/ut
 import { ACTIVE_SESSION_WINDOW_SEC, CERT_ID_RE, PUBLIC_REF_RE, audit, listCourses, newRowId, nowSec } from "./core";
 import { getUsage } from "./usage";
 import { paypalConfig } from "./paypal";
+import { handleLearningFeedbackAdmin } from "./feedback";
 
 /** Plain-language definitions shown next to every number in the Command Centre, so no figure is ambiguous. */
 export const DEFINITIONS = {
@@ -131,6 +132,8 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
     const seg = segments(path);
     const method = request.method;
     const [a, b, c] = seg;
+    const feedbackResponse = await handleLearningFeedbackAdmin(request, path, env, admin);
+    if (feedbackResponse) return feedbackResponse;
 
     if (a === "overview" && method === "GET") return json({ ok: true, ...(await overview(env)) });
     if (a === "courses" && method === "GET") return json({ ok: true, courses: await coursesReport(env), definitions: DEFINITIONS });

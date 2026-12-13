@@ -28,12 +28,13 @@ function init() {
     return d;
   }
 
-  const views = { overview, courses, certificates, learners, reapplications, money: contributionsAndStorage };
+  const views = { overview, courses, certificates, learners, reapplications, reviews, courseRequests, money: contributionsAndStorage };
   const nav = h("div", { class: "lm-nav", role: "tablist", "aria-label": "Learning sections" });
   const body = h("div", { class: "lm-body", "aria-live": "polite" });
   let active = "overview", signedIn = false;
-  [["overview", "Overview"], ["courses", "Courses"], ["certificates", "Certificates"], ["learners", "Learner sessions"], ["reapplications", "Reapplications"], ["money", "Contributions & storage"]].forEach(([id, label]) =>
+  [["overview", "Overview"], ["courses", "Courses"], ["certificates", "Certificates"], ["learners", "Learner sessions"], ["reapplications", "Reapplications"], ["reviews", "Reviews & testimonials"], ["courseRequests", "Course ideas"], ["money", "Contributions & storage"]].forEach(([id, label]) =>
     nav.append(h("button", { type: "button", class: "dash-btn lm-tab", role: "tab", "data-v": id, "aria-selected": id === active ? "true" : "false", onclick: () => go(id), text: label })));
+  for (const id of ["reviews", "courseRequests"]) { const tab = nav.querySelector(`[data-v="${id}"]`); if (tab) tab.hidden = true; }
   root.replaceChildren(nav, body);
 
   function go(id) {
@@ -44,8 +45,9 @@ function init() {
     views[id]().catch((e) => body.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message })));
   }
   document.getElementById("tab-learning")?.addEventListener("click", () => go(active));
-  onAuthChange((s) => { signedIn = !!s; if (!root.closest("[hidden]")) go(active); });
+  onAuthChange((s) => { signedIn = !!s; if (!root.closest("[hidden]")) go(active); if (signedIn) refreshFeedbackBadges(); });
   signedIn = !!authHeaders().Authorization;
+  if (signedIn) refreshFeedbackBadges();
 
   const kpi = (label, value, def, tone) => h("article", { class: `cc-kpi${tone ? " lm-" + tone : ""}` }, h("header", { text: label }), h("strong", { class: "cc-kpi-val", text: value ?? "—" }), h("p", { class: "lm-def", text: def }));
   const card = (title, ...kids) => h("article", { class: "cc-card lm-card" }, h("div", { class: "cc-card-head" }, h("h3", { text: title })), ...kids);
@@ -60,9 +62,13 @@ function init() {
   }
 
   async function overview() {
-    const d = await api("overview"), D = d.definitions;
-    const pp = d.contributions.paypal;
-    body.replaceChildren(
+    const [d, feedback, ideas] = await Promise.all([
+      api("overview"),
+      api("reviews?status=pending").catch(() => null),
+      api("course-requests?status=new").catch(() => null)
+    ]);
+    const D = d.definitions, pp = d.contributions.paypal;
+    const blocks = [
       h("div", { class: "cc-kpis" },
         kpi("Learners", d.learners.total, D.learners), kpi("Active now", d.learners.activeNow, D.activeSessions, d.learners.activeNow ? "ok" : ""), kpi("Active, 7 days", d.learners.active7d, D.activeLearners7d),
         kpi("New, 30 days", d.learners.new30d, "Sessions created in the last 30 days."),
@@ -75,7 +81,17 @@ function init() {
         card("PayPal contributions", h("p", { class: "cc-muted", text: pp.enabled ? `Enabled in ${pp.env} mode.${pp.env === "sandbox" ? " Test mode: no real money moves." : ""}` : `Off. Missing: ${pp.missing.join(", ") || "nothing"}. Certificates and results never depend on this.` }),
           h("p", { class: "cc-muted", text: `Sandbox (test) confirmations: ${d.contributions.sandbox.completed} — never counted as income.` }))),
       card("Recent activity", table(["When", "Event", "Course", "Detail"], d.recentActivity.map((r) => h("tr", {}, h("td", { text: when(r.at) }), h("td", { text: r.kind.replace(/_/g, " ") }), h("td", { text: r.course || "" }), h("td", { text: r.detail || "" }))))),
-      card("What these numbers mean", h("dl", { class: "lm-defs" }, Object.entries(D).map(([k, v]) => [h("dt", { text: k.replace(/([A-Z])/g, " $1").toLowerCase() }), h("dd", { text: v })]))));
+      card("What these numbers mean", h("dl", { class: "lm-defs" }, Object.entries(D).map(([k, v]) => [h("dt", { text: k.replace(/([A-Z])/g, " $1").toLowerCase() }), h("dd", { text: v })])))
+    ];
+    if (feedback && ideas) blocks.splice(2, 0, card("Learner feedback & course ideas",
+      h("div", { class: "cc-kpis" },
+        kpi("Pending reviews", feedback.reviews.length, "Require moderation and explicit publication consent.", feedback.reviews.length ? "warn" : "ok"),
+        kpi("New course ideas", ideas.requests.length, "Private suggestions for future course planning.")),
+      h("div", { class: "lm-actions" },
+        h("button", { class: "dash-btn dash-compact dash-btn-primary", type: "button", text: "Moderate reviews", onclick: () => go("reviews") }),
+        h("button", { class: "dash-btn dash-compact", type: "button", text: "View course ideas", onclick: () => go("courseRequests") }))
+    ));
+    body.replaceChildren(...blocks);
   }
 
   async function courses() {
@@ -165,6 +181,87 @@ function init() {
       catch (e) { alert(e.message); }
     };
     body.replaceChildren(card("Assessment reapplication requests", h("div", { class: "lm-toolbar" }, filter), out));
+    await load();
+  }
+
+
+  async function refreshFeedbackBadges() {
+    try {
+      const [r, q] = await Promise.all([api("reviews?status=pending"), api("course-requests?status=new")]);
+      const items = [["reviews", "Reviews & testimonials", r.reviews?.length || 0], ["courseRequests", "Course ideas", q.requests?.length || 0]];
+      for (const [id, label, count] of items) {
+        const tab = nav.querySelector(`[data-v="${id}"]`);
+        if (!tab) continue;
+        tab.hidden = false;
+        tab.replaceChildren(document.createTextNode(label));
+        if (count) tab.append(h("span", { class: "lm-pill warn", text: String(count) }));
+      }
+    } catch { for (const id of ["reviews", "courseRequests"]) { const tab = nav.querySelector(`[data-v="${id}"]`); if (tab) tab.hidden = true; } }
+  }
+
+  async function reviews() {
+    const filter = h("select", { "aria-label": "Filter learner reviews", onchange: () => load().catch((e) => out.replaceChildren(h("p", { class: "lm-error", text: e.message }))) },
+      h("option", { value: "pending", text: "Pending moderation" }),
+      h("option", { value: "private", text: "Private feedback" }),
+      h("option", { value: "approved", text: "Published" }),
+      h("option", { value: "rejected", text: "Rejected" }),
+      h("option", { value: "withdrawn", text: "Withdrawn" }),
+      h("option", { value: "all", text: "All reviews" }));
+    const out = h("div", { class: "lm-feedback-list" });
+    const load = async () => {
+      const d = await api(`reviews?status=${encodeURIComponent(filter.value)}`);
+      out.replaceChildren(h("p", { class: "cc-muted", text: `${d.reviews.length} review record(s). Only approved reviews with explicit publication consent appear publicly. Course ideas are managed separately.` }),
+        ...d.reviews.map((r) => h("article", { class: "cc-card lm-card lm-feedback-card" },
+          h("div", { class: "cc-card-head" }, h("h3", { text: `${r.course_title} · ${"★".repeat(r.overall_rating)}${"☆".repeat(5-r.overall_rating)}` }), h("span", { class: `lm-pill ${r.status === "approved" ? "ok" : r.status === "pending" ? "warn" : ""}`, text: r.status })),
+          h("p", { class: "cc-muted", text: `Learner reference: ${r.learner_ref} · Submitted ${when(r.created_at)}` }),
+          h("blockquote", { class: "lm-review-quote" }, r.review_text),
+          h("dl", { class: "lm-defs" },
+            ...[["Course quality", r.course_quality_rating + "/5"], ["Learning experience", r.learning_experience_rating + "/5"], ["Practical usefulness", r.practical_usefulness_rating + "/5"], ["Display name", r.display_mode === "anonymous" ? "Boztik learner" : r.display_name || r.display_mode], ["Publication consent", r.publish_consent ? "Yes" : "No — private feedback only"], ["Achievement-sharing preference", r.achievement_consent ? "Yes" : "No"]].flatMap(([k,v]) => [h("dt", { text: k }), h("dd", { text: v })])),
+          r.review_note ? h("p", { class: "cc-muted", text: `Moderation note: ${r.review_note}` }) : null,
+          r.status === "pending" ? h("div", { class: "lm-actions" },
+            r.publish_consent ? h("button", { class: "dash-btn dash-btn-primary", type: "button", text: "Approve & publish", onclick: () => decide(r, "approve") }) : h("span", { class: "cc-muted", text: "Not publishable without learner consent." }),
+            h("button", { class: "dash-btn lm-danger", type: "button", text: "Reject", onclick: () => decide(r, "reject") })) : null
+        )));
+    };
+    const decide = async (r, action) => {
+      const note = prompt(action === "approve" ? "Optional moderation note:" : "Optional reason for rejection:");
+      if (note === null) return;
+      try { await api(`reviews/${encodeURIComponent(r.id)}/${action}`, { method: "POST", body: JSON.stringify({ note }) }); await load(); refreshFeedbackBadges(); }
+      catch (e) { alert(e.message); }
+    };
+    body.replaceChildren(card("Reviews & testimonials", h("div", { class: "lm-toolbar" }, filter), out));
+    await load();
+  }
+
+  async function courseRequests() {
+    const filter = h("select", { "aria-label": "Filter course ideas", onchange: () => load().catch((e) => out.replaceChildren(h("p", { class: "lm-error", text: e.message }))) },
+      h("option", { value: "new", text: "New ideas" }),
+      h("option", { value: "considering", text: "Considering" }),
+      h("option", { value: "planned", text: "Planned" }),
+      h("option", { value: "declined", text: "Declined" }),
+      h("option", { value: "all", text: "All ideas" }));
+    const out = h("div", { class: "lm-feedback-list" });
+    const load = async () => {
+      const d = await api(`course-requests?status=${encodeURIComponent(filter.value)}`);
+      out.replaceChildren(h("p", { class: "cc-muted", text: `${d.requests.length} course idea(s). These suggestions are private and are never shown in public reviews or testimonials.` }),
+        ...d.requests.map((r) => h("article", { class: "cc-card lm-card lm-feedback-card" },
+          h("div", { class: "cc-card-head" }, h("h3", { text: r.suggestion }), h("span", { class: `lm-pill ${r.status === "planned" ? "ok" : r.status === "new" ? "warn" : ""}`, text: r.status })),
+          h("p", { class: "cc-muted", text: `${r.category || "No category"} · Submitted ${when(r.submitted_at)}` }),
+          r.reason ? h("p", { text: r.reason }) : h("p", { class: "cc-muted", text: "No additional explanation supplied." }),
+          r.admin_note ? h("p", { class: "cc-muted", text: `Admin note: ${r.admin_note}` }) : null,
+          h("div", { class: "lm-actions" },
+            h("button", { class: "dash-btn dash-compact", type: "button", text: "Considering", onclick: () => updateIdea(r, "considering") }),
+            h("button", { class: "dash-btn dash-compact dash-btn-primary", type: "button", text: "Plan course", onclick: () => updateIdea(r, "planned") }),
+            h("button", { class: "dash-btn dash-compact lm-danger", type: "button", text: "Decline", onclick: () => updateIdea(r, "declined") }))
+        )));
+    };
+    const updateIdea = async (r, status) => {
+      const note = prompt("Optional internal note for this course idea:", r.admin_note || "");
+      if (note === null) return;
+      try { await api(`course-requests/${encodeURIComponent(r.id)}/update`, { method: "POST", body: JSON.stringify({ status, note }) }); await load(); refreshFeedbackBadges(); }
+      catch (e) { alert(e.message); }
+    };
+    body.replaceChildren(card("Course ideas (private)", h("div", { class: "lm-toolbar" }, filter), out));
     await load();
   }
 

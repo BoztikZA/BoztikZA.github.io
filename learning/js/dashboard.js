@@ -29,7 +29,8 @@ function recovery() {
 
 async function render(me) {
   clear(app);
-  const all = await catalogue().catch(() => []);
+  const [all, reviewData] = await Promise.all([catalogue().catch(() => []), api("GET", "reviews/mine").catch(() => ({ reviews: [], feedbackEnabled: false }))]);
+  const reviewByCourse = new Map((reviewData.reviews || []).map((r) => [r.course_slug, r]));
   const link = session.link(session.get().token);
   let shown = false;
   const linkText = h("code", { class: "lh-reveal", text: link });
@@ -37,6 +38,7 @@ async function render(me) {
   app.append(h("div", { style: "display:grid;gap:36px" },
     h("div", {}, h("span", { class: "lh-eyebrow", text: "My learning" }), h("h1", { style: "margin:10px 0 6px", text: `Hello, ${me.learner.name.split(" ")[0]}` }), h("p", { class: "lh-muted", text: `Reference ${me.learner.ref}` })),
     section("My courses", mine.length ? h("div", { class: "lh-grid lh-grid--3" }, mine.map((p) => { const c = all.find((x) => x.slug === p.courseSlug); return c ? courseCard(c, p) : null; })) : h("p", { class: "lh-muted" }, "You have not started a course yet. ", h("a", { href: "/learning/#courses", text: "Browse the courses" }), ".")),
+    reviewData.feedbackEnabled && mine.some((p) => p.passed) ? section("Share your learning experience", reviewsSection(mine.filter((p) => p.passed), all, reviewByCourse, me.certificates)) : null,
     section("My certificates", me.certificates.length ? h("div", { class: "lh-grid lh-grid--2" }, me.certificates.map(certCard)) : h("p", { class: "lh-muted", text: "Certificates you earn will appear here. They are issued when you pass an assessment." })),
     section("Private link", h("div", { class: "lh-panel" },
       explainerNote(),
@@ -46,6 +48,88 @@ async function render(me) {
     all.length ? section("Discover what to learn next", h("div", {}, h("div", { class: "lh-grid lh-grid--3" }, all.filter((c) => !mine.some((p) => p.courseSlug === c.slug)).map((c) => courseCard(c))), h("p", { class: "lh-muted", style: "margin-top:16px", text: `More categories are on the way: ${COMING_SOON}` }))) : null,
     section("Your data", h("div", { class: "lh-panel" }, h("p", { class: "lh-muted", text: "You can delete your private session, profile, plain-text email, country and saved progress. To prevent a new private link from resetting a course attempt limit, a keyed pseudonymous email identifier and a minimal course-specific attempt record (course, random attempt reference and start time) are retained; this is not a fully anonymous record." }), h("div", { class: "lh-btnrow", style: "margin-top:14px" }, h("button", { class: "lh-btn lh-btn--sm lh-btn--danger", type: "button", onclick: del, text: "Delete my data…" }))))));
 }
+
+function reviewsSection(passedCourses, all, reviewByCourse, certificates) {
+  const cards = passedCourses.map((progress) => {
+    const course = all.find((x) => x.slug === progress.courseSlug);
+    const existing = reviewByCourse.get(progress.courseSlug);
+    if (existing && !["rejected", "withdrawn"].includes(existing.status) && !(existing.status === "private" && !existing.publish_consent && !existing.achievement_consent)) {
+      const statusText = existing.status === "approved" ? "Approved and published" :
+        existing.status === "rejected" ? "Reviewed by Boztik" :
+        existing.status === "withdrawn" ? "Publication withdrawn" :
+        existing.publish_consent ? "Awaiting moderation" : "Private feedback received";
+      const certificate = (certificates || []).find((item) => item.courseSlug === progress.courseSlug && !item.revoked);
+      const status = h("div", { class: "lh-panel lh-panel--neon" },
+        h("span", { class: "lh-eyebrow", text: "Your feedback" }),
+        h("h3", { style: "margin:8px 0", text: course?.title || progress.courseSlug }),
+        h("p", { class: "lh-muted", text: statusText }),
+        h("p", { class: "lh-muted", text: "Your certificate and course access are never affected by reviews. You can withdraw publication permission at any time." }));
+      if (existing.achievement_consent && certificate?.verifyUrl) {
+        status.append(h("button", { class: "lh-btn lh-btn--sm", type: "button", text: "Share achievement link", onclick: async () => {
+          const shareData = { title: "Boztik Learning achievement", text: `I completed ${course?.title || progress.courseSlug} with Boztik Learning. View the certificate verification page:`, url: certificate.verifyUrl };
+          try {
+            if (navigator.share) await navigator.share(shareData);
+            else await copyText(`${shareData.text} ${shareData.url}`, "Achievement link copied");
+          } catch (e) { if (e?.name !== "AbortError") toast("Sharing was not available. You can copy your certificate verification link from My certificates."); }
+        }}));
+      }
+      if (existing.publish_consent) {
+        status.append(h("button", { class: "lh-btn lh-btn--sm lh-btn--quiet", type: "button", text: "Withdraw publication permission", onclick: async () => {
+          if (!confirm("Remove this review from public display and keep it as private feedback?")) return;
+          try { await api("POST", `reviews/${encodeURIComponent(existing.id)}/withdraw-publication`, {}); toast("Publication permission withdrawn"); location.reload(); }
+          catch (e) { toast(e.message); }
+        }}));
+      }
+      if (existing.achievement_consent) {
+        status.append(h("button", { class: "lh-btn lh-btn--sm lh-btn--quiet", type: "button", text: "Withdraw achievement-sharing permission", onclick: async () => {
+          if (!confirm("Withdraw permission to create and share your achievement link?")) return;
+          try { await api("POST", `reviews/${encodeURIComponent(existing.id)}/withdraw-achievement`, {}); toast("Achievement-sharing permission withdrawn"); location.reload(); }
+          catch (e) { toast(e.message); }
+        }}));
+      }
+      return status;
+    }
+    const form = h("form", { class: "lh-panel lh-review-form" },
+      h("span", { class: "lh-eyebrow", text: existing?.status === "private" ? "Update private feedback" : "Course completed" }),
+      h("h3", { style: "margin:8px 0", text: course?.title || progress.courseSlug }),
+      h("p", { class: "lh-muted", text: "Your experience can help us improve lessons and choose what to build next. A review is optional and takes about two minutes." }),
+      ...[
+        ["rating", "Overall experience"], ["courseQuality", "Course quality"], ["learningExperience", "Learning experience"], ["practicalUsefulness", "Practical usefulness"]
+      ].map(([name, label]) => h("div", { class: "lh-field" }, h("label", { for: `review-${name}-${progress.courseSlug}`, text: label }), h("select", { id: `review-${name}-${progress.courseSlug}`, name, required: true }, [5,4,3,2,1].map((v) => h("option", { value: v, selected: v === 5, text: `${v} — ${["","Poor","Fair","Good","Very good","Excellent"][v]}` }))))),
+      h("div", { class: "lh-field" }, h("label", { for: `review-text-${progress.courseSlug}`, text: "What worked well, and what could be improved?" }), h("textarea", { id: `review-text-${progress.courseSlug}`, name: "text", rows: 4, minlength: 40, maxlength: 1800, required: true, placeholder: "Share specific details that could help another learner decide whether this course is right for them." })),
+      h("div", { class: "lh-field" }, h("label", { for: `review-display-${progress.courseSlug}`, text: "How should your name appear if your review is published?" }), h("select", { id: `review-display-${progress.courseSlug}`, name: "displayMode" },
+        h("option", { value: "anonymous", text: "No name — Boztik learner" }), h("option", { value: "first_name", text: "First name only" }), h("option", { value: "display_name", text: "Use a display name" }))),
+      h("div", { class: "lh-field", id: `review-display-name-wrap-${progress.courseSlug}`, hidden: true }, h("label", { for: `review-display-name-${progress.courseSlug}`, text: "Display name" }), h("input", { id: `review-display-name-${progress.courseSlug}`, name: "displayName", maxlength: 40, placeholder: "Your chosen display name" })),
+      h("label", { class: "lh-check" }, h("input", { type: "checkbox", name: "publishConsent" }), h("span", {}, h("strong", { text: "I give permission for my review to be published." }), " I understand it will only appear on the Boztik Learning website after moderation. I can withdraw this permission later.")),
+      h("label", { class: "lh-check" }, h("input", { type: "checkbox", name: "achievementConsent" }), h("span", {}, "I would like a shareable achievement link for my own use. This is optional and does not publish my review.")),
+      h("p", { class: "lh-muted", style: "font-size:.88rem", text: "Reviews are voluntary. Your certificate, results and access are not affected if you skip this, give critical feedback or choose not to publish." }),
+      h("p", { class: "lh-error", role: "alert", hidden: true }),
+      h("button", { class: "lh-btn lh-btn--primary", type: "submit", text: "Send my feedback" }));
+    const display = form.querySelector("[name=displayMode]");
+    const displayWrap = form.querySelector("#review-display-name-wrap-" + progress.courseSlug);
+    display.addEventListener("change", () => { displayWrap.hidden = display.value !== "display_name"; });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const error = form.querySelector('[role="alert"]'), button = form.querySelector('button[type="submit"]');
+      error.hidden = true; button.disabled = true;
+      const data = Object.fromEntries(new FormData(form).entries());
+      try {
+        await api("POST", "reviews", {
+          courseSlug: progress.courseSlug, rating: Number(data.rating), courseQuality: Number(data.courseQuality),
+          learningExperience: Number(data.learningExperience), practicalUsefulness: Number(data.practicalUsefulness),
+          text: data.text, displayMode: data.displayMode, displayName: data.displayName || "",
+          publishConsent: form.querySelector("[name=publishConsent]").checked,
+          achievementConsent: form.querySelector("[name=achievementConsent]").checked
+        });
+        toast("Thank you — your feedback has been received");
+        location.reload();
+      } catch (ex) { error.textContent = ex.message; error.hidden = false; button.disabled = false; }
+    });
+    return form;
+  });
+  return h("div", { class: "lh-grid lh-grid--2" }, cards);
+}
+
 const section = (title, body) => h("section", {}, h("h2", { style: "font-size:1.4rem;margin-bottom:16px", text: title }), body);
 
 function certCard(c) {
