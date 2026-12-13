@@ -1514,14 +1514,17 @@
             },
             {
               "type": "exercise",
-              "title": "Applied task: Portfolio, critique and final design challenge",
-              "intro": "Create a small piece of work that demonstrates presenting rationale and responding to critique in a realistic situation.",
+              "title": "Client-ready visual identity challenge",
+              "intro": "A fictional independent café is opening in a busy neighbourhood. It needs a recognisable identity that feels welcoming, works on a small phone screen and can be reproduced consistently on printed menus and promotional material. Create a system for a defined audience rather than designing only for personal taste.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "A one-page client brief defining audience, message, competitors, constraints and success criteria.",
+                "A research board with at least three visual directions and a short rationale for the selected concept.",
+                "A logo concept, primary and supporting type choices, colour palette and basic spacing rules.",
+                "One promotional poster plus two social media layouts adapted to different content proportions.",
+                "A one-page brand guide showing correct use, contrast checks, clear space and examples of misuse.",
+                "A presentation explaining design decisions, feedback received and revisions made."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Review your work against the success criteria. Which assumptions remain untested, what feedback changed your approach, and what is the next realistic improvement?"
             },
             {
               "type": "check",
@@ -1547,5 +1550,24 @@
   "furtherLearning": [
     "Continue with related Boztik courses and free learning resources.",
     "Develop the final project with feedback, further practice and a portfolio review."
-  ]
+  ],
+  "finalProject": {
+    "title": "Client-ready visual identity challenge",
+    "brief": "A fictional independent café is opening in a busy neighbourhood. It needs a recognisable identity that feels welcoming, works on a small phone screen and can be reproduced consistently on printed menus and promotional material. Create a system for a defined audience rather than designing only for personal taste.",
+    "deliverables": [
+      "A one-page client brief defining audience, message, competitors, constraints and success criteria.",
+      "A research board with at least three visual directions and a short rationale for the selected concept.",
+      "A logo concept, primary and supporting type choices, colour palette and basic spacing rules.",
+      "One promotional poster plus two social media layouts adapted to different content proportions.",
+      "A one-page brand guide showing correct use, contrast checks, clear space and examples of misuse.",
+      "A presentation explaining design decisions, feedback received and revisions made."
+    ],
+    "criteria": [
+      "The visual system communicates a clear message to the intended audience.",
+      "Typography, colour, hierarchy and layout remain readable and consistent.",
+      "The assets feel related without being identical copies.",
+      "The work is technically prepared for its intended digital or print use.",
+      "The presentation links decisions to the brief and acknowledges limitations."
+    ]
+  }
 }

@@ -1514,14 +1514,18 @@
             },
             {
               "type": "exercise",
-              "title": "Applied task: Launch planning and the founder pitch",
-              "intro": "Create a small piece of work that demonstrates milestones, measures and 90-day execution in a realistic situation.",
+              "title": "Build and defend a 90-day business launch plan",
+              "intro": "Choose a small business idea that could realistically operate in your community or online. Do not assume that enthusiasm proves demand. Build a plan that demonstrates who has the problem, why your offer is useful, how the business earns revenue and whether the numbers and operating plan are credible.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "A concise opportunity statement and target-customer profile supported by at least five discovery conversations or equivalent first-hand evidence.",
+                "A competitor comparison and value proposition that explains why a customer might choose the offer.",
+                "A business model showing customer segments, channels, key activities, resources, partners, revenue and cost structure.",
+                "A pricing worksheet showing variable cost, contribution per sale and break-even volume using clearly stated assumptions.",
+                "A simple 3-month cash-flow forecast with expected receipts, payments and a low-sales scenario.",
+                "A risk register, customer acquisition plan and 90-day roadmap with milestones, owners and measures.",
+                "A short founder pitch explaining what has been validated, what remains uncertain and the next test."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Review your work against the success criteria. Which assumptions remain untested, what feedback changed your approach, and what is the next realistic improvement?"
             },
             {
               "type": "check",
@@ -1547,5 +1551,25 @@
   "furtherLearning": [
     "Continue with related Boztik courses and free learning resources.",
     "Develop the final project with feedback, further practice and a portfolio review."
-  ]
+  ],
+  "finalProject": {
+    "title": "Build and defend a 90-day business launch plan",
+    "brief": "Choose a small business idea that could realistically operate in your community or online. Do not assume that enthusiasm proves demand. Build a plan that demonstrates who has the problem, why your offer is useful, how the business earns revenue and whether the numbers and operating plan are credible.",
+    "deliverables": [
+      "A concise opportunity statement and target-customer profile supported by at least five discovery conversations or equivalent first-hand evidence.",
+      "A competitor comparison and value proposition that explains why a customer might choose the offer.",
+      "A business model showing customer segments, channels, key activities, resources, partners, revenue and cost structure.",
+      "A pricing worksheet showing variable cost, contribution per sale and break-even volume using clearly stated assumptions.",
+      "A simple 3-month cash-flow forecast with expected receipts, payments and a low-sales scenario.",
+      "A risk register, customer acquisition plan and 90-day roadmap with milestones, owners and measures.",
+      "A short founder pitch explaining what has been validated, what remains uncertain and the next test."
+    ],
+    "criteria": [
+      "Customer evidence is separated from assumptions and opinions.",
+      "Pricing and break-even calculations are internally consistent.",
+      "Cash timing and operational constraints are considered, not only sales forecasts.",
+      "Risks have practical mitigations and clear review triggers.",
+      "The 90-day plan has measurable actions and realistic sequencing."
+    ]
+  }
 }

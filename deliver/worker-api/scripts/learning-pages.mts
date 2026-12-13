@@ -390,7 +390,7 @@ for (const c of catalogue) {
           <h1>${esc(c.title)}</h1>
           <p class="lh-lead" style="margin-top:14px">${esc(c.subtitle)}</p>
           <div class="lh-meta" style="margin-top:18px"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span><span class="lh-chip">${c.modules} modules · ${c.lessons} lessons</span></div>
-          <div class="lh-btnrow" style="margin-top:24px"><button class="lh-btn lh-btn--primary" type="button" id="start-btn" data-course="${c.slug}">Start this course — free</button><a class="lh-btn" href="#syllabus">See the syllabus</a></div>
+          <div class="lh-btnrow" style="margin-top:24px"><button class="lh-btn lh-btn--primary" type="button" id="start-btn" data-course="${c.slug}">Start this course — free</button><a class="lh-btn" href="#syllabus">See the syllabus</a>${course.finalProject ? `<a class="lh-btn" href="#final-project">View final challenge</a>` : ""}</div>
           <div id="progress-slot" style="margin-top:18px;max-width:420px"></div>
         </div>
         <img class="lh-hero__art" src="/learning/assets/img/course-${ILLUSTRATION[c.slug]}.svg" alt="" width="800" height="450">
@@ -405,6 +405,7 @@ for (const c of catalogue) {
         <div class="lh-syllabus" id="syllabus"><h2 style="margin-bottom:16px">Syllabus</h2>
           ${course.modules.map((m: any, i: number) => `<details${i === 0 ? " open" : ""}><summary><span class="n">${i + 1}</span>${esc(m.title)}</summary><ul>${m.lessons.map((l: any) => `<li>${esc(l.title)} <span style="opacity:.6">· ${l.minutes} min</span></li>`).join("")}</ul></details>`).join("\n          ")}
         </div>
+        ${course.finalProject && Array.isArray(course.finalProject.deliverables) && Array.isArray(course.finalProject.criteria) ? `<section class="lh-panel lh-panel--neon" id="final-project"><span class="lh-eyebrow">Your practical capstone</span><h2 style="margin:10px 0 12px">${esc(course.finalProject.title)}</h2><p class="lh-muted">${esc(course.finalProject.brief)}</p><h3 style="margin:20px 0 10px">What to submit</h3><ul class="lh-outcomes" style="grid-template-columns:1fr">${course.finalProject.deliverables.map((item: string) => `<li>${esc(item)}</li>`).join("")}</ul><h3 style="margin:20px 0 10px">How to judge your work</h3><ul class="lh-outcomes" style="grid-template-columns:1fr">${course.finalProject.criteria.map((item: string) => `<li>${esc(item)}</li>`).join("")}</ul></section>` : ""}
         <div><h2 style="margin-bottom:12px">What to learn next</h2><ul class="lh-outcomes" style="grid-template-columns:1fr">${course.furtherLearning.map((o: string) => `<li>${esc(o)}</li>`).join("")}</ul></div>
       </div>
       <aside class="lh-course-aside" aria-label="Course details">
