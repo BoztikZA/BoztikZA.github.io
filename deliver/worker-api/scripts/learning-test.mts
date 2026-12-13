@@ -86,8 +86,7 @@ async function passCourse(slug = AI, learner?: { token: string }) {
   const id = start.data.attempt.attemptId as string;
   const rules = getCourse(slug);
   const questionTotal = rules.questionsPerAttempt ?? rules.questionCount;
-  const correctNeeded = Math.ceil(questionTotal * rules.passMark / 100);
-  const body: any = { answers: answersWith(id, slug, correctNeeded) };
+  const body: any = { answers: answersWith(id, slug, questionTotal) };
   if (slug === DATA) body.practical = Object.fromEntries(Object.entries(buildPractical(dbAttempt(id).practical_seed).answers).map(([k, v]) => [k, String(v)]));
   const sub = await call("POST", `/api/learning/attempts/${id}/submit`, { token: l.token, body });
   assert.equal(sub.status, 200, JSON.stringify(sub.data));
@@ -198,9 +197,9 @@ await test("marking uses the stored shuffle and enforces the minimum whole-quest
   const rFail = await call("POST", `/api/learning/attempts/${id2}/submit`, { token: l.token, body: { answers: answersWith(id2, AI, needed - 1) } });
   assert.equal(rFail.data.result.passed, false);
   assert.ok(rFail.data.result.written.percent < rules.passMark, "a failing score must never display as the pass mark");
-  const mods = r20.data.result.modules;
+  const mods = rFail.data.result.modules;
   assert.equal(Object.keys(mods).length, 10);
-  assert.ok(!JSON.stringify(r20.data).includes("explain"));
+  assert.ok(!JSON.stringify(rFail.data).includes("explain"));
   // blank submission scores zero and fails; malformed ones are rejected
   const s3 = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
   assert.equal((await call("POST", `/api/learning/attempts/${s3.data.attempt.attemptId}/submit`, { token: l.token, body: { answers: { "ai-01": [99] } } })).status, 400);
