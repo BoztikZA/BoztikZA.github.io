@@ -144,7 +144,7 @@ function card(c: any): string {
   return `<article class="lh-card" data-course="${c.slug}">
         <img class="lh-card__img" src="/learning/assets/img/course-${ILLUSTRATION[c.slug] ?? "ai"}.svg" alt="" width="800" height="450" loading="lazy">
         <div class="lh-card__body">
-          <div class="lh-meta"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span></div>
+          <div class="lh-meta"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip lh-chip--extensive">Extensive course</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span></div>
           <h3 class="lh-card__title"><a href="/learning/courses/${c.slug}/">${esc(c.title)}</a></h3>
           <p class="lh-muted">${esc(c.summary)}</p>
           <div data-progress></div>
