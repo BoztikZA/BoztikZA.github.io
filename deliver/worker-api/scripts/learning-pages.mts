@@ -91,7 +91,7 @@ function page(o: Omit<PageOpts, "jsonld"> & { jsonld?: unknown[] }): string {
   // Keep small generated catalogue statistics readable without changing editorial body hashes.
   const body = o.body
     .replace(`<strong>${catalogue.length}</strong>launch courses`, `<strong>${catalogue.length}</strong> launch courses`)
-    .replace(/(\\d+) course available/g, (_, count) => `${count} course${count === "1" ? "" : "s"} available`);
+    .replace(/(\d+) course available/g, (_, count) => `${count} course${count === "1" ? "" : "s"} available`);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
