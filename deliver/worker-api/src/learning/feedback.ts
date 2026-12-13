@@ -172,7 +172,8 @@ export async function handleLearningFeedbackAdmin(request: Request, path: string
     if (b && c === "update" && method === "POST") {
       requireJson(request);
       const body = await readJson(request, 1024);
-      const status = ["considering", "planned", "declined"].includes(body.status) ? body.status : null;
+      const requestedStatus = typeof body.status === "string" ? body.status : "";
+      const status: "considering" | "planned" | "declined" | null = ["considering", "planned", "declined"].includes(requestedStatus) ? requestedStatus as "considering" | "planned" | "declined" : null;
       if (!status) throw new HttpError(400, "invalid_status", "Choose considering, planned or declined.");
       const note = typeof body.note === "string" ? body.note.trim().slice(0, 300) : "";
       const now = nowSec();
