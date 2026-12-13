@@ -64,6 +64,14 @@
         "title": "Campaign performance report",
         "description": "A one-page report with calculated metrics, a margin check, caveats and next actions, with invented data labelled fictional."
       }
+    ],
+    "criteria": [
+      "Objectives connect to a business outcome and include a baseline, target and time period.",
+      "Audience choices and content decisions are supported by evidence rather than assumptions.",
+      "Posts are accurate, accessible, appropriately disclosed and include a clear next action.",
+      "SEO and platform recommendations avoid ranking guarantees and respect current guidance.",
+      "Performance calculations use correct denominators and explain their limitations.",
+      "Recommendations identify a specific test, measure, owner and review date."
     ]
   },
   "modules": [

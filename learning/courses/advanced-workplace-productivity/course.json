@@ -56,6 +56,14 @@
         "title": "Progress tracking report",
         "description": "A one-page report with calculated measures, status, risks and decisions needed."
       }
+    ],
+    "criteria": [
+      "Every deliverable is usable by another colleague without relying on undocumented knowledge.",
+      "Tasks have clear owners, dates, priorities and definitions of done.",
+      "The schedule includes realistic focus time, admin windows and contingency capacity.",
+      "Documents use consistent naming, version control and appropriate access permissions.",
+      "The report uses correctly calculated measures and identifies decisions, risks and owners.",
+      "The system includes a simple review rhythm so it can be maintained after launch."
     ]
   },
   "modules": [

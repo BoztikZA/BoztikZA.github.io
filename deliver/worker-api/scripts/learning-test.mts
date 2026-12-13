@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import worker from "../src/index.ts";
 import { createSession } from "../src/lib/auth.ts";
 import { bankFor } from "../src/learning/exam.ts";
-import { hashLearningEmail, throttleCount } from "../src/learning/core.ts";
+import { getCourse, hashLearningEmail, throttleCount } from "../src/learning/core.ts";
 import { buildPractical } from "../src/learning/practical-data.ts";
 import { computeUsage } from "../src/learning/usage.ts";
 import { cleanupLearningEmailRecords } from "../src/scheduled.ts";
@@ -84,7 +84,9 @@ async function passCourse(slug = AI, learner?: { token: string }) {
   const start = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
   assert.equal(start.status, 200, JSON.stringify(start.data));
   const id = start.data.attempt.attemptId as string;
-  const body: any = { answers: answersWith(id, slug, 30) };
+  const rules = getCourse(slug);
+  const questionTotal = rules.questionsPerAttempt ?? rules.questionCount;
+  const body: any = { answers: answersWith(id, slug, questionTotal) };
   if (slug === DATA) body.practical = Object.fromEntries(Object.entries(buildPractical(dbAttempt(id).practical_seed).answers).map(([k, v]) => [k, String(v)]));
   const sub = await call("POST", `/api/learning/attempts/${id}/submit`, { token: l.token, body });
   assert.equal(sub.status, 200, JSON.stringify(sub.data));
@@ -159,7 +161,16 @@ await test("exam delivery never exposes answers; shuffle is stable on resume", a
   const l = await enrol(); await completeAll(l.token, AI);
   const a = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
   const text = JSON.stringify(a.data);
-  assert.equal(a.data.attempt.questions.length, 30);
+  const rules = getCourse(AI);
+  const expectedQuestions = rules.questionsPerAttempt ?? rules.questionCount;
+  assert.equal(a.data.attempt.questions.length, expectedQuestions);
+  const perModule = new Map<string, number>();
+  for (const q of a.data.attempt.questions) {
+    const moduleId = bankFor(AI).find((x) => x.id === q.id)!.module;
+    perModule.set(moduleId, (perModule.get(moduleId) ?? 0) + 1);
+  }
+  assert.equal(perModule.size, 10, "the random sample must cover every module");
+  assert.ok([...perModule.values()].every((n) => n === 2 || n === 3), "each module contributes two or three questions");
   assert.ok(!/"correct"|"explain"/.test(text));
   for (const q of bankFor(AI)) assert.ok(!text.includes(q.explain), "explanations must not be sent");
   const again = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
@@ -167,24 +178,28 @@ await test("exam delivery never exposes answers; shuffle is stable on resume", a
   assert.deepEqual(again.data.attempt.questions.map((q: any) => q.id), a.data.attempt.questions.map((q: any) => q.id));
 });
 
-await test("marking uses the stored shuffle; pass mark is exact (70% passes, 66.7% fails)", async () => {
+await test("marking uses the stored shuffle and enforces the minimum whole-question pass threshold", async () => {
   const l = await enrol(); await completeAll(l.token, AI);
   const start = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
   const id = start.data.attempt.attemptId;
-  const r21 = await call("POST", `/api/learning/attempts/${id}/submit`, { token: l.token, body: { answers: answersWith(id, AI, 21) } });
-  assert.equal(r21.data.result.written.correct, 21);
-  assert.equal(r21.data.result.passed, true);
-  assert.equal(r21.data.result.written.percent, 70);
+  const rules = getCourse(AI);
+  const total = rules.questionsPerAttempt ?? rules.questionCount;
+  const needed = Math.ceil(total * rules.passMark / 100);
+  const rPass = await call("POST", `/api/learning/attempts/${id}/submit`, { token: l.token, body: { answers: answersWith(id, AI, needed) } });
+  assert.equal(rPass.data.result.written.correct, needed);
+  assert.equal(rPass.data.result.passed, true);
+  assert.ok(rPass.data.result.written.percent >= rules.passMark);
   assert.equal((await call("POST", `/api/learning/attempts/${id}/submit`, { token: l.token, body: { answers: {} } })).status, 409, "no double submission");
   const s2 = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
   const id2 = s2.data.attempt.attemptId;
   assert.notEqual(id2, id, "retake allowed");
-  const r20 = await call("POST", `/api/learning/attempts/${id2}/submit`, { token: l.token, body: { answers: answersWith(id2, AI, 20) } });
-  assert.equal(r20.data.result.passed, false);
-  assert.ok(r20.data.result.written.percent < 70, "a failing score must never display as the pass mark");
-  const mods = r20.data.result.modules;
+  assert.notDeepEqual(s2.data.attempt.questions.map((q: any) => q.id), start.data.attempt.questions.map((q: any) => q.id), "a new attempt should draw a new question sample");
+  const rFail = await call("POST", `/api/learning/attempts/${id2}/submit`, { token: l.token, body: { answers: answersWith(id2, AI, needed - 1) } });
+  assert.equal(rFail.data.result.passed, false);
+  assert.ok(rFail.data.result.written.percent < rules.passMark, "a failing score must never display as the pass mark");
+  const mods = rFail.data.result.modules;
   assert.equal(Object.keys(mods).length, 10);
-  assert.ok(!JSON.stringify(r20.data).includes("explain"));
+  assert.ok(!JSON.stringify(rFail.data).includes("explain"));
   // blank submission scores zero and fails; malformed ones are rejected
   const s3 = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
   assert.equal((await call("POST", `/api/learning/attempts/${s3.data.attempt.attemptId}/submit`, { token: l.token, body: { answers: { "ai-01": [99] } } })).status, 400);

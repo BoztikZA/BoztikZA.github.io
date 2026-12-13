@@ -144,7 +144,7 @@ function card(c: any): string {
   return `<article class="lh-card" data-course="${c.slug}">
         <img class="lh-card__img" src="/learning/assets/img/course-${ILLUSTRATION[c.slug] ?? "ai"}.svg" alt="" width="800" height="450" loading="lazy">
         <div class="lh-card__body">
-          <div class="lh-meta"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span></div>
+          <div class="lh-meta"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip lh-chip--extensive">Extensive course</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span></div>
           <h3 class="lh-card__title"><a href="/learning/courses/${c.slug}/">${esc(c.title)}</a></h3>
           <p class="lh-muted">${esc(c.summary)}</p>
           <div data-progress></div>
@@ -393,7 +393,7 @@ for (const c of catalogue) {
           <p class="lh-crumbs"><a href="/index.html">Boztik</a> / <a href="/learning/">Learning Hub</a> / ${esc(CATEGORY_TEXT[c.category]!.name)}</p>
           <h1>${esc(c.title)}</h1>
           <p class="lh-lead" style="margin-top:14px">${esc(c.subtitle)}</p>
-          <div class="lh-meta" style="margin-top:18px"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span><span class="lh-chip">${c.modules} modules · ${c.lessons} lessons</span></div>
+          <div class="lh-meta" style="margin-top:18px"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip lh-chip--extensive">Extensive course</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span><span class="lh-chip">${c.modules} modules · ${c.lessons} lessons</span></div>
           <div class="lh-btnrow" style="margin-top:24px"><button class="lh-btn lh-btn--primary" type="button" id="start-btn" data-course="${c.slug}">Start this course — free</button><a class="lh-btn" href="#syllabus">See the syllabus</a>${course.finalProject ? `<a class="lh-btn" href="#final-project">View final challenge</a>` : ""}</div>
           <div id="progress-slot" style="margin-top:18px;max-width:420px"></div>
         </div>
@@ -409,13 +409,13 @@ for (const c of catalogue) {
         <div class="lh-syllabus" id="syllabus"><h2 style="margin-bottom:16px">Syllabus</h2>
           ${course.modules.map((m: any, i: number) => `<details${i === 0 ? " open" : ""}><summary><span class="n">${i + 1}</span>${esc(m.title)}</summary><ul>${m.lessons.map((l: any) => `<li>${esc(l.title)} <span style="opacity:.6">· ${l.minutes} min</span></li>`).join("")}</ul></details>`).join("\n          ")}
         </div>
-        ${course.finalProject && Array.isArray(course.finalProject.deliverables) && Array.isArray(course.finalProject.criteria) ? `<section class="lh-panel lh-panel--neon" id="final-project"><span class="lh-eyebrow">Your practical capstone</span><h2 style="margin:10px 0 12px">${esc(course.finalProject.title)}</h2><p class="lh-muted">${esc(course.finalProject.brief)}</p><h3 style="margin:20px 0 10px">What to submit</h3><ul class="lh-outcomes" style="grid-template-columns:1fr">${course.finalProject.deliverables.map((item: string) => `<li>${esc(item)}</li>`).join("")}</ul><h3 style="margin:20px 0 10px">How to judge your work</h3><ul class="lh-outcomes" style="grid-template-columns:1fr">${course.finalProject.criteria.map((item: string) => `<li>${esc(item)}</li>`).join("")}</ul></section>` : ""}
+        ${course.finalProject && Array.isArray(course.finalProject.deliverables) && Array.isArray(course.finalProject.criteria) ? `<section class="lh-panel lh-panel--neon" id="final-project"><span class="lh-eyebrow">Your practical capstone</span><h2 style="margin:10px 0 12px">${esc(course.finalProject.title)}</h2><p class="lh-muted">${esc(course.finalProject.brief ?? course.finalProject.summary ?? "")}</p><h3 style="margin:20px 0 10px">What to submit</h3><ul class="lh-outcomes" style="grid-template-columns:1fr">${course.finalProject.deliverables.map((item: any) => `<li>${typeof item === "string" ? esc(item) : `<strong>${esc(item.title ?? "Deliverable")}</strong>${item.description ? ` — ${esc(item.description)}` : ""}`}</li>`).join("")}</ul><h3 style="margin:20px 0 10px">How to judge your work</h3><ul class="lh-outcomes" style="grid-template-columns:1fr">${course.finalProject.criteria.map((item: string) => `<li>${esc(item)}</li>`).join("")}</ul></section>` : ""}
         <div><h2 style="margin-bottom:12px">What to learn next</h2><ul class="lh-outcomes" style="grid-template-columns:1fr">${course.furtherLearning.map((o: string) => `<li>${esc(o)}</li>`).join("")}</ul></div>
       </div>
       <aside class="lh-course-aside" aria-label="Course details">
         <div class="lh-panel lh-panel--neon">
           <h3 style="margin-bottom:12px">Assessment and certificate</h3>
-          <dl class="lh-dl"><dt>Written exam</dt><dd>${c.questionCount} questions</dd><dt>Pass mark</dt><dd>${c.passMark}%</dd>${c.practicalPassMark != null ? `<dt>Practical</dt><dd>8 tasks · ${c.practicalPassMark}% to pass</dd>` : ""}<dt>Retakes</dt><dd>Allowed</dd><dt>Certificate</dt><dd>On passing</dd></dl>
+          <dl class="lh-dl"><dt>Written exam</dt><dd>${c.questionsPerAttempt ? `${c.questionsPerAttempt} questions per attempt` : `${c.questionCount} questions`}</dd>${c.questionsPerAttempt ? `<dt>Question bank</dt><dd>${c.questionCount} questions · random balanced draw</dd>` : ""}<dt>Pass mark</dt><dd>${c.passMark}%</dd>${c.practicalPassMark != null ? `<dt>Practical</dt><dd>8 tasks · ${c.practicalPassMark}% to pass</dd>` : ""}<dt>Retakes</dt><dd>Allowed</dd><dt>Certificate</dt><dd>On passing</dd></dl>
           <p class="lh-muted" style="margin-top:12px;font-size:.92rem">The assessment unlocks when you finish every lesson. It is marked on our server and your certificate is never locked behind a payment.</p>
         </div>
         <div class="lh-panel" id="share-slot"><h3 style="margin-bottom:12px">Learn together</h3></div>

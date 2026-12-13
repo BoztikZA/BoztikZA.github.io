@@ -2807,5 +2807,25 @@
     "Read your school's, employer's or industry body's current guidance on AI use and keep your personal policy up to date.",
     "Explore a free course on data basics or spreadsheets to check AI-generated numbers more confidently.",
     "Try a digital safety course to sharpen your instincts about scams, deepfakes and account security."
-  ]
+  ],
+  "finalProject": {
+    "title": "A tested AI workflow for a real task",
+    "brief": "Choose a recurring task from work, study, freelancing or a small business. Design and test a workflow that uses AI only where it adds value, protects information and keeps a person responsible for the final result. Use fictional or properly sanitised information when testing public tools.",
+    "deliverables": [
+      "A task map showing the current process, time required and the steps that may or may not benefit from AI.",
+      "A reusable prompt template with context, task, audience, output format, constraints and placeholders.",
+      "A source-checking and output-review checklist that covers facts, calculations, tone, privacy and unsupported claims.",
+      "A safe-use note identifying information that must never be entered into an unapproved tool and when AI use should be disclosed.",
+      "A worked example showing the original input, AI-assisted draft, corrections made and final human-approved result.",
+      "A short before-and-after evaluation that records time saved, error types, correction effort and whether the result was genuinely better."
+    ],
+    "criteria": [
+      "The workflow solves a clearly defined task rather than using AI for its own sake.",
+      "The prompt provides enough context and constraints to produce a useful, repeatable draft.",
+      "Facts and important claims are independently checked against suitable sources.",
+      "Sensitive information, copyright, likeness and disclosure risks are handled responsibly.",
+      "A human review point remains before any external action or commitment.",
+      "The evaluation considers quality and risk as well as speed."
+    ]
+  }
 }

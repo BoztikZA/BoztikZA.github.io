@@ -2961,5 +2961,26 @@
     "Learn the basics of networking so you understand what your router and Wi-Fi are really doing",
     "Explore privacy and data-protection fundamentals, including how your own country's data-protection law applies to businesses",
     "Follow your bank's and your government's official scam-awareness pages to keep up with new fraud tricks"
-  ]
+  ],
+  "finalProject": {
+    "title": "A practical 30-day personal or small-business security improvement plan",
+    "brief": "Carry out a defensive review of accounts, devices and important information that you own or are authorised to assess. Do not test other people's systems. Turn the findings into a prioritised improvement plan and an incident-response reference that you can actually use.",
+    "deliverables": [
+      "An asset inventory covering important accounts, devices, data and recovery methods without recording passwords or secret codes in the document.",
+      "A risk register that scores likelihood and impact, explains the exposure and identifies the first practical control for each high-priority risk.",
+      "An account protection checklist covering unique passwords, password-manager use, multi-factor authentication and recovery-code storage.",
+      "A backup and update plan that identifies what is backed up, how restoration is checked and who is responsible.",
+      "A safe-sharing and privacy checklist for personal or customer information, including access limits and retention.",
+      "A one-page incident card with trusted contacts and first actions for a lost device, suspected phishing, account takeover and suspected ransomware.",
+      "A 30-day action schedule with owners, completion evidence and a review date."
+    ],
+    "criteria": [
+      "The review stays within systems and accounts the learner owns or is authorised to assess.",
+      "Risks are prioritised by realistic likelihood and impact, not by fear or guesswork.",
+      "Controls are specific, achievable and matched to the identified risks.",
+      "Recovery and backup arrangements are considered, not just prevention.",
+      "The incident card gives safe first steps and relies on trusted contact channels.",
+      "The plan includes dates and evidence that improvements were completed."
+    ]
+  }
 }

@@ -14,7 +14,8 @@
       "minutes": 302,
       "passMark": 70,
       "practicalPassMark": null,
-      "questionCount": 30
+      "questionCount": 30,
+      "questionsPerAttempt": 25
     },
     {
       "slug": "cybersecurity-digital-safety",
@@ -29,7 +30,8 @@
       "minutes": 303,
       "passMark": 70,
       "practicalPassMark": null,
-      "questionCount": 30
+      "questionCount": 30,
+      "questionsPerAttempt": 25
     },
     {
       "slug": "data-analysis-spreadsheets",
@@ -44,7 +46,8 @@
       "minutes": 260,
       "passMark": 75,
       "practicalPassMark": 75,
-      "questionCount": 30
+      "questionCount": 30,
+      "questionsPerAttempt": 25
     },
     {
       "slug": "advanced-workplace-productivity",
