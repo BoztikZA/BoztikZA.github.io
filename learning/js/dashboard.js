@@ -53,7 +53,7 @@ function reviewsSection(passedCourses, all, reviewByCourse, certificates) {
   const cards = passedCourses.map((progress) => {
     const course = all.find((x) => x.slug === progress.courseSlug);
     const existing = reviewByCourse.get(progress.courseSlug);
-    if (existing) {
+    if (existing && !["rejected", "withdrawn"].includes(existing.status)) {
       const statusText = existing.status === "approved" ? "Approved and published" :
         existing.status === "rejected" ? "Reviewed by Boztik" :
         existing.status === "withdrawn" ? "Publication withdrawn" :
