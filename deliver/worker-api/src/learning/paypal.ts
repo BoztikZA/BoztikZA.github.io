@@ -25,8 +25,9 @@ export function paypalConfig(env: Env): PaypalConfig {
   return { enabled: missing.length === 0, env: mode, base: mode === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com", missing };
 }
 
-export function publicContributionConfig(env: Env): { enabled: boolean; currency: "USD"; presetsCents: readonly number[]; minCents: number; maxCents: number } {
-  return { enabled: paypalConfig(env).enabled, currency: "USD", presetsCents: PRESET_CONTRIBUTIONS_CENTS, minCents: MIN_CONTRIBUTION_CENTS, maxCents: MAX_CONTRIBUTION_CENTS };
+export function publicContributionConfig(env: Env): { enabled: boolean; publicCheckoutEnabled: boolean; currency: "USD"; presetsCents: readonly number[]; minCents: number; maxCents: number } {
+  const enabled = paypalConfig(env).enabled;
+  return { enabled, publicCheckoutEnabled: enabled, currency: "USD", presetsCents: PRESET_CONTRIBUTIONS_CENTS, minCents: MIN_CONTRIBUTION_CENTS, maxCents: MAX_CONTRIBUTION_CENTS };
 }
 
 const PAYPAL_TIMEOUT_MS = 10_000;
