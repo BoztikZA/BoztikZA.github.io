@@ -1,15 +1,18 @@
 {
   "practical-ai-productivity": {
     "passMark": 70,
-    "practicalPassMark": null
+    "practicalPassMark": null,
+    "questionsPerAttempt": 25
   },
   "cybersecurity-digital-safety": {
     "passMark": 70,
-    "practicalPassMark": null
+    "practicalPassMark": null,
+    "questionsPerAttempt": 25
   },
   "data-analysis-spreadsheets": {
     "passMark": 75,
-    "practicalPassMark": 75
+    "practicalPassMark": 75,
+    "questionsPerAttempt": 25
   },
   "advanced-workplace-productivity": {
     "passMark": 70,
