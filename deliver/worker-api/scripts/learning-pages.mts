@@ -86,7 +86,7 @@ const FOOTER = `<footer>
 function page(o: Omit<PageOpts, "jsonld"> & { jsonld?: unknown[] }): string {
   const canonical = `${ORIGIN}${o.path}`;
   const og = o.ogImage ?? `${ORIGIN}/images/boztik-og.png`;
-  const assetVersion = o.path === "/learning/" || o.path === "/learning/thanks/" ? "20261213b" : V;
+  const assetVersion = o.path === "/learning/" ? "20261213c" : o.path === "/learning/thanks/" ? "20261213b" : V;
   const index = (o.robots ?? "index") === "index";
   return `<!DOCTYPE html>
 <html lang="en">

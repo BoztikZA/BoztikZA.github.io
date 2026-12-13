@@ -812,6 +812,8 @@ await test("anonymous homepage contributions use verified PayPal checkout and pu
   const realFetch = globalThis.fetch;
   globalThis.fetch = paypalStub();
   try {
+    const config = await call("GET", "/api/learning/config");
+    assert.equal(config.data.contributions.publicCheckoutEnabled, true, "Worker advertises the public checkout only when its code is deployed and PayPal is configured");
     const forbidden = await call("POST", "/api/learning/contributions/public", { origin: "https://evil.example", body: { amountCents: 500 } });
     assert.equal(forbidden.status, 403, "foreign origins cannot start a public checkout");
     const invalid = await call("POST", "/api/learning/contributions/public", { body: { amountCents: 499 } });
