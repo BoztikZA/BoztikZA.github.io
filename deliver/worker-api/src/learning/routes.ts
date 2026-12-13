@@ -102,9 +102,11 @@ export async function handleLearning(request: Request, path: string, env: Env): 
 
     if (a === "config" && method === "GET") {
       checkPublicRate(request, env, "learn-cfg");
+      const feedbackTables = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('learning_reviews', 'learning_course_requests')").all<{ name: string }>();
+      const feedbackEnabled = (feedbackTables.results ?? []).length === 2;
       return json({
         ok: true,
-        feedbackEnabled: true,
+        feedbackEnabled,
         contributions: publicContributionConfig(env),
         courses: listCourses().map((x) => ({ slug: x.slug, title: x.title, category: x.category, passMark: x.passMark, practicalPassMark: x.practicalPassMark, questionCount: x.questionCount, lessonCount: x.lessonIds.length })),
       });
