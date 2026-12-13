@@ -159,6 +159,54 @@
       </div>
     </section>
 
+    <section class="lh-section" id="learner-voices" hidden aria-labelledby="learner-voices-title">
+      <div class="lh-wrap">
+        <span class="lh-eyebrow">Learner voices</span>
+        <h2 class="bz-section-title" id="learner-voices-title" style="margin:10px 0 8px">What learners are saying</h2>
+        <p class="lh-lead" id="learner-voices-summary" style="margin-bottom:24px">Feedback from learners who have completed a Boztik course. Reviews are voluntary and appear only after the learner gives permission and Boztik moderates the submission.</p>
+        <div class="lh-grid lh-grid--2" id="learner-voices-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="lh-section" id="course-ideas" style="padding-top:0">
+      <div class="lh-wrap lh-split">
+        <div>
+          <span class="lh-eyebrow">Help shape what comes next</span>
+          <h2 class="bz-section-title" style="margin:10px 0 12px">What would you like to learn?</h2>
+          <p class="lh-muted">Have a practical skill, subject or course idea in mind? Tell us what would be useful. Suggestions are sent privately to the Boztik Learning team and are kept separate from public learner reviews and testimonials.</p>
+          <p class="lh-muted" style="margin-top:12px">We consider suggestions when planning future courses. Sending an idea does not guarantee that a course will be created or that we can reply individually.</p>
+        </div>
+        <form id="course-idea-form" class="lh-panel" style="display:grid;gap:14px">
+          <div class="lh-field">
+            <label for="course-idea">Course or topic you would like to see</label>
+            <input id="course-idea" name="suggestion" type="text" minlength="3" maxlength="100" required placeholder="e.g. Excel dashboards for small businesses">
+          </div>
+          <div class="lh-field">
+            <label for="course-idea-category">Category (optional)</label>
+            <select id="course-idea-category" name="category">
+              <option value="">Choose a category</option>
+              <option value="ai-emerging-technology">AI &amp; Emerging Technology</option>
+              <option value="cybersecurity-digital-safety">Cybersecurity &amp; Digital Safety</option>
+              <option value="data-analytics">Data &amp; Analytics</option>
+              <option value="computer-digital-skills">Computer &amp; Digital Skills</option>
+              <option value="design-creativity">Design &amp; Creativity</option>
+              <option value="business-entrepreneurship">Business &amp; Entrepreneurship</option>
+              <option value="programming-development">Programming &amp; Development</option>
+              <option value="career-professional-skills">Career &amp; Professional Skills</option>
+            </select>
+          </div>
+          <div class="lh-field">
+            <label for="course-idea-reason">What would you want to learn? (optional)</label>
+            <textarea id="course-idea-reason" name="reason" rows="3" maxlength="500" placeholder="A sentence or two about the skills or practical problem this course should cover."></textarea>
+          </div>
+          <div class="lh-sr" aria-hidden="true"><label for="course-idea-website">Leave this field empty</label><input id="course-idea-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <p id="course-idea-status" class="lh-muted" role="status" aria-live="polite"></p>
+          <button class="lh-btn lh-btn--primary" type="submit">Send course idea</button>
+          <p class="lh-contrib__fine">Please do not include private, sensitive or confidential information.</p>
+        </form>
+      </div>
+    </section>
+
     <section class="lh-section" id="categories" style="padding-top:0">
       <div class="lh-wrap">
         <span class="lh-eyebrow">Categories</span>
