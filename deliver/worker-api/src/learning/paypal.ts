@@ -71,7 +71,7 @@ export function parseAmountCents(input: unknown): number {
 
 const PAYPAL_HOSTS = new Set(["www.paypal.com", "www.sandbox.paypal.com"]);
 
-export async function createContribution(env: Env, learner: Learner, body: { amountCents?: unknown; courseSlug?: unknown }): Promise<{ contributionId: string; approveUrl: string }> {
+export async function createContribution(env: Env, learner: Learner | null, body: { amountCents?: unknown; courseSlug?: unknown }): Promise<{ contributionId: string; approveUrl: string }> {
   const cfg = paypalConfig(env);
   if (!cfg.enabled) throw new HttpError(503, "contributions_unavailable", "Contributions are not switched on yet. Thank you for the thought — your certificate does not depend on this.");
   const amount = parseAmountCents(body.amountCents);
@@ -89,7 +89,7 @@ export async function createContribution(env: Env, learner: Learner, body: { amo
         paypal: {
           experience_context: {
             brand_name: "Boztik Learning", user_action: "PAY_NOW", shipping_preference: "NO_SHIPPING", landing_page: "LOGIN",
-            return_url: `${origin}/learning/thanks/?c=${id}`, cancel_url: `${origin}/learning/thanks/?c=${id}&cancelled=1`,
+            return_url: `${origin}/learning/thanks/?c=${id}${learner ? "" : "&public=1"}`, cancel_url: `${origin}/learning/thanks/?c=${id}&cancelled=1${learner ? "" : "&public=1"}`,
           },
         },
       },
@@ -105,7 +105,7 @@ export async function createContribution(env: Env, learner: Learner, body: { amo
   await env.DB.prepare(
     `INSERT INTO learning_contributions (id, learner_id, course_slug, amount_cents, currency, paypal_order_id, paypal_env, status, created_at, updated_at)
      VALUES (?1, ?2, ?3, ?4, 'USD', ?5, ?6, 'created', ?7, ?7)`,
-  ).bind(id, learner.id, slug, amount, order.id, cfg.env, now).run();
+  ).bind(id, learner?.id ?? null, slug, amount, order.id, cfg.env, now).run();
   return { contributionId: id, approveUrl: link };
 }
 
@@ -113,6 +113,15 @@ export async function createContribution(env: Env, learner: Learner, body: { amo
 export async function contributionStatus(env: Env, learner: Learner, id: string): Promise<{ status: string; amountCents: number }> {
   if (!/^[a-z0-9]{16}$/.test(id)) throw new HttpError(404, "contribution_not_found", "Contribution not found.");
   const row = await env.DB.prepare("SELECT status, amount_cents FROM learning_contributions WHERE id = ? AND learner_id = ?").bind(id, learner.id).first<{ status: string; amount_cents: number }>();
+  if (!row) throw new HttpError(404, "contribution_not_found", "Contribution not found.");
+  return { status: row.status, amountCents: row.amount_cents };
+}
+
+/** Public status is available only for anonymous contributions. The 80-bit random id is a bearer capability. */
+export async function anonymousContributionStatus(env: Env, id: string): Promise<{ status: string; amountCents: number }> {
+  if (!/^[a-z0-9]{16}$/.test(id)) throw new HttpError(404, "contribution_not_found", "Contribution not found.");
+  const row = await env.DB.prepare("SELECT status, amount_cents FROM learning_contributions WHERE id = ? AND learner_id IS NULL")
+    .bind(id).first<{ status: string; amount_cents: number }>();
   if (!row) throw new HttpError(404, "contribution_not_found", "Contribution not found.");
   return { status: row.status, amountCents: row.amount_cents };
 }

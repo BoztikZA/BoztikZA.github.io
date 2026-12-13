@@ -86,6 +86,7 @@ const FOOTER = `<footer>
 function page(o: Omit<PageOpts, "jsonld"> & { jsonld?: unknown[] }): string {
   const canonical = `${ORIGIN}${o.path}`;
   const og = o.ogImage ?? `${ORIGIN}/images/boztik-og.png`;
+  const assetVersion = o.path === "/learning/" || o.path === "/learning/thanks/" ? "20261213b" : V;
   const index = (o.robots ?? "index") === "index";
   return `<!DOCTYPE html>
 <html lang="en">
@@ -117,7 +118,7 @@ function page(o: Omit<PageOpts, "jsonld"> & { jsonld?: unknown[] }): string {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles-premium.css?v=20261127a">
-  <link rel="stylesheet" href="/learning/learning.css?v=${V}">
+  <link rel="stylesheet" href="/learning/learning.css?v=${assetVersion}">
 ${(o.jsonld ?? []).map((j) => `  <script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
 <body class="lh${o.bodyClass ? " " + o.bodyClass : ""}">
@@ -127,7 +128,7 @@ ${o.body}
   </main>
   ${FOOTER}
 ${o.analytics ? `  <script defer src="/js/pageview.js?v=4"></script>\n` : ""}  <script src="/js/site.js?v=20261205-discover"></script>
-${o.script ? `  <script type="module" src="${o.script}?v=${V}"></script>\n` : ""}</body>
+${o.script ? `  <script type="module" src="${o.script}?v=${assetVersion}"></script>\n` : ""}</body>
 </html>
 `;
 }
@@ -184,6 +185,41 @@ add({
           <div class="lh-stats"><span><strong>${catalogue.length}</strong>launch courses</span><span><strong>100%</strong>free to learn</span><span><strong>Any device</strong>resume anywhere</span></div>
         </div>
         <img class="lh-hero__art" src="/learning/assets/img/completion.svg" alt="Steps rising towards a summit flag" width="400" height="220">
+      </div>
+    </section>
+
+    <section class="lh-section" id="learning-support" hidden aria-labelledby="learning-support-title">
+      <div class="lh-wrap">
+        <div class="lh-panel lh-panel--neon lh-contrib lh-contrib--home">
+          <div class="lh-split">
+            <div>
+              <span class="lh-eyebrow">Keep learning open</span>
+              <h2 class="bz-section-title" id="learning-support-title" style="margin:10px 0 12px">Help keep practical learning free for everyone.</h2>
+              <p class="lh-contrib__lead">Boztik Learning is free to use. If these courses or resources have been useful, you can optionally help cover hosting, improve existing lessons and develop new courses.</p>
+              <p class="lh-contrib__free">Every course, assessment and certificate stays free. Supporting Boztik is never a requirement.</p>
+              <p class="lh-contrib__fine">This is a voluntary contribution, not a charitable donation or a purchase. PayPal handles payment securely; Boztik never receives or stores your card details.</p>
+            </div>
+            <div>
+              <h3 class="lh-contrib__choice-title" id="learning-support-choice">Choose an amount (optional)</h3>
+              <div class="lh-amounts" id="learning-support-amounts" role="group" aria-labelledby="learning-support-choice">
+                <button class="lh-amount" type="button" data-contribution-amount="500" aria-pressed="false"><b>$5</b><small>Supporter</small></button>
+                <button class="lh-amount" type="button" data-contribution-amount="1000" aria-pressed="false"><b>$10</b><small>Learning advocate</small></button>
+                <button class="lh-amount" type="button" data-contribution-amount="1500" aria-pressed="false"><b>$15</b><small>Course builder</small></button>
+                <button class="lh-amount" type="button" data-contribution-amount="2000" aria-pressed="false"><b>$20</b><small>Generous supporter</small></button>
+              </div>
+              <div class="lh-field">
+                <label for="learning-support-custom">Or enter another amount in US dollars</label>
+                <input id="learning-support-custom" type="text" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="5 – 500" aria-describedby="learning-support-summary learning-support-error">
+              </div>
+              <p class="lh-contrib__summary" id="learning-support-summary" aria-live="polite">Choose an amount to continue. Supporting Boztik is entirely optional.</p>
+              <p class="lh-error" id="learning-support-error" role="alert"></p>
+              <div class="lh-btnrow" style="margin-top:12px">
+                <button class="lh-btn lh-btn--primary" id="learning-support-checkout" type="button">Continue securely with PayPal</button>
+              </div>
+              <p class="lh-contrib__fine">Payments are confirmed by PayPal's secure server notification. A return to this website alone does not count as payment.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

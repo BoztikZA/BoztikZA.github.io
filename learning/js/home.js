@@ -1,5 +1,6 @@
 // Learning homepage: learner progress, approved testimonials and private course suggestions.
 import { api, catalogue, courseCard, session, h, $, clear } from "./core.js";
+import { formatUsd, parseAmount } from "./support.js";
 
 async function loadLearnerVoices() {
   const section = $("#learner-voices"), list = $("#learner-voices-list"), summary = $("#learner-voices-summary");
@@ -18,6 +19,83 @@ async function loadLearnerVoices() {
     }));
     section.hidden = false;
   } catch { /* Public course content remains available if the feedback API is unavailable. */ }
+}
+
+function setupPublicContribution(config) {
+  const section = $("#learning-support");
+  if (!section || config?.enabled !== true) return;
+
+  const minCents = Number.isInteger(config.minCents) ? config.minCents : 500;
+  const maxCents = Number.isInteger(config.maxCents) ? config.maxCents : 50_000;
+  if (minCents < 500 || maxCents < minCents || maxCents > 50_000) return;
+
+  const limits = { minCents, maxCents };
+  const buttons = [...section.querySelectorAll("[data-contribution-amount]")];
+  const custom = $("#learning-support-custom", section);
+  const summary = $("#learning-support-summary", section);
+  const error = $("#learning-support-error", section);
+  const checkout = $("#learning-support-checkout", section);
+  if (!buttons.length || !custom || !summary || !error || !checkout) return;
+
+  const presets = Array.isArray(config.presetsCents) ? config.presetsCents : [];
+  buttons.forEach((button) => {
+    const cents = Number(button.dataset.contributionAmount);
+    const available = Number.isInteger(cents) && presets.includes(cents) && cents >= minCents && cents <= maxCents;
+    button.hidden = !available;
+    button.setAttribute("aria-pressed", "false");
+  });
+
+  let selected = null;
+  const current = () => custom.value.trim()
+    ? parseAmount(custom.value, limits)
+    : selected != null ? { ok: true, cents: selected } : { ok: false, message: "Choose an amount or enter a custom amount." };
+  const sync = () => buttons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(!custom.value.trim() && Number(button.dataset.contributionAmount) === selected));
+  });
+  const refresh = (showError = false) => {
+    const choice = current();
+    error.textContent = showError && !choice.ok ? choice.message : "";
+    if (showError && !choice.ok && custom.value.trim()) custom.setAttribute("aria-invalid", "true");
+    else custom.removeAttribute("aria-invalid");
+    summary.textContent = choice.ok
+      ? `Selected: ${formatUsd(choice.cents)} · secure PayPal checkout`
+      : "Choose an amount to continue. Supporting Boztik is entirely optional.";
+  };
+
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    selected = Number(button.dataset.contributionAmount);
+    custom.value = "";
+    sync(); refresh(); error.textContent = "";
+  }));
+  custom.addEventListener("input", () => {
+    selected = null; sync(); refresh();
+  });
+  custom.addEventListener("blur", () => { if (custom.value.trim()) refresh(true); });
+
+  checkout.addEventListener("click", async () => {
+    const choice = current();
+    refresh(true);
+    if (!choice.ok) return;
+    checkout.disabled = true;
+    checkout.textContent = "Connecting to PayPal…";
+    error.textContent = "";
+    try {
+      const result = await api("POST", "contributions/public", { amountCents: choice.cents }, { auth: false });
+      let destination;
+      try { destination = new URL(result.approveUrl); } catch { throw new Error("PayPal returned an invalid checkout link. Please try again later."); }
+      if (destination.protocol !== "https:" || !["www.paypal.com", "www.sandbox.paypal.com"].includes(destination.hostname)) {
+        throw new Error("PayPal returned an unexpected checkout destination. Please try again later.");
+      }
+      location.assign(destination.href);
+    } catch (e) {
+      error.textContent = e.message || "We could not start PayPal checkout. Please try again later.";
+      checkout.disabled = false;
+      checkout.textContent = "Continue securely with PayPal";
+    }
+  });
+
+  section.hidden = false;
+  refresh();
 }
 
 function setupCourseIdeas() {
@@ -46,6 +124,7 @@ function setupCourseIdeas() {
 
 (async function () {
   const feedbackConfig = await api("GET", "config", undefined, { auth: false }).catch(() => null);
+  setupPublicContribution(feedbackConfig?.contributions);
   if (feedbackConfig?.feedbackEnabled === true) {
     const ideas = $("#course-ideas"); if (ideas) ideas.hidden = false;
     setupCourseIdeas();

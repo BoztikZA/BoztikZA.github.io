@@ -807,6 +807,45 @@ function paypalStub(seen: (AbortSignal | undefined)[] = []) {
 }
 const hook = (id: string, type: string, resource: any) => call("POST", "/api/learning/paypal/webhook", { origin: null, headers: PAYPAL_HDR, body: { id, event_type: type, resource } });
 
+await test("anonymous homepage contributions use verified PayPal checkout and public status only for guest rows", async () => {
+  env = makeEnv(PAYPAL_TEST_ENV);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = paypalStub();
+  try {
+    const forbidden = await call("POST", "/api/learning/contributions/public", { origin: "https://evil.example", body: { amountCents: 500 } });
+    assert.equal(forbidden.status, 403, "foreign origins cannot start a public checkout");
+    const invalid = await call("POST", "/api/learning/contributions/public", { body: { amountCents: 499 } });
+    assert.equal(invalid.status, 400, "the public route enforces the same server-side minimum");
+
+    const created = await call("POST", "/api/learning/contributions/public", { body: { amountCents: 500 } });
+    assert.equal(created.status, 201, JSON.stringify(created.data));
+    const id = created.data.contributionId as string;
+    assert.match(id, /^[a-z0-9]{16}$/);
+    const row = env.DB.raw.prepare("SELECT learner_id, amount_cents, paypal_env, status FROM learning_contributions WHERE id = ?").get(id) as any;
+    assert.equal(row.learner_id, null, "homepage contributions do not create or attach learner records");
+    assert.equal(row.amount_cents, 500);
+    assert.equal(row.paypal_env, "sandbox");
+    assert.equal(row.status, "created");
+    assert.equal((await call("GET", `/api/learning/contributions/public/${id}`, { origin: null })).data.status, "created");
+
+    const learner = await enrol();
+    const privateContribution = await call("POST", "/api/learning/contributions", { token: learner.token, body: { amountCents: 500 } });
+    assert.equal(privateContribution.status, 201);
+    assert.equal((await call("GET", `/api/learning/contributions/public/${privateContribution.data.contributionId}`, { origin: null })).status, 404,
+      "public status lookup must not expose learner-linked contributions");
+
+    const completed = await hook("ANON-COMPLETE", "PAYMENT.CAPTURE.COMPLETED", {
+      id: "ANON-CAPTURE", custom_id: id, amount: { value: "5.00", currency_code: "USD" },
+    });
+    assert.equal(completed.status, 200);
+    const status = await call("GET", `/api/learning/contributions/public/${id}`, { origin: null });
+    assert.equal(status.status, 200);
+    assert.equal(status.data.status, "completed", "only the verified webhook changes the anonymous contribution to completed");
+    assert.equal(status.data.amountCents, 500);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+
 await test("PayPal requests carry a timeout and a hung call becomes a clean 502", async () => {
   env = makeEnv(PAYPAL_TEST_ENV);
   const realFetch = globalThis.fetch;
