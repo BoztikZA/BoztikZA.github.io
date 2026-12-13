@@ -142,7 +142,7 @@ export async function handleLearningFeedbackAdmin(request: Request, path: string
           WHERE (?1 = 'all' OR r.status = ?1)
           ORDER BY CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END, r.created_at DESC LIMIT 100`,
       ).bind(status).all();
-      return json({ ok: true, reviews: rows.results ?? [] });
+      return json({ ok: true, reviews: (rows.results ?? []).map((r: any) => ({ ...r, course_title: getCourse(r.course_slug).title })) });
     }
     if (b && (c === "approve" || c === "reject") && method === "POST") {
       requireJson(request);
