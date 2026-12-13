@@ -113,7 +113,7 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         ).bind(id, learner.id, course.slug, overall, quality, experience, usefulness, reviewText, displayMode, displayName, publishConsent, achievementConsent, publishConsent ? 'pending' : 'private', now, now).run();
       }
-      return json({ ok: true, status: "pending", publishConsent: Boolean(publishConsent), achievementConsent: Boolean(achievementConsent) }, 201);
+      return json({ ok: true, status: publishConsent ? "pending" : "private", publishConsent: Boolean(publishConsent), achievementConsent: Boolean(achievementConsent) }, 201);
     }
     if (b && method === "POST" && path.endsWith("/withdraw")) {
       const id = b;
