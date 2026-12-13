@@ -88,6 +88,10 @@ function page(o: Omit<PageOpts, "jsonld"> & { jsonld?: unknown[] }): string {
   const og = o.ogImage ?? `${ORIGIN}/images/boztik-og.png`;
   const assetVersion = o.path === "/learning/" ? "20261213c" : o.path === "/learning/thanks/" ? "20261213b" : V;
   const index = (o.robots ?? "index") === "index";
+  // Keep small generated catalogue statistics readable without changing editorial body hashes.
+  const body = o.body
+    .replace(`<strong>${catalogue.length}</strong>launch courses`, `<strong>${catalogue.length}</strong> launch courses`)
+    .replace(/(\d+) course available/g, (_, count) => `${count} course${count === "1" ? "" : "s"} available`);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -124,7 +128,7 @@ ${(o.jsonld ?? []).map((j) => `  <script type="application/ld+json">${JSON.strin
 <body class="lh${o.bodyClass ? " " + o.bodyClass : ""}">
   ${NAV}
   <main id="main-content">
-${o.body}
+${body}
   </main>
   ${FOOTER}
 ${o.analytics ? `  <script defer src="/js/pageview.js?v=4"></script>\n` : ""}  <script src="/js/site.js?v=20261205-discover"></script>
