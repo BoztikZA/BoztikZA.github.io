@@ -284,3 +284,19 @@
 
 .lh-resource-card a:focus-visible,.lh-text-link:focus-visible{outline:3px solid var(--lh-neon);outline-offset:4px;border-radius:4px}
 .lh-article-content{overflow-wrap:anywhere}
+
+
+/* Learner feedback: restrained cards, clear consent and readable ratings. */
+.lh-review-card{display:grid;gap:12px;align-content:start}
+.lh-review-card__top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.lh-review-stars{color:var(--lh-neon);font-size:1.12rem;letter-spacing:.12em}
+.lh-review-card h3{margin:0;font-size:1.04rem}
+.lh-review-quote{margin:0;padding:14px 16px;border-left:3px solid var(--lh-neon);border-radius:0 12px 12px 0;background:rgba(142,255,61,.045);color:var(--text);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.lh-review-byline{margin:0;font-size:.86rem}
+.lh-review-form{display:grid;gap:14px}
+.lh-review-form .lh-field{margin:0}
+.lh-review-form .lh-check{align-items:flex-start}
+.lh-review-form .lh-check input{margin-top:4px;flex:0 0 auto}
+#course-idea-form .lh-field{margin:0}
+#course-idea-form textarea{min-height:100px}
+#course-idea-form button:disabled{opacity:.65;cursor:wait}
