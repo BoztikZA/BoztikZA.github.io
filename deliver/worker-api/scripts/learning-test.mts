@@ -884,6 +884,8 @@ await test("exam answers are not present anywhere in the public site tree", asyn
 
 
 await test("course ideas are private, separate from reviews, and manageable by admins", async () => {
+  const config = await call("GET", "/api/learning/config");
+  assert.equal(config.data.feedbackEnabled, true, "feedback UI should be enabled only when both feedback tables exist");
   const submit = await call("POST", "/api/learning/course-requests", { body: {
     suggestion: "Excel dashboards for small businesses", category: "data-analytics", reason: "Practical reporting and decision-making."
   } });
