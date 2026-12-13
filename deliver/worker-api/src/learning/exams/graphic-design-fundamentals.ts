@@ -88,15 +88,15 @@ export const questions: ExamQuestion[] = [
     "id": "gd-06",
     "module": "m01",
     "kind": "truefalse",
-    "prompt": "True or false: work involving visual communication and design foundations should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A decorative display typeface is automatically a good choice for a long paragraph.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Decorative type can work at display sizes, but extended reading needs suitable legibility."
   },
   {
     "id": "gd-07",
@@ -185,15 +185,15 @@ export const questions: ExamQuestion[] = [
     "id": "gd-12",
     "module": "m02",
     "kind": "truefalse",
-    "prompt": "True or false: work involving briefs, research and concept development should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Visual hierarchy should make the most important information easiest to notice.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Hierarchy guides attention and helps the audience understand the order of information."
   },
   {
     "id": "gd-13",
@@ -282,15 +282,15 @@ export const questions: ExamQuestion[] = [
     "id": "gd-18",
     "module": "m03",
     "kind": "truefalse",
-    "prompt": "True or false: work involving elements and principles of design should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A colour palette can be considered successful even when essential text is difficult to read.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Colour choices must preserve readable contrast and access to information."
   },
   {
     "id": "gd-19",
@@ -379,15 +379,15 @@ export const questions: ExamQuestion[] = [
     "id": "gd-24",
     "module": "m04",
     "kind": "truefalse",
-    "prompt": "True or false: work involving typography and readable systems should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A design brief should identify the audience and intended communication outcome.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Audience and purpose guide the design decisions that follow."
   },
   {
     "id": "gd-25",
@@ -476,15 +476,15 @@ export const questions: ExamQuestion[] = [
     "id": "gd-30",
     "module": "m05",
     "kind": "truefalse",
-    "prompt": "True or false: work involving colour theory and accessible palettes should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A grid removes the need for judgement about spacing and alignment.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "A grid provides structure; designers still need to make considered decisions."
   },
   {
     "id": "gd-31",
@@ -573,15 +573,15 @@ export const questions: ExamQuestion[] = [
     "id": "gd-36",
     "module": "m06",
     "kind": "truefalse",
-    "prompt": "True or false: work involving composition, grids and layout should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Image licensing and permission should be checked before publication.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "A visually suitable image is not automatically cleared for use."
   },
   {
     "id": "gd-37",
@@ -670,15 +670,15 @@ export const questions: ExamQuestion[] = [
     "id": "gd-42",
     "module": "m07",
     "kind": "truefalse",
-    "prompt": "True or false: work involving image-making and visual storytelling should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A logo must communicate every detail about a business without supporting brand materials.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "A logo is one part of a wider identity system and cannot carry every message."
   },
   {
     "id": "gd-43",
@@ -767,15 +767,15 @@ export const questions: ExamQuestion[] = [
     "id": "gd-48",
     "module": "m08",
     "kind": "truefalse",
-    "prompt": "True or false: work involving brand identity and design systems should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Export settings should reflect the destination and production requirements.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Digital and print destinations have different technical requirements."
   },
   {
     "id": "gd-49",
@@ -864,7 +864,7 @@ export const questions: ExamQuestion[] = [
     "id": "gd-54",
     "module": "m09",
     "kind": "truefalse",
-    "prompt": "True or false: work involving production, accessibility and handover should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A strong concept should be explainable in relation to the brief.",
     "options": [
       "True",
       "False"
@@ -872,7 +872,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "A rationale connects creative decisions to the communication problem."
   },
   {
     "id": "gd-55",
@@ -961,14 +961,14 @@ export const questions: ExamQuestion[] = [
     "id": "gd-60",
     "module": "m10",
     "kind": "truefalse",
-    "prompt": "True or false: work involving portfolio, critique and final design challenge should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A portfolio should show process and reasoning as well as polished final images.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Showing the thinking behind the work helps reviewers assess the designer's decisions."
   }
 ];
