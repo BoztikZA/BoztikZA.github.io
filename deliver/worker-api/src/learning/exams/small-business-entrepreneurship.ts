@@ -88,15 +88,15 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-06",
     "module": "m01",
     "kind": "truefalse",
-    "prompt": "True or false: work involving entrepreneurial thinking and personal readiness should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Praise from friends is sufficient proof that strangers will pay for a new offer.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      0
+      1
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Encouragement is not the same as evidence of demand or willingness to pay."
   },
   {
     "id": "sbe-07",
@@ -185,15 +185,15 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-12",
     "module": "m02",
     "kind": "truefalse",
-    "prompt": "True or false: work involving finding and evaluating opportunities should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Customer interviews are more useful when questions explore actual behaviour and problems.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Behaviour-focused questions produce stronger evidence than requests for compliments."
   },
   {
     "id": "sbe-13",
@@ -282,7 +282,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-18",
     "module": "m03",
     "kind": "truefalse",
-    "prompt": "True or false: work involving customer discovery and market validation should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A business can be profitable on paper and still run out of cash.",
     "options": [
       "True",
       "False"
@@ -290,7 +290,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Cash timing matters; profit and cash flow are different measures."
   },
   {
     "id": "sbe-19",
@@ -379,7 +379,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-24",
     "module": "m04",
     "kind": "truefalse",
-    "prompt": "True or false: work involving value propositions and offer design should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Fixed costs usually change directly with each additional unit sold.",
     "options": [
       "True",
       "False"
@@ -387,7 +387,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Variable costs move with activity; fixed costs remain broadly stable over a relevant range."
   },
   {
     "id": "sbe-25",
@@ -476,7 +476,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-30",
     "module": "m05",
     "kind": "truefalse",
-    "prompt": "True or false: work involving business models and competitive positioning should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Break-even analysis helps estimate the sales volume needed to cover costs.",
     "options": [
       "True",
       "False"
@@ -484,7 +484,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "It relates fixed costs to contribution per sale and supports planning."
   },
   {
     "id": "sbe-31",
@@ -573,7 +573,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-36",
     "module": "m06",
     "kind": "truefalse",
-    "prompt": "True or false: work involving pricing, costs and unit economics should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "Copying a competitor's price guarantees that a business will cover its own costs.",
     "options": [
       "True",
       "False"
@@ -581,7 +581,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "A competitor may have different costs, capacity and positioning."
   },
   {
     "id": "sbe-37",
@@ -670,7 +670,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-42",
     "module": "m07",
     "kind": "truefalse",
-    "prompt": "True or false: work involving cash flow and financial controls should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A value proposition should describe a customer outcome, not only list product features.",
     "options": [
       "True",
       "False"
@@ -678,7 +678,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Customers need to understand the problem solved and value received."
   },
   {
     "id": "sbe-43",
@@ -767,15 +767,15 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-48",
     "module": "m08",
     "kind": "truefalse",
-    "prompt": "True or false: work involving operations, suppliers and business risk should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A single supplier can create continuity risk even when the supplier is inexpensive.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Concentration can make the business vulnerable to delays or failure."
   },
   {
     "id": "sbe-49",
@@ -864,7 +864,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-54",
     "module": "m09",
     "kind": "truefalse",
-    "prompt": "True or false: work involving marketing, sales and customer retention should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A sales process should include a way to learn why enquiries do not convert.",
     "options": [
       "True",
       "False"
@@ -872,7 +872,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0
     ],
-    "explain": "Completion is not the same as quality; the work must meet the need and relevant standards."
+    "explain": "Tracking drop-off and asking appropriate questions can reveal fixable friction."
   },
   {
     "id": "sbe-55",
@@ -961,14 +961,14 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-60",
     "module": "m10",
     "kind": "truefalse",
-    "prompt": "True or false: work involving launch planning and the founder pitch should be reviewed against the intended outcome, not simply whether the task was completed.",
+    "prompt": "A 90-day launch plan is stronger when it names owners, dates and measurable milestones.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "False. The result should be assessed against the need and relevant standards, not only whether the task was completed."
+    "explain": "Specific responsibility and measures turn intentions into manageable actions."
   }
 ];
