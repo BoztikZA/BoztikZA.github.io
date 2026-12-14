@@ -1,7 +1,7 @@
 import { socialLinksMarkup } from "./social-links.js";
 import { mediaChipsMarkup, mountMediaPlayers } from "./media.js";
 import { featuredShowcaseMarkup, remainingFraction } from "./showcase.js";
-import { adminHeaders, trackFeaturedPlayer } from "./analytics.js";
+import { adminHeaders, analyticsAllowed, trackFeaturedPlayer } from "./analytics.js";
 
 const API = "https://deliver-api.boztik.com/api/public/spotlight";
 const $ = selector => document.querySelector(selector);
@@ -94,6 +94,7 @@ function updateCountdowns() {
 }
 
 function trackImpressions() {
+  if (!analyticsAllowed()) return;
   const cards = [...grid.querySelectorAll('[data-featured="1"]')];
   const send = element => {
     const profileId = element.dataset.profileId;

@@ -126,8 +126,17 @@ await test("administrator previews and automated clients are excluded", async ()
   assert.equal(metrics(ID_B)?.views ?? 0, before);
   // A bogus bearer token is not an admin: the visitor is still counted.
   assert.equal((await ev({ event_id: eid(), profile_id: ID_B, type: "view", visitor_id: uuid() }, { Authorization: "Bearer not-a-session" })).data.counted, true);
+  // Privacy signals are checked server-side as well as in the browser helper.
+  assert.equal((await ev({ event_id: eid(), profile_id: ID_B, type: "view", visitor_id: uuid() }, { DNT: "1" })).data.counted, false);
+  assert.equal((await ev({ event_id: eid(), profile_id: ID_B, type: "view", visitor_id: uuid() }, { "Sec-GPC": "1" })).data.counted, false);
   const imp = await handleSpotlightPublic(new Request("https://worker.test/api/public/spotlight/impression", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://www.boztik.com", Authorization: "Bearer " + ADMIN }, body: JSON.stringify({ event_id: eid(), profile_id: ID_B }) }), "/impression", env, {} as never);
   assert.equal((await imp.json() as any).counted, false);
+  const privateImpression = await handleSpotlightPublic(new Request("https://worker.test/api/public/spotlight/impression", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://www.boztik.com", "Sec-GPC": "1" },
+    body: JSON.stringify({ event_id: eid(), profile_id: ID_B }),
+  }), "/impression", env, {} as never);
+  assert.equal((await privateImpression.json() as any).counted, false);
 });
 
 await test("owner analytics: scoped to the token's own profile, full zero-filled series, derived only from stored aggregates", async () => {

@@ -21,6 +21,14 @@ const worker = await loadBundle("src/index.ts");
 
 let checks = 0;
 const check = async (name: string, fn: () => void | Promise<void>) => { await fn(); checks += 1; console.log(`  ok  ${name}`); };
+const publicRouteSource = readFileSync(new URL("../src/routes/public.ts", import.meta.url), "utf8");
+await check("direct Photoshop Battles image fetches are not counted as delivery page views", () => {
+  const start = publicRouteSource.indexOf("async function servePhotoshopBattlesImage");
+  assert.ok(start >= 0, "direct image handler exists");
+  const next = publicRouteSource.indexOf("\n// -----------------------------------------------------------------------------", start);
+  const handler = publicRouteSource.slice(start, next >= 0 ? next : undefined);
+  assert.doesNotMatch(handler, /recordView\s*\(/, "image asset requests must not increment delivery page-view counters");
+});
 
 /** D1-shaped adapter over node:sqlite (prepare/bind/run/all/first + batch in one transaction). */
 class SqliteD1 {

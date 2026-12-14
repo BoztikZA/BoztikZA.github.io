@@ -72,7 +72,20 @@ export function adminHeaders(storage = globalThis.localStorage) {
 
 const randomId = () => crypto.randomUUID().replace(/-/g, "");
 
+/** Match the public-site privacy policy before sending any Spotlight analytics. */
+export function analyticsAllowed({
+  cookie = globalThis.document?.cookie || "",
+  navigator = globalThis.navigator,
+  window = globalThis.window,
+} = {}) {
+  const optedOut = String(cookie).split(";").some(part => part.trim() === "boztik_analytics_optout=1");
+  const dnt = navigator?.doNotTrack === "1" || window?.doNotTrack === "1";
+  const gpc = navigator?.globalPrivacyControl === true;
+  return !optedOut && !dnt && !gpc;
+}
+
 export function sendEvent(path, payload) {
+  if (!analyticsAllowed()) return Promise.resolve(null);
   return fetch(API + path, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...adminHeaders() },

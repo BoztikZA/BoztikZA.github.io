@@ -273,9 +273,8 @@ async function servePhotoshopBattlesImage(request: Request, name: string, env: E
   const obj = await env.BUCKET.get(file.r2_key);
   if (!obj) return error("Image not found.", 404);
 
-  if (request.method === "GET") {
-    try { await recordView(env, id, ctx); } catch (e) { console.error("battle view failed", e); }
-  }
+  // This endpoint serves an image asset, not a human delivery-page view. Image
+  // previews, social crawlers and browser retries must not inflate delivery views.
   const headers = {
     ...corsHeaders(request, env, "public"),
     ...FILE_SECURITY,
