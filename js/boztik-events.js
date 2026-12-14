@@ -30,6 +30,8 @@
 
   try {
     if (document.cookie.split(";").some(function (part) { return part.trim() === "boztik_analytics_optout=1"; })) return;
+    // Match the first-party page-view collector: privacy signals suppress all Boztik-controlled analytics.
+    if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
     var PAGE_KEYS = {
       "/": "homepage",
       "/index.html": "homepage",
