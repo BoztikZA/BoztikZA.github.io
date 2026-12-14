@@ -203,8 +203,8 @@ export function buildAreasToInvestigate(model) {
   if (d.available) {
     const noDl = d.types.filter(x => CLIENT_TYPES.includes(x.type) && x.views >= 10 && x.downloads === 0).map(x => x.label);
     if (noDl.length) out.push(`Client deliveries viewed but not downloaded: ${noDl.join(", ")}.`);
-    const b = d.types.find(x => x.type === "photoshop_battles");
-    if (b && b.views > 0 && b.shares === 0) out.push("PhotoshopBattles images are being viewed but not shared from the delivery page — direct Reddit views may simply not offer a share action.");
+    // PhotoshopBattles direct image fetches are no longer included in view counts. Avoid
+    // drawing page-engagement conclusions from historical totals that included those requests.
   }
   return out.slice(0, 6);
 }
