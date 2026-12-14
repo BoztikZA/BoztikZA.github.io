@@ -33,7 +33,8 @@ const CLICK_TARGETS: ReadonlySet<string> = new Set(["website","social","media","
 const BOT_AGENT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|curl|wget|python-requests|node-fetch|go-http-client|monitor|uptime/i;
 
 /** Why an analytics event must not be counted: an administrator previewing (valid session) or an automated client. */
-async function analyticsExclusion(request: Request, env: Env): Promise<"admin" | "bot" | null> {
+async function analyticsExclusion(request: Request, env: Env): Promise<"admin" | "bot" | "privacy" | null> {
+  if (request.headers.get("DNT") === "1" || request.headers.get("Sec-GPC") === "1") return "privacy";
   if (BOT_AGENT.test(request.headers.get("User-Agent") || "")) return "bot";
   if (request.headers.get("Authorization") && await optionalSession(request, env)) return "admin";
   return null;
