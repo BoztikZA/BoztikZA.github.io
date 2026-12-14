@@ -94,6 +94,7 @@ function updateCountdowns() {
 }
 
 function trackImpressions() {
+  if (!analyticsAllowed()) return;
   const cards = [...grid.querySelectorAll('[data-featured="1"]')];
   const send = element => {
     const profileId = element.dataset.profileId;
