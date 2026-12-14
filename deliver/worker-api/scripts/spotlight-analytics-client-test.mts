@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 // @ts-ignore browser ES module, no types
-import { adminHeaders, classifySource, clickTarget, newPlayId, parseYouTubeState, trackFeaturedPlayer } from "../../../spotlight/analytics.js";
+import { adminHeaders, analyticsAllowed, classifySource, clickTarget, newPlayId, parseYouTubeState, trackFeaturedPlayer } from "../../../spotlight/analytics.js";
 
 let passed = 0;
 const test = (name: string, fn: () => void) => { try { fn(); passed += 1; console.log("  ok  " + name); } catch (e) { console.error("FAIL  " + name); throw e; } };
