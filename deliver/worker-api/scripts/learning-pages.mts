@@ -19,8 +19,28 @@ const lastmods = openLastmodLedger({ file: join(ROOT, "deliver/worker-api/script
 const V = "20261213b";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// A semantic breadcrumb trail: <nav aria-label="Breadcrumb"><ol>…</ol></nav>, current page marked with
+// aria-current="page" and not a link. Visual styling is unchanged (still the .lh-crumbs class).
+function crumbs(items: { label: string; href?: string }[]): string {
+  const lis = items.map((it, i) => {
+    const isLast = i === items.length - 1;
+    const inner = it.href && !isLast ? `<a href="${it.href}">${esc(it.label)}</a>` : `<span aria-current="page">${esc(it.label)}</span>`;
+    return `<li>${inner}</li>`;
+  }).join("");
+  return `<nav aria-label="Breadcrumb"><ol class="lh-crumbs">${lis}</ol></nav>`;
+}
 const catalogue = JSON.parse(readFileSync(join(ROOT, "learning/data/courses.json"), "utf8")).courses as any[];
-const ILLUSTRATION: Record<string, string> = { "practical-ai-productivity": "ai", "cybersecurity-digital-safety": "cyber", "data-analysis-spreadsheets": "data", "advanced-workplace-productivity": "ai", "digital-marketing-social-media": "data", "project-management-coordination": "data", "graphic-design-fundamentals": "design", "small-business-entrepreneurship": "business", "career-launch-professional-readiness": "career" };
+// Each illustration must match the course's own subject, not just reuse whatever was free. No "computer/productivity"
+// or "marketing" illustration exists yet, so these two fall back to the illustration for their own category
+// (career-professional-skills / business-entrepreneurship) rather than an unrelated one (ai / data).
+const ILLUSTRATION: Record<string, string> = { "practical-ai-productivity": "ai", "cybersecurity-digital-safety": "cyber", "data-analysis-spreadsheets": "data", "advanced-workplace-productivity": "career", "digital-marketing-social-media": "business", "project-management-coordination": "career", "graphic-design-fundamentals": "design", "small-business-entrepreneurship": "business", "career-launch-professional-readiness": "career" };
+// One real, non-invented practical outcome per course, taken from that course's own final project brief.
+const OUTCOME: Record<string, string> = Object.fromEntries(
+  catalogue.map((c) => {
+    const full = JSON.parse(readFileSync(join(ROOT, `learning/courses/${c.slug}/course.json`), "utf8"));
+    return [c.slug, full.finalProject?.title as string | undefined];
+  }).filter(([, title]) => Boolean(title)),
+);
 
 const CATEGORY_TEXT: Record<string, { name: string; blurb: string }> = {
   "ai-emerging-technology": { name: "AI & Emerging Technology", blurb: "Use AI tools well, check what they produce and stay ahead of new technology." },
@@ -39,7 +59,7 @@ interface PageOpts { analytics?: boolean; path: string; title: string; descripti
 const NAV = `<header>
     <nav class="navbar" aria-label="Primary navigation">
       <a href="/index.html" class="logo-area">
-        <img src="/images/boztik-mark.png" alt="Boztik logo" width="320" height="295">
+        <img src="/learning/assets/img/boztik-mark.png" alt="Boztik logo" width="130" height="120">
         <div><span class="logo-title">BOZTIK</span><span class="logo-subtitle">Discover · Create · Learn · Grow</span></div>
       </a>
       <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><span class="nav-toggle__label">Menu</span><span class="nav-toggle__icon" aria-hidden="true"></span></button>
@@ -111,6 +131,9 @@ function page(o: Omit<PageOpts, "jsonld"> & { jsonld?: unknown[] }): string {
   <meta property="og:site_name" content="Boztik">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${og}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(o.title)}">
   <meta name="twitter:description" content="${esc(o.description)}">
@@ -126,6 +149,7 @@ function page(o: Omit<PageOpts, "jsonld"> & { jsonld?: unknown[] }): string {
 ${(o.jsonld ?? []).map((j) => `  <script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
 <body class="lh${o.bodyClass ? " " + o.bodyClass : ""}">
+  <a class="lh-skip-link" href="#main-content">Skip to content</a>
   ${NAV}
   <main id="main-content">
 ${body}
@@ -141,12 +165,14 @@ const iconSvg = (id: string) => `<svg aria-hidden="true"><use href="/learning/as
 const disclaimerHtml = `<div class="lh-disclaimer">${GLOBAL_DISCLAIMER.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
 
 function card(c: any): string {
-  return `<article class="lh-card" data-course="${c.slug}">
+  const outcome = OUTCOME[c.slug];
+  return `<article class="lh-card" data-course="${c.slug}" data-category="${c.category}" data-search="${esc(`${c.title} ${c.summary} ${CATEGORY_TEXT[c.category]?.name ?? ""}`.toLowerCase())}">
         <img class="lh-card__img" src="/learning/assets/img/course-${ILLUSTRATION[c.slug] ?? "ai"}.svg" alt="" width="800" height="450" loading="lazy">
         <div class="lh-card__body">
           <div class="lh-meta"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip lh-chip--extensive">Extensive course</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span></div>
           <h3 class="lh-card__title"><a href="/learning/courses/${c.slug}/">${esc(c.title)}</a></h3>
           <p class="lh-muted">${esc(c.summary)}</p>
+          ${outcome ? `<p class="lh-card__outcome"><strong>You'll build:</strong> ${esc(outcome)}</p>` : ""}
           <div data-progress></div>
           <div class="lh-card__foot"><span class="lh-muted">${c.modules} modules · ${c.lessons} lessons</span><a class="lh-btn lh-btn--primary lh-btn--sm" data-cta href="/learning/courses/${c.slug}/">View course</a></div>
         </div>
@@ -167,11 +193,11 @@ const liveCats = new Set(catalogue.map((c) => c.category));
 add({
   path: "/learning/",
   title: "Boztik Learning Hub | Free Practical Courses with Certificates",
-  description: "Free online courses in graphic design, entrepreneurship, career readiness, AI, cybersecurity and digital skills. Learn practical skills and earn a Boztik certificate by passing.",
+  description: `${catalogue.length} free online courses across AI, cybersecurity, data & spreadsheets, design, business, marketing and career skills. Self-paced, with knowledge checks and a Boztik certificate by passing.`,
   script: "/learning/js/home.js",
   analytics: true,
   jsonld: [
-    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: "Free practical courses in design, small business, career readiness and digital skills from Boztik.", isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: `${catalogue.length} free, self-paced Boztik courses across ${LEARNING_CATEGORIES.filter((id) => liveCats.has(id)).length} categories: AI, cybersecurity, data & spreadsheets, computer & digital skills, design, business & marketing, and career & project skills.`, isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Boztik", item: `${ORIGIN}/` },
       { "@type": "ListItem", position: 2, name: "Learning Hub", item: `${ORIGIN}/learning/` } ] },
@@ -181,12 +207,13 @@ add({
     <section class="lh-hero">
       <div class="lh-wrap lh-hero__grid">
         <div>
-          <p class="lh-crumbs"><a href="/index.html">Boztik</a> / Learning Hub</p>
+          ${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub" }])}
           <img src="/learning/assets/brand/boztik-learning-logo-dark.svg" alt="Boztik Learning" width="260" height="64" style="height:52px;width:auto">
           <h1>Learn something useful. Finish it. <span class="bz-signature-accent">Be proud of it.</span></h1>
-          <p class="lh-lead">Free, practical courses written to be completed — clear lessons, honest assessments and a certificate you earn by passing.</p>
-          <div class="lh-btnrow" style="margin-top:26px"><a class="lh-btn lh-btn--primary" href="#courses">Browse free courses</a><a class="lh-btn" href="#certificates">How certificates work</a></div>
-          <div class="lh-stats"><span><strong>${catalogue.length}</strong>launch courses</span><span><strong>100%</strong>free to learn</span><span><strong>Any device</strong>resume anywhere</span></div>
+          <p class="lh-lead">Free, practical courses written to be completed — self-paced, with clear lessons, honest assessments and a certificate you earn by passing.</p>
+          <div class="lh-btnrow" style="margin-top:26px"><a class="lh-btn lh-btn--primary" href="#course-catalogue">Browse free courses</a><a class="lh-btn" href="#categories-trust">Browse by category</a></div>
+          <div class="lh-stats"><span><strong>${catalogue.length}</strong>launch courses</span><span><strong>100%</strong>free, no account needed</span><span><strong>Any device</strong>resume with your private link</span></div>
+          <p class="lh-trust-note"><a href="#certificates">Free certificates on completion</a> — independently issued, non-accredited.</p>
         </div>
         <img class="lh-hero__art" src="/learning/assets/img/completion.svg" alt="Steps rising towards a summit flag" width="400" height="220">
       </div>
@@ -231,12 +258,40 @@ add({
 
     <section class="lh-section" id="courses">
       <div class="lh-wrap">
-        <span class="lh-eyebrow">Featured courses</span>
-        <h2 class="bz-section-title" style="margin:10px 0 8px">Start with a course that pays off quickly</h2>
-        <p class="lh-lead" style="margin-bottom:28px">Courses are organised into short modules, with knowledge checks as you go and a final assessment. Every course is free.</p>
-        <div class="lh-grid lh-grid--3">
-      ${catalogue.map(card).join("\n      ")}
+        <span class="lh-eyebrow">Full catalogue</span>
+        <h2 class="bz-section-title" style="margin:10px 0 8px">Find the right course, fast</h2>
+        <p class="lh-lead" style="margin-bottom:24px">Browse by category or search by topic. Every course is organised into short modules, with knowledge checks as you go and a final assessment — and every course is free.</p>
+
+        <div class="lh-catnav" id="categories-trust" role="group" aria-label="Filter courses by category">
+          <button type="button" class="lh-catnav__btn is-active" data-filter="all" aria-pressed="true">All courses <span class="lh-catnav__count">${catalogue.length}</span></button>
+          ${LEARNING_CATEGORIES.filter((id) => liveCats.has(id)).map((id) => {
+            const count = catalogue.filter((c) => c.category === id).length;
+            return `<button type="button" class="lh-catnav__btn" data-filter="${id}" aria-pressed="false">${iconSvg(id)}${esc(CATEGORY_TEXT[id]!.name)} <span class="lh-catnav__count">${count}</span></button>`;
+          }).join("\n          ")}
         </div>
+
+        <div class="lh-field lh-search">
+          <label for="course-search">Search courses</label>
+          <input id="course-search" type="search" autocomplete="off" placeholder="Try “spreadsheets”, “branding”, “AI”…">
+        </div>
+        <div class="lh-catnav__status">
+          <p id="course-results-count" class="lh-muted" role="status" aria-live="polite">Showing all ${catalogue.length} courses</p>
+          <button type="button" id="course-filter-reset" class="lh-btn lh-btn--sm lh-btn--quiet" hidden>Clear filters</button>
+        </div>
+
+        <div id="course-catalogue">
+          ${LEARNING_CATEGORIES.filter((id) => liveCats.has(id)).map((id) => {
+            const inCat = catalogue.filter((c) => c.category === id);
+            const t = CATEGORY_TEXT[id]!;
+            return `<div class="lh-catgroup" data-category-group="${id}">
+            <div class="lh-cathead"><span class="lh-cat__icon">${iconSvg(id)}</span><div><h3>${esc(t.name)}</h3><p class="lh-muted">${esc(t.blurb)} · ${inCat.length} course${inCat.length === 1 ? "" : "s"}</p></div></div>
+            <div class="lh-grid lh-grid--3">
+          ${inCat.map(card).join("\n          ")}
+            </div>
+          </div>`;
+          }).join("\n          ")}
+        </div>
+        <p id="course-empty" class="lh-muted lh-empty" hidden>No courses match your search. <button type="button" id="course-empty-reset" class="lh-text-link">Clear filters</button> to see every course.</p>
       </div>
     </section>
 
@@ -290,22 +345,6 @@ add({
           <button class="lh-btn lh-btn--primary" type="submit">Send course idea</button>
           <p class="lh-contrib__fine">Please do not include private, sensitive or confidential information.</p>
         </form>
-      </div>
-    </section>
-
-    <section class="lh-section" id="categories" style="padding-top:0">
-      <div class="lh-wrap">
-        <span class="lh-eyebrow">Categories</span>
-        <h2 class="bz-section-title" style="margin:10px 0 24px">Eight areas, growing over time</h2>
-        <div class="lh-grid lh-grid--2">
-      ${LEARNING_CATEGORIES.map((id) => {
-        const live = catalogue.filter((c) => c.category === id);
-        const t = CATEGORY_TEXT[id]!;
-        return live.length
-          ? `<a class="lh-cat" href="/learning/courses/${live[0].slug}/"><span class="lh-cat__icon">${iconSvg(id)}</span><span><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><p class="lh-soon" style="color:var(--lh-neon)">${live.length} course available</p></span></a>`
-          : `<div class="lh-cat lh-cat--soon"><span class="lh-cat__icon">${iconSvg(id)}</span><span><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><p class="lh-soon">${esc(COMING_SOON)}</p></span></div>`;
-      }).join("\n      ")}
-        </div>
       </div>
     </section>
 
@@ -372,7 +411,9 @@ for (const c of catalogue) {
     description: c.summary,
     script: "/learning/js/course.js",
     analytics: true,
-    ogImage: `${ORIGIN}/learning/assets/img/course-${ILLUSTRATION[c.slug] ?? "ai"}.svg`,
+    // A real, properly sized (1200x630) PNG social preview — not the raw course illustration SVG, which most
+    // social platforms (Facebook, X/Twitter, LinkedIn) won't render reliably as an og:image.
+    ogImage: `${ORIGIN}/learning/assets/img/social/course-${ILLUSTRATION[c.slug] ?? "ai"}-og.png`,
     jsonld: [
       {
         "@context": "https://schema.org", "@type": "Course", name: c.title, description: course.description, url: `${ORIGIN}/learning/courses/${c.slug}/`,
@@ -390,7 +431,7 @@ for (const c of catalogue) {
     <section class="lh-hero" style="padding-block:clamp(32px,6vw,72px)">
       <div class="lh-wrap lh-hero__grid">
         <div>
-          <p class="lh-crumbs"><a href="/index.html">Boztik</a> / <a href="/learning/">Learning Hub</a> / ${esc(CATEGORY_TEXT[c.category]!.name)}</p>
+          ${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub", href: "/learning/" }, { label: CATEGORY_TEXT[c.category]!.name }])}
           <h1>${esc(c.title)}</h1>
           <p class="lh-lead" style="margin-top:14px">${esc(c.subtitle)}</p>
           <div class="lh-meta" style="margin-top:18px"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip lh-chip--extensive">Extensive course</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span><span class="lh-chip">${c.modules} modules · ${c.lessons} lessons</span></div>
@@ -445,7 +486,7 @@ add({
       { "@type": "ListItem", position: 2, name: "Learning Hub", item: `${ORIGIN}/learning/` },
       { "@type": "ListItem", position: 3, name: "Free learning resources", item: `${ORIGIN}/learning/resources/` } ] },
   ],
-  body: `<section class="lh-hero"><div class="lh-wrap"><p class="lh-crumbs"><a href="/index.html">Boztik</a> / <a href="/learning/">Learning Hub</a> / Resources</p><span class="lh-eyebrow">Learn something practical</span><h1>Free guides for skills you can use</h1><p class="lh-lead">Clear, practical explanations for everyday digital work. Start with a question, learn the fundamentals and explore a structured course when you want to go further.</p><div class="lh-btnrow" style="margin-top:22px"><a class="lh-btn lh-btn--primary" href="/learning/">Explore free courses</a></div></div></section><section class="lh-section"><div class="lh-wrap"><div class="lh-resource-grid">${resourceCards}</div><p class="lh-note" style="margin-top:28px">These guides are educational resources, not a substitute for professional advice. Check official documentation for current product instructions and security recommendations.</p></div></section>`,
+  body: `<section class="lh-hero"><div class="lh-wrap">${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub", href: "/learning/" }, { label: "Resources" }])}<span class="lh-eyebrow">Learn something practical</span><h1>Free guides for skills you can use</h1><p class="lh-lead">Clear, practical explanations for everyday digital work. Start with a question, learn the fundamentals and explore a structured course when you want to go further.</p><div class="lh-btnrow" style="margin-top:22px"><a class="lh-btn lh-btn--primary" href="/learning/">Explore free courses</a></div></div></section><section class="lh-section"><div class="lh-wrap"><div class="lh-resource-grid">${resourceCards}</div><p class="lh-note" style="margin-top:28px">These guides are educational resources, not a substitute for professional advice. Check official documentation for current product instructions and security recommendations.</p></div></section>`,
 });
 for (const r of LEARNING_RESOURCES) {
   const url = `${ORIGIN}/learning/resources/${r.slug}/`;
@@ -468,7 +509,7 @@ for (const r of LEARNING_RESOURCES) {
         { "@type": "ListItem", position: 3, name: "Resources", item: `${ORIGIN}/learning/resources/` },
         { "@type": "ListItem", position: 4, name: r.title, item: url } ] },
     ],
-    body: `<article class="lh-article"><header class="lh-article-head"><p class="lh-crumbs"><a href="/index.html">Boztik</a> / <a href="/learning/">Learning Hub</a> / <a href="/learning/resources/">Resources</a></p><span class="lh-eyebrow">${esc(r.category)}</span><h1>${esc(r.title)}</h1><p class="lh-lead">${esc(r.excerpt)}</p><p class="lh-resource-meta">${esc(r.readTime)} · Published ${esc(r.publishedAt)} · Boztik Learning Editorial Team</p></header><div class="lh-article-content">${sections}<section class="lh-article-section lh-sources"><h2>Trusted further reading</h2><ul>${sources}</ul></section><aside class="lh-article-cta"><h2>Put the knowledge into practice</h2><p>Continue with a structured course, short lessons, practical exercises and an independently assessed certificate of achievement.</p>${course ? `<a class="lh-btn lh-btn--primary" href="/learning/courses/${course.slug}/">Explore ${esc(course.title)}</a>` : `<a class="lh-btn lh-btn--primary" href="/learning/">Explore the Learning Hub</a>`}</aside><p class="lh-article-disclaimer">Boztik Learning courses are independently developed and not formally accredited. Certificates are certificates of completion or achievement, not academic qualifications or professional certifications.</p></div></article>`,
+    body: `<article class="lh-article"><header class="lh-article-head">${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub", href: "/learning/" }, { label: "Resources", href: "/learning/resources/" }, { label: r.title }])}<span class="lh-eyebrow">${esc(r.category)}</span><h1>${esc(r.title)}</h1><p class="lh-lead">${esc(r.excerpt)}</p><p class="lh-resource-meta">${esc(r.readTime)} · Published ${esc(r.publishedAt)} · Boztik Learning Editorial Team</p></header><div class="lh-article-content">${sections}<section class="lh-article-section lh-sources"><h2>Trusted further reading</h2><ul>${sources}</ul></section><aside class="lh-article-cta"><h2>Put the knowledge into practice</h2><p>Continue with a structured course, short lessons, practical exercises and an independently assessed certificate of achievement.</p>${course ? `<a class="lh-btn lh-btn--primary" href="/learning/courses/${course.slug}/">Explore ${esc(course.title)}</a>` : `<a class="lh-btn lh-btn--primary" href="/learning/">Explore the Learning Hub</a>`}</aside><p class="lh-article-disclaimer">Boztik Learning courses are independently developed and not formally accredited. Certificates are certificates of completion or achievement, not academic qualifications or professional certifications.</p></div></article>`,
   });
 }
 
@@ -492,7 +533,7 @@ add({
   title: "Boztik Learning privacy and private links",
   description: "How Boztik Learning private session links, progress, certificates, verification and optional contributions handle your information.",
   body: `    <div class="lh-wrap lh-narrow lh-section" style="display:grid;gap:22px">
-      <p class="lh-crumbs"><a href="/index.html">Boztik</a> / <a href="/learning/">Learning Hub</a> / Privacy</p>
+      ${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub", href: "/learning/" }, { label: "Privacy" }])}
       <h1>Privacy and private links</h1>
       <p class="lh-lead">The short version of what Boztik Learning stores, why, and what you control.</p>
       <h2>Private links (no password, no account)</h2>

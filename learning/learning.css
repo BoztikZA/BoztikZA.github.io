@@ -43,6 +43,12 @@
 .lh-hero__art{width:100%;border-radius:22px;border:1px solid var(--lh-line);background:#050806}
 .lh-stats{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:26px;color:var(--text-muted);font-size:.95rem}
 .lh-stats strong{color:var(--text);font-size:1.15rem;margin-right:6px}
+.lh-trust-note{margin-top:14px;font-size:.88rem;color:var(--text-muted)}
+.lh-trust-note a{color:var(--lh-neon)}
+
+/* Skip-to-content: visually hidden until keyboard-focused; sits above the sticky header (z-index:999) */
+.lh-skip-link{position:absolute;left:12px;top:-60px;z-index:1000;padding:12px 20px;border-radius:10px;background:var(--lh-neon);color:#041107;font-weight:700;text-decoration:none;transition:top .15s ease}
+.lh-skip-link:focus{top:12px}
 
 /* Cards / grids */
 .lh-grid{display:grid;gap:20px}
@@ -76,6 +82,25 @@
 .lh-cat p{font-size:.92rem;color:var(--text-muted);line-height:1.5}
 .lh-soon{margin-top:10px;font-size:.88rem;color:var(--text-muted)}
 
+/* Catalogue filter nav + grouped sections */
+.lh-catnav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.lh-catnav__btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid var(--lh-line);background:transparent;color:var(--text);font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+.lh-catnav__btn svg{width:16px;height:16px;flex:none}
+.lh-catnav__btn:hover{border-color:var(--lh-neon)}
+.lh-catnav__btn.is-active{background:var(--lh-neon);border-color:var(--lh-neon);color:#041107}
+.lh-catnav__btn.is-active .lh-catnav__count{color:#041107;opacity:.7}
+.lh-catnav__count{font-size:.78rem;color:var(--text-muted)}
+.lh-search{max-width:420px}
+.lh-catnav__status{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.lh-cathead{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.lh-cathead h3{font-size:1.2rem;margin-bottom:2px}
+.lh-catgroup{margin-bottom:40px}
+.lh-catgroup:last-child{margin-bottom:0}
+.lh-catgroup.is-hidden,.lh-card.is-hidden{display:none}
+.lh-card__outcome{font-size:.88rem;color:var(--text-muted);margin-top:4px}
+.lh-card__outcome strong{color:var(--text)}
+.lh-empty{padding:28px;text-align:center;border:1px dashed var(--lh-line);border-radius:var(--lh-r)}
+
 /* Steps / explainers */
 .lh-steps{counter-reset:s;display:grid;gap:16px;list-style:none}
 @media(min-width:800px){.lh-steps--row{grid-template-columns:repeat(4,1fr)}}
@@ -96,8 +121,11 @@
 .lh-disclaimer p:last-child{font-style:italic}
 
 /* Course page */
-.lh-crumbs{font-size:.88rem;color:var(--text-muted);margin-bottom:14px}
-.lh-crumbs a{text-decoration:none}.lh-crumbs a:hover{color:var(--lh-neon)}
+.lh-crumbs{display:flex;flex-wrap:wrap;gap:0;list-style:none;padding:0;margin:0 0 14px;font-size:.88rem;color:var(--text-muted)}
+.lh-crumbs li{display:flex;align-items:center}
+.lh-crumbs li+li::before{content:"/";margin:0 8px;color:var(--text-muted);opacity:.6}
+.lh-crumbs a{text-decoration:none;color:inherit}.lh-crumbs a:hover{color:var(--lh-neon)}
+.lh-crumbs [aria-current="page"]{color:var(--text-muted)}
 .lh-outcomes{display:grid;gap:10px;list-style:none}
 @media(min-width:700px){.lh-outcomes{grid-template-columns:1fr 1fr}}
 .lh-outcomes li{display:flex;gap:10px;line-height:1.5}

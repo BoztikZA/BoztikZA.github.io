@@ -36,59 +36,71 @@
     "lastmod": "2026-12-06"
   },
   "/learning/": {
-    "hash": "ba06211e7524d40917ef",
-    "lastmod": "2026-12-13"
+    "hash": "d3760760347e8ec0685c",
+    "lastmod": "2026-12-14"
   },
   "/learning/courses/advanced-workplace-productivity/": {
-    "hash": "451790a1094b1502caec",
-    "lastmod": "2026-11-30"
+    "hash": "b66979ab235fe00098a9",
+    "lastmod": "2026-12-14"
+  },
+  "/learning/courses/career-launch-professional-readiness/": {
+    "hash": "6af23085d39ee56f93fd",
+    "lastmod": "2026-12-14"
   },
   "/learning/courses/cybersecurity-digital-safety/": {
-    "hash": "4c88ab4dc99e682145a3",
-    "lastmod": "2026-11-26"
+    "hash": "473c9bd4a3cb69b228f9",
+    "lastmod": "2026-12-14"
   },
   "/learning/courses/data-analysis-spreadsheets/": {
-    "hash": "d9a2237dae554e2564e4",
-    "lastmod": "2026-11-26"
+    "hash": "b5b45268d703426b8015",
+    "lastmod": "2026-12-14"
   },
   "/learning/courses/digital-marketing-social-media/": {
-    "hash": "aac5c230225bff273de6",
-    "lastmod": "2026-11-30"
+    "hash": "ec00e74487eac1e9f056",
+    "lastmod": "2026-12-14"
+  },
+  "/learning/courses/graphic-design-fundamentals/": {
+    "hash": "33bfc318d36b5ba7f213",
+    "lastmod": "2026-12-14"
   },
   "/learning/courses/practical-ai-productivity/": {
-    "hash": "655e2ab5f90919f2b669",
-    "lastmod": "2026-11-26"
+    "hash": "f601578120b000395d49",
+    "lastmod": "2026-12-14"
   },
   "/learning/courses/project-management-coordination/": {
-    "hash": "0299525529b8668db121",
-    "lastmod": "2026-11-30"
+    "hash": "3af619b644f84d170229",
+    "lastmod": "2026-12-14"
+  },
+  "/learning/courses/small-business-entrepreneurship/": {
+    "hash": "f39cda4a7ab10e91ddad",
+    "lastmod": "2026-12-14"
   },
   "/learning/privacy/": {
-    "hash": "7f261809a79ea51902e3",
-    "lastmod": "2026-12-13"
+    "hash": "ff505bd4acadc61f0557",
+    "lastmod": "2026-12-14"
   },
   "/learning/resources/": {
-    "hash": "df8c3e8ed59a50ee2a20",
-    "lastmod": "2026-11-26"
+    "hash": "7a3e863703add43a067e",
+    "lastmod": "2026-12-14"
   },
   "/learning/resources/add-online-course-certificates-to-your-cv/": {
-    "hash": "96f4b2af6b8687879310",
-    "lastmod": "2026-11-26"
+    "hash": "dc126b96050b6e33c987",
+    "lastmod": "2026-12-14"
   },
   "/learning/resources/build-your-first-pivottable/": {
-    "hash": "5dfc05320baf0f7369c6",
-    "lastmod": "2026-11-26"
+    "hash": "90d2e21efa48ee049a27",
+    "lastmod": "2026-12-14"
   },
   "/learning/resources/clean-spreadsheet-data/": {
-    "hash": "0445e3d0fcafb5936754",
-    "lastmod": "2026-11-26"
+    "hash": "9e19dec5721df1b6f2e4",
+    "lastmod": "2026-12-14"
   },
   "/learning/resources/spot-and-report-phishing/": {
-    "hash": "2e902014827b50ea72a5",
-    "lastmod": "2026-11-26"
+    "hash": "d345c25e234482ea0e42",
+    "lastmod": "2026-12-14"
   },
   "/learning/resources/write-better-ai-prompts/": {
-    "hash": "c8adf620cf6beb688dcd",
-    "lastmod": "2026-11-26"
+    "hash": "b54becb7f2e7be4f2047",
+    "lastmod": "2026-12-14"
   }
 }

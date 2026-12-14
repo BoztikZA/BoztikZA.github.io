@@ -1,6 +1,57 @@
-// Learning homepage: learner progress, approved testimonials and private course suggestions.
-import { api, catalogue, courseCard, session, h, $, clear } from "./core.js";
+// Learning homepage: learner progress, approved testimonials, private course suggestions and catalogue search/filter.
+import { api, catalogue, courseCard, session, h, $, $$, clear } from "./core.js";
 import { formatUsd, parseAmount } from "./support.js";
+
+// Catalogue search + category filter. Enhances the server-rendered catalogue (every course and category link
+// is real HTML already); this only shows/hides what is already there, so the page works with JS disabled too.
+function setupCatalogueFilters() {
+  const nav = $(".lh-catnav"), search = $("#course-search"), catalogueEl = $("#course-catalogue");
+  if (!nav || !search || !catalogueEl) return;
+  const buttons = $$(".lh-catnav__btn", nav);
+  const groups = $$(".lh-catgroup", catalogueEl);
+  const resultsCount = $("#course-results-count"), resetBtn = $("#course-filter-reset"), emptyMsg = $("#course-empty");
+  let activeCategory = "all";
+
+  function apply() {
+    const query = search.value.trim().toLowerCase();
+    let visible = 0;
+    for (const group of groups) {
+      const groupId = group.dataset.categoryGroup;
+      const matchesCategory = activeCategory === "all" || activeCategory === groupId;
+      let groupVisible = 0;
+      for (const card of $$(".lh-card", group)) {
+        const matchesQuery = !query || card.dataset.search.includes(query);
+        const show = matchesCategory && matchesQuery;
+        card.classList.toggle("is-hidden", !show);
+        if (show) { groupVisible++; visible++; }
+      }
+      group.classList.toggle("is-hidden", groupVisible === 0);
+    }
+    if (resultsCount) resultsCount.textContent = query || activeCategory !== "all"
+      ? `Showing ${visible} course${visible === 1 ? "" : "s"}${query ? ` matching “${search.value.trim()}”` : ""}`
+      : `Showing all ${visible} course${visible === 1 ? "" : "s"}`;
+    if (resetBtn) resetBtn.hidden = !query && activeCategory === "all";
+    if (emptyMsg) emptyMsg.hidden = visible !== 0;
+  }
+
+  function reset() {
+    activeCategory = "all"; search.value = "";
+    for (const b of buttons) { b.classList.toggle("is-active", b.dataset.filter === "all"); b.setAttribute("aria-pressed", String(b.dataset.filter === "all")); }
+    apply();
+  }
+
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      activeCategory = button.dataset.filter;
+      for (const b of buttons) { b.classList.toggle("is-active", b === button); b.setAttribute("aria-pressed", String(b === button)); }
+      apply();
+    });
+  }
+  search.addEventListener("input", apply);
+  resetBtn?.addEventListener("click", reset);
+  $("#course-empty-reset")?.addEventListener("click", reset);
+}
+setupCatalogueFilters();
 
 async function loadLearnerVoices() {
   const section = $("#learner-voices"), list = $("#learner-voices-list"), summary = $("#learner-voices-summary");
@@ -122,14 +173,9 @@ function setupCourseIdeas() {
   });
 }
 
+// Returning-learner progress is shown as soon as it's ready, on its own, rather than waiting behind the
+// optional feedback-config and reviews fetches below (which are unrelated and can legitimately take longer).
 (async function () {
-  const feedbackConfig = await api("GET", "config", undefined, { auth: false }).catch(() => null);
-  setupPublicContribution(feedbackConfig?.contributions);
-  if (feedbackConfig?.feedbackEnabled === true) {
-    const ideas = $("#course-ideas"); if (ideas) ideas.hidden = false;
-    setupCourseIdeas();
-    await loadLearnerVoices();
-  }
   if (!session.get()) return;
   try {
     const [me, courses] = await Promise.all([api("GET", "me"), catalogue()]);
@@ -146,4 +192,16 @@ function setupCourseIdeas() {
     for (const p of mine) { const course = courses.find((x) => x.slug === p.courseSlug); if (course) grid.append(courseCard(course, p)); }
     $("#continue").hidden = false;
   } catch { /* offline or link no longer valid: the public page remains usable */ }
+})();
+
+// Feedback config, the optional contribution prompt and learner-voice reviews: independent of the above,
+// and never block it.
+(async function () {
+  const feedbackConfig = await api("GET", "config", undefined, { auth: false }).catch(() => null);
+  setupPublicContribution(feedbackConfig?.contributions);
+  if (feedbackConfig?.feedbackEnabled === true) {
+    const ideas = $("#course-ideas"); if (ideas) ideas.hidden = false;
+    setupCourseIdeas();
+    await loadLearnerVoices();
+  }
 })();
