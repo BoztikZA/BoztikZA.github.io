@@ -160,7 +160,9 @@ async function main() {
   const direct = `${BASE}/api/public/photoshop-battles-image/${B.id}--${bm.direct_token}.jpg`;
   const dr = await fetch(direct);
   ok("direct image URL serves jpeg", dr.status === 200 && dr.headers.get("content-type") === "image/jpeg" && (await dr.arrayBuffer()).byteLength === 4000);
-  ok("direct URL counts a view", (await api("GET", `/api/admin/deliveries/${B.id}`)).json.delivery.view_count === 1);
+  ok("direct image fetch is not counted as a delivery-page view", (await api("GET", `/api/admin/deliveries/${B.id}`)).json.delivery.view_count === 0);
+  await fetch(direct);
+  ok("repeated direct image fetches remain excluded", (await api("GET", `/api/admin/deliveries/${B.id}`)).json.delivery.view_count === 0);
   ok("wrong token -> 404", (await fetch(`${BASE}/api/public/photoshop-battles-image/${B.id}--${"0".repeat(32)}.jpg`)).status === 404);
   ok("wrong extension -> 404", (await fetch(`${BASE}/api/public/photoshop-battles-image/${B.id}--${bm.direct_token}.png`)).status === 404);
   ok("non-battle delivery via battle route -> 404", (await fetch(`${BASE}/api/public/photoshop-battles-image/${A.id}--${bm.direct_token}.png`)).status === 404);
