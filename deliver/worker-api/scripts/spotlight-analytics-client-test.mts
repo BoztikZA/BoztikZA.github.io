@@ -23,6 +23,15 @@ test("source buckets: coarse only, never a raw referrer", () => {
   assert.equal(classifySource("", own, "bogus"), "direct", "unknown hints are ignored");
 });
 
+test("Spotlight analytics respects the site opt-out, DNT and GPC signals", () => {
+  assert.equal(analyticsAllowed({ cookie: "", navigator: {}, window: {} }), true);
+  assert.equal(analyticsAllowed({ cookie: "boztik_analytics_optout=1", navigator: {}, window: {} }), false);
+  assert.equal(analyticsAllowed({ cookie: "other=1; boztik_analytics_optout=1", navigator: {}, window: {} }), false);
+  assert.equal(analyticsAllowed({ cookie: "", navigator: { doNotTrack: "1" }, window: {} }), false);
+  assert.equal(analyticsAllowed({ cookie: "", navigator: {}, window: { doNotTrack: "1" } }), false);
+  assert.equal(analyticsAllowed({ cookie: "", navigator: { globalPrivacyControl: true }, window: {} }), false);
+});
+
 test("click target comes from the markup that rendered the link", () => {
   const el = (cls: string) => ({ closest: (sel: string) => sel === cls ? {} : null });
   assert.equal(clickTarget(el(".sp-rail-site")), "website");
