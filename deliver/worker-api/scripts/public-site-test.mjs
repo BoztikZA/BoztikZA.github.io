@@ -41,6 +41,31 @@ function countedAs(pathname) {
   return key;
 }
 
+/** Runs the GA4 action tracker and returns the events emitted for one eligible link click. */
+function trackedActions({ dnt = "0", windowDnt = "0", gpc = false, cookie = "" } = {}) {
+  const listeners = new Map();
+  const emitted = [];
+  const link = { getAttribute: () => "https://www.linkedin.com/company/boztik", closest: () => null };
+  const context = {
+    location: { pathname: "/", href: "https://www.boztik.com/", hostname: "www.boztik.com" },
+    navigator: { doNotTrack: dnt, globalPrivacyControl: gpc },
+    document: { cookie, addEventListener: (name, fn) => listeners.set(name, fn) },
+    window: { doNotTrack: windowDnt, gtag: (...args) => emitted.push(args) },
+    URL,
+  };
+  vm.runInNewContext(read("js/boztik-events.js"), context);
+  const click = listeners.get("click");
+  if (click) click({ type: "click", target: { closest: () => link } });
+  return emitted;
+}
+
+test("GA4 action tracking honours DNT, GPC and the existing browser opt-out", () => {
+  for (const options of [{ dnt: "1" }, { windowDnt: "1" }, { gpc: true }, { cookie: "boztik_analytics_optout=1" }]) {
+    assert.equal(trackedActions(options).length, 0, JSON.stringify(options));
+  }
+  assert.equal(trackedActions().length, 1, "ordinary browser should still record an eligible click");
+});
+
 test("every guide article is counted as 'guides' by the first-party page counter", () => {
   assert.ok(guides.length >= 19);
   for (const g of guides) assert.equal(countedAs("/" + g), "guides", g);
