@@ -84,6 +84,7 @@
   }
   function badges(item) {
     var p = el("p", "dc-badges");
+    if (item.category && CATS[item.category]) p.appendChild(el("span", "dc-badge dc-badge--cat", CATS[item.category]));
     p.appendChild(el("span", "dc-badge dc-badge--" + item.offer_type, TYPES[item.offer_type] || "Listing"));
     if (item.editors_pick) p.appendChild(el("span", "dc-badge dc-badge--pick", "Editor’s pick"));
     if (item.sponsored) p.appendChild(el("span", "dc-badge dc-badge--paid", "Sponsored"));
@@ -130,16 +131,16 @@
     if (https(item.image_url)) { img.onerror = fallback; img.src = item.image_url; } else fallback();
     box.appendChild(img); return box;
   }
-  var detailHref = function (item) { return "/discover/item/?id=" + encodeURIComponent(item.slug); };
+  var detailHref = function (item) { return item.detail_url || ("/discover/item/?id=" + encodeURIComponent(item.slug)); };
   function card(item) {
     var a = el("article", "dc-card"), news = item.offer_type === "news";
-    if (item.image_url || (!news && item.category.indexOf("game") !== -1)) a.appendChild(thumb(item));
+    if (item.image_url || (!news && item.category && item.category.indexOf("game") !== -1)) a.appendChild(thumb(item));
     a.appendChild(badges(item));
     var h = el("h3"), link = el("a", "", item.title); link.href = detailHref(item); h.appendChild(link); a.appendChild(h);
     if (item.summary) a.appendChild(el("p", "", item.summary));
     var price = priceLine(item); if (price) a.appendChild(price);
     a.appendChild(el("p", "dc-meta", [item.publisher, dateLine(item), regionLabel(item.region)].filter(Boolean).join(" · ")));
-    if (!(item.starts_at > now()) || news) {
+    if ((!(item.starts_at > now()) || news) && https(item.url)) {
       var row = el("div", "dc-actions");
       row.appendChild(outbound(item, news ? "Read more" : item.offer_type === "free_to_keep" ? "Claim at the store" : "View offer"));
       row.appendChild(shareButton(item));
@@ -147,12 +148,62 @@
     }
     return a;
   }
-  function grid(items) { var g = el("div", "dc-grid"); items.forEach(function (i) { g.appendChild(card(i)); }); return g; }
+  function grid(items, pageSize) {
+    var wrap = el("div", "dc-grid-wrap");
+    var g = el("div", "dc-grid");
+    var limit = pageSize || 12;
+    var shown = Math.min(items.length, limit);
+    for (var i = 0; i < shown; i += 1) g.appendChild(card(items[i]));
+    wrap.appendChild(g);
+    if (items.length > shown) {
+      var moreWrap = el("div", "dc-more");
+      var btn = el("button", "dc-load-more", "Show more (" + (items.length - shown) + " remaining)");
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        var nextShown = Math.min(items.length, shown + limit);
+        for (var j = shown; j < nextShown; j += 1) g.appendChild(card(items[j]));
+        shown = nextShown;
+        observeCards(g);
+        if (shown >= items.length) moreWrap.remove();
+        else btn.textContent = "Show more (" + (items.length - shown) + " remaining)";
+      });
+      moreWrap.appendChild(btn);
+      wrap.appendChild(moreWrap);
+    }
+    return wrap;
+  }
   function state(message) { return el("p", "dc-state", message); }
   function unavailable(target) {
     var p = state("Live listings could not be loaded just now. ");
     var a = el("a", "", "Check Epic’s official free games page"); a.href = "https://store.epicgames.com/en-US/free-games"; a.target = "_blank"; a.rel = "noopener noreferrer";
     p.appendChild(a); target.replaceChildren(p);
+  }
+
+  function dailyHash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i += 1) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ((h >>> 0) % 1000000) / 1000000;
+  }
+  function pickDailyHighlights(live) {
+    if (!live.length) return [];
+    var dayKey = new Date().toISOString().slice(0, 10);
+    var scored = live.slice().sort(function (a, b) {
+      var sa = dailyHash(dayKey + ":" + (a.slug || a.id)) + (a.offer_type === "free_to_keep" ? 0.14 : 0) + (a.featured ? 0.08 : 0);
+      var sb = dailyHash(dayKey + ":" + (b.slug || b.id)) + (b.offer_type === "free_to_keep" ? 0.14 : 0) + (b.featured ? 0.08 : 0);
+      return sb - sa;
+    });
+    var picked = [], used = new Set();
+    function take(pred) {
+      for (var i = 0; i < scored.length; i += 1) {
+        var it = scored[i], k = it.slug || it.id;
+        if (!used.has(k) && (!pred || pred(it))) { used.add(k); picked.push(it); return; }
+      }
+    }
+    take(function (i) { return i.category === "free-games" || i.category === "game-deals" || /^Gaming ·/.test(i.publisher || ""); });
+    take(function (i) { return i.category === "tech-news" && !/^Gaming ·/.test(i.publisher || ""); });
+    take(function (i) { return i.category === "useful-software" || i.category === "free-finds" || i.category === "software-deals"; });
+    while (picked.length < 3 && picked.length < scored.length) take(null);
+    return picked;
   }
 
   function renderFeeds(items) {
@@ -161,7 +212,8 @@
     var upcoming = items.filter(function (i) { return i.starts_at > t && i.offer_type !== "news"; });
     document.querySelectorAll("[data-feed]").forEach(function (target) {
       var kind = target.getAttribute("data-feed"), cat = target.getAttribute("data-category"), list;
-      if (kind === "free-now") list = live.filter(function (i) { return i.offer_type === "free_to_keep" || (i.offer_type === "free_trial" && i.ends_at); }).slice(0, 6);
+      if (kind === "daily-featured") list = pickDailyHighlights(live);
+      else if (kind === "free-now") list = live.filter(function (i) { return i.offer_type === "free_to_keep" || (i.offer_type === "free_trial" && i.ends_at); }).slice(0, 6);
       else if (kind === "upcoming") list = upcoming.filter(function (i) { return i.offer_type === "free_to_keep"; }).slice(0, 3);
       else if (kind === "featured") list = live.filter(function (i) { return i.offer_type !== "news" && i.offer_type !== "free_to_keep" && (i.featured || i.offer_type === "discount"); }).slice(0, 6);
       else if (kind === "news") list = live.filter(function (i) { return i.category === "tech-news"; }).slice(0, 4);
@@ -241,14 +293,136 @@
     form.hidden = false; form.addEventListener("input", apply); form.addEventListener("submit", function (e) { e.preventDefault(); });
   }
 
+  function collectStaticLibrary() {
+    var nodes = document.querySelectorAll(".dc-card--static");
+    var out = [];
+    nodes.forEach(function (node) {
+      var link = node.querySelector("h3 a");
+      if (!link) return;
+      var href = link.getAttribute("href") || "";
+      var slug = (href.match(/\/discover\/item\/([^/]+)\//) || [])[1] || "";
+      var summaryNode = node.querySelector("p:not(.dc-badges):not(.dc-meta)");
+      var metaNode = node.querySelector(".dc-meta");
+      var badgeNode = node.querySelector(".dc-badge");
+      var badgeText = badgeNode ? badgeNode.textContent.toLowerCase() : "";
+      var offerType = badgeText.indexOf("freemium") !== -1 ? "freemium" : badgeText.indexOf("online") !== -1 ? "free_resource" : "free_software";
+      out.push({
+        id: "lib-" + slug,
+        slug: slug,
+        detail_url: href,
+        title: link.textContent || "",
+        summary: summaryNode ? summaryNode.textContent || "" : "",
+        publisher: metaNode ? metaNode.textContent || "" : "",
+        category: node.dataset.category || "useful-software",
+        offer_type: offerType,
+        editors_pick: !!node.querySelector(".dc-badge--pick"),
+        published_at: 0,
+        engagement_score: 0
+      });
+    });
+    return out;
+  }
+
+  function wireExplorer(liveItems) {
+    var host = document.querySelector("[data-discover-explorer]");
+    if (!host) return;
+    var form = host.querySelector("[data-explorer-form]");
+    var resultsWrap = host.querySelector("[data-explorer-results]");
+    var resultsGrid = host.querySelector("[data-explorer-grid]");
+    var countEl = host.querySelector("[data-explorer-count]");
+    var clearBtn = host.querySelector("[data-explorer-clear]");
+    var sectionsWrap = document.querySelector("[data-discover-sections]");
+    if (!form || !resultsWrap || !resultsGrid) return;
+
+    var t = now();
+    var live = liveItems.filter(function (i) { return (!i.starts_at || i.starts_at <= t || i.offer_type === "news") && (!i.ends_at || i.ends_at > t); });
+    var seen = new Set(live.map(function (i) { return String(i.slug || i.id).toLowerCase(); }));
+    var pool = live.slice();
+    collectStaticLibrary().forEach(function (libItem) {
+      if (!seen.has(String(libItem.slug).toLowerCase())) {
+        seen.add(String(libItem.slug).toLowerCase());
+        pool.push(libItem);
+      }
+    });
+
+    var hasEngagement = pool.some(function (i) { return Number(i.engagement_score || 0) > 0; });
+    var trendingOpt = form.elements.sort && form.elements.sort.querySelector('option[value="trending"]');
+    if (trendingOpt && !hasEngagement) trendingOpt.hidden = true;
+
+    function apply() {
+      var q = (form.elements.q.value || "").trim().toLowerCase();
+      var cat = form.elements.category.value;
+      var type = form.elements.type.value;
+      var sort = form.elements.sort.value;
+      var active = Boolean(q || cat || type || sort !== "latest");
+
+      resultsWrap.hidden = !active;
+      if (sectionsWrap) sectionsWrap.hidden = active;
+      if (!active) return;
+
+      var matched = pool.filter(function (item) {
+        if (cat && item.category !== cat) return false;
+        if (type) {
+          if (type === "free_software") {
+            if (item.offer_type !== "free_software" && item.offer_type !== "freemium") return false;
+          } else if (item.offer_type !== type) return false;
+        }
+        if (q) {
+          var hay = [item.title, item.summary, item.publisher, CATS[item.category] || ""].join(" ").toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        if (sort === "ending" && !item.ends_at) return false;
+        return true;
+      });
+
+      matched.sort(function (a, b) {
+        if (sort === "trending") {
+          var ea = Number(a.engagement_score || 0), eb = Number(b.engagement_score || 0);
+          if (eb !== ea) return eb - ea;
+        }
+        if (sort === "ending") {
+          return Number(a.ends_at || 0) - Number(b.ends_at || 0);
+        }
+        if (sort === "az") {
+          return String(a.title || "").localeCompare(String(b.title || ""));
+        }
+        return Number(b.published_at || 0) - Number(a.published_at || 0);
+      });
+
+      if (countEl) countEl.textContent = matched.length + (matched.length === 1 ? " discovery found" : " discoveries found");
+      if (matched.length) {
+        resultsGrid.replaceChildren(grid(matched, 12));
+        observeCards(resultsGrid);
+      } else {
+        resultsGrid.replaceChildren(state("No Discover listings match those filters."));
+      }
+    }
+
+    host.hidden = false;
+    form.addEventListener("input", apply);
+    form.addEventListener("change", apply);
+    form.addEventListener("submit", function (e) { e.preventDefault(); apply(); });
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        form.reset();
+        apply();
+      });
+    }
+  }
+
   wireFilter();
   observeCards(document);
   var box = document.querySelector("[data-item]");
   if (box) renderItem(box);
   var feeds = document.querySelectorAll("[data-feed]");
   if (feeds.length) {
-    fetch(API).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) { renderFeeds(d.items || []); }).catch(function () {
+    fetch(API).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+      var list = d.items || [];
+      renderFeeds(list);
+      wireExplorer(list);
+    }).catch(function () {
       feeds.forEach(function (t) { if (t.closest("[data-optional]") || t.hasAttribute("data-quiet")) t.replaceChildren(); else unavailable(t); });
+      wireExplorer([]);
     });
   }
 })();

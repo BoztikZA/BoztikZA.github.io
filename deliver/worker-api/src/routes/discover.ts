@@ -19,6 +19,7 @@ const publicDto = (r: Row) => ({
   discount_percent: r.discount_percent, region: r.region, image_url: r.image_url, starts_at: r.starts_at, ends_at: r.ends_at,
   featured: !!r.featured, editors_pick: !!r.editors_pick, sponsored: !!r.sponsored, affiliate: !!r.affiliate,
   published_at: r.published_at, last_verified_at: r.last_verified_at,
+  engagement_score: Number(r.engagement_score ?? 0),
 });
 
 const LIVE = `status='published' AND availability<>'unavailable' AND (ends_at IS NULL OR ends_at>?1)
@@ -39,9 +40,17 @@ export function handleDiscoverPublic(request: Request, path: string, env: Env): 
     const now = nowSec();
     const cache = { "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=60" };
     if (path === "") {
-      const rows = (await env.DB.prepare(`SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY featured DESC, COALESCE(published_at,0) DESC) AS rn
-           FROM discover_items WHERE ${LIVE}) WHERE rn<=${PER_CATEGORY_LIMIT} OR (editors_pick=1 AND rn<=${PICKS_LIMIT}) ORDER BY featured DESC, COALESCE(published_at,0) DESC`)
-        .bind(...liveArgs(now)).all<Row>()).results ?? [];
+      const since = new Date((now - 14 * 86400) * 1000).toISOString().slice(0, 10);
+      const rows = (await env.DB.prepare(`SELECT d.*, COALESCE(m.score, 0) AS engagement_score FROM (
+           SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY featured DESC, COALESCE(published_at,0) DESC) AS rn
+           FROM discover_items WHERE ${LIVE}
+         ) d LEFT JOIN (
+           SELECT item_id, SUM(views + clicks * 3 + shares * 4 + copies * 2) AS score
+           FROM discover_metrics_daily WHERE day>=?5 GROUP BY item_id
+         ) m ON m.item_id = d.id
+         WHERE d.rn<=${PER_CATEGORY_LIMIT} OR (d.editors_pick=1 AND d.rn<=${PICKS_LIMIT})
+         ORDER BY d.featured DESC, COALESCE(d.published_at,0) DESC`)
+        .bind(...liveArgs(now), since).all<Row>()).results ?? [];
       return json({ ok: true, generated_at: now, items: rows.map(publicDto) }, 200, cache);
     }
     const slug = /^item\/([a-z0-9-]{3,90})$/.exec(path)?.[1];

@@ -22,7 +22,7 @@ data.picks = data.picks.filter((p: any) => p.held !== true);
 for (const p of data.picks) p.related = p.related.filter(([u]: [string, string]) => !heldPaths.has(u));
 const isPick = (p: any) => p.pick === true && approved.has(p.slug);
 const SITE = "https://www.boztik.com";
-const CSS_V = "3", JS_V = "3";
+const CSS_V = "4", JS_V = "4";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const TYPE: Record<string, string> = { free_software: "Free software", freemium: "Freemium", free_resource: "Free online tool" };
@@ -143,8 +143,22 @@ files.set("discover/index.html", page({
   title: "Boztik Discover: Free Games, AI, Mobile & Software Finds",
   description: "Discover free games, new mobile releases, operating-system updates, AI tools, useful software and technology news, with clear dates and official links.",
   ld: [crumbLd([["Home", "/"], ["Discover", "/discover/"]])],
-  body: `<section class="dc-hero"><p class="dc-kicker">BOZTIK DISCOVER</p><h1>Worth finding. <span>Worth your time.</span></h1><p>Free games while they last, software that earns its place, and technology changes that actually affect you, with dates and official links.</p></section>
+  body: `<section class="dc-hero"><div class="dc-hero__glow" aria-hidden="true"></div><p class="dc-kicker">BOZTIK DISCOVER</p><h1>Worth finding. <span>Worth your time.</span></h1><p>Free games while they last, software that earns its place, and technology changes that actually affect you, with dates and official links.</p></section>
 ${catNav("")}
+<section class="dc-explorer" aria-label="Search and filter Discover" data-discover-explorer hidden>
+  <form class="dc-explorer__form" role="search" data-explorer-form>
+    <label class="dc-explorer__field dc-explorer__field--search"><span>Search Discover</span><input type="search" name="q" placeholder="Search games, AI, software, news…" autocomplete="off"></label>
+    <label class="dc-explorer__field"><span>Category</span><select name="category"><option value="">All categories</option>${CATS.filter((c) => c.slug !== "editors-picks").map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join("")}</select></label>
+    <label class="dc-explorer__field"><span>Type</span><select name="type"><option value="">All types</option><option value="free_to_keep">Free to keep</option><option value="news">Tech news</option><option value="free_software">Useful software</option><option value="discount">Deals</option><option value="free_resource">Free tools</option></select></label>
+    <label class="dc-explorer__field"><span>Sort</span><select name="sort"><option value="latest">Latest</option><option value="trending">Trending</option><option value="ending">Ending soon</option><option value="az">A–Z</option></select></label>
+  </form>
+  <div class="dc-explorer__results" data-explorer-results hidden>
+    <div class="dc-explorer__head"><p class="dc-explorer__count" data-explorer-count></p><button type="button" class="dc-explorer__clear" data-explorer-clear>Clear filters</button></div>
+    <div data-explorer-grid></div>
+  </div>
+</section>
+<div data-discover-sections>
+<section class="dc-section" data-optional aria-labelledby="dc-daily-title" hidden><div class="dc-head"><h2 id="dc-daily-title">Today’s highlights</h2></div><div data-feed="daily-featured"></div></section>
 <section class="dc-section" aria-labelledby="dc-free-title"><div class="dc-head"><h2 id="dc-free-title">Free right now</h2><a href="/discover/free-games/">All free games</a></div><div data-feed="free-now" aria-live="polite"><p class="dc-state">Loading current offers…</p><noscript><p class="dc-state">Live offers need JavaScript.</p>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"]])}</noscript></div></section>
 <section class="dc-section" data-optional aria-labelledby="dc-soon-title" hidden><div class="dc-head"><h2 id="dc-soon-title">Coming next</h2></div><div data-feed="upcoming"></div></section>
 <section class="dc-section" data-optional aria-labelledby="dc-feat-title" hidden><div class="dc-head"><h2 id="dc-feat-title">Featured and latest deals</h2></div><div data-feed="featured"></div></section>
@@ -156,6 +170,7 @@ ${catNav("")}
 <form class="dc-filter" role="search" data-filter hidden><label><span>Search</span><input type="search" name="q" placeholder="e.g. password, raw, compress" autocomplete="off"></label><label><span>Category</span><select name="category"><option value="">All categories</option><option value="useful-software">Useful Software</option><option value="free-finds">Free Finds</option></select></label></form>
 ${grid(data.picks)}<p class="dc-state" data-no-match hidden>Nothing in the library matches that search.</p><p class="dc-note">Library details checked against official sites on ${checkedOn}.</p></section>
 <section class="dc-section" data-optional aria-labelledby="dc-news-title" hidden><div class="dc-head"><h2 id="dc-news-title">Latest in technology</h2><a href="/discover/tech-news/">All summaries</a></div><div data-feed="news"></div></section>
+</div>
 ${aboutDiscover}
 <section class="dc-next" aria-label="More from Boztik"><a href="/creative-toolkit.html"><strong>Creative Toolkit</strong><span>Inspect and edit your own images in the browser.</span></a><a href="/learning/"><strong>Learning Hub</strong><span>Free self-paced courses with certificates.</span></a><a href="/spotlight/"><strong>Spotlight</strong><span>Independent creators and small businesses.</span></a></section>`,
 }));

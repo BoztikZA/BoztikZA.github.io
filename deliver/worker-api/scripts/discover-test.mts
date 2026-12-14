@@ -437,11 +437,11 @@ await test("homepage Editor's Picks consume the public editor marker and preserv
   assert.ok(!publicItems.find((item) => item.id === regular.id)?.editors_pick);
 
   const homepage = readSite("index.html");
-  assert.match(homepage, /Discover Editor.s Picks/);
+  assert.match(homepage, /Today on Boztik Discover/);
   const picksIndex = homepage.indexOf('id="discover-highlights"');
   const spotlightIndex = homepage.indexOf('id="spotlight"');
   const discoverIndex = homepage.indexOf('id="discover-more"');
-  assert.ok(picksIndex >= 0 && picksIndex < spotlightIndex, "Editor's Picks appear before Spotlight");
+  assert.ok(picksIndex >= 0 && picksIndex < spotlightIndex, "Discover highlights appear before Spotlight");
   assert.ok(spotlightIndex < discoverIndex, "Original Discover cards appear below Spotlight");
   assert.match(homepage, /<h3>Digital finds<\/h3>/);
   assert.match(homepage, /<h3>Ideas &amp; know-how<\/h3>/);
@@ -452,9 +452,10 @@ await test("homepage Editor's Picks consume the public editor marker and preserv
   const ids = (homepage.match(/\bid="[^"]+"/g) ?? []).map((attribute) => attribute.slice(4, -1));
   assert.equal(new Set(ids).size, ids.length, "Homepage HTML IDs are unique");
   assert.match(homepage, /js\/home-discover-picks\.js/);
+  assert.match(homepage, /data-discover-picks-tabs/);
   assert.match(homepage, /id="discover-picks-grid" aria-live="off"/);
   assert.match(homepage, /data-discover-picks-status aria-live="off"/);
-  assert.match(readSite("js/home-discover-picks.js"), /item\.editors_pick\s*!==\s*true/);
+  assert.doesNotMatch(readSite("js/home-discover-picks.js"), /item\.editors_pick\s*!==\s*true/, "homepage Discover is no longer restricted to editorial picks");
 });
 
 await test("homepage Editor's Picks cancel overlapping transitions and announce only manual navigation", async () => {
@@ -523,6 +524,7 @@ await test("homepage Editor's Picks cancel overlapping transitions and announce 
   }
 
   const section = new FakeElement("section");
+  const tabs = new FakeElement("div");
   const grid = new FakeElement("div");
   const nav = new FakeElement("div");
   const prev = new FakeElement("button");
@@ -530,12 +532,14 @@ await test("homepage Editor's Picks cancel overlapping transitions and announce 
   const status = new FakeElement("span");
   status.setAttribute("aria-live", "off");
   section.selectors = {
+    "[data-discover-picks-tabs]": tabs,
     "#discover-picks-grid": grid,
     "[data-discover-picks-nav]": nav,
     "[data-discover-picks-prev]": prev,
     "[data-discover-picks-next]": next,
     "[data-discover-picks-status]": status,
   };
+  section.appendChild(tabs);
   section.appendChild(grid);
   section.appendChild(nav);
   nav.appendChild(prev);
@@ -575,18 +579,41 @@ await test("homepage Editor's Picks cancel overlapping transitions and announce 
     cancelAnimationFrame: (id: number) => { const task = frameTasks.get(id); if (task) task.active = false; },
   };
   const listingData = {
-    items: Array.from({ length: 7 }, (_, index) => ({
-      id: "pick-" + index, slug: "pick-" + index, title: "Pick " + index, summary: "Summary " + index,
-      category: "useful-software", publisher: "Publisher", image_url: "", editors_pick: true,
-      starts_at: null, ends_at: null,
-    })),
+    items: [
+      ...Array.from({ length: 6 }, (_, i) => ({
+        id: "news-" + i, slug: "news-" + i, title: "Tech News " + i, summary: "Summary news " + i,
+        category: "tech-news", offer_type: "news", publisher: "AI · OpenAI", image_url: "", editors_pick: i === 0,
+        starts_at: null, ends_at: null, published_at: 1797100000 - i * 3600,
+      })),
+      ...Array.from({ length: 6 }, (_, i) => ({
+        id: "game-" + i, slug: "game-" + i, title: "Free Game " + i, summary: "Summary game " + i,
+        category: i % 2 === 0 ? "free-games" : "game-deals", offer_type: i % 2 === 0 ? "free_to_keep" : "discount",
+        publisher: "Epic Games Store", image_url: "", editors_pick: false,
+        starts_at: null, ends_at: null, published_at: 1797100000 - i * 3600,
+      })),
+      ...Array.from({ length: 6 }, (_, i) => ({
+        id: "tool-" + i, slug: "tool-" + i, title: "Useful Tool " + i, summary: "Summary tool " + i,
+        category: i % 2 === 0 ? "useful-software" : "free-finds", offer_type: "free_software",
+        publisher: "Open Source", image_url: "", editors_pick: i === 1,
+        starts_at: null, ends_at: null, published_at: 1797100000 - i * 3600,
+      })),
+    ],
+  };
+  const fixedDateNow = Date.parse("2026-12-13T12:00:00Z");
+  const FixedDate = class extends Date {
+    constructor(...args: any[]) { super(...(args.length ? (args as [any]) : [fixedDateNow])); }
+    static now() { return fixedDateNow; }
   };
   const context = {
     document,
     window,
+    Date: FixedDate,
     location: { hostname: "www.boztik.com", href: "https://www.boztik.com/" },
     URL,
-    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(listingData) }),
+    fetch: (url: string) => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve(url.includes("picks.json") ? { picks: [], approvedPicks: [] } : listingData),
+    }),
   };
 
   vm.runInNewContext(readSite("js/home-discover-picks.js"), context);
@@ -614,30 +641,45 @@ await test("homepage Editor's Picks cancel overlapping transitions and announce 
     }
   };
 
-  assert.deepEqual(headings(), ["Pick 0", "Pick 1", "Pick 2"]);
+  const group0 = headings();
+  assert.equal(group0.length, 3, "Daily Mix shows 3 balanced cards");
+  assert.equal(tabs.children.length, 4, "4 Discover group tabs are rendered");
   assert.equal(status.getAttribute("aria-live"), "off");
   next.dispatch("click");
   next.dispatch("click");
-  assert.equal(Array.from(timeoutTasks.values()).filter((task) => task.active && task.delay === 700).length, 1);
-  assert.ok(Array.from(timeoutTasks.values()).some((task) => !task.active && task.delay === 700), "the superseded transition was cancelled");
-  runTimeout(700);
+  assert.equal(Array.from(timeoutTasks.values()).filter((task) => task.active && task.delay === 240).length, 1);
+  assert.ok(Array.from(timeoutTasks.values()).some((task) => !task.active && task.delay === 240), "the superseded transition was cancelled");
+  runTimeout(240);
   runFrames();
-  assert.deepEqual(headings(), ["Pick 6"], "the displayed group matches the latest navigation");
-  assert.equal(status.textContent, "Group 3 of 3");
+  const group2 = headings();
+  assert.equal(group2.length, 3, "Gaming & Freebies shows 3 cards");
+  assert.match(status.textContent, /^Gaming & Freebies · 3 of 4$/);
   assert.equal(status.getAttribute("aria-live"), "polite", "manual navigation is announced");
 
-  section.dispatch("keydown", { key: "ArrowRight", preventDefault: () => {} });
-  runTimeout(700);
+  next.dispatch("click");
+  runTimeout(240);
   runFrames();
-  assert.deepEqual(headings(), ["Pick 0", "Pick 1", "Pick 2"], "keyboard navigation still works");
+  const group3 = headings();
+  assert.equal(group3.length, 3, "Tools & Software shows 3 cards");
+
+  section.dispatch("keydown", { key: "ArrowRight", preventDefault: () => {} });
+  runTimeout(240);
+  runFrames();
+  assert.deepEqual(headings(), group0, "keyboard navigation wraps back to Daily Mix");
 
   const activeInterval = () => Array.from(intervalTasks.values()).filter((task) => task.active);
   assert.equal(activeInterval().length, 1);
   activeInterval()[0]!.callback();
   assert.equal(status.getAttribute("aria-live"), "off", "automatic rotation is not announced");
-  runTimeout(700);
+  runTimeout(240);
   runFrames();
-  assert.deepEqual(headings(), ["Pick 3", "Pick 4", "Pick 5"], "automatic rotation advances to the next group");
+  const group1 = headings();
+  assert.equal(group1.length, 3, "automatic rotation advances to Tech & AI");
+
+  const allShown = [...group0, ...group1, ...group2, ...group3];
+  assert.equal(new Set(allShown).size, 12, "all 12 items across the 4 homepage groups are unique");
+  assert.ok(allShown.some((t) => t.startsWith("Free Game ")), "non-editorial free games appear on the homepage");
+  assert.ok(allShown.some((t) => t.startsWith("Tech News ")), "tech news appears on the homepage");
 
   const queuedAutomaticTick = activeInterval()[0]!.callback;
   section.dispatch("mouseenter");
@@ -645,7 +687,7 @@ await test("homepage Editor's Picks cancel overlapping transitions and announce 
   section.dispatch("focusin");
   assert.equal(activeInterval().length, 0, "focus remains paused while hovered");
   queuedAutomaticTick();
-  assert.deepEqual(headings(), ["Pick 3", "Pick 4", "Pick 5"], "a queued tick cannot rotate while paused");
+  assert.deepEqual(headings(), group1, "a queued tick cannot rotate while paused");
   section.dispatch("mouseleave");
   assert.equal(activeInterval().length, 0, "leaving hover does not resume while focus remains inside");
   document.activeElement = new FakeElement("outside");
@@ -662,7 +704,7 @@ await test("homepage Editor's Picks cancel overlapping transitions and announce 
   runTimeout(0);
   assert.equal(activeInterval().length, 0, "leaving focus does not resume while hover remains");
   secondQueuedAutomaticTick();
-  assert.deepEqual(headings(), ["Pick 3", "Pick 4", "Pick 5"], "a queued tick cannot rotate while hover remains");
+  assert.deepEqual(headings(), group1, "a queued tick cannot rotate while hover remains");
   section.dispatch("mouseleave");
   assert.equal(activeInterval().length, 1, "rotation resumes after both focus and hover clear");
 
@@ -672,6 +714,48 @@ await test("homepage Editor's Picks cancel overlapping transitions and announce 
   document.visibilityState = "visible";
   document.dispatch("visibilitychange");
   assert.equal(activeInterval().length, 1, "rotation resumes when the tab becomes visible");
+
+  // Deterministic 24-hour check: same day produces identical group0; next day rotates.
+  const runOnDay = async (isoDay: string) => {
+    const ms = Date.parse(isoDay + "T12:00:00Z");
+    const DayDate = class extends Date {
+      constructor(...args: any[]) { super(...(args.length ? (args as [any]) : [ms])); }
+      static now() { return ms; }
+    };
+    const g2 = new FakeElement("div");
+    const s2 = new FakeElement("section");
+    const st2 = new FakeElement("span");
+    const n2 = new FakeElement("div");
+    s2.selectors = {
+      "[data-discover-picks-tabs]": new FakeElement("div"),
+      "#discover-picks-grid": g2,
+      "[data-discover-picks-nav]": n2,
+      "[data-discover-picks-prev]": new FakeElement("button"),
+      "[data-discover-picks-next]": new FakeElement("button"),
+      "[data-discover-picks-status]": st2,
+    };
+    const isoWindow = {
+      matchMedia: () => ({ matches: false, addEventListener: () => {} }),
+      setTimeout: () => 0, clearTimeout: () => {},
+      setInterval: () => 0, clearInterval: () => {},
+      requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
+    };
+    vm.runInNewContext(readSite("js/home-discover-picks.js"), {
+      document: { ...document, querySelector: () => s2 },
+      window: isoWindow,
+      Date: DayDate,
+      location: context.location,
+      URL,
+      fetch: context.fetch,
+    });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const titles: string[] = [];
+    const visit = (n: FakeElement) => { if (n.tagName === "h3") titles.push(n.textContent); n.children.forEach(visit); };
+    visit(g2);
+    return titles;
+  };
+  assert.deepEqual(await runOnDay("2026-12-13"), group0, "same UTC day stays deterministic across refreshes");
+  assert.notDeepEqual(await runOnDay("2026-12-14"), group0, "next UTC day rotates the homepage selection");
 });
 
 await test("REGRESSION 1: a collector re-run never overwrites facts an administrator edited or approved by hand", async () => {
