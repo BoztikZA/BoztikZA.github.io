@@ -100,6 +100,16 @@ test("local links and image sources on sitemap pages resolve to files", () => {
   }
 });
 
+test("public sitemap pages do not link to retired Stores routes", () => {
+  const retiredRoute = /(?:^|\/)stores(?:\.html)?\/?$/i;
+  for (const f of sitemapFiles) {
+    for (const [, href] of read(f).matchAll(/\shref="([^"]+)"/g)) {
+      if (/^(?:[a-z]+:|\/\/|#)/i.test(href)) continue;
+      const path = href.split(/[?#]/)[0];
+      assert.equal(retiredRoute.test(path), false, f + " -> " + href);
+    }
+  }
+});
 test("all public HTML pages are free of retired Boztik Stores navigation, footer links and storefront references", () => {
   const forbidden = ["nav-store-link", "Boztik Stores", "store-promotion-grid", "js/stores.js", "redbubble.com", "teepublic.com"];
   for (const f of allHtmlFiles()) {
