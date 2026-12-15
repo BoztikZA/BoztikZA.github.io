@@ -87,6 +87,14 @@ test("structured data on every sitemap page is valid JSON", () => {
     for (const [, json] of read(f).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))
       assert.doesNotThrow(() => JSON.parse(json), f);
 });
+test("homepage preloads the actual first showcase WebP image", () => {
+  const homepage = read("index.html");
+  const hero = homepage.match(/<article class="showcase__slide is-active"[\\s\\S]*?<picture>[\\s\\S]*?<source srcset="([^"]+)" type="image\\/webp"/);
+  const preload = homepage.match(/<link rel="preload" as="image" href="([^"]+)" type="image\\/webp" fetchpriority="high">/);
+  assert.ok(hero, "first active showcase slide should expose a WebP hero image");
+  assert.ok(preload, "homepage should preload its high-priority hero image");
+  assert.equal(preload[1], hero[1], "preload must target the actual first hero image");
+});
 test("local links and image sources on sitemap pages resolve to files", () => {
   for (const f of sitemapFiles) {
     for (const [, url] of read(f).matchAll(/\s(?:href|src|srcset)="([^"]+)"/g)) {
