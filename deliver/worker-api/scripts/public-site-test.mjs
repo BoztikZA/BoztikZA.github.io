@@ -89,8 +89,8 @@ test("structured data on every sitemap page is valid JSON", () => {
 });
 test("homepage preloads the actual first showcase WebP image", () => {
   const homepage = read("index.html");
-  const hero = homepage.match(/<article class="showcase__slide is-active"[\\s\\S]*?<picture>[\\s\\S]*?<source srcset="([^"]+)" type="image\\/webp"/);
-  const preload = homepage.match(/<link rel="preload" as="image" href="([^"]+)" type="image\\/webp" fetchpriority="high">/);
+  const hero = homepage.match(/<article class="showcase__slide is-active"[\s\S]*?<picture>[\s\S]*?<source srcset="([^"]+)" type="image\/webp"/);
+  const preload = homepage.match(/<link rel="preload" as="image" href="([^"]+)" type="image\/webp" fetchpriority="high">/);
   assert.ok(hero, "first active showcase slide should expose a WebP hero image");
   assert.ok(preload, "homepage should preload its high-priority hero image");
   assert.equal(preload[1], hero[1], "preload must target the actual first hero image");
