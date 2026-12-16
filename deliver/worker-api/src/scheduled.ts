@@ -70,21 +70,26 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
   const report = await runMaintenance(env);
   try { const rotation = await rotateSpotlightFeature(env); if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation)); }
   catch (error) { console.error("spotlight featured rotation failed",error); }
-  // Learning usage is an estimate across 14 tables. Refresh hourly, not on every 10-minute
-  // maintenance run; getUsage serves the persisted snapshot between refreshes.
+  // Low-urgency retention and estimate jobs run hourly, not on every 10-minute
+  // maintenance tick. Expired codes are rejected by the verification route itself;
+  // this job only removes their stored rows and long-inactive identity records.
   if (new Date(event.scheduledTime).getUTCMinutes() === 0) {
     try { await computeUsage(env); } catch (error) { console.error("learning usage refresh failed", error); }
+
+    // Keep idempotency records bounded; daily aggregate metrics remain for reporting.
+    const cutoff = Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
+    const submissionLimitCutoff = Math.floor(Date.now() / 1000) - 24 * 60 * 60;
+    try {
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM spotlight_events WHERE created_at < ?").bind(cutoff),
+        env.DB.prepare("DELETE FROM spotlight_visitors WHERE created_at < ?").bind(cutoff),
+        env.DB.prepare("DELETE FROM spotlight_impressions WHERE created_at < ?").bind(cutoff),
+        env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff)
+      ]);
+    } catch (error) { console.error("hourly idempotency retention failed", error); }
+
+    try { await cleanupLearningEmailRecords(env); }
+    catch (error) { console.error("[learning] expired verification cleanup failed", error); }
   }
-  // Keep idempotency records bounded; daily aggregate metrics remain for reporting.
-  const cutoff = Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
-  const submissionLimitCutoff = Math.floor(Date.now() / 1000) - 24 * 60 * 60;
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM spotlight_events WHERE created_at < ?").bind(cutoff),
-    env.DB.prepare("DELETE FROM spotlight_visitors WHERE created_at < ?").bind(cutoff),
-    env.DB.prepare("DELETE FROM spotlight_impressions WHERE created_at < ?").bind(cutoff),
-    env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff)
-  ]);
-  try { await cleanupLearningEmailRecords(env); }
-  catch (error) { console.error("[learning] expired verification cleanup failed", error); }
   console.log("maintenance", JSON.stringify(report));
 }

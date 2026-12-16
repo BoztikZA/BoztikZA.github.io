@@ -272,6 +272,22 @@ await test("duplicates are skipped and the pending queue is capped", async () =>
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE status='pending'").get() as any).n, MAX_PENDING);
 });
 
+await test("source candidate storage does not repeat scheduler-owned pending expiry", async () => {
+  const { env, db } = await makeEnv();
+  const overdue = insertItem(db, {
+    source_id: "manual", status: "pending", auto_published: 0, published_at: null,
+    first_seen_at: now - 86401,
+  });
+  const src = sourceById("news-bleeping")!;
+  const candidate = parseFeed(`<rss><item><title>Fresh candidate</title><link>https://example.com/fresh</link></item></rss>`, src, now)[0]!;
+  await storeCandidates(env, src, [candidate], now);
+  assert.equal(
+    (db.raw.prepare("SELECT status FROM discover_items WHERE id=?").get(overdue.id) as any).status,
+    "pending",
+    "collection storage must not duplicate the expiry pass already performed by runDiscoverTick",
+  );
+});
+
 await test("manual submissions share the 20-item pending cap and concurrent submissions cannot exceed it", async () => {
   const { env, db } = await makeEnv();
   for (let i = 0; i < MAX_PENDING - 1; i++) {
