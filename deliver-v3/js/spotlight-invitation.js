@@ -128,6 +128,7 @@ function isExcludedPath(path) {
     /^\/learning\/resume(?:\/|$)/,
     /^\/learning\/thanks(?:\/|$)/,
     /^\/learning\/verify(?:\/|$)/,
+    /^\/learning\/(?:enrol|enroll|apply|application)(?:\/|$)/,
     /^\/learning\/privacy(?:\/|$)/,
     /^\/spotlight\/submit(?:\/|$)/,
     /^\/deliver\/(?:|.*)/,
@@ -327,7 +328,6 @@ function eligiblePromos(path) {
     if (promo.id === "toolkit" && path === "/creative-toolkit.html") return false;
     if (promo.id === "services" && path === "/services.html") return false;
     if (promo.id === "spotlight" && path.startsWith("/spotlight/")) return false;
-    if (promo.id === "spotlight-join" && path.startsWith("/spotlight/")) return false;
     return true;
   });
 }
@@ -381,7 +381,7 @@ function addStyles() {
     ".boztik-discovery-promo__body{min-width:0}",
     ".boztik-discovery-promo__eyebrow{display:block;margin:1px 0 6px;color:#a8f477;font:800 9px/1.45 Inter,system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}",
     ".boztik-discovery-promo__title{margin:0 0 6px;color:#f5f8f3;font:750 15px/1.32 Inter,system-ui,sans-serif;letter-spacing:-.025em}",
-    ".boztik-discovery-promo__description{margin:0;color:#c1cbc0;font:400 11.8px/1.58 Inter,system-ui,sans-serif}",
+    ".boztik-discovery-promo__description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0;color:#c1cbc0;font:400 11.8px/1.58 Inter,system-ui,sans-serif}",
     ".boztik-discovery-promo__links{display:flex;align-items:center;flex-wrap:wrap;gap:9px 16px;margin-top:12px}",
     ".boztik-discovery-promo__action{display:inline-flex;align-items:center;gap:7px;color:#b6ff86;font:750 11px/1.45 Inter,system-ui,sans-serif;text-decoration:none}",
     ".boztik-discovery-promo__secondary{color:#d0d9ce;font:600 10.5px/1.45 Inter,system-ui,sans-serif;text-decoration:underline;text-decoration-color:rgba(208,217,206,.4);text-underline-offset:3px}",
