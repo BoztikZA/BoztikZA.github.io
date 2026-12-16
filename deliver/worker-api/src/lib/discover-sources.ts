@@ -178,9 +178,32 @@ export function safeHttpsUrl(value: unknown, max = 600): string {
   if (typeof value !== "string" || !value || value.length > max) return "";
   try {
     const u = new URL(value.trim());
-    if (u.protocol !== "https:" || u.username || u.password || !u.hostname.includes(".")) return "";
+    if (u.protocol !== "https:" || u.username || u.password || !u.hostname.includes(".") || !isSafeExternalHostname(u.hostname)) return "";
     return u.href;
   } catch { return ""; }
+}
+
+export function isSafeExternalHostname(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/\.$/, "").replace(/^\[|\]$/g, "");
+  if (!h || h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return false;
+  if (/^(?:0x[0-9a-f]+|[0-9]+(?:\.[0-9]+){0,3})$/i.test(h)) return false;
+  if (/^[0-9.]+$/.test(h)) {
+    const parts = h.split(".").map(Number);
+    if (parts.length === 4 && parts.every((p) => Number.isInteger(p) && p >= 0 && p <= 255)) {
+      const a = parts[0]!;
+      const b = parts[1]!;
+      if (a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) ||
+          (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+          (a === 100 && b >= 64 && b <= 127) || a >= 224) return false;
+    }
+  }
+  if (h.includes(":")) {
+    const z = h.toLowerCase();
+    if (z === "::1" || z === "::" || z.startsWith("fc") || z.startsWith("fd") || z.startsWith("fe8") ||
+        z.startsWith("fe9") || z.startsWith("fea") || z.startsWith("feb") || z.startsWith("::ffff:127.") ||
+        z.startsWith("::ffff:10.") || z.startsWith("::ffff:192.168.") || z.startsWith("::ffff:172.")) return false;
+  }
+  return true;
 }
 
 export function safeImageUrl(value: unknown): string {

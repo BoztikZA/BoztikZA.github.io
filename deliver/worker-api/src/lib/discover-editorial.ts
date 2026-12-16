@@ -1,6 +1,6 @@
 // Boztik Discover 2.0: deterministic editorial synthesis, article extraction, SEO metadata and news ranking.
 // Zero paid AI API dependencies, zero fabricated facts, and full third-party articles are never stored in D1.
-import { canonicalUrl, plainText, safeImageUrl } from "./discover-sources";
+import { canonicalUrl, isSafeExternalHostname, plainText, safeHttpsUrl, safeImageUrl, sourceById } from "./discover-sources";
 
 export type SummarySource = "editorial" | "article_extract" | "rss_metadata" | "store_verified" | "software_metadata";
 
@@ -39,12 +39,35 @@ const HIGH_SIGNAL_TECH_RE = /\b(android|ios|iphone|ipad|pixel|galaxy|one ui|wind
 const HIGH_SIGNAL_GAMING_RE = /\b(pc|steam|rpg|fps|indie|update|patch|expansion|engine|unreal|godot|developer|studio|postmortem|release|trailer|frame rate|performance|mod|valve|playstation|xbox|nintendo|gpu)\b/i;
 
 /** Reads bounded HTML from a publisher article for factual extraction; never throws. */
-export async function fetchArticleHtml(url: string, fetcher: Fetcher): Promise<string> {
+export async function fetchArticleHtml(url: string, fetcher: Fetcher, sourceId = ""): Promise<string> {
   try {
-    const res = await fetcher(url, {
-      headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5" },
-      signal: AbortSignal.timeout(ARTICLE_TIMEOUT_MS),
-    });
+    let current = safeHttpsUrl(url);
+    let res: Response | null = null;
+    const source = sourceId ? sourceById(sourceId) : undefined;
+    const sourceHost = source ? new URL(source.url).hostname.toLowerCase().replace(/^www\./, "") : "";
+    for (let hop = 0; hop < 4; hop += 1) {
+      if (!current) return "";
+      const u = new URL(current);
+      if (!isSafeExternalHostname(u.hostname)) return "";
+      if (sourceHost) {
+        const articleHost = u.hostname.toLowerCase().replace(/^www\./, "");
+        if (articleHost !== sourceHost && !articleHost.endsWith("." + sourceHost)) return "";
+      }
+      res = await fetcher(u.href, {
+        redirect: "manual",
+        headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5" },
+        signal: AbortSignal.timeout(ARTICLE_TIMEOUT_MS),
+      });
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get("location");
+        if (!location) return "";
+        current = safeHttpsUrl(new URL(location, u.href).href);
+        continue;
+      }
+      break;
+    }
+    if (!res) return "";
+    if (res.status >= 300 && res.status < 400) return "";
     if (!res.ok) return "";
     const ct = (res.headers.get("content-type") ?? "").toLowerCase();
     if (ct && !ct.includes("html") && !ct.includes("xml") && !ct.includes("text/plain")) return "";
@@ -202,7 +225,7 @@ export async function synthesizeEditorialCopy(
   fetcher?: Fetcher,
 ): Promise<EditorialSynthesisResult> {
   const pubName = cleanPublisherName(input.publisher);
-  const html = fetcher ? await fetchArticleHtml(input.url, fetcher) : "";
+  const html = fetcher ? await fetchArticleHtml(input.url, fetcher, input.sourceId) : "";
   const articleParagraphs = html ? extractParagraphs(html) : [];
   const metaDesc = html ? extractMeta(html, "description") || extractMeta(html, "og:description") : "";
   const ogImg = html ? safeImageUrl(extractMeta(html, "og:image")) : "";

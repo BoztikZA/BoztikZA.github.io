@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
-import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamFreeToPlay, parseSteamDeals, parseGitHubTrending, parseHuggingFaceSpaces, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
+import { SOURCES, canonicalUrl, parseEpic, parseFeed, parseSteamApp, parseSteamFreeToPlay, parseSteamDeals, parseGitHubTrending, parseHuggingFaceSpaces, safeHttpsUrl, safeImageUrl, sourceById } from "../src/lib/discover-sources.ts";
+import { fetchArticleHtml } from "../src/lib/discover-editorial.ts";
 import { COLLECT_LEASE_SEC, MAX_PENDING, STEAM_VERIFY_LIMIT, collectSource, expireAndPrune, gather, runDiscoverTick, storeCandidates } from "../src/lib/discover-collect.ts";
 import { handleDiscoverAdmin, handleDiscoverPublic, VERIFY_STALE_SEC } from "../src/routes/discover.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
@@ -149,9 +150,30 @@ await test("new sources: free software requires an SPDX licence and Hugging Face
 await test("URLs: canonical form removes tracking; only trusted store and publisher image hosts are accepted", () => {
   assert.equal(canonicalUrl("https://WWW.Example.com/p/?utm_medium=x&b=2&a=1#h"), "https://example.com/p?a=1&b=2");
   assert.equal(canonicalUrl("http://example.com"), "");
+  assert.equal(safeHttpsUrl("https://127.0.0.1/admin"), "");
+  assert.equal(safeHttpsUrl("https://169.254.169.254/latest/meta-data"), "");
+  assert.equal(safeHttpsUrl("https://10.0.0.1/private"), "");
+  assert.equal(safeHttpsUrl("https://localhost/admin"), "");
+  assert.equal(safeHttpsUrl("https://metadata.internal/admin"), "");
   assert.equal(safeImageUrl("https://evil.example/x.png"), "");
   assert.equal(safeImageUrl("https://epicgames.com.evil.example/x.png"), "");
   assert.ok(safeImageUrl("https://shared.fastly.steamstatic.com/a.jpg"));
+});
+
+await test("article fetching rejects private addresses and cross-publisher redirects", async () => {
+  const calls: string[] = [];
+  const fetcher = async (url: string) => {
+    calls.push(url);
+    if (url.includes("evil.example")) return new Response("", { status: 302, headers: { location: "https://127.0.0.1/admin" } });
+    return new Response("<html><p>Article text</p></html>", { status: 200, headers: { "content-type": "text/html" } });
+  };
+  assert.equal(await fetchArticleHtml("https://127.0.0.1/admin", fetcher, "mobile-androidcentral"), "");
+  assert.equal(await fetchArticleHtml("https://evil.example/story", fetcher, "mobile-androidcentral"), "");
+  assert.equal(await fetchArticleHtml("https://www.androidcentral.com/story", async (url: string) => {
+    calls.push(url);
+    return new Response("", { status: 302, headers: { location: "https://evil.example/admin" } });
+  }, "mobile-androidcentral"), "");
+  assert.ok(calls.length >= 1);
 });
 
 await test("collection is idempotent, queues Epic giveaways for manual approval and expires them after end date", async () => {
@@ -368,6 +390,18 @@ await test("admin permanent deletion removes listing, analytics and unshared R2 
   const del2 = await admin(env, "DELETE", "items/" + game2.id);
   assert.equal(del2.status, 200);
   assert.deepEqual(deletedR2, ["discover/shared-cover.webp"], "unshared R2 image is deleted on final item deletion");
+});
+
+await test("permanent deletion leaves no hidden D1 orphan when R2 removal fails", async () => {
+  const { env, db } = await makeEnv();
+  env.BUCKET = { delete: async () => { throw new Error("R2 unavailable"); } };
+  const item = insertItem(db, { source_id: "manual", auto_published: 0, status: "published", published_at: now });
+  db.raw.prepare("UPDATE discover_items SET r2_image_key=? WHERE id=?").run("discover/unverified-cover.webp", item.id);
+  db.raw.prepare("INSERT INTO discover_metrics_daily (item_id, day, views, clicks) VALUES (?, ?, 3, 1)").run(item.id, "2026-12-16");
+  const deleted = await admin(env, "DELETE", "items/" + item.id);
+  assert.equal(deleted.status, 502);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM discover_items WHERE id=?").get(item.id).n, 0);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM discover_metrics_daily WHERE item_id=?").get(item.id).n, 0);
 });
 
 await test("news candidates require an item-specific editor-written summary before manual publishing", async () => {
@@ -1336,6 +1370,34 @@ await test("Discover 2.0 software discounts & database migration 0034: preserves
   assert.equal((await items(env)).some((x) => x.id === softDeal.id), false, "expired software discount is hidden publicly");
   await expireAndPrune(env, now);
   assert.equal(row(db, softDeal.id).status, "expired");
+});
+
+await test("Discover public revamp: SEO metadata, CollectionPage/ItemList schema, lead layout & no intrusive popup", () => {
+  const html = readSite("discover/index.html");
+  assert.match(html, /<title>Discover Technology News, Gaming, Free Games &amp; Software \| Boztik<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.boztik\.com\/discover\/">/);
+  assert.match(html, /name="robots" content="index, follow, max-image-preview:large"/);
+  assert.doesNotMatch(html, /discover-promotions\.js/, "intrusive popup script must not load on Discover");
+
+  const ldMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]!));
+  assert.ok(ldMatches.some((j) => j["@type"] === "BreadcrumbList"), "BreadcrumbList present");
+  const col = ldMatches.find((j) => j["@type"] === "CollectionPage");
+  assert.ok(col, "CollectionPage schema present");
+  assert.equal(col.mainEntity["@type"], "ItemList");
+  assert.ok(!ldMatches.some((j) => j["@type"] === "NewsArticle"), "collection page must not declare itself a NewsArticle");
+
+  const gimpHtml = readSite("discover/item/gimp/index.html");
+  const gimpLd = [...gimpHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]!));
+  assert.ok(gimpLd.some((j) => j["@type"] === "SoftwareApplication"), "SoftwareApplication schema on item page");
+
+  for (const id of ["tech-news", "gaming-news", "free-games", "free-software"]) {
+    assert.ok(html.includes(`id="${id}"`), "section anchor present: " + id);
+  }
+  const js = readSite("discover/discover.js");
+  assert.ok(js.includes("dc-lead"), "featured lead layout implemented");
+  assert.ok(js.includes("dc-fallback-art"), "fallback artwork replaces empty image boxes");
+  assert.ok(js.includes("wireTechTopics"), "technology topic filtering implemented");
+  assert.ok(js.includes("wireJumpbar"), "sticky jumpbar active state implemented");
 });
 
 console.log(`\n${passed} passed, 0 failed`);

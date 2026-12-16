@@ -26,6 +26,7 @@ import {
   sourceById,
   sourceUrl,
   sourcesForStream,
+  isSafeExternalHostname,
 } from "./discover-sources";
 
 export const MAX_PENDING = 20;
@@ -74,10 +75,26 @@ const USER_AGENT = "BoztikDiscover/2.0 (+https://www.boztik.com/discover/)";
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
 async function fetchText(fetcher: Fetcher, url: string, truncateOk: boolean): Promise<string> {
-  const res = await fetcher(url, {
-    headers: { "User-Agent": USER_AGENT, Accept: "application/json, application/rss+xml, application/atom+xml, */*" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  let current = url;
+  let res: Response | null = null;
+  for (let hop = 0; hop < 4; hop += 1) {
+    const u = new URL(current);
+    if (u.protocol !== "https:" || !isSafeExternalHostname(u.hostname)) throw new Error("Unsafe source URL");
+    res = await fetcher(u.href, {
+      redirect: "manual",
+      headers: { "User-Agent": USER_AGENT, Accept: "application/json, application/rss+xml, application/atom+xml, */*" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get("location");
+      if (!location) throw new Error(`HTTP ${res.status}`);
+      current = new URL(location, u.href).href;
+      continue;
+    }
+    break;
+  }
+  if (!res) throw new Error("Source fetch failed");
+  if (res.status >= 300 && res.status < 400) throw new Error("Too many source redirects");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   if (!res.body) return "";
   const reader = res.body.getReader(), decoder = new TextDecoder();

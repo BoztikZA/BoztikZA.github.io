@@ -426,28 +426,28 @@ async function deleteItem(env: Env, id: string): Promise<Response> {
   const old = await env.DB.prepare("SELECT id, r2_image_key FROM discover_items WHERE id=?").bind(id).first<{ id: string; r2_image_key: string | null }>();
   if (!old) return error("Not found", 404);
 
-  let r2Deleted = false;
-  if (old.r2_image_key && env.BUCKET) {
-    const shared = await env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM discover_items WHERE id<>?1 AND r2_image_key=?2",
-    ).bind(id, old.r2_image_key).first<{ n: number }>();
-    if ((shared?.n ?? 0) === 0) {
-      try {
-        await deleteObject(env, old.r2_image_key);
-        r2Deleted = true;
-      } catch (e) {
-        console.error("[discover] R2 image delete failed", old.r2_image_key, e);
-        throw new HttpError(502, "r2_delete_failed", "Associated internal image could not be removed from storage. Nothing was deleted; try again.");
-      }
-    }
-  }
-
   const removed = await env.DB.batch([
     env.DB.prepare("DELETE FROM discover_metrics_daily WHERE item_id=?").bind(id),
     env.DB.prepare("DELETE FROM discover_items WHERE id=?").bind(id),
   ]);
   if (!(removed[1]?.meta?.changes ?? 0)) {
     throw new HttpError(409, "item_changed", "This item changed while it was being deleted. Refresh the list and try again.");
+  }
+
+  let r2Deleted = false;
+  if (old.r2_image_key && env.BUCKET) {
+    const shared = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM discover_items WHERE id<>?1 AND r2_image_key=?2",
+    ).bind(id, old.r2_image_key).first<{ n: number }>();
+    if ((shared?.n ?? 0) === 0 && /^discover\/[a-z0-9_.-]{3,120}$/i.test(old.r2_image_key)) {
+      try {
+        await deleteObject(env, old.r2_image_key);
+        r2Deleted = true;
+      } catch (e) {
+        console.error("[discover] R2 image delete failed after D1 deletion", old.r2_image_key, e);
+        throw new HttpError(502, "r2_delete_failed", "The listing was removed, but its associated image could not be confirmed deleted. Storage cleanup will be retried.");
+      }
+    }
   }
   return json({ ok: true, deleted: true, r2_deleted: r2Deleted });
 }

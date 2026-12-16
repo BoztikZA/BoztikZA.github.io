@@ -7,11 +7,16 @@
   var VERIFY_LABELS = { verified_publisher: "Verified publisher", verified_open_source: "Verified open-source", unverified_repo: "Unverified GitHub repo", needs_review: "Community project" };
   var now = function () { return Math.floor(Date.now() / 1000); };
 
-  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
   function https(url) { return typeof url === "string" && url.indexOf("https://") === 0 ? url : ""; }
   function when(ts) { return new Date(ts * 1000).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
-  // Public Discover prices are normalised to USD for an international audience.
-  // Original source amounts remain untouched in the API and Command Centre.
+  function cleanPublisher(pub) { return String(pub || "").replace(/^(?:Mobile|OS|AI|Gaming)\s*·\s*/i, "").trim(); }
+
   var usdRates = Object.create(null);
   function usdRate(currency) {
     currency = String(currency || "").toUpperCase();
@@ -32,36 +37,53 @@
     if (minor == null || !Number.isFinite(Number(minor)) || !Number.isFinite(rate)) return "";
     return "USD " + ((Math.round(Number(minor) * rate)) / 100).toFixed(2);
   }
+
   function optedOut() {
     return navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true || document.cookie.indexOf("boztik_analytics_optout=1") !== -1;
   }
   function track(item, type) {
-    if (optedOut()) return;
-    // A view counts once per listing per browser tab session; a click is ignored if repeated within 3 seconds.
+    if (optedOut() || !item || !item.id || String(item.id).indexOf("lib-") === 0) return;
     var key = "dc:" + type + ":" + item.id, stamp = Date.now();
     try {
       var last = Number(sessionStorage.getItem(key) || 0);
       if (type === "view" ? last : stamp - last < 3000) return;
       sessionStorage.setItem(key, String(stamp));
-    } catch (e) { /* storage unavailable: the server still counts each event id once */ }
-    var eid = ""; try { var a = new Uint8Array(12); crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) eid += ("0" + a[i].toString(16)).slice(-2); } catch (e) { eid = (stamp.toString(16) + Math.random().toString(16).slice(2)).replace(/[^a-f0-9]/g, "").padEnd(16, "0").slice(0, 24); }
+    } catch (e) { /* storage unavailable */ }
+    var eid = "";
+    try {
+      var a = new Uint8Array(12);
+      crypto.getRandomValues(a);
+      for (var i = 0; i < a.length; i++) eid += ("0" + a[i].toString(16)).slice(-2);
+    } catch (e) {
+      eid = (stamp.toString(16) + Math.random().toString(16).slice(2)).replace(/[^a-f0-9]/g, "").padEnd(16, "0").slice(0, 24);
+    }
     var body = JSON.stringify({ id: item.id, type: type, featured: !!item.featured, eid: eid });
-    try { fetch(API + "/event", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body, keepalive: true, credentials: "omit" }).catch(function () {}); } catch (e) { /* never block the click */ }
+    try { fetch(API + "/event", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body, keepalive: true, credentials: "omit" }).catch(function () {}); } catch (e) { /* ignore */ }
   }
-  function outbound(item, label) {
-    var a = el("a", "dc-btn", label);
-    a.href = https(item.url); a.target = "_blank";
+
+  function outbound(item, label, extraClass) {
+    var a = el("a", extraClass ? ("dc-btn " + extraClass) : "dc-btn", label);
+    a.href = https(item.url);
+    a.target = "_blank";
     a.rel = "noopener noreferrer" + (item.sponsored || item.affiliate ? " sponsored" : "");
+    a.appendChild(el("span", "", " ↗")).setAttribute("aria-hidden", "true");
     a.addEventListener("click", function () { track(item, "click"); });
     return a;
   }
 
   function fallbackCopy(url, done) {
-    var field = el("textarea"); field.value = url; field.setAttribute("readonly", "");
-    field.style.position = "fixed"; field.style.opacity = "0"; document.body.appendChild(field);
-    field.select(); var ok = false;
+    var field = el("textarea");
+    field.value = url;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    var ok = false;
     try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-    field.remove(); if (ok) done(); return ok;
+    field.remove();
+    if (ok) done();
+    return ok;
   }
   function copyShareLink(item, button) {
     var url = location.origin + detailHref(item);
@@ -71,11 +93,11 @@
     else if (!fallbackCopy(url, done)) failed();
   }
   function shareButton(item) {
-    var b = el("button", "dc-btn dc-share", "Share"); b.type = "button";
+    var b = el("button", "dc-btn dc-share", "Share");
+    b.type = "button";
     b.addEventListener("click", function () {
       var url = location.origin + detailHref(item);
       if (navigator.share) {
-        // Count only when the native share sheet resolves; this still does not reveal recipients or reach.
         navigator.share({ title: item.title, text: item.summary || ("Discover " + item.title + " on Boztik"), url: url })
           .then(function () { track(item, "share"); })
           .catch(function (err) { if (!err || err.name !== "AbortError") copyShareLink(item, b); });
@@ -83,22 +105,59 @@
     });
     return b;
   }
+
+  function isGamingNews(i) {
+    return i.news_stream === "gaming" || (i.category === "tech-news" && /^Gaming\s*·/i.test(i.publisher || ""));
+  }
+  function isTechNews(i) {
+    return i.offer_type === "news" && !isGamingNews(i);
+  }
+  function isSoftwareItem(i) {
+    return i.offer_type !== "news" && (i.category === "useful-software" || i.category === "free-finds" || i.category === "software-deals");
+  }
+
   function badges(item) {
     var p = el("p", "dc-badges");
-    if (item.category && CATS[item.category]) p.appendChild(el("span", "dc-badge dc-badge--cat", CATS[item.category]));
-    p.appendChild(el("span", "dc-badge dc-badge--" + item.offer_type, TYPES[item.offer_type] || "Listing"));
+    var gaming = isGamingNews(item);
+    if (item.offer_type === "news") {
+      p.appendChild(el("span", "dc-badge " + (gaming ? "dc-badge--gaming" : "dc-badge--cat"), gaming ? "Gaming News" : "Tech News"));
+      var pubTopic = /^(Mobile|OS|AI)\s*·/i.exec(item.publisher || "");
+      if (pubTopic) p.appendChild(el("span", "dc-badge", pubTopic[1].toUpperCase()));
+    } else {
+      if (item.software_category) p.appendChild(el("span", "dc-badge dc-badge--soft", item.software_category));
+      else if (item.category && CATS[item.category]) p.appendChild(el("span", "dc-badge dc-badge--cat", CATS[item.category]));
+      p.appendChild(el("span", "dc-badge dc-badge--" + item.offer_type, TYPES[item.offer_type] || "Listing"));
+    }
+    if (item.verification_status && VERIFY_LABELS[item.verification_status] && item.offer_type !== "news") {
+      var vCls = item.verification_status === "unverified_repo" ? "dc-badge dc-badge--caution" : "dc-badge dc-badge--verified";
+      p.appendChild(el("span", vCls, VERIFY_LABELS[item.verification_status]));
+    }
     if (item.editors_pick) p.appendChild(el("span", "dc-badge dc-badge--pick", "Editor’s pick"));
     if (item.sponsored) p.appendChild(el("span", "dc-badge dc-badge--paid", "Sponsored"));
     if (item.affiliate) p.appendChild(el("span", "dc-badge dc-badge--paid", "Affiliate link"));
     return p;
   }
+
   function priceLine(item) {
     var p = el("p", "dc-price");
     if (item.offer_type === "free_to_keep") {
-      p.appendChild(el("strong", "", "Free"));
+      p.appendChild(el("strong", "", "Free to keep"));
+      if (item.original_minor && item.currency) {
+        usdRate(String(item.currency).toUpperCase()).then(function (rate) {
+          if (rate == null) return;
+          var was = usdMoney(item.original_minor, rate);
+          if (was) {
+            p.appendChild(el("s", "", was));
+            p.appendChild(el("span", "dc-badge dc-badge--cat", "−100%"));
+          }
+        });
+      }
       return p;
     }
-    // Never invent a price: omit it when the source amount/currency or a usable FX rate is missing.
+    if (item.offer_type === "free_to_play") {
+      p.appendChild(el("strong", "", "Free to play"));
+      return p;
+    }
     if (item.price_minor == null || !item.currency) return null;
     var currency = String(item.currency).toUpperCase();
     usdRate(currency).then(function (rate) {
@@ -108,140 +167,323 @@
       p.appendChild(el("strong", "", current));
       var was = item.original_minor > (item.price_minor || 0) ? usdMoney(item.original_minor, rate) : "";
       if (was) p.appendChild(el("s", "", was));
-      if (item.discount_percent && item.discount_percent < 100) p.appendChild(el("span", "", "  −" + item.discount_percent + "%"));
-      if (currency !== "USD") p.appendChild(el("small", "dc-price-note", "Converted to USD using reference exchange rates from Frankfurter."));
+      if (item.discount_percent && item.discount_percent < 100) p.appendChild(el("span", "", "−" + item.discount_percent + "%"));
+      if (currency !== "USD") p.appendChild(el("small", "dc-price-note", "Converted to USD via Frankfurter reference rates."));
     });
     return p;
   }
+
   function regionLabel(value) {
     var label = String(value || "").trim();
     if (!label) return "";
     if (/^(Listed for South Africa|Check availability in your region)$/i.test(label)) return "Availability varies by region";
     return label;
   }
+
   function dateLine(item) {
     if (item.starts_at && item.starts_at > now() && item.offer_type !== "news") return "Starts " + when(item.starts_at);
     if (item.ends_at) return "Ends " + when(item.ends_at);
-    if (item.offer_type === "discount" || item.offer_type === "free_to_keep") return "End date not supplied: check the store";
-    return item.published_at ? "Added " + when(item.published_at) : "";
+    if (item.offer_type === "discount" || item.offer_type === "free_to_keep") return "Check store for end date";
+    if (item.offer_type === "free_to_play") return "Ongoing free access";
+    return item.published_at ? when(item.published_at) : "";
   }
-  function thumb(item) {
-    var box = el("div", "dc-thumb"), img = el("img");
-    function fallback() { box.className = "dc-thumb dc-thumb--empty"; img.onerror = null; img.src = "/images/boztik-mark.png"; }
-    img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer";
-    if (https(item.image_url)) { img.onerror = fallback; img.src = item.image_url; } else fallback();
-    box.appendChild(img); return box;
+
+  function fallbackArtwork(item) {
+    var gaming = isGamingNews(item) || item.category === "free-games" || item.category === "game-deals";
+    var box = el("div", "dc-fallback-art" + (gaming ? " dc-fallback-art--gaming" : ""));
+    var top = el("div", "dc-fallback-art__top");
+    var mark = el("img");
+    mark.src = "/images/boztik-mark.png";
+    mark.alt = "";
+    mark.width = 24;
+    mark.height = 22;
+    mark.loading = "lazy";
+    mark.decoding = "async";
+    top.appendChild(mark);
+    top.appendChild(el("span", "dc-fallback-art__tag", gaming ? "Gaming" : CATS[item.category] || "Discover"));
+    box.appendChild(top);
+    box.appendChild(el("span", "dc-fallback-art__pub", cleanPublisher(item.publisher) || "Boztik Discover"));
+    return box;
   }
-  var detailHref = function (item) { return item.detail_url || ("/discover/item/?id=" + encodeURIComponent(item.slug)); };
-  function card(item) {
-    var a = el("article", "dc-card"), news = item.offer_type === "news";
-    if (item.image_url || (!news && item.category && item.category.indexOf("game") !== -1)) a.appendChild(thumb(item));
-    a.appendChild(badges(item));
-    var h = el("h3"), link = el("a", "", item.title); link.href = detailHref(item); h.appendChild(link); a.appendChild(h);
-    if (item.summary) a.appendChild(el("p", "", item.summary));
-    var price = priceLine(item); if (price) a.appendChild(price);
-    a.appendChild(el("p", "dc-meta", [item.publisher, dateLine(item), regionLabel(item.region)].filter(Boolean).join(" · ")));
-    if ((!(item.starts_at > now()) || news) && https(item.url)) {
-      var row = el("div", "dc-actions");
-      row.appendChild(outbound(item, news ? "Read more" : item.offer_type === "free_to_keep" ? "Claim at the store" : "View offer"));
-      row.appendChild(shareButton(item));
-      a.appendChild(row);
+
+  function thumb(item, eager, wrapClass) {
+    var box = el("div", wrapClass || "dc-thumb");
+    var src = https(item.image_url);
+    if (!src) {
+      box.appendChild(fallbackArtwork(item));
+      return box;
     }
+    var img = el("img");
+    img.alt = item.title ? (item.title + " cover") : "";
+    img.width = 640;
+    img.height = 360;
+    img.loading = eager ? "eager" : "lazy";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.onerror = function () {
+      img.onerror = null;
+      box.replaceChildren(fallbackArtwork(item));
+    };
+    img.src = src;
+    box.appendChild(img);
+    return box;
+  }
+
+  var detailHref = function (item) { return item.detail_url || ("/discover/item/?id=" + encodeURIComponent(item.slug)); };
+
+  function softwareSpecs(item) {
+    var specs = [];
+    if (item.publisher) specs.push(["Developer", cleanPublisher(item.publisher)]);
+    if (item.licence) specs.push(["Licence", item.licence]);
+    var reg = regionLabel(item.region);
+    if (reg && reg !== "Availability varies by region") specs.push(["Platform", reg]);
+    if (!specs.length) return null;
+    var p = el("p", "dc-soft-specs");
+    specs.forEach(function (pair) {
+      var line = el("span");
+      line.appendChild(el("strong", "", pair[0] + ": "));
+      line.appendChild(document.createTextNode(pair[1]));
+      p.appendChild(line);
+    });
+    return p;
+  }
+
+  function ctaLabel(item) {
+    if (item.offer_type === "news") return "Read at " + (cleanPublisher(item.publisher) || "source");
+    if (item.offer_type === "free_to_keep") {
+      if (/epic/i.test(item.publisher || "")) return "Claim on Epic Games";
+      if (/steam/i.test(item.publisher || "")) return "Claim on Steam";
+      return "Claim free game";
+    }
+    if (item.offer_type === "free_to_play") return "Play on " + (cleanPublisher(item.publisher) || "store");
+    if (isSoftwareItem(item)) return "Official site";
+    return "View offer";
+  }
+
+  function card(item, opts) {
+    opts = opts || {};
+    var gaming = isGamingNews(item);
+    var isLead = !!opts.lead;
+    var cls = isLead ? ("dc-lead" + (gaming ? " dc-lead--gaming" : "")) : ("dc-card" + (gaming ? " dc-card--gaming" : ""));
+    var a = el("article", cls);
+
+    var showVisual = isLead || item.image_url || item.offer_type === "news" || item.category === "free-games" || item.category === "game-deals";
+    if (showVisual) {
+      a.appendChild(thumb(item, isLead, isLead ? "dc-lead__media" : "dc-thumb"));
+    }
+
+    var body = isLead ? el("div", "dc-lead__body") : el("div", "dc-card__body");
+    body.appendChild(badges(item));
+    var h = el("h3"), link = el("a", "", item.title);
+    link.href = detailHref(item);
+    h.appendChild(link);
+    body.appendChild(h);
+    if (item.summary) body.appendChild(el("p", "dc-card__summary", item.summary));
+    if (item.why_useful && isSoftwareItem(item) && item.why_useful !== item.summary) {
+      body.appendChild(el("p", "dc-card__summary", item.why_useful));
+    }
+    if (isSoftwareItem(item)) {
+      var specs = softwareSpecs(item);
+      if (specs) body.appendChild(specs);
+    }
+    var price = priceLine(item);
+    if (price) body.appendChild(price);
+    body.appendChild(el("p", "dc-meta", [cleanPublisher(item.publisher), dateLine(item), item.offer_type !== "news" && !isSoftwareItem(item) ? regionLabel(item.region) : ""].filter(Boolean).join(" · ")));
+
+    if ((!(item.starts_at > now()) || item.offer_type === "news") && https(item.url)) {
+      var row = el("div", "dc-actions");
+      row.appendChild(outbound(item, ctaLabel(item)));
+      row.appendChild(shareButton(item));
+      body.appendChild(row);
+    }
+    a.appendChild(body);
     return a;
   }
-  function grid(items, pageSize) {
+
+  function renderArticleGroup(items, opts) {
+    opts = opts || {};
     var wrap = el("div", "dc-grid-wrap");
-    var g = el("div", "dc-grid");
-    var limit = pageSize || 12;
-    var shown = Math.min(items.length, limit);
-    for (var i = 0; i < shown; i += 1) g.appendChild(card(items[i]));
+    if (!items.length) return wrap;
+    var start = 0;
+    if (opts.lead && items.length > 0) {
+      wrap.appendChild(card(items[0], { lead: true }));
+      start = 1;
+    }
+    var rest = items.slice(start);
+    if (!rest.length) return wrap;
+    var gridCls = opts.gridClass ? ("dc-grid " + opts.gridClass) : "dc-grid";
+    var g = el("div", gridCls);
+    var limit = opts.pageSize || 12;
+    var shown = Math.min(rest.length, limit);
+    for (var i = 0; i < shown; i += 1) g.appendChild(card(rest[i]));
     wrap.appendChild(g);
-    if (items.length > shown) {
+    if (rest.length > shown) {
       var moreWrap = el("div", "dc-more");
-      var btn = el("button", "dc-load-more", "Show more (" + (items.length - shown) + " remaining)");
+      var btn = el("button", "dc-load-more", "Show more (" + (rest.length - shown) + " remaining)");
       btn.type = "button";
       btn.addEventListener("click", function () {
-        var nextShown = Math.min(items.length, shown + limit);
-        for (var j = shown; j < nextShown; j += 1) g.appendChild(card(items[j]));
+        var nextShown = Math.min(rest.length, shown + limit);
+        for (var j = shown; j < nextShown; j += 1) g.appendChild(card(rest[j]));
         shown = nextShown;
-        observeCards(g);
-        if (shown >= items.length) moreWrap.remove();
-        else btn.textContent = "Show more (" + (items.length - shown) + " remaining)";
+        if (shown >= rest.length) moreWrap.remove();
+        else btn.textContent = "Show more (" + (rest.length - shown) + " remaining)";
       });
       moreWrap.appendChild(btn);
       wrap.appendChild(moreWrap);
     }
     return wrap;
   }
+
   function state(message) { return el("p", "dc-state", message); }
-  function unavailable(target) {
-    var p = state("Live listings could not be loaded just now. ");
-    var a = el("a", "", "Check Epic’s official free games page"); a.href = "https://store.epicgames.com/en-US/free-games"; a.target = "_blank"; a.rel = "noopener noreferrer";
-    p.appendChild(a); target.replaceChildren(p);
+  function unavailable(target, kind) {
+    var msg = kind === "free-now"
+      ? "Live giveaway status could not be loaded just now. Check official stores directly: "
+      : "Live listings could not be loaded just now. ";
+    var p = state(msg);
+    var a1 = el("a", "", "Epic Games Store free games");
+    a1.href = "https://store.epicgames.com/en-US/free-games";
+    a1.target = "_blank";
+    a1.rel = "noopener noreferrer";
+    p.appendChild(a1);
+    p.appendChild(document.createTextNode(" · "));
+    var a2 = el("a", "", "Steam specials");
+    a2.href = "https://store.steampowered.com/search/?maxprice=free&specials=1";
+    a2.target = "_blank";
+    a2.rel = "noopener noreferrer";
+    p.appendChild(a2);
+    target.replaceChildren(p);
   }
 
-  function dailyHash(str) {
-    var h = 2166136261;
-    for (var i = 0; i < str.length; i += 1) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return ((h >>> 0) % 1000000) / 1000000;
-  }
-  function pickDailyHighlights(live) {
-    if (!live.length) return [];
-    var dayKey = new Date().toISOString().slice(0, 10);
-    var scored = live.slice().sort(function (a, b) {
-      var sa = dailyHash(dayKey + ":" + (a.slug || a.id)) + (a.offer_type === "free_to_keep" ? 0.14 : 0) + (a.featured ? 0.08 : 0);
-      var sb = dailyHash(dayKey + ":" + (b.slug || b.id)) + (b.offer_type === "free_to_keep" ? 0.14 : 0) + (b.featured ? 0.08 : 0);
-      return sb - sa;
+  function staticSlugsSet() {
+    var set = new Set();
+    document.querySelectorAll(".dc-card--static[data-slug]").forEach(function (n) {
+      if (n.dataset.slug) set.add(n.dataset.slug.toLowerCase());
     });
-    var picked = [], used = new Set();
-    function take(pred) {
-      for (var i = 0; i < scored.length; i += 1) {
-        var it = scored[i], k = it.slug || it.id;
-        if (!used.has(k) && (!pred || pred(it))) { used.add(k); picked.push(it); return; }
-      }
-    }
-    take(function (i) { return i.category === "free-games" || i.category === "game-deals" || /^Gaming ·/.test(i.publisher || ""); });
-    take(function (i) { return i.category === "tech-news" && !/^Gaming ·/.test(i.publisher || ""); });
-    take(function (i) { return i.category === "useful-software" || i.category === "free-finds" || i.category === "software-deals"; });
-    while (picked.length < 3 && picked.length < scored.length) take(null);
-    return picked;
+    return set;
   }
 
-  function isGamingNews(i) {
-    return i.news_stream === "gaming" || (i.category === "tech-news" && /^Gaming\s*·/i.test(i.publisher || ""));
+  function updateHeroPulse(live) {
+    var pulse = document.querySelector("[data-discover-pulse]");
+    if (!pulse) return;
+    var techN = live.filter(isTechNews).length;
+    var gameN = live.filter(isGamingNews).length;
+    var freeN = live.filter(function (i) { return i.offer_type === "free_to_keep"; }).length;
+    var softN = live.filter(isSoftwareItem).length + staticSlugsSet().size;
+    var parts = [];
+    if (techN) parts.push(techN + " tech " + (techN === 1 ? "story" : "stories"));
+    if (gameN) parts.push(gameN + " gaming " + (gameN === 1 ? "story" : "stories"));
+    if (freeN) parts.push(freeN + " free " + (freeN === 1 ? "giveaway" : "giveaways"));
+    if (softN) parts.push(softN + " software picks");
+    if (!parts.length) return;
+    pulse.textContent = "Live today: " + parts.join(" · ");
+    pulse.hidden = false;
   }
-  function isTechNews(i) {
-    return i.offer_type === "news" && !isGamingNews(i);
+
+  function wireTechTopics(allTech, target) {
+    var bar = document.querySelector("[data-tech-topics]");
+    if (!bar || !allTech.length) return;
+    bar.hidden = false;
+    var buttons = bar.querySelectorAll("button[data-topic]");
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var topic = btn.getAttribute("data-topic") || "all";
+        buttons.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+        var filtered = topic === "all" ? allTech : allTech.filter(function (i) {
+          var pub = i.publisher || "";
+          if (topic === "mobile") return /^Mobile ·/i.test(pub);
+          if (topic === "os") return /^OS ·/i.test(pub);
+          if (topic === "ai") return /^AI ·/i.test(pub);
+          return true;
+        });
+        if (filtered.length) target.replaceChildren(renderArticleGroup(filtered, { lead: true, pageSize: 9 }));
+        else target.replaceChildren(state("No articles under this topic in today’s 24-hour briefing."));
+      });
+    });
   }
+
   function renderFeeds(items) {
     var t = now();
     var live = items.filter(function (i) { return (!i.starts_at || i.starts_at <= t || i.offer_type === "news") && (!i.ends_at || i.ends_at > t); });
     var upcoming = items.filter(function (i) { return i.starts_at > t && i.offer_type !== "news"; });
+    var staticSlugs = staticSlugsSet();
+
+    updateHeroPulse(live);
+
     document.querySelectorAll("[data-feed]").forEach(function (target) {
       var kind = target.getAttribute("data-feed"), cat = target.getAttribute("data-category"), list;
-      if (kind === "daily-featured") list = pickDailyHighlights(live);
-      else if (kind === "free-now") list = live.filter(function (i) { return i.offer_type === "free_to_keep" || (i.offer_type === "free_trial" && i.ends_at); }).slice(0, 6);
-      else if (kind === "upcoming") list = upcoming.filter(function (i) { return i.offer_type === "free_to_keep"; }).slice(0, 3);
-      else if (kind === "featured") list = live.filter(function (i) { return i.offer_type !== "news" && i.offer_type !== "free_to_keep" && (i.featured || i.offer_type === "discount"); }).slice(0, 6);
-      else if (kind === "news") list = live.filter(isTechNews).slice(0, 10);
-      else if (kind === "mobile") list = live.filter(function (i) { return isTechNews(i) && /^Mobile ·/.test(i.publisher || ""); }).slice(0, 6);
-      else if (kind === "os") list = live.filter(function (i) { return isTechNews(i) && /^OS ·/.test(i.publisher || ""); }).slice(0, 6);
-      else if (kind === "ai") list = live.filter(function (i) { return isTechNews(i) && /^AI ·/.test(i.publisher || ""); }).slice(0, 6);
-      else if (kind === "gaming") list = live.filter(isGamingNews).slice(0, 10);
-      else if (cat === "gaming-news") list = live.filter(isGamingNews).slice(0, 10);
-      else if (cat === "tech-news") list = live.filter(isTechNews).slice(0, 10);
-      else list = live.concat(upcoming).filter(function (i) { return cat === "editors-picks" ? i.editors_pick : i.category === cat; });
+      var opts = { lead: false, pageSize: 12, gridClass: "" };
+
+      if (kind === "free-now") {
+        list = live.filter(function (i) { return i.offer_type === "free_to_keep" || (i.offer_type === "free_trial" && i.ends_at); }).slice(0, 9);
+        opts.gridClass = "dc-grid--games";
+      } else if (kind === "upcoming") {
+        list = upcoming.filter(function (i) { return i.offer_type === "free_to_keep"; }).slice(0, 6);
+        opts.gridClass = "dc-grid--games";
+      } else if (kind === "free-to-play") {
+        list = live.filter(function (i) { return i.offer_type === "free_to_play"; }).slice(0, 6);
+        opts.gridClass = "dc-grid--games";
+      } else if (kind === "software") {
+        list = live.filter(function (i) { return isSoftwareItem(i) && !staticSlugs.has(String(i.slug || "").toLowerCase()); }).slice(0, 12);
+        opts.gridClass = "dc-grid--software";
+      } else if (kind === "featured") {
+        list = live.filter(function (i) { return i.offer_type === "discount" || (i.featured && i.offer_type !== "news" && i.offer_type !== "free_to_keep"); }).slice(0, 6);
+      } else if (kind === "news") {
+        list = live.filter(isTechNews).slice(0, 10);
+        opts.lead = true;
+        opts.pageSize = 9;
+        wireTechTopics(list, target);
+      } else if (kind === "gaming") {
+        list = live.filter(isGamingNews).slice(0, 10);
+        opts.lead = true;
+        opts.pageSize = 9;
+      } else if (cat === "gaming-news") {
+        list = live.filter(isGamingNews).slice(0, 10);
+        opts.lead = true;
+        opts.pageSize = 9;
+      } else if (cat === "tech-news") {
+        list = live.filter(isTechNews).slice(0, 10);
+        opts.lead = true;
+        opts.pageSize = 9;
+      } else {
+        list = live.concat(upcoming).filter(function (i) { return cat === "editors-picks" ? i.editors_pick : i.category === cat; });
+      }
+
       var section = target.closest("[data-optional]");
       if (section) section.hidden = !list.length;
-      if (list.length) { target.replaceChildren(grid(list)); observeCards(target); }
-      else if (target.hasAttribute("data-quiet")) target.replaceChildren();
-      else target.replaceChildren(state(target.getAttribute("data-empty") || "No confirmed free offer is listed right now. New ones appear here once verified."));
+
+      if (list.length) {
+        target.replaceChildren(renderArticleGroup(list, opts));
+      } else if (target.hasAttribute("data-quiet")) {
+        target.replaceChildren();
+      } else if (kind === "free-now") {
+        var emptyGames = state("No limited-time Steam or Epic free-to-keep giveaways are active right now. Check official pages: ");
+        var ep = el("a", "", "Epic Games free games ↗");
+        ep.href = "https://store.epicgames.com/en-US/free-games"; ep.target = "_blank"; ep.rel = "noopener noreferrer";
+        var st = el("a", "", "Steam 100% off specials ↗");
+        st.href = "https://store.steampowered.com/search/?maxprice=free&specials=1"; st.target = "_blank"; st.rel = "noopener noreferrer";
+        emptyGames.appendChild(ep);
+        emptyGames.appendChild(document.createTextNode(" · "));
+        emptyGames.appendChild(st);
+        target.replaceChildren(emptyGames);
+      } else if (kind === "news") {
+        target.replaceChildren(state("No technology news summaries are published right now. Check back shortly for the next 24-hour briefing."));
+      } else if (kind === "gaming") {
+        target.replaceChildren(state("No gaming news summaries are published right now. Check back shortly for the next 24-hour briefing."));
+      } else {
+        target.replaceChildren(state(target.getAttribute("data-empty") || "No confirmed listings are available right now."));
+      }
     });
   }
 
   function renderItem(box) {
     var slug = new URLSearchParams(location.search).get("id") || "";
-    function message(text) { var p = state(text + " "); var a = el("a", "", "Back to Discover"); a.href = "/discover/"; p.appendChild(a); box.replaceChildren(el("h1", "", "Discover listing"), p); }
+    function message(text) {
+      var p = state(text + " ");
+      var a = el("a", "", "Back to Discover");
+      a.href = "/discover/";
+      p.appendChild(a);
+      box.replaceChildren(el("h1", "", "Discover listing"), p);
+    }
     if (!/^[a-z0-9-]{3,90}$/.test(slug)) return message("That listing does not exist.");
     fetch(API + "/item/" + slug).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error(); return r.json(); }).then(function (data) {
       if (!data) return message("That listing is no longer available.");
@@ -258,29 +500,43 @@
           headline: item.title,
           description: item.meta_description || item.summary,
           datePublished: item.published_at ? new Date(item.published_at * 1000).toISOString() : undefined,
+          image: https(item.image_url) || undefined,
           publisher: { "@type": "Organization", name: "Boztik Discover" },
           mainEntityOfPage: location.href,
         });
         document.head.appendChild(ld);
       }
-      if (item.image_url) art.appendChild(thumb(item));
-      art.appendChild(badges(item)); art.appendChild(el("h1", "", item.title));
+      if (item.image_url) art.appendChild(thumb(item, true));
+      art.appendChild(badges(item));
+      art.appendChild(el("h1", "", item.title));
       if (data.state === "ended") art.appendChild(state("This offer has ended. The details below are kept for reference only."));
       else if (data.state === "unconfirmed") art.appendChild(state("This offer has not been re-confirmed recently. Check the official page before relying on it."));
       else if (item.is_fallback) art.appendChild(state("Showing the latest available summary while source feeds refresh."));
       art.appendChild(el("p", "dc-lede", item.summary));
-      if (item.why_useful) { art.appendChild(el("h2", "", "Why it is useful")); art.appendChild(el("p", "", item.why_useful)); }
-      var price = priceLine(item); if (price && data.state === "live") art.appendChild(price);
-      if (data.state !== "ended") { var row = el("p", "dc-actions"); row.appendChild(outbound(item, item.offer_type === "news" ? ("Read original at " + (item.publisher || "publisher") + " ↗") : "Open the official page ↗")); row.appendChild(shareButton(item)); art.appendChild(row); }
-      if (item.details) { art.appendChild(el("h2", "", "Good to know")); item.details.split(/\n{2,}/).forEach(function (para) { art.appendChild(el("p", "", para)); }); }
+      if (item.why_useful) {
+        art.appendChild(el("h2", "", "Why it is useful"));
+        art.appendChild(el("p", "", item.why_useful));
+      }
+      var price = priceLine(item);
+      if (price && data.state === "live") art.appendChild(price);
+      if (data.state !== "ended" && https(item.url)) {
+        var row = el("p", "dc-actions");
+        row.appendChild(outbound(item, ctaLabel(item)));
+        row.appendChild(shareButton(item));
+        art.appendChild(row);
+      }
+      if (item.details) {
+        art.appendChild(el("h2", "", "Good to know"));
+        item.details.split(/\n{2,}/).forEach(function (para) { art.appendChild(el("p", "", para)); });
+      }
       art.appendChild(el("h2", "", "Dates and source"));
       var facts = el("ul");
       [
-        ["Publisher or store", item.publisher],
-        ["Category", item.software_category || CATS[item.category]],
+        ["Publisher or store", cleanPublisher(item.publisher)],
+        ["Category", item.software_category || (isGamingNews(item) ? "Gaming News" : CATS[item.category])],
         ["Licence", item.licence],
         ["Verification", item.verification_status && VERIFY_LABELS[item.verification_status]],
-        ["Region", regionLabel(item.region)],
+        ["Region / compatibility", regionLabel(item.region)],
         ["Starts", item.starts_at && when(item.starts_at)],
         ["Ends", item.ends_at ? when(item.ends_at) : ""],
         ["Last verified", item.last_verified_at && when(item.last_verified_at)],
@@ -289,43 +545,37 @@
       if (item.affiliate) art.appendChild(el("p", "dc-note", "Affiliate disclosure: Boztik may earn a commission if you buy through this link, at no extra cost to you."));
       if (item.sponsored) art.appendChild(el("p", "dc-note", "This is a sponsored listing."));
       var parts = [art];
-      if (data.related && data.related.length) { var s = el("section", "dc-section"); var h = el("div", "dc-head"); h.appendChild(el("h2", "", "Related discoveries")); s.appendChild(h); s.appendChild(grid(data.related)); parts.push(s); }
+      if (data.related && data.related.length) {
+        var s = el("section", "dc-section");
+        var hd = el("div", "dc-head");
+        hd.appendChild(el("h2", "", "Related discoveries"));
+        s.appendChild(hd);
+        s.appendChild(renderArticleGroup(data.related, { pageSize: 6 }));
+        parts.push(s);
+      }
       box.replaceChildren.apply(box, parts);
       track(item, "view");
     }).catch(function () { message("This listing could not be loaded just now."); });
   }
 
-  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var cardObserver = null;
-  if (!reducedMotion && "IntersectionObserver" in window) {
-    var mainEl = document.querySelector(".dc-main");
-    if (mainEl) mainEl.classList.add("dc-anim-ready");
-    cardObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        cardObserver.unobserve(entry.target);
-      });
-    }, { rootMargin: "0px 0px -24px 0px", threshold: 0.05 });
-  }
-  function observeCards(root) {
-    var cards = (root || document).querySelectorAll(".dc-card");
-    cards.forEach(function (c, idx) {
-      if (!cardObserver) { c.classList.add("is-visible"); return; }
-      c.style.setProperty("--dc-delay", ((idx % 6) * 45) + "ms");
-      cardObserver.observe(c);
-    });
-  }
-
   function wireFilter() {
-    var form = document.querySelector("[data-filter]"); if (!form) return;
-    var cards = Array.prototype.slice.call(document.querySelectorAll(".dc-card--static")), none = document.querySelector("[data-no-match]");
+    var form = document.querySelector("[data-filter]");
+    if (!form) return;
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".dc-card--static"));
+    var none = document.querySelector("[data-no-match]");
     function apply() {
       var q = form.elements.q.value.trim().toLowerCase(), cat = form.elements.category.value, shown = 0;
-      cards.forEach(function (c) { var ok = (!cat || c.dataset.category === cat) && (!q || c.dataset.search.indexOf(q) !== -1); c.hidden = !ok; if (ok) { shown += 1; c.classList.add("is-visible"); } });
+      cards.forEach(function (c) {
+        var ok = (!cat || c.dataset.category === cat) && (!q || c.dataset.search.indexOf(q) !== -1);
+        c.hidden = !ok;
+        if (ok) shown += 1;
+      });
       if (none) none.hidden = shown > 0;
     }
-    form.hidden = false; form.addEventListener("input", apply); form.addEventListener("submit", function (e) { e.preventDefault(); });
+    form.hidden = false;
+    form.addEventListener("input", apply);
+    form.addEventListener("change", apply);
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
   }
 
   function collectStaticLibrary() {
@@ -336,9 +586,8 @@
       if (!link) return;
       var href = link.getAttribute("href") || "";
       var slug = (href.match(/\/discover\/item\/([^/]+)\//) || [])[1] || "";
-      var summaryNode = node.querySelector("p:not(.dc-badges):not(.dc-meta)");
-      var metaNode = node.querySelector(".dc-meta");
-      var badgeNode = node.querySelector(".dc-badge");
+      var summaryNode = node.querySelector(".dc-card__summary");
+      var badgeNode = node.querySelector(".dc-badge--soft");
       var badgeText = badgeNode ? badgeNode.textContent.toLowerCase() : "";
       var offerType = badgeText.indexOf("freemium") !== -1 ? "freemium" : badgeText.indexOf("online") !== -1 ? "free_resource" : "free_software";
       out.push({
@@ -347,12 +596,12 @@
         detail_url: href,
         title: link.textContent || "",
         summary: summaryNode ? summaryNode.textContent || "" : "",
-        publisher: metaNode ? metaNode.textContent || "" : "",
+        publisher: "Boztik Software Library",
         category: node.dataset.category || "useful-software",
         offer_type: offerType,
+        verification_status: "verified_publisher",
         editors_pick: !!node.querySelector(".dc-badge--pick"),
         published_at: 0,
-        engagement_score: 0
       });
     });
     return out;
@@ -380,10 +629,6 @@
       }
     });
 
-    var hasEngagement = pool.some(function (i) { return Number(i.engagement_score || 0) > 0; });
-    var trendingOpt = form.elements.sort && form.elements.sort.querySelector('option[value="trending"]');
-    if (trendingOpt && !hasEngagement) trendingOpt.hidden = true;
-
     function apply() {
       var q = (form.elements.q.value || "").trim().toLowerCase();
       var cat = form.elements.category.value;
@@ -396,14 +641,18 @@
       if (!active) return;
 
       var matched = pool.filter(function (item) {
-        if (cat && item.category !== cat) return false;
+        if (cat) {
+          if (cat === "gaming-news") { if (!isGamingNews(item)) return false; }
+          else if (cat === "tech-news") { if (!isTechNews(item)) return false; }
+          else if (item.category !== cat) return false;
+        }
         if (type) {
           if (type === "free_software") {
             if (item.offer_type !== "free_software" && item.offer_type !== "freemium") return false;
           } else if (item.offer_type !== type) return false;
         }
         if (q) {
-          var hay = [item.title, item.summary, item.publisher, CATS[item.category] || ""].join(" ").toLowerCase();
+          var hay = [item.title, item.summary, item.publisher, item.software_category || "", item.licence || "", CATS[item.category] || ""].join(" ").toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         if (sort === "ending" && !item.ends_at) return false;
@@ -411,26 +660,14 @@
       });
 
       matched.sort(function (a, b) {
-        if (sort === "trending") {
-          var ea = Number(a.engagement_score || 0), eb = Number(b.engagement_score || 0);
-          if (eb !== ea) return eb - ea;
-        }
-        if (sort === "ending") {
-          return Number(a.ends_at || 0) - Number(b.ends_at || 0);
-        }
-        if (sort === "az") {
-          return String(a.title || "").localeCompare(String(b.title || ""));
-        }
+        if (sort === "ending") return Number(a.ends_at || 0) - Number(b.ends_at || 0);
+        if (sort === "az") return String(a.title || "").localeCompare(String(b.title || ""));
         return Number(b.published_at || 0) - Number(a.published_at || 0);
       });
 
       if (countEl) countEl.textContent = matched.length + (matched.length === 1 ? " discovery found" : " discoveries found");
-      if (matched.length) {
-        resultsGrid.replaceChildren(grid(matched, 12));
-        observeCards(resultsGrid);
-      } else {
-        resultsGrid.replaceChildren(state("No Discover listings match those filters."));
-      }
+      if (matched.length) resultsGrid.replaceChildren(renderArticleGroup(matched, { pageSize: 12 }));
+      else resultsGrid.replaceChildren(state("No Discover listings match those filters."));
     }
 
     host.hidden = false;
@@ -445,10 +682,40 @@
     }
   }
 
+  function wireJumpbar() {
+    var bar = document.querySelector("[data-jumpbar]");
+    if (!bar) return;
+    var links = Array.prototype.slice.call(bar.querySelectorAll("a[data-jump]"));
+    if (!links.length) return;
+    function setActive(id) {
+      links.forEach(function (a) {
+        var on = a.getAttribute("data-jump") === id;
+        a.classList.toggle("is-active", on);
+        if (on) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    }
+    links.forEach(function (a) {
+      a.addEventListener("click", function () { setActive(a.getAttribute("data-jump")); });
+    });
+    if ("IntersectionObserver" in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      }, { rootMargin: "-25% 0px -65% 0px", threshold: 0 });
+      links.forEach(function (a) {
+        var target = document.getElementById(a.getAttribute("data-jump") || "");
+        if (target) obs.observe(target);
+      });
+    }
+  }
+
   wireFilter();
-  observeCards(document);
+  wireJumpbar();
   var box = document.querySelector("[data-item]");
   if (box) renderItem(box);
+
   var feeds = document.querySelectorAll("[data-feed]");
   if (feeds.length) {
     fetch(API).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
@@ -456,7 +723,11 @@
       renderFeeds(list);
       wireExplorer(list);
     }).catch(function () {
-      feeds.forEach(function (t) { if (t.closest("[data-optional]") || t.hasAttribute("data-quiet")) t.replaceChildren(); else unavailable(t); });
+      feeds.forEach(function (t) {
+        var kind = t.getAttribute("data-feed");
+        if (t.closest("[data-optional]") || t.hasAttribute("data-quiet")) t.replaceChildren();
+        else unavailable(t, kind);
+      });
       wireExplorer([]);
     });
   }

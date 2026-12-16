@@ -1,38 +1,38 @@
 {
   "/discover/": {
-    "hash": "5fd7c13a4df81f324543",
+    "hash": "ac2029eb63106c37d99a",
     "lastmod": "2026-12-16"
   },
   "/discover/free-finds/": {
-    "hash": "0e36e64f3e189f7d461e",
+    "hash": "6696f8aea6f2e9c4edbf",
     "lastmod": "2026-12-16"
   },
   "/discover/free-games/": {
-    "hash": "a8a80ee3449f47afec8f",
+    "hash": "dc5e2f9b1f2d86014ce0",
     "lastmod": "2026-12-16"
   },
   "/discover/item/bitwarden/": {
-    "hash": "44a4cdff24769f59b4a0",
-    "lastmod": "2026-12-06"
+    "hash": "1ee5e6184a817a6573a9",
+    "lastmod": "2026-12-16"
   },
   "/discover/item/gimp/": {
-    "hash": "7d46421fbc9c839c6361",
-    "lastmod": "2026-12-06"
+    "hash": "b844e48b323a9aeff8c6",
+    "lastmod": "2026-12-16"
   },
   "/discover/item/inkscape/": {
-    "hash": "a72d59cf89c6f665412f",
-    "lastmod": "2026-12-06"
+    "hash": "1a5127d0f87072288073",
+    "lastmod": "2026-12-16"
   },
   "/discover/item/krita/": {
-    "hash": "cba6e831a0f5b2316c9c",
-    "lastmod": "2026-12-06"
+    "hash": "bf4024aa0e8d6434336c",
+    "lastmod": "2026-12-16"
   },
   "/discover/item/photopea/": {
-    "hash": "fa9fb3f5e48b67f732ab",
-    "lastmod": "2026-12-06"
+    "hash": "cf40b44dd6bdc6fe418f",
+    "lastmod": "2026-12-16"
   },
   "/discover/useful-software/": {
-    "hash": "4356704283b733fe7b9c",
+    "hash": "d21b7961a0015909608b",
     "lastmod": "2026-12-16"
   },
   "/learning/": {
