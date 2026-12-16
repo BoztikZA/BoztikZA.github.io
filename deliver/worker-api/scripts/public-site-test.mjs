@@ -135,4 +135,25 @@ test("rotating discovery popup no longer includes the retired Stores promotion",
   assert.equal(popup.includes("Boztik Stores"), false);
   assert.equal(popup.includes("stores.html"), false);
 });
+
+test("premium discovery notifications are site-wide, campaign-aware and protect learner workflows", () => {
+  const popup = read("deliver-v3/js/spotlight-invitation.js");
+  const site = read("js/site.js");
+  for (const token of [
+    "featured-today", "TODAY'S FEATURED SPOTLIGHT", "spotlight-weekly",
+    "spotlight-join", "Support Boztik", "MAX_PER_WEEK = 2",
+    "DISMISS_DAYS = 7", "CLICK_DAYS = 30", "prefers-reduced-motion",
+    "google_ads_iframe", "globalPrivacyControl", "aria-modal", "fc-consent-root", "\\/learning\\/learn",
+    "\\/learning\\/exam", "\\/learning\\/dashboard", "\\/learning\\/resume",
+    "\\/spotlight\\/submit"
+  ]) assert.ok(popup.includes(token), "notification system should include " + token);
+  assert.ok(site.includes("__boztikDiscoveryNotificationLoader"), "shared site loader should initialise promotions");
+  assert.equal(read("index.html").includes("initSpotlightInvitation(null"), false, "homepage must not initialise a duplicate popup");
+  assert.equal(read("support.html").includes("initSpotlightInvitation(null"), false, "support page must not initialise a duplicate popup");
+  for (const file of ["spotlight/index.html", "spotlight/profile.html", "spotlight/weekly/index.html"]) {
+    assert.ok(read(file).includes("/deliver-v3/js/spotlight-invitation.js"), file + " should load the shared promotion module");
+  }
+  assert.equal(read("spotlight/submit/index.html").includes("/deliver-v3/js/spotlight-invitation.js"), false, "Spotlight application form must remain uninterrupted");
+});
+
 console.log(`\n${passed} passed, 0 failed`);
