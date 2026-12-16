@@ -174,7 +174,7 @@ function track(eventName, promo) {
 }
 
 function getCooldowns() {
-  const value = safeRead(localStorage, COOLDOWN_KEY, {});
+  const value = readLocal(COOLDOWN_KEY, {});
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
 
@@ -190,12 +190,12 @@ function setCooldown(promo, kind) {
   if (kind === "dismissed") record.dismissedUntil = daysFromNow(DISMISS_DAYS);
   if (kind === "clicked") record.clickedUntil = daysFromNow(CLICK_DAYS);
   cooldowns[promo.id] = record;
-  safeWrite(localStorage, COOLDOWN_KEY, cooldowns);
+  writeLocal(COOLDOWN_KEY, cooldowns);
 }
 
 function recentImpressions() {
   const cutoff = Date.now() - WINDOW_DAYS * 86400000;
-  const history = safeRead(localStorage, HISTORY_KEY, []);
+  const history = readLocal(HISTORY_KEY, []);
   return Array.isArray(history) ? history.filter(value => Number.isFinite(Number(value)) && Number(value) >= cutoff) : [];
 }
 
@@ -206,10 +206,23 @@ function canShowThisWeek() {
 function recordImpression(promo) {
   const history = recentImpressions();
   history.push(Date.now());
-  safeWrite(localStorage, HISTORY_KEY, history);
-  safeWrite(sessionStorage, SESSION_KEY, { shown: true, campaign: promo.id });
-  safeWrite(localStorage, LAST_KEY, promo.id);
+  writeLocal(HISTORY_KEY, history);
+  writeSession(SESSION_KEY, { shown: true, campaign: promo.id });
+  writeLocal(LAST_KEY, promo.id);
   track("boztik_promo_view", promo);
+}
+
+function readLocal(key, fallback) {
+  try { return safeRead(window.localStorage, key, fallback); } catch { return fallback; }
+}
+function writeLocal(key, value) {
+  try { return safeWrite(window.localStorage, key, value); } catch { return false; }
+}
+function readSession(key, fallback) {
+  try { return safeRead(window.sessionStorage, key, fallback); } catch { return fallback; }
+}
+function writeSession(key, value) {
+  try { return safeWrite(window.sessionStorage, key, value); } catch { return false; }
 }
 
 function randomBetween(min, max) {
@@ -218,7 +231,7 @@ function randomBetween(min, max) {
 
 function weightedPick(candidates) {
   if (!candidates.length) return null;
-  const last = safeRead(localStorage, LAST_KEY, "");
+  const last = readLocal(LAST_KEY, "");
   let pool = candidates.filter(item => item.id !== last);
   if (!pool.length) pool = candidates;
   const total = pool.reduce((sum, item) => sum + Math.max(1, Number(item.weight) || 1), 0);
@@ -471,7 +484,7 @@ export function initSpotlightInvitation() {
   if (isExcludedPath(path) || document.body?.hasAttribute("data-no-promotions")) return;
   if (document.getElementById("boztik-discovery-promo")) return;
 
-  const session = safeRead(sessionStorage, SESSION_KEY, {});
+  const session = readSession(SESSION_KEY, {});
   if (session && session.shown === true) return;
   if (!canShowThisWeek()) return;
 
@@ -481,6 +494,7 @@ export function initSpotlightInvitation() {
   let retryTimer = 0;
   let removeTimer = 0;
   let card = null;
+  let activePromo = null;
   const startedAt = Date.now();
   const dueAt = startedAt + randomBetween(25000, 35000);
 
@@ -504,7 +518,10 @@ export function initSpotlightInvitation() {
     if (disposed) return;
     disposed = true;
     cleanup();
-    if (card) setCooldown(card.dataset.campaignId ? { id: card.dataset.campaignId } : { id: "unknown" }, "dismissed");
+    if (activePromo) {
+      setCooldown(activePromo, "dismissed");
+      track("boztik_promo_dismiss", activePromo);
+    }
     removeCard();
   };
 
@@ -530,7 +547,7 @@ export function initSpotlightInvitation() {
       retryTimer = window.setTimeout(show, 8000);
       return;
     }
-    if (adCollision(window.innerWidth <= 600 ? 235 : 205)) {
+    if (adCollision(window.innerWidth <= 600 ? 270 : 245)) {
       disposed = true;
       cleanup();
       return;
@@ -546,15 +563,12 @@ export function initSpotlightInvitation() {
     shown = true;
     cleanup();
     addStyles();
-    card = createPromoCard(promo, () => {
-      setCooldown(promo, "dismissed");
-      track("boztik_promo_dismiss", promo);
-      disposed = true;
-      removeCard();
-    }, () => {
+    activePromo = promo;
+    card = createPromoCard(promo, dismiss, () => {
       setCooldown(promo, "clicked");
       track("boztik_promo_click", promo);
       disposed = true;
+      cleanup();
       removeCard();
     });
     card.dataset.campaignId = promo.id;
