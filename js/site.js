@@ -231,4 +231,12 @@
       revealItems.forEach((item) => observer.observe(item));
     }
   }
+  // Load the shared promotional discovery card on public pages. The module
+  // self-excludes private learner, application, admin and delivery workflows.
+  if (!window.__boztikDiscoveryNotificationLoader) {
+    window.__boztikDiscoveryNotificationLoader = true;
+    import('/deliver-v3/js/spotlight-invitation.js?v=20261216a')
+      .then(function (module) { module.initSpotlightInvitation(); })
+      .catch(function () { /* Promotions are optional; never affect the page. */ });
+  }
 })();
