@@ -70,8 +70,11 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
   const report = await runMaintenance(env);
   try { const rotation = await rotateSpotlightFeature(env); if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation)); }
   catch (error) { console.error("spotlight featured rotation failed",error); }
-  // Learning Hub: refresh the estimate for its separate 1.5 GiB allocation. Failure must never affect other maintenance.
-  try { await computeUsage(env); } catch (error) { console.error("learning usage refresh failed", error); }
+  // Learning usage is an estimate across 14 tables. Refresh hourly, not on every 10-minute
+  // maintenance run; getUsage serves the persisted snapshot between refreshes.
+  if (new Date(event.scheduledTime).getUTCMinutes() === 0) {
+    try { await computeUsage(env); } catch (error) { console.error("learning usage refresh failed", error); }
+  }
   // Keep idempotency records bounded; daily aggregate metrics remain for reporting.
   const cutoff = Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
   const submissionLimitCutoff = Math.floor(Date.now() / 1000) - 24 * 60 * 60;
