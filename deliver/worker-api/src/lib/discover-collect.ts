@@ -146,7 +146,8 @@ async function resolveSteamPromotions(env: Env, found: Candidate[], now: number)
 
 export async function storeCandidates(env: Env, source: SourceDef, foundRaw: Candidate[], now: number): Promise<number> {
   const found = source.kind === "steam-free" ? await resolveSteamPromotions(env, foundRaw, now) : foundRaw;
-  await expirePendingDiscoverItems(env, now);
+  // Expiry is owned by runDiscoverTick's housekeeping pass. Do not repeat the same
+  // table-wide UPDATE for every source collection (only one source runs per tick).
   const unique = [...new Map(found.map((c) => [c.dedupeKey, c])).values()].slice(0, 20);
   if (!unique.length) return 0;
   const marks = unique.map(() => "?").join(",");
