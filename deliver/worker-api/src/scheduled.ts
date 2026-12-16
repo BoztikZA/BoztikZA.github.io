@@ -1,6 +1,6 @@
 import type { Env } from "./types";
 import { rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
-import { expirePendingDiscoverItems, runDiscoverTick } from "./lib/discover-collect";
+import { runDiscoverTick } from "./lib/discover-collect";
 import { computeUsage } from "./learning/usage";
 
 /** Remove expired one-time codes and verified assessment identities inactive for 12 months.
@@ -45,7 +45,7 @@ export async function purgeRetiredStorePromotionObjects(env: Env): Promise<numbe
   return keys.length;
 }
 
-/** The minute cron assigns :05, :15 ... :55 exclusively to Discover; Spotlight uses the other non-maintenance minutes. */
+/** The minute cron assigns :05, :15 ... :55 exclusively to Discover. All other maintenance runs on the 10-minute trigger. */
 export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
   if (event.cron === "* * * * *") {
     const minute = new Date(event.scheduledTime).getUTCMinutes();
@@ -55,19 +55,9 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
       }).catch(error => console.error("discover collection failed", error)));
       return;
     }
-    // Expire pending moderation items every minute; the :05 Discover tick also performs the full housekeeping pass.
-    if (minute % 10 !== 5) {
-      ctx.waitUntil(expirePendingDiscoverItems(env).then(count => {
-        if (count) console.log("discover pending submissions expired", count);
-      }).catch(error => console.error("discover pending expiry failed", error)));
-    }
-    if (minute % 10 !== 0) {
-      ctx.waitUntil(rotateSpotlightFeature(env).then(rotation => {
-        if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation));
-      }).catch(error => console.error("spotlight featured rotation failed",error)));
-      return;
-    }
-    // The */10 trigger owns maintenance at these minutes. The overlapping minute trigger must do nothing.
+    // Discover's :05 tick already performs pending expiry and retention housekeeping.
+    // Do not repeat those D1 writes/scans on the other nine minute invocations.
+    // Spotlight rotation is handled by the */10 maintenance trigger below.
     return;
   }
   try {
