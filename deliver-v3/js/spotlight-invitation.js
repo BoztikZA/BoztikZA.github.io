@@ -409,8 +409,8 @@ function addStyles() {
     ".boztik-discovery-promo{position:fixed;z-index:80;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:58px minmax(0,1fr) 30px;gap:14px;width:min(440px,calc(100vw - 36px));padding:17px 17px 16px;border:1px solid rgba(210,235,205,.18);border-radius:20px;background:linear-gradient(145deg,rgba(24,32,27,.97),rgba(8,13,10,.985));color:#f4f8f2;box-shadow:0 22px 68px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.10);opacity:0;transform:perspective(900px) translate3d(0,22px,0) rotateX(7deg) scale(.965);filter:blur(5px);pointer-events:none;transition:opacity 420ms ease,transform 680ms cubic-bezier(.16,1,.3,1),filter 520ms ease;isolation:isolate;transform-origin:90% 100%}",
     ".boztik-discovery-promo:before{position:absolute;top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(142,255,61,.18),rgba(142,255,61,.9),rgba(142,255,61,.18),transparent);background-size:220% 100%;content:'';animation:boztikPromoShimmer 4.8s ease-in-out infinite}",
     ".boztik-discovery-promo.is-visible{opacity:1;transform:perspective(900px) translate3d(0,0,0) rotateX(0) scale(1);filter:blur(0);pointer-events:auto;box-shadow:0 24px 76px rgba(0,0,0,.46),0 0 0 1px rgba(142,255,61,.035),inset 0 1px rgba(255,255,255,.12)}",
-    ".boztik-discovery-promo.is-leaving{opacity:0;transform:perspective(900px) translate3d(0,12px,0) rotateX(-5deg) scale(.975);filter:blur(7px);pointer-events:none}
-    @keyframes boztikPromoShimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}",
+    ".boztik-discovery-promo.is-leaving{opacity:0;transform:perspective(900px) translate3d(0,12px,0) rotateX(-5deg) scale(.975);filter:blur(7px);pointer-events:none}",
+    "@keyframes boztikPromoShimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}",
     ".boztik-discovery-promo__visual{display:grid;width:58px;height:58px;place-items:center;overflow:hidden;border:1px solid rgba(142,255,61,.25);border-radius:15px;background:linear-gradient(145deg,rgba(142,255,61,.13),rgba(142,255,61,.035));color:#b9ff91}",
     ".boztik-discovery-promo__visual img{width:100%;height:100%;object-fit:cover}",
     ".boztik-discovery-promo__visual svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}",
@@ -623,6 +623,7 @@ export function initSpotlightInvitation() {
     window.clearTimeout(timer);
     window.clearTimeout(retryTimer);
     window.removeEventListener("scroll", onScroll);
+    addStyles();
     activePromo = promo;
     card = createPromoCard(promo, dismiss, () => {
       setCooldown(promo, "clicked");
