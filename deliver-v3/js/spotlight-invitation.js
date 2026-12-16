@@ -144,8 +144,17 @@ function isLearningApplicationPage(path) {
   return Boolean(document.querySelector("form"));
 }
 
+function hasVisibleConsentUI() {
+  const selectors = '[aria-modal="true"], .fc-consent-root, .fc-dialog-overlay, .fc-dialog-container, #onetrust-consent-sdk, [data-consent-banner]';
+  return Array.from(document.querySelectorAll(selectors)).some(element => {
+    const style = window.getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+  });
+}
+
 function hasActiveTask() {
-  if (document.querySelector("dialog[open]")) return true;
+  if (document.querySelector("dialog[open]") || hasVisibleConsentUI()) return true;
   const active = document.activeElement;
   if (active && typeof active.closest === "function" && active.closest("form")) return true;
   if (isLearningApplicationPage(location.pathname)) return true;
