@@ -149,7 +149,7 @@ function hasVisibleConsentUI() {
   return Array.from(document.querySelectorAll(selectors)).some(element => {
     const style = window.getComputedStyle(element);
     const rect = element.getBoundingClientRect();
-    return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+    return style.display !== "none" && style.visibility !== "hidden" && Number.parseFloat(style.opacity || "1") > 0.05 && rect.width > 0 && rect.height > 0;
   });
 }
 
