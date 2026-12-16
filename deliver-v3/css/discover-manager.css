@@ -1,54 +1,76 @@
-/* Command Centre → Discover panel. Builds on command-centre.css tokens. */
-#discover-root .dm-nav,#discover-root .dm-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#discover-root .dm-tab.is-active{border-color:var(--cc-accent-line,#8eff3d);background:var(--cc-accent-soft,rgba(142,255,61,.12))}
-#discover-root .dm-body,#discover-root .dm-card{display:grid;gap:14px;min-width:0}
-#discover-root .dm-status{min-height:1.2em;margin:10px 0}
-#discover-root .dm-card p,#discover-root .dm-card h3{margin:0;overflow-wrap:anywhere}
-#discover-root .dm-note{margin:6px 0 0;font-size:.78rem;color:var(--cc-muted,#9fb0a0)}
-#discover-root .dm-pill{display:inline-block;margin:0 6px 4px 0;padding:2px 10px;border-radius:99px;border:1px solid var(--cc-line-2,rgba(246,255,244,.2));font-size:.76rem}
-#discover-root .dm-ok{border-color:rgba(142,255,61,.5);color:#8eff3d}
-#discover-root .dm-failing,#discover-root .dm-outdated{border-color:rgba(255,92,92,.6);color:#ffb3ad}
-#discover-root .dm-error{color:#ffb3ad}
-#discover-root .dm-warn{padding:8px 12px;border-left:3px solid #ffd166;background:rgba(255,209,102,.07)}
-#discover-root .dm-danger{border-color:rgba(255,92,92,.5);color:#ffb3ad}
-#discover-root .dm-url a{color:#b7ff8d}
-#discover-root .dm-tablewrap{overflow-x:auto}
-#discover-root .dm-table{width:100%;border-collapse:collapse;font-size:.86rem}
-#discover-root .dm-table th,#discover-root .dm-table td{padding:8px 10px;text-align:left;border-top:1px solid var(--cc-line,rgba(246,255,244,.1));vertical-align:top}
-#discover-root .dm-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
-#discover-root .dm-form label{display:grid;gap:5px;font-size:.8rem;align-content:start}
-#discover-root .dm-form :is(input,select,textarea),#discover-root .dm-actions select{min-height:40px;padding:8px 10px;border:1px solid var(--cc-line-2,rgba(246,255,244,.2));border-radius:8px;background:#0b110d;color:#f2f7f0;font:inherit;min-width:0}
-#discover-root .dm-form input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:#8eff3d}
-#discover-root .dm-wide,#discover-root .dm-form>.dm-error{grid-column:1/-1}
-@media(max-width:700px){#discover-root .dm-form{grid-template-columns:1fr}}
-
-
-/* Discover moderation: compact, touch-friendly cards that remain usable on phones. */
+/* Command Centre → Discover 2.0 panel. Builds on command-centre.css tokens. */
 #discover-root{min-width:0}
-#discover-root .dm-nav{position:relative;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 1px 8px;scrollbar-width:thin}
+#discover-root .dm-nav{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 1px 10px;scrollbar-width:thin}
 #discover-root .dm-nav .dm-tab{flex:0 0 auto;min-height:42px;white-space:nowrap}
-#discover-root .dm-body{grid-template-columns:minmax(0,1fr)}
-#discover-root .dm-card{padding:clamp(14px,2.2vw,22px);border:1px solid var(--cc-line,rgba(246,255,244,.12));border-radius:16px;background:var(--cc-panel,rgba(255,255,255,.025));box-shadow:0 8px 28px rgba(0,0,0,.12)}
-#discover-root .dm-card h3{font-size:1.02rem;line-height:1.35}
-#discover-root .dm-actions{align-items:center}
+#discover-root .dm-tab.is-active{border-color:var(--cc-accent-line,#8eff3d);background:var(--cc-accent-soft,rgba(142,255,61,.12));color:#f4fff0}
+#discover-root .dm-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #discover-root .dm-actions .dash-btn{min-height:40px}
-#discover-root .dm-status{padding:0 2px}
-#discover-root .dm-form{grid-template-columns:repeat(2,minmax(0,1fr))}
-#discover-root .dm-form label{min-width:0}
+#discover-root .dm-body,#discover-root .dm-card{display:grid;gap:14px;min-width:0}
+#discover-root .dm-body{grid-template-columns:minmax(0,1fr)}
+#discover-root .dm-status{min-height:1.2em;margin:8px 0 12px;padding:0 2px}
+#discover-root .dm-card{padding:clamp(14px,2.2vw,20px);border:1px solid var(--cc-line,rgba(246,255,244,.12));border-radius:16px;background:var(--cc-panel,rgba(255,255,255,.025));box-shadow:0 8px 28px rgba(0,0,0,.14)}
+#discover-root .dm-card p,#discover-root .dm-card h3{margin:0;overflow-wrap:anywhere}
+#discover-root .dm-card h3{font-size:1.02rem;line-height:1.35}
+#discover-root .dm-note{margin:6px 0 0;font-size:.78rem;color:var(--cc-muted,#9fb0a0)}
+#discover-root .dm-pill{display:inline-flex;align-items:center;margin:0 6px 4px 0;padding:2px 10px;border-radius:99px;border:1px solid var(--cc-line-2,rgba(246,255,244,.2));font-size:.74rem;line-height:1.45;font-weight:600}
+#discover-root .dm-ok{border-color:rgba(142,255,61,.5);color:#8eff3d;background:rgba(142,255,61,.08)}
+#discover-root .dm-failing,#discover-root .dm-outdated,#discover-root .dm-expired{border-color:rgba(255,92,92,.55);color:#ffb3ad;background:rgba(255,92,92,.08)}
+#discover-root .dm-warn-pill{border-color:rgba(255,209,102,.55);color:#ffd166;background:rgba(255,209,102,.08)}
+#discover-root .dm-paused{border-color:rgba(159,176,160,.45);color:#b7c5b8}
+#discover-root .dm-error{color:#ffb3ad}
+#discover-root .dm-warn{padding:8px 12px;border-left:3px solid #ffd166;background:rgba(255,209,102,.07);border-radius:6px}
+#discover-root .dm-danger{border-color:rgba(255,92,92,.5);color:#ffb3ad}
+#discover-root .dm-url a{color:#b7ff8d;word-break:break-word}
+#discover-root .dm-tablewrap{overflow-x:auto}
+#discover-root .dm-table{width:100%;min-width:680px;border-collapse:collapse;font-size:.85rem}
+#discover-root .dm-table th,#discover-root .dm-table td{padding:8px 10px;text-align:left;border-top:1px solid var(--cc-line,rgba(246,255,244,.1));vertical-align:top}
+
+/* Stream & Overview split cards */
+#discover-root .dm-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#discover-root .dm-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 14px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid rgba(246,255,244,.08);font-size:.83rem}
+#discover-root .dm-meta-grid div{display:grid;gap:2px}
+#discover-root .dm-meta-grid span{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--cc-muted,#9fb0a0)}
+
+/* Free game cards with artwork */
+#discover-root .dm-game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
+#discover-root .dm-game-head{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
+#discover-root .dm-art{width:120px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--cc-line,rgba(246,255,244,.12));background:#0a100c;display:grid;place-items:center}
+#discover-root .dm-art img{width:100%;height:100%;object-fit:cover}
+#discover-root .dm-art--empty img{width:34px;height:auto;opacity:.45;object-fit:contain}
+#discover-root .dm-card--expired{border-color:rgba(255,92,92,.32);background:rgba(255,92,92,.03)}
+
+/* Software compact list */
+#discover-root .dm-soft-meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.83rem;color:var(--cc-muted,#9fb0a0)}
+#discover-root .dm-soft-meta strong{color:#eaf3e8;font-weight:600}
+
+/* Sub-filter pills */
+#discover-root .dm-pills-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#discover-root .dm-subtab{min-height:36px;padding:6px 12px;border-radius:99px;border:1px solid var(--cc-line-2,rgba(246,255,244,.18));background:rgba(255,255,255,.02);color:#d7e4d4;font:600 .82rem/1.2 Inter,sans-serif;cursor:pointer}
+#discover-root .dm-subtab.is-active{border-color:#8eff3d;background:rgba(142,255,61,.14);color:#8eff3d}
+
+/* Summary & forms */
+#discover-root .dm-summary{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--cc-line,rgba(246,255,244,.12));border-radius:10px;background:rgba(255,255,255,.025)}
+#discover-root .dm-summary-label{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cc-muted,#9fb0a0)}
+#discover-root .dm-summary p{line-height:1.55}
+#discover-root .dm-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+#discover-root .dm-form label{display:grid;gap:5px;font-size:.8rem;align-content:start;min-width:0}
+#discover-root .dm-form :is(input,select,textarea),#discover-root .dm-actions select,#discover-root .dm-actions input[type="search"]{min-height:40px;padding:8px 10px;border:1px solid var(--cc-line-2,rgba(246,255,244,.2));border-radius:8px;background:#0b110d;color:#f2f7f0;font:inherit;min-width:0}
 #discover-root .dm-form :is(input,select,textarea){width:100%;box-sizing:border-box}
 #discover-root .dm-form textarea{min-height:112px;resize:vertical;line-height:1.5}
-#discover-root .dm-table{min-width:680px}
-#discover-root .dm-pill{line-height:1.5}
+#discover-root .dm-form input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:#8eff3d}
+#discover-root .dm-wide,#discover-root .dm-form>.dm-error{grid-column:1/-1}
+
+@media(max-width:860px){
+  #discover-root .dm-split{grid-template-columns:1fr}
+}
 @media(max-width:700px){
   #discover-root .dm-form{grid-template-columns:minmax(0,1fr)}
+  #discover-root .dm-game-head{grid-template-columns:1fr}
+  #discover-root .dm-art{width:100%;max-width:220px}
   #discover-root .dm-actions{align-items:stretch}
   #discover-root .dm-actions>.dash-btn,#discover-root .dm-actions>a{flex:1 1 auto;justify-content:center;text-align:center}
-  #discover-root .dm-actions select{width:100%;min-height:44px}
+  #discover-root .dm-actions select,#discover-root .dm-actions input[type="search"]{width:100%;min-height:44px}
   #discover-root .dm-card{border-radius:12px}
   #discover-root .dm-form :is(input,select,textarea){font-size:16px}
   #discover-root .dm-status{font-size:.9rem}
 }
-
-#discover-root .dm-summary{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--cc-line,rgba(246,255,244,.12));border-radius:10px;background:rgba(255,255,255,.025)}
-#discover-root .dm-summary-label{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cc-muted,#9fb0a0)}
-#discover-root .dm-summary p{line-height:1.55}

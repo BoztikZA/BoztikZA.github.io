@@ -57,9 +57,13 @@ const CATS: Cat[] = [
     h1: "Free finds worth bookmarking", intro: "Free online tools and resources, described plainly so you know what you are getting.",
     empty: "", extra: `<section class="dc-prose"><h2>More free things from Boztik</h2><ul><li><a href="/creative-toolkit.html">Creative Toolkit</a>: a free browser extension for image inspection and editing.</li><li><a href="/learning/">Learning Hub</a>: free self-paced courses.</li><li><a href="/guides.html">Guides</a>: practical photo and design walkthroughs.</li></ul></section>` },
   { slug: "tech-news", name: "Tech News", index: false, feed: true,
-    title: "Technology News That Matters | Boztik Discover", description: "Short original summaries of practical technology, AI and security developments, linked to the original reporting.",
-    h1: "Technology developments worth your time", intro: "Short summaries in our own words, each linked to the original source. Nothing is posted automatically.",
-    empty: "No new summaries have been published in the last 45 days.", extra: "" },
+    title: "Technology News That Matters | Boztik Discover", description: "Daily original summaries of practical technology, mobile, OS and AI developments, linked to the original reporting.",
+    h1: "Technology developments worth your time", intro: "Daily 24-hour summaries in Boztik’s own words, each linked to its original publisher.",
+    empty: "No current technology news summaries are published right now.", extra: "" },
+  { slug: "gaming-news", name: "Gaming News", index: false, feed: true,
+    title: "PC & Console Gaming News | Boztik Discover", description: "Daily original summaries of notable gaming releases, industry updates and developer news, linked to the original reporting.",
+    h1: "Gaming news worth reading", intro: "Daily 24-hour gaming news summaries in Boztik’s own words, separate from free game giveaways.",
+    empty: "No current gaming news summaries are published right now.", extra: "" },
   { slug: "editors-picks", name: "Editor’s Picks", index: true, feed: true,
     title: "Editor’s Picks: Selected Tools and Discoveries | Boztik Discover", description: "Hand-selected tools and discoveries from Boztik, chosen for practical value.",
     h1: "Editor’s picks", intro: "Selected by hand for practical value. A pick is not a paid placement; anything sponsored or affiliate-linked is labelled.",
@@ -165,11 +169,11 @@ ${catNav("")}
 <section class="dc-section" data-optional aria-labelledby="dc-mobile-title" hidden><div class="dc-head"><h2 id="dc-mobile-title">Phones &amp; mobile apps</h2><a href="/discover/tech-news/">More technology</a></div><div data-feed="mobile"></div></section>
 <section class="dc-section" data-optional aria-labelledby="dc-os-title" hidden><div class="dc-head"><h2 id="dc-os-title">Operating systems &amp; updates</h2><a href="/discover/tech-news/">More technology</a></div><div data-feed="os"></div></section>
 <section class="dc-section" data-optional aria-labelledby="dc-ai-title" hidden><div class="dc-head"><h2 id="dc-ai-title">AI &amp; emerging tools</h2></div><div data-feed="ai"></div></section>
-<section class="dc-section" data-optional aria-labelledby="dc-gaming-title" hidden><div class="dc-head"><h2 id="dc-gaming-title">Gaming news</h2></div><div data-feed="gaming"></div></section>
+<section class="dc-section" data-optional aria-labelledby="dc-gaming-title" hidden><div class="dc-head"><h2 id="dc-gaming-title">Gaming news</h2><a href="/discover/gaming-news/">All gaming news</a></div><div data-feed="gaming"></div></section>
 <section class="dc-section" aria-labelledby="dc-lib-title"><div class="dc-head"><h2 id="dc-lib-title">The library</h2></div>
 <form class="dc-filter" role="search" data-filter hidden><label><span>Search</span><input type="search" name="q" placeholder="e.g. password, raw, compress" autocomplete="off"></label><label><span>Category</span><select name="category"><option value="">All categories</option><option value="useful-software">Useful Software</option><option value="free-finds">Free Finds</option></select></label></form>
 ${grid(data.picks)}<p class="dc-state" data-no-match hidden>Nothing in the library matches that search.</p><p class="dc-note">Library details checked against official sites on ${checkedOn}.</p></section>
-<section class="dc-section" data-optional aria-labelledby="dc-news-title" hidden><div class="dc-head"><h2 id="dc-news-title">Latest in technology</h2><a href="/discover/tech-news/">All summaries</a></div><div data-feed="news"></div></section>
+<section class="dc-section" data-optional aria-labelledby="dc-news-title" hidden><div class="dc-head"><h2 id="dc-news-title">Latest in technology</h2><a href="/discover/tech-news/">All technology news</a></div><div data-feed="news"></div></section>
 </div>
 ${aboutDiscover}
 <section class="dc-next" aria-label="More from Boztik"><a href="/creative-toolkit.html"><strong>Creative Toolkit</strong><span>Inspect and edit your own images in the browser.</span></a><a href="/learning/"><strong>Learning Hub</strong><span>Free self-paced courses with certificates.</span></a><a href="/spotlight/"><strong>Spotlight</strong><span>Independent creators and small businesses.</span></a></section>`,

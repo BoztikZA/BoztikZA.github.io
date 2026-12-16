@@ -23,10 +23,11 @@ export async function sumR2Bytes(env: Env): Promise<{ bytes: number; objects: nu
   return { bytes: all.reduce((s, o) => s + o.size, 0), objects: all.length };
 }
 
-/** Keys must be server-generated under deliveries/. Defence in depth. */
+/** Keys must be server-generated under deliveries/, spotlight/ or discover/. Defence in depth. */
 export function assertSafeKey(key: string): void {
   const isSpotlightImage = /^spotlight\/[a-f0-9]{20}\/[a-f0-9]{16}$/i.test(key);
-  if ((!key.startsWith(R2_PREFIX) && !isSpotlightImage) || key.includes("..") || key.includes("\\") || key.length > 400 || /[\u0000-\u001f]/.test(key)) {
+  const isDiscoverImage = /^discover\/[a-z0-9_.-]{3,120}$/i.test(key);
+  if ((!key.startsWith(R2_PREFIX) && !isSpotlightImage && !isDiscoverImage) || key.includes("..") || key.includes("\\") || key.length > 400 || /[\u0000-\u001f]/.test(key)) {
     throw new Error("unsafe object key");
   }
 }

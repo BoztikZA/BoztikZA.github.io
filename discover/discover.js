@@ -3,7 +3,8 @@
   "use strict";
   var API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : "https://deliver-api.boztik.com") + "/api/public/discover";
   var TYPES = { free_to_keep: "Free to keep", free_to_play: "Free to play", free_software: "Free software", freemium: "Freemium", free_trial: "Free trial", discount: "Discount", free_resource: "Free resource", news: "News" };
-  var CATS = { "free-games": "Free Games", "software-deals": "Software Deals", "game-deals": "Game Deals", "useful-software": "Useful Software", "free-finds": "Free Finds", "tech-news": "Tech News" };
+  var CATS = { "free-games": "Free Games", "software-deals": "Software Deals", "game-deals": "Game Deals", "useful-software": "Useful Software", "free-finds": "Free Finds", "tech-news": "Tech News", "gaming-news": "Gaming News" };
+  var VERIFY_LABELS = { verified_publisher: "Verified publisher", verified_open_source: "Verified open-source", unverified_repo: "Unverified GitHub repo", needs_review: "Community project" };
   var now = function () { return Math.floor(Date.now() / 1000); };
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -206,6 +207,12 @@
     return picked;
   }
 
+  function isGamingNews(i) {
+    return i.news_stream === "gaming" || (i.category === "tech-news" && /^Gaming\s*·/i.test(i.publisher || ""));
+  }
+  function isTechNews(i) {
+    return i.offer_type === "news" && !isGamingNews(i);
+  }
   function renderFeeds(items) {
     var t = now();
     var live = items.filter(function (i) { return (!i.starts_at || i.starts_at <= t || i.offer_type === "news") && (!i.ends_at || i.ends_at > t); });
@@ -216,11 +223,13 @@
       else if (kind === "free-now") list = live.filter(function (i) { return i.offer_type === "free_to_keep" || (i.offer_type === "free_trial" && i.ends_at); }).slice(0, 6);
       else if (kind === "upcoming") list = upcoming.filter(function (i) { return i.offer_type === "free_to_keep"; }).slice(0, 3);
       else if (kind === "featured") list = live.filter(function (i) { return i.offer_type !== "news" && i.offer_type !== "free_to_keep" && (i.featured || i.offer_type === "discount"); }).slice(0, 6);
-      else if (kind === "news") list = live.filter(function (i) { return i.category === "tech-news"; }).slice(0, 4);
-      else if (kind === "mobile") list = live.filter(function (i) { return i.category === "tech-news" && /^Mobile ·/.test(i.publisher || ""); }).slice(0, 6);
-      else if (kind === "os") list = live.filter(function (i) { return i.category === "tech-news" && /^OS ·/.test(i.publisher || ""); }).slice(0, 6);
-      else if (kind === "ai") list = live.filter(function (i) { return i.category === "tech-news" && /^AI ·/.test(i.publisher || ""); }).slice(0, 6);
-      else if (kind === "gaming") list = live.filter(function (i) { return i.category === "tech-news" && /^Gaming ·/.test(i.publisher || ""); }).slice(0, 6);
+      else if (kind === "news") list = live.filter(isTechNews).slice(0, 10);
+      else if (kind === "mobile") list = live.filter(function (i) { return isTechNews(i) && /^Mobile ·/.test(i.publisher || ""); }).slice(0, 6);
+      else if (kind === "os") list = live.filter(function (i) { return isTechNews(i) && /^OS ·/.test(i.publisher || ""); }).slice(0, 6);
+      else if (kind === "ai") list = live.filter(function (i) { return isTechNews(i) && /^AI ·/.test(i.publisher || ""); }).slice(0, 6);
+      else if (kind === "gaming") list = live.filter(isGamingNews).slice(0, 10);
+      else if (cat === "gaming-news") list = live.filter(isGamingNews).slice(0, 10);
+      else if (cat === "tech-news") list = live.filter(isTechNews).slice(0, 10);
       else list = live.concat(upcoming).filter(function (i) { return cat === "editors-picks" ? i.editors_pick : i.category === cat; });
       var section = target.closest("[data-optional]");
       if (section) section.hidden = !list.length;
@@ -237,19 +246,45 @@
     fetch(API + "/item/" + slug).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error(); return r.json(); }).then(function (data) {
       if (!data) return message("That listing is no longer available.");
       var item = data.item, art = el("article", "dc-article");
-      document.title = item.title + " | Boztik Discover";
+      document.title = item.meta_title || (item.title + " | Boztik Discover");
+      var descMeta = document.querySelector('meta[name="description"]');
+      if (descMeta && (item.meta_description || item.summary)) descMeta.setAttribute("content", item.meta_description || item.summary);
+      if (item.offer_type === "news") {
+        var ld = document.createElement("script");
+        ld.type = "application/ld+json";
+        ld.textContent = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "NewsArticle",
+          headline: item.title,
+          description: item.meta_description || item.summary,
+          datePublished: item.published_at ? new Date(item.published_at * 1000).toISOString() : undefined,
+          publisher: { "@type": "Organization", name: "Boztik Discover" },
+          mainEntityOfPage: location.href,
+        });
+        document.head.appendChild(ld);
+      }
       if (item.image_url) art.appendChild(thumb(item));
       art.appendChild(badges(item)); art.appendChild(el("h1", "", item.title));
       if (data.state === "ended") art.appendChild(state("This offer has ended. The details below are kept for reference only."));
       else if (data.state === "unconfirmed") art.appendChild(state("This offer has not been re-confirmed recently. Check the official page before relying on it."));
+      else if (item.is_fallback) art.appendChild(state("Showing the latest available summary while source feeds refresh."));
       art.appendChild(el("p", "dc-lede", item.summary));
+      if (item.why_useful) { art.appendChild(el("h2", "", "Why it is useful")); art.appendChild(el("p", "", item.why_useful)); }
       var price = priceLine(item); if (price && data.state === "live") art.appendChild(price);
-      if (data.state !== "ended") { var row = el("p", "dc-actions"); row.appendChild(outbound(item, "Open the official page ↗")); row.appendChild(shareButton(item)); art.appendChild(row); }
+      if (data.state !== "ended") { var row = el("p", "dc-actions"); row.appendChild(outbound(item, item.offer_type === "news" ? ("Read original at " + (item.publisher || "publisher") + " ↗") : "Open the official page ↗")); row.appendChild(shareButton(item)); art.appendChild(row); }
       if (item.details) { art.appendChild(el("h2", "", "Good to know")); item.details.split(/\n{2,}/).forEach(function (para) { art.appendChild(el("p", "", para)); }); }
       art.appendChild(el("h2", "", "Dates and source"));
       var facts = el("ul");
-      [["Publisher or store", item.publisher], ["Category", CATS[item.category]], ["Region", regionLabel(item.region)], ["Starts", item.starts_at && when(item.starts_at)], ["Ends", item.ends_at ? when(item.ends_at) : ""], ["Last verified", item.last_verified_at && when(item.last_verified_at)]]
-        .forEach(function (f) { if (f[1]) facts.appendChild(el("li", "", f[0] + ": " + f[1])); });
+      [
+        ["Publisher or store", item.publisher],
+        ["Category", item.software_category || CATS[item.category]],
+        ["Licence", item.licence],
+        ["Verification", item.verification_status && VERIFY_LABELS[item.verification_status]],
+        ["Region", regionLabel(item.region)],
+        ["Starts", item.starts_at && when(item.starts_at)],
+        ["Ends", item.ends_at ? when(item.ends_at) : ""],
+        ["Last verified", item.last_verified_at && when(item.last_verified_at)],
+      ].forEach(function (f) { if (f[1]) facts.appendChild(el("li", "", f[0] + ": " + f[1])); });
       art.appendChild(facts);
       if (item.affiliate) art.appendChild(el("p", "dc-note", "Affiliate disclosure: Boztik may earn a commission if you buy through this link, at no extra cost to you."));
       if (item.sponsored) art.appendChild(el("p", "dc-note", "This is a sponsored listing."));
