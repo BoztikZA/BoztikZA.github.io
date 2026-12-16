@@ -6,11 +6,15 @@ const SESSION_KEY = "boztik-discovery-session-v1";
 const HISTORY_KEY = "boztik-discovery-history-v1";
 const COOLDOWN_KEY = "boztik-discovery-cooldowns-v1";
 const LAST_KEY = "boztik-discovery-last-campaign-v1";
-const MAX_PER_WEEK = 2;
+const MAX_PER_WEEK = 5;
+const SESSION_LIMIT = 3;
 const WINDOW_DAYS = 7;
 const DISMISS_DAYS = 7;
 const CLICK_DAYS = 30;
-const EXIT_MS = 260;
+const DISPLAY_MS = 18000;
+const SESSION_GAP_MIN_MS = 75000;
+const SESSION_GAP_MAX_MS = 90000;
+const EXIT_MS = 320;
 const WEEKLY_API = "https://deliver-api.boztik.com/api/public/spotlight/weekly";
 
 const ICONS = {
@@ -213,11 +217,31 @@ function canShowThisWeek() {
   return recentImpressions().length < MAX_PER_WEEK;
 }
 
+function getSessionState() {
+  const value = readSession(SESSION_KEY, {});
+  if (value && value.shown === true && !Number.isFinite(Number(value.count))) {
+    // Honour the previous one-popup-per-session behaviour for tabs already open during rollout.
+    return { count: SESSION_LIMIT, campaigns: [], nextEligibleAt: 0, legacy: true };
+  }
+  const count = Number(value && value.count);
+  return {
+    count: Number.isInteger(count) && count >= 0 ? count : 0,
+    campaigns: Array.isArray(value && value.campaigns) ? value.campaigns.filter(item => typeof item === "string") : [],
+    nextEligibleAt: Number(value && value.nextEligibleAt) || 0
+  };
+}
+
 function recordImpression(promo) {
   const history = recentImpressions();
   history.push(Date.now());
   writeLocal(HISTORY_KEY, history);
-  writeSession(SESSION_KEY, { shown: true, campaign: promo.id });
+  const session = getSessionState();
+  const campaigns = Array.from(new Set([...session.campaigns, promo.id]));
+  writeSession(SESSION_KEY, {
+    count: Math.min(SESSION_LIMIT, session.count + 1),
+    campaigns,
+    nextEligibleAt: Date.now() + randomBetween(SESSION_GAP_MIN_MS, SESSION_GAP_MAX_MS)
+  });
   writeLocal(LAST_KEY, promo.id);
   track("boztik_promo_view", promo);
 }
@@ -342,16 +366,18 @@ function eligiblePromos(path) {
 }
 
 async function choosePromo(path) {
+  const session = getSessionState();
+  const alreadyShown = new Set(session.campaigns);
   const isHome = path === "/" || path === "/index.html";
   if (isHome) {
     const featured = homepageFeaturedPromo();
-    if (featured && !isCoolingDown(featured)) return featured;
+    if (featured && !alreadyShown.has(featured.id) && !isCoolingDown(featured)) return featured;
   }
 
-  let candidates = eligiblePromos(path).filter(promo => !isCoolingDown(promo));
+  let candidates = eligiblePromos(path).filter(promo => !alreadyShown.has(promo.id) && !isCoolingDown(promo));
   if (path !== "/spotlight/weekly/" && path !== "/spotlight/weekly/index.html") {
     const weekly = await weeklyPromo();
-    if (weekly && !isCoolingDown(weekly)) candidates.push(weekly);
+    if (weekly && !alreadyShown.has(weekly.id) && !isCoolingDown(weekly)) candidates.push(weekly);
   }
   return weightedPick(candidates);
 }
@@ -380,10 +406,11 @@ function addStyles() {
   const style = document.createElement("style");
   style.id = "boztik-discovery-promo-style";
   style.textContent = [
-    ".boztik-discovery-promo{position:fixed;z-index:80;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:58px minmax(0,1fr) 30px;gap:14px;width:min(440px,calc(100vw - 36px));padding:17px 17px 16px;border:1px solid rgba(210,235,205,.18);border-radius:20px;background:linear-gradient(145deg,rgba(24,32,27,.97),rgba(8,13,10,.985));color:#f4f8f2;box-shadow:0 22px 68px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.10);opacity:0;transform:translate3d(0,14px,0) scale(.985);pointer-events:none;transition:opacity 260ms ease,transform 300ms cubic-bezier(.2,.7,.25,1);isolation:isolate}",
-    ".boztik-discovery-promo:before{position:absolute;top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(142,255,61,.62),transparent);content:''}",
-    ".boztik-discovery-promo.is-visible{opacity:1;transform:translate3d(0,0,0) scale(1);pointer-events:auto}",
-    ".boztik-discovery-promo.is-leaving{opacity:0;transform:translate3d(0,8px,0) scale(.99);pointer-events:none}",
+    ".boztik-discovery-promo{position:fixed;z-index:80;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:58px minmax(0,1fr) 30px;gap:14px;width:min(440px,calc(100vw - 36px));padding:17px 17px 16px;border:1px solid rgba(210,235,205,.18);border-radius:20px;background:linear-gradient(145deg,rgba(24,32,27,.97),rgba(8,13,10,.985));color:#f4f8f2;box-shadow:0 22px 68px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.10);opacity:0;transform:perspective(900px) translate3d(0,22px,0) rotateX(7deg) scale(.965);filter:blur(5px);pointer-events:none;transition:opacity 420ms ease,transform 680ms cubic-bezier(.16,1,.3,1),filter 520ms ease;isolation:isolate;transform-origin:90% 100%}",
+    ".boztik-discovery-promo:before{position:absolute;top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(142,255,61,.18),rgba(142,255,61,.9),rgba(142,255,61,.18),transparent);background-size:220% 100%;content:'';animation:boztikPromoShimmer 4.8s ease-in-out infinite}",
+    ".boztik-discovery-promo.is-visible{opacity:1;transform:perspective(900px) translate3d(0,0,0) rotateX(0) scale(1);filter:blur(0);pointer-events:auto;box-shadow:0 24px 76px rgba(0,0,0,.46),0 0 0 1px rgba(142,255,61,.035),inset 0 1px rgba(255,255,255,.12)}",
+    ".boztik-discovery-promo.is-leaving{opacity:0;transform:perspective(900px) translate3d(0,12px,0) rotateX(-5deg) scale(.975);filter:blur(7px);pointer-events:none}",
+    "@keyframes boztikPromoShimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}",
     ".boztik-discovery-promo__visual{display:grid;width:58px;height:58px;place-items:center;overflow:hidden;border:1px solid rgba(142,255,61,.25);border-radius:15px;background:linear-gradient(145deg,rgba(142,255,61,.13),rgba(142,255,61,.035));color:#b9ff91}",
     ".boztik-discovery-promo__visual img{width:100%;height:100%;object-fit:cover}",
     ".boztik-discovery-promo__visual svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}",
@@ -401,7 +428,7 @@ function addStyles() {
     "@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.boztik-discovery-promo{background:linear-gradient(145deg,rgba(25,34,28,.88),rgba(8,13,10,.91));backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%)}}",
     "@media(max-width:600px){.boztik-discovery-promo{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:calc(100vw - 28px);grid-template-columns:46px minmax(0,1fr) 28px;gap:10px;padding:14px 12px;border-radius:17px}.boztik-discovery-promo__visual{width:46px;height:46px;border-radius:12px}.boztik-discovery-promo__title{font-size:14px}.boztik-discovery-promo__description{font-size:11.2px}.boztik-discovery-promo__close{width:28px;height:28px}}",
     "@media(max-width:360px){.boztik-discovery-promo{grid-template-columns:38px minmax(0,1fr) 26px;gap:8px;padding:12px 10px}.boztik-discovery-promo__visual{width:38px;height:38px}.boztik-discovery-promo__eyebrow{font-size:8px}.boztik-discovery-promo__title{font-size:13px}.boztik-discovery-promo__description{font-size:10.7px}}",
-    "@media(prefers-reduced-motion:reduce){.boztik-discovery-promo,.boztik-discovery-promo.is-visible,.boztik-discovery-promo.is-leaving{transition:none;transform:none}}"
+    "@media(prefers-reduced-motion:reduce){.boztik-discovery-promo,.boztik-discovery-promo.is-visible,.boztik-discovery-promo.is-leaving{transition:none;animation:none;filter:none;transform:none}.boztik-discovery-promo:before{animation:none}}"
   ].join("\n");
   document.head.appendChild(style);
 }
@@ -493,23 +520,28 @@ export function initSpotlightInvitation() {
   if (isExcludedPath(path) || document.body?.hasAttribute("data-no-promotions")) return;
   if (document.getElementById("boztik-discovery-promo")) return;
 
-  const session = readSession(SESSION_KEY, {});
-  if (session && session.shown === true) return;
-  if (!canShowThisWeek()) return;
+  const session = getSessionState();
+  if (session.count >= SESSION_LIMIT || !canShowThisWeek()) return;
 
   let disposed = false;
   let shown = false;
   let timer = 0;
   let retryTimer = 0;
+  let displayTimer = 0;
   let removeTimer = 0;
   let card = null;
   let activePromo = null;
   const startedAt = Date.now();
-  const dueAt = startedAt + randomBetween(25000, 35000);
+  let dueAt = session.count === 0
+    ? startedAt + randomBetween(25000, 35000)
+    : (session.nextEligibleAt > startedAt
+      ? session.nextEligibleAt
+      : startedAt + randomBetween(12000, 20000));
 
   const cleanup = () => {
     window.clearTimeout(timer);
     window.clearTimeout(retryTimer);
+    window.clearTimeout(displayTimer);
     window.removeEventListener("scroll", onScroll);
     document.removeEventListener("keydown", onKeyDown);
   };
@@ -520,6 +552,7 @@ export function initSpotlightInvitation() {
     card = null;
     oldCard.classList.remove("is-visible");
     oldCard.classList.add("is-leaving");
+    window.clearTimeout(removeTimer);
     removeTimer = window.setTimeout(() => oldCard.remove(), EXIT_MS);
   };
 
@@ -547,6 +580,23 @@ export function initSpotlightInvitation() {
     if (Date.now() - startedAt >= 15000 && progress >= 0.28) attemptShow();
   };
 
+  const autoHide = () => {
+    if (disposed) return;
+    document.removeEventListener("keydown", onKeyDown);
+    shown = false;
+    removeCard();
+
+    const latest = getSessionState();
+    if (latest.count >= SESSION_LIMIT || !canShowThisWeek()) {
+      disposed = true;
+      cleanup();
+      return;
+    }
+
+    dueAt = Math.max(Date.now(), latest.nextEligibleAt || Date.now() + SESSION_GAP_MIN_MS);
+    timer = window.setTimeout(attemptShow, Math.max(0, dueAt - Date.now()));
+  };
+
   const show = async () => {
     if (disposed || shown || document.visibilityState !== "visible") {
       if (!disposed && !shown) retryTimer = window.setTimeout(show, 5000);
@@ -570,7 +620,9 @@ export function initSpotlightInvitation() {
     }
 
     shown = true;
-    cleanup();
+    window.clearTimeout(timer);
+    window.clearTimeout(retryTimer);
+    window.removeEventListener("scroll", onScroll);
     addStyles();
     activePromo = promo;
     card = createPromoCard(promo, dismiss, () => {
@@ -585,19 +637,19 @@ export function initSpotlightInvitation() {
     recordImpression(promo);
     document.addEventListener("keydown", onKeyDown);
     window.requestAnimationFrame(() => card?.classList.add("is-visible"));
+    displayTimer = window.setTimeout(autoHide, DISPLAY_MS);
   };
 
   let attemptPending = false;
   function attemptShow() {
-    if (disposed || shown || attemptPending) return;
-    if (Date.now() < dueAt && Date.now() - startedAt < 15000) return;
+    if (disposed || shown || attemptPending || Date.now() < dueAt) return;
     attemptPending = true;
     window.clearTimeout(timer);
     window.clearTimeout(retryTimer);
     show().finally(() => { attemptPending = false; });
   }
 
-  timer = window.setTimeout(attemptShow, dueAt - Date.now());
+  timer = window.setTimeout(attemptShow, Math.max(0, dueAt - Date.now()));
   window.addEventListener("scroll", onScroll, { passive: true });
 
   return { cancel: () => { disposed = true; cleanup(); removeCard(); } };

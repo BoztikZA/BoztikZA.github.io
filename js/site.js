@@ -235,7 +235,7 @@
   // self-excludes private learner, application, admin and delivery workflows.
   if (!window.__boztikDiscoveryNotificationLoader) {
     window.__boztikDiscoveryNotificationLoader = true;
-    import('/deliver-v3/js/spotlight-invitation.js?v=20261216a')
+    import('/deliver-v3/js/spotlight-invitation.js?v=20261216b')
       .then(function (module) { module.initSpotlightInvitation(); })
       .catch(function () { /* Promotions are optional; never affect the page. */ });
   }
