@@ -141,7 +141,7 @@ test("premium discovery notifications are site-wide, campaign-aware and protect 
   const site = read("js/site.js");
   for (const token of [
     "featured-today", "TODAY'S FEATURED SPOTLIGHT", "spotlight-weekly",
-    "spotlight-join", "Support Boztik", "MAX_PER_WEEK = 2",
+    "spotlight-join", "Support Boztik", "MAX_PER_WEEK = 5",
     "DISMISS_DAYS = 7", "CLICK_DAYS = 30", "prefers-reduced-motion",
     "google_ads_iframe", "globalPrivacyControl", "aria-modal", "fc-consent-root", "\\/learning\\/learn",
     "\\/learning\\/exam", "\\/learning\\/dashboard", "\\/learning\\/resume",

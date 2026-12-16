@@ -11,7 +11,9 @@ import { LEARNING_ALLOCATION_BYTES, nowSec } from "./core";
 
 const ROW_OVERHEAD = 64;
 const INDEX_FACTOR = 1.5;
-const STALE_AFTER_SEC = 10 * 60;
+// Usage is an estimate, not a hard accounting ledger. One-hour freshness avoids repeatedly
+// scanning every Learning table while keeping capacity decisions reasonably current.
+const STALE_AFTER_SEC = 60 * 60;
 
 const TABLES: { name: string; textCols: string[] }[] = [
   { name: "learning_learners", textCols: ["id", "public_ref", "token_hash", "recovery_hash", "name", "email", "country"] },
@@ -69,7 +71,7 @@ function shape(used: number, tables: LearningUsage["tables"], computedAt: number
   };
 }
 
-/** Cached read; recomputes when older than 10 minutes (or when force=true). */
+/** Cached read; recomputes when older than one hour (or when force=true). */
 export async function getUsage(env: Env, force = false): Promise<LearningUsage> {
   const row = await env.DB.prepare("SELECT bytes_used, breakdown, computed_at FROM learning_usage WHERE id = 1").first<{ bytes_used: number; breakdown: string | null; computed_at: number }>();
   if (!force && row && row.computed_at && nowSec() - row.computed_at < STALE_AFTER_SEC && row.breakdown) {
