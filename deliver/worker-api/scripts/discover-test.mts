@@ -198,14 +198,15 @@ await test("Discover has its own cron invocation, separate from Spotlight rotati
   assert.equal((db.raw.prepare("SELECT status FROM discover_items WHERE id=?").get(overdue.id) as any).status, "pending", "pending moderation is left untouched by the lightweight minute tick");
   assert.equal((db.raw.prepare("SELECT COUNT(*) n FROM discover_sources").get() as any).n, SOURCES.length, "the minute trigger does not duplicate source collection");
 
-  const maintenanceTasks: Promise<unknown>[] = [];
+  const nextDiscoverTasks: Promise<unknown>[] = [];
   await runScheduled(
-    { cron: "*/10 * * * *", scheduledTime: (Math.floor(now / 600) * 600) * 1000 } as any,
+    { cron: "* * * * *", scheduledTime: (Math.floor(now / 600) * 600 + 15 * 60) * 1000 } as any,
     env,
-    { waitUntil: (task: Promise<unknown>) => maintenanceTasks.push(task) } as any,
+    { waitUntil: (task: Promise<unknown>) => nextDiscoverTasks.push(task) } as any,
   );
-  await Promise.all(maintenanceTasks);
-  assert.equal((db.raw.prepare("SELECT status FROM discover_items WHERE id=?").get(overdue.id) as any).status, "expired", "10-minute maintenance expires overdue pending moderation");
+  assert.equal(nextDiscoverTasks.length, 1, "the next scheduled Discover collection tick performs housekeeping");
+  await Promise.all(nextDiscoverTasks);
+  assert.equal((db.raw.prepare("SELECT status FROM discover_items WHERE id=?").get(overdue.id) as any).status, "expired", "the next Discover collection tick expires overdue pending moderation");
 });
 
 await test("collector lease prevents overlapping manual and scheduled runs", async () => {
