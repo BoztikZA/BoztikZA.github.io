@@ -12,7 +12,7 @@
     "hash-password": "node scripts/hash-password.mjs",
     "test:e2e": "node scripts/e2e-preflight.mjs && node scripts/e2e.mjs",
     "test:public-site": "node scripts/public-site-test.mjs",
-    "test:discover": "tsx scripts/discover-test.mts",
+    "test:discover": "tsx scripts/discover-test.mts && tsx scripts/discover-duplicate-query-test.mts",
     "test:command-centre": "tsx scripts/command-centre-test.mts",
     "test:sitemap-lastmod": "tsx scripts/sitemap-lastmod-test.mts",
     "discover:build": "tsx scripts/discover-build.mts",
