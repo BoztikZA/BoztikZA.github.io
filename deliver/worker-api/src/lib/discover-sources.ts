@@ -142,8 +142,7 @@ export const SOURCES: readonly SourceDef[] = [
     url: "https://github.com/KDE/krita/releases.atom" },
   { id: "release-handbrake", label: "HandBrake releases", kind: "feed", publisher: "HandBrake", category: "useful-software", softwareCategory: "Photo & Video", licence: "GPL-2.0", intervalSec: 24 * HOUR,
     url: "https://github.com/HandBrake/HandBrake/releases.atom" },
-  { id: "trending-software", label: "Trending open-source software (GitHub)", kind: "github-trending", publisher: "GitHub Trending", category: "useful-software", intervalSec: 12 * HOUR,
-    url: "https://api.github.com/search/repositories?q=created%3A%3E{since90}+stars%3A%3E500&sort=stars&order=desc&per_page=20" },
+  // GitHub Trending software feed removed at the administrator's request.
   { id: "trending-hf-spaces", label: "Trending Hugging Face Spaces", kind: "hf-spaces", publisher: "Hugging Face", category: "free-finds", softwareCategory: "AI Tools", intervalSec: 12 * HOUR,
     url: "https://huggingface.co/api/spaces?sort=trendingScore&limit=20&expand=cardData&expand=likes&expand=lastModified&expand=createdAt&expand=sdk" },
 ];

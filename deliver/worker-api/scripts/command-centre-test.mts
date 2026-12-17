@@ -135,7 +135,8 @@ await test("release feeds skip routine patch releases but keep minor, major and 
 });
 
 await test("trending software means new repositories, and piracy bait never enters the queue", () => {
-  const url = sourceUrl(sourceById("trending-software")!, Date.UTC(2026, 11, 12) / 1000);
+  assert.equal(sourceById("trending-software"), undefined, "GitHub Trending software feed is disabled");
+  const url = sourceUrl({ id: "trending-test", label: "test", kind: "github-trending", publisher: "GitHub", category: "useful-software", intervalSec: 43200, url: "https://api.github.com/search/repositories?q=created%3A%3E{since90}+stars%3A%3E500&sort=stars&order=desc&per_page=20" }, Date.UTC(2026, 11, 12) / 1000);
   assert.match(url, /created%3A%3E2026-09-13/);
   const repo = (name: string, description = "A tool") => ({ id: name, full_name: name, html_url: `https://github.com/${name}`, description, license: { spdx_id: "MIT" }, stargazers_count: 900 });
   const out = parseGitHubTrending({ items: [repo("acme/useful"), repo("x/photoshop-crack"), repo("x/tool", "Free download keygen"), repo("acme/cracker-barrel-api")] });
