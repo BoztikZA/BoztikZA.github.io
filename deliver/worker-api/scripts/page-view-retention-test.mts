@@ -218,7 +218,8 @@ try {
   }
   assert.equal(report.page_view_events_deleted, null);
   assert.ok(report.errors.includes("page-view-event-retention"));
-  assert.equal(failingD1.batchCalls, 1);
+  assert.equal(failingD1.batchCalls, 2); // orphan reference lookup + housekeeping
+  assert.ok(report.errors.includes("orphans")); // this fixture has no R2 reference tables, so the sweep must abort
   assert.ok(failingD1.statements.some((sql) => sql.includes("DELETE FROM site_hourly_metrics")));
   log("cleanup errors are reported and remaining scheduled maintenance continues");
   maintenanceDb.close();

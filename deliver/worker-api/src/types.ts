@@ -11,6 +11,8 @@ export interface Env {
   SESSION_HOURS: string;
   DEFAULT_EXPIRY_HOURS: string;
   ABANDONED_UPLOAD_GRACE_HOURS: string;
+  /** "1" makes the orphan sweep log what it would delete instead of deleting. */
+  ORPHAN_SWEEP_DRY_RUN?: string;
   RATE_LIMIT_PUBLIC_PER_MINUTE: string;
   LOGIN_MAX_FAILURES: string;
   PAGE_ANALYTICS_ALLOWED: string;

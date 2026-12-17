@@ -418,7 +418,7 @@ export async function getTrafficSourceSummary(env: Env, input: WindowInput | Per
     pw.previous
       ? env.DB.prepare("SELECT COUNT(*) AS n FROM traffic_source_visits WHERE seen_at >= ?1 AND seen_at <= ?2").bind(pw.previous.startTs, pw.previous.endTs).first<{ n: number }>()
       : Promise.resolve(null),
-    env.DB.prepare("SELECT MIN(seen_at) AS first_at, MAX(seen_at) AS last_at FROM traffic_source_visits").first<{ first_at: number | null; last_at: number | null }>(),
+    env.DB.prepare("SELECT (SELECT MIN(seen_at) FROM traffic_source_visits) AS first_at, (SELECT MAX(seen_at) FROM traffic_source_visits) AS last_at").first<{ first_at: number | null; last_at: number | null }>(),
   ]);
   const sourceCounts = new Map(sourceRows.results.map(row => [row.source, row.visits]));
   const sources = ["reddit", "organic_search", "social", "referral", "direct_unknown"]
@@ -1036,12 +1036,14 @@ export interface AnalyticsHealth {
  *  collector look identical, so it is never reported as healthy OR as failed. */
 const collectorStatus = (last: number | null, now: number): CollectorStatus => (last === null ? "no_data_yet" : now - last <= 7 * 86400 ? "receiving" : "quiet");
 
+// MIN and MAX are separate subqueries on purpose: asking for both in one SELECT makes SQLite scan the whole
+// index, while each on its own is a single index lookup.
 export async function getAnalyticsHealth(env: Env): Promise<AnalyticsHealth> {
   const now = nowSec();
   const [pv, se, ts] = await Promise.all([
-    env.DB.prepare("SELECT MIN(day) AS first_day, MAX(day) AS last_day FROM page_analytics").first<{ first_day: string | null; last_day: string | null }>(),
-    env.DB.prepare("SELECT MIN(seen_at) AS first_at, MAX(seen_at) AS last_at FROM page_session_events").first<{ first_at: number | null; last_at: number | null }>(),
-    env.DB.prepare("SELECT MIN(seen_at) AS first_at, MAX(seen_at) AS last_at FROM traffic_source_visits").first<{ first_at: number | null; last_at: number | null }>(),
+    env.DB.prepare("SELECT (SELECT MIN(day) FROM page_analytics) AS first_day, (SELECT MAX(day) FROM page_analytics) AS last_day").first<{ first_day: string | null; last_day: string | null }>(),
+    env.DB.prepare("SELECT (SELECT MIN(seen_at) FROM page_session_events) AS first_at, (SELECT MAX(seen_at) FROM page_session_events) AS last_at").first<{ first_at: number | null; last_at: number | null }>(),
+    env.DB.prepare("SELECT (SELECT MIN(seen_at) FROM traffic_source_visits) AS first_at, (SELECT MAX(seen_at) FROM traffic_source_visits) AS last_at").first<{ first_at: number | null; last_at: number | null }>(),
   ]);
   const lastDayTs = pv?.last_day ? Math.floor(Date.parse(`${pv.last_day}T23:59:59Z`) / 1000) - utcOffsetSeconds(env) : null;
   const before = se?.first_at != null

@@ -242,31 +242,74 @@ export async function sweepAbandonedUploads(env: Env, max = 50): Promise<{ relea
   return { released, failed };
 }
 
-/** R2 objects no D1 row references and that are older than 1 h. */
+/** Every D1 column that can point at an R2 object. A new R2-backed column MUST be added here (and to
+ *  scripts/orphan-sweep-test.mts), otherwise the orphan sweep will treat its objects as unreferenced.
+ *  Each entry is a separate statement: D1 rejects a compound SELECT with more than five terms. */
+export const R2_REFERENCE_SOURCES: ReadonlyArray<{ source: string; sql: string }> = [
+  { source: "delivery_files.r2_key", sql: "SELECT r2_key FROM delivery_files" },
+  { source: "pending_uploads.r2_key", sql: "SELECT r2_key FROM pending_uploads" },
+  { source: "spotlight_profiles.image_key", sql: "SELECT image_key AS r2_key FROM spotlight_profiles WHERE image_key IS NOT NULL" },
+  { source: "spotlight_gallery_images.image_key", sql: "SELECT image_key AS r2_key FROM spotlight_gallery_images" },
+  { source: "spotlight_profiles.editorial_image_key", sql: "SELECT editorial_image_key AS r2_key FROM spotlight_profiles WHERE editorial_image_key IS NOT NULL" },
+  { source: "spotlight_weekly.editorial_image_key", sql: "SELECT editorial_image_key AS r2_key FROM spotlight_weekly WHERE editorial_image_key IS NOT NULL" },
+  { source: "spotlight_weekly.main_image_key", sql: "SELECT main_image_key AS r2_key FROM spotlight_weekly WHERE main_image_key IS NOT NULL" },
+  { source: "discover_items.r2_image_key", sql: "SELECT r2_image_key AS r2_key FROM discover_items WHERE r2_image_key IS NOT NULL" },
+];
+
+/** The complete set of referenced R2 keys, or an exception. Never a partial set.
+ *
+ *  The statements run as one D1 batch, which is a single transaction. That matters: with independent queries an
+ *  upload finalised mid-read (pending_uploads -> delivery_files) could be missed by both and then deleted. */
+export async function referencedObjectKeys(env: Env): Promise<Set<string>> {
+  let results: D1Result<{ r2_key: string }>[];
+  try {
+    results = await env.DB.batch<{ r2_key: string }>(R2_REFERENCE_SOURCES.map(({ sql }) => env.DB.prepare(sql)));
+  } catch (error) {
+    // A batch error does not say which statement failed, so replay them one at a time purely to name it.
+    for (const { source, sql } of R2_REFERENCE_SOURCES) {
+      try {
+        await env.DB.prepare(sql).all();
+      } catch (cause) {
+        console.error(`orphan sweep: reference query failed: ${source}; nothing was deleted`, cause);
+        throw new Error(`orphan sweep aborted: reference query failed: ${source}`, { cause });
+      }
+    }
+    console.error("orphan sweep: reference batch failed; nothing was deleted", error);
+    throw error;
+  }
+
+  const known = new Set<string>();
+  R2_REFERENCE_SOURCES.forEach(({ source }, index) => {
+    const result = results[index];
+    if (!result?.success || !Array.isArray(result.results)) {
+      console.error(`orphan sweep: incomplete result for ${source}; nothing was deleted`);
+      throw new Error(`orphan sweep aborted: incomplete result for ${source}`);
+    }
+    for (const row of result.results) known.add(row.r2_key);
+  });
+  return known;
+}
+
+/** R2 objects no D1 row references and that are older than 1 h.
+ *  Set the ORPHAN_SWEEP_DRY_RUN variable to "1" to log the candidates without deleting anything. */
 export async function sweepOrphans(env: Env, max = 50): Promise<{ deleted: number; failed: number }> {
   const objects = await listAllObjects(env); // throws if R2 unreachable -> caller logs, sweep skipped
-  const keys = (
-    await env.DB.prepare(
-      `SELECT r2_key FROM delivery_files
-       UNION SELECT r2_key FROM pending_uploads
-       UNION SELECT image_key AS r2_key FROM spotlight_profiles WHERE image_key IS NOT NULL
-       UNION SELECT image_key AS r2_key FROM spotlight_gallery_images
-       UNION SELECT editorial_image_key AS r2_key FROM spotlight_profiles WHERE editorial_image_key IS NOT NULL
-       UNION SELECT editorial_image_key AS r2_key FROM spotlight_weekly WHERE editorial_image_key IS NOT NULL
-       UNION SELECT main_image_key AS r2_key FROM spotlight_weekly WHERE main_image_key IS NOT NULL
-       UNION SELECT r2_image_key AS r2_key FROM discover_items WHERE r2_image_key IS NOT NULL`,
-    ).all<{ r2_key: string }>()
-  ).results;
-  const known = new Set(keys.map((k) => k.r2_key));
+  const known = await referencedObjectKeys(env); // throws if incomplete -> caller logs, sweep skipped
   const cutoffMs = Date.now() - 3600_000;
+  const dryRun = env.ORPHAN_SWEEP_DRY_RUN === "1";
 
   let deleted = 0;
   let failed = 0;
   for (const o of objects) {
     if (deleted + failed >= max) break;
     if ((!o.key.startsWith(R2_PREFIX) && !o.key.startsWith("spotlight/") && !o.key.startsWith("discover/")) || known.has(o.key) || o.uploaded > cutoffMs) continue;
+    if (dryRun) {
+      console.log("orphan sweep dry run: would delete", o.key, `${o.size} bytes`);
+      continue;
+    }
     try {
       await deleteObject(env, o.key);
+      console.log("orphan sweep: deleted", o.key, `${o.size} bytes`);
       deleted += 1;
     } catch (e) {
       console.error("orphan delete failed", o.key, e);
