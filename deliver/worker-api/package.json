@@ -24,7 +24,7 @@
     "test:delivery-list": "tsx scripts/delivery-list-params-test.mts",
     "test:retention": "node scripts/page-view-retention-test.mts",
     "test:traffic-source": "node scripts/traffic-source-test.mts",
-    "test:analytics": "node scripts/analytics-pipeline-test.mts",
+    "test:analytics": "node scripts/analytics-pipeline-test.mts && node scripts/page-flow-query-test.mts",
     "test:client": "node scripts/analytics-client-test.mjs",
     "test:spotlight": "tsx scripts/spotlight-test.mts",
     "test:spotlight-downloads": "tsx scripts/spotlight-downloads-test.mts",
