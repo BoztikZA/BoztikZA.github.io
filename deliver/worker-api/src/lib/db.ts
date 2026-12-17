@@ -446,7 +446,7 @@ const SESSION_GAP_SECONDS = 30 * 60;
 
 export async function getPageFlow(env: Env, days = 30, limit = 8): Promise<PageFlowSummary[]> {
   const cutoff = nowSec() - days * 86400;
-  const rows = await env.DB.prepare("SELECT session_id, page, seen_at FROM page_session_events WHERE seen_at >= ?1 ORDER BY session_id, seen_at ASC")
+  const rows = await env.DB.prepare("SELECT session_id, page, seen_at FROM page_session_events WHERE seen_at >= ?1 ORDER BY seen_at ASC, session_id ASC, page ASC")
     .bind(cutoff)
     .all<{ session_id: string; page: string; seen_at: number }>();
 
