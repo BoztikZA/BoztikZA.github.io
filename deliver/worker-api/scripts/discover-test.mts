@@ -139,7 +139,7 @@ await test("new sources: free software requires an SPDX licence and Hugging Face
   assert.equal(spaces[0]!.autoPublish, false);
   assert.match(spaces[0]!.summary, /Hugging Face Spaces/);
   assert.match(spaces[0]!.region, /requirements vary/);
-  assert.ok(SOURCES.some((source) => source.id === "trending-software"));
+  assert.equal(sourceById("trending-software"), undefined, "GitHub Trending software source was intentionally removed");
   assert.ok(SOURCES.some((source) => source.id === "trending-hf-spaces"));
   assert.match(sourceById("trending-hf-spaces")!.url, /sort=trendingScore/);
   assert.ok(SOURCES.some((source) => source.id === "software-flathub-popular"));
