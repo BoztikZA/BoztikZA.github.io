@@ -336,7 +336,11 @@ async function listItems(request: Request, env: Env): Promise<Response> {
       : "first_seen_at DESC";
 
   const stmt = env.DB.prepare(
-    `SELECT d.*, (SELECT COUNT(*) FROM discover_items x WHERE x.id<>d.id AND (x.canonical_url=d.canonical_url OR lower(x.title)=lower(d.title))) AS duplicates
+    `SELECT d.*,
+         (SELECT COUNT(*) FROM discover_items x WHERE x.id<>d.id AND x.canonical_url=d.canonical_url)
+         +
+         (SELECT COUNT(*) FROM discover_items x WHERE x.id<>d.id AND lower(x.title)=lower(d.title) AND x.canonical_url<>d.canonical_url)
+         AS duplicates
        FROM discover_items d WHERE ${clauses.join(" AND ")} ORDER BY ${orderBy} LIMIT 100`,
   );
   const base: unknown[] = status === "expiring" ? [...liveArgs(now), now] : [now, status];
