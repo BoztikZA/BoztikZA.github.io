@@ -41,9 +41,9 @@ Date.now = () => 10_000_000;
 try {
   const actual = await dbm.getPageFlow({ DB: d1 }, 30, 8);
   assert.deepEqual(actual, [
+    { path: "guides", sessions: 1 },
     { path: "homepage → services → contact", sessions: 1 },
-    { path: "homepage → tools", sessions: 1 },
-    { path: "guides", sessions: 1 }
+    { path: "homepage → tools", sessions: 1 }
   ]);
 } finally {
   Date.now = realNow;
