@@ -83,6 +83,27 @@ test("Spotlight of the Week has substantive server-rendered content when no feat
   assert.match(page, /Make your application useful/);
   assert.doesNotMatch(page, /Loading this week&rsquo;s feature/);
 });
+test("Free Games pages provide useful server-rendered claim guidance and official store fallbacks", () => {
+  const page = read("discover/free-games/index.html");
+  const overview = read("discover/index.html");
+  for (const phrase of ["What qualifies as a giveaway?", "free weekends", "subscription trials", "Check platform and region", "Verify the final price", "Official sources"]) {
+    assert.ok(page.toLowerCase().includes(phrase.toLowerCase()), "Free Games guide should explain " + phrase);
+  }
+  assert.ok(page.includes("store.epicgames.com/en-US/free-games"));
+  assert.ok(page.includes("store.steampowered.com/search/?maxprice=free&amp;specials=1"));
+  assert.ok(!page.includes("Loading current listings…"), "indexed Free Games page should not leave a blank loading-only feed");
+  for (const phrase of ["permanent game licence", "continued play requires buying the full version", "renewal, cancellation and payment terms", "claim process", "Epic says its free promotions must be claimed"]) {
+    assert.ok(page.toLowerCase().includes(phrase.toLowerCase()), "Free Games guide should accurately explain " + phrase);
+  }
+  assert.ok(page.includes("partner.steamgames.com/doc/marketing/discounts/freetokeep"));
+  assert.ok(page.includes("partner.steamgames.com/doc/marketing/discounts/freeweekends"));
+  assert.ok(page.includes("epicgames.com/help/c-32735058/c-36403860/a18376734"));
+  assert.ok(overview.includes("How to check a free-game offer"));
+  assert.ok(overview.includes("Live giveaway cards are checked from current store data"));
+  assert.ok(overview.includes("store.epicgames.com/en-US/free-games"));
+  assert.ok(overview.includes("store.steampowered.com/search/?maxprice=free&amp;specials=1"));
+});
+
 test("Discover API failure links to game stores only on free-game feeds", () => {
   const discover = read("discover/discover.js");
   assert.match(discover, /var gameFeed = kind === "free-now" \|\| target\.getAttribute\("data-category"\) === "free-games"/);
