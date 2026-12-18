@@ -366,7 +366,7 @@ for (const p of data.picks) {
     name: p.name,
     description: p.description,
     url: SITE + path,
-    applicationCategory: p.category === "free-finds" ? "MultimediaApplication" : "UtilitiesApplication",
+    applicationCategory: p.category === "free-finds" || ["gimp", "krita", "inkscape"].includes(p.slug) ? "MultimediaApplication" : "UtilitiesApplication",
     publisher: { "@type": "Organization", name: p.publisher },
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
@@ -380,8 +380,10 @@ for (const p of data.picks) {
 <p><a class="dc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Visit the official ${esc(p.name)} site <span aria-hidden="true">↗</span></a></p>
 <h2>What it does</h2><ul>${p.does.map((d: string) => `<li>${esc(d)}</li>`).join("")}</ul>
 <h2>Who it suits</h2><p>${esc(p.who)}</p><h2>Price &amp; licence</h2><p>${esc(p.pricing)}</p><h2>Limits to know about</h2><p>${esc(p.limits)}</p>
+<h2>Practical workflow</h2><ol>${(p.workflow ?? []).map((step: string) => `<li>${esc(step)}</li>`).join("")}</ol>
+<h2>Files and hand-off</h2><p>${esc(p.handOff ?? "")}</p>
 <h2>Related on Boztik</h2><ul>${p.related.map(([u, t]: [string, string]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul>
-<p class="dc-note">Publisher: ${esc(p.publisher)}. Details checked on ${checkedOn}. Boztik is not affiliated with ${esc(p.publisher)} and earns nothing from this link.</p></article>
+<p class="dc-note">Publisher: ${esc(p.publisher)}. Details checked on ${new Date((p.checkedOn ?? data.checked) + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. Boztik is not affiliated with ${esc(p.publisher)} and earns nothing from this link.</p></article>
 ${related.length ? `<section class="dc-section" aria-labelledby="dc-rel"><div class="dc-head"><h2 id="dc-rel">Related discoveries</h2></div>${grid(related)}</section>` : ""}`,
   }));
 }
