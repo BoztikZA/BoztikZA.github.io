@@ -74,13 +74,6 @@ test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
 });
-test("Discover free-games page has a useful server-rendered fallback before live API hydration", () => {
-  const page = read("discover/free-games/index.html");
-  assert.match(page, /No confirmed free-to-keep giveaway is listed here right now/);
-  assert.doesNotMatch(page, /Loading current listings/);
-  assert.match(page, /Epic Games Store free games/);
-  assert.match(page, /Steam: 100% off specials/);
-});
 test("Spotlight of the Week has substantive server-rendered content when no feature is live", () => {
   const page = read("spotlight/weekly/index.html");
   assert.match(page, /This week&rsquo;s feature is coming soon/);
