@@ -127,6 +127,21 @@ test("Discover API outage fallback keeps game-store links limited to game feeds 
   assert.ok(fallback.includes("if (gameFeed)"), "official store links must be conditional on a game feed");
   assert.ok(!fallback.includes("guidance and resources on this page remain available"), "fallback must not claim resources exist on every category page");
 });
+test("Individual Discover tool guides include verified workflows and accurate file or account hand-off advice", () => {
+  const expectations = {
+    gimp: ["Practical workflow", "XCF is GIMP's native project format", "CMYK"],
+    krita: ["Practical workflow", "KRA is Krita's native format", "PSD"],
+    inkscape: ["Practical workflow", "SVG is Inkscape's native vector format", "convert text to paths"],
+    bitwarden: ["Practical workflow", "cannot retrieve or reset a standard personal account's master password", "recovery code"],
+    photopea: ["Practical workflow", "files are processed on your device", "shared or compromised computer"]
+  };
+  for (const [slug, phrases] of Object.entries(expectations)) {
+    const page = read(`discover/item/${slug}/index.html`);
+    for (const phrase of phrases) assert.ok(page.toLowerCase().includes(phrase.toLowerCase()), `${slug} guide should include: ${phrase}`);
+    assert.match(page, /Files and hand-off/);
+  }
+});
+
 test("Useful Software explains tool selection, raster versus vector work and safe installation", () => {
   const page = read("discover/useful-software/index.html");
   assert.match(page, /Which tool fits the job\?/);
