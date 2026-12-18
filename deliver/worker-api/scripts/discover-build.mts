@@ -334,7 +334,8 @@ for (const c of CATS) {
   const trail: [string, string][] = [["Home", "/"], ["Discover", "/discover/"], [c.name, `/discover/${c.slug}/`]];
   const indexed = c.slug === "editors-picks" ? c.index && approved.size > 0 : c.index;
   if (indexed) sitemap.push([`/discover/${c.slug}/`, c.slug === "free-games" ? "daily" : "weekly"]);
-  const initial = c.slug === "free-games" ? `<p class="dc-state">Live offer cards load when current store data is available. You can verify promotions directly with the official stores:</p>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"], ["https://store.steampowered.com/search/?maxprice=free&specials=1", "Steam: 100% off specials"]])}` : c.empty ? '<p class="dc-state dc-state--loading">Loading current listings…</p>' : "";\n  const live = `<div data-feed="category" data-category="${c.slug}" data-empty="${esc(c.empty)}"${c.empty ? "" : " data-quiet"} aria-live="polite">${initial}</div>`;
+  const initial = c.slug === "free-games" ? `<p class="dc-state">Live offer cards load when current store data is available. You can verify promotions directly with the official stores:</p>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"], ["https://store.steampowered.com/search/?maxprice=free&specials=1", "Steam: 100% off specials"]])}` : c.empty ? '<p class="dc-state dc-state--loading">Loading current listings…</p>' : "";
+  const live = `<div data-feed="category" data-category="${c.slug}" data-empty="${esc(c.empty)}"${c.empty ? "" : " data-quiet"} aria-live="polite">${initial}</div>`;
   files.set(`discover/${c.slug}/index.html`, page({
     path: `/discover/${c.slug}/`,
     index: indexed,
