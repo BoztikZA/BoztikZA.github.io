@@ -86,7 +86,8 @@ test("Spotlight of the Week has substantive server-rendered content when no feat
 test("Discover API failure links to game stores only on free-game feeds", () => {
   const discover = read("discover/discover.js");
   assert.match(discover, /var gameFeed = kind === "free-now" \|\| target\.getAttribute\("data-category"\) === "free-games"/);
-  assert.match(discover, /Live listings could not be loaded just now\. The guidance and resources on this page remain available\./);
+  assert.match(discover, /Live listings are temporarily unavailable\. You can return to the Discover overview for the curated library and other sections\./);
+  assert.match(discover, /home\.href = "\/discover\/"/);
   assert.ok(discover.indexOf("if (gameFeed)") < discover.indexOf('a1.href = "https://store.epicgames.com/en-US/free-games"'));
 });
 
