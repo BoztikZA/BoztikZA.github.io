@@ -339,7 +339,7 @@
     var gameFeed = kind === "free-now" || target.getAttribute("data-category") === "free-games";
     var p = state(gameFeed
       ? "Live giveaway status could not be loaded just now. Check official stores directly: "
-      : "Live listings could not be loaded just now. The guidance and resources on this page remain available.");
+      : "Live listings are temporarily unavailable. You can return to the Discover overview for the curated library and other sections.");
     if (gameFeed) {
       var a1 = el("a", "", "Epic Games Store free games");
       a1.href = "https://store.epicgames.com/en-US/free-games";
@@ -352,6 +352,11 @@
       a2.target = "_blank";
       a2.rel = "noopener noreferrer";
       p.appendChild(a2);
+    } else {
+      p.appendChild(document.createTextNode(" "));
+      var home = el("a", "", "Return to Discover");
+      home.href = "/discover/";
+      p.appendChild(home);
     }
     target.replaceChildren(p);
   }
