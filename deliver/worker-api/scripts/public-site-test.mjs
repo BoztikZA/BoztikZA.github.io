@@ -74,6 +74,15 @@ test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
 });
+test("Spotlight of the Week has substantive server-rendered content when no feature is live", () => {
+  const page = read("spotlight/weekly/index.html");
+  assert.match(page, /This week&rsquo;s feature is coming soon/);
+  assert.match(page, /How Spotlight of the Week works/);
+  assert.match(page, /How selection works/);
+  assert.match(page, /Selection is editorial, limited and never guaranteed/);
+  assert.match(page, /Make your application useful/);
+  assert.doesNotMatch(page, /Loading this week&rsquo;s feature/);
+});
 test("headlines keep a space between visual line breaks (search engines and screen readers read the text)", () => {
   for (const f of sitemapFiles) {
     for (const [h] of read(f).matchAll(/<h[12]\b[^>]*>[\s\S]*?<\/h[12]>/g)) {
