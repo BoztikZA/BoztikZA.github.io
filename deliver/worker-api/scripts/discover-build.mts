@@ -23,7 +23,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const TYPE: Record<string, string> = { free_software: "Free software", freemium: "Freemium", free_resource: "Free online tool" };
 
 interface Cat { slug: string; name: string; title: string; description: string; h1: string; intro: string; index: boolean; feed: boolean; empty: string; extra: string }
-const official = (links: [string, string][]) => `<ul class="dc-official">${links.map(([u, t]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)} <span aria-hidden="true">↗</span></a></li>`).join("")}</ul>`;
+const official = (links: [string, string][]) => `<ul class="dc-official">${links.map(([u, t]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} <span aria-hidden="true">↗</span></a></li>`).join("")}</ul>`;
 const CATS: Cat[] = [
   { slug: "free-games", name: "Free Games", index: true, feed: true,
     title: "Free PC Games: Current Epic and Steam Giveaways | Boztik Discover",
