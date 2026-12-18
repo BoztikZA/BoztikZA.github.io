@@ -37,7 +37,7 @@ export function openLastmodLedger(opts: { file: string; check: boolean; today?: 
       const hash = editorialHash(title, description, body);
       const entry = ledger[path];
       if (entry && entry.hash === hash) return entry.lastmod;
-      if (opts.check) { stale.push(path); return entry?.lastmod ?? ""; }
+      if (opts.check) { stale.push(`${path} (expected hash ${hash}; recorded ${entry?.hash ?? "missing"})`); return entry?.lastmod ?? ""; }
       const seeded = !entry ? seed?.[path] : undefined;
       if (seeded !== undefined && (!DATE.test(seeded) || seeded > today)) throw new Error(`Invalid seed date for ${path}: ${seeded}`);
       const lastmod = seeded ?? today;
