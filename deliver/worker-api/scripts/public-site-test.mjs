@@ -83,6 +83,13 @@ test("Spotlight of the Week has substantive server-rendered content when no feat
   assert.match(page, /Make your application useful/);
   assert.doesNotMatch(page, /Loading this week&rsquo;s feature/);
 });
+test("Discover API failure links to game stores only on free-game feeds", () => {
+  const discover = read("discover/discover.js");
+  assert.match(discover, /var gameFeed = kind === "free-now" \|\| target\.getAttribute\("data-category"\) === "free-games"/);
+  assert.match(discover, /Live listings could not be loaded just now\. The guidance and resources on this page remain available\./);
+  assert.ok(discover.indexOf("if (gameFeed)") < discover.indexOf('a1.href = "https://store.epicgames.com/en-US/free-games"'));
+});
+
 test("headlines keep a space between visual line breaks (search engines and screen readers read the text)", () => {
   for (const f of sitemapFiles) {
     for (const [h] of read(f).matchAll(/<h[12]\b[^>]*>[\s\S]*?<\/h[12]>/g)) {
