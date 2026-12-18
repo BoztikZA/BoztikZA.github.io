@@ -198,18 +198,18 @@ jobs:
             local output="$2"
             local expected_url="$3"
             local metadata
-            local status effective_url content_type
+            local status effective_url content_type redirect_count
 
             metadata="$(curl --fail --silent --show-error --location \
               --connect-timeout 10 --max-time 45 \
               --retry 5 --retry-all-errors --retry-delay 5 \
               --output "$output" \
-              --write-out '%{http_code}\t%{url_effective}\t%{content_type}' \
+              --write-out '%{http_code}\t%{url_effective}\t%{content_type}\t%{num_redirects}' \
               "$url")"
 
-            IFS=$'\t' read -r status effective_url content_type <<< "$metadata"
-            printf 'Requested: %s\nHTTP status: %s\nFinal URL: %s\nContent-Type: %s\n' \
-              "$url" "$status" "$effective_url" "$content_type"
+            IFS=$'\t' read -r status effective_url content_type redirect_count <<< "$metadata"
+            printf 'Requested: %s\nHTTP status: %s\nRedirect hops: %s\nFinal URL: %s\nContent-Type: %s\n' \
+              "$url" "$status" "$redirect_count" "$effective_url" "$content_type"
 
             [[ "$status" == "200" ]]
             [[ "$effective_url" == "$expected_url" ]]
