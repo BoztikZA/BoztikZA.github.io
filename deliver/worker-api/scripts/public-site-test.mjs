@@ -111,7 +111,7 @@ test("guide breadcrumb structured data matches each visible article and canonica
   }
 });
 test("Deliver page stylesheet markup contains no literal escaped newline", () => {
-  assert.doesNotMatch(read("deliver.html"), /<\\/link>\\\\n|styles-premium\\.css[^<]*>\\\\n/);
+  assert.equal(read("deliver.html").includes("\\\\n"), false);
 });
 test("homepage preloads the actual first showcase WebP image", () => {
   const homepage = read("index.html");
