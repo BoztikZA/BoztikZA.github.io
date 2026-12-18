@@ -127,6 +127,15 @@ test("Discover API outage fallback keeps game-store links limited to game feeds 
   assert.ok(fallback.includes("if (gameFeed)"), "official store links must be conditional on a game feed");
   assert.ok(!fallback.includes("guidance and resources on this page remain available"), "fallback must not claim resources exist on every category page");
 });
+test("Free Finds includes a practical browser-editing workflow and file-safety guidance", () => {
+  const page = read("discover/free-finds/index.html");
+  assert.match(page, /A safer workflow for browser-based editing/);
+  assert.match(page, /Check privacy before opening client files/);
+  assert.match(page, /Keep a layered project as PSD/);
+  assert.match(page, /guide-jpeg-png-tiff\.html/);
+  assert.match(page, /guide-layers-and-masks\.html/);
+});
+
 test("Deliver page stylesheet markup contains no literal escaped newline", () => {
   assert.equal(read("deliver.html").includes(String.fromCharCode(92) + "n"), false);
 });
