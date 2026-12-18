@@ -46,7 +46,7 @@ const CATS: Cat[] = [
     title: "Useful Free Software for Creative and Everyday Work | Boztik Discover",
     description: "Practical software worth knowing: photo, vector and painting tools and password managers, with pricing and honest limits.",
     h1: "Useful software, with the limits stated", intro: "A short list rather than an endless directory. Each page says what the tool does, what it costs and where it falls short.",
-    empty: "", extra: "" },
+    empty: "", extra: `<section class="dc-prose"><h2>Which tool fits the job?</h2><p>These applications solve different problems. They are not interchangeable, and the right starting point depends on the type of work:</p><ul><li><strong>Photo retouching and image composition:</strong> start with <a href="/discover/item/gimp/">GIMP</a>. It edits pixel-based images and is suited to retouching, restoration and combining photographs.</li><li><strong>Digital drawing and painting:</strong> try <a href="/discover/item/krita/">Krita</a>. Its brush-led workflow is designed for illustration and painted artwork.</li><li><strong>Logos, icons and scalable illustrations:</strong> use <a href="/discover/item/inkscape/">Inkscape</a>. It works with vector artwork, which can be resized without the pixelation you get when enlarging a small raster image.</li><li><strong>Passwords and secure notes:</strong> <a href="/discover/item/bitwarden/">Bitwarden</a> is a password manager, not a graphics application. It helps keep unique credentials organised across devices.</li></ul><h2>Before you install or use a tool</h2><ol><li>Check that the current version supports your operating system and that your computer has enough memory and storage for the files you work with.</li><li>Download from the developer's official website. Avoid download buttons on unfamiliar mirror sites and check the publisher before running an installer.</li><li>Open a copy of a real-world sample file. Test whether layers, fonts, colour, transparency and export settings survive the workflow you need.</li><li>Keep an editable project file and a separate final export. Confirm the format your client, printer or platform actually requires.</li><li>Check the licences for fonts, brushes, plug-ins, stock images and templates separately. A free application does not automatically make every asset inside a project free for commercial use.</li></ol><p><strong>Quick distinction:</strong> raster editors work with pixels; vector editors work with paths and shapes. Keep a vector master such as SVG for scalable logo artwork, then export the formats needed for delivery. Our <a href="/guide-logo-file-formats.html">logo file-format guide</a> explains the common hand-off formats.</p></section>` },
   { slug: "free-finds", name: "Free Finds", index: true, feed: true,
     title: "Free Online Tools and Resources | Boztik Discover", description: "Free online tools and resources that solve a real problem, from image compression to browser editing.",
     h1: "Free finds worth bookmarking", intro: "Free online tools and resources, described plainly so you know what you are getting.",
@@ -366,7 +366,7 @@ for (const p of data.picks) {
     name: p.name,
     description: p.description,
     url: SITE + path,
-    applicationCategory: p.category === "free-finds" ? "MultimediaApplication" : "UtilitiesApplication",
+    applicationCategory: p.category === "free-finds" || ["gimp", "krita", "inkscape"].includes(p.slug) ? "MultimediaApplication" : "UtilitiesApplication",
     publisher: { "@type": "Organization", name: p.publisher },
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
@@ -380,8 +380,10 @@ for (const p of data.picks) {
 <p><a class="dc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Visit the official ${esc(p.name)} site <span aria-hidden="true">↗</span></a></p>
 <h2>What it does</h2><ul>${p.does.map((d: string) => `<li>${esc(d)}</li>`).join("")}</ul>
 <h2>Who it suits</h2><p>${esc(p.who)}</p><h2>Price &amp; licence</h2><p>${esc(p.pricing)}</p><h2>Limits to know about</h2><p>${esc(p.limits)}</p>
+<h2>Practical workflow</h2><ol>${(p.workflow ?? []).map((step: string) => `<li>${esc(step)}</li>`).join("")}</ol>
+<h2>Files and hand-off</h2><p>${esc(p.handOff ?? "")}</p>
 <h2>Related on Boztik</h2><ul>${p.related.map(([u, t]: [string, string]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul>
-<p class="dc-note">Publisher: ${esc(p.publisher)}. Details checked on ${checkedOn}. Boztik is not affiliated with ${esc(p.publisher)} and earns nothing from this link.</p></article>
+<p class="dc-note">Publisher: ${esc(p.publisher)}. Details checked on ${new Date((p.checkedOn ?? data.checked) + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. Boztik is not affiliated with ${esc(p.publisher)} and earns nothing from this link.</p></article>
 ${related.length ? `<section class="dc-section" aria-labelledby="dc-rel"><div class="dc-head"><h2 id="dc-rel">Related discoveries</h2></div>${grid(related)}</section>` : ""}`,
   }));
 }

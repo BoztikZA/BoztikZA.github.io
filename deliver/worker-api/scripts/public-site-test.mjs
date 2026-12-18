@@ -127,6 +127,33 @@ test("Discover API outage fallback keeps game-store links limited to game feeds 
   assert.ok(fallback.includes("if (gameFeed)"), "official store links must be conditional on a game feed");
   assert.ok(!fallback.includes("guidance and resources on this page remain available"), "fallback must not claim resources exist on every category page");
 });
+test("Individual Discover tool guides include verified workflows and accurate file or account hand-off advice", () => {
+  const expectations = {
+    gimp: ["Practical workflow", "XCF is GIMP's native project format", "CMYK"],
+    krita: ["Practical workflow", "KRA is Krita's native format", "PSD"],
+    inkscape: ["Practical workflow", "SVG is Inkscape's native vector format", "convert text to paths"],
+    bitwarden: ["Practical workflow", "cannot retrieve or reset a standard personal account's master password", "recovery code"],
+    photopea: ["Practical workflow", "opened files stay on the device", "shared or compromised computer"]
+  };
+  for (const [slug, phrases] of Object.entries(expectations)) {
+    const page = read(`discover/item/${slug}/index.html`);
+    for (const phrase of phrases) assert.ok(page.toLowerCase().includes(phrase.toLowerCase()), `${slug} guide should include: ${phrase}`);
+    assert.match(page, /Files and hand-off/);
+    if (slug === "krita") assert.equal(page.toLowerCase().includes("darktable"), false, "held-back tools must not appear in published guide copy");
+  }
+});
+
+test("Useful Software explains tool selection, raster versus vector work and safe installation", () => {
+  const page = read("discover/useful-software/index.html");
+  assert.match(page, /Which tool fits the job\?/);
+  assert.match(page, /Photo retouching and image composition/);
+  assert.match(page, /Digital drawing and painting/);
+  assert.match(page, /Logos, icons and scalable illustrations/);
+  assert.match(page, /raster editors work with pixels; vector editors work with paths and shapes/i);
+  assert.match(page, /Download from the developer's official website/);
+  assert.match(page, /Check the licences for fonts, brushes, plug-ins, stock images and templates separately/);
+});
+
 test("Free Finds includes a practical browser-editing workflow and file-safety guidance", () => {
   const page = read("discover/free-finds/index.html");
   assert.match(page, /A safer workflow for browser-based editing/);
