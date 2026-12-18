@@ -133,12 +133,13 @@ test("Individual Discover tool guides include verified workflows and accurate fi
     krita: ["Practical workflow", "KRA is Krita's native format", "PSD"],
     inkscape: ["Practical workflow", "SVG is Inkscape's native vector format", "convert text to paths"],
     bitwarden: ["Practical workflow", "cannot retrieve or reset a standard personal account's master password", "recovery code"],
-    photopea: ["Practical workflow", "files are processed on your device", "shared or compromised computer"]
+    photopea: ["Practical workflow", "opened files stay on the device", "shared or compromised computer"]
   };
   for (const [slug, phrases] of Object.entries(expectations)) {
     const page = read(`discover/item/${slug}/index.html`);
     for (const phrase of phrases) assert.ok(page.toLowerCase().includes(phrase.toLowerCase()), `${slug} guide should include: ${phrase}`);
     assert.match(page, /Files and hand-off/);
+    if (slug === "krita") assert.equal(page.toLowerCase().includes("darktable"), false, "held-back tools must not appear in published guide copy");
   }
 });
 
