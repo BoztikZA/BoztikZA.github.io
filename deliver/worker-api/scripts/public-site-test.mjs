@@ -96,6 +96,23 @@ test("structured data on every sitemap page is valid JSON", () => {
     for (const [, json] of read(f).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))
       assert.doesNotThrow(() => JSON.parse(json), f);
 });
+test("guide breadcrumb structured data matches each visible article and canonical URL", () => {
+  for (const g of guides) {
+    const html = read(g);
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    const visible = html.match(/<nav aria-label="Breadcrumb"><ol class="gd-crumbs">([\\s\\S]*?)<\\/ol>/)?.[1];
+    const current = visible?.match(/<li aria-current="page">([^<]+)/)?.[1];
+    const blocks = [...html.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)];
+    const breadcrumb = blocks.map(([, json]) => JSON.parse(json)).find((data) => data["@type"] === "BreadcrumbList");
+    assert.ok(breadcrumb, g + ": breadcrumb structured data should exist");
+    const last = breadcrumb.itemListElement.at(-1);
+    assert.equal(last.name, current, g + ": final breadcrumb label should match visible article title");
+    assert.equal(last.item, canonical, g + ": final breadcrumb URL should match canonical URL");
+  }
+});
+test("Deliver page stylesheet markup contains no literal escaped newline", () => {
+  assert.doesNotMatch(read("deliver.html"), /<\\/link>\\\\n|styles-premium\\.css[^<]*>\\\\n/);
+});
 test("homepage preloads the actual first showcase WebP image", () => {
   const homepage = read("index.html");
   const hero = homepage.match(/<article class="showcase__slide is-active"[\s\S]*?<picture>[\s\S]*?<source srcset="([^"]+)" type="image\/webp"/);
