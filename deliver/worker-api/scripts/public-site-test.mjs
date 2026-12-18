@@ -86,7 +86,8 @@ test("Spotlight of the Week has substantive server-rendered content when no feat
 test("Discover API failure links to game stores only on free-game feeds", () => {
   const discover = read("discover/discover.js");
   assert.match(discover, /var gameFeed = kind === "free-now" \|\| target\.getAttribute\("data-category"\) === "free-games"/);
-  assert.match(discover, /Live listings could not be loaded just now\. The guidance and resources on this page remain available\./);
+  assert.match(discover, /Live listings are temporarily unavailable\. You can return to the Discover overview for the curated library and other sections\./);
+  assert.match(discover, /home\.href = "\/discover\/"/);
   assert.ok(discover.indexOf("if (gameFeed)") < discover.indexOf('a1.href = "https://store.epicgames.com/en-US/free-games"'));
 });
 
@@ -116,6 +117,15 @@ test("guide breadcrumb structured data matches each visible article and canonica
     assert.equal(last.name, current, g + ": final breadcrumb label should match visible article title");
     assert.equal(last.item, canonical, g + ": final breadcrumb URL should match canonical URL");
   }
+});
+test("Discover API outage fallback keeps game-store links limited to game feeds and gives other feeds a safe route back", () => {
+  const source = read("discover/discover.js");
+  const fallback = source.split("function unavailable(target, kind) {")[1]?.split("\n  }")[0] || "";
+  assert.ok(fallback.includes('home.href = "/discover/"'), "non-game feeds should offer a route back to the Discover overview");
+  assert.ok(fallback.includes("state(gameFeed"), "fallback should distinguish game feeds from other categories");
+  assert.ok(fallback.includes("Epic Games Store free games") && fallback.includes("Steam specials"), "official store links should remain available for game feeds");
+  assert.ok(fallback.includes("if (gameFeed)"), "official store links must be conditional on a game feed");
+  assert.ok(!fallback.includes("guidance and resources on this page remain available"), "fallback must not claim resources exist on every category page");
 });
 test("Deliver page stylesheet markup contains no literal escaped newline", () => {
   assert.equal(read("deliver.html").includes(String.fromCharCode(92) + "n"), false);
