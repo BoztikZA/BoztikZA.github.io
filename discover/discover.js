@@ -336,21 +336,23 @@
 
   function state(message) { return el("p", "dc-state", message); }
   function unavailable(target, kind) {
-    var msg = kind === "free-now"
+    var gameFeed = kind === "free-now" || target.getAttribute("data-category") === "free-games";
+    var p = state(gameFeed
       ? "Live giveaway status could not be loaded just now. Check official stores directly: "
-      : "Live listings could not be loaded just now. ";
-    var p = state(msg);
-    var a1 = el("a", "", "Epic Games Store free games");
-    a1.href = "https://store.epicgames.com/en-US/free-games";
-    a1.target = "_blank";
-    a1.rel = "noopener noreferrer";
-    p.appendChild(a1);
-    p.appendChild(document.createTextNode(" · "));
-    var a2 = el("a", "", "Steam specials");
-    a2.href = "https://store.steampowered.com/search/?maxprice=free&specials=1";
-    a2.target = "_blank";
-    a2.rel = "noopener noreferrer";
-    p.appendChild(a2);
+      : "Live listings could not be loaded just now. The guidance and resources on this page remain available.");
+    if (gameFeed) {
+      var a1 = el("a", "", "Epic Games Store free games");
+      a1.href = "https://store.epicgames.com/en-US/free-games";
+      a1.target = "_blank";
+      a1.rel = "noopener noreferrer";
+      p.appendChild(a1);
+      p.appendChild(document.createTextNode(" · "));
+      var a2 = el("a", "", "Steam specials");
+      a2.href = "https://store.steampowered.com/search/?maxprice=free&specials=1";
+      a2.target = "_blank";
+      a2.rel = "noopener noreferrer";
+      p.appendChild(a2);
+    }
     target.replaceChildren(p);
   }
 
