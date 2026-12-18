@@ -121,7 +121,7 @@ test("Discover API outage fallback keeps game-store links limited to game feeds 
   const source = read("discover/discover.js");
   const fallback = source.split("function unavailable(target, kind) {")[1]?.split("\n  }")[0] || "";
   assert.ok(fallback.includes('home.href = "/discover/"'), "non-game feeds should offer a route back to the Discover overview");
-  assert.ok(fallback.includes('gameFeed ?'), "fallback should distinguish game feeds from other categories");
+  assert.ok(fallback.includes("state(gameFeed"), "fallback should distinguish game feeds from other categories");
   assert.ok(fallback.includes("Epic Games Store free games") && fallback.includes("Steam specials"), "official store links should remain available for game feeds");
   assert.ok(fallback.includes("if (gameFeed)"), "official store links must be conditional on a game feed");
   assert.ok(!fallback.includes("guidance and resources on this page remain available"), "fallback must not claim resources exist on every category page");
