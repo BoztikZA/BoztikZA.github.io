@@ -7,7 +7,7 @@ import {
   MAX_FEATURED_SLOTS, activeFeatured, addFeatured, getAutoFill, removeFeatured, reorderFeatured, rotateLead, setAutoFill,
 } from "../lib/spotlight-featured";
 import {
-  EDITORIAL_CATEGORIES, EDITORIAL_CATEGORY_LABELS, isEditorialCategory, parseStoredStory, parseSupportAmountUsd, suggestedCategory,
+  EDITORIAL_CATEGORIES, EDITORIAL_CATEGORY_LABELS, checkedEditorialStory, isEditorialCategory, parseStoredStory, parseSupportAmountUsd, suggestedCategory,
   supportLink, weekStartDate, addWeeks,
 } from "../lib/spotlight-editorial";
 import {
@@ -179,6 +179,25 @@ export async function handleSpotlightV2Admin(request: Request, seg: string[], en
       const sets: string[] = []; const args: unknown[] = [];
       if (b.editorial_status !== undefined) {
         if (!["candidate", "approved", "declined"].includes(String(b.editorial_status))) throw new HttpError(422, "invalid_status", "Choose candidate, approved or declined.");
+        if (b.editorial_status === "approved") {
+          const candidate = await env.DB.prepare(
+            "SELECT editorial_opt_in,editorial_consent_at,editorial_story,status,application_status FROM spotlight_profiles WHERE id=? AND editorial_opt_in=1 AND status<>'archived'",
+          ).bind(seg[2]).first<any>();
+          if (!candidate) {
+            throw new HttpError(404, "candidate_not_found", "Editorial candidate not found.");
+          }
+          if (!candidate.editorial_consent_at) {
+            throw new HttpError(409, "editorial_consent_required", "Confirm recorded applicant consent before approving this editorial candidate.");
+          }
+          if (candidate.status !== "published" || !["approved", "published"].includes(String(candidate.application_status))) {
+            throw new HttpError(409, "listing_not_eligible", "Only an approved, published Spotlight listing can be approved for editorial consideration.");
+          }
+          try {
+            checkedEditorialStory(candidate.editorial_story);
+          } catch {
+            throw new HttpError(422, "editorial_story_incomplete", "The applicant's editorial story is incomplete. Request the missing information before approval.");
+          }
+        }
         sets.push("editorial_status=?", "editorial_reviewed_at=?"); args.push(b.editorial_status, nowSec());
       }
       if (b.editorial_category !== undefined) {

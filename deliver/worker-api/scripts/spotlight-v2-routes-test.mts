@@ -96,7 +96,7 @@ await test("the legacy featured endpoint and profile PATCH add placements (never
 });
 
 await test("editorial candidates: filter by category/status, approve/decline, change category, record interview", async () => {
-  const cand = addProfile({ editorial_status: "candidate", editorial_category: "startup" });
+  const cand = addProfile({ editorial_status: "candidate", editorial_category: "startup", editorial_consent_at: t0 - 100 });
   addProfile({ editorial_opt_in: 0, editorial_status: "none", editorial_category: null, editorial_story: null });
   const all = await j(await admin("GET", "weekly/candidates"));
   assert.ok(all.candidates.every((c: any) => c.story !== undefined));
@@ -108,6 +108,12 @@ await test("editorial candidates: filter by category/status, approve/decline, ch
   assert.equal((await admin("PATCH", `weekly/candidates/${cand}`, { editorial_status: "bogus" })).status, 422);
   assert.equal((await admin("PATCH", `weekly/candidates/${cand}`, { editorial_category: "wizard" })).status, 422);
   assert.equal((await admin("PATCH", `weekly/candidates/${cand}`, {})).status, 422);
+  const noConsent = addProfile({ editorial_status: "candidate", editorial_consent_at: null });
+  assert.equal((await admin("PATCH", `weekly/candidates/${noConsent}`, { editorial_status: "approved" })).status, 409, "editorial approval requires recorded applicant consent");
+  const unpublished = addProfile({ editorial_status: "candidate", editorial_consent_at: t0 - 100, status: "pending" });
+  assert.equal((await admin("PATCH", `weekly/candidates/${unpublished}`, { editorial_status: "approved" })).status, 409, "editorial approval requires an approved published listing");
+  const incompleteStory = addProfile({ editorial_status: "candidate", editorial_consent_at: t0 - 100, editorial_story: "{}" });
+  assert.equal((await admin("PATCH", `weekly/candidates/${incompleteStory}`, { editorial_status: "approved" })).status, 422, "editorial approval requires a complete applicant story");
   assert.equal((await admin("PATCH", `weekly/candidates/${cand}`, { editorial_status: "approved", editorial_category: "indie", interview_completed: true })).status, 200);
   const row = db.raw.prepare("SELECT editorial_status,editorial_category,interview_completed_at,editorial_reviewed_at FROM spotlight_profiles WHERE id=?").get(cand) as any;
   assert.equal(row.editorial_status, "approved"); assert.equal(row.editorial_category, "indie");
