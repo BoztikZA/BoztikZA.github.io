@@ -156,7 +156,7 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal((await pub("GET", "weekly/bad slug!")).status, 404);
   assert.equal((await pub("GET", "weekly/archive?limit=0")).status, 422);
   assert.equal((await pub("GET", "weekly/archive?before=junk")).status, 422);
-  assert.equal((await j(await pub("GET", "weekly/archive"))).entries.length, 1);
+  assert.equal((await j(await pub("GET", "weekly/archive"))).entries.length, 0, "the current winner is not duplicated in previous winners");
   // Engagement counters: aggregate only, current feature only, bots ignored, same-site origin required.
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "view" }))).counted, true);
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "download" }))).counted, true);

@@ -85,7 +85,7 @@ export function weeklyPublicDto(row: any) {
     published_at: row.published_at ?? null,
     starts_at: row.starts_at ?? null,
     ends_at: row.ends_at ?? null,
-    current: row.status === "published",
+    current: row.status === "published" && (row.ends_at == null || Number(row.ends_at) > nowSec()),
     url: `https://www.boztik.com/spotlight/weekly/?w=${row.slug}`,
   };
 }
@@ -123,9 +123,11 @@ export async function weeklyBySlug(env: Env, slug: string): Promise<any | null> 
 
 export async function weeklyArchive(env: Env, limit = 24, beforeStart?: string | null): Promise<any[]> {
   const rows = await env.DB.prepare(
-    `SELECT * FROM spotlight_weekly WHERE status IN ('published','archived') ${beforeStart ? "AND week_start<?" : ""}
+    `SELECT * FROM spotlight_weekly
+      WHERE (status='archived' OR (status='published' AND ends_at IS NOT NULL AND ends_at<=?))
+        ${beforeStart ? "AND week_start<?" : ""}
       ORDER BY week_start DESC LIMIT ?`,
-  ).bind(...(beforeStart ? [beforeStart, limit] : [limit])).all<any>();
+  ).bind(...(beforeStart ? [nowSec(), beforeStart, limit] : [nowSec(), limit])).all<any>();
   return (rows.results || []).map(weeklyPublicDto);
 }
 
