@@ -35,8 +35,9 @@ test("Spotlight analytics respects the site opt-out, DNT and GPC signals", () =>
 
 test("Spotlight of the Week uses the shared client-side analytics privacy gate", () => {
   const weeklyClient = readFileSync(new URL("../../../spotlight/weekly/weekly.js", import.meta.url), "utf8");
-  assert.match(weeklyClient, /import\s*\{\s*analyticsAllowed\s*\}\s*from\s*["']\.\.\/analytics\.js["']/);
+  assert.match(weeklyClient, /import\s*\{\s*adminHeaders\s*,\s*analyticsAllowed\s*\}\s*from\s*["']\.\.\/analytics\.js["']/);
   assert.match(weeklyClient, /if\s*\(!entry\.current\s*\|\|\s*!analyticsAllowed\(\)\)\s*return/);
+  assert.match(weeklyClient, /headers:\s*\{\s*["']Content-Type["']:\s*["']application\/json["']\s*,\s*\.\.\.adminHeaders\(\)\s*\}/);
 });
 
 test("click target comes from the markup that rendered the link", () => {
