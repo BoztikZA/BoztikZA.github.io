@@ -112,12 +112,30 @@ test("0037 weekly event idempotency migration is ordered, additive and safe to r
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
 });
 test("0038 Spotlight rotation queue index is additive and safely re-applicable", () => {
-  assert.equal(files[files.length - 1], "0038_spotlight_rotation_queue_index.sql");
+  assert.ok(files.includes("0038_spotlight_rotation_queue_index.sql"), "0038 rotation index migration remains present");
+  assert.ok(files.indexOf("0038_spotlight_rotation_queue_index.sql") < files.indexOf("0039_spotlight_retention_queue_index.sql"), "0038 precedes 0039");
   const sql = readFileSync(new URL("0038_spotlight_rotation_queue_index.sql", dir), "utf8").replace(/--.*$/gm, "");
   assert.match(sql, /CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS/i);
   assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE\s+FROM)\b/i);
   db.exec(sql); db.exec(sql);
   const index = db.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name='idx_spotlight_profiles_rotation_queue'").get() as any;
   assert.match(String(index?.sql || ""), /COALESCE\(published_at, created_at\)/i);
+});
+test("0039 Spotlight retention queue index is additive, re-applicable and matches the scheduled query", () => {
+  assert.equal(files[files.length - 1], "0039_spotlight_retention_queue_index.sql");
+  const sql = readFileSync(new URL("0039_spotlight_retention_queue_index.sql", dir), "utf8").replace(/--.*$/gm, "");
+  assert.match(sql, /CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS/i);
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE\s+FROM)\b/i);
+  db.exec(sql); db.exec(sql);
+  const index = db.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name='idx_spotlight_profiles_retention_queue'").get() as any;
+  assert.match(String(index?.sql || ""), /COALESCE\(archived_at, updated_at\)/i);
+  const plan = db.prepare(`EXPLAIN QUERY PLAN
+    SELECT id FROM spotlight_profiles
+     WHERE status='archived' AND redacted_at IS NULL
+       AND (published_at IS NOT NULL OR COALESCE(archived_at,updated_at)<=?)
+     ORDER BY COALESCE(archived_at,updated_at) LIMIT ?`).all(t - 30 * 86400, 25) as any[];
+  const details = plan.map(row => String(row.detail || "")).join(" | ");
+  assert.match(details, /idx_spotlight_profiles_retention_queue/i, "retention sweep uses the matching expression index");
+  assert.doesNotMatch(details, /USE TEMP B-TREE FOR ORDER BY/i, "retention sweep avoids a temporary sort");
 });
 console.log(`${passed} migration tests passed`);
