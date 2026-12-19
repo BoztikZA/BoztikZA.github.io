@@ -234,4 +234,9 @@ await test("deleting a profile cascades its analytics rows", async () => {
   }
 });
 
+await test("admin aggregate source analytics is bounded to the same 200 profiles shown in the dashboard", () => {
+  const route = readFileSync(new URL("../src/routes/spotlight.ts", import.meta.url), "utf8");
+  assert.match(route, /FROM spotlight_source_daily s[\s\S]*?s\.profile_id IN \([\s\S]*?SELECT id FROM spotlight_profiles[\s\S]*?LIMIT 200[\s\S]*?GROUP BY s\.profile_id,s\.source/);
+});
+
 console.log(`\nspotlight-analytics: ${passed} tests passed`);
