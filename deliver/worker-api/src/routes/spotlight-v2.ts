@@ -32,13 +32,19 @@ export async function handleSpotlightV2Public(request: Request, seg: string[], e
   if (get && seg.length === 1 && seg[0] === "featured") {
     checkPublicRate(request, env, "spotlight-featured", 2);
     const slots = await activeFeatured(env);
-    if (!slots.length) return json({ ok: true, profiles: [], max: MAX_FEATURED_SLOTS }, 200, { "Cache-Control": "public, max-age=60" });
+    if (!slots.length) return json({ ok: true, profiles: [], max: MAX_FEATURED_SLOTS }, 200, NO_STORE);
     const placeholders = slots.map(() => "?").join(",");
-    const rows = await env.DB.prepare(`SELECT * FROM spotlight_profiles WHERE id IN (${placeholders}) AND status='published'`).bind(...slots.map(s => s.id)).all<any>();
+    // Recheck listing expiry when hydrating the public response. A listing can expire
+    // between activeFeatured() and this query, so the second read must enforce it too.
+    const rows = await env.DB.prepare(`SELECT * FROM spotlight_profiles
+      WHERE id IN (${placeholders}) AND status='published'
+        AND (listing_expires_at IS NULL OR listing_expires_at>?)`)
+      .bind(...slots.map(s => s.id), nowSec()).all<any>();
     const byId = new Map((rows.results || []).map(row => [row.id, row]));
     const ordered = rotateLead(slots.map(s => byId.get(s.id)).filter(Boolean));
     const gallery = await spotlightGalleryByProfile(env, ordered.map(row => row.id));
-    return json({ ok: true, max: MAX_FEATURED_SLOTS, profiles: ordered.map(row => publicDto(row, gallery.get(row.id))) }, 200, { "Cache-Control": "public, max-age=60" });
+    // Do not let a browser retain a public profile response beyond its listing's expiry.
+    return json({ ok: true, max: MAX_FEATURED_SLOTS, profiles: ordered.map(row => publicDto(row, gallery.get(row.id))) }, 200, NO_STORE);
   }
 
   // Voluntary support: validates the amount and returns the ONLY URL the form may send the visitor to. Nothing is
