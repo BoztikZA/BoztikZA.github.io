@@ -70,20 +70,26 @@ These changes are targeted quality corrections, not a word-count exercise. No au
 
 ## Verification performed
 
+Validation completed on code commit `8d2726561f34ad86acc61a6ccac8121980bdf8df` (the following commit updates this report only).
+
 | Check | Actual result |
 | --- | --- |
-| `node --check discover/discover.js` | Passed |
-| `node --check spotlight/spotlight.js` | Passed |
-| `npm run discover:build` | Passed; generated pages rebuilt |
-| `npm run test:discover` | Passed: 52 Discover tests plus duplicate-query test |
-| `npm run discover:check` | Passed: 16 generated pages up to date |
-| `npm run test:sitemap-lastmod` | Passed: 9 tests |
-| `npm run test:spotlight-seo` | Passed: 6 tests |
-| `npm run test:public-site` | Passed: 20 tests |
-| `npm run test:spotlight` | Passed: Spotlight regression suite |
-| Static checks | Passed: no `Learn` link targets `guides.html`; required noindex Discover paths are absent from `sitemap.xml`; every sitemap page has exactly one H1; `git diff --check` passed |
+| Cloudflare Pages PR preview build | Passed. This is a preview build only; no production deployment occurred. |
+| Learning Hub generated catalogue, static pages and sitemap | Passed. |
+| Learning Hub Worker type-check and complete regression suite | Passed. |
+| Worker browser JavaScript syntax | Passed. |
+| Local D1 migration validation | Passed; validation only, no production migration was applied. |
+| Worker TypeScript check and Wrangler configuration dry run | Passed. |
+| `npm run test:public-site` | Passed: 24 tests, including guide navigation, reading-time consistency, noindex and sitemap safeguards. |
+| `npm run test:discover` | Passed: 52 tests plus duplicate-query test. |
+| `npm run test:command-centre` | Passed: 12 tests. |
+| `npm run test:sitemap-lastmod` | Passed: 9 tests. |
+| Worker unit, delivery-list, retention, analytics, client and Spotlight regression suites | Passed as part of the complete Worker API workflow. |
+| `npm run discover:check` | Passed: all 16 generated Discover files are up to date. |
 
-The automated suites validate existing fallback/error handling and static output. The follow-up timeout correction keeps the deadline active until JSON parsing completes; a dedicated browser-level simulation of a stalled response body has not yet been run. The Discover and Spotlight suites intentionally print simulated storage-error messages while testing recovery paths; their commands exited successfully.
+The automated suites validate the existing fallback/error handling and static output. The follow-up timeout correction keeps the deadline active until JSON parsing completes; a dedicated browser-level simulation of a stalled response body has not yet been run. The Discover and Spotlight suites intentionally print simulated storage-error messages while testing recovery paths; their commands exited successfully.
+
+A production crawl of every sitemap URL, canonical and robots response, browser/mobile review, and Search Console indexation verification have not been performed. The preview build is not evidence of production deployment or live-site behaviour.
 
 ## Remaining problems and risks
 
@@ -101,4 +107,4 @@ The automated suites validate existing fallback/error handling and static output
 
 ## Commit
 
-The implementation is committed on the separate GitHub branch; the audit input is excluded from the commit. Follow-up timeout correction: `1b9ce4cb8620c06e04d19134343cc0937f5904bd`. The subsequent documentation commit is `15ebc1af57b15e188c8ba30e6c9027a6c8b4ca42`. GitHub Actions PR workflow run `50488446914` completed successfully for that head commit. Browser-level stalled-body simulation and live production verification remain outstanding.
+The remediation remains isolated on the draft PR branch `fix/adsense-quality-remediation` (PR #174). The audited input `ADSENSE_QUALITY_AUDIT.md` remains untracked and excluded. Latest code validation completed at `8d2726561f34ad86acc61a6ccac8121980bdf8df`; the report-only follow-up commit does not change the validated code. No merge to `main`, Worker runtime change, production deployment or production D1 migration has been performed. Browser-level stalled-body simulation and live production verification remain outstanding.
