@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const source = readFileSync(new URL("../../spotlight/spotlight.js", import.meta.url), "utf8");
+const source = readFileSync(new URL("../../../spotlight/spotlight.js", import.meta.url), "utf8");
 const checks = [
   ["rejects non-success or malformed directory payloads", /data\.ok !== true \|\| !Array\.isArray\(data\.profiles\)/],
   ["rejects a payload containing only unusable profile records", /data\.profiles\.length > 0 && incoming\.length === 0/],
