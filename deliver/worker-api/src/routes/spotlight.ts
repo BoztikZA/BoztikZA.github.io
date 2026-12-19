@@ -282,6 +282,8 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       }, 200, { "Cache-Control": "no-store" });
     }
     if (request.method === "GET" && seg[0] === "image" && (seg.length === 2 || seg.length === 3)) {
+      // Public profile images read from R2; apply the same abuse-damping policy as other public resources.
+      checkPublicRate(request, env, "spotlight-image", 3);
       const position = seg.length === 3 ? Number(seg[2]) : 0;
       if (seg.length === 3 && (!Number.isInteger(position) || position < 1 || position > 4)) return error("Image not found",404);
       const row = position === 0
