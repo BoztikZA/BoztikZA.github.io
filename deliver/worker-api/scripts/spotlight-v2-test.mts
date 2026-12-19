@@ -290,6 +290,7 @@ await test("scheduling, cron publication, seven full days, then a permanent publ
   assert.deepEqual(again, { archived: 0, published: 0, returned_to_draft: 0 }, "a retried or overlapping cron run is a no-op");
   const published = await weeklyBySlug(env, draft.slug);
   assert.equal(published?.current, true);
+  assert.deepEqual(await weeklyArchive(env), [], "the live feature is not listed among previous winners");
   assert.equal(published?.category_label, "Creator of the Week");
   assert.ok(await weeklyImageKey(env, draft.slug, "main") === null, "no image key was set for this fixture");
   // Day six is still live; at day seven it moves to the archive and stays public.
@@ -301,6 +302,21 @@ await test("scheduling, cron publication, seven full days, then a permanent publ
   assert.equal(archive[0].slug, draft.slug);
   assert.equal(archive[0].current, false);
   assert.equal((await weeklyBySlug(env, draft.slug))?.display_name, "Studio 1", "archive pages stay public");
+});
+
+await test("an expired published feature appears as a former winner even before the cron archives it", async () => {
+  const { env, db, addProfile } = setup();
+  const draft = await selectWeeklyCandidate(env, { weekStart: weekStartDate(t0), profileId: addProfile(), actor: "t" });
+  await editWeekly(env, draft.id, { headline: "An expired weekly feature" });
+  await recordApplicantApproval(env, draft.id, "Applicant approved the final copy");
+  await publishWeeklyNow(env, draft.id);
+  db.raw.prepare("UPDATE spotlight_weekly SET ends_at=? WHERE id=?").run(t0 - 1, draft.id);
+  assert.equal(await currentWeekly(env), null, "an expired feature is no longer current");
+  assert.equal((await weeklyBySlug(env, draft.slug))?.current, false, "the direct feature page identifies it as a former winner");
+  const archive = await weeklyArchive(env);
+  assert.equal(archive.length, 1, "the archive does not depend on the cron having run");
+  assert.equal(archive[0].slug, draft.slug);
+  assert.equal(archive[0].current, false);
 });
 
 await test("a weekly entry that was missed entirely returns to draft instead of publishing late", async () => {
