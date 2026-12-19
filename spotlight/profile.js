@@ -211,7 +211,8 @@ async function load() {
       throw new Error("Spotlight returned an invalid profile response.");
     }
 
-    const initials = profile.display_name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();    const images = profileImages(profile);
+    const initials = profile.display_name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    const images = profileImages(profile);
     const mainImage = images[0]?.url || "";
     let websiteUrl = "";
     try {
