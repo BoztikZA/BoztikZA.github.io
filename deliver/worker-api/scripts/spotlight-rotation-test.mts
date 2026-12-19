@@ -57,6 +57,14 @@ const seen=new Set(filled.filled);
 db.raw.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL").run();
 const next=await rotateSpotlightFeature(env);
 assert.ok(next.filled.some(id=>!seen.has(id)),"the next cycle reaches profiles that were not featured last time");
+// Profiles without a listing expiry are treated as active by the public featured
+// query and manual placement flow, so automatic rotation must treat them the same way.
+db.raw.prepare("UPDATE spotlight_profiles SET status='archived',featured_until=NULL,featured_source=NULL").run();
+add.run("dddddddddddddddddddd","delta","Delta Studio","Delta makes things","A published profile with no configured listing expiry.","creator","",now-10,now-10,now-10,null);
+db.raw.prepare("UPDATE spotlight_rotation_state SET auto_fill=1,last_profile_id=NULL WHERE id=1").run();
+const noExpiry=await rotateSpotlightFeature(env);
+assert.deepEqual(noExpiry.filled,["dddddddddddddddddddd"],"a published listing with NULL expiry remains eligible for automatic featuring");
+
 // Auto-fill can be switched off by an administrator.
 db.raw.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL").run();
 db.raw.prepare("UPDATE spotlight_rotation_state SET auto_fill=0 WHERE id=1").run();
