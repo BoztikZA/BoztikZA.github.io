@@ -19,6 +19,7 @@ const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 let previewUrls = [];
 let editorialPreviewUrl = null;
+let submissionInProgress = false;
 
 // ---- Spotlight of the Week (editorial) section ------------------------------------------------------------------
 // Fields are only required, validated and submitted while the applicant has opted in.
@@ -257,8 +258,12 @@ form.addEventListener("submit", async event => {
   payload.set("website_url", website.value);
   payload.set("social_links", JSON.stringify(socialLinks));
   payload.set("download_links", JSON.stringify(downloadLinks));
+  if (submissionInProgress) return;
+  submissionInProgress = true;
   button.disabled = true;
   status.textContent = "Optimizing images and sending your profile securely for review…";
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 60000);
   try {
     const optimized = await Promise.all(files.map(prepareSpotlightImage));
     payload.set("main_image", optimized[0], optimized[0].name);
@@ -268,9 +273,33 @@ form.addEventListener("submit", async event => {
       const editorial = await prepareSpotlightImage(editorialFile);
       payload.set("editorial_image", editorial, editorial.name);
     }
-    const response = await fetch(API, { method: "POST", body: payload });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "We couldn't submit your profile. Please try again.");
+    let response;
+    try {
+      response = await fetch(API, { method: "POST", body: payload, signal: controller.signal });
+    } catch (requestError) {
+      if (requestError?.name === "AbortError") {
+        throw new Error("The submission request timed out. We couldn't confirm whether your application was received. Please don't submit again immediately; check for a confirmation or private status link, or contact boztiktech@gmail.com before retrying.");
+      }
+      throw new Error("We couldn't confirm whether your application reached Boztik. Please don't submit again immediately; check for a confirmation or private status link, or contact boztiktech@gmail.com before retrying.");
+    }
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.error || "We couldn't submit your profile. Please check your connection and try again.");
+    if (!data || typeof data !== "object" || Array.isArray(data) || data.ok !== true) {
+      throw new Error("The server did not return a valid submission confirmation. Your application may have been received; please don't submit again immediately. Contact boztiktech@gmail.com if you need help.");
+    }
+    if (data.duplicate === true) {
+      status.dataset.kind = "success";
+      status.textContent = data.message || "A recent application with these details has already been received. Please use your saved private status link or contact Boztik for assistance.";
+      document.querySelector("#sp-done-message").textContent = status.textContent;
+      done.querySelector(".sp-owner-link")?.setAttribute("hidden", "");
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+      return;
+    }
+    if (typeof data.owner_token !== "string" || !data.owner_token.trim()) {
+      throw new Error("The server did not return your private status link. Your application may have been received; please don't submit again immediately. Contact boztiktech@gmail.com for assistance.");
+    }
     form.reset();
     if (downloadsList) downloadsList.replaceChildren();
     showPreviews();
@@ -278,11 +307,13 @@ form.addEventListener("submit", async event => {
     syncEditorial();
     status.dataset.kind = "success";
     status.textContent = data.message || "Thank you. Your profile and images are queued for human review; nothing is published until approved.";
-    if (data.owner_token) showOwnerLink(data.owner_token, status.textContent);
+    showOwnerLink(data.owner_token, status.textContent);
   } catch (error) {
     status.dataset.kind = "error";
     status.textContent = error.message || "We couldn't submit your profile. Please try again.";
   } finally {
+    window.clearTimeout(timeout);
+    submissionInProgress = false;
     button.disabled = false;
   }
 });
