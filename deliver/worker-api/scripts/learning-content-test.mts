@@ -309,6 +309,19 @@ for (const slug of slugs) {
     });
   });
 
+  await test("the workplace prioritisation lesson distinguishes scored factors from its effort tie-breaker", () => {
+    if (slug !== "advanced-workplace-productivity") return;
+    const lesson = course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === "m01-l02");
+    assert.ok(lesson, "m01-l02 must exist");
+    const heading = lesson.blocks.find((b: any) => b.type === "h" && b.text === "Score three factors; use effort to break ties");
+    assert.ok(heading, "heading must accurately describe the three scored factors");
+    const table = lesson.blocks.find((b: any) => b.type === "table" && b.caption === "A simple priority score");
+    assert.ok(table, "the priority score table must exist");
+    assert.deepEqual(table.headers, ["Question", "Low (1)", "Medium (2)", "High (3)"]);
+    assert.deepEqual(table.rows.map((r: string[]) => r[0]), ["Deadline pressure", "Impact if missed", "People waiting"]);
+    assert.ok(norm(lessonText(lesson.blocks)).includes("effort breaks ties"), "effort must be described as a tie-breaker, not a fourth scored factor");
+  });
+
   await test("the reviewed cybersecurity lessons teach current password and phishing-resistant MFA guidance", () => {
     if (slug !== "cybersecurity-digital-safety") return;
     const ids = ["m02-l01","m03-l02"];
