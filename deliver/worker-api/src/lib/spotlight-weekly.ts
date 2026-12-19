@@ -37,7 +37,7 @@ const TARGET_SOURCE_ELIGIBILITY_SQL = `EXISTS (
      AND (p.listing_expires_at IS NULL OR p.listing_expires_at>?)
 )`;
 
-function assertSourceProfileEligible(profile: any, at: number): void {
+function assertSourceProfileEligible(profile: any, at: number): ReturnType<typeof checkedEditorialStory> {
   if (!profile || profile.editorial_opt_in !== 1 || !profile.editorial_consent_at) {
     throw new HttpError(409, "editorial_consent_required", "The applicant's recorded editorial consent is no longer available.");
   }
@@ -50,7 +50,7 @@ function assertSourceProfileEligible(profile: any, at: number): void {
   if (profile.listing_expires_at != null && Number(profile.listing_expires_at) <= at) {
     throw new HttpError(409, "listing_expired", "The source Spotlight listing has expired and cannot be selected or published as a weekly feature.");
   }
-  checkedEditorialStory(profile.editorial_story);
+  return checkedEditorialStory(profile.editorial_story);
 }
 
 async function requireEligibleSourceProfile(env: Env, profileId: unknown, at: number): Promise<any> {
@@ -197,12 +197,11 @@ export async function selectWeeklyCandidate(env: Env, input: SelectInput): Promi
   if (input.weekStart < currentWeek) throw new HttpError(422, "week_in_past", "You cannot select a candidate for a week that has already ended.");
   const profile = await env.DB.prepare("SELECT * FROM spotlight_profiles WHERE id=?").bind(input.profileId).first<any>();
   if (!profile) throw new HttpError(404, "profile_not_found", "Profile not found.");
-  assertSourceProfileEligible(profile, nowSec());
+  const story = assertSourceProfileEligible(profile, nowSec());
   const category = input.category === undefined || input.category === null || input.category === ""
     ? (profile.editorial_category as EditorialCategory | null) ?? suggestedCategory(input.weekStart)
     : input.category;
   if (!isEditorialCategory(category)) throw new HttpError(422, "invalid_category", "Choose one of the four editorial categories.");
-  const story = checkedEditorialStory(profile.editorial_story);
 
   const existing = await env.DB.prepare("SELECT id,status FROM spotlight_weekly WHERE week_start=?").bind(input.weekStart).first<any>();
   if (existing && ["published", "archived"].includes(existing.status)) {
