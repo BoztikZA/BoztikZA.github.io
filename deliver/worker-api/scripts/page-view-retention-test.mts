@@ -219,8 +219,6 @@ try {
   assert.equal(count(batchDb, "page_session_events"), 0);
   log("each invocation is capped at five 1,000-row deletes; later runs catch up");
 
-  batchDb.exec(`CREATE TABLE spotlight_engagement_events (event_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL);
-    CREATE INDEX idx_spotlight_engagement_created ON spotlight_engagement_events(created_at);`);
   const insertOldEngagement = batchDb.prepare("INSERT INTO spotlight_engagement_events (event_id, created_at) VALUES (?, ?)");
   for (let i = 0; i < BATCH_SIZE * (MAX_BATCHES + 1); i += 1) {
     insertOldEngagement.run(`engagement-${i}`, cutoff - 1);
