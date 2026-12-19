@@ -170,6 +170,21 @@ await test("malformed and oversized public profile slugs are rejected before D1 
   assert.ok(d1.queries.some(sql => /FROM spotlight_profiles/i.test(sql)));
 });
 
+await test("malformed Spotlight image profile IDs are rejected before D1 reads", async () => {
+  for (const id of ["x", "g".repeat(20), "a".repeat(19), "a".repeat(21), "a".repeat(200)]) {
+    for (const suffix of ["", "/1"]) {
+      d1.queries.length = 0;
+      const response = await pub("image/" + id + suffix);
+      assert.equal(response.status, 404, "invalid image profile IDs use the non-enumerating not-found response");
+      assert.equal(d1.queries.length, 0, "invalid image profile IDs must not issue a D1 query");
+    }
+  }
+  d1.queries.length = 0;
+  const valid = await pub("image/" + pendingId);
+  assert.equal(valid.status, 404, "a valid-format ID without an image still uses the normal not-found response");
+  assert.ok(d1.queries.some(sql => /FROM spotlight_profiles/i.test(sql)), "valid IDs continue through the normal lookup");
+});
+
 await test("public profile and share routes fetch only the fields required by the public DTO", async () => {
   const publicFields = ["id", "slug", "display_name", "tagline", "description", "category", "website_url", "social_links",
     "download_links", "song_metadata", "video_metadata", "image_key", "status", "featured_until", "created_at"];
