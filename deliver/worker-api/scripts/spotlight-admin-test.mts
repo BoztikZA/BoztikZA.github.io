@@ -23,6 +23,7 @@ class AdminDb {
   outbox = new Map<string, any>();
   sessions = new Map<string, { email: string; expires_at: number; revoked: number }>();
   failInserts = false;
+  exposureSql = "";
   prepare(sql: string) { return new AdminStatement(this, sql); }
   async first(sql: string, args: unknown[]) {
     if (sql.includes("FROM sessions WHERE token_hash")) return this.sessions.get(String(args[0])) ?? null;
@@ -64,7 +65,11 @@ class AdminDb {
   async all(sql: string) {
     if (sql.includes("FROM spotlight_email_outbox e")) return { results: [] };
     if (sql.includes("FROM spotlight_gallery_images")) return { results: [] };
-    if (sql.includes("FROM spotlight_weekly WHERE profile_id IS NOT NULL") || sql.includes("FROM spotlight_daily_metrics WHERE featured_impressions>0")) return { results: [] };
+    if (sql.includes("FROM spotlight_weekly WHERE profile_id IS NOT NULL")) return { results: [] };
+    if (sql.includes("FROM spotlight_daily_metrics WHERE featured_impressions>0")) {
+      this.exposureSql = sql;
+      return { results: [] };
+    }
     if (sql.includes("FROM spotlight_profiles ORDER BY CASE application_status")) {
       return { results: [...this.profiles.values()].sort((a, b) => b.created_at - a.created_at).map(r => ({ ...r })) };
     }
@@ -270,6 +275,8 @@ console.log("9. Saved profiles appear in the admin list");
   assert.deepEqual(data.profiles.map((p: any) => p.id), [created.profile.id]);
   assert.equal(data.profiles[0].status, "pending");
   assert.equal(data.profiles[0].application_status, "approved");
+  assert.match(db.exposureSql, /profile_id IN \(\s*SELECT id FROM spotlight_profiles[\s\S]*LIMIT 300\s*\)/);
+  assert.match(db.exposureSql, /GROUP BY profile_id/);
 }
 
 console.log("Edit path still accepts a blank email and rejects a bad one");
