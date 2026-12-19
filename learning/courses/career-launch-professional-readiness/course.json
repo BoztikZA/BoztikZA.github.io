@@ -27,45 +27,45 @@
     {
       "id": "m01",
       "title": "Career direction and strengths",
-      "summary": "Apply skills evidence, interests and work values and setting realistic career goals to a practical, evidence-led task.",
+      "summary": "Identify transferable capabilities from real experience, connect interests and work values to suitable role options, and turn a chosen direction into measurable development milestones.",
       "objectives": [
-        "Explain the principles of career direction and strengths.",
-        "Apply skills evidence, interests and work values to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Build an evidence-based inventory of technical and transferable skills from work, study and other experience.",
+        "Evaluate interests and work values against real role requirements and practical constraints.",
+        "Create realistic, measurable career milestones using vacancy evidence and a review schedule."
       ],
       "lessons": [
         {
           "id": "m01-l01",
           "title": "Career direction and strengths",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful skills evidence, interests and work values begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Career direction becomes more useful when it is based on evidence rather than a job title that sounds attractive. Start with a skills inventory: list tasks you have completed at work, in study, volunteering, family responsibilities or personal projects. Describe the action you took and the result. “Good with people” is difficult for an employer to assess; “resolved five customer queries during a busy shift and recorded the outcomes accurately” gives a clearer example. Do not inflate the result or claim sole credit for a team achievement. State your contribution honestly.\n\nSeparate technical skills from transferable skills. Technical skills include using a spreadsheet, editing an image, operating a point-of-sale system or maintaining records. Transferable skills include prioritising, explaining information, checking accuracy, solving problems and coordinating with others. A skill is stronger when you can identify where you used it, how recently you used it and what level of independence you demonstrated. Keep evidence such as a finished project, a work sample, feedback or a measurable outcome, while removing confidential information.\n\nNext, examine interests and work values. Interests describe the activities and problems that hold your attention; values describe conditions that matter, such as predictable hours, learning, autonomy, service, stability or collaboration. Neither should be treated as a guarantee that a particular occupation will suit you. Compare them with actual role requirements and working conditions. A role may match an interest but conflict with an important practical constraint, such as travel, shift patterns or required qualifications.\n\nLook for patterns rather than relying on one personality quiz. If several examples show that you enjoy organising information, checking detail and helping people understand a process, those examples may point towards administrative, coordination or support roles. They do not prove that only those jobs are suitable. Use them to generate options, then test each option against vacancies, entry requirements and conversations with people doing the work.\n\nCreate a short evidence portfolio with three columns: capability, example and proof. Mark gaps honestly. Where evidence is weak, choose a small way to build it, such as completing a project, shadowing a colleague or practising a task. Your career direction should be a working hypothesis that improves as you gather evidence, not a permanent label."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Turn research into a decision",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good career direction and strengths must achieve and who will judge it."
+                  "title": "Build a task inventory",
+                  "text": "Record tasks from paid work, study, volunteering and projects without judging them yet."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Translate tasks into capabilities",
+                  "text": "Identify the technical and transferable skills each task demonstrates."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to skills evidence, interests and work values; explain any trade-offs rather than hiding them."
+                  "title": "Attach evidence",
+                  "text": "Add a result, work sample, feedback or other proof and state your own contribution."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Compare possible directions",
+                  "text": "Check interests and work values against real role requirements and practical constraints."
                 }
               ]
             },
@@ -73,69 +73,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For career direction and strengths, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Make claims about your skills and an employer only when you can support them with accurate, relevant evidence. Be clear about gaps and unresolved questions."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Career direction and strengths",
-              "intro": "Create a small piece of work that demonstrates skills evidence, interests and work values in a realistic situation.",
+              "title": "Applied task: Build a career evidence inventory",
+              "intro": "Create a one-page inventory that connects real experience to capabilities an employer can assess.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "List at least eight tasks completed in different settings.",
+                "For four tasks, write the action, context and result; distinguish your contribution from the team's work.",
+                "Identify three recurring capabilities, two work values and one evidence gap.",
+                "Choose one role family to investigate and explain why the evidence makes it a reasonable option."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which capability is supported by your strongest example, and what additional proof would make it more credible?"
             },
             {
               "type": "check",
               "id": "m01-l01-c1",
               "kind": "single",
-              "prompt": "When applying career direction and strengths, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Which statement is the strongest example of evidence-led skills identification?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "I am naturally a strong leader and can do any job involving people.",
+                "I helped coordinate a team task, tracked the outstanding items and delivered the agreed work by the deadline.",
+                "I prefer interesting work, so qualifications and role requirements do not matter.",
+                "A personality quiz selected a career, so I do not need to investigate alternatives."
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A specific action, context and result allow another person to assess the capability without relying on an unsupported label."
             }
           ]
         },
         {
           "id": "m01-l02",
           "title": "Setting realistic career goals",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful setting realistic career goals begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A career goal should connect a direction you want to explore with actions you can complete and evidence you can review. “Get a better job” expresses a wish, but it does not identify a target role, a time frame or the work needed to become a credible candidate. A useful goal names a role or role family, the reason it is suitable, the requirements you must meet and a date for reviewing progress. The target can change when new evidence appears.\n\nUse a gap analysis to compare your current evidence with the requirements in several genuine job advertisements. Separate essential requirements from desirable ones. Record qualifications, experience, tools, knowledge and behaviours that appear repeatedly. For each requirement, mark whether you can demonstrate it now, have partial evidence or need to develop it. This prevents you from treating every line in one advertisement as an absolute barrier, while still respecting legal, safety or professional requirements that are genuinely mandatory.\n\nConvert the most important gaps into milestones. A milestone is a verifiable result, not simply an activity. “Watch videos about Excel” is an activity; “build a spreadsheet that cleans a sample dataset, uses formulas and explains three findings” produces evidence. “Improve communication” is vague; “prepare and deliver a five-minute briefing, then use feedback to revise it” can be assessed. Choose a small number of milestones so that your plan remains realistic alongside work, care responsibilities and available study time.\n\nUse a simple SMART check: specific, measurable, achievable, relevant and time-bound. Achievable does not mean effortless. It means the target has a credible route given your current resources, starting point and constraints. Break a large goal into weekly actions and include a review date. If a qualification is expensive or takes a long time, investigate lower-cost ways to test your interest and build foundational evidence before committing.\n\nPlan for obstacles rather than assuming every week will go perfectly. Identify likely barriers such as limited internet access, transport, application costs, caring duties or an unpredictable work schedule. Decide what you will do if a milestone slips: reduce scope, change the method, seek support or revise the date. A missed date is information, not proof that you are incapable.\n\nAt each review, compare completed evidence with the role requirements. Keep what is working, remove activities that do not improve readiness and revise the next milestone. A realistic career plan is a sequence of decisions supported by progress, not a promise that a particular job will be secured by a particular date."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Turn research into a decision",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good career direction and strengths must achieve and who will judge it."
+                  "title": "Choose a role target",
+                  "text": "Name a role family and explain the evidence that makes it relevant."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Complete a gap analysis",
+                  "text": "Compare several vacancies and separate essential from desirable requirements."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to skills evidence, interests and work values; explain any trade-offs rather than hiding them."
+                  "title": "Define evidence milestones",
+                  "text": "Turn priority gaps into outcomes that can be inspected or assessed."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Schedule and review",
+                  "text": "Set weekly actions, a review date and a fallback for likely barriers."
                 }
               ]
             },
@@ -143,34 +144,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For career direction and strengths, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Make claims about your skills and an employer only when you can support them with accurate, relevant evidence. Be clear about gaps and unresolved questions."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Career direction and strengths",
-              "intro": "Create a small piece of work that demonstrates skills evidence, interests and work values in a realistic situation.",
+              "title": "Applied task: Write a 30-day career development plan",
+              "intro": "Use real vacancy requirements to create a plan with measurable milestones rather than vague intentions.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose two related vacancies and list recurring essential and desirable requirements.",
+                "Rate your current evidence against each requirement and identify the three highest-priority gaps.",
+                "Write three SMART milestones, each with a deliverable and completion date.",
+                "Add weekly actions, one likely obstacle and a practical fallback."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which milestone will produce the most useful evidence for an employer, and how will you know it is complete?"
             },
             {
               "type": "check",
               "id": "m01-l02-c1",
               "kind": "single",
-              "prompt": "When applying career direction and strengths, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Which milestone is most useful in a career development plan?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Spend more time thinking about possible careers.",
+                "Become more confident at work.",
+                "Produce a tailored CV and one relevant work sample by the end of the month, then review both against two target vacancies.",
+                "Apply to every vacancy that appears online."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A dated deliverable linked to real role requirements is measurable and gives the learner evidence to review."
             }
           ]
         }
@@ -179,45 +181,45 @@
     {
       "id": "m02",
       "title": "Understanding the job market and employers",
-      "summary": "Apply reading job adverts and role requirements and researching organisations and evaluating fit to a practical, evidence-led task.",
+      "summary": "Interpret job advertisements, identify recurring labour-market requirements, and research employers using current, verifiable information before applying.",
       "objectives": [
-        "Explain the principles of understanding the job market and employers.",
-        "Apply reading job adverts and role requirements to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Separate duties, essential criteria and desirable criteria in current job advertisements.",
+        "Compare vacancies to identify recurring skills, qualifications and employment conditions.",
+        "Evaluate employer and role fit using verified sources, a structured scorecard and informed questions."
       ],
       "lessons": [
         {
           "id": "m02-l01",
           "title": "Understanding the job market and employers",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful reading job adverts and role requirements begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A job market is not a single list of vacancies. It is the changing relationship between employers that need particular work done and people who can supply the required skills. Demand varies by sector, location, season, technology and economic conditions. A role with many advertisements may also attract many applicants; a role with fewer advertisements may require a scarce qualification or specialist experience. Vacancy volume alone is not a reliable measure of opportunity.\n\nRead job advertisements as evidence about the work, not just as a list of keywords to copy into a CV. Identify the job title, core duties, reporting line, location, work arrangement, contract type and stated requirements. Separate essential criteria from desirable criteria. Essential criteria may include a legally required licence, registration, qualification or language ability. Desirable criteria may describe experience the employer would prefer but is willing to develop. If the wording is unclear, do not assume that a preference is mandatory.\n\nTranslate each duty into the capability behind it. “Maintain accurate records” may involve data capture, confidentiality, version control and checking source documents. “Coordinate stakeholders” may involve scheduling, clear updates, follow-up and handling competing priorities. This translation helps you decide whether you have relevant evidence from another sector. It also exposes gaps that need development instead of encouraging you to repeat phrases without understanding them.\n\nLook for patterns across several recent advertisements for the same role family. Record recurring tools, qualifications, tasks and behaviours. Note differences between entry-level and experienced positions. Check whether a requirement appears consistently or only in one employer's advertisement. Research local and remote opportunities separately because transport, connectivity, time zones and work eligibility can affect whether a role is practical.\n\nUse credible sources: employer career pages, recognised recruitment platforms, professional bodies, public labour-market information and current industry reports. Check publication dates and distinguish a live vacancy from an old salary guide or an opinion post. Be cautious of adverts that request payment to apply, promise guaranteed employment or ask for sensitive identity or banking information before a legitimate recruitment process.\n\nCreate a role-requirements matrix with the requirement, how often it appears, whether it is essential, and the evidence you can provide. This gives you a realistic picture of the market and a focused basis for deciding which skills to strengthen and which vacancies deserve your time."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Turn research into a decision",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good understanding the job market and employers must achieve and who will judge it."
+                  "title": "Collect comparable vacancies",
+                  "text": "Save several recent advertisements for the same role family and note their dates."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Decode requirements",
+                  "text": "Separate duties, essential criteria, desirable criteria and practical employment conditions."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to reading job adverts and role requirements; explain any trade-offs rather than hiding them."
+                  "title": "Find recurring signals",
+                  "text": "Compare tools, qualifications and behaviours across the advertisements."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Build a requirements matrix",
+                  "text": "Record frequency, importance and the evidence you can provide for each requirement."
                 }
               ]
             },
@@ -225,69 +227,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For understanding the job market and employers, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Make claims about your skills and an employer only when you can support them with accurate, relevant evidence. Be clear about gaps and unresolved questions."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Understanding the job market and employers",
-              "intro": "Create a small piece of work that demonstrates reading job adverts and role requirements in a realistic situation.",
+              "title": "Applied task: Analyse a role family",
+              "intro": "Use current advertisements to identify what employers repeatedly request and where your evidence fits.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Collect three recent advertisements for a similar role and record their source and date.",
+                "Create a matrix of duties, essential criteria and desirable criteria.",
+                "Identify five recurring requirements and provide one evidence example or gap for each.",
+                "Select one requirement to develop and specify a practical task that would demonstrate it."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which requirement appears most consistently, and what evidence would make your application credible against it?"
             },
             {
               "type": "check",
               "id": "m02-l01-c1",
               "kind": "single",
-              "prompt": "When applying understanding the job market and employers, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Why should you compare several recent job advertisements for the same role family?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "To copy the same keywords into every application.",
+                "To identify recurring requirements and distinguish market patterns from one employer's preferences.",
+                "To assume every desirable criterion is legally mandatory.",
+                "To estimate salary from the first advertisement without checking its date or context."
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Comparing current vacancies reveals recurring employer needs and helps separate common requirements from isolated preferences."
             }
           ]
         },
         {
           "id": "m02-l02",
           "title": "Researching organisations and evaluating fit",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful researching organisations and evaluating fit begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Researching an organisation helps you decide whether an application is worth the effort and gives you specific information to use in a professional conversation. Start with the employer's own website: understand its products or services, customers, operating locations, stated priorities and current vacancies. Read the job description alongside this information. A company may describe itself as innovative or customer-focused, but you need to understand what those claims mean for the actual role.\n\nCheck more than the employer's marketing material. Look for recent announcements, annual or impact reports where available, regulator or professional-body information, credible news coverage and relevant public records. For a small organisation, there may be less published information; that is not automatically a warning sign. Record what you can verify and label anything that remains uncertain. Check dates because an old expansion announcement or outdated job listing may no longer describe current conditions.\n\nEvaluate role fit across several dimensions. Consider the duties you would perform, the skills you can contribute, the learning available, location and transport, working hours, contract terms, accessibility, pay information and the organisation's stated expectations. Some conditions are non-negotiable because of safety, legal eligibility, caring responsibilities or financial needs. Other preferences can be weighed against opportunities such as training, mentoring or progression.\n\nA fit scorecard can make the decision more consistent. Give each factor a weight based on its importance to you, then rate the employer using available evidence. Do not assign a high score because a website looks polished. If salary, reporting arrangements or working hours are not disclosed, mark them as unknown and prepare a respectful question. An unknown is not automatically a negative, but it should not be silently treated as confirmed.\n\nLook for warning signs carefully and proportionately. Requests for upfront recruitment fees, pressure to provide banking credentials, vague duties paired with unrealistic earnings, inconsistent company identities or interviews conducted only through suspicious channels deserve verification. Confirm that the vacancy appears on an official channel and that the person contacting you represents the organisation. Do not send identity documents or financial details merely because someone claims to be a recruiter.\n\nFinish with a concise employer brief: what the organisation does, why the role exists, two verified facts relevant to the vacancy, one question you still need answered and the evidence you can contribute. This preparation improves application relevance and helps you make a decision based on fit rather than reputation alone."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Turn research into a decision",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good understanding the job market and employers must achieve and who will judge it."
+                  "title": "Establish the organisation's identity",
+                  "text": "Use the official website and confirm that the vacancy is published through a credible channel."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Verify current information",
+                  "text": "Check recent reports, announcements and reputable independent sources; record dates."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to reading job adverts and role requirements; explain any trade-offs rather than hiding them."
+                  "title": "Assess role fit",
+                  "text": "Compare duties and conditions with your skills, priorities and practical constraints."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Prepare questions and evidence",
+                  "text": "Write down unknowns to clarify and two examples that show how you could contribute."
                 }
               ]
             },
@@ -295,34 +298,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For understanding the job market and employers, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Make claims about your skills and an employer only when you can support them with accurate, relevant evidence. Be clear about gaps and unresolved questions."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Understanding the job market and employers",
-              "intro": "Create a small piece of work that demonstrates reading job adverts and role requirements in a realistic situation.",
+              "title": "Applied task: Prepare an employer research brief",
+              "intro": "Choose a real organisation with a current or recently advertised role and create a concise, evidence-led assessment.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Record what the organisation does, who it serves and where the information was found.",
+                "Verify two recent facts using dated sources and distinguish them from marketing claims.",
+                "Complete a fit scorecard covering duties, development, conditions, location and known uncertainties.",
+                "Write two informed questions and identify two examples of evidence you would discuss in an interview."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which part of your fit assessment is based on verified evidence, and what must you clarify before accepting an offer?"
             },
             {
               "type": "check",
               "id": "m02-l02-c1",
               "kind": "single",
-              "prompt": "When applying understanding the job market and employers, which approach creates the strongest basis for a defensible result?",
+              "prompt": "You cannot find clear information about an advertised role's working hours. What is the most professional response?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Assume the hours match your preference because the employer's website looks reputable.",
+                "Reject the employer immediately without checking anything else.",
+                "Treat the hours as unknown, verify the vacancy and ask a clear question through an official recruitment contact.",
+                "Send your banking details to the recruiter to prove you are serious."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A sound assessment distinguishes unknown information from verified facts and clarifies material conditions through a legitimate channel."
             }
           ]
         }
