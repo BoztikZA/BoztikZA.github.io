@@ -169,7 +169,7 @@ for (const slug of slugs) {
 
   await test("the reviewed entrepreneurship lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "small-business-entrepreneurship") return;
-    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02","m07-l01","m07-l02","m08-l01","m08-l02"];
+    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02","m07-l01","m07-l02","m08-l01","m08-l02","m09-l01","m09-l02","m10-l01","m10-l02"];
     const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
     assert.ok(lessons.every(Boolean), "all reviewed entrepreneurship lesson ids must exist");
     const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
@@ -195,6 +195,10 @@ for (const slug of slugs) {
       ["bookkeeping", "reconcile", "bank statements", "supporting evidence", "tax obligations", "South African Revenue Service", "owner drawings", "financial records"],
       ["operating process", "customer journey", "service standards", "supplier scorecard", "total cost", "lead time", "quality checks", "rework"],
       ["risk register", "likelihood", "impact", "continuity plan", "recovery", "data minimisation", "access", "popia"],
+      ["customer segment", "customer outcome", "pain", "credible benefit", "value proposition", "qualified leads", "acquisition cost", "conversion", "retention"],
+      ["customer journey", "service standards", "complaint", "root cause", "remedy", "escalate", "retention"],
+      ["90-day roadmap", "milestone", "owner", "success threshold", "paid pilot", "proceed", "revise", "stop", "founder pitch"],
+      ["business case", "direct competitors", "substitutes", "informal providers", "do-it-yourself", "doing nothing", "positioning statement", "contribution per sale", "break-even", "downside scenario"],
     ];
     texts.forEach((body, i) => {
       const bodyNorm = norm(body);
