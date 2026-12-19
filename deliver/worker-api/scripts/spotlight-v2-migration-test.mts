@@ -75,7 +75,7 @@ test("one published weekly feature is enforced by the database", () => {
   assert.throws(() => ins("w5", "2027-01-04", "draft"), /UNIQUE/, "one row per week");
 });
 test("deleting a profile nulls weekly.profile_id rather than deleting the permanent archive row", () => {
-  db.prepare("DELETE FROM spotlight_profiles WHERE id='a2'").run();
+  db.prepare("DELETE FROM spotlight_profiles WHERE id='a1'").run();
   assert.equal((db.prepare("SELECT profile_id p FROM spotlight_weekly WHERE id='w1'").get() as any).p, null);
 });
 test("re-running 0027 fails loudly (ALTER ADD COLUMN is not idempotent) and leaves data unchanged — documented limitation", () => {
@@ -135,7 +135,7 @@ test("0040 Spotlight cleanup retry table is additive, independently keyed and sa
   assert.equal((db.prepare("SELECT COUNT(*) c FROM spotlight_cleanup_retries WHERE profile_id='a2'").get() as any).c,2);
   assert.throws(() => insert.run("a2","unknown",1,t+300,"expiry_cleanup_failed",t));
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(),[]);
-  db.prepare("DELETE FROM spotlight_profiles WHERE id='a1'").run();
+  db.prepare("DELETE FROM spotlight_profiles WHERE id='a2'").run();
   assert.equal((db.prepare("SELECT COUNT(*) c FROM spotlight_cleanup_retries WHERE profile_id='a2'").get() as any).c,0);
 });
 test("0039 Spotlight retention queue index is additive, re-applicable and matches the scheduled query", () => {
