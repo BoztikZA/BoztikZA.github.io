@@ -157,6 +157,19 @@ await test("publishing exposes validated media publicly (and strips the moderato
   assert.deepEqual(fromList.song, profile.song);
 });
 
+await test("malformed and oversized public profile slugs are rejected before D1 reads", async () => {
+  for (const slug of ["BadSlug", "bad slug", "bad/slug", "bad_slug", "a".repeat(61)]) {
+    d1.queries.length = 0;
+    const response = await pub("profile/" + slug);
+    assert.equal(response.status, 404, "invalid slug must use the non-enumerating not-found response");
+    assert.equal(d1.queries.length, 0, "invalid slug must not issue a D1 query");
+  }
+  d1.queries.length = 0;
+  const valid = await pub("profile/" + pendingSlug);
+  assert.equal(valid.status, 200, "valid generated slugs remain accessible");
+  assert.ok(d1.queries.some(sql => /FROM spotlight_profiles/i.test(sql)));
+});
+
 await test("public profile and share routes fetch only the fields required by the public DTO", async () => {
   const publicFields = ["id", "slug", "display_name", "tagline", "description", "category", "website_url", "social_links",
     "download_links", "song_metadata", "video_metadata", "image_key", "status", "featured_until", "created_at"];
