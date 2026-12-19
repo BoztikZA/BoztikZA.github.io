@@ -41,6 +41,12 @@ Reading-time labels were corrected where they materially overstated or understat
 
 A sitemap review identified Free Finds as a category with one current listing. Its individual Photopea guide remains indexable and contains a practical workflow, limitations and hand-off advice. The category landing page remains accessible to visitors but is noindexed and removed from the sitemap until the curated collection has enough breadth to support a useful search landing page. A regression test protects this decision.
 
+The Creative Toolkit landing page and both SoftwareApplication structured-data blocks were also stale: they described the extension as Version 4 / 4.0.0 and omitted major current tools. They now identify the official Chrome Web Store version 4.3.0 (checked 19 December 2026), describe the current Image Inspector, colour, reference, font, capture, print, Photo Studio and Logo Studio capabilities, and distinguish older Version 4 screenshots from the current release. Source: [Chrome Web Store listing](https://chromewebstore.google.com/detail/boztik-creative-toolkit-%E2%80%94/maaebbajegilfcpmljlpcclebdpngign).
+
+Five Learning resource articles and their resource-library cards had inflated reading-time estimates of 6–8 minutes for roughly 580–715 words. Those labels now use a consistent four-minute estimate.
+
+Spotlight of the Week currently contains an empty “coming soon” state and no published archive entries. It remains accessible through Spotlight navigation, but is now noindex, excluded from the sitemap and does not load AdSense until a real feature and useful archive content are published. Its metadata now describes the selection process rather than promising a current story or past winners.
+
 These changes are targeted quality corrections, not a word-count exercise. No author credentials, user testimonials, reviews or product claims were invented.
 
 ## Files modified
