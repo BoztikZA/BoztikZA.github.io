@@ -99,6 +99,11 @@ test("AdSense loader is absent from legal, contact, support, delivery and guide-
     assert.equal(read(page).includes("pagead.googlesyndication.com/pagead/js/adsbygoogle.js"), false, page + ": this page should not load AdSense");
   }
 });
+test("site privacy and terms describe the dedicated Learning Hub privacy notice and current payment routes", () => {
+  assert.ok(read("privacy.html").includes('href="/learning/privacy/"'), "site-wide Privacy Policy should link to the Learning Hub privacy notice");
+  assert.ok(read("terms.html").includes("optional Learning Hub contributions processed through PayPal"), "Terms should identify the current Learning Hub contribution processor");
+  assert.ok(read("terms.html").includes("commissioned edits paid through PayPal or Ko-fi"), "Terms should identify the current commissioned-work payment options");
+});
 test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
