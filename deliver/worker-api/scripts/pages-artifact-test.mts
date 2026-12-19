@@ -21,7 +21,7 @@ const adFreePages = new Set([
   "deliver.html",
   "guides.html",
 ]);
-const files = urls.map((u) => (u.endsWith("/") ? `${u}index.html` : /\\.[a-z0-9]+$/i.test(u) ? u : `${u}/index.html`).slice(1));
+const files = urls.map((u) => (u.endsWith("/") ? `${u}index.html` : /\.[a-z0-9]+$/i.test(u) ? u : `${u}/index.html`).slice(1));
 const missingFiles = files.filter((file) => !existsSync(join(root, file)));
 assert.deepEqual(missingFiles, [], "every sitemap page exists");
 const missingLoaders = files
