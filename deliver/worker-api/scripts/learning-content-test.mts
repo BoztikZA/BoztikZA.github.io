@@ -167,6 +167,29 @@ for (const slug of slugs) {
     console.log(`       (${total} words of teaching prose in total)`);
   });
 
+  await test("the reviewed graphic-design lessons teach distinct, subject-specific concepts", () => {
+    if (slug !== "graphic-design-fundamentals") return;
+    const ids = ["m01-l01", "m01-l02", "m02-l01", "m02-l02"];
+    const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
+    assert.ok(lessons.every(Boolean), "all reviewed lesson ids must exist");
+    const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
+    for (let i = 0; i < texts.length; i++) {
+      for (let j = i + 1; j < texts.length; j++) {
+        assert.ok(jaccard(texts[i], texts[j]) < 0.72, `${ids[i]} and ${ids[j]} are too similar to teach distinct topics`);
+      }
+    }
+    const required = [
+      ["audience", "message", "context", "constraints"],
+      ["hierarchy", "contrast", "scale", "reading path"],
+      ["brief", "deliverables", "specifications", "approval"],
+      ["moodboard", "references", "visual direction", "usage rights"],
+    ];
+    texts.forEach((body, i) => {
+      const bodyNorm = norm(body);
+      for (const term of required[i]) assert.ok(bodyNorm.includes(norm(term)), `${ids[i]} must teach its subject-specific concept: ${term}`);
+    });
+  });
+
   await test("no banned filler phrases, no HTML, no emoji, no markdown links", () => {
     const text = JSON.stringify(course, null, 0);
     const lower = lessonText(course.modules.flatMap((m: any) => m.lessons.flatMap((l: any) => l.blocks))).toLowerCase() + " " + [course.summary, course.description, ...course.outcomes].join(" ").toLowerCase();
