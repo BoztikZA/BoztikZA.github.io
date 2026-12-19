@@ -13,12 +13,11 @@ import {
 } from "../src/lib/spotlight-featured.ts";
 import {
   cancelWeekly, currentWeekly, editWeekly, listWeekly, publishWeeklyNow, recordApplicantApproval, runWeeklyTransition,
-  scheduleWeekly, selectWeeklyCandidate, weeklyArchive, weeklyBySlug, weeklyImageKey,
+  scheduleWeekly, selectWeeklyCandidate, weeklyArchive, weeklyBySlug, weeklyImageKey, weeklyPublicDto,
 } from "../src/lib/spotlight-weekly.ts";
 import { redactArchivedProfile, runSpotlightRetention } from "../src/lib/spotlight-retention.ts";
 import { cleanupSpotlightExpiry } from "../src/lib/cleanup.ts";
 import { publicSpotlightSocialLinks, safeSpotlightSocialUrl, safeSpotlightWebsiteUrl } from "../src/lib/spotlight-url-safety.ts";
-import { weeklyPublicDto } from "../src/lib/spotlight-weekly.ts";
 
 class Statement {
   args: unknown[] = [];
