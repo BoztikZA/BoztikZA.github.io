@@ -56,4 +56,9 @@ assert.equal(expiryRetry.attempts,1); assert.ok(expiryRetry.next_attempt_at>=now
 const expiryNext=await cleanupSpotlightExpiry(env,1);
 assert.equal(expiryNext.expired,1,"a healthy later expiry record proceeds while the failing record is deferred");
 assert.equal((await cleanupSpotlightExpiry(env,1)).expired,0,"the failed expiry record is not selected again during backoff");
+bucket.fail.delete(expiryKey);
+db.raw.prepare("UPDATE spotlight_cleanup_retries SET next_attempt_at=? WHERE profile_id=? AND task='expiry'").run(now-1,expired);
+const expiryRecovered=await cleanupSpotlightExpiry(env,10);
+assert.equal(expiryRecovered.expired,1,"the expiry task resumes after its backoff when R2 recovers");
+assert.equal((db.raw.prepare("SELECT COUNT(*) c FROM spotlight_cleanup_retries WHERE profile_id=? AND task='expiry'").get(expired) as any).c,0,"successful expiry cleanup clears its retry marker");
 console.log("Spotlight cleanup retry/backoff tests passed.");
