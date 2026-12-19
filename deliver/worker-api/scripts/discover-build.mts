@@ -17,7 +17,7 @@ data.picks = data.picks.filter((p: any) => p.held !== true);
 for (const p of data.picks) p.related = p.related.filter(([u]: [string, string]) => !heldPaths.has(u));
 const isPick = (p: any) => p.pick === true && approved.has(p.slug);
 const SITE = "https://www.boztik.com";
-const CSS_V = "5", JS_V = "5";
+const CSS_V = "5", JS_V = "6";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const TYPE: Record<string, string> = { free_software: "Free software", freemium: "Freemium", free_resource: "Free online tool" };
@@ -59,7 +59,7 @@ const CATS: Cat[] = [
     title: "PC & Console Gaming News | Boztik Discover", description: "Daily original summaries of notable gaming releases, industry updates and developer news, linked to the original reporting.",
     h1: "Gaming news worth reading", intro: "Daily 24-hour gaming news summaries in Boztik’s own words, separate from free game giveaways.",
     empty: "No current gaming news summaries are published right now.", extra: "" },
-  { slug: "editors-picks", name: "Editor’s Picks", index: true, feed: true,
+  { slug: "editors-picks", name: "Editor’s Picks", index: false, feed: true,
     title: "Editor’s Picks: Selected Tools and Discoveries | Boztik Discover", description: "Hand-selected tools and discoveries from Boztik, chosen for practical value.",
     h1: "Editor’s picks", intro: "Selected by hand for practical value. A pick is not a paid placement; anything sponsored or affiliate-linked is labelled.",
     empty: "No Editor’s Picks have been published yet.", extra: "" },
@@ -332,7 +332,7 @@ ${aboutDiscover}
 for (const c of CATS) {
   const picks = data.picks.filter((p: any) => c.slug === "editors-picks" ? isPick(p) : p.category === c.slug);
   const trail: [string, string][] = [["Home", "/"], ["Discover", "/discover/"], [c.name, `/discover/${c.slug}/`]];
-  const indexed = c.slug === "editors-picks" ? c.index && approved.size > 0 : c.index;
+  const indexed = c.index;
   if (indexed) sitemap.push([`/discover/${c.slug}/`, c.slug === "free-games" ? "daily" : "weekly"]);
   const initial = c.slug === "free-games" ? `<p class="dc-state">Live offer cards load when current store data is available. You can verify promotions directly with the official stores:</p>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"], ["https://store.steampowered.com/search/?maxprice=free&specials=1", "Steam: 100% off specials"]])}` : c.empty ? '<p class="dc-state dc-state--loading">Loading current listings…</p>' : "";
   const live = `<div data-feed="category" data-category="${c.slug}" data-empty="${esc(c.empty)}"${c.empty ? "" : " data-quiet"} aria-live="polite">${initial}</div>`;
@@ -404,6 +404,10 @@ const block = `<!-- discover:start -->\n${sitemap.map(([p, f]) => `  <url><loc>$
 files.set("sitemap.xml", /<!-- discover:start -->[\s\S]*<!-- discover:end -->/.test(current)
   ? current.replace(/<!-- discover:start -->[\s\S]*<!-- discover:end -->/, block)
   : current.replace("  <!-- learning:start -->", `  ${block}\n  <!-- learning:start -->`));
+
+const noindexDiscoverPaths = ["/discover/tech-news/", "/discover/gaming-news/", "/discover/game-deals/", "/discover/software-deals/", "/discover/editors-picks/", "/discover/item/"];
+const leakedNoindexPaths = noindexDiscoverPaths.filter((path) => sitemap.some(([entry]) => entry === path));
+if (leakedNoindexPaths.length) throw new Error(`Noindex Discover paths must not enter sitemap.xml: ${leakedNoindexPaths.join(", ")}`);
 
 const stale: string[] = [];
 for (const path of lastmods.finish()) stale.push(`sitemap date ledger: content of ${path} changed without a recorded date`);

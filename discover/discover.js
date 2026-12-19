@@ -6,6 +6,19 @@
   var CATS = { "free-games": "Free Games", "software-deals": "Software Deals", "game-deals": "Game Deals", "useful-software": "Useful Software", "free-finds": "Free Finds", "tech-news": "Tech News", "gaming-news": "Gaming News" };
   var VERIFY_LABELS = { verified_publisher: "Verified publisher", verified_open_source: "Verified open-source", unverified_repo: "Unverified GitHub repo", needs_review: "Community project" };
   var now = function () { return Math.floor(Date.now() / 1000); };
+  var REQUEST_TIMEOUT_MS = 10000;
+
+  function fetchWithTimeout(url) {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS) : null;
+    return fetch(url, controller ? { signal: controller.signal } : undefined).then(function (response) {
+      if (timer) clearTimeout(timer);
+      return response;
+    }, function (error) {
+      if (timer) clearTimeout(timer);
+      throw error;
+    });
+  }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -725,7 +738,7 @@
 
   var feeds = document.querySelectorAll("[data-feed]");
   if (feeds.length) {
-    fetch(API).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+    fetchWithTimeout(API).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
       var list = d.items || [];
       renderFeeds(list);
       wireExplorer(list);
