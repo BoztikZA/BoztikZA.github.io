@@ -7,7 +7,7 @@ export const LEARNING_RESOURCES = [
     description: "Learn a repeatable prompt structure for clearer AI results, with examples, verification steps and common mistakes to avoid.",
     courseSlug: "practical-ai-productivity",
     category: "AI & Emerging Technology",
-    readTime: "7 min read",
+    readTime: "4 min read",
     publishedAt: "2026-11-26",
     excerpt: "Better AI results usually start with a clearer brief. Learn how to give an AI assistant the context, task, audience, format and boundaries it needs.",
     sections: [
@@ -29,7 +29,7 @@ export const LEARNING_RESOURCES = [
     description: "Learn the warning signs of phishing, how to check suspicious messages safely and what to do if you have already clicked a link.",
     courseSlug: "cybersecurity-digital-safety",
     category: "Cybersecurity & Digital Safety",
-    readTime: "8 min read",
+    readTime: "4 min read",
     publishedAt: "2026-11-26",
     excerpt: "Phishing messages imitate trusted people and organisations to steal information or money. Learn a safe pause-check-report routine.",
     sections: [
@@ -51,7 +51,7 @@ export const LEARNING_RESOURCES = [
     description: "A practical guide to cleaning Excel or Google Sheets data: consistent headers, duplicates, blank rows, dates, text and quality checks.",
     courseSlug: "data-analysis-spreadsheets",
     category: "Data & Analytics",
-    readTime: "8 min read",
+    readTime: "4 min read",
     publishedAt: "2026-11-26",
     excerpt: "Reliable spreadsheet analysis starts with reliable data. Learn a repeatable cleaning process that protects the original file and makes errors easier to find.",
     sections: [
@@ -72,7 +72,7 @@ export const LEARNING_RESOURCES = [
     description: "Understand what a PivotTable does and learn how to summarise spreadsheet records by category, date or location without changing the source data.",
     courseSlug: "data-analysis-spreadsheets",
     category: "Data & Analytics",
-    readTime: "7 min read",
+    readTime: "4 min read",
     publishedAt: "2026-11-26",
     excerpt: "PivotTables help turn long lists of records into useful summaries. Learn how to prepare the source, choose fields and check the result.",
     sections: [
@@ -93,7 +93,7 @@ export const LEARNING_RESOURCES = [
     description: "Show independently completed online learning honestly on your CV, describe the skills you practised and link to a verifiable certificate without overstating accreditation.",
     courseSlug: "career-professional-skills",
     category: "Career & Professional Skills",
-    readTime: "6 min read",
+    readTime: "4 min read",
     publishedAt: "2026-11-26",
     excerpt: "A course certificate can support your CV when you explain what you learned and what you can demonstrate. Here's how to present it accurately.",
     sections: [

@@ -178,6 +178,11 @@ async function load(reset = true) {
 
   const thisRequest = requestNumber;
   const thisController = controller || new AbortController();
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    thisController.abort();
+  }, 10000);
   loading = true;
   loadStatus.textContent = reset ? "Loading profiles…" : "Loading more profiles…";
   updateLoadControls();
@@ -208,7 +213,7 @@ async function load(reset = true) {
     render();
     loadStatus.textContent = nextCursor ? "More profiles are available." : "You’re all caught up.";
   } catch (error) {
-    if (error?.name === "AbortError" || thisRequest !== requestNumber) return;
+    if ((!timedOut && error?.name === "AbortError") || thisRequest !== requestNumber) return;
     lastFailedReset = reset;
     lastFailedMore = !reset;
     loadStatus.textContent = reset
@@ -221,6 +226,7 @@ async function load(reset = true) {
       count.textContent = "Directory unavailable";
     }
   } finally {
+    clearTimeout(timeout);
     if (thisRequest === requestNumber) {
       loading = false;
       updateLoadControls();

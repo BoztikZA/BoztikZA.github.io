@@ -70,9 +70,40 @@ test("every guide article is counted as 'guides' by the first-party page counter
   assert.ok(guides.length >= 19);
   for (const g of guides) assert.equal(countedAs("/" + g), "guides", g);
 });
+test("guide pages label their current navigation destination as Guides, not Learn", () => {
+  const guidePages = ["guides.html", ...guides];
+  for (const page of guidePages) {
+    const html = read(page);
+    assert.match(html, /<a href="guides\.html" aria-current="page">Guides<\/a>/, page + ": current guide navigation should be labelled Guides");
+    assert.doesNotMatch(html, /<a href="guides\.html" aria-current="page">Learn<\/a>/, page + ": guide directory must not be confused with the Learning Hub");
+  }
+});
+test("Guide library reading times match the corresponding article metadata", () => {
+  const library = read("guides.html");
+  const cards = library.split('<li class="gh-card').slice(1).map((part) => part.split("</li>")[0]);
+  const readTime = (html) => html.split("<span>").slice(1).map((part) => part.split("</span>")[0])
+    .find((value) => value.endsWith(" min read") && Number.isInteger(Number(value.split(" ")[0])));
+  for (const guide of guides) {
+    const card = cards.find((body) => body.includes('href="' + guide + '"'));
+    assert.ok(card, guide + ": guide should have a library card");
+    const cardTime = readTime(card);
+    const article = read(guide);
+    const meta = article.split('<div class="gd-meta">')[1]?.split("</div>")[0] || "";
+    const articleTime = readTime(meta);
+    assert.ok(articleTime, guide + ": article reading time should exist");
+    assert.equal(cardTime, articleTime, guide + ": library card and article reading times should match");
+  }
+});
 test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
+});
+test("Spotlight of the Week stays accessible but is noindex while its feature and archive are empty", () => {
+  const page = read("spotlight/weekly/index.html");
+  assert.match(page, /<meta name="robots" content="noindex,follow">/);
+  assert.ok(!page.includes("adsbygoogle.js"), "empty weekly placeholder should not load AdSense");
+  assert.ok(!sitemapFiles.includes("spotlight/weekly/index.html"), "empty weekly placeholder must not be in the sitemap");
+  assert.match(page, /This week&rsquo;s feature is coming soon/);
 });
 test("Spotlight of the Week has substantive server-rendered content when no feature is live", () => {
   const page = read("spotlight/weekly/index.html");
@@ -82,6 +113,16 @@ test("Spotlight of the Week has substantive server-rendered content when no feat
   assert.match(page, /Selection is editorial, limited and never guaranteed/);
   assert.match(page, /Make your application useful/);
   assert.doesNotMatch(page, /Loading this week&rsquo;s feature/);
+});
+test("Free Finds stays accessible but is noindex until its curated collection has more depth", () => {
+  const page = read("discover/free-finds/index.html");
+  const generator = read("deliver/worker-api/scripts/discover-build.mts");
+  assert.match(page, /<meta name="robots" content="noindex, follow">/);
+  assert.ok(!page.includes("adsbygoogle.js"), "noindex landing page should not load AdSense");
+  assert.ok(!sitemapFiles.includes("discover/free-finds/index.html"), "noindex category must not be in the sitemap");
+  assert.match(generator, /slug: "free-finds", name: "Free Finds", index: false/);
+  assert.ok(generator.includes('"/discover/free-finds/"'), "generator must guard the noindex category path");
+  assert.match(page, /Free finds worth bookmarking/);
 });
 test("Free Games pages provide useful server-rendered claim guidance and official store fallbacks", () => {
   const page = read("discover/free-games/index.html");

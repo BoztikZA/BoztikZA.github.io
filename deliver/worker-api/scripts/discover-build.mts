@@ -17,7 +17,7 @@ data.picks = data.picks.filter((p: any) => p.held !== true);
 for (const p of data.picks) p.related = p.related.filter(([u]: [string, string]) => !heldPaths.has(u));
 const isPick = (p: any) => p.pick === true && approved.has(p.slug);
 const SITE = "https://www.boztik.com";
-const CSS_V = "5", JS_V = "5";
+const CSS_V = "5", JS_V = "6";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const TYPE: Record<string, string> = { free_software: "Free software", freemium: "Freemium", free_resource: "Free online tool" };
@@ -47,7 +47,7 @@ const CATS: Cat[] = [
     description: "Practical software worth knowing: photo, vector and painting tools and password managers, with pricing and honest limits.",
     h1: "Useful software, with the limits stated", intro: "A short list rather than an endless directory. Each page says what the tool does, what it costs and where it falls short.",
     empty: "", extra: `<section class="dc-prose"><h2>Which tool fits the job?</h2><p>These applications solve different problems. They are not interchangeable, and the right starting point depends on the type of work:</p><ul><li><strong>Photo retouching and image composition:</strong> start with <a href="/discover/item/gimp/">GIMP</a>. It edits pixel-based images and is suited to retouching, restoration and combining photographs.</li><li><strong>Digital drawing and painting:</strong> try <a href="/discover/item/krita/">Krita</a>. Its brush-led workflow is designed for illustration and painted artwork.</li><li><strong>Logos, icons and scalable illustrations:</strong> use <a href="/discover/item/inkscape/">Inkscape</a>. It works with vector artwork, which can be resized without the pixelation you get when enlarging a small raster image.</li><li><strong>Passwords and secure notes:</strong> <a href="/discover/item/bitwarden/">Bitwarden</a> is a password manager, not a graphics application. It helps keep unique credentials organised across devices.</li></ul><h2>Before you install or use a tool</h2><ol><li>Check that the current version supports your operating system and that your computer has enough memory and storage for the files you work with.</li><li>Download from the developer's official website. Avoid download buttons on unfamiliar mirror sites and check the publisher before running an installer.</li><li>Open a copy of a real-world sample file. Test whether layers, fonts, colour, transparency and export settings survive the workflow you need.</li><li>Keep an editable project file and a separate final export. Confirm the format your client, printer or platform actually requires.</li><li>Check the licences for fonts, brushes, plug-ins, stock images and templates separately. A free application does not automatically make every asset inside a project free for commercial use.</li></ol><p><strong>Quick distinction:</strong> raster editors work with pixels; vector editors work with paths and shapes. Keep a vector master such as SVG for scalable logo artwork, then export the formats needed for delivery. Our <a href="/guide-logo-file-formats.html">logo file-format guide</a> explains the common hand-off formats.</p></section>` },
-  { slug: "free-finds", name: "Free Finds", index: true, feed: true,
+  { slug: "free-finds", name: "Free Finds", index: false, feed: true,
     title: "Free Online Tools and Resources | Boztik Discover", description: "Free online tools and resources that solve a real problem, from image compression to browser editing.",
     h1: "Free finds worth bookmarking", intro: "Free online tools and resources, described plainly so you know what you are getting.",
     empty: "", extra: `<section class="dc-prose"><h2>More free things from Boztik</h2><ul><li><a href="/creative-toolkit.html">Creative Toolkit</a>: a free browser extension for image inspection and editing.</li><li><a href="/learning/">Learning Hub</a>: free self-paced courses.</li><li><a href="/guides.html">Guides</a>: practical photo and design walkthroughs.</li></ul></section><section class="dc-prose"><h2>A safer workflow for browser-based editing</h2><p>For a one-off edit, a browser tool can save you installing a desktop application. Use this short checklist before you start:</p><ol><li><strong>Keep an untouched original.</strong> Work on a copy and give the exported file a new name. Compression, resizing and flattening can discard information.</li><li><strong>Check privacy before opening client files.</strong> Photopea says its image processing runs on your device, but that should not be assumed of every online editor. Read the tool's own privacy information before using confidential material.</li><li><strong>Choose the output for the job.</strong> Keep a layered project as PSD when you may need to edit it again. For a finished image, use JPEG for most photographs or PNG when transparency or crisp interface graphics matter. See our <a href="/guide-jpeg-png-tiff.html">guide to JPEG, PNG and TIFF</a>.</li><li><strong>Inspect the export.</strong> Compare it with the original at full size, check fine edges and colour, and confirm the pixel dimensions before uploading or sending it.</li></ol><p>If a large layered file makes the browser slow or behaves differently from desktop software, try a smaller copy or use a dedicated editor. Our <a href="/guide-layers-and-masks.html">layers and masks guide</a> explains the basics.</p></section>` },
@@ -59,7 +59,7 @@ const CATS: Cat[] = [
     title: "PC & Console Gaming News | Boztik Discover", description: "Daily original summaries of notable gaming releases, industry updates and developer news, linked to the original reporting.",
     h1: "Gaming news worth reading", intro: "Daily 24-hour gaming news summaries in Boztik’s own words, separate from free game giveaways.",
     empty: "No current gaming news summaries are published right now.", extra: "" },
-  { slug: "editors-picks", name: "Editor’s Picks", index: true, feed: true,
+  { slug: "editors-picks", name: "Editor’s Picks", index: false, feed: true,
     title: "Editor’s Picks: Selected Tools and Discoveries | Boztik Discover", description: "Hand-selected tools and discoveries from Boztik, chosen for practical value.",
     h1: "Editor’s picks", intro: "Selected by hand for practical value. A pick is not a paid placement; anything sponsored or affiliate-linked is labelled.",
     empty: "No Editor’s Picks have been published yet.", extra: "" },
@@ -332,7 +332,7 @@ ${aboutDiscover}
 for (const c of CATS) {
   const picks = data.picks.filter((p: any) => c.slug === "editors-picks" ? isPick(p) : p.category === c.slug);
   const trail: [string, string][] = [["Home", "/"], ["Discover", "/discover/"], [c.name, `/discover/${c.slug}/`]];
-  const indexed = c.slug === "editors-picks" ? c.index && approved.size > 0 : c.index;
+  const indexed = c.index;
   if (indexed) sitemap.push([`/discover/${c.slug}/`, c.slug === "free-games" ? "daily" : "weekly"]);
   const initial = c.slug === "free-games" ? `<p class="dc-state">Live offer cards load when current store data is available. You can verify promotions directly with the official stores:</p>${official([["https://store.epicgames.com/en-US/free-games", "Epic Games Store free games"], ["https://store.steampowered.com/search/?maxprice=free&specials=1", "Steam: 100% off specials"]])}` : c.empty ? '<p class="dc-state dc-state--loading">Loading current listings…</p>' : "";
   const live = `<div data-feed="category" data-category="${c.slug}" data-empty="${esc(c.empty)}"${c.empty ? "" : " data-quiet"} aria-live="polite">${initial}</div>`;
@@ -404,6 +404,10 @@ const block = `<!-- discover:start -->\n${sitemap.map(([p, f]) => `  <url><loc>$
 files.set("sitemap.xml", /<!-- discover:start -->[\s\S]*<!-- discover:end -->/.test(current)
   ? current.replace(/<!-- discover:start -->[\s\S]*<!-- discover:end -->/, block)
   : current.replace("  <!-- learning:start -->", `  ${block}\n  <!-- learning:start -->`));
+
+const noindexDiscoverPaths = ["/discover/tech-news/", "/discover/gaming-news/", "/discover/game-deals/", "/discover/software-deals/", "/discover/free-finds/", "/discover/editors-picks/", "/discover/item/"];
+const leakedNoindexPaths = noindexDiscoverPaths.filter((path) => sitemap.some(([entry]) => entry === path));
+if (leakedNoindexPaths.length) throw new Error(`Noindex Discover paths must not enter sitemap.xml: ${leakedNoindexPaths.join(", ")}`);
 
 const stale: string[] = [];
 for (const path of lastmods.finish()) stale.push(`sitemap date ledger: content of ${path} changed without a recorded date`);

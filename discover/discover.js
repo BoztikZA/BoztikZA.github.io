@@ -6,6 +6,29 @@
   var CATS = { "free-games": "Free Games", "software-deals": "Software Deals", "game-deals": "Game Deals", "useful-software": "Useful Software", "free-finds": "Free Finds", "tech-news": "Tech News", "gaming-news": "Gaming News" };
   var VERIFY_LABELS = { verified_publisher: "Verified publisher", verified_open_source: "Verified open-source", unverified_repo: "Unverified GitHub repo", needs_review: "Community project" };
   var now = function () { return Math.floor(Date.now() / 1000); };
+  var REQUEST_TIMEOUT_MS = 10000;
+
+  function fetchJsonWithTimeout(url) {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer;
+    var request = fetch(url, controller ? { signal: controller.signal } : undefined).then(function (response) {
+      if (!response.ok) throw new Error("Discover request failed");
+      return response.json();
+    });
+    var timeout = new Promise(function (_, reject) {
+      timer = setTimeout(function () {
+        if (controller) controller.abort();
+        reject(new Error("Discover request timed out"));
+      }, REQUEST_TIMEOUT_MS);
+    });
+    return Promise.race([request, timeout]).then(function (data) {
+      clearTimeout(timer);
+      return data;
+    }, function (error) {
+      clearTimeout(timer);
+      throw error;
+    });
+  }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -725,7 +748,7 @@
 
   var feeds = document.querySelectorAll("[data-feed]");
   if (feeds.length) {
-    fetch(API).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+    fetchJsonWithTimeout(API).then(function (d) {
       var list = d.items || [];
       renderFeeds(list);
       wireExplorer(list);
