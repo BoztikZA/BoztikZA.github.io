@@ -96,7 +96,7 @@ test("Guide library reading times match the corresponding article metadata", () 
 });
 test("AdSense loader is absent from legal, contact, support, delivery and guide-directory pages", () => {
   for (const page of ["privacy.html","terms.html","contact.html","support.html","deliver.html","guides.html"]) {
-    assert.doesNotMatch(read(page), /pagead\\.googlesyndication\\.com\\/pagead\\/js\\/adsbygoogle\\.js/i, page + ": this page should not load AdSense");
+    assert.equal(read(page).includes("pagead.googlesyndication.com/pagead/js/adsbygoogle.js"), false, page + ": this page should not load AdSense");
   }
 });
 test("weekly Spotlight is counted; private learning pages are not", () => {
