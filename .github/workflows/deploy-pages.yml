@@ -93,8 +93,8 @@ jobs:
             exit 1
           fi
 
-          # Every public URL in the sitemap must carry the AdSense loader so
-          # Auto ads can be configured consistently from the AdSense account.
+          # Require the AdSense loader only on pages intended to carry ads.
+          # Learning content and legal, navigation or transactional pages are deliberately ad-free.
           python3 - <<'PY'
           import os
           import xml.etree.ElementTree as ET
@@ -106,15 +106,24 @@ jobs:
           if not urls:
               raise SystemExit("::error::The sitemap contains no page URLs.")
 
+          ad_free_paths = {
+              "/guides.html",
+              "/deliver.html",
+              "/support.html",
+              "/contact.html",
+              "/privacy.html",
+              "/terms.html",
+          }
+          loader = "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3739684241868984"
           missing = []
+          unexpected = []
+          checked_ads = 0
           for url in urls:
               parsed = urlparse(url)
               if parsed.netloc not in {"www.boztik.com", "boztik.com"}:
                   continue
               path = unquote(parsed.path or "/")
-              # The Boztik Learning Hub is deliberately ad-free (lessons and exams are distraction-free), so its
-              # pages must be staged but are exempt from the AdSense loader requirement.
-              ad_exempt = path.startswith("/learning/")
+              ad_exempt = path.startswith("/learning/") or path in ad_free_paths
               if path.endswith("/"):
                   path += "index.html"
               elif not os.path.splitext(path)[1]:
@@ -125,11 +134,17 @@ jobs:
                   continue
               with open(file_path, encoding="utf-8") as handle:
                   html = handle.read()
-              if not ad_exempt and "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3739684241868984" not in html:
-                  missing.append(f"{url} (missing AdSense loader)")
-          if missing:
-              raise SystemExit("::error::AdSense code coverage failed:\\n" + "\\n".join(missing))
-          print(f"AdSense loader present on all {len(urls)} sitemap URL(s).")
+              has_loader = loader in html
+              if ad_exempt and has_loader:
+                  unexpected.append(f"{url} (unexpected AdSense loader on an ad-free page)")
+              elif not ad_exempt:
+                  checked_ads += 1
+                  if not has_loader:
+                      missing.append(f"{url} (missing AdSense loader on an ad-eligible page)")
+          if missing or unexpected:
+              errors = missing + unexpected
+              raise SystemExit("::error::AdSense page classification failed:\\n" + "\\n".join(errors))
+          print(f"AdSense loader verified on {checked_ads} ad-eligible sitemap URL(s); {len(urls) - checked_ads} ad-free URL(s) verified without it.")
           PY
 
           if ! grep -Fq 'Sitemap: https://www.boztik.com/sitemap.xml' _site/robots.txt; then
