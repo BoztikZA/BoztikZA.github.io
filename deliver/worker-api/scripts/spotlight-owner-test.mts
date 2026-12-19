@@ -250,6 +250,24 @@ await test("information requests cannot be made on a declined application", asyn
   assert.equal(r.status, 409);
 });
 
+await test("owner status reflects listing expiry even before the scheduled archive cleanup runs", async () => {
+  const current = Math.floor(Date.now() / 1000);
+  sqlite.prepare(
+    "UPDATE spotlight_profiles SET status='published',application_status='published',published_at=?,listing_expires_at=?,featured_until=? WHERE id=?",
+  ).run(current - 86400, current - 1, current + 3600, idA);
+
+  const expired = (await owner(tokenA)).data.application;
+  assert.equal(expired.stage, "expired", "an elapsed listing must not still be presented as live");
+  assert.equal(expired.public_url, null, "expired listings must not expose a live-profile link");
+  assert.equal(expired.listing_expires_at, null, "expired listing dates are not presented as active");
+  assert.equal(expired.featured_until, null, "expired listings cannot retain featured status in the owner view");
+
+  sqlite.prepare("UPDATE spotlight_profiles SET listing_expires_at=NULL WHERE id=?").run(idA);
+  const nonExpiring = (await owner(tokenA)).data.application;
+  assert.equal(nonExpiring.stage, "live", "NULL expiry remains a valid non-expiring listing");
+  assert.ok(nonExpiring.public_url, "non-expiring published listings retain their public link");
+});
+
 await test("public profile DTO never carries private application data", async () => {
   const dto = publicDto({ ...row(idA), status: "published", application_status: "approved" }, []);
   const text = JSON.stringify(dto);

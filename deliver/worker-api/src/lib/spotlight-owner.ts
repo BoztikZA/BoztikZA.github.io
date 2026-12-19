@@ -38,8 +38,13 @@ export function awaitingApplicant(row: { info_requested_at?: unknown; info_respo
   return requested > 0 && Number(row.info_responded_at || 0) < requested;
 }
 
-export function ownerStage(row: any): OwnerStage {
-  if (row.status === "published" && row.application_status !== "declined" && row.application_status !== "expired") return "live";
+export function ownerStage(row: any, nowSeconds = Math.floor(Date.now() / 1000)): OwnerStage {
+  if (row.status === "published" && row.application_status !== "declined" && row.application_status !== "expired") {
+    // Listing visibility is enforced by expiry-aware public queries. Keep the private applicant status
+    // consistent even when the scheduled cleanup has not yet archived the expired row.
+    if (row.listing_expires_at == null || Number(row.listing_expires_at) > nowSeconds) return "live";
+    return "expired";
+  }
   switch (row.application_status) {
     case "declined": return "declined";
     case "expired": return "expired";
@@ -52,7 +57,7 @@ export function ownerStage(row: any): OwnerStage {
 
 /** What the applicant may see. Deliberately excludes the contact email, review_unread, admin notes and ids. */
 export function ownerDto(row: any, nowSeconds: number) {
-  const stage = ownerStage(row);
+  const stage = ownerStage(row, nowSeconds);
   return {
     display_name: row.display_name,
     stage,
