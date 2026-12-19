@@ -29,6 +29,36 @@ const PAGE_VIEW_EVENT_CLEANUP_BATCH_SIZE = 1000;
 const PAGE_VIEW_EVENT_CLEANUP_MAX_BATCHES = 5;
 const TRAFFIC_SOURCE_RETENTION_SECONDS = 90 * 24 * 60 * 60;
 
+const SPOTLIGHT_ENGAGEMENT_EVENT_RETENTION_SECONDS = 90 * 24 * 60 * 60;
+
+/**
+ * Keep player-start/completion idempotency keys for 90 days, matching the
+ * other Spotlight event ledgers. The created_at index bounds each delete;
+ * the per-run cap lets hourly maintenance catch up without an unbounded write.
+ */
+export async function cleanupSpotlightEngagementEvents(env: Env, timestamp = nowSec()): Promise<number> {
+  const cutoff = timestamp - SPOTLIGHT_ENGAGEMENT_EVENT_RETENTION_SECONDS;
+  let deleted = 0;
+
+  for (let batch = 0; batch < PAGE_VIEW_EVENT_CLEANUP_MAX_BATCHES; batch += 1) {
+    const result = await env.DB.prepare(
+      `DELETE FROM spotlight_engagement_events
+        WHERE rowid IN (
+          SELECT rowid FROM spotlight_engagement_events
+           WHERE created_at < ?1
+           ORDER BY created_at
+           LIMIT ?2
+        )`,
+    ).bind(cutoff, PAGE_VIEW_EVENT_CLEANUP_BATCH_SIZE).run();
+
+    const changes = result.meta.changes ?? 0;
+    deleted += changes;
+    if (changes < PAGE_VIEW_EVENT_CLEANUP_BATCH_SIZE) break;
+  }
+
+  return deleted;
+}
+
 /**
  * Remove only individual public website page-flow events older than 90 days.
  * The timestamp index bounds each delete; the per-run cap lets later cron

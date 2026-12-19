@@ -9,7 +9,7 @@ const bundle = await build({
   format: "esm",
   write: false,
 });
-const { cleanupPageViewEvents, runMaintenance } = await import(
+const { cleanupPageViewEvents, cleanupSpotlightEngagementEvents, runMaintenance } = await import(
   `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString("base64")}`
 );
 const analyticsBundle = await build({
@@ -105,6 +105,11 @@ const createDatabase = () => {
     );
     CREATE INDEX idx_page_session_events_seen_at ON page_session_events(seen_at);
     CREATE INDEX idx_page_session_events_page ON page_session_events(page, seen_at);
+    CREATE TABLE spotlight_engagement_events (
+      event_id TEXT PRIMARY KEY,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX idx_spotlight_engagement_created ON spotlight_engagement_events(created_at);
     CREATE TABLE traffic_source_visits (
       session_id TEXT PRIMARY KEY,
       seen_at INTEGER NOT NULL,
@@ -184,6 +189,20 @@ try {
   const plan = db.prepare("EXPLAIN QUERY PLAN SELECT rowid FROM page_session_events WHERE seen_at < ? ORDER BY seen_at LIMIT ?").all(cutoff, BATCH_SIZE);
   assert.ok(plan.some((row) => String(row.detail).includes("idx_page_session_events_seen_at")));
   log("timestamp range uses the existing seen_at index");
+
+  const engagementCutoff = now - RETENTION_SECONDS;
+  const insertEngagement = db.prepare("INSERT INTO spotlight_engagement_events (event_id, created_at) VALUES (?, ?)");
+  insertEngagement.run("old-event", engagementCutoff - 1);
+  insertEngagement.run("boundary-event", engagementCutoff);
+  insertEngagement.run("recent-event", engagementCutoff + 1);
+  assert.equal(await cleanupSpotlightEngagementEvents({ DB: d1 }, now), 1);
+  assert.equal(count(db, "spotlight_engagement_events"), 2);
+  assert.equal(Number(db.prepare("SELECT COUNT(*) AS count FROM spotlight_engagement_events WHERE event_id = ?").get("boundary-event").count), 1);
+  log("Spotlight player idempotency records older than 90 days are removed; boundary and recent records remain");
+  const engagementPlan = db.prepare("EXPLAIN QUERY PLAN SELECT rowid FROM spotlight_engagement_events WHERE created_at < ? ORDER BY created_at LIMIT ?").all(engagementCutoff, BATCH_SIZE);
+  assert.ok(engagementPlan.some((row) => String(row.detail).includes("idx_spotlight_engagement_created")));
+  log("Spotlight engagement cleanup uses its existing created_at index");
+
   db.close();
 
   console.log("bounded batches");
@@ -199,6 +218,17 @@ try {
   assert.equal(await cleanupPageViewEvents({ DB: batchD1 }), BATCH_SIZE);
   assert.equal(count(batchDb, "page_session_events"), 0);
   log("each invocation is capped at five 1,000-row deletes; later runs catch up");
+
+  const insertOldEngagement = batchDb.prepare("INSERT INTO spotlight_engagement_events (event_id, created_at) VALUES (?, ?)");
+  for (let i = 0; i < BATCH_SIZE * (MAX_BATCHES + 1); i += 1) {
+    insertOldEngagement.run(`engagement-${i}`, cutoff - 1);
+  }
+  assert.equal(await cleanupSpotlightEngagementEvents({ DB: batchD1 }, now), BATCH_SIZE * MAX_BATCHES);
+  assert.equal(count(batchDb, "spotlight_engagement_events"), BATCH_SIZE);
+  assert.equal(await cleanupSpotlightEngagementEvents({ DB: batchD1 }, now), BATCH_SIZE);
+  assert.equal(count(batchDb, "spotlight_engagement_events"), 0);
+  log("Spotlight engagement cleanup is capped at five 1,000-row batches and safely catches up on later hourly runs");
+
   batchDb.close();
 
   console.log("scheduled failure isolation");

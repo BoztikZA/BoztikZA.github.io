@@ -1,5 +1,5 @@
 import type { Env } from "./types";
-import { rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
+import { cleanupSpotlightEngagementEvents, rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
 import { runDiscoverTick } from "./lib/discover-collect";
 import { computeUsage } from "./learning/usage";
 
@@ -79,6 +79,11 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     // Keep idempotency records bounded; daily aggregate metrics remain for reporting.
     const cutoff = Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
     const submissionLimitCutoff = Math.floor(Date.now() / 1000) - 24 * 60 * 60;
+    try {
+      const deleted = await cleanupSpotlightEngagementEvents(env);
+      if (deleted) console.log("Spotlight engagement idempotency records expired", deleted);
+    } catch (error) { console.error("Spotlight engagement retention failed", error); }
+
     try {
       await env.DB.batch([
         env.DB.prepare("DELETE FROM spotlight_events WHERE created_at < ?").bind(cutoff),
