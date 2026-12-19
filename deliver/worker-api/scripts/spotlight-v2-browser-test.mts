@@ -57,7 +57,10 @@ function seed(over: Record<string, unknown>) {
 }
 for (let i = 0; i < 6; i += 1) seed({});                                                    // 1..6 plain published
 const candA = seed({ display_name: "Candidate Alpha", editorial_opt_in: 1, editorial_status: "candidate", editorial_category: "creator", editorial_story: story, editorial_image_key: "spotlight/aaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbb", editorial_image_content_type: "image/png", editorial_consent_at: t0 });
-const candB = seed({ display_name: "Candidate Beta", editorial_opt_in: 1, editorial_status: "approved", editorial_category: "startup", editorial_story: story });
+const candB = seed({
+  display_name: "Candidate Beta", editorial_opt_in: 1, editorial_status: "approved", editorial_category: "startup", editorial_story: story,
+  website_url: "https://candidate-beta.example/", download_links: JSON.stringify([{ type: "generic", url: "https://candidate-beta.example/download" }]),
+});
 seed({ display_name: "Expired Gamma", status: "archived", application_status: "expired", archived_at: t0 - 100, redacted_at: t0 - 50, contact_email: "" });
 store.set("spotlight/aaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbb", new Uint8Array(PNG));
 
@@ -246,10 +249,25 @@ await test("weekly manager: a second draft can be created for another week and c
   assert.equal(row("SELECT COUNT(*) c FROM spotlight_weekly WHERE status='published'").c, 1);
 });
 
-await test("weekly analytics: counters count real events once each, bots ignored", async () => {
+await test("weekly analytics: real destinations count; bots, privacy opt-outs and admin previews are excluded", async () => {
   const slug = row("SELECT slug FROM spotlight_weekly WHERE status='published'").slug;
-  const post = (type: string, ua = "Mozilla/5.0 Chrome") => fetch(`http://localhost:8787/api/public/spotlight/weekly/${slug}/event`, { method: "POST", headers: { "Content-Type": "application/json", Origin: `http://localhost:${STATIC_PORT}`, "User-Agent": ua }, body: JSON.stringify({ type }) });
-  await post("view"); await post("view"); await post("website"); await post("download"); await post("view", "Googlebot/2.1");
+  const adminToken = JSON.parse(await page.evaluate(() => localStorage.getItem("boztik-deliver-session-v3")!)).token;
+  const post = (type: string, ua = "Mozilla/5.0 Chrome", extra: Record<string, string> = {}) => fetch(
+    `http://localhost:8787/api/public/spotlight/weekly/${slug}/event`,
+    { method: "POST", headers: { "Content-Type": "application/json", Origin: `http://localhost:${STATIC_PORT}`, "User-Agent": ua, ...extra }, body: JSON.stringify({ type }) },
+  );
+  await post("view"); await post("view"); await post("website"); await post("download");
+  await post("view", "Googlebot/2.1");
+  await post("view", "Mozilla/5.0", { DNT: "1" });
+  await post("view", "Mozilla/5.0", { "Sec-GPC": "1" });
+  await post("view", "Mozilla/5.0", { Authorization: "Bearer " + adminToken });
+
+  db.raw.prepare("UPDATE spotlight_weekly SET website_url=NULL,download_links=NULL WHERE status='published'").run();
+  const noWebsite = await post("website");
+  assert.equal((await noWebsite.json() as any).counted, false);
+  const noDownload = await post("download");
+  assert.equal((await noDownload.json() as any).counted, false);
+
   await page.click('#sp-v2-manager [data-tab="weekly"]'); await page.click('#sp-v2-manager [data-tab="analytics"]');
   await page.click('#sp-v2-analytics-body [data-act="analytics"]');
   await page.waitForFunction(() => /Views 2 · Website clicks 1 · Download clicks 1/.test(document.querySelector(".sp-v2-stats")?.textContent || ""));
