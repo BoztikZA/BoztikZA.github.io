@@ -96,7 +96,11 @@ export async function handleSpotlightV2Public(request: Request, seg: string[], e
     requireJson(request);
     const body = await readJson(request, 512);
     const column = body.type === "view" ? "views" : body.type === "website" ? "website_clicks" : body.type === "download" ? "download_clicks" : null;
+    const eventId = typeof body.event_id === "string" ? body.event_id.trim() : "";
     if (!column) throw new HttpError(422, "invalid_event", "Unknown event type.");
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(eventId)) {
+      throw new HttpError(422, "invalid_event_id", "A valid event ID is required.");
+    }
     if (await analyticsExclusion(request, env)) return json({ ok: true, counted: false }, 200, NO_STORE);
     const t = nowSec();
     const row = await env.DB.prepare(
@@ -106,11 +110,18 @@ export async function handleSpotlightV2Public(request: Request, seg: string[], e
     if (body.type === "website" && !safeSpotlightWebsiteUrl(row.website_url)) return json({ ok: true, counted: false }, 200, NO_STORE);
     if (body.type === "download" && normalizeDownloadLinks(row.download_links).length === 0) return json({ ok: true, counted: false }, 200, NO_STORE);
     const day = new Date((t + 7200) * 1000).toISOString().slice(0, 10);
-    await env.DB.prepare(
-      `INSERT INTO spotlight_weekly_daily(weekly_id,day,${column}) VALUES(?,?,1)
-       ON CONFLICT(weekly_id,day) DO UPDATE SET ${column}=${column}+1`,
-    ).bind(row.id, day).run();
-    return json({ ok: true, counted: true }, 200, NO_STORE);
+    // The unique event record and aggregate increment run in one D1 batch. A retried
+    // beacon with the same ID is acknowledged but cannot inflate the weekly counters.
+    const results = await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO spotlight_weekly_events(event_id,weekly_id,event_type,created_at) VALUES(?,?,?,?)")
+        .bind(eventId, row.id, body.type, t),
+      env.DB.prepare(
+        `INSERT INTO spotlight_weekly_daily(weekly_id,day,${column})
+         SELECT ?,?,1 WHERE changes()>0
+         ON CONFLICT(weekly_id,day) DO UPDATE SET ${column}=${column}+1`,
+      ).bind(row.id, day),
+    ]);
+    return json({ ok: true, counted: (results[0]?.meta.changes || 0) > 0 }, 200, NO_STORE);
   }
   return null;
 }
