@@ -69,5 +69,10 @@ test("no sitemap date is in the future", () => {
   for (const m of read("sitemap.xml").matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) assert.ok(m[1]! <= today, `future lastmod ${m[1]}`);
 });
 
+test("Learning Hub publisher commits the sitemap lastmod ledger with generated pages", () => {
+  const workflow = read(".github/workflows/learning-hub-quality.yml");
+  assert.match(workflow, /git add[^\n]*deliver\/worker-api\/scripts\/data\/sitemap-lastmod\.json/);
+});
+
 rmSync(dir, { recursive: true, force: true });
 console.log(`${passed} passed, 0 failed`);
