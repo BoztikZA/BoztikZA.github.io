@@ -181,6 +181,21 @@ await test("public profile and share routes fetch only the fields required by th
   assertPublicProjection(d1.queries);
 });
 
+await test("public directory and gallery queries select only fields consumed by public rendering", async () => {
+  d1.queries.length = 0;
+  const listed = await pub("");
+  assert.equal(listed.status, 200);
+  const profileQuery = d1.queries.find(sql => /FROM spotlight_profiles/i.test(sql));
+  assert.ok(profileQuery, "directory profile query should run");
+  assert.match(profileQuery!, /SELECT id,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at,published_at FROM spotlight_profiles/i);
+  assert.doesNotMatch(profileQuery!, /\bimage_size\b|\bimage_content_type\b/i, "directory must not fetch unused image metadata");
+
+  const galleryQuery = d1.queries.find(sql => /FROM spotlight_gallery_images/i.test(sql));
+  assert.ok(galleryQuery, "gallery query should run");
+  assert.match(galleryQuery!, /SELECT profile_id,position\s+FROM spotlight_gallery_images/i);
+  assert.doesNotMatch(galleryQuery!, /\bimage_key\b|\bimage_size\b|\bimage_content_type\b/i, "public DTO uses gallery positions, not stored object metadata");
+});
+
 await test("the featured profile carries its media in the public response", async () => {
   const featured = await admin("profile/" + pendingId, "PATCH", { featured: true });
   assert.equal(featured.status, 200);
