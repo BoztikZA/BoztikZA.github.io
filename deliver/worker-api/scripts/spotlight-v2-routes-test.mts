@@ -228,6 +228,32 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal((await admin("PATCH", `weekly/${id}`, { headline: "changed" })).status, 409);
 });
 
+await test("public weekly current, slug and archive reads select only public DTO fields", async () => {
+  const weeklySql: string[] = [];
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = ((sql: string) => {
+    if (sql.includes("FROM spotlight_weekly") && sql.trimStart().toUpperCase().startsWith("SELECT")) weeklySql.push(sql);
+    return originalPrepare(sql);
+  }) as typeof db.prepare;
+  try {
+    const current = await j(await pub("GET", "weekly"));
+    assert.ok(current.current?.slug, "current weekly feature remains available");
+    await pub("GET", "weekly/" + current.current.slug);
+    await pub("GET", "weekly/archive");
+  } finally {
+    db.prepare = originalPrepare;
+  }
+  assert.equal(weeklySql.length, 4, "current route, archive route and slug route use the expected bounded reads");
+  const expected = "selectid,slug,category,week_start,display_name,tagline,headline,intro,article,editorial_image_key,main_image_key,website_url,social_links,download_links,published_at,starts_at,ends_at,statusfromspotlight_weekly";
+  for (const sql of weeklySql) {
+    const normalized = sql.replaceAll(/\s/g, "").toLowerCase();
+    assert.ok(normalized.startsWith(expected), "public weekly query uses only the weekly public DTO projection");
+    for (const privateField of ["profile_id", "applicant_approved_at", "applicant_approval_note", "created_by", "updated_by"]) {
+      assert.equal(normalized.includes(privateField), false, `public weekly query excludes ${privateField}`);
+    }
+  }
+});
+
 await test("weekly approval, scheduling and manual publishing recheck the source listing expiry", async () => {
   const winner = addProfile();
   const week = addWeeks(weekStartDate(t0), 1);

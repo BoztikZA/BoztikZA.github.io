@@ -145,20 +145,20 @@ export function weeklyAdminDto(row: any) {
 export async function currentWeekly(env: Env): Promise<any | null> {
   const t = nowSec();
   const row = await env.DB.prepare(
-    "SELECT * FROM spotlight_weekly WHERE status='published' AND (ends_at IS NULL OR ends_at>?) ORDER BY starts_at DESC LIMIT 1",
+    "SELECT id,slug,category,week_start,display_name,tagline,headline,intro,article,editorial_image_key,main_image_key,website_url,social_links,download_links,published_at,starts_at,ends_at,status FROM spotlight_weekly WHERE status='published' AND (ends_at IS NULL OR ends_at>?) ORDER BY starts_at DESC LIMIT 1",
   ).bind(t).first<any>();
   return row ? weeklyPublicDto(row) : null;
 }
 
 export async function weeklyBySlug(env: Env, slug: string): Promise<any | null> {
   if (!/^[a-z0-9-]{3,120}$/.test(slug)) return null;
-  const row = await env.DB.prepare("SELECT * FROM spotlight_weekly WHERE slug=? AND status IN ('published','archived')").bind(slug).first<any>();
+  const row = await env.DB.prepare("SELECT id,slug,category,week_start,display_name,tagline,headline,intro,article,editorial_image_key,main_image_key,website_url,social_links,download_links,published_at,starts_at,ends_at,status FROM spotlight_weekly WHERE slug=? AND status IN ('published','archived')").bind(slug).first<any>();
   return row ? weeklyPublicDto(row) : null;
 }
 
 export async function weeklyArchive(env: Env, limit = 24, beforeStart?: string | null): Promise<any[]> {
   const rows = await env.DB.prepare(
-    `SELECT * FROM spotlight_weekly
+    `SELECT id,slug,category,week_start,display_name,tagline,headline,intro,article,editorial_image_key,main_image_key,website_url,social_links,download_links,published_at,starts_at,ends_at,status FROM spotlight_weekly
       WHERE (status='archived' OR (status='published' AND ends_at IS NOT NULL AND ends_at<=?))
         ${beforeStart ? "AND week_start<?" : ""}
       ORDER BY week_start DESC LIMIT ?`,
