@@ -386,21 +386,21 @@
                   "Favourite team plus a year is extremely common"
                 ],
                 [
-                  "copper lantern harbour sprint",
+                  "A unique passphrase generated privately for this account",
                   "Strong",
-                  "Four unrelated words, long, and easy to picture"
+                  "Several unrelated words selected privately; never reuse a published example"
                 ]
               ]
             },
             {
               "type": "p",
-              "text": "The word **random** matters. A line from your favourite song or the names of your children is not random, because someone who knows you, or reads your social media, might guess it. Pick words with no link to your life. A password manager can generate them for you, or you can choose words by chance, for example by opening a dictionary at several different pages."
+              "text": "The word **random** matters. A line from your favourite song or the names of your children is not random, because someone who knows you, or reads your social media, might guess it. Pick words with no link to your life. A password manager can generate them for you, or you can choose words by chance. Never copy a password or passphrase shown in a lesson, article or website: public examples are not secrets."
             },
             {
               "type": "callout",
               "tone": "key",
               "title": "A durable rule of thumb",
-              "text": "Aim for at least 14 characters, or four or more random words. Longer is better still, especially for your email and your password manager. Exact advice shifts over the years, but 'long and unpredictable' stays true."
+              "text": "For a password-only account, aim for at least 15 characters and make the password unique. NIST Special Publication 800-63B Revision 4 (2025) requires verifiers to set a 15-character minimum for single-factor passwords; when a password is used only as part of multi-factor authentication, the verifier may allow a minimum of eight. This is a technical standard for services, not a guarantee that every website follows it. A longer, randomly generated passphrase is fine. Length and uniqueness matter more than predictable symbol swaps."
             },
             {
               "type": "callout",
@@ -410,7 +410,7 @@
             },
             {
               "type": "p",
-              "text": "You do not need to change passwords on a calendar just to change them. Constant forced changes push people toward weaker, predictable tweaks like Summer1, Summer2. Change a password when there is a reason: a breach, a suspicion, or you shared it with someone."
+              "text": "You do not need to change passwords on a calendar just to change them. Current NIST guidance does not recommend routine forced password changes, because they can push people toward predictable tweaks such as Summer1, Summer2. Change a password when there is evidence or a reasonable suspicion of compromise, or when you have shared it."
             },
             {
               "type": "check",
@@ -420,13 +420,13 @@
               "options": [
                 "Summer2025!",
                 "J0hannesburg#1",
-                "slate umbrella fennel quarry tulip",
+                "A unique passphrase generated privately by a password manager",
                 "Password123456"
               ],
               "correct": [
                 2
               ],
-              "explain": "Several unrelated words make a long, unpredictable passphrase. The others rely on common words and predictable decorations."
+              "explain": "A unique, randomly generated passphrase is difficult to guess and is not reused elsewhere. Never copy a password example published in a lesson or article."
             }
           ]
         },
@@ -713,7 +713,7 @@
             },
             {
               "type": "p",
-              "text": "**Hardware security keys** are small physical devices you plug in or tap. They are the strongest option against phishing, because the key checks the real website address and will not respond to a fake one. The trade-offs are cost, the need to carry one, and the fact that not every service supports them. Buy two, keep one safe as a spare."
+              "text": "**Hardware security keys** are small physical devices you plug in or tap. FIDO/WebAuthn security keys are designed to resist phishing because authentication is bound to the genuine website, not a lookalike page. They are a strong choice for high-value accounts. The trade-offs are cost, the need to carry one, and the fact that not every service supports them. Where possible, register a spare key and keep it somewhere safe."
             },
             {
               "type": "table",
@@ -740,14 +740,14 @@
                   "Prompt fatigue can lead to a mistaken approval"
                 ],
                 [
-                  "Hardware key",
-                  "Resists phishing; very strong",
+                  "Hardware key (FIDO/WebAuthn)",
+                  "Phishing-resistant; strong protection against fake sign-in sites",
                   "Costs money; needs a spare; support varies"
                 ],
                 [
-                  "Passkey",
-                  "No password to steal; tied to the real site",
-                  "Support still growing; protect the device that holds it"
+                  "Passkey (FIDO/WebAuthn)",
+                  "Phishing-resistant; no password to type; bound to the genuine site",
+                  "Protect the device and the account used to sync or recover it; support varies"
                 ]
               ]
             },
@@ -755,7 +755,7 @@
               "type": "callout",
               "tone": "tip",
               "title": "How to decide",
-              "text": "For your email, banking and password manager, choose the strongest option offered, ideally an authenticator app, a hardware key or a passkey. For everything else, SMS is better than leaving the account on a password alone."
+              "text": "For your email, banking and password manager, prefer a passkey or FIDO security key where the service supports it: these are phishing-resistant methods. If neither is available, use an authenticator app or a number-matching push method, while remembering that one-time codes and push approvals can still be phished or manipulated. Treat SMS as a last-resort option when stronger methods are unavailable; it is still better than using a password alone."
             },
             {
               "type": "callout",
@@ -777,7 +777,7 @@
               "correct": [
                 1
               ],
-              "explain": "A hardware key verifies the genuine site, so a lookalike page cannot get a valid response from it."
+              "explain": "FIDO/WebAuthn authentication is bound to the genuine site, so a lookalike page cannot obtain a valid response. Passkeys use the same phishing-resistant approach."
             },
             {
               "type": "check",
