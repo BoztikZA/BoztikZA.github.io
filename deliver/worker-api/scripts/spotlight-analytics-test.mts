@@ -52,6 +52,11 @@ function seed(id: string, slug: string, opts: { status?: string; featured?: bool
 const ownerToken = (c: string) => c.repeat(43);
 const { hashOwnerToken } = await import("../src/lib/spotlight-owner.ts");
 seed(ID_A, "a", { featured: true, token: await hashOwnerToken(ownerToken("A")) });
+sqlite.prepare("UPDATE spotlight_profiles SET website_url=?,social_links=?,video_metadata=?,download_links=? WHERE id=?").run(
+  "https://example.com/", JSON.stringify({ instagram: "https://www.instagram.com/example" }),
+  JSON.stringify({ platform: "youtube", id: "dQw4w9WgXcQ", kind: "video", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }),
+  JSON.stringify([{ type: "generic", url: "https://example.com/download" }]), ID_A,
+);
 seed(ID_B, "b", { featured: true, token: await hashOwnerToken(ownerToken("B")) });
 seed(ID_PENDING, "pending", { status: "pending", published: false, token: await hashOwnerToken(ownerToken("C")) });
 seed(ID_PLAIN, "plain", { featured: false });
@@ -91,10 +96,42 @@ await test("a view without a source is bucketed as direct; unknown sources are r
   assert.equal((await ev({ event_id: eid(), profile_id: ID_A, type: "view", visitor_id: uuid(), source: "http://evil.example/x" })).status, 422);
 });
 
-await test("clicks are split by destination type while outbound_clicks stays the total", async () => {
-  for (const target of ["website", "website", "social", "media", "other", undefined]) await ev({ event_id: eid(), profile_id: ID_A, type: "click", target });
-  const m = metrics(ID_A);
-  assert.equal(m.outbound_clicks, 6); assert.equal(m.website_clicks, 2); assert.equal(m.social_clicks, 1); assert.equal(m.media_clicks, 1);
+await test("click categories require a valid destination on the profile; client-supplied targets cannot spoof them", async () => {
+  // Legacy target-only requests still count as outbound clicks, but cannot assign a destination category.
+  for (const target of ["website", "website", "social", "media", "other", undefined]) {
+    await ev({ event_id: eid(), profile_id: ID_A, type: "click", target });
+  }
+  let m = metrics(ID_A);
+  assert.equal(m.outbound_clicks, 6);
+  assert.equal(m.website_clicks, 0);
+  assert.equal(m.social_clicks, 0);
+  assert.equal(m.media_clicks, 0);
+
+  // A validated link key wins over a contradictory client target.
+  await ev({ event_id: eid(), profile_id: ID_A, type: "click", target: "social", link: "website" });
+  await ev({ event_id: eid(), profile_id: ID_A, type: "click", target: "website", link: "social:instagram" });
+  await ev({ event_id: eid(), profile_id: ID_A, type: "click", target: "website", link: "media:youtube" });
+  await ev({ event_id: eid(), profile_id: ID_A, type: "click", target: "media", link: "download:generic" });
+  m = metrics(ID_A);
+  assert.equal(m.outbound_clicks, 10);
+  assert.equal(m.website_clicks, 1);
+  assert.equal(m.social_clicks, 1);
+  assert.equal(m.media_clicks, 1);
+
+  // Legacy unsafe destinations are not considered valid even if a caller knows their key.
+  sqlite.prepare("UPDATE spotlight_profiles SET website_url=?,social_links=? WHERE id=?").run(
+    "javascript:alert(1)", JSON.stringify({ instagram: "https://instagram.com.evil.example/profile" }), ID_A,
+  );
+  await ev({ event_id: eid(), profile_id: ID_A, type: "click", target: "website", link: "website" });
+  await ev({ event_id: eid(), profile_id: ID_A, type: "click", target: "social", link: "social:instagram" });
+  m = metrics(ID_A);
+  assert.equal(m.outbound_clicks, 12, "unclassified click events remain in the total");
+  assert.equal(m.website_clicks, 1, "unsafe legacy website is not attributed");
+  assert.equal(m.social_clicks, 1, "lookalike social host is not attributed");
+  assert.equal(m.media_clicks, 1);
+
+  const links = Object.fromEntries((sqlite.prepare("SELECT link_key,clicks FROM spotlight_link_daily WHERE profile_id=?").all(ID_A) as any[]).map(row => [row.link_key, row.clicks]));
+  assert.deepEqual(links, { website: 1, "social:instagram": 1, "media:youtube": 1, "download:generic": 1 });
   assert.equal((await ev({ event_id: eid(), profile_id: ID_A, type: "click", target: "payload" })).status, 422);
 });
 
@@ -144,7 +181,7 @@ await test("owner analytics: scoped to the token's own profile, full zero-filled
   assert.equal(r.status, 200);
   const a = r.data.analytics;
   assert.equal(a.range_days, 7); assert.equal(a.series.length, 7);
-  assert.equal(a.totals.views, 3); assert.equal(a.totals.link_clicks, 6); assert.equal(a.totals.website_clicks, 2);
+  assert.equal(a.totals.views, 3); assert.equal(a.totals.link_clicks, 12); assert.equal(a.totals.website_clicks, 1); assert.equal(a.totals.social_clicks, 1); assert.equal(a.totals.media_clicks, 1);
   assert.equal(a.totals.player_interactions, 1); assert.equal(a.totals.completed_plays, 1);
   assert.equal(a.sources.find((s: any) => s.source === "search").views, 1);
   assert.equal(a.series.at(-1).views, 3);

@@ -48,8 +48,8 @@ const report = async (q = "?period=30d", id = A) => ((await (await admin(`profil
 await test("totals match the recorded events; admin and bot traffic excluded", async () => {
   const r = await report();
   assert.equal(r.totals.views, 3); assert.equal(r.totals.unique_views, 2); assert.equal(r.totals.outbound_clicks, 8);
-  assert.equal(r.totals.website_clicks, 4); assert.equal(r.totals.social_clicks, 1); assert.equal(r.totals.download_clicks, 1);
-  assert.equal(r.totals.other_clicks, 2, "unlisted destinations stay unclassified");
+  assert.equal(r.totals.website_clicks, 3); assert.equal(r.totals.social_clicks, 1); assert.equal(r.totals.download_clicks, 1);
+  assert.equal(r.totals.other_clicks, 3, "unlisted and target-only destinations stay unclassified");
   assert.equal(r.click_rate, 8 / 3);
 });
 await test("only destinations that exist on the profile become link rows", async () => {
@@ -77,7 +77,7 @@ await test("every format requires an admin session", async () => {
 await test("CSV matches the data, blocks formulas and carries no private fields", async () => {
   const res = await admin(`profile/${A}/report`, "?period=7d&format=csv"); const csv = await res.text();
   assert.match(res.headers.get("Content-Disposition")!, /attachment; filename="boztik-spotlight-slug-a-/);
-  assert.match(csv, /"'=Alpha/); assert.match(csv, /"Total",3,2,0,8,4,1,0,1,2,0,0/);
+  assert.match(csv, /"'=Alpha/); assert.match(csv, /"Total",3,2,0,8,3,1,0,1,3,0,0/);
   for (const secret of ["private-a@", "INTERNAL NOTE", "Beta Secret"]) assert.ok(!csv.includes(secret), secret);
 });
 await test("PDF renders (including non-Latin characters and an empty profile)", async () => {
@@ -101,7 +101,7 @@ await test("before migration 0028 clicks still count and reports say link detail
   const error = console.error; console.error = () => {};
   try { assert.equal((await click("website", "website")).counted, true); } finally { console.error = error; }
   const r = await report();
-  assert.equal(r.link_tracking.available, false); assert.equal(r.totals.outbound_clicks, 9); assert.equal(r.totals.website_clicks, 5);
+  assert.equal(r.link_tracking.available, false); assert.equal(r.totals.outbound_clicks, 9); assert.equal(r.totals.website_clicks, 4);
 });
 await test("browser click description matches the stored destinations", () => {
   const profile = { website_url: "https://alpha.example/", social_links: social, download_links: downloads, song: {}, video: { platform: "youtube" } };

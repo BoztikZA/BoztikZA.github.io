@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 // @ts-ignore browser ES module, no types
 import { adminHeaders, analyticsAllowed, classifySource, clickTarget, newPlayId, parseYouTubeState, trackFeaturedPlayer } from "../../../spotlight/analytics.js";
 
@@ -30,6 +31,13 @@ test("Spotlight analytics respects the site opt-out, DNT and GPC signals", () =>
   assert.equal(analyticsAllowed({ cookie: "", navigator: { doNotTrack: "1" }, window: {} }), false);
   assert.equal(analyticsAllowed({ cookie: "", navigator: {}, window: { doNotTrack: "1" } }), false);
   assert.equal(analyticsAllowed({ cookie: "", navigator: { globalPrivacyControl: true }, window: {} }), false);
+});
+
+test("Spotlight of the Week uses the shared client-side analytics privacy gate", () => {
+  const weeklyClient = readFileSync(new URL("../../../spotlight/weekly/weekly.js", import.meta.url), "utf8");
+  assert.match(weeklyClient, /import\s*\{\s*adminHeaders\s*,\s*analyticsAllowed\s*\}\s*from\s*["']\.\.\/analytics\.js["']/);
+  assert.match(weeklyClient, /if\s*\(!entry\.current\s*\|\|\s*!analyticsAllowed\(\)\)\s*return/);
+  assert.match(weeklyClient, /headers:\s*\{\s*["']Content-Type["']:\s*["']application\/json["']\s*,\s*\.\.\.adminHeaders\(\)\s*\}/);
 });
 
 test("click target comes from the markup that rendered the link", () => {
