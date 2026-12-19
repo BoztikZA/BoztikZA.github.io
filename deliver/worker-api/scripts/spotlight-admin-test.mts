@@ -66,7 +66,7 @@ class AdminDb {
     if (sql.includes("FROM spotlight_email_outbox e")) return { results: [] };
     if (sql.includes("FROM spotlight_gallery_images")) return { results: [] };
     if (sql.includes("FROM spotlight_weekly WHERE profile_id IS NOT NULL")) return { results: [] };
-    if (sql.includes("FROM spotlight_daily_metrics WHERE featured_impressions>0")) {
+    if (sql.includes("FROM spotlight_daily_metrics") && sql.includes("WHERE featured_impressions>0")) {
       this.exposureSql = sql;
       return { results: [] };
     }
