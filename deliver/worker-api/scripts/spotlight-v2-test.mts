@@ -17,6 +17,8 @@ import {
 } from "../src/lib/spotlight-weekly.ts";
 import { redactArchivedProfile, runSpotlightRetention } from "../src/lib/spotlight-retention.ts";
 import { cleanupSpotlightExpiry } from "../src/lib/cleanup.ts";
+import { publicSpotlightSocialLinks, safeSpotlightSocialUrl, safeSpotlightWebsiteUrl } from "../src/lib/spotlight-url-safety.ts";
+import { weeklyPublicDto } from "../src/lib/spotlight-weekly.ts";
 
 class Statement {
   args: unknown[] = [];
@@ -493,6 +495,36 @@ await test("migration 0027 preserved existing outbox rows and defaults new colum
   assert.ok(db.raw.prepare("INSERT INTO spotlight_email_outbox(id,profile_id,kind,next_attempt_at,created_at) VALUES('x',?,'weekly_published',1,1)").run(id));
   assert.throws(() => db.raw.prepare("INSERT INTO spotlight_email_outbox(id,profile_id,kind,next_attempt_at,created_at) VALUES('y',?,'not_a_kind',1,1)").run(id), /CHECK/);
   assert.equal(MAX_FEATURED_SLOTS, 4);
+});
+
+await test("public Spotlight and weekly destinations reject unsafe or mismatched legacy URLs", () => {
+  assert.equal(safeSpotlightWebsiteUrl("https://example.com/work"), "https://example.com/work");
+  assert.equal(safeSpotlightWebsiteUrl("example.com/work"), "https://example.com/work");
+  assert.equal(safeSpotlightWebsiteUrl("javascript:alert(1)"), null);
+  assert.equal(safeSpotlightWebsiteUrl("https://user:pass@example.com"), null);
+  assert.equal(safeSpotlightSocialUrl("instagram", "https://www.instagram.com/creator"), "https://www.instagram.com/creator");
+  assert.equal(safeSpotlightSocialUrl("instagram", "https://instagram.com.evil.example/creator"), null);
+  assert.equal(safeSpotlightSocialUrl("instagram", "javascript:alert(1)"), null);
+  assert.equal(safeSpotlightSocialUrl("unknown", "https://instagram.com/creator"), null);
+  assert.deepEqual(publicSpotlightSocialLinks(JSON.stringify({
+    instagram: "https://instagram.com/creator",
+    youtube: "https://youtube.com/@creator",
+    x: "https://evil.example/creator",
+    unknown: "https://example.com",
+    facebook: "javascript:alert(1)"
+  })), {
+    instagram: "https://instagram.com/creator",
+    youtube: "https://youtube.com/@creator"
+  });
+
+  const dto = weeklyPublicDto({
+    id: "weekly-id", slug: "weekly-slug", category: "creator", week_start: "2026-12-14",
+    display_name: "Creator", website_url: "javascript:alert(1)",
+    social_links: JSON.stringify({ instagram: "https://instagram.com.evil.example/creator", x: "https://x.com/creator" }),
+    article: "[]", download_links: "[]", status: "published", starts_at: 1, ends_at: 9999999999
+  });
+  assert.equal(dto.website_url, null, "weekly public DTO must not expose an unsafe website destination");
+  assert.deepEqual(dto.social_links, { x: "https://x.com/creator" }, "weekly public DTO must validate platform hostnames, not just HTTPS");
 });
 
 console.log(`\nspotlight-v2: ${passed} tests passed`);
