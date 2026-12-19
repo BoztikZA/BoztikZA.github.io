@@ -19,6 +19,42 @@ import {
 
 const nowSec = () => Math.floor(Date.now() / 1000);
 const newId = () => crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+const SOURCE_ELIGIBILITY_SQL = `EXISTS (
+  SELECT 1 FROM spotlight_profiles p
+   WHERE p.id=spotlight_weekly.profile_id
+     AND p.editorial_opt_in=1 AND p.editorial_consent_at IS NOT NULL
+     AND p.editorial_status='approved'
+     AND p.status='published' AND p.application_status IN ('approved','published')
+     AND (p.listing_expires_at IS NULL OR p.listing_expires_at>?)
+)`;
+
+function assertSourceProfileEligible(profile: any, at: number): void {
+  if (!profile || profile.editorial_opt_in !== 1 || !profile.editorial_consent_at) {
+    throw new HttpError(409, "editorial_consent_required", "The applicant's recorded editorial consent is no longer available.");
+  }
+  if (profile.editorial_status !== "approved") {
+    throw new HttpError(409, "candidate_not_approved", "This applicant is no longer approved for editorial consideration.");
+  }
+  if (profile.status !== "published" || !["approved", "published"].includes(String(profile.application_status))) {
+    throw new HttpError(409, "candidate_not_published", "The source Spotlight listing is no longer approved and published.");
+  }
+  if (profile.listing_expires_at != null && Number(profile.listing_expires_at) <= at) {
+    throw new HttpError(409, "listing_expired", "The source Spotlight listing has expired and cannot be selected or published as a weekly feature.");
+  }
+  checkedEditorialStory(profile.editorial_story);
+}
+
+async function requireEligibleSourceProfile(env: Env, profileId: unknown, at: number): Promise<any> {
+  if (typeof profileId !== "string" || !profileId) {
+    throw new HttpError(409, "source_listing_unavailable", "The source Spotlight listing is no longer available.");
+  }
+  const profile = await env.DB.prepare(
+    "SELECT editorial_opt_in,editorial_consent_at,editorial_status,editorial_story,status,application_status,listing_expires_at FROM spotlight_profiles WHERE id=?",
+  ).bind(profileId).first<any>();
+  assertSourceProfileEligible(profile, at);
+  return profile;
+}
+
 
 export const WEEKLY_ORIGIN_IMAGE_BASE = "https://deliver-api.boztik.com/api/public/spotlight/weekly/image/";
 
@@ -152,13 +188,7 @@ export async function selectWeeklyCandidate(env: Env, input: SelectInput): Promi
   if (input.weekStart < currentWeek) throw new HttpError(422, "week_in_past", "You cannot select a candidate for a week that has already ended.");
   const profile = await env.DB.prepare("SELECT * FROM spotlight_profiles WHERE id=?").bind(input.profileId).first<any>();
   if (!profile) throw new HttpError(404, "profile_not_found", "Profile not found.");
-  if (profile.editorial_opt_in !== 1 || !profile.editorial_consent_at) {
-    throw new HttpError(409, "editorial_consent_required", "Confirm recorded applicant editorial consent before selecting this candidate.");
-  }
-  if (profile.editorial_status !== "approved") throw new HttpError(422, "candidate_not_approved", "Approve this applicant for editorial consideration first.");
-  if (profile.status !== "published" || !["approved", "published"].includes(String(profile.application_status))) {
-    throw new HttpError(422, "candidate_not_published", "Only an approved, published listing can be selected.");
-  }
+  assertSourceProfileEligible(profile, nowSec());
   const category = input.category === undefined || input.category === null || input.category === ""
     ? (profile.editorial_category as EditorialCategory | null) ?? suggestedCategory(input.weekStart)
     : input.category;
@@ -246,9 +276,14 @@ export async function recordApplicantApproval(env: Env, id: string, note: unknow
     throw new HttpError(422, "approval_note_required", "Record how and when the applicant approved the final article before confirming approval.");
   }
   const t = nowSec();
+  const row = await env.DB.prepare("SELECT * FROM spotlight_weekly WHERE id=?").bind(id).first<any>();
+  if (!row) throw new HttpError(404, "weekly_not_found", "Weekly feature not found.");
+  if (!["draft", "scheduled"].includes(row.status)) throw new HttpError(409, "weekly_locked", "Approval can only be recorded on a draft or scheduled feature.");
+  await requireEligibleSourceProfile(env, row.profile_id, t);
   const result = await env.DB.prepare(
-    "UPDATE spotlight_weekly SET applicant_approved_at=?,applicant_approval_note=?,updated_at=? WHERE id=? AND status IN ('draft','scheduled')",
-  ).bind(t, approvalNote, t, id).run();
+    `UPDATE spotlight_weekly SET applicant_approved_at=?,applicant_approval_note=?,updated_at=?
+      WHERE id=? AND status IN ('draft','scheduled') AND ${SOURCE_ELIGIBILITY_SQL}`,
+  ).bind(t, approvalNote, t, id, t).run();
   if ((result.meta.changes || 0) !== 1) throw new HttpError(409, "weekly_locked", "Approval can only be recorded on a draft or scheduled feature.");
   return weeklyAdminDto(await env.DB.prepare("SELECT * FROM spotlight_weekly WHERE id=?").bind(id).first<any>());
 }
@@ -266,12 +301,14 @@ export async function scheduleWeekly(env: Env, id: string, at = nowSec()): Promi
   if (!["draft", "scheduled"].includes(row.status)) throw new HttpError(409, "weekly_locked", "Only a draft can be scheduled.");
   assertPublishable(row);
   const t = at;
+  await requireEligibleSourceProfile(env, row.profile_id, t);
   const weekEnd = weekStartEpoch(row.week_start) + WEEK_SECONDS;
   if (weekEnd <= t) throw new HttpError(422, "week_in_past", "That week has already ended.");
   const startsAt = Math.max(weekStartEpoch(row.week_start), t);
   const result = await env.DB.prepare(
-    "UPDATE spotlight_weekly SET status='scheduled',starts_at=?,ends_at=?,updated_at=? WHERE id=? AND status IN ('draft','scheduled') AND applicant_approved_at IS NOT NULL",
-  ).bind(startsAt, weekEnd, t, id).run();
+    `UPDATE spotlight_weekly SET status='scheduled',starts_at=?,ends_at=?,updated_at=?
+      WHERE id=? AND status IN ('draft','scheduled') AND applicant_approved_at IS NOT NULL AND ${SOURCE_ELIGIBILITY_SQL}`,
+  ).bind(startsAt, weekEnd, t, id, t).run();
   if ((result.meta.changes || 0) !== 1) throw new HttpError(409, "weekly_changed", "This feature changed. Refresh and try again.");
   return weeklyAdminDto(await env.DB.prepare("SELECT * FROM spotlight_weekly WHERE id=?").bind(id).first<any>());
 }
@@ -283,11 +320,16 @@ export async function publishWeeklyNow(env: Env, id: string): Promise<any> {
   if (!["draft", "scheduled"].includes(row.status)) throw new HttpError(409, "weekly_locked", "Only a draft or scheduled feature can be published.");
   assertPublishable(row);
   const t = nowSec();
+  await requireEligibleSourceProfile(env, row.profile_id, t);
   const results = await env.DB.batch([
-    env.DB.prepare("UPDATE spotlight_weekly SET status='archived',ends_at=MIN(COALESCE(ends_at,?),?),updated_at=? WHERE status='published' AND id<>?").bind(t, t, t, id),
     env.DB.prepare(
-      "UPDATE spotlight_weekly SET status='published',starts_at=?,ends_at=?,published_at=?,updated_at=? WHERE id=? AND status IN ('draft','scheduled') AND applicant_approved_at IS NOT NULL",
-    ).bind(t, t + WEEK_SECONDS, t, t, id),
+      `UPDATE spotlight_weekly SET status='archived',ends_at=MIN(COALESCE(ends_at,?),?),updated_at=?
+        WHERE status='published' AND id<>? AND ${SOURCE_ELIGIBILITY_SQL}`,
+    ).bind(t, t, t, id, t),
+    env.DB.prepare(
+      `UPDATE spotlight_weekly SET status='published',starts_at=?,ends_at=?,published_at=?,updated_at=?
+        WHERE id=? AND status IN ('draft','scheduled') AND applicant_approved_at IS NOT NULL AND ${SOURCE_ELIGIBILITY_SQL}`,
+    ).bind(t, t + WEEK_SECONDS, t, t, id, t),
   ]);
   if ((results[1]?.meta.changes || 0) !== 1) throw new HttpError(409, "weekly_changed", "This feature changed. Refresh and try again.");
   return weeklyAdminDto(await env.DB.prepare("SELECT * FROM spotlight_weekly WHERE id=?").bind(id).first<any>());
@@ -321,16 +363,32 @@ export async function runWeeklyTransition(env: Env, at = nowSec()): Promise<Week
   ).bind(at, at).run();
   report.returned_to_draft = missed.meta.changes || 0;
   // 3. Publish the due scheduled entry (latest start wins when several are due). Requires recorded applicant approval.
+  // A scheduled candidate may expire or otherwise become ineligible while waiting for its publication week.
+  // Return such entries to draft; never publish a stale snapshot after its source listing is no longer eligible.
+  const invalidDue = await env.DB.prepare(
+    `UPDATE spotlight_weekly SET status='draft',starts_at=NULL,ends_at=NULL,updated_at=?
+      WHERE status='scheduled' AND starts_at<=? AND ends_at>?
+        AND (applicant_approved_at IS NULL OR NOT ${SOURCE_ELIGIBILITY_SQL})`,
+  ).bind(at, at, at, at).run();
+  report.returned_to_draft += invalidDue.meta.changes || 0;
+
   const due = await env.DB.prepare(
-    "SELECT id FROM spotlight_weekly WHERE status='scheduled' AND applicant_approved_at IS NOT NULL AND starts_at<=? AND ends_at>? ORDER BY starts_at DESC, week_start DESC LIMIT 1",
-  ).bind(at, at).first<{ id: string }>();
+    `SELECT id FROM spotlight_weekly
+      WHERE status='scheduled' AND applicant_approved_at IS NOT NULL AND starts_at<=? AND ends_at>?
+        AND ${SOURCE_ELIGIBILITY_SQL}
+      ORDER BY starts_at DESC, week_start DESC LIMIT 1`,
+  ).bind(at, at, at).first<{ id: string }>();
   if (due) {
     try {
       const results = await env.DB.batch([
-        env.DB.prepare("UPDATE spotlight_weekly SET status='archived',ends_at=MIN(COALESCE(ends_at,?),?),updated_at=? WHERE status='published' AND id<>?").bind(at, at, at, due.id),
         env.DB.prepare(
-          "UPDATE spotlight_weekly SET status='published',published_at=?,updated_at=? WHERE id=? AND status='scheduled' AND applicant_approved_at IS NOT NULL",
-        ).bind(at, at, due.id),
+          `UPDATE spotlight_weekly SET status='archived',ends_at=MIN(COALESCE(ends_at,?),?),updated_at=?
+            WHERE status='published' AND id<>? AND ${SOURCE_ELIGIBILITY_SQL}`,
+        ).bind(at, at, at, due.id, at),
+        env.DB.prepare(
+          `UPDATE spotlight_weekly SET status='published',published_at=?,updated_at=?
+            WHERE id=? AND status='scheduled' AND applicant_approved_at IS NOT NULL AND ${SOURCE_ELIGIBILITY_SQL}`,
+        ).bind(at, at, due.id, at),
       ]);
       report.published = results[1]?.meta.changes || 0;
     } catch (error) {
