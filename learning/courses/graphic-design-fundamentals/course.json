@@ -809,7 +809,7 @@
                 "Choose light, dark and neutral values, then assign primary, accent, background and text roles.",
                 "Apply the palette to two rough layouts and record one adjustment needed for print or small-screen use."
               ],
-              "reflection": "Which part of the palette should you check before deciding that two colours will work together for text and background? "
+              "reflection": "Which palette role was hardest to define, and what made that decision difficult?"
             },
             {
               "type": "check",
@@ -892,7 +892,7 @@
                 "Add a non-colour cue to each status and check the card in greyscale.",
                 "Document the approved colour combinations and any use restrictions."
               ],
-              "reflection": "A status card uses green, amber and red dots with no labels. What is the most important accessibility improvement?"
+              "reflection": "Which colour-coded element still needs a non-colour cue or a clearer label?"
             },
             {
               "type": "check",
@@ -987,7 +987,7 @@
                 "Place the lead story and notices, varying column spans to establish hierarchy.",
                 "Review the page at actual size and note any line-length, spacing or alignment problems."
               ],
-              "reflection": "What is the main purpose of gutters in a column grid?"
+              "reflection": "Which content item needed the most deliberate grid exception, and why?"
             },
             {
               "type": "check",
@@ -1070,7 +1070,7 @@
                 "Choose a breakpoint based on when the columns become cramped, not a device name.",
                 "Test long event titles and enlarged text, then record changes needed to preserve reading order and access to booking."
               ],
-              "reflection": "When should a responsive layout introduce a breakpoint?"
+              "reflection": "Which content or interaction became hardest to use at a narrow width, and how did you resolve it?"
             },
             {
               "type": "check",
