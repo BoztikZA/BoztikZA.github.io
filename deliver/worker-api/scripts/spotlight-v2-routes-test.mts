@@ -123,6 +123,9 @@ await test("editorial candidates: filter by category/status, approve/decline, ch
   assert.equal((await admin("PATCH", `weekly/candidates/${unpublished}`, { editorial_status: "approved" })).status, 409, "editorial approval requires an approved published listing");
   const incompleteStory = addProfile({ editorial_status: "candidate", editorial_consent_at: t0 - 100, editorial_story: "{}" });
   assert.equal((await admin("PATCH", `weekly/candidates/${incompleteStory}`, { editorial_status: "approved" })).status, 422, "editorial approval requires a complete applicant story");
+  const expired = addProfile({ editorial_status: "candidate", listing_expires_at: t0 - 1 });
+  assert.equal((await admin("PATCH", `weekly/candidates/${expired}`, { editorial_status: "approved" })).status, 409, "an expired listing cannot be approved for editorial consideration");
+  assert.equal((await admin("POST", "weekly", { week_start: weekStartDate(t0), profile_id: expired })).status, 409, "an expired listing cannot be selected for the weekly feature");
   assert.equal((await admin("PATCH", `weekly/candidates/${cand}`, { editorial_status: "approved", editorial_category: "indie", interview_completed: true })).status, 200);
   const row = db.raw.prepare("SELECT editorial_status,editorial_category,interview_completed_at,editorial_reviewed_at FROM spotlight_profiles WHERE id=?").get(cand) as any;
   assert.equal(row.editorial_status, "approved"); assert.equal(row.editorial_category, "indie");
@@ -176,6 +179,20 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal(evil.status, 403);
   // Locked after publication.
   assert.equal((await admin("PATCH", `weekly/${id}`, { headline: "changed" })).status, 409);
+});
+
+await test("weekly approval, scheduling and manual publishing recheck the source listing expiry", async () => {
+  const winner = addProfile();
+  const week = weekStartDate(t0);
+  const selected = await j(await admin("POST", "weekly", { week_start: week, profile_id: winner }));
+  const id = selected.feature.id;
+  await admin("PATCH", `weekly/${id}`, { headline: "An expiring applicant" });
+  await admin("POST", `weekly/${id}/approval`, { note: "Applicant approved the final copy" });
+  db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, winner);
+  assert.equal((await admin("POST", `weekly/${id}/schedule`)).status, 409);
+  assert.equal((await admin("POST", `weekly/${id}/publish`)).status, 409);
+  assert.equal((await pub("GET", "weekly")).status, 200);
+  assert.equal((await j(await pub("GET", "weekly"))).current, null, "an expired source cannot appear as the current weekly feature");
 });
 
 await test("public profile images are not cacheable and become unavailable immediately after listing expiry", async () => {
@@ -236,6 +253,9 @@ await test("deleting a profile keeps images referenced by the weekly archive and
   db.raw.prepare("INSERT INTO spotlight_gallery_images(profile_id,position,image_key,image_size,image_content_type,created_at) VALUES(?,?,?,?,?,?)").run(winner, 1, galleryKey, 4, "image/png", t0);
   bucket.objects.set(mainKey, 4); bucket.objects.set(galleryKey, 4);
   const created = await j(await admin("POST", "weekly", { week_start: addWeeks(weekStartDate(t0), 2), profile_id: winner }));
+  await admin("PATCH", `weekly/${created.feature.id}`, { headline: "A public weekly snapshot" });
+  await admin("POST", `weekly/${created.feature.id}/approval`, { note: "Applicant approved the final copy" });
+  await admin("POST", `weekly/${created.feature.id}/publish`);
   const del = await admin("DELETE", "profile/" + winner);
   assert.equal(del.status, 200);
   assert.equal(bucket.objects.has(mainKey), true, "archived main image survives");
