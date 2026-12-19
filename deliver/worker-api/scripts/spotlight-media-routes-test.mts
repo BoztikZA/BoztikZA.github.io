@@ -185,6 +185,19 @@ await test("malformed Spotlight image profile IDs are rejected before D1 reads",
   assert.ok(d1.queries.some(sql => /FROM spotlight_profiles/i.test(sql)), "valid IDs continue through the normal lookup");
 });
 
+await test("malformed and oversized Spotlight share slugs are rejected before D1 reads", async () => {
+  for (const slug of ["BadSlug", "bad slug", "bad_slug", "a".repeat(61), "a".repeat(200)]) {
+    d1.queries.length = 0;
+    const response = await handleSpotlightPublic(new Request("https://worker.test/x"), "share/" + slug, env, {} as never);
+    assert.equal(response.status, 404, "invalid share slugs use the non-enumerating not-found response");
+    assert.equal(d1.queries.length, 0, "invalid share slugs must not issue a D1 query");
+  }
+  d1.queries.length = 0;
+  const valid = await handleSpotlightPublic(new Request("https://worker.test/x"), "share/" + pendingSlug, env, {} as never);
+  assert.equal(valid.status, 200, "valid generated share slugs remain accessible");
+  assert.ok(d1.queries.some(sql => /FROM spotlight_profiles/i.test(sql)));
+});
+
 await test("public profile and share routes fetch only the fields required by the public DTO", async () => {
   const publicFields = ["id", "slug", "display_name", "tagline", "description", "category", "website_url", "social_links",
     "download_links", "song_metadata", "video_metadata", "image_key", "status", "featured_until", "created_at"];
