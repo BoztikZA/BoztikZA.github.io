@@ -75,7 +75,7 @@ test("one published weekly feature is enforced by the database", () => {
   assert.throws(() => ins("w5", "2027-01-04", "draft"), /UNIQUE/, "one row per week");
 });
 test("deleting a profile nulls weekly.profile_id rather than deleting the permanent archive row", () => {
-  db.prepare("DELETE FROM spotlight_profiles WHERE id='a1'").run();
+  db.prepare("DELETE FROM spotlight_profiles WHERE id='a2'").run();
   assert.equal((db.prepare("SELECT profile_id p FROM spotlight_weekly WHERE id='w1'").get() as any).p, null);
 });
 test("re-running 0027 fails loudly (ALTER ADD COLUMN is not idempotent) and leaves data unchanged — documented limitation", () => {
