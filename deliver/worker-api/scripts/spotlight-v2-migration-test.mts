@@ -106,8 +106,9 @@ test("0037 weekly event idempotency migration is ordered, additive and safe to r
   const insert = db.prepare("INSERT OR IGNORE INTO spotlight_weekly_events(event_id,weekly_id,event_type,created_at) VALUES(?,?,?,?)");
   assert.equal(insert.run("event-a", "w1", "view", t).changes, 1);
   assert.equal(insert.run("event-a", "w1", "view", t).changes, 0, "duplicate event IDs are ignored per weekly feature");
-  assert.throws(() => insert.run("event-b", "w1", "bogus", t), /CHECK/);
-  assert.throws(() => insert.run("event-c", "missing-week", "view", t), /FOREIGN KEY/);
+  const strictInsert = db.prepare("INSERT INTO spotlight_weekly_events(event_id,weekly_id,event_type,created_at) VALUES(?,?,?,?)");
+  assert.throws(() => strictInsert.run("event-b", "w1", "bogus", t), /CHECK/);
+  assert.throws(() => strictInsert.run("event-c", "missing-week", "view", t), /FOREIGN KEY/);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
 });
 console.log(`${passed} migration tests passed`);
