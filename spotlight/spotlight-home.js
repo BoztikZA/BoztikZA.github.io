@@ -286,7 +286,10 @@ import {
 
   host.addEventListener("click", event => {
     const retry = event.target instanceof Element ? event.target.closest("[data-spotlight-retry]") : null;
-    if (retry) loadProfiles();
+    if (retry) {
+      retry.disabled = true;
+      loadProfiles();
+    }
   });
 
   loadProfiles();
