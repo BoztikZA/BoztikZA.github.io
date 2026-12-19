@@ -11,9 +11,10 @@ const addArchived=(n:number,key:string|null,created=now-40*86400)=>{
  VALUES(?,?,?,?,?,?,?,?, 'archived','declined',?,?,?,?,?)`)
  .run(id(n),"archived-"+n,"Archived "+n,"Tagline","A sufficiently descriptive archived test profile.","creator","private@example.test","{}",created,created,created,null,key);
 };
-addArchived(1,"spotlight/failing-editorial");
+addArchived(1,`spotlight/${id(1)}/${"a".repeat(16)}`);
 addArchived(2,null,now-39*86400);
-bucket.objects.set("spotlight/failing-editorial",10); bucket.fail.add("spotlight/failing-editorial");
+const retentionKey=`spotlight/${id(1)}/${"a".repeat(16)}`;
+bucket.objects.set(retentionKey,10); bucket.fail.add(retentionKey);
 const failed=await runSpotlightRetention(env,1);
 assert.equal(failed.failed,1);
 const retry=db.raw.prepare("SELECT attempts,next_attempt_at,last_error FROM spotlight_cleanup_retries WHERE profile_id=? AND task='retention'").get(id(1)) as any;
@@ -40,7 +41,7 @@ const expired=id(3);
 db.raw.prepare(`INSERT INTO spotlight_profiles
  (id,slug,display_name,tagline,description,category,contact_email,social_links,status,application_status,created_at,updated_at,published_at,listing_expires_at,image_key,image_size,image_content_type)
  VALUES(?,?,?,?,?,?,?,?, 'published','published',?,?,NULL,?,?,10,'image/png')`)
- .run(expired,"expired-3","Expired 3","Tagline","An expired listing used to test expiry retry fairness.","creator","","{}",now-1000,now-1000,now-20,"spotlight/expiry-failing");
+ .run(expired,"expired-3","Expired 3","Tagline","An expired listing used to test expiry retry fairness.","creator","","{}",now-1000,now-1000,now-20,`spotlight/${expired}/${"b".repeat(16)}`);
 bucket.objects.set("spotlight/expiry-failing",10); bucket.fail.add("spotlight/expiry-failing");
 const expiryHealthy=id(4);
 db.raw.prepare(`INSERT INTO spotlight_profiles
