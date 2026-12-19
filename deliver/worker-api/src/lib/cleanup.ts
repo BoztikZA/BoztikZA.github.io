@@ -316,6 +316,15 @@ export interface SpotlightExpiryReport {
  * after their listing term. Keep profile and decision records as tombstones. */
 export async function cleanupSpotlightExpiry(env: Env, max = 25): Promise<SpotlightExpiryReport> {
   const timestamp = nowSec();
+  await env.DB.prepare(
+    `DELETE FROM spotlight_cleanup_retries
+      WHERE task='expiry' AND NOT EXISTS (
+        SELECT 1 FROM spotlight_profiles p
+         WHERE p.id=spotlight_cleanup_retries.profile_id
+           AND ((p.application_status IN ('new','under_review','approved','declined','expired') AND p.review_expires_at IS NOT NULL)
+             OR (p.status='published' AND p.listing_expires_at IS NOT NULL))
+      )`,
+  ).run();
   const due = await env.DB.prepare(
     `SELECT id,application_status,status FROM spotlight_profiles
       WHERE ((application_status IN ('new','under_review','approved','declined','expired')
