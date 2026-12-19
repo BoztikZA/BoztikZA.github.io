@@ -18,7 +18,7 @@ const checks = [
 
 assert.ok(page.includes("profile.js?v=21"), "profile script cache key is refreshed");
 console.log("  ok  refreshes the profile script cache key");
-assert.ok(source.includes("  } finally {\\n    clearTimeout(timeout);\\n  }\\n}\\n\\nload();"), "profile loader closes after its finally block");
+assert.ok(source.includes("  } finally {\n    clearTimeout(timeout);\n  }\n}\n\nload();"), "profile loader closes after its finally block");
 console.log("  ok  closes the loader after its finally block");
 
 for (const [name, pattern] of checks) {
