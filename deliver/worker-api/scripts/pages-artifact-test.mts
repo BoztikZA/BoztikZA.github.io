@@ -12,12 +12,24 @@ const LOADER = "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca
 const urls = [...read("sitemap.xml").matchAll(/<loc>https:\/\/(?:www\.)?boztik\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]!);
 assert.ok(urls.length > 0, "sitemap lists page URLs");
 
-// The Learning Hub is deliberately ad-free.
-const missing = urls
-  .filter((u) => !u.startsWith("/learning/"))
-  .map((u) => (u.endsWith("/") ? `${u}index.html` : /\.[a-z0-9]+$/i.test(u) ? u : `${u}/index.html`).slice(1))
-  .filter((file) => !existsSync(join(root, file)) || !read(file).includes(LOADER));
-assert.deepEqual(missing, [], "every non-Learning sitemap page exists and carries the AdSense loader");
+// The Learning Hub and selected non-content pages are deliberately ad-free.
+const adFreePages = new Set([
+  "privacy.html",
+  "terms.html",
+  "contact.html",
+  "support.html",
+  "deliver.html",
+  "guides.html",
+]);
+const files = urls.map((u) => (u.endsWith("/") ? `${u}index.html` : /\\.[a-z0-9]+$/i.test(u) ? u : `${u}/index.html`).slice(1));
+const missingFiles = files.filter((file) => !existsSync(join(root, file)));
+assert.deepEqual(missingFiles, [], "every sitemap page exists");
+const missingLoaders = files
+  .filter((file) => !file.startsWith("learning/") && !adFreePages.has(file))
+  .filter((file) => !read(file).includes(LOADER));
+assert.deepEqual(missingLoaders, [], "every ad-eligible non-Learning sitemap page carries the AdSense loader");
+const unexpectedLoaders = [...adFreePages].filter((file) => read(file).includes(LOADER));
+assert.deepEqual(unexpectedLoaders, [], "non-content pages remain free of the AdSense loader");
 
 // llms.txt is public; the filtered artifact must not drop it.
 assert.match(read(".github/workflows/deploy-pages.yml"), /\bllms\.txt\b/, "llms.txt is staged for Pages");
