@@ -13,7 +13,7 @@ const checks = [
   ["reply submission is guarded and bounded", /if \(replyInProgress \|\| !ownerToken\) return/.test(source) && /}, 30000\)/.test(source)],
   ["reply form is only reset after a validated successful response", /if \(!sent\.ok \|\| !validApplication\(sent\.data\.application\)\)/.test(source) && /form\.reset\(\)/.test(source)],
   ["public profile link is restricted to the official profile URL", /parsed\.hostname === "www\.boztik\.com"/.test(source) && /parsed\.pathname === "\/spotlight\/profile\.html"/.test(source)],
-  ["analytics response data is shape-checked before rendering", /Array\.isArray\(a\.series\) && Array\.isArray\(a\.sources\)/.test(source) && /function safeCount/.test(source)],
+  ["analytics response data is shape-checked before rendering", /Array\.isArray\(a\.series\)/.test(source) && /Array\.isArray\(a\.sources\)/.test(source) && /function safeCount/.test(source)],
   ["status page remains noindex and nofollow", /name="robots" content="noindex,nofollow"/.test(html)],
   ["status script cache key is versioned", /status\.js\?v=3/.test(html)],
 ];
