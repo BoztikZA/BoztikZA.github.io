@@ -29,6 +29,8 @@ await test("weekly page is indexable, canonical, in the sitemap; uses no innerHT
   assert.match(read("sitemap.xml"), /<loc>https:\/\/www\.boztik\.com\/spotlight\/weekly\/<\/loc>/);
   const js = read("spotlight/weekly/weekly.js");
   assert.equal((js.match(/\.innerHTML\s*=/g) || []).length, 1, "only the sanitised download-button markup may use innerHTML");
+  assert.match(html, /weekly\.js\?v=3/, "weekly analytics client cache key is refreshed");
+  assert.match(js, /event_id:\s*crypto\.randomUUID\(\)/, "weekly analytics requests carry a unique idempotency key");
   assert.doesNotMatch(read("spotlight/weekly-strip.js"), /innerHTML/);
 });
 await test("PayPal host/handle only appears server-side; client opens only the server-returned paypal.me URL", () => {
