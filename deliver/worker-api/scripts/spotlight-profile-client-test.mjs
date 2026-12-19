@@ -23,7 +23,7 @@ const checks = [
   ["keeps the gallery stage recoverable after an image fails", /bindStageImage[\s\S]*image\.hidden = true[\s\S]*stageContainer\.append\(fallback\)/],
   ["replaces the stage image on thumbnail selection so another image can load", /stage\.replaceWith\(nextImage\)[\s\S]*stage = nextImage[\s\S]*nextImage\.src = selected\.url/],
   ["hides failed thumbnails instead of leaving blank controls", /sp-gallery-thumb img[\s\S]*button\.hidden = true[\s\S]*button\.disabled = true/],
-  ["provides a fallback for unavailable Spotify and YouTube artwork", /bindMediaArtworkFallbacks[\s\S]*sp-media-thumb img[\s\S]*sp-media-thumb-placeholder[\s\S]*♫/],
+  ["provides a fallback for unavailable Spotify and YouTube artwork", /bindMediaArtworkFallbacks[\s\S]*sp-media-thumb img[\s\S]*thumb\.dataset\.platform === "spotify" \? "♫" : "▶"[\s\S]*sp-media-thumb-placeholder/],
 ];
 
 assert.ok(page.includes("profile.js?v=22"), "profile script cache key is refreshed");
