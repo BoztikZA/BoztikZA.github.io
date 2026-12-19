@@ -1067,6 +1067,17 @@ await test("darktable, KeePassXC and Squoosh are held back: no page, listing, si
   }
 });
 
+await test("published software guides explain the limits of official-source verification", () => {
+  const picks = JSON.parse(readSite("discover/data/picks.json"));
+  const published = picks.picks.filter((p: any) => p.held !== true);
+  assert.ok(published.length > 0, "at least one published software guide exists");
+  for (const pick of published) {
+    const html = readSite(`discover/item/${pick.slug}/index.html`);
+    assert.match(html, /What “Verified guide” means/, pick.slug + " must explain the verification label");
+    assert.match(html, /not mean Boztik has performed a hands-on benchmark, independent security audit or compatibility test/, pick.slug + " must not imply independent testing");
+  }
+});
+
 await test("homepage showcase CSS only stacks slides when JavaScript is running (html.js), never keyed to a late class", () => {
   const css = readSite("homepage-showcase.css");
   assert.match(css, /html\.js \.homepage \.showcase/);
