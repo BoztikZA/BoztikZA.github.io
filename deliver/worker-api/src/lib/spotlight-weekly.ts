@@ -12,8 +12,8 @@ import type { Env } from "../types";
 import { HttpError } from "../types";
 import { normalizeDownloadLinks } from "./spotlight-downloads";
 import {
-  EDITORIAL_CATEGORIES, EDITORIAL_CATEGORY_LABELS, STORY_FIELDS, WEEK_SECONDS, isEditorialCategory, isWeekStartDate,
-  parseStoredStory, suggestedCategory, weekStartDate, weekStartEpoch, type EditorialCategory,
+  EDITORIAL_CATEGORIES, EDITORIAL_CATEGORY_LABELS, STORY_FIELDS, WEEK_SECONDS, checkedEditorialStory, isEditorialCategory, isWeekStartDate,
+  suggestedCategory, weekStartDate, weekStartEpoch, type EditorialCategory,
 } from "./spotlight-editorial";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -160,6 +160,9 @@ export async function selectWeeklyCandidate(env: Env, input: SelectInput): Promi
   if (input.weekStart < currentWeek) throw new HttpError(422, "week_in_past", "You cannot select a candidate for a week that has already ended.");
   const profile = await env.DB.prepare("SELECT * FROM spotlight_profiles WHERE id=?").bind(input.profileId).first<any>();
   if (!profile) throw new HttpError(404, "profile_not_found", "Profile not found.");
+  if (profile.editorial_opt_in !== 1 || !profile.editorial_consent_at) {
+    throw new HttpError(409, "editorial_consent_required", "Confirm recorded applicant editorial consent before selecting this candidate.");
+  }
   if (profile.editorial_status !== "approved") throw new HttpError(422, "candidate_not_approved", "Approve this applicant for editorial consideration first.");
   if (profile.status !== "published" || !["approved", "published"].includes(String(profile.application_status))) {
     throw new HttpError(422, "candidate_not_published", "Only an approved, published listing can be selected.");
@@ -168,8 +171,7 @@ export async function selectWeeklyCandidate(env: Env, input: SelectInput): Promi
     ? (profile.editorial_category as EditorialCategory | null) ?? suggestedCategory(input.weekStart)
     : input.category;
   if (!isEditorialCategory(category)) throw new HttpError(422, "invalid_category", "Choose one of the four editorial categories.");
-  const story = parseStoredStory(profile.editorial_story);
-  if (!story) throw new HttpError(422, "story_missing", "This applicant has no editorial story on file.");
+  const story = checkedEditorialStory(profile.editorial_story);
 
   const existing = await env.DB.prepare("SELECT id,status FROM spotlight_weekly WHERE week_start=?").bind(input.weekStart).first<any>();
   if (existing && ["published", "archived"].includes(existing.status)) {
