@@ -82,6 +82,13 @@ test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
 });
+test("Spotlight of the Week stays accessible but is noindex while its feature and archive are empty", () => {
+  const page = read("spotlight/weekly/index.html");
+  assert.match(page, /<meta name="robots" content="noindex,follow">/);
+  assert.ok(!page.includes("adsbygoogle.js"), "empty weekly placeholder should not load AdSense");
+  assert.ok(!sitemapFiles.includes("spotlight/weekly/index.html"), "empty weekly placeholder must not be in the sitemap");
+  assert.match(page, /This week&rsquo;s feature is coming soon/);
+});
 test("Spotlight of the Week has substantive server-rendered content when no feature is live", () => {
   const page = read("spotlight/weekly/index.html");
   assert.match(page, /This week&rsquo;s feature is coming soon/);
