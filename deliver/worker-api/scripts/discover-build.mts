@@ -111,8 +111,8 @@ function page(o: { path: string; title: string; description: string; index: bool
     <div class="nav-links" id="primary-navigation">${nav}</div>
   </nav></header>
   <main id="main-content" class="dc-main">
-${o.body}
-${o.path.startsWith("/discover/item/") ? `<aside class="dc-prose dc-about-box" aria-label="Editorial scope"><h2>What “Verified guide” means</h2><p>The label means the product details shown here were checked against the publisher’s official materials on the date stated. It does not mean Boztik has performed a hands-on benchmark, independent security audit or compatibility test. Features, pricing and platform support can change; confirm current details with the publisher before installing or relying on the tool.</p></aside>` : ""}
+${o.body}${o.path.startsWith("/discover/item/") ? `
+<aside class="dc-prose dc-about-box" aria-label="Editorial scope"><h2>What “Verified guide” means</h2><p>The label means the product details shown here were checked against the publisher’s official materials on the date stated. It does not mean Boztik has performed a hands-on benchmark, independent security audit or compatibility test. Features, pricing and platform support can change; confirm current details with the publisher before installing or relying on the tool.</p></aside>` : ""}
   </main>
   ${footer}
   <script defer src="/js/pageview.js?v=5"></script>
