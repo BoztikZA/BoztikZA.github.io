@@ -187,7 +187,7 @@ await test("public directory and gallery queries select only fields consumed by 
   assert.equal(listed.status, 200);
   const profileQuery = d1.queries.find(sql => /FROM spotlight_profiles/i.test(sql));
   assert.ok(profileQuery, "directory profile query should run");
-  assert.match(profileQuery!, /SELECT id,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at,published_at FROM spotlight_profiles/i);
+  assert.match(profileQuery!, /SELECT id,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at,published_at\\s+FROM spotlight_profiles/i);
   assert.doesNotMatch(profileQuery!, /\bimage_size\b|\bimage_content_type\b/i, "directory must not fetch unused image metadata");
 
   const galleryQuery = d1.queries.find(sql => /FROM spotlight_gallery_images/i.test(sql));
