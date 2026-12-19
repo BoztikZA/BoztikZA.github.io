@@ -455,13 +455,25 @@ export async function rotateSpotlightFeature(env: Env): Promise<{rotated:boolean
   const filled:string[]=[];
   let lastId:string|null=state?.last_profile_id??null;
   if(Number(state?.auto_fill??1)===1 && active<MAX_FEATURED_SLOTS){
+    const slotsNeeded=MAX_FEATURED_SLOTS-active;
     const base="SELECT id,COALESCE(published_at,created_at) AS sort_at FROM spotlight_profiles WHERE status='published' AND application_status IN ('approved','published') AND (listing_expires_at IS NULL OR listing_expires_at>?) AND (featured_until IS NULL OR featured_until<=?)";
-    const ordered=(await env.DB.prepare(base+" ORDER BY COALESCE(published_at,created_at),id").bind(t,t).all<any>()).results||[];
     const last=lastId?await env.DB.prepare("SELECT COALESCE(published_at,created_at) AS sort_at,id FROM spotlight_profiles WHERE id=?").bind(lastId).first<any>():null;
-    let startIndex=0;
-    if(last){ const idx=ordered.findIndex((r:any)=>r.sort_at>last.sort_at||(r.sort_at===last.sort_at&&r.id>last.id)); startIndex=idx===-1?0:idx; }
-    for(let i=0;i<ordered.length&&active<MAX_FEATURED_SLOTS;i++){
-      const candidate=ordered[(startIndex+i)%ordered.length];
+    let candidates:any[]=[];
+    if(last){
+      candidates=(await env.DB.prepare(base+" AND (COALESCE(published_at,created_at)>? OR (COALESCE(published_at,created_at)=? AND id>?)) ORDER BY COALESCE(published_at,created_at),id LIMIT ?")
+        .bind(t,t,last.sort_at,last.sort_at,last.id,slotsNeeded).all<any>()).results||[];
+      // Wrap to the beginning of the queue only when fewer than the available slots were found after lastId.
+      const remaining=slotsNeeded-candidates.length;
+      if(remaining>0){
+        const wrapped=(await env.DB.prepare(base+" AND (COALESCE(published_at,created_at)<? OR (COALESCE(published_at,created_at)=? AND id<=?)) ORDER BY COALESCE(published_at,created_at),id LIMIT ?")
+          .bind(t,t,last.sort_at,last.sort_at,last.id,remaining).all<any>()).results||[];
+        candidates.push(...wrapped);
+      }
+    } else {
+      candidates=(await env.DB.prepare(base+" ORDER BY COALESCE(published_at,created_at),id LIMIT ?")
+        .bind(t,t,slotsNeeded).all<any>()).results||[];
+    }
+    for(const candidate of candidates){
       const end=t+AUTO_FEATURE_SECONDS;
       const res=await env.DB.prepare(`UPDATE spotlight_profiles SET featured_until=?,featured_source='auto',featured_started_at=?,featured_order=NULL,updated_at=? WHERE id=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?) AND (featured_until IS NULL OR featured_until<=?) AND (SELECT COUNT(*) FROM spotlight_profiles WHERE featured_until>? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?))<${MAX_FEATURED_SLOTS}`).bind(end,t,t,candidate.id,t,t,t,t).run();
       if((res.meta.changes||0)===1){ filled.push(candidate.id); lastId=candidate.id; active+=1; }
