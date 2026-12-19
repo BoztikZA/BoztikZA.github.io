@@ -1,9 +1,9 @@
 import type { Env } from "../types";
 import { HttpError } from "../types";
-import { optionalSession, requireSession } from "../lib/auth";
+import { requireSession } from "../lib/auth";
 import { localDay } from "../lib/db";
 import { enqueueSpotlightEmail, processSpotlightEmailOutbox } from "../lib/spotlight-email";
-import { parseRange, profileAnalytics } from "../lib/spotlight-analytics";
+import { analyticsExclusion, parseRange, profileAnalytics } from "../lib/spotlight-analytics";
 import { SPOTLIGHT_TERMS_VERSION, awaitingApplicant, hashOwnerToken, isOwnerToken, newOwnerToken, ownerDto, ownerStage } from "../lib/spotlight-owner";
 import { readImageDimensions } from "../lib/spotlight-image";
 import {
@@ -32,15 +32,6 @@ const now = () => Math.floor(Date.now() / 1000);
 const day = (env: Env) => localDay(env);
 const SOURCE_BUCKETS: ReadonlySet<string> = new Set(["direct","directory","featured","search","social","other"]);
 const CLICK_TARGETS: ReadonlySet<string> = new Set(["website","social","media","other"]);
-const BOT_AGENT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|curl|wget|python-requests|node-fetch|go-http-client|monitor|uptime/i;
-
-/** Why an analytics event must not be counted: an administrator previewing (valid session) or an automated client. */
-async function analyticsExclusion(request: Request, env: Env): Promise<"admin" | "bot" | "privacy" | null> {
-  if (request.headers.get("DNT") === "1" || request.headers.get("Sec-GPC") === "1") return "privacy";
-  if (BOT_AGENT.test(request.headers.get("User-Agent") || "")) return "bot";
-  if (request.headers.get("Authorization") && await optionalSession(request, env)) return "admin";
-  return null;
-}
 /**
  * Moves every OTHER currently featured profile out of the featured slot without extending its 30-day listing term.
  */
