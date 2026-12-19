@@ -169,7 +169,7 @@ for (const slug of slugs) {
 
   await test("the reviewed entrepreneurship lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "small-business-entrepreneurship") return;
-    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02"];
+    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02"];
     const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
     assert.ok(lessons.every(Boolean), "all reviewed entrepreneurship lesson ids must exist");
     const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
@@ -187,6 +187,10 @@ for (const slug of slugs) {
       ["demand test", "qualified leads", "paid pilot", "success threshold", "proceed", "revise", "stop"],
       ["value proposition", "customer outcome", "pain", "credible benefit", "differentiation"],
       ["deliverables", "exclusions", "revision limits", "pricing structure", "delivery economics"],
+      ["business model", "customer segment", "value", "channels", "key activities", "resources", "partners", "revenue", "positioning", "assumptions"],
+      ["direct competitors", "substitutes", "informal providers", "do-it-yourself", "doing nothing", "comparison criteria", "positioning statement", "defensible"],
+      ["fixed costs", "variable costs", "unit economics", "contribution per unit", "selling price", "variable cost", "labour", "payment fees"],
+      ["break-even", "fixed costs", "contribution per unit", "gross margin", "contribution margin", "markup", "sales volume", "capacity"],
     ];
     texts.forEach((body, i) => {
       const bodyNorm = norm(body);
