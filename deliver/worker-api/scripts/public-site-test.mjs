@@ -97,15 +97,15 @@ test("Guide library reading times match the corresponding article metadata", () 
 test("guide related-reading links use complete titles and useful descriptions", () => {
   for (const guide of guides) {
     const html = read(guide);
-    assert.doesNotMatch(html, /Continue with another practical Boztik guide\\./i, guide + ": generic related-reading placeholder must not ship");
-    assert.doesNotMatch(html, /<strong>(?:image resolution dpi|jpeg png tiff|natural portrait retouching|overedited look)<\\/strong>/i, guide + ": related-guide titles must be human-readable");
+    assert.doesNotMatch(html, /Continue with another practical Boztik guide\./i, guide + ": generic related-reading placeholder must not ship");
+    assert.doesNotMatch(html, /<strong>(?:image resolution dpi|jpeg png tiff|natural portrait retouching|overedited look)<\/strong>/i, guide + ": related-guide titles must be human-readable");
   }
 });
 test("guide further-reading sources are relevant to each article", () => {
   for (const page of ["guide-logo-design-brief.html","guide-logo-colour.html","guide-logo-typography.html","guide-logo-file-formats.html","guide-logo-variations.html","guide-logo-brand-guidelines.html"]) {
-    assert.doesNotMatch(read(page), /creating-editing-patterns\\.html/, page + ": logo guide must not link to unrelated Illustrator pattern documentation");
+    assert.doesNotMatch(read(page), /creating-editing-patterns\.html/, page + ": logo guide must not link to unrelated Illustrator pattern documentation");
   }
-  assert.match(read("guide-photo-colour-management.html"), /color-management-in-photoshop\\.html/);
+  assert.match(read("guide-photo-colour-management.html"), /color-management-in-photoshop\.html/);
   assert.match(read("guide-prepare-photos-for-print.html"), /print-with-color-management\\.html/);
   assert.match(read("guide-sharpening-and-noise-reduction.html"), /reduce-image-noise-and-jpeg-artifacts\\.html/);
 });
