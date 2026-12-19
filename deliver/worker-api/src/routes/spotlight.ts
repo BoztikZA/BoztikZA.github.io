@@ -990,7 +990,16 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
           "SELECT p.id,p.slug,p.display_name,p.category,p.editorial_opt_in,p.status,p.application_status,p.created_at,p.published_at,p.listing_expires_at,CASE WHEN p.featured_until>? THEN 1 ELSE 0 END featured,COALESCE(SUM(m.views),0) views,COALESCE(SUM(m.unique_views),0) unique_views,COALESCE(SUM(m.outbound_clicks),0) outbound_clicks,COALESCE(SUM(m.featured_impressions),0) featured_impressions,COALESCE(SUM(m.website_clicks),0) website_clicks,COALESCE(SUM(m.social_clicks),0) social_clicks,COALESCE(SUM(m.media_clicks),0) media_clicks,COALESCE(SUM(m.player_interactions),0) player_interactions,COALESCE(SUM(m.completed_plays),0) completed_plays FROM spotlight_profiles p LEFT JOIN spotlight_daily_metrics m ON m.profile_id=p.id AND m.day>=? AND m.day<=? GROUP BY p.id ORDER BY CASE WHEN p.application_status IN ('new','under_review','approved') AND p.status<>'published' THEN 0 ELSE 1 END, p.created_at DESC LIMIT 200"
         ).bind(now(), from, to).all<any>(),
         env.DB.prepare(
-          "SELECT s.profile_id,s.source,SUM(s.views) views FROM spotlight_source_daily s WHERE s.day>=? AND s.day<=? GROUP BY s.profile_id,s.source"
+          `SELECT s.profile_id,s.source,SUM(s.views) views
+           FROM spotlight_source_daily s
+          WHERE s.day>=? AND s.day<=?
+            AND s.profile_id IN (
+              SELECT id FROM spotlight_profiles
+              ORDER BY CASE WHEN application_status IN ('new','under_review','approved') AND status<>'published' THEN 0 ELSE 1 END,
+                       created_at DESC
+              LIMIT 200
+            )
+          GROUP BY s.profile_id,s.source`
         ).bind(from, to).all<any>(),
       ]);
       const sourcesByProfile = new Map<string, Array<{source:string;views:number}>>();
