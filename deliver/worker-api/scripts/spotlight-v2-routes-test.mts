@@ -218,6 +218,19 @@ await test("weekly approval, scheduling and manual publishing recheck the source
   assert.notEqual(publicWeekly.current?.slug, selected.feature.slug, "an expired source cannot appear as the current weekly feature");
 });
 
+await test("public profile image reads are rate limited before database and R2 access", async () => {
+  const limitedEnv = { ...env, RATE_LIMIT_PUBLIC_PER_MINUTE: "1" };
+  const ip = "198.51.100.219";
+  const request = () => handleSpotlightPublic(new Request(
+    "https://worker.test/api/public/spotlight/image/" + hex(999999),
+    { method: "GET", headers: { "CF-Connecting-IP": ip } },
+  ), "image/" + hex(999999), limitedEnv, {} as never);
+  assert.equal((await request()).status, 404);
+  assert.equal((await request()).status, 404);
+  assert.equal((await request()).status, 404);
+  assert.equal((await request()).status, 429, "the fourth request exceeds the configured three-request image burst");
+});
+
 await test("public profile images are not cacheable and become unavailable immediately after listing expiry", async () => {
   const profileId = addProfile();
   const imageKey = `spotlight/${profileId}/${"d".repeat(16)}`;
