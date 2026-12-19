@@ -10,6 +10,10 @@
 ## Changes made
 
 ### Navigation
+### Guides and Learning Hub navigation clarity
+
+A follow-up inspection found that the 19 individual guide articles and the guide directory labelled their current `guides.html` navigation destination as “Learn”, even though that destination is the practical Guides library and the separate Learning Hub lives at `/learning/`. The current navigation label on all 20 guide pages is now “Guides”. A public-site regression test checks that the guide pages do not mislabel this destination as “Learn”. This corrects the destination label without changing the page layout or removing the separate Learning Hub links.
+
 
 The reported `Learn` navigation mismatch was inspected across public HTML. No current visible `Learn` link targets `guides.html`: the links already lead to `/learning/`, while `Guides` remains a separate destination. No mechanical navigation rewrite was made.
 
