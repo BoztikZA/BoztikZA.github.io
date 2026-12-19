@@ -2,10 +2,13 @@
 
 ## Scope and branch
 
-- Branch: `fix/adsense-quality-remediation`
-- Base: `main` / `origin/main` at `f57e9ad`
-- Branch push: performed to the PR branch. Production deployment and merge: not performed.
-- Audit input: `ADSENSE_QUALITY_AUDIT.md` was deliberately left untracked and unchanged.
+- Original implementation branch: `fix/adsense-quality-remediation`, based on `f57e9ad`.
+- Pull request: [#174 — Improve indexable page quality for AdSense readiness](https://github.com/BoztikZA/BoztikZA.github.io/pull/174).
+- Merged to `main` on 19 December 2026 using squash merge.
+- Merge commit: `719579cce156b838b5058f76e1e4247c9076655f`.
+- Production deployment: GitHub Pages deployment workflow completed successfully for this commit (run `50490989367`); homepage and `ads.txt` smoke tests passed.
+- Worker API checks (run `50490989383`) and Learning Hub quality checks (run `50490989349`) completed successfully.
+- The separate audit input `ADSENSE_QUALITY_AUDIT.md` was not committed.
 
 ## Changes made
 
@@ -15,7 +18,7 @@
 A follow-up inspection found that the 19 individual guide articles and the guide directory labelled their current `guides.html` navigation destination as “Learn”, even though that destination is the practical Guides library and the separate Learning Hub lives at `/learning/`. The current navigation label on all 20 guide pages is now “Guides”. A public-site regression test checks that the guide pages do not mislabel this destination as “Learn”. This corrects the destination label without changing the page layout or removing the separate Learning Hub links.
 
 
-The reported `Learn` navigation mismatch was inspected across public HTML. No current visible `Learn` link targets `guides.html`: the links already lead to `/learning/`, while `Guides` remains a separate destination. No mechanical navigation rewrite was made.
+The guide navigation correction was implemented in PR #174: the guide library is labelled `Guides`, while `Learn` remains the separate Learning Hub destination. A regression test protects this distinction.
 
 ### Homepage clarity
 
@@ -105,6 +108,18 @@ A production crawl of every sitemap URL, canonical and robots response, browser/
 - Perform a production crawl, mobile/browser review and Search Console indexation review before reapplying.
 - Consider richer first-party Discover reviews only when there is genuine, current hands-on editorial material to support them.
 
-## Commit
+## Current production verification — 19 December 2026
 
-The remediation remains isolated on the draft PR branch `fix/adsense-quality-remediation` (PR #174). The audited input `ADSENSE_QUALITY_AUDIT.md` remains untracked and excluded. Latest code validation completed at `8d2726561f34ad86acc61a6ccac8121980bdf8df`; the report-only follow-up commit does not change the validated code. No merge to `main`, Worker runtime change, production deployment or production D1 migration has been performed. Browser-level stalled-body simulation and live production verification remain outstanding.
+- Main branch contains merge commit `719579c`.
+- GitHub Pages deployment workflow completed successfully. Its deployment step and post-deploy homepage/`ads.txt` smoke tests passed.
+- Worker API checks completed successfully, including the existing unit and analytics regression tests.
+- Learning Hub quality checks completed successfully, including catalogue/page/sitemap generation and the complete regression suite.
+- The live scanning guide was fetched from the public site after deployment. It displays the corrected 300–400 PPI starting guidance, qualified 600 PPI advice, and the updated preservation sources. The earlier concern that the live page still showed the old recommendation was incorrect; the public page was already showing the corrected text.
+- A full production crawl, mobile browser review, live canonical/robots audit across every sitemap URL, Search Console live URL inspection, and a browser-level stalled-response-body simulation remain outstanding.
+- The root homepage entry in `sitemap.xml` still has a stale `lastmod` date of 2026-12-13 even though `index.html` was changed in PR #174 on 2026-12-19. This follow-up corrects that sitemap date.
+
+## Next remediation phase
+
+Continue with a page-by-page factual and editorial review of indexable Guides, Learning Hub, Services, Portfolio, Discover and Spotlight. Prioritise specific inaccuracies, unsupported claims, missing limitations, weak examples, outdated references, indexability mistakes and meaningful static content. Do not expand pages merely to increase word count, invent author credentials or testimonials, or change backend services as part of content remediation.
+
+The audit should distinguish source-verified findings from owner confirmations and from issues that require Search Console or AdSense account access. AdSense approval is not guaranteed.
