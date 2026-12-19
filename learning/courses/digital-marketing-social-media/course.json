@@ -616,7 +616,7 @@
             },
             {
               "type": "p",
-              "text": "Treat the score as a decision aid, not an automatic winner. A platform can score highly for audience fit but poorly for response time, accessibility or the work needed to produce its format. Set a minimum capacity score before comparing totals; otherwise a channel that the team cannot maintain may win on popularity alone. Record the evidence behind each score, such as enquiries by source or questions customers mention, and mark guesses as assumptions. Give every selected channel one primary role, one owner and one review date. If two channels serve the same role, decide whether both are necessary or whether effort would be better spent improving the customer hand-off between discovery and enquiry."
+              "text": "Treat the score as a decision aid, not an automatic winner. A platform can score highly for audience fit but poorly for response time, accessibility or the work needed to produce its format. Set a minimum capacity score before comparing totals; otherwise a channel that the team cannot maintain may win on popularity alone. Record the audience evidence behind each score, such as enquiries by source or questions customers mention, and mark guesses as assumptions. Give every selected channel one clear channel role, one owner and one review date. If two channels serve the same role, decide whether both are necessary or whether effort would be better spent improving the customer hand-off between discovery and enquiry."
             },
             {
               "type": "table",
@@ -957,7 +957,7 @@
             },
             {
               "type": "p",
-              "text": "Before publishing, read the post as the intended customer: can they recognise their situation, understand the offer and take the next step without guessing? Match the call to action to the post's purpose; an educational post may invite a save, while an order post should explain how to enquire. When testing creative, change one variable at a time, such as the opening line or image, and compare similar audiences and periods. A single post rarely proves what caused a result. Record the hypothesis, measure and limitation rather than treating likes as evidence of sales intent."
+              "text": "Before publishing, read the post as the intended customer: can they recognise their situation, understand the offer and take the next step without guessing? Match the call to action to the post's purpose; an educational post may invite a save, while an order post should explain how to enquire. When testing creative, change one variable at a time in a simple test, such as the opening line or image, and compare similar audiences and periods. A single post rarely proves what caused a result. Record the hypothesis, measure and limitation rather than treating likes as evidence of sales intent."
             },
             {
               "type": "list",
@@ -1300,7 +1300,7 @@
             },
             {
               "type": "p",
-              "text": "Technical checks help search engines discover and interpret a page, but discovery is not the same as indexing or ranking. Check that important pages can be crawled, are not accidentally marked noindex, and have a sensible canonical URL when duplicate versions exist. A sitemap is a discovery hint, not a guarantee that every URL will be indexed. Use the search engine's site-owner tools to inspect representative URLs and review reported indexing problems. Avoid creating near-identical pages for every suburb or repeating keywords unnaturally; make each page genuinely useful for the question it is meant to answer."
+              "text": "Technical checks help search engines discover and interpret a page, but discovery is not the same as indexing or ranking. Check that important pages can be crawled, are not accidentally marked noindex, and have a sensible canonical URL when duplicate versions exist. A sitemap is a discovery hint, not a guarantee that every URL will be indexed. Use the search engine's site-owner tools to inspect representative URLs and review reported indexing problems. Avoid creating near-identical pages for every suburb or repeating keywords unnaturally; make each page genuinely useful for its search intent and the question it is meant to answer."
             },
             {
               "type": "table",
