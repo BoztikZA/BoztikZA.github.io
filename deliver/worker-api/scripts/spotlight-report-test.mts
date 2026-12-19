@@ -48,8 +48,8 @@ const report = async (q = "?period=30d", id = A) => ((await (await admin(`profil
 await test("totals match the recorded events; admin and bot traffic excluded", async () => {
   const r = await report();
   assert.equal(r.totals.views, 3); assert.equal(r.totals.unique_views, 2); assert.equal(r.totals.outbound_clicks, 8);
-  assert.equal(r.totals.website_clicks, 4); assert.equal(r.totals.social_clicks, 1); assert.equal(r.totals.download_clicks, 1);
-  assert.equal(r.totals.other_clicks, 2, "unlisted destinations stay unclassified");
+  assert.equal(r.totals.website_clicks, 3); assert.equal(r.totals.social_clicks, 1); assert.equal(r.totals.download_clicks, 1);
+  assert.equal(r.totals.other_clicks, 3, "unlisted and target-only destinations stay unclassified");
   assert.equal(r.click_rate, 8 / 3);
 });
 await test("only destinations that exist on the profile become link rows", async () => {
@@ -101,7 +101,7 @@ await test("before migration 0028 clicks still count and reports say link detail
   const error = console.error; console.error = () => {};
   try { assert.equal((await click("website", "website")).counted, true); } finally { console.error = error; }
   const r = await report();
-  assert.equal(r.link_tracking.available, false); assert.equal(r.totals.outbound_clicks, 9); assert.equal(r.totals.website_clicks, 5);
+  assert.equal(r.link_tracking.available, false); assert.equal(r.totals.outbound_clicks, 9); assert.equal(r.totals.website_clicks, 4);
 });
 await test("browser click description matches the stored destinations", () => {
   const profile = { website_url: "https://alpha.example/", social_links: social, download_links: downloads, song: {}, video: { platform: "youtube" } };
