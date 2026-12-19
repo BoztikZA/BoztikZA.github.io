@@ -1,5 +1,16 @@
 import type { Env } from "../types";
 import { localDay } from "./db";
+import { optionalSession } from "./auth";
+
+const BOT_AGENT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|curl|wget|python-requests|node-fetch|go-http-client|monitor|uptime/i;
+
+/** Shared server-side exclusion for every Spotlight analytics surface. */
+export async function analyticsExclusion(request: Request, env: Env): Promise<"admin" | "bot" | "privacy" | null> {
+  if (request.headers.get("DNT") === "1" || request.headers.get("Sec-GPC") === "1") return "privacy";
+  if (BOT_AGENT.test(request.headers.get("User-Agent") || "")) return "bot";
+  if (request.headers.get("Authorization") && await optionalSession(request, env)) return "admin";
+  return null;
+}
 
 export const ANALYTICS_RANGES = [7, 30, 90] as const;
 export type AnalyticsRange = typeof ANALYTICS_RANGES[number];
