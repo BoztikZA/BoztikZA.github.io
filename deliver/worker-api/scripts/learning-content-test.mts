@@ -208,7 +208,7 @@ for (const slug of slugs) {
 
   await test("the reviewed career-launch lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "career-launch-professional-readiness") return;
-    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02","m07-l01","m07-l02","m08-l01","m08-l02"];
+    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02","m07-l01","m07-l02","m08-l01","m08-l02","m09-l01","m09-l02","m10-l01","m10-l02"];
     const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
     assert.ok(lessons.every(Boolean), "all reviewed career-launch lesson ids must exist");
     const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
@@ -234,6 +234,10 @@ for (const slug of slugs) {
       ["responsibility map", "handover", "dependency", "constructive", "escalate", "accountable"],
       ["professional conduct", "integrity", "professional boundaries", "conflict of interest", "confidentiality", "popia", "disclose"],
       ["digital professionalism", "multi-factor authentication", "artificial intelligence", "human review", "verify", "copyright", "disclose"],
+      ["problem statement", "symptom", "baseline", "root cause", "hypothesis", "evidence"],
+      ["decision criteria", "pilot", "balancing measure", "baseline", "continuous improvement", "reversibility"],
+      ["gap analysis", "target role", "capability", "evidence inventory", "learning goal", "networking"],
+      ["first 90 days", "onboarding", "stakeholders", "decision authority", "performance measures", "review"],
     ];
     texts.forEach((body, i) => {
       const bodyNorm = norm(body);
