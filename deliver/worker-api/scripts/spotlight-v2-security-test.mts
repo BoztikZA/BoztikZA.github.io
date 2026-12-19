@@ -54,7 +54,7 @@ await test("weekly images: unknown slug/kind never serve an object; path travers
   }
 });
 await test("event counters: unknown slug and invalid types are rejected, nothing is written", async () => {
-  const r1 = await call("POST", "/api/public/spotlight/weekly/nope/event", { headers: { ...hdr, Origin: ORIGIN }, body: JSON.stringify({ type: "view" }) });
+  const r1 = await call("POST", "/api/public/spotlight/weekly/nope/event", { headers: { ...hdr, Origin: ORIGIN }, body: JSON.stringify({ type: "view", event_id: "33333333-3333-4333-8333-333333333333" }) });
   assert.equal(r1.status, 200); assert.equal(((await r1.json()) as any).counted, false, "unknown slug counts nothing and reveals nothing");
   const r2 = await call("POST", "/api/public/spotlight/weekly/nope/event", { headers: { ...hdr, Origin: ORIGIN }, body: JSON.stringify({ type: "'; DROP TABLE x;--" }) });
   assert.equal(r2.status, 422);
