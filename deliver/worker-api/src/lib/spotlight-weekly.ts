@@ -11,6 +11,7 @@
 import type { Env } from "../types";
 import { HttpError } from "../types";
 import { normalizeDownloadLinks } from "./spotlight-downloads";
+import { publicSpotlightSocialLinks, safeSpotlightWebsiteUrl } from "./spotlight-url-safety";
 import {
   EDITORIAL_CATEGORIES, EDITORIAL_CATEGORY_LABELS, STORY_FIELDS, WEEK_SECONDS, checkedEditorialStory, isEditorialCategory, isWeekStartDate,
   suggestedCategory, weekStartDate, weekStartEpoch, type EditorialCategory,
@@ -51,17 +52,6 @@ function parseArticle(value: unknown): ArticleSection[] {
   try { return checkedArticle(JSON.parse(value)); } catch { return []; }
 }
 
-function parseSocial(value: unknown): Record<string, string> {
-  if (typeof value !== "string") return {};
-  try {
-    const parsed = JSON.parse(value);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    const out: Record<string, string> = {};
-    for (const [key, url] of Object.entries(parsed)) if (typeof url === "string" && /^https:\/\//i.test(url)) out[key] = url;
-    return out;
-  } catch { return {}; }
-}
-
 const imageUrl = (slug: string, kind: "main" | "editorial") => `${WEEKLY_ORIGIN_IMAGE_BASE}${slug}/${kind}`;
 
 /** Public representation: only fields that are safe to publish. Never includes approval notes, actors or contact data. */
@@ -79,8 +69,8 @@ export function weeklyPublicDto(row: any) {
     article: parseArticle(row.article),
     editorial_image_url: row.editorial_image_key ? imageUrl(row.slug, "editorial") : null,
     main_image_url: row.main_image_key ? imageUrl(row.slug, "main") : null,
-    website_url: row.website_url || null,
-    social_links: parseSocial(row.social_links),
+    website_url: safeSpotlightWebsiteUrl(row.website_url),
+    social_links: publicSpotlightSocialLinks(row.social_links),
     download_links: normalizeDownloadLinks(row.download_links),
     published_at: row.published_at ?? null,
     starts_at: row.starts_at ?? null,

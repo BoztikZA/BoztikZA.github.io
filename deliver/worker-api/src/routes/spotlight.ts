@@ -14,6 +14,8 @@ import { linkTarget, recordLinkClick, validLinkKey } from "../lib/spotlight-link
 import { reportCsv, spotlightReport } from "../lib/spotlight-report";
 import { renderReportPdf } from "../lib/spotlight-report-pdf";
 import { checkedDownloadLinks, normalizeDownloadLinks } from "../lib/spotlight-downloads";
+import { publicSpotlightSocialLinks as publicSocialLinks, safeSpotlightSocialUrl as safeSocialUrl, safeSpotlightWebsiteUrl as safeWebsiteUrl } from "../lib/spotlight-url-safety";
+export { safeSocialUrl };
 import { reserveUpload, claimUpload, commitUpload, getPendingUpload, holdStoredUploadReservation, releaseReservation, releaseStoredPending, markUncertain, reconcileStorage } from "../lib/storage";
 import { EDITORIAL_SLOT, checkedEditorialStory, isEditorialCategory } from "../lib/spotlight-editorial";
 import { weeklyProtectedKeys } from "../lib/spotlight-retention";
@@ -52,49 +54,6 @@ const cleanDescription = (v: unknown) => typeof v === "string"
   ? v.replace(/\r\n?/g, "\n").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 5000)
   : "";
 
-const SOCIAL_HOSTS: Record<string, string[]> = {
-  youtube: ["youtube.com", "youtu.be"],
-  twitch: ["twitch.tv"],
-  instagram: ["instagram.com"],
-  tiktok: ["tiktok.com"],
-  facebook: ["facebook.com", "fb.watch"],
-  linkedin: ["linkedin.com", "lnkd.in"],
-  x: ["x.com", "twitter.com"],
-  spotify: ["spotify.com", "spotify.link"],
-  pinterest: ["pinterest.com", "pin.it"],
-};
-
-function safeUrl(value: unknown): string | null {
-  if (typeof value !== "string" || !value.trim()) return null;
-  if (value.trim().length > 500) return null;
-  try {
-    const u = new URL(value.trim());
-    if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
-    return u.toString();
-  }
-  catch { return null; }
-}
-
-function safeWebsiteUrl(value: unknown): string | null {
-  if (typeof value !== "string" || !value.trim()) return null;
-  const text = value.trim();
-  return safeUrl(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : "https://" + text.replace(/^\/+/, ""));
-}
-
-function isAllowedPlatformHost(hostname: string, roots: string[]): boolean {
-  const host = hostname.toLowerCase().replace(/\.$/, "");
-  return roots.some(root => host === root || host.endsWith("." + root));
-}
-
-export function safeSocialUrl(platform: string, value: unknown): string | null {
-  const url = safeUrl(value);
-  if (!url || !Object.prototype.hasOwnProperty.call(SOCIAL_HOSTS, platform)) return null;
-  const roots = SOCIAL_HOSTS[platform];
-  if (!roots) return null;
-  const parsed = new URL(url);
-  return isAllowedPlatformHost(parsed.hostname, roots) ? url : null;
-}
-
 function checkedSocialLinks(value: unknown): Record<string, string> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new HttpError(422, "invalid_social_links", "Social links must be an object.");
@@ -115,15 +74,6 @@ function parseSocialLinks(value: unknown): Record<string, unknown> {
   } catch {
     return {};
   }
-}
-
-function publicSocialLinks(value: unknown): Record<string, string> {
-  const links: Record<string, string> = {};
-  for (const [platform, link] of Object.entries(parseSocialLinks(value))) {
-    const url = safeSocialUrl(platform, link);
-    if (url) links[platform] = url;
-  }
-  return links;
 }
 
 function invalidSocialLinkKeys(value: unknown): string[] {
