@@ -64,7 +64,8 @@ These changes are targeted quality corrections, not a word-count exercise. No au
 - Guide reading-time corrections: `guide-ai-vs-professional-editing.html`, `guide-jpeg-png-tiff.html`, `guide-logo-design-brief.html`, `guide-logo-variations.html`, `guide-logo-brand-guidelines.html`, `guide-prepare-photos-for-print.html`, `guide-photo-colour-management.html`, `guide-sharpening-and-noise-reduction.html`, `guide-logo-typography.html`, `guide-logo-colour.html`, `guide-logo-file-formats.html`.
 - `learning/resources/` articles and resource index, plus `deliver/worker-api/scripts/learning-resources.mts` and the sitemap lastmod ledger.
 - `discover/free-finds/index.html`, `spotlight/weekly/index.html`, `sitemap.xml`: temporary noindex decisions and sitemap exclusions for thin/empty landing pages.
-- `deliver/worker-api/scripts/discover-build.mts`, `deliver/worker-api/scripts/public-site-test.mjs`: generator safeguards and regression coverage.
+- `guides.html`: guide-library reading times aligned with each article; `sitemap.xml` dates refreshed for changed public content.
+- `deliver/worker-api/scripts/discover-build.mts`, `deliver/worker-api/scripts/public-site-test.mjs`: generator safeguards and regression coverage, including guide-card/article reading-time consistency.
 
 
 ## Verification performed
