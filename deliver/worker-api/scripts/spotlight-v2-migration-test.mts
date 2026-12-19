@@ -96,4 +96,18 @@ test("0028 is additive: one new table, no change to existing rows", () => {
   db.exec(sql); db.exec(sql);
   assert.deepEqual(snapshot(), rows);
 });
+test("0037 weekly event idempotency migration is ordered, additive and safe to reapply", () => {
+  assert.equal(files[files.length - 1], "0037_spotlight_weekly_event_ids.sql");
+  const sql = readFileSync(new URL("0037_spotlight_weekly_event_ids.sql", dir), "utf8").replace(/--.*$/gm, "");
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE)\b/i);
+  db.exec(sql); db.exec(sql);
+  const columns = (db.prepare("PRAGMA table_info(spotlight_weekly_events)").all() as any[]).map(c => c.name);
+  assert.deepEqual(columns, ["event_id", "weekly_id", "event_type", "created_at"]);
+  const insert = db.prepare("INSERT OR IGNORE INTO spotlight_weekly_events(event_id,weekly_id,event_type,created_at) VALUES(?,?,?,?)");
+  assert.equal(insert.run("event-a", "w1", "view", t).changes, 1);
+  assert.equal(insert.run("event-a", "w1", "view", t).changes, 0, "duplicate event IDs are ignored per weekly feature");
+  assert.throws(() => insert.run("event-b", "w1", "bogus", t), /CHECK/);
+  assert.throws(() => insert.run("event-c", "missing-week", "view", t), /FOREIGN KEY/);
+  assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
+});
 console.log(`${passed} migration tests passed`);
