@@ -114,10 +114,10 @@ test("0037 weekly event idempotency migration is ordered, additive and safe to r
 test("0038 Spotlight rotation queue index is additive and safely re-applicable", () => {
   assert.equal(files[files.length - 1], "0038_spotlight_rotation_queue_index.sql");
   const sql = readFileSync(new URL("0038_spotlight_rotation_queue_index.sql", dir), "utf8").replace(/--.*$/gm, "");
-  assert.match(sql, /CREATE\\s+INDEX\\s+IF\\s+NOT\\s+EXISTS/i);
-  assert.doesNotMatch(sql, /\\b(DROP|ALTER|UPDATE|DELETE\\s+FROM)\\b/i);
+  assert.match(sql, /CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS/i);
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE\s+FROM)\b/i);
   db.exec(sql); db.exec(sql);
   const index = db.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name='idx_spotlight_profiles_rotation_queue'").get() as any;
-  assert.match(String(index?.sql || ""), /COALESCE\\(published_at, created_at\\)/i);
+  assert.match(String(index?.sql || ""), /COALESCE\(published_at, created_at\)/i);
 });
 console.log(`${passed} migration tests passed`);
