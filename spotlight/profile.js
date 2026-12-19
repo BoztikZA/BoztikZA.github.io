@@ -299,5 +299,6 @@ async function load() {
   } finally {
     clearTimeout(timeout);
   }
+}
 
 load();
