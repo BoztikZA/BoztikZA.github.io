@@ -297,4 +297,6 @@ async function load() {
     showProfileError(message, true);
   } finally {
     clearTimeout(timeout);
-  }load();
+  }
+
+load();
