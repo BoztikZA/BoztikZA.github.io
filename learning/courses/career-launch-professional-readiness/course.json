@@ -643,45 +643,45 @@
     {
       "id": "m05",
       "title": "Professional portfolios and digital presence",
-      "summary": "Apply selecting work samples and explaining contributions and responsible online reputation and privacy to a practical, evidence-led task.",
+      "summary": "Select relevant work samples, explain individual contributions, present concise case studies, and manage professional visibility without exposing confidential or unnecessary personal information.",
       "objectives": [
-        "Explain the principles of professional portfolios and digital presence.",
-        "Apply selecting work samples and explaining contributions to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Select portfolio evidence against the requirements of a target role and explain the context, contribution and outcome of each sample.",
+        "Apply confidentiality, permission, copyright and attribution checks before publishing work.",
+        "Audit public profiles, protect personal information and verify recruitment contacts before sharing sensitive data."
       ],
       "lessons": [
         {
           "id": "m05-l01",
-          "title": "Professional portfolios and digital presence",
-          "minutes": 16,
+          "title": "Selecting work samples and explaining contributions",
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful selecting work samples and explaining contributions begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A professional portfolio is a curated set of evidence that helps an employer, client or admissions panel judge how you approach relevant work. It is not a folder containing everything you have ever made. Start with the role or opportunity you are targeting, then select work samples that demonstrate the capabilities named in its requirements. A junior designer might show a finished layout and explain the brief, audience, design decisions and revisions. An administrator might present a redacted spreadsheet, process map or sample report that demonstrates accuracy and organisation. The format should suit the work; a portfolio does not have to be a visual website.\n\nChoose quality and relevance over volume. For each sample, explain the context, the problem, your specific contribution, the tools or methods used and the outcome. If the work was collaborative, identify the parts you completed and the decisions you influenced. Do not imply that a team result was entirely yours. Where possible, include evidence such as a before-and-after comparison, a measured improvement, feedback or a clear explanation of how the final result met the brief. If the outcome cannot be measured, describe the evaluation method honestly rather than inventing figures.\n\nA short case study makes a sample easier to assess. Use a consistent structure: brief, constraints, approach, contribution, result and learning. Include only enough process detail to make your decisions understandable. A screenshot without context may look attractive but tells the reviewer little about your judgement. Conversely, a long explanation can hide the actual work. Put the strongest relevant sample first and make navigation straightforward. Check that files open, links work, text is readable and the portfolio can be viewed on a phone as well as a desktop.\n\nPermission and confidentiality are essential. Never publish client records, patient information, internal documents, personal contact details or another person's work without a valid basis and appropriate permission. Replace real data with invented examples, blur identifying details where that is sufficient, or create a new demonstration project. Removing a name alone may not anonymise a document if other details still identify someone. Respect copyright, licences and attribution requirements for images, fonts, code and other assets. If you cannot safely share a real project, describe the method and produce a clearly labelled sample using fictional data.\n\nFinish with a short profile that states the kind of work you do, the capabilities you can demonstrate and the opportunity you are seeking. Keep dates and descriptions accurate. Review the portfolio against the vacancy rather than sending the same collection everywhere. A focused portfolio makes it easier for a reviewer to see relevant evidence and gives you a useful structure for discussing your work in an interview."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Build a focused evidence portfolio",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good professional portfolios and digital presence must achieve and who will judge it."
+                  "title": "Define the target",
+                  "text": "Choose a role or opportunity and list the capabilities the reviewer needs to assess."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Select relevant samples",
+                  "text": "Choose a small number of strong examples that demonstrate different, useful capabilities."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to selecting work samples and explaining contributions; explain any trade-offs rather than hiding them."
+                  "title": "Write each case study",
+                  "text": "Explain the brief, your contribution, decisions, tools, outcome and learning."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Check permission and presentation",
+                  "text": "Remove confidential information, confirm usage rights and test every file and link."
                 }
               ]
             },
@@ -689,69 +689,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For professional portfolios and digital presence, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "A portfolio must show work you are entitled to share and clearly distinguish your own contribution from the work of others."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Professional portfolios and digital presence",
-              "intro": "Create a small piece of work that demonstrates selecting work samples and explaining contributions in a realistic situation.",
+              "title": "Applied task: Create two portfolio case studies",
+              "intro": "Build a small portfolio section using real work you may share or a clearly labelled fictional demonstration.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose a target role and list four capabilities that its vacancies repeatedly request.",
+                "Select two work samples and write a brief, your contribution, key decisions and outcome for each.",
+                "Check confidentiality, permission, copyright and attribution; replace or remove anything you cannot safely publish.",
+                "Ask a peer to review whether each sample proves the stated capability, then make one evidence-led improvement."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which sample gives the clearest proof of a target capability, and what context would help a reviewer assess it fairly?"
             },
             {
               "type": "check",
               "id": "m05-l01-c1",
               "kind": "single",
-              "prompt": "When applying professional portfolios and digital presence, which approach creates the strongest basis for a defensible result?",
+              "prompt": "What makes a portfolio sample credible to an employer?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "A large number of attractive files with no explanation",
+                "A relevant sample with clear context, honest contribution, outcome and permission to share",
+                "A team project presented as entirely individual work",
+                "A confidential document with names removed but other identifying details left in place"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A relevant sample becomes useful evidence when the reviewer can understand the context, your contribution and the result, and when it is lawful and appropriate to share."
             }
           ]
         },
         {
           "id": "m05-l02",
           "title": "Responsible online reputation and privacy",
-          "minutes": 16,
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful responsible online reputation and privacy begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A professional digital presence helps people verify who you are, understand the work you do and find relevant evidence. It may include a professional-network profile, portfolio site, public project repository, industry community or published work. You do not need to be active on every platform. Choose channels that are used in your field and that you can maintain accurately. A complete, current profile on one relevant platform is more useful than several abandoned profiles containing conflicting information.\n\nBegin with a consistent professional identity. Use a clear name, an appropriate contact method and a concise summary of your capabilities and target work. Keep employment dates, qualifications, project descriptions and skill claims consistent with your CV. Describe contributions precisely; do not add endorsements, certificates or achievements that you have not earned. If a project is public, check that the link still works and that the material demonstrates the skill you claim. Update older information when your role or focus changes.\n\nYour online reputation is shaped by public material, but privacy matters as much as presentation. Review account visibility, search-engine settings, old posts, tagged photographs, public comments and profile details. Remove unnecessary personal information such as a home address, identity number, private telephone number or details about family routines. Use a separate professional email address if that helps you manage applications and reduce exposure. Strong, unique passwords and multi-factor authentication reduce the risk of account takeover; keep recovery methods current and never share verification codes with someone claiming to be a recruiter.\n\nThink before publishing. A useful test is whether the content is accurate, respectful, relevant and appropriate for its intended audience. Avoid posting confidential workplace material, screenshots of private conversations or information about customers and colleagues. Do not assume that deleting a post removes every copy; other people may have saved or shared it. If you find inaccurate information about yourself, preserve a record, use the platform's correction or removal process where appropriate and avoid escalating a dispute through an impulsive public argument.\n\nRecruitment scams can exploit the desire to appear professional. Verify a vacancy through the employer's official careers page or a known recruitment channel. Be cautious when a supposed recruiter requests payment for an interview, asks for banking details or identity documents before a legitimate process, uses a lookalike email domain or pressures you to act immediately. Never pay to secure a job offer. Confirm the organisation and contact person independently before sharing sensitive information. A legitimate process should explain why information is needed, how it will be handled and at what stage.\n\nSet a simple maintenance routine: check profile accuracy every few months, review privacy settings after platform changes and remove outdated links. Keep a private record of account recovery details in a secure password manager, not in a public portfolio. Your goal is not to manufacture a perfect online persona. It is to make relevant professional evidence discoverable while limiting unnecessary exposure and representing yourself honestly."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Audit your professional digital footprint",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good professional portfolios and digital presence must achieve and who will judge it."
+                  "title": "Map public profiles",
+                  "text": "Search your name and list professional profiles, portfolio links and public work that a recruiter may find."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Check accuracy",
+                  "text": "Compare dates, qualifications, project claims and contact details with your current CV."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to selecting work samples and explaining contributions; explain any trade-offs rather than hiding them."
+                  "title": "Reduce exposure",
+                  "text": "Review visibility, remove unnecessary personal data and secure accounts with unique passwords and multi-factor authentication."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Verify opportunities",
+                  "text": "Check recruiters and vacancies through independently located employer channels before sharing sensitive information."
                 }
               ]
             },
@@ -759,34 +760,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For professional portfolios and digital presence, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Professional visibility does not require public exposure of private information. Share only what is relevant and safe to disclose."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Professional portfolios and digital presence",
-              "intro": "Create a small piece of work that demonstrates selecting work samples and explaining contributions in a realistic situation.",
+              "title": "Applied task: Complete a digital-presence and privacy audit",
+              "intro": "Review the public information connected to your professional identity and record practical corrections.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "List the professional profiles and public work samples a recruiter could find using your name.",
+                "Check each profile for accurate dates, consistent claims, working links and a clear professional summary.",
+                "Review privacy settings and identify at least three personal details or old posts that should be restricted or removed.",
+                "Write a verification checklist for recruiter messages, including official domains, vacancy confirmation and requests for payment or sensitive data."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What is the most important change that improves professional credibility without increasing personal exposure?"
             },
             {
               "type": "check",
               "id": "m05-l02-c1",
               "kind": "single",
-              "prompt": "When applying professional portfolios and digital presence, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A recruiter contacts you from an unfamiliar address and requests a fee to reserve an interview. What is the safest response?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Pay promptly because the role may be competitive",
+                "Send identity and banking details to prove that you are serious",
+                "Verify the vacancy through the employer's independently located official channel and do not pay a recruitment fee",
+                "Publish the message and the recruiter's personal details immediately"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Independent verification helps distinguish a genuine recruitment process from impersonation or a fee scam. Sensitive information should not be shared simply because a message creates urgency."
             }
           ]
         }
@@ -795,45 +797,45 @@
     {
       "id": "m06",
       "title": "Interview preparation and performance",
-      "summary": "Apply structured examples using situation, action and result and listening, questions and follow-up to a practical, evidence-led task.",
+      "summary": "Prepare evidence-based STAR examples, research the role, practise interview delivery, listen and clarify effectively, ask useful questions and follow up professionally.",
       "objectives": [
-        "Explain the principles of interview preparation and performance.",
-        "Apply structured examples using situation, action and result to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Map interview themes to role requirements and prepare specific examples using Situation, Task, Action and Result.",
+        "Practise clear, truthful answers and plan the practical requirements of in-person or online interviews.",
+        "Use active listening, clarification, purposeful questions and concise follow-up to manage the interview process professionally."
       ],
       "lessons": [
         {
           "id": "m06-l01",
-          "title": "Interview preparation and performance",
-          "minutes": 16,
+          "title": "Preparing evidence-based interview answers",
+          "minutes": 21,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful structured examples using situation, action and result begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "An interview is a structured opportunity for an employer and candidate to assess whether the role is a good match. Preparation should begin with the job description, not with memorising impressive-sounding answers. Identify the main responsibilities, essential criteria and behaviours the employer is likely to assess. Research the organisation using current, reliable sources and note what the team does, who its customers or stakeholders are and what the role is expected to contribute. Separate verified facts from assumptions; do not repeat an unconfirmed claim as though it were true.\n\nBuild an evidence bank before the interview. Select examples from employment, study, volunteering, community activity or personal projects that demonstrate relevant skills. A useful example is specific enough to show what happened and what you did. Prepare examples involving problem-solving, teamwork, communication, planning, learning from an error and handling competing priorities. Choose different examples where possible so every answer does not rely on one project. Protect confidential information and describe sensitive situations without identifying people or organisations.\n\nThe STAR structure helps organise a behavioural answer: Situation, Task, Action and Result. Situation gives brief context; Task explains the responsibility or goal; Action describes what you personally did and why; Result states what changed and what you learned. Give the Action section enough detail to demonstrate judgement. Avoid spending most of the answer describing the background. Use “I” when explaining your contribution and “we” when the result depended on a team. If the result was mixed, say so and explain what you changed afterwards. A truthful, reflective example is stronger than an exaggerated success story.\n\nPractise aloud, but do not memorise a script word for word. A rehearsed answer can sound unnatural and may fail when the interviewer asks a follow-up question. Prepare a concise outline for each example, then practise explaining it in your own words. Time yourself so the answer has enough detail without becoming a long speech. Ask a friend to play interviewer and give feedback on relevance, clarity, evidence and pace. Record yourself if useful, then review whether the main point is easy to identify.\n\nPlan the practical details as well. Confirm the date, time, location or meeting link, expected duration and contact person. For an online interview, test the camera, microphone, connection, lighting and display name; choose a quiet setting and have a backup contact method. For an in-person interview, plan transport and allow a realistic margin for delays. Prepare copies of your CV and any requested work samples. If you need an adjustment to participate effectively, ask the employer or recruiter about the process in good time and share only the information needed to arrange it.\n\nFinally, prepare questions that help you evaluate the role: what success looks like in the first few months, how the team works, what training is available and what the next recruitment stage involves. An interview is not only a test you must pass. It is also a chance to decide whether the work, expectations and environment are suitable."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Prepare and practise interview evidence",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good interview preparation and performance must achieve and who will judge it."
+                  "title": "Decode the role",
+                  "text": "Map the essential criteria and responsibilities to likely interview themes."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Build an example bank",
+                  "text": "Choose specific examples that show different capabilities and protect confidential details."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to structured examples using situation, action and result; explain any trade-offs rather than hiding them."
+                  "title": "Structure with STAR",
+                  "text": "Prepare Situation, Task, Action and Result notes, emphasising your own decisions and contribution."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Rehearse the logistics",
+                  "text": "Practise aloud, test the interview setup and prepare relevant questions."
                 }
               ]
             },
@@ -841,69 +843,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For interview preparation and performance, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Use STAR to organise truthful evidence, not to turn an ordinary example into an exaggerated achievement."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Interview preparation and performance",
-              "intro": "Create a small piece of work that demonstrates structured examples using situation, action and result in a realistic situation.",
+              "title": "Applied task: Build a STAR interview evidence bank",
+              "intro": "Prepare examples that demonstrate the capabilities in a real vacancy and practise explaining them clearly.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose a vacancy and identify five responsibilities or behaviours that an interviewer may assess.",
+                "Draft three STAR examples from different settings, making your own Action clear and the Result specific.",
+                "Ask a peer to assess each answer for relevance, clarity, evidence and honest attribution; revise the weakest answer.",
+                "Prepare two questions for the employer and a checklist for the interview's location, technology and timing."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which STAR example best demonstrates your readiness for the role, and what evidence makes the result credible?"
             },
             {
               "type": "check",
               "id": "m06-l01-c1",
               "kind": "single",
-              "prompt": "When applying interview preparation and performance, which approach creates the strongest basis for a defensible result?",
+              "prompt": "In a STAR answer about a successful team project, what should the Action section explain?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Only what the team achieved, without identifying your role",
+                "The background of the organisation in detail",
+                "The specific steps, decisions and contribution you personally made",
+                "A result that sounds impressive even if it cannot be supported"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "The Action section is where the interviewer can assess your own judgement and contribution. Team context matters, but it should not obscure what you did."
             }
           ]
         },
         {
           "id": "m06-l02",
-          "title": "Listening, questions and follow-up",
-          "minutes": 16,
+          "title": "Listening, asking questions and following up",
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful listening, questions and follow-up begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Strong interview performance depends on listening as well as speaking. Listen to the full question, notice its focus and pause briefly before answering. A question about a difficult customer may be assessing listening, judgement and service recovery; a question about a missed deadline may be testing ownership, planning and communication. Do not assume every question is asking for the same prepared example. Match the evidence to the capability being assessed.\n\nIf a question is unclear, ask for clarification rather than guessing. You might check whether the interviewer wants an example from paid work or whether study and volunteering are also suitable. If a question contains several parts, make a brief note of them and address each part. For a technical or scenario question, explain how you would approach the problem, what information you would need and when you would escalate an issue. If you do not know an answer, be honest. Explain what you do know, how you would find reliable information and what checks you would make before acting.\n\nUse active listening signals naturally: maintain an attentive posture, avoid interrupting and respond to the point the interviewer actually made. In a panel interview, direct your answer to the person who asked while remaining engaged with the whole panel. Online, look towards the camera when making key points and check that you have not spoken over someone because of connection delay. If you need a moment to think, say so briefly. A considered answer is usually better than filling every pause with unrelated detail.\n\nQuestions from the candidate should be purposeful and respectful. Ask about the outcomes expected in the first three to six months, how performance is reviewed, the team's working practices, training and development, or the next stage of recruitment. Tailor questions to information that has not already been covered. Avoid asking for information that is clearly published or treating the interview as a negotiation before you understand the role. It is reasonable to clarify practical matters such as working arrangements, location, hours and the stated salary range at an appropriate point in the process.\n\nClose the conversation professionally. Confirm your interest if it is genuine, ask about the expected decision timeline and check whether the employer needs anything further. After the interview, send a concise follow-up message when appropriate. Thank the interviewer, refer briefly to the discussion and provide any requested material. Do not send repeated messages or pressure the recruiter for an immediate answer. If the stated timeline passes, one polite enquiry is reasonable.\n\nUse the experience to improve. Soon after the interview, record the questions you remember, the examples that worked, points you struggled to explain and any follow-up promised. Do not record confidential information about other candidates or the organisation. Turn the review and any useful feedback into one or two practice actions before the next interview. Even when the outcome is unsuccessful, a specific learning point is more useful than assuming the decision proves you lack ability."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Manage the conversation professionally",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good interview preparation and performance must achieve and who will judge it."
+                  "title": "Listen for the capability",
+                  "text": "Identify what the question is assessing and answer that point directly."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Clarify and structure",
+                  "text": "Ask for clarification when needed and use a relevant example or explain your reasoning."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to structured examples using situation, action and result; explain any trade-offs rather than hiding them."
+                  "title": "Ask useful questions",
+                  "text": "Explore role expectations, team practices, development and the recruitment timeline."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Close and follow up",
+                  "text": "Confirm next steps, send any requested material and record lessons for future interviews."
                 }
               ]
             },
@@ -911,34 +914,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For interview preparation and performance, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "A professional response is not always an immediate answer. Clarifying the question and acknowledging uncertainty can demonstrate sound judgement."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Interview preparation and performance",
-              "intro": "Create a small piece of work that demonstrates structured examples using situation, action and result in a realistic situation.",
+              "title": "Applied task: Practise listening and interview follow-up",
+              "intro": "Run a short mock interview that tests how well you understand questions, respond and close the conversation.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Ask a partner to prepare five questions, including one unclear question and one workplace scenario.",
+                "Practise listening without interrupting, clarifying ambiguity and answering each question with relevant evidence.",
+                "Prepare three questions for the employer about success measures, team practices and next steps.",
+                "Draft a concise thank-you follow-up that refers to the discussion and includes any promised material without pressuring the recruiter."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "When did clarifying or listening carefully improve your answer, and what will you repeat in your next interview?"
             },
             {
               "type": "check",
               "id": "m06-l02-c1",
               "kind": "single",
-              "prompt": "When applying interview preparation and performance, which approach creates the strongest basis for a defensible result?",
+              "prompt": "You are unsure what an interviewer means by a question. What should you do?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Guess what they mean and give a memorised answer",
+                "Ask a brief, neutral clarification question before responding",
+                "Interrupt and change the subject to a stronger example",
+                "Say nothing until the interviewer answers for you"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A concise clarification prevents an irrelevant answer and shows that you are listening carefully rather than guessing."
             }
           ]
         }
