@@ -30,8 +30,10 @@ async function test(name: string, fn: () => void | Promise<void>): Promise<void>
 /** D1-shaped adapter over node:sqlite (prepare/bind/run/all/first + batch in one transaction). */
 class SqliteD1 {
   db: DatabaseSync;
+  queries: string[] = [];
   constructor(db: DatabaseSync) { this.db = db; }
   prepare(sql: string) {
+    this.queries.push(sql);
     const db = this.db; let params: unknown[] = [];
     const stmt = {
       sql, get params() { return params; },
@@ -59,8 +61,9 @@ for (const f of readdirSync(new URL("../migrations/", import.meta.url)).filter(n
 sqlite.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at,revoked) VALUES(?,?,?,?,0)")
   .run(await sessionTokenHash(TOKEN, SALT), "admin@example.com", 1, Math.floor(Date.now() / 1000) + 3600);
 
+const d1 = new SqliteD1(sqlite);
 const env = {
-  DB: new SqliteD1(sqlite), BUCKET: {}, AUTH_TOKEN_SALT: SALT, STORAGE_LIMIT_BYTES: String(HARD_CAP_BYTES),
+  DB: d1, BUCKET: {}, AUTH_TOKEN_SALT: SALT, STORAGE_LIMIT_BYTES: String(HARD_CAP_BYTES),
   ALLOWED_ORIGINS: "https://www.boztik.com", RATE_LIMIT_PUBLIC_PER_MINUTE: "100000",
 } as never;
 
@@ -152,6 +155,30 @@ await test("publishing exposes validated media publicly (and strips the moderato
   const fromList = (await publicList()).find(p => p.id === pendingId);
   assert.deepEqual(fromList.video, profile.video);
   assert.deepEqual(fromList.song, profile.song);
+});
+
+await test("public profile and share routes fetch only the fields required by the public DTO", async () => {
+  const publicFields = ["id", "slug", "display_name", "tagline", "description", "category", "website_url", "social_links",
+    "download_links", "song_metadata", "video_metadata", "image_key", "status", "featured_until", "created_at"];
+  const assertPublicProjection = (queries: string[]) => {
+    const profileQuery = queries.find(sql => /FROM spotlight_profiles/i.test(sql));
+    assert.ok(profileQuery, "a profile query should run");
+    assert.match(profileQuery!, /^\s*SELECT\s+id,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at\s+FROM spotlight_profiles/i);
+    for (const privateField of ["contact_email", "owner_token_hash", "editorial_story", "info_request_note", "info_response_note"]) {
+      assert.doesNotMatch(profileQuery!, new RegExp("\\b" + privateField + "\\b", "i"), privateField + " must not be selected by a public route");
+    }
+    for (const field of publicFields) assert.ok(profileQuery!.includes(field), field + " is required by the public DTO");
+  };
+
+  d1.queries.length = 0;
+  const profile = await pub("profile/" + pendingSlug);
+  assert.equal(profile.status, 200);
+  assertPublicProjection(d1.queries);
+
+  d1.queries.length = 0;
+  const share = await handleSpotlightPublic(new Request("https://worker.test/x"), "share/" + pendingSlug, env, {} as never);
+  assert.equal(share.status, 200);
+  assertPublicProjection(d1.queries);
 });
 
 await test("the featured profile carries its media in the public response", async () => {
