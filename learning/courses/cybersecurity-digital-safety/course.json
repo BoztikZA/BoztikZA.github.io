@@ -400,7 +400,7 @@
               "type": "callout",
               "tone": "key",
               "title": "A durable rule of thumb",
-              "text": "For a password-only account, aim for at least 15 characters and make the password unique. NIST Special Publication 800-63B Revision 4 (2025) requires verifiers to set a 15-character minimum for single-factor passwords; when a password is used only as part of multi-factor authentication, the verifier may allow a minimum of eight. This is a technical standard for services, not a guarantee that every website follows it. NIST also says verifiers should not impose character-class composition rules, such as requiring a mix of capitals, numbers and symbols. A longer, randomly generated passphrase is fine. Length and uniqueness matter more than predictable symbol swaps."
+              "text": "For a password-only account, aim for at least 15 characters and make the password unique. NIST Special Publication 800-63B Revision 4 (2025) requires verifiers to set a 15-character minimum for single-factor passwords; when a password is used only as part of multi-factor authentication, the verifier may allow a minimum of eight. This is a technical standard for services, not a guarantee that every website follows it. NIST says verifiers must not impose character-class composition rules, such as requiring a mix of capitals, numbers and symbols. A longer, randomly generated passphrase is fine. Length and uniqueness matter more than predictable symbol swaps."
             },
             {
               "type": "callout",
@@ -410,7 +410,7 @@
             },
             {
               "type": "p",
-              "text": "You do not need to change passwords on a calendar just to change them. Current NIST guidance does not recommend routine forced password changes, because they can push people toward predictable tweaks such as Summer1, Summer2. Change a password when there is evidence or a reasonable suspicion of compromise, or when you have shared it."
+              "text": "You do not need to change passwords on a calendar just to change them. Current NIST guidance says services must not require routine password changes, because they can push people toward predictable tweaks such as Summer1, Summer2. Change a password when there is evidence or a reasonable suspicion of compromise, or when you have shared it."
             },
             {
               "type": "check",
