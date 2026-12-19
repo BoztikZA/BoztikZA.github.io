@@ -86,8 +86,8 @@ test("Site-wide navigation labels the Guides library separately from the Learnin
   ];
   for (const page of pages) {
     const html = read(page);
-    assert.match(html, /<a href="guides\\.html">Guides<\\/a>/, page + ": guides.html must be labelled Guides");
-    assert.doesNotMatch(html, /<a href="guides\\.html">Learn<\\/a>/, page + ": Learn should not point to the Guides library");
+    assert.match(html, /<a href="guides\.html">Guides<\/a>/, page + ": guides.html must be labelled Guides");
+    assert.doesNotMatch(html, /<a href="guides\.html">Learn<\/a>/, page + ": Learn should not point to the Guides library");
   }
 });
 
