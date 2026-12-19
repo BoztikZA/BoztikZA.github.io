@@ -1,5 +1,7 @@
 # AdSense readiness checklist (Boztik)
 
+> **Current status — 19 December 2026:** PR #174 was merged to `main` as `719579c` and the GitHub Pages deployment, Worker API checks and Learning Hub quality checks all completed successfully. The deployment workflow's homepage and `ads.txt` smoke tests passed. The sections below contain historical audit notes from earlier reviews; they are useful context, not proof that every item remains current. Recheck against the live site before acting.
+
 Readiness work, not a guarantee of approval. The repeated "site down or unavailable" rejection is an availability matter that content changes do not cure.
 
 ## Done in the repo
