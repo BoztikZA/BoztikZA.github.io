@@ -651,11 +651,11 @@
     {
       "id": "m05",
       "title": "Business models and competitive positioning",
-      "summary": "Apply revenue logic, channels and key activities and competitor mapping and defensible positioning to a practical, evidence-led task.",
+      "summary": "Connect customer value, channels, activities, resources and revenue in a workable business model, then compare alternatives and build a positioning claim supported by real capabilities.",
       "objectives": [
-        "Explain the principles of business models and competitive positioning.",
-        "Apply revenue logic, channels and key activities to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Map how a venture creates, delivers and captures value across customers, channels, activities, resources, partners and revenue.",
+        "Compare direct competitors, substitutes and non-purchase options using dated, fair evidence.",
+        "Develop a customer-relevant position supported by operational capabilities rather than unsupported claims."
       ],
       "lessons": [
         {
@@ -665,66 +665,67 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful revenue logic, channels and key activities begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A business model explains how a venture creates value for a defined customer, delivers that value and earns enough revenue to sustain the work. It is broader than a product description or a list of startup costs. A useful model connects the customer segment, the problem being solved, the offer, the channels used to reach buyers, the activities and resources needed for delivery, the partners involved and the way money enters and leaves the business. If one part changes, the rest of the model may need to change too.\n\nStart with the customer and the job they are trying to complete. A freelance designer, for example, might serve local organisations that need reliable monthly promotional material. The offer could be a fixed monthly package, delivered through an online briefing process, with payment collected in advance. The key activities include discovery, design, revisions, quality checks and file handover. Resources include software, skills, time and a dependable backup process. Partners might include a printer or specialist photographer. The model only works if the fee covers the actual delivery effort and customers value the package enough to renew.\n\nMap the model using a one-page business model canvas or an equivalent set of linked notes. Avoid filling every box with guesses. Mark assumptions separately from confirmed facts, and record the source and date of any evidence. For example, a supplier quotation is stronger cost evidence than a rough estimate, while a signed pilot agreement is stronger demand evidence than a social-media like. Identify the two or three assumptions that could most seriously undermine the model and design small tests for them.\n\nCompetitive positioning describes why a suitable customer should choose this offer instead of an alternative. Positioning is not a claim that a business is best at everything. It is a specific choice about the customers served, the outcome prioritised and the trade-offs accepted. A small repair service might compete on dependable appointment windows and clear diagnostic fees rather than trying to be the cheapest provider. That position must be supported by scheduling discipline, transparent pricing and actual service performance.\n\nCheck whether the model and position reinforce each other. A promise of rapid turnaround requires enough capacity, a process for prioritising work and pricing that funds the extra effort. A low-price model may require standardised scope and efficient delivery rather than unlimited customisation. If the promise depends on unpaid labour, unrealistic volume or a supplier who has not agreed to the arrangement, the model is not yet credible. Revise the offer until customer value, delivery capability and revenue logic fit together."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Build a connected business model",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good business models and competitive positioning must achieve and who will judge it."
+                  "title": "Define the scope",
+                  "text": "Define the customer segment and the job the customer needs done."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Map the evidence",
+                  "text": "Map the offer, channels, key activities, resources, partners and revenue streams."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to revenue logic, channels and key activities; explain any trade-offs rather than hiding them."
+                  "title": "Calculate or compare",
+                  "text": "Separate verified facts from assumptions; identify the highest-impact unknowns."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Make the decision",
+                  "text": "Write a positioning statement and check that delivery capacity supports its promise."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For business models and competitive positioning, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business decision",
+              "text": "A business model is a connected system. A compelling offer is not viable if its channel, delivery workload, partner dependencies or revenue cannot support it."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Business models and competitive positioning",
-              "intro": "Create a small piece of work that demonstrates revenue logic, channels and key activities in a realistic situation.",
+              "title": "One-page business model and positioning",
+              "intro": "Apply the method to a real or clearly labelled hypothetical small venture. Show your assumptions so another person can follow the reasoning.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose one venture and describe its customer segment, problem and core offer in one sentence.",
+                "Map at least five model elements, including the route to customers, delivery activities, resources, partners and revenue.",
+                "Identify three assumptions, rank them by impact and evidence strength, then choose one test for the highest-risk assumption.",
+                "Write a positioning statement that names the customer, desired outcome and one defensible trade-off."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which part of the model is currently based on the weakest evidence, and what would you need to observe before treating it as reliable?"
             },
             {
               "type": "check",
               "id": "m05-l01-c1",
               "kind": "single",
-              "prompt": "When applying business models and competitive positioning, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A monthly design service promises fast turnaround, but one person handles every project and revisions are unlimited. What is the most important model improvement?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Add more services to attract a wider audience",
+                "Define revision limits and capacity rules, then price the workload the service can reliably deliver",
+                "Promise same-day delivery without changing the process",
+                "Reduce the price and hope higher volume covers the extra work"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Scope and capacity must support the positioning promise. Clear revision limits and realistic pricing protect delivery quality and the economics of the model."
             }
           ]
         },
@@ -735,66 +736,67 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful competitor mapping and defensible positioning begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Competitor research is a structured way to understand the choices customers already have. A competitor is not limited to a business selling the same product. Customers may choose a direct competitor, a substitute, an informal provider, a do-it-yourself method or doing nothing. Mapping these alternatives prevents a founder from defining the market too narrowly and assuming that a product has no competition simply because no identical offer is visible.\n\nBegin with a specific customer group and the job they are trying to complete. Search for alternatives customers can actually access, not just well-known brands. Record the provider, target customer, offer, published price or pricing method, service area, delivery time, proof points and limitations. Use primary sources such as provider websites, current price lists and direct enquiries where appropriate. Record the date checked, because prices and availability change. Do not infer service quality from a competitor's marketing claims or publish unverified accusations.\n\nCompare alternatives against criteria customers care about. These might include total cost, reliability, convenience, turnaround, specialist expertise, support, accessibility or confidence in the result. Weight criteria according to customer evidence rather than the founder's personal preference. A table can reveal that the cheapest option is not always the strongest substitute, or that a provider with a broad service range leaves a particular customer segment underserved. Treat gaps as hypotheses: an apparent gap may exist because demand is weak, delivery is difficult or regulation limits the service.\n\nA defensible position is built from capabilities that are relevant to buyers and difficult to copy quickly. Examples include specialist knowledge, a trusted local relationship, a proven workflow, dependable response times, carefully selected suppliers or accumulated customer insight. A slogan, colour scheme or unsupported claim of premium quality is not a durable advantage by itself. Explain what the business does differently and identify the operational evidence that makes the difference credible.\n\nUse a simple positioning statement: for a defined customer, the offer provides a specific outcome through a particular strength, compared with the alternative the customer currently uses. Then test the statement in customer conversations. Ask which part matters, what seems unclear and what would make the customer switch. If people do not value the claimed difference, revise the position instead of spending more on promotion. Revisit the map periodically and whenever a major competitor, price or customer behaviour changes."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Map customer alternatives fairly",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good business models and competitive positioning must achieve and who will judge it."
+                  "title": "Define the scope",
+                  "text": "List direct competitors, substitutes, informal options, do-it-yourself methods and doing nothing."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Map the evidence",
+                  "text": "Record current offer details, price evidence, service limits and the date each source was checked."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to revenue logic, channels and key activities; explain any trade-offs rather than hiding them."
+                  "title": "Calculate or compare",
+                  "text": "Compare alternatives using criteria that matter to the target customer."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Make the decision",
+                  "text": "Identify a capability-backed difference and test whether customers value it."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For business models and competitive positioning, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business decision",
+              "text": "A competitor map is evidence about customer choice, not a scorecard for insulting other businesses. Keep comparisons factual, dated and fair."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Business models and competitive positioning",
-              "intro": "Create a small piece of work that demonstrates revenue logic, channels and key activities in a realistic situation.",
+              "title": "Competitor and substitute comparison",
+              "intro": "Apply the method to a real or clearly labelled hypothetical small venture. Show your assumptions so another person can follow the reasoning.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Select a customer group and list at least five ways they currently solve the same problem.",
+                "Build a comparison table with offer, price evidence, delivery, strengths, limitations and source date.",
+                "Choose three customer-valued criteria and explain why each matters, using interview or behavioural evidence where available.",
+                "Draft a positioning statement and name the operational capability that would make it credible."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What apparent market gap might disappear once you include substitutes and the option of doing nothing?"
             },
             {
               "type": "check",
               "id": "m05-l02-c1",
               "kind": "single",
-              "prompt": "When applying business models and competitive positioning, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A founder says there are no competitors because nobody sells the exact same product. What should they investigate next?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Assume the market is uncontested and launch immediately",
+                "Look only at businesses with identical names",
+                "Map substitutes, informal providers, do-it-yourself solutions and customers who do nothing",
+                "Copy the most visible competitor's marketing"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Customers choose among many ways to solve a problem. Competitor mapping must include substitutes and non-purchase, not only identical products."
             }
           ]
         }
@@ -803,11 +805,11 @@
     {
       "id": "m06",
       "title": "Pricing, costs and unit economics",
-      "summary": "Apply fixed costs, variable costs and contribution and break-even, margin and pricing decisions to a practical, evidence-led task.",
+      "summary": "Calculate complete delivery costs and unit contribution, then use break-even, margin and scenario analysis to make realistic pricing decisions.",
       "objectives": [
-        "Explain the principles of pricing, costs and unit economics.",
-        "Apply fixed costs, variable costs and contribution to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Separate fixed and variable costs and include founder labour and transaction costs in delivery estimates.",
+        "Calculate contribution per unit and distinguish gross margin, contribution margin and markup.",
+        "Estimate break-even volume and stress-test pricing decisions against demand, cost and capacity constraints."
       ],
       "lessons": [
         {
@@ -817,66 +819,67 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful fixed costs, variable costs and contribution begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Pricing is a business decision that connects customer value, market alternatives and the cost of delivering an offer. A price that attracts buyers can still damage a business if it does not cover the resources consumed. Equally, adding a large markup without understanding customer expectations may make an offer difficult to sell. A sound pricing decision uses evidence from both sides: what customers consider worthwhile and what the business must recover to deliver consistently.\n\nStart by separating fixed and variable costs. Fixed costs remain broadly stable over a relevant period, such as a monthly software subscription, insurance or workspace rental. Variable costs change with the number or size of sales, such as materials, packaging, payment fees, delivery charges or contractor time directly tied to an order. Some costs are mixed: a mobile plan may include a fixed fee plus usage charges. State the period and assumptions used so calculations can be checked.\n\nCalculate the full cost of delivering one unit or job. Include direct materials, paid labour, transaction charges, delivery and a fair allowance for the founder's production time. Do not treat the founder's labour as free merely because no salary is drawn yet. For a service, estimate the time spent on briefing, preparation, delivery, revisions, administration and follow-up. For a product, include waste, packaging, returns and fulfilment. Costs that are overlooked do not disappear; they reduce the money available to pay the owner and sustain the business.\n\nUnit economics examines the revenue and costs associated with one sale or customer. Contribution per unit is selling price minus variable cost per unit. It is the amount each sale contributes toward fixed costs and, after those are covered, profit. For example, if a job sells for R900 and its variable delivery costs are R360, contribution is R540 before fixed costs and tax. The figure is useful only if the variable-cost estimate includes all costs that genuinely change with that job.\n\nCompare your calculated floor price with customer evidence and relevant alternatives. If the required price is above what the target segment will pay, do not hide the gap by omitting labour or fees. Consider changing scope, reducing waste, improving delivery efficiency, serving a different segment or testing a different offer. A lower price is not automatically a better solution. Track actual time and costs after each pilot, then replace estimates with observed figures. Review prices when supplier rates, exchange rates, payment fees or delivery conditions change."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Calculate the economics of one sale",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good pricing, costs and unit economics must achieve and who will judge it."
+                  "title": "Define the scope",
+                  "text": "List fixed costs for a clear period and variable costs for one sale or job."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Map the evidence",
+                  "text": "Calculate the full delivery cost, including labour, transaction fees, fulfilment and rework."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to fixed costs, variable costs and contribution; explain any trade-offs rather than hiding them."
+                  "title": "Calculate or compare",
+                  "text": "Calculate contribution per unit as selling price minus variable cost per unit."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Make the decision",
+                  "text": "Compare the required price with customer evidence and test the assumptions using real jobs."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For pricing, costs and unit economics, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business decision",
+              "text": "If the price only works when the founder's time is valued at zero, the unit economics are not sustainable."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Pricing, costs and unit economics",
-              "intro": "Create a small piece of work that demonstrates fixed costs, variable costs and contribution in a realistic situation.",
+              "title": "Cost and contribution worksheet",
+              "intro": "Apply the method to a real or clearly labelled hypothetical small venture. Show your assumptions so another person can follow the reasoning.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose a product or service and list every cost that changes with one additional sale.",
+                "Estimate the founder's time for the complete customer journey and assign a realistic hourly value.",
+                "Calculate variable cost and contribution at two possible selling prices; show your assumptions.",
+                "Identify one change to scope or process that could improve contribution without misleading the customer."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which cost have you been most likely to overlook, and how would including it change your minimum viable price?"
             },
             {
               "type": "check",
               "id": "m06-l01-c1",
               "kind": "single",
-              "prompt": "When applying pricing, costs and unit economics, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A service sells for R900 and has variable costs of R360 per job. What is its contribution per job before fixed costs?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "R360",
+                "R540",
+                "R900",
+                "R1,260"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Contribution is selling price minus variable cost: R900 − R360 = R540. This amount contributes toward fixed costs and then profit."
             }
           ]
         },
@@ -887,66 +890,67 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful break-even, margin and pricing decisions begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Break-even analysis estimates the sales volume at which total revenue equals total costs for a defined period. It does not predict demand or guarantee profit; it shows the volume a business must achieve under stated assumptions. The calculation depends on fixed costs, selling price and variable cost per unit. If any of these inputs changes, the break-even point changes too, so the result should be treated as a planning tool rather than a promise.\n\nFirst calculate contribution per unit: selling price less variable cost per unit. Then divide total fixed costs for the period by contribution per unit to estimate break-even units. If monthly fixed costs are R10,800 and each sale contributes R540, break-even volume is 20 sales for that month. If the business cannot realistically reach that volume with its available capacity or customer demand, the current model needs revision. For a service sold in hours or packages, define the unit consistently and avoid mixing unlike jobs in one calculation.\n\nMargin is commonly expressed as a percentage of selling price. Gross margin is generally calculated as (revenue minus cost of goods sold) divided by revenue. Contribution margin uses contribution divided by sales revenue and focuses on costs that vary with each sale. Markup is different: it compares the amount added to cost with the cost itself. Confusing margin and markup can produce prices that look profitable but do not deliver the intended return. State which measure you are using and which costs it includes.\n\nTest scenarios rather than relying on a single forecast. Calculate what happens if supplier costs rise, sales volume falls, a payment fee changes or a customer requires extra revisions. A sensitivity table can show the effect of a price change on contribution and break-even volume. Also check capacity: a target of 40 jobs may be mathematically attractive but impossible to deliver with current staff, equipment or working hours. Include a realistic allowance for refunds, rework and quiet periods where relevant.\n\nChoose a pricing response based on the cause of the gap. If contribution is too low, revise the scope, process, supplier terms or price. If break-even volume is too high, examine fixed commitments and the size of the reachable market. If customers resist the price, investigate perceived value and alternatives before discounting. Discounts should have a clear purpose, duration and margin limit. Record the assumptions, compare forecasts with actual results and update the calculation regularly. Break-even is a threshold for planning; a resilient business also needs a buffer for uncertainty and a route to profit beyond that threshold."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Calculate and stress-test break-even",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good pricing, costs and unit economics must achieve and who will judge it."
+                  "title": "Define the scope",
+                  "text": "Calculate contribution per unit and confirm that variable costs are complete."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Map the evidence",
+                  "text": "Divide period fixed costs by contribution per unit to estimate break-even volume."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to fixed costs, variable costs and contribution; explain any trade-offs rather than hiding them."
+                  "title": "Calculate or compare",
+                  "text": "Distinguish gross margin, contribution margin and markup; state the formula used."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Make the decision",
+                  "text": "Model lower sales, higher costs and capacity limits before changing price or committing to fixed costs."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For pricing, costs and unit economics, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business decision",
+              "text": "Break-even is not the same as a healthy profit. Plan for a buffer above break-even and test whether the required volume is operationally achievable."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Pricing, costs and unit economics",
-              "intro": "Create a small piece of work that demonstrates fixed costs, variable costs and contribution in a realistic situation.",
+              "title": "Break-even and pricing scenario",
+              "intro": "Apply the method to a real or clearly labelled hypothetical small venture. Show your assumptions so another person can follow the reasoning.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Use a monthly fixed-cost estimate and calculate contribution per sale for a chosen offer.",
+                "Calculate break-even sales volume and explain whether that volume is realistic given demand and capacity.",
+                "Compare two scenarios: a supplier cost increase and a lower selling price. Show the effect on contribution and break-even.",
+                "Set a minimum margin or contribution rule for discounts and explain when you would refuse a sale."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What assumption could make your break-even calculation misleading, and how will you monitor it once trading begins?"
             },
             {
               "type": "check",
               "id": "m06-l02-c1",
               "kind": "single",
-              "prompt": "When applying pricing, costs and unit economics, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A business has monthly fixed costs of R10,800 and contribution of R540 per sale. How many sales are needed to break even?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "10",
+                "15",
+                "20",
+                "25"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Break-even units equal fixed costs divided by contribution per unit: R10,800 ÷ R540 = 20 sales."
             }
           ]
         }
