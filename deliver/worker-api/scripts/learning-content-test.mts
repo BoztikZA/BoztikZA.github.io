@@ -276,7 +276,7 @@ for (const slug of slugs) {
     }
     const required = [
       ["audience evidence", "capacity score", "channel role", "review date"],
-      ["hook", "substance", "call to action", "single variable", "sales intent"],
+      ["hook", "substance", "call to action", "one variable", "sales intent"],
       ["search intent", "indexing", "noindex", "canonical", "sitemap"],
       ["tracking sheet", "qualified enquiry", "approval point", "contingency", "pause rule"],
     ];
