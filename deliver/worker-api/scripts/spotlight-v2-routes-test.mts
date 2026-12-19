@@ -1,7 +1,7 @@
 // Spotlight 2.0 API tests: real handlers, real sessions, real migrated SQLite schema.
 import assert from "node:assert/strict";
 import { TestD1, Bucket } from "./support/test-d1.mts";
-import { handleSpotlightAdmin, handleSpotlightPublic } from "../src/routes/spotlight.ts";
+import { handleSpotlightAdmin, handleSpotlightPublic, publicDto } from "../src/routes/spotlight.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { weekStartDate, addWeeks } from "../src/lib/spotlight-editorial.ts";
 
@@ -242,6 +242,35 @@ await test("deleting a profile keeps images referenced by the weekly archive and
   assert.equal(bucket.objects.has(galleryKey), false, "unreferenced gallery image is removed");
   const row = db.raw.prepare("SELECT id,profile_id,display_name FROM spotlight_weekly WHERE id=?").get(created.feature.id) as any;
   assert.equal(row.profile_id, null); assert.equal(row.display_name, "Studio " + Number(BigInt("0x" + winner)));
+});
+
+await test("public profile DTO sanitizes legacy website URLs before returning them", async () => {
+  const base = {
+    id: "a".repeat(20), slug: "safe-profile", display_name: "Safe Profile",
+    tagline: "A useful tagline", description: "A profile description.", category: "creator",
+    status: "published", featured_until: null, created_at: t0,
+    social_links: "{}", download_links: null
+  };
+  for (const unsafe of [
+    "javascript:alert(1)",
+    "data:text/html,<script>alert(1)</script>",
+    "https://user:pass@example.com",
+    "https://example.com:8443/path",
+    "http://example.com"
+  ]) {
+    assert.equal(publicDto({ ...base, website_url: unsafe }).website_url, null, `public DTO rejects ${unsafe}`);
+  }
+  assert.equal(publicDto({ ...base, website_url: "https://example.com/work" }).website_url, "https://example.com/work");
+  assert.equal(publicDto({ ...base, website_url: "example.com/work" }).website_url, "https://example.com/work");
+
+  const id = addProfile({ website_url: "javascript:alert(1)" });
+  const profileResponse = await pub("GET", "profile/studio-" + n);
+  assert.equal(profileResponse.status, 200);
+  assert.equal((await j(profileResponse)).profile.website_url, null, "profile API must omit unsafe legacy website destinations");
+  const directoryResponse = await pub("GET", "");
+  assert.equal(directoryResponse.status, 200);
+  const listed = await j(directoryResponse);
+  assert.equal(listed.profiles.find((profile: any) => profile.id === id)?.website_url, null, "directory API must use the same safe public DTO");
 });
 
 console.log(`\nspotlight-v2-routes: ${passed} tests passed`);

@@ -207,7 +207,7 @@ export function publicDto(row: any, gallery: any[] = [], options: DtoOptions = {
   const downloadLinks = mediaVisible ? normalizeDownloadLinks(row.download_links) : [];
   return {
     id: row.id, slug: row.slug, display_name: row.display_name, tagline: row.tagline,
-    description: row.description, category: row.category, website_url: row.website_url,
+    description: row.description, category: row.category, website_url: safeWebsiteUrl(row.website_url),
     social_links: publicSocialLinks(row.social_links),
     download_links: downloadLinks,
     song: options.moderator === true ? song : publicSong(song),
