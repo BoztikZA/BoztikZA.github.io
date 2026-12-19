@@ -167,6 +167,29 @@ for (const slug of slugs) {
     console.log(`       (${total} words of teaching prose in total)`);
   });
 
+  await test("the reviewed entrepreneurship lessons teach distinct, subject-specific concepts", () => {
+    if (slug !== "small-business-entrepreneurship") return;
+    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02"];
+    const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
+    assert.ok(lessons.every(Boolean), "all reviewed entrepreneurship lesson ids must exist");
+    const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
+    for (let i = 0; i < texts.length; i++) {
+      for (let j = i + 1; j < texts.length; j++) {
+        assert.ok(jaccard(texts[i], texts[j]) < 0.72, `${ids[i]} and ${ids[j]} are too similar to teach distinct business concepts`);
+      }
+    }
+    const required = [
+      ["founder readiness", "available weekly hours", "startup cash", "maximum affordable experiment"],
+      ["assumption register", "impact", "uncertainty", "success threshold", "paid trial"],
+      ["customer problem", "workarounds", "direct competitors", "doing nothing", "opportunity statement"],
+      ["opportunity scoring", "willingness to pay", "evidence", "legal", "ethical"],
+    ];
+    texts.forEach((body, i) => {
+      const bodyNorm = norm(body);
+      for (const term of required[i]) assert.ok(bodyNorm.includes(norm(term)), `${ids[i]} must teach its subject-specific concept: ${term}`);
+    });
+  });
+
   await test("the reviewed graphic-design lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "graphic-design-fundamentals") return;
     const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02","m07-l01","m07-l02","m08-l01","m08-l02","m09-l01","m09-l02","m10-l01","m10-l02"];
