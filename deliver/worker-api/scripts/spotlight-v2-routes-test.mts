@@ -123,6 +123,9 @@ await test("editorial candidates: filter by category/status, approve/decline, ch
   assert.equal((await admin("PATCH", `weekly/candidates/${unpublished}`, { editorial_status: "approved" })).status, 409, "editorial approval requires an approved published listing");
   const incompleteStory = addProfile({ editorial_status: "candidate", editorial_consent_at: t0 - 100, editorial_story: "{}" });
   assert.equal((await admin("PATCH", `weekly/candidates/${incompleteStory}`, { editorial_status: "approved" })).status, 422, "editorial approval requires a complete applicant story");
+  const expired = addProfile({ editorial_status: "candidate", listing_expires_at: t0 - 1 });
+  assert.equal((await admin("PATCH", `weekly/candidates/${expired}`, { editorial_status: "approved" })).status, 409, "an expired listing cannot be approved for editorial consideration");
+  assert.equal((await admin("POST", "weekly", { week_start: weekStartDate(t0), profile_id: expired })).status, 409, "an expired listing cannot be selected for the weekly feature");
   assert.equal((await admin("PATCH", `weekly/candidates/${cand}`, { editorial_status: "approved", editorial_category: "indie", interview_completed: true })).status, 200);
   const row = db.raw.prepare("SELECT editorial_status,editorial_category,interview_completed_at,editorial_reviewed_at FROM spotlight_profiles WHERE id=?").get(cand) as any;
   assert.equal(row.editorial_status, "approved"); assert.equal(row.editorial_category, "indie");
@@ -176,6 +179,20 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal(evil.status, 403);
   // Locked after publication.
   assert.equal((await admin("PATCH", `weekly/${id}`, { headline: "changed" })).status, 409);
+});
+
+await test("weekly approval, scheduling and manual publishing recheck the source listing expiry", async () => {
+  const winner = addProfile();
+  const week = addWeeks(weekStartDate(t0), 1);
+  const selected = await j(await admin("POST", "weekly", { week_start: week, profile_id: winner }));
+  const id = selected.feature.id;
+  await admin("PATCH", `weekly/${id}`, { headline: "An expiring applicant" });
+  await admin("POST", `weekly/${id}/approval`, { note: "Applicant approved the final copy" });
+  db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, winner);
+  assert.equal((await admin("POST", `weekly/${id}/schedule`)).status, 409);
+  assert.equal((await admin("POST", `weekly/${id}/publish`)).status, 409);
+  const publicWeekly = await j(await pub("GET", "weekly"));
+  assert.notEqual(publicWeekly.current?.slug, selected.feature.slug, "an expired source cannot appear as the current weekly feature");
 });
 
 await test("public profile images are not cacheable and become unavailable immediately after listing expiry", async () => {
@@ -236,12 +253,31 @@ await test("deleting a profile keeps images referenced by the weekly archive and
   db.raw.prepare("INSERT INTO spotlight_gallery_images(profile_id,position,image_key,image_size,image_content_type,created_at) VALUES(?,?,?,?,?,?)").run(winner, 1, galleryKey, 4, "image/png", t0);
   bucket.objects.set(mainKey, 4); bucket.objects.set(galleryKey, 4);
   const created = await j(await admin("POST", "weekly", { week_start: addWeeks(weekStartDate(t0), 2), profile_id: winner }));
+  await admin("PATCH", `weekly/${created.feature.id}`, { headline: "A public weekly snapshot" });
+  await admin("POST", `weekly/${created.feature.id}/approval`, { note: "Applicant approved the final copy" });
+  await admin("POST", `weekly/${created.feature.id}/publish`);
   const del = await admin("DELETE", "profile/" + winner);
   assert.equal(del.status, 200);
   assert.equal(bucket.objects.has(mainKey), true, "archived main image survives");
   assert.equal(bucket.objects.has(galleryKey), false, "unreferenced gallery image is removed");
   const row = db.raw.prepare("SELECT id,profile_id,display_name FROM spotlight_weekly WHERE id=?").get(created.feature.id) as any;
   assert.equal(row.profile_id, null); assert.equal(row.display_name, "Studio " + Number(BigInt("0x" + winner)));
+});
+
+await test("deleting a profile removes images referenced only by a private weekly draft", async () => {
+  const winner = addProfile();
+  const mainKey = `spotlight/${winner}/${"f".repeat(16)}`;
+  db.raw.prepare("UPDATE spotlight_profiles SET image_key=?,image_size=4,image_content_type='image/png' WHERE id=?").run(mainKey, winner);
+  bucket.objects.set(mainKey, 4);
+  const created = await j(await admin("POST", "weekly", { week_start: addWeeks(weekStartDate(t0), 3), profile_id: winner }));
+  const deleted = await admin("DELETE", "profile/" + winner);
+  assert.equal(deleted.status, 200);
+  assert.equal(bucket.objects.has(mainKey), false, "a private draft must not keep its source image in R2");
+  const row = db.raw.prepare("SELECT profile_id,status,main_image_key FROM spotlight_weekly WHERE id=?").get(created.feature.id) as any;
+  assert.equal(row.profile_id, null, "deleting the source profile preserves the weekly draft row without its foreign key");
+  assert.equal(row.status, "draft");
+  assert.equal(row.main_image_key, mainKey, "the private snapshot remains an admin record, not a public image");
+  assert.equal(await pub("GET", `weekly/image/${created.feature.slug}/main`).then(response => response.status), 404);
 });
 
 await test("public profile DTO sanitizes legacy website URLs before returning them", async () => {

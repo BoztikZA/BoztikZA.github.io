@@ -23,14 +23,16 @@ const nowSec = () => Math.floor(Date.now() / 1000);
 /** Grace period before a never-published archived application is redacted. */
 export const UNPUBLISHED_REDACTION_GRACE_SECONDS = 30 * 24 * 60 * 60;
 
-/** Keys that a Spotlight of the Week entry references and which must therefore never be deleted as profile cleanup. */
+/** Only images in a published or archived public weekly snapshot are exempt from profile-image cleanup. */
 export async function weeklyProtectedKeys(env: Env, keys: Array<string | null | undefined>): Promise<Set<string>> {
   const wanted = keys.filter((key): key is string => Boolean(key));
   if (!wanted.length) return new Set();
   const placeholders = wanted.map(() => "?").join(",");
   const rows = await env.DB.prepare(
-    `SELECT editorial_image_key AS key FROM spotlight_weekly WHERE editorial_image_key IN (${placeholders})
-     UNION SELECT main_image_key AS key FROM spotlight_weekly WHERE main_image_key IN (${placeholders})`,
+    `SELECT editorial_image_key AS key FROM spotlight_weekly
+       WHERE status IN ('published','archived') AND editorial_image_key IN (${placeholders})
+     UNION SELECT main_image_key AS key FROM spotlight_weekly
+       WHERE status IN ('published','archived') AND main_image_key IN (${placeholders})`,
   ).bind(...wanted, ...wanted).all<{ key: string }>();
   return new Set((rows.results || []).map(row => row.key));
 }

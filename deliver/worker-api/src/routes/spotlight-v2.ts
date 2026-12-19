@@ -187,7 +187,7 @@ export async function handleSpotlightV2Admin(request: Request, seg: string[], en
         if (!["candidate", "approved", "declined"].includes(String(b.editorial_status))) throw new HttpError(422, "invalid_status", "Choose candidate, approved or declined.");
         if (b.editorial_status === "approved") {
           const candidate = await env.DB.prepare(
-            "SELECT editorial_opt_in,editorial_consent_at,editorial_story,status,application_status FROM spotlight_profiles WHERE id=? AND editorial_opt_in=1 AND status<>'archived'",
+            "SELECT editorial_opt_in,editorial_consent_at,editorial_story,status,application_status,listing_expires_at FROM spotlight_profiles WHERE id=? AND editorial_opt_in=1 AND status<>'archived'",
           ).bind(seg[2]).first<any>();
           if (!candidate) {
             throw new HttpError(404, "candidate_not_found", "Editorial candidate not found.");
@@ -197,6 +197,9 @@ export async function handleSpotlightV2Admin(request: Request, seg: string[], en
           }
           if (candidate.status !== "published" || !["approved", "published"].includes(String(candidate.application_status))) {
             throw new HttpError(409, "listing_not_eligible", "Only an approved, published Spotlight listing can be approved for editorial consideration.");
+          }
+          if (candidate.listing_expires_at != null && Number(candidate.listing_expires_at) <= nowSec()) {
+            throw new HttpError(409, "listing_expired", "An expired Spotlight listing cannot be approved for editorial consideration.");
           }
           try {
             checkedEditorialStory(candidate.editorial_story);
@@ -215,10 +218,19 @@ export async function handleSpotlightV2Admin(request: Request, seg: string[], en
         sets.push("interview_completed_at=?"); args.push(b.interview_completed ? nowSec() : null);
       }
       if (!sets.length) throw new HttpError(422, "nothing_to_update", "Nothing to update.");
+      const updatedAt = nowSec();
+      const eligibilityGuard = b.editorial_status === "approved"
+        ? " AND status='published' AND application_status IN ('approved','published') AND editorial_consent_at IS NOT NULL AND (listing_expires_at IS NULL OR listing_expires_at>?)"
+        : "";
       const result = await env.DB.prepare(
-        `UPDATE spotlight_profiles SET ${sets.join(",")},updated_at=? WHERE id=? AND editorial_opt_in=1 AND status<>'archived'`,
-      ).bind(...args, nowSec(), seg[2]).run();
-      if ((result.meta.changes || 0) !== 1) throw new HttpError(404, "candidate_not_found", "Editorial candidate not found.");
+        `UPDATE spotlight_profiles SET ${sets.join(",")},updated_at=? WHERE id=? AND editorial_opt_in=1 AND status<>'archived'${eligibilityGuard}`,
+      ).bind(...args, updatedAt, seg[2], ...(b.editorial_status === "approved" ? [updatedAt] : [])).run();
+      if ((result.meta.changes || 0) !== 1) {
+        if (b.editorial_status === "approved") {
+          throw new HttpError(409, "listing_not_eligible", "The listing changed or expired before editorial approval could be saved. Refresh the candidate and try again.");
+        }
+        throw new HttpError(404, "candidate_not_found", "Editorial candidate not found.");
+      }
       return json({ ok: true }, 200, NO_STORE);
     }
     if (seg.length === 4 && ID.test(seg[2]!) && seg[3] === "image" && method === "GET") {

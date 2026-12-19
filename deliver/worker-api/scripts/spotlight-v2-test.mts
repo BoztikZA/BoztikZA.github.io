@@ -15,7 +15,7 @@ import {
   cancelWeekly, currentWeekly, editWeekly, listWeekly, publishWeeklyNow, recordApplicantApproval, runWeeklyTransition,
   scheduleWeekly, selectWeeklyCandidate, weeklyArchive, weeklyBySlug, weeklyImageKey, weeklyPublicDto,
 } from "../src/lib/spotlight-weekly.ts";
-import { redactArchivedProfile, runSpotlightRetention } from "../src/lib/spotlight-retention.ts";
+import { redactArchivedProfile, runSpotlightRetention, weeklyProtectedKeys } from "../src/lib/spotlight-retention.ts";
 import { cleanupSpotlightExpiry } from "../src/lib/cleanup.ts";
 import { publicSpotlightSocialLinks, safeSpotlightSocialUrl, safeSpotlightWebsiteUrl } from "../src/lib/spotlight-url-safety.ts";
 
@@ -207,9 +207,11 @@ await test("only an approved, published editorial candidate can be selected; the
   const approved = addProfile();
   const notApproved = addProfile({ editorial_status: "candidate" });
   const unpublished = addProfile({ status: "pending", application_status: "new" });
+  const expired = addProfile({ listing_expires_at: t0 - 1 });
   const week = nextMonday();
   await assert.rejects(selectWeeklyCandidate(env, { weekStart: week, profileId: notApproved, actor: "t" }), (e: any) => e.code === "candidate_not_approved");
   await assert.rejects(selectWeeklyCandidate(env, { weekStart: week, profileId: unpublished, actor: "t" }), (e: any) => e.code === "candidate_not_published");
+  await assert.rejects(selectWeeklyCandidate(env, { weekStart: week, profileId: expired, actor: "t" }), (e: any) => e.code === "listing_expired");
   await assert.rejects(selectWeeklyCandidate(env, { weekStart: "2020-01-06", profileId: approved, actor: "t" }), (e: any) => e.code === "week_in_past");
   await assert.rejects(selectWeeklyCandidate(env, { weekStart: "2026-12-01", profileId: approved, actor: "t" }), (e: any) => e.code === "invalid_week");
   await assert.rejects(selectWeeklyCandidate(env, { weekStart: week, profileId: approved, category: "wizard", actor: "t" }), (e: any) => e.code === "invalid_category");
@@ -252,6 +254,41 @@ await test("nothing publishes without recorded applicant approval and complete c
   const report = await runWeeklyTransition(env, t0);
   assert.equal(report.published, 0, "the cron never publishes an unapproved entry");
   assert.equal(await currentWeekly(env), null);
+});
+
+await test("expired source listings cannot receive weekly approval, be scheduled or be manually published", async () => {
+  const { env, db, addProfile } = setup();
+  const id = addProfile();
+  const draft = await selectWeeklyCandidate(env, { weekStart: weekStartDate(t0), profileId: id, actor: "t" });
+  await editWeekly(env, draft.id, { headline: "A feature whose listing expires" });
+  db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, id);
+  await assert.rejects(recordApplicantApproval(env, draft.id, "Applicant approved this copy"), (e: any) => e.code === "listing_expired");
+  const secondId = addProfile();
+  const second = await selectWeeklyCandidate(env, { weekStart: addWeeks(weekStartDate(t0), 1), profileId: secondId, actor: "t" });
+  await editWeekly(env, second.id, { headline: "A scheduled candidate" });
+  await recordApplicantApproval(env, second.id, "Applicant approved this copy");
+  db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, secondId);
+  await assert.rejects(scheduleWeekly(env, second.id), (e: any) => e.code === "listing_expired");
+  await assert.rejects(publishWeeklyNow(env, second.id), (e: any) => e.code === "listing_expired");
+  assert.equal(await currentWeekly(env), null, "a stale candidate never becomes public");
+});
+
+await test("the scheduled weekly cron returns a candidate to draft if its source listing expires before publication", async () => {
+  const { env, db, addProfile } = setup();
+  const id = addProfile();
+  const week = nextMonday();
+  const draft = await selectWeeklyCandidate(env, { weekStart: week, profileId: id, actor: "t" });
+  await editWeekly(env, draft.id, { headline: "A candidate that expires before launch" });
+  await recordApplicantApproval(env, draft.id, "Applicant approved the final copy");
+  const scheduled = await scheduleWeekly(env, draft.id);
+  const start = weekStartEpoch(week);
+  db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(start - 1, id);
+  const report = await runWeeklyTransition(env, start);
+  assert.equal(report.published, 0);
+  assert.equal(report.returned_to_draft, 1);
+  assert.equal((await listWeekly(env)).find(row => row.id === draft.id)?.status, "draft");
+  assert.equal(await currentWeekly(env), null);
+  assert.equal(scheduled.status, "scheduled", "the schedule existed before the source listing expired");
 });
 
 await test("midweek scheduling ends at the calendar week's Monday boundary, not seven days after scheduling", async () => {
@@ -339,6 +376,8 @@ await test("only one weekly feature can ever be published; publishing another mo
   for (const row of [a, b]) { await editWeekly(env, row.id, { headline: "H " + row.id }); await recordApplicantApproval(env, row.id, "ok"); }
   await publishWeeklyNow(env, a.id);
   assert.equal((await currentWeekly(env))?.slug, a.slug);
+  // The previous source listing can expire independently; publishing the next eligible winner must still archive it.
+  db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, (db.raw.prepare("SELECT profile_id FROM spotlight_weekly WHERE id=?").get(a.id) as any).profile_id);
   // The database itself refuses a second published row.
   assert.throws(() => db.raw.prepare("UPDATE spotlight_weekly SET status='published' WHERE id=?").run(b.id), /UNIQUE/);
   await publishWeeklyNow(env, b.id);
@@ -441,6 +480,28 @@ await test("images referenced by a weekly archive entry survive the winner's lis
   const image = await weeklyImageKey(env, draft.slug, "editorial");
   assert.equal(image?.key, editorialKey, "the archive page can still serve the approved photograph");
   assert.equal((await weeklyBySlug(env, draft.slug))?.display_name, "Studio 1");
+});
+
+await test("draft weekly snapshots do not exempt private profile images from retention", async () => {
+  const { env, db, bucket, addProfile } = setup();
+  const id = addProfile();
+  const mainKey = `spotlight/${id}/${"d".repeat(16)}`;
+  const editorialKey = `spotlight/${id}/${"e".repeat(16)}`;
+  db.raw.prepare("UPDATE spotlight_profiles SET image_key=?,image_size=10,image_content_type='image/png',editorial_image_key=?,editorial_image_size=10,editorial_image_content_type='image/png' WHERE id=?").run(mainKey, editorialKey, id);
+  bucket.objects.set(mainKey, 10); bucket.objects.set(editorialKey, 10);
+  const draft = await selectWeeklyCandidate(env, { weekStart: weekStartDate(t0), profileId: id, actor: "t" });
+  for (const status of ["draft", "scheduled", "cancelled"]) {
+    db.raw.prepare("UPDATE spotlight_weekly SET status=? WHERE id=?").run(status, draft.id);
+    assert.deepEqual(await weeklyProtectedKeys(env, [mainKey, editorialKey]), new Set(), `${status} snapshots are not permanent public archives`);
+  }
+  db.raw.prepare("UPDATE spotlight_weekly SET status='draft' WHERE id=?").run(draft.id);
+  db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, id);
+  await cleanupSpotlightExpiry(env);
+  await runSpotlightRetention(env);
+  assert.equal(bucket.objects.has(mainKey), false, "expired listing image is deleted");
+  assert.equal(bucket.objects.has(editorialKey), false, "expired private editorial image is deleted");
+  assert.equal(await weeklyImageKey(env, draft.slug, "main"), null, "draft images are never publicly served");
+  assert.equal(await weeklyImageKey(env, draft.slug, "editorial"), null, "draft editorial images are never publicly served");
 });
 
 await test("a failed R2 delete keeps the record un-redacted and the next run retries safely", async () => {
