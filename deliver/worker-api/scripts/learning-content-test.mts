@@ -244,6 +244,24 @@ for (const slug of slugs) {
       for (const term of required[i]) assert.ok(bodyNorm.includes(norm(term)), `${ids[i]} must teach its subject-specific concept: ${term}`);
     });
   });
+  await test("the reviewed digital-marketing lessons teach distinct, measurable campaign concepts", () => {
+    if (slug !== "digital-marketing-social-media") return;
+    const ids = ["m07-l01","m07-l02","m07-l03","m08-l03"];
+    const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
+    assert.ok(lessons.every(Boolean), "all reviewed digital-marketing lesson ids must exist");
+    const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
+    for (let i = 0; i < texts.length; i++) {
+      for (let j = i + 1; j < texts.length; j++) {
+        assert.ok(jaccard(texts[i], texts[j]) < 0.72, `${ids[i]} and ${ids[j]} are too similar to teach distinct marketing concepts`);
+      }
+    }
+    const required = [["reach","impressions","frequency","engagement rate","click-through rate","ctr","denominator","baseline","metric definition"],["conversion","funnel","cost per acquisition","cpa","return on ad spend","roas","contribution margin","variable costs","profit"],["data dictionary","baseline","attribution","attribution window","correlation","causation","owner","due date"],["campaign review","funnel","capacity","consent","permission","case study","decision log","sample"]];
+    texts.forEach((body, i) => {
+      const bodyNorm = norm(body);
+      for (const term of required[i]) assert.ok(bodyNorm.includes(norm(term)), `${ids[i]} must teach its subject-specific concept: ${term}`);
+    });
+  });
+
 
   await test("the reviewed graphic-design lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "graphic-design-fundamentals") return;
