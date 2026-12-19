@@ -62,6 +62,7 @@ await test("featured slots API enforces the cap of four and the public endpoint 
   const listed = await j(await admin("GET", "featured/slots"));
   assert.equal(listed.slots.length, 4); assert.equal(listed.max, 4);
   const publicRes = await pub("GET", "featured");
+  assert.equal(publicRes.headers.get("Cache-Control"), "no-store", "featured profiles must not remain cached beyond listing expiry");
   const body = await j(publicRes);
   assert.equal(body.profiles.length, 4);
   const raw = JSON.stringify(body);
@@ -76,6 +77,14 @@ await test("featured slots API enforces the cap of four and the public endpoint 
   assert.equal((await admin("PUT", "featured/auto-fill", { enabled: "yes" })).status, 422);
   assert.equal((await admin("PUT", "featured/auto-fill", { enabled: false })).status, 200);
   assert.equal((await j(await admin("GET", "featured/slots"))).auto_fill, false);
+});
+
+await test("featured endpoint returns an empty, non-cacheable response when there are no active placements", async () => {
+  db.raw.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL,featured_order=NULL").run();
+  const response = await pub("GET", "featured");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.deepEqual((await j(response)).profiles, []);
 });
 
 await test("the legacy featured endpoint and profile PATCH add placements (never retire the others) and respect the cap", async () => {
