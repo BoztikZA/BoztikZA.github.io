@@ -7,7 +7,7 @@ class Statement {
   constructor(readonly db: TestD1, readonly sql: string) {}
   bind(...args: unknown[]) { this.args=args; return this; }
   async first() { return (this.db.raw.prepare(this.sql).get(...(this.args as never[])) as any) ?? null; }
-  async all() { return { results:this.db.raw.prepare(this.sql).all(...(this.args as never[])) as any[] }; }
+  async all() { const results=this.db.raw.prepare(this.sql).all(...(this.args as never[])) as any[]; if(this.sql.includes("SELECT id,COALESCE(published_at,created_at) AS sort_at FROM spotlight_profiles")) this.db.candidateRowsReturned+=results.length; return { results }; }
   async run() { const result=this.db.raw.prepare(this.sql).run(...(this.args as never[])); return { meta:{changes:Number(result.changes)} }; }
 }
 class TestD1 {
