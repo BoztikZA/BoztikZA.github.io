@@ -42,7 +42,8 @@ db.raw.prepare(`INSERT INTO spotlight_profiles
  (id,slug,display_name,tagline,description,category,contact_email,social_links,status,application_status,created_at,updated_at,published_at,listing_expires_at,image_key,image_size,image_content_type)
  VALUES(?,?,?,?,?,?,?,?, 'published','published',?,?,NULL,?,?,10,'image/png')`)
  .run(expired,"expired-3","Expired 3","Tagline","An expired listing used to test expiry retry fairness.","creator","","{}",now-1000,now-1000,now-20,`spotlight/${expired}/${"b".repeat(16)}`);
-bucket.objects.set("spotlight/expiry-failing",10); bucket.fail.add("spotlight/expiry-failing");
+const expiryKey=`spotlight/${expired}/${"b".repeat(16)}`;
+bucket.objects.set(expiryKey,10); bucket.fail.add(expiryKey);
 const expiryHealthy=id(4);
 db.raw.prepare(`INSERT INTO spotlight_profiles
  (id,slug,display_name,tagline,description,category,contact_email,social_links,status,application_status,created_at,updated_at,published_at,listing_expires_at)
