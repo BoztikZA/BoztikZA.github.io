@@ -1809,7 +1809,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Analytics is the habit of turning activity into numbers you can use. Platforms and tools label and calculate metrics differently, so always read the definition in the tool you use and write down the formula in your own report. This lesson uses plain definitions and clearly fictional numbers from the Crumb & Coast campaign."
+              "text": "Marketing analytics starts with a decision. State what the campaign should change: awareness, qualified enquiries, bookings, sales or repeat purchases. Then choose measures that reflect that outcome. Reach and impressions can help assess awareness; sales objectives need evidence about what happens after a click or enquiry. A metric is useful only when its definition and purpose are clear.\n\nReach estimates distinct people or accounts exposed to content. Impressions count total displays, so one person can create several. Frequency is impressions divided by reach and describes average exposure. It may reveal repeated exposure, but its meaning depends on campaign length, audience size and response.\n\nEngagement includes actions such as reactions, comments, saves and shares. Platforms count these differently, so state the actions included. Engagement rate also needs a denominator: a rate based on reach answers a different question from one based on impressions or followers. CTR commonly compares link clicks with impressions, but click definitions vary. Record the exact formula and use it consistently.\n\nDo not combine unlike measures. A video view, impression and person reached are different events. Organic and paid reports may use different rules, while privacy settings can hide activity. Record the platform, period, filters and current metric definition. If a definition changes, mark the break rather than presenting the figures as directly comparable.\n\nInterpret patterns, not isolated peaks. Strong engagement may come from a small group; high reach may produce no useful action. Compare similar formats, audiences and periods, note sample size and ask whether the result supports the original objective. These fictional Crumb & Coast figures are practice data, not benchmarks. A useful report labels each metric with its formula, period, source and limitation so another person can reproduce and challenge the calculation."
             },
             {
               "type": "table",
@@ -1907,7 +1907,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Attention matters only if it leads to something the business needs. The next group of metrics connects marketing activity to results and to money."
+              "text": "Conversion metrics connect attention to an action that matters, such as a completed enquiry, booking or paid order. Define the event before launch. If one report counts WhatsApp enquiries and another counts paid orders, their conversion rates do not measure the same thing. Record each rate's numerator, denominator, date range and source.\n\nA funnel shows movement through stages: impressions to clicks, clicks to enquiries and enquiries to orders. Calculate each stage's conversion as the number advancing divided by the number entering that stage. The largest drop-off identifies where to investigate, not the reason. Possible causes include unclear information, slow replies, price, availability, audience mismatch or a tracking gap.\n\nCost per enquiry is spend divided by valid enquiries. Cost per acquisition (CPA) is spend divided by completed acquisitions under your stated definition. Exclude duplicate or irrelevant enquiries and explain the rule. Return on ad spend (ROAS) is attributed revenue divided by advertising spend. It measures revenue, not profit: product costs, labour, delivery, payment fees, refunds and overheads still matter.\n\nContribution margin is revenue left after variable costs. If a product sells for R650 and variable costs are R260, contribution per sale is R390 before fixed costs and advertising. Ten sales contribute R3,900 before those expenses. Subtract campaign spend and consider operating costs before claiming profitability. Revenue, gross margin, cash received and profit are not interchangeable.\n\nAttribution is imperfect. Someone may see an advert, ask a friend, search later and order through another channel. Platforms use different attribution windows, and some conversions are estimated. Describe attributed revenue as the result under a stated method, not a complete account of every influence. Combine platform reports with consent-respecting enquiry questions and sales records where practical.\n\nSmall samples fluctuate. An increase from 12 to 15 orders is a signal to investigate, not proof that a new creative caused it. Consider seasonality, audience, spend, fulfilment capacity and margin. A sound decision weighs customer value and operational capacity alongside CPA and ROAS. All rand examples here are fictional, not universal return targets."
             },
             {
               "type": "table",
@@ -1949,7 +1949,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked arithmetic: from clicks to rand (fictional numbers)",
-              "text": "Of the 360 clicks, 24 became WhatsApp enquiries. The click-to-enquiry conversion rate is 24 divided by 360, or 6.67 percent. Of those 24 enquiries, 12 became paid orders, an enquiry-to-order rate of 50 percent. Spend was R2,400. Cost per enquiry is R2,400 divided by 24, which is R100. CPA is R2,400 divided by 12, which is R200. Average order value was R650, so revenue was 12 times R650, which is R7,800. ROAS is R7,800 divided by R2,400, which is 3.25, or R3.25 of revenue for each R1 of spend."
+              "text": "Of 360 clicks, 24 became WhatsApp enquiries: 6.67 percent. Twelve of those enquiries became paid orders: 50 percent. With R2,400 spend, cost per enquiry is R100 and CPA is R200. At an average order value of R650, revenue is R7,800. ROAS is 3.25, or R3.25 revenue per R1 spent."
             },
             {
               "type": "h",
@@ -2034,7 +2034,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Good analytics is mostly discipline. A weekly record, a clear baseline and a short report make results usable. Without them, you remember the loud days and forget the pattern."
+              "text": "A performance report should support a decision. Start with the objective, baseline, target, result and reporting period. Keep definitions consistent. If platforms measure reach differently, label their figures separately; adding them does not create a deduplicated audience.\n\nCreate a data dictionary recording each field's meaning, formula, source, owner and update frequency. Define an enquiry, order, new customer and refund, and decide how duplicates and cancellations are handled. Use consistent campaign names and record tracking changes. Do not put personal information into campaign tags.\n\nChoose a comparable baseline period and note unusual events such as holidays, stock shortages, power interruptions or other promotions. If several activities overlap, do not attribute every change to one campaign. Correlation between campaign activity and more enquiries is not proof of causation.\n\nAttribution is incomplete: customers may discover a business offline, see a post later and purchase directly. Devices, cookies and platform attribution windows can hide parts of the journey. State the method and limitations, and compare platform-attributed conversions with total sales without adding overlapping figures. Ask how customers heard about the business only where appropriate, make it optional and collect no more personal information than needed.\n\nSeparate observation, explanation and recommendation. “Enquiries rose from 22 to 46” is an observation. “The campaign caused the increase” is a causal claim that may not be justified. State confidence and what evidence would strengthen it; small samples may support only a directional conclusion.\n\nFinish with an action register: what to continue, change, stop or investigate, with an owner, due date and measure. Restrict customer-record access to people who need it. Transparent definitions, caveats and accountable next steps are more useful than certainty the data cannot support."
             },
             {
               "type": "h",
@@ -2330,25 +2330,25 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Real campaigns rarely fail in the way a textbook predicts. These three fictional cases show common problems and the reasoning that fixed them. Every name and number is invented. They illustrate method, not typical results."
+              "text": "A final campaign review asks whether the work was useful, responsible and sustainable, not simply whether posts were published. Read the pack as a customer, delivery colleague and manager. Customers need accurate terms and a clear next step; colleagues need instructions and ownership; managers need evidence, costs, risks and decisions. The pack must serve all three without contradictions.\n\nCompare results with the original objective, baseline and target using consistent definitions and dates. Check whether the campaign reached the right audience and whether the business could fulfil demand. More enquiries than a team can answer may damage trust. Capacity, response times, stock, delivery limits and service quality belong in planning as well as review.\n\nInspect the funnel stage by stage. High reach but few clicks may indicate an unclear message; clicks without enquiries may indicate a mismatch with the landing page; enquiries without orders may reflect slow replies, unclear pricing or poor offer fit. These are hypotheses, not conclusions. Check enquiry quality and the experience of customers who converted.\n\nReview operational and ethical quality separately from performance. Confirm that prices, lead times, service areas and offer terms were accurate. Check permission for customer photographs and testimonials, and consent for contact lists. Review accessibility and readability. If a mistake occurred, record who was affected, how it was corrected and what control will prevent a repeat. Do not hide a failure because the numbers look positive.\n\nA case study should explain context, evidence, action and limitations. Course examples are fictional situations, not guaranteed outcomes or industry averages. Label invented data, remove confidential details and distinguish your contribution from the team's. Avoid claiming one change caused an outcome when several factors changed.\n\nClose with a decision log: continue, change, stop or investigate. Record the evidence, expected effect, owner and review date. Choose one safe improvement test, define its measure and duration before launch, and consider sample size. A useful review turns experience into a repeatable learning cycle while protecting customers, reputation and delivery capacity."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Case 1: lots of reach, few enquiries",
-              "text": "Thandi runs a small maths tutoring service in Pietermaritzburg and posts in several parent groups. One post reaches about 6,000 people but only 4 send messages. When she reads the post as a stranger, it has a lovely photo but no price, no grades covered, no area and no way to book. She rewrites it with those details and a single WhatsApp action. The next comparable post reaches fewer people and brings 11 enquiries. She notes that two posts are a small sample and keeps testing. Lesson: the leak was the message, not the audience."
+              "text": "Thandi's tutoring post reaches 6,000 people but brings only four messages. It omits price, grades, service area and a booking route. She adds those details and one WhatsApp action. A comparable post reaches fewer people but brings 11 enquiries. Two posts are a small sample, so she continues testing. The likely issue was message clarity, not necessarily audience size."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Case 2: the list that nobody agreed to join",
-              "text": "A community garden group collects cellphone numbers at a fete to send volunteer reminders. A helper then uses the same numbers to promote a paid workshop on WhatsApp. Several people complain and two leave the volunteer group. The organisers apologise, stop the broadcast, and write a short consent form that separates reminders from promotions. They message only those who tick the promotion box and record the date of each yes. Lesson: consent is tied to a purpose, and trust is slow to rebuild. This is a principle, not legal advice."
+              "text": "A garden group collects cellphone numbers for volunteer reminders, then uses them to promote a paid workshop. People complain. Organisers apologise, stop the broadcast and separate reminder consent from promotion consent. They contact only people who opted into promotions and record when they agreed. Consent is purpose-specific; trust takes time to rebuild."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Case 3: the campaign that outgrew its owner",
-              "text": "Naledi's Spring Celebrations campaign brings 46 enquiries against a target of 40. In week four she has 11 unanswered messages and is baking until midnight. Her pre-agreed rule says to pause ads when weekly enquiries exceed 12 and update lead times. She follows it, posts a pinned notice about the new lead time and clears the backlog. She loses a few late enquiries, but keeps her reviews intact. Lesson: a rule written before launch is easier to follow when you are tired."
+              "text": "Naledi receives 46 enquiries against a target of 40, but has 11 unanswered messages and is working late. Her pre-set rule pauses ads when weekly enquiries exceed 12 and updates lead times. She posts the new lead time and clears the backlog. She loses some late enquiries but protects service quality. A rule agreed before launch is easier to follow under pressure."
             },
             {
               "type": "h",
@@ -2383,15 +2383,15 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: Final campaign pack",
-              "intro": "This is the capstone. You are not creating new components. You are joining, reviewing and improving the ones you have.",
+              "intro": "Assemble, review and improve the components you have already created.",
               "tasks": [
-                "Assemble the pack using the contents template, including a one-page summary and a facts list.",
-                "Run the quality checklist, record every failure and fix at least five issues. List what you changed.",
-                "Draw your funnel from your performance report, calculate each step rate, and name the weakest step with a reason.",
-                "Write one improvement test with a hypothesis, the single change, the measure, the duration and a note on sample size.",
-                "Write a short improvement plan with three next actions, each with an owner and a date, and add one case-study style paragraph describing a problem your campaign would likely meet and how your rules would handle it."
+                "Assemble the pack with a one-page summary and facts list.",
+                "Run the quality checklist, fix at least five issues and record the changes.",
+                "Draw the funnel, calculate stage rates and identify its weakest step with evidence.",
+                "Define one improvement test: hypothesis, single change, measure, duration and sample-size caveat.",
+                "List three next actions with owners and dates. Explain one likely campaign problem and the control that would address it."
               ],
-              "reflection": "What is the one claim in your pack that you could not yet defend if a customer, a regulator or a competitor challenged it?"
+              "reflection": "Which claim in your pack could you not yet defend with evidence?"
             },
             {
               "type": "check",
