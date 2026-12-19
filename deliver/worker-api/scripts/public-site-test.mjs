@@ -80,13 +80,16 @@ test("guide pages label their current navigation destination as Guides, not Lear
 });
 test("Guide library reading times match the corresponding article metadata", () => {
   const library = read("guides.html");
-  const cards = [...library.matchAll(/<li class="gh-card[^"]*"([\\s\\S]*?)<\\/li>/g)].map(([, body]) => body);
+  const cards = library.split('<li class="gh-card').slice(1).map((part) => part.split("</li>")[0]);
+  const readTime = (html) => html.split("<span>").slice(1).map((part) => part.split("</span>")[0])
+    .find((value) => value.endsWith(" min read") && Number.isInteger(Number(value.split(" ")[0])));
   for (const guide of guides) {
     const card = cards.find((body) => body.includes('href="' + guide + '"'));
     assert.ok(card, guide + ": guide should have a library card");
-    const cardTime = card.match(/<span>(\\d+ min read)<\\/span>/)?.[1];
+    const cardTime = readTime(card);
     const article = read(guide);
-    const articleTime = article.match(/<div class="gd-meta">[\\s\\S]*?<span>(\\d+ min read)<\\/span>/)?.[1];
+    const meta = article.split('<div class="gd-meta">')[1]?.split("</div>")[0] || "";
+    const articleTime = readTime(meta);
     assert.ok(articleTime, guide + ": article reading time should exist");
     assert.equal(cardTime, articleTime, guide + ": library card and article reading times should match");
   }
