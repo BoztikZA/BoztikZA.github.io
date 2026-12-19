@@ -1259,45 +1259,45 @@
     {
       "id": "m09",
       "title": "Critical thinking and workplace problem-solving",
-      "summary": "Apply clarifying problems and evaluating evidence and prioritising, decisions and continuous improvement to a practical, evidence-led task.",
+      "summary": "Define workplace problems precisely, test causes with reliable evidence, compare options against constraints, and use measurable review cycles to improve decisions.",
       "objectives": [
-        "Explain the principles of critical thinking and workplace problem-solving.",
-        "Apply clarifying problems and evaluating evidence to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Distinguish a problem symptom from a clearly defined, measurable problem.",
+        "Evaluate evidence, assumptions and root causes before selecting a proportionate response.",
+        "Prioritise actions using impact, urgency, risk and available resources, then measure whether the solution worked."
       ],
       "lessons": [
         {
           "id": "m09-l01",
-          "title": "Critical thinking and workplace problem-solving",
-          "minutes": 16,
+          "title": "Defining workplace problems and testing causes",
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful clarifying problems and evaluating evidence begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Effective problem-solving begins by describing the gap between the current situation and the required outcome. A complaint such as “the service is poor” is a symptom, not yet a problem statement. A useful statement identifies what is happening, where and when it occurs, who is affected, the expected standard and the measurable difference. For example: “During the last four weeks, the team completed 62% of requests within the agreed two-day target, compared with a target of 90%.” This gives people a shared issue to investigate without prematurely blaming an individual or choosing a solution.\n\nSeparate observations from interpretations. An observation can be checked against a record, measurement or direct account; an interpretation explains what someone thinks it means. Before investigating, identify what is known, what remains uncertain and what evidence would change the conclusion. Check whether records cover the relevant period and population, whether definitions have stayed consistent and whether missing data could distort the picture. A small number of examples may reveal a useful lead, but they do not automatically prove a general pattern.\n\nInvestigate the root cause rather than treating the first visible symptom. Map the process from request to completion and look for queues, rework, unclear handovers, missing information, unavailable resources or approval delays. Ask “why?” more than once, but do not use a simplistic chain of questions to force a preferred explanation. Compare different cases, speak to people who perform the work and test alternative explanations. A cause-and-effect diagram can group possible causes under categories such as people, process, tools, information and environment. Treat these as hypotheses until evidence supports them.\n\nUse proportionate data collection. Define the measure, source, time period and responsible person before gathering information. Protect personal and confidential information, collect only what is needed and use approved access. Where the issue involves safety, privacy, discrimination or legal duties, follow formal reporting and escalation processes rather than conducting an informal investigation outside your authority.\n\nOnce the likely cause is supported, write a concise finding that distinguishes confirmed facts from unresolved questions. Explain who is affected, the scale of the issue, the evidence and any limitation. A defensible problem definition makes it easier to compare possible responses and gives the team a baseline against which improvement can later be measured."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Define and investigate the problem",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good critical thinking and workplace problem-solving must achieve and who will judge it."
+                  "title": "Describe the gap",
+                  "text": "State the current condition, required standard, affected group, location and time period."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Separate fact from assumption",
+                  "text": "Identify evidence already available and list interpretations that still need testing."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to clarifying problems and evaluating evidence; explain any trade-offs rather than hiding them."
+                  "title": "Map the process",
+                  "text": "Trace the work from start to finish and identify delays, rework, handovers and control points."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Test likely causes",
+                  "text": "Compare cases, consult relevant people and document what supports or weakens each hypothesis."
                 }
               ]
             },
@@ -1305,69 +1305,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For critical thinking and workplace problem-solving, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Do not prescribe a solution until the problem and its likely causes are supported by evidence."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Critical thinking and workplace problem-solving",
-              "intro": "Create a small piece of work that demonstrates clarifying problems and evaluating evidence in a realistic situation.",
+              "title": "Applied task: Investigate a recurring service delay",
+              "intro": "Prepare a short evidence-led problem definition for a realistic workplace process.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write a measurable problem statement that identifies the current result and required standard.",
+                "Create a fact-versus-assumption list with at least three entries in each category.",
+                "Map five process stages and identify where a delay or rework could occur.",
+                "Choose two possible causes and describe what evidence would support or reject each one."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which assumption would be most dangerous to treat as fact, and how would you test it?"
             },
             {
               "type": "check",
               "id": "m09-l01-c1",
               "kind": "single",
-              "prompt": "When applying critical thinking and workplace problem-solving, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A team believes delays are caused by one employee, but the available records show requests wait for approval at several stages. What should the investigator do first?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Accept the team's explanation because it is the most familiar.",
+                "Define the delay using a measurable baseline, map the approval process and test causes across the stages.",
+                "Introduce a new software tool immediately.",
+                "Remove the employee from the process before checking the evidence."
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A process-level investigation tests the evidence and avoids assigning blame before the causes are understood."
             }
           ]
         },
         {
           "id": "m09-l02",
-          "title": "Prioritising, decisions and continuous improvement",
-          "minutes": 16,
+          "title": "Prioritising decisions and measuring improvement",
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful prioritising, decisions and continuous improvement begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Once a problem is understood, the next challenge is choosing what to address first. Urgency and importance are related but not identical. An issue may be urgent because a deadline is close, while another may have greater long-term impact. Assess each issue against agreed criteria such as harm, service impact, legal or safety exposure, number of people affected, likelihood, time sensitivity, effort and reversibility. A simple scoring matrix can make trade-offs visible, but scores are aids to judgement rather than objective truth. Explain the assumptions and weights behind them.\n\nCompare options against the problem definition and constraints. Include the cost of doing nothing, not only the cost of action. Consider whether an option creates new risks, shifts work to another team, depends on unverified information or is difficult to reverse. A small pilot may be safer than a full rollout when uncertainty is high. Define the pilot's scope, duration, success measure, stop condition and person authorised to approve expansion. Do not use a pilot to bypass required safety, privacy or procurement controls.\n\nA decision record should state the problem, evidence considered, options assessed, criteria used, selected action, rejected alternatives and accountable owner. Include a due date and the resources or approvals required. If the decision is provisional, say what evidence would trigger a review. This makes the reasoning understandable to people who were not in the discussion and helps prevent the same debate from being repeated without new information.\n\nContinuous improvement requires a baseline and a meaningful measure. A target such as “make the process better” cannot show whether a change worked. Choose a measure linked to the intended outcome, such as turnaround time, error rate, rework, cost per completed task or user satisfaction. Check that the measure cannot be improved by damaging another important outcome. For example, faster processing is not a success if accuracy falls or vulnerable users are excluded. Use both outcome measures and balancing measures to detect unintended consequences.\n\nReview results after an agreed period, compare like with like and consider seasonal or workload changes. If the change did not work, investigate why rather than hiding the result. Keep what is effective, adjust what is not and document the learning. Assign an owner for maintaining the improved process, updating instructions and training affected colleagues. Improvement is not complete until the new practice is understood, consistently applied and monitored."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Choose, test and review a response",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good critical thinking and workplace problem-solving must achieve and who will judge it."
+                  "title": "Set decision criteria",
+                  "text": "Rank impact, urgency, risk, reach, effort and reversibility before comparing solutions."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Compare options",
+                  "text": "Include doing nothing, likely side effects, dependencies and the cost of implementation."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to clarifying problems and evaluating evidence; explain any trade-offs rather than hiding them."
+                  "title": "Run a controlled test",
+                  "text": "Define pilot scope, success measures, stop conditions and approval before implementation."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Review and sustain",
+                  "text": "Compare results with a baseline, check balancing measures and assign ownership for the improved process."
                 }
               ]
             },
@@ -1375,34 +1376,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For critical thinking and workplace problem-solving, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "A faster result is not an improvement if accuracy, fairness, safety or service quality deteriorates."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Critical thinking and workplace problem-solving",
-              "intro": "Create a small piece of work that demonstrates clarifying problems and evaluating evidence in a realistic situation.",
+              "title": "Applied task: Prioritise and evaluate three improvement options",
+              "intro": "Use a simple decision matrix and measurement plan for a workplace problem.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "List three possible responses, including the option of making no change.",
+                "Score each option against impact, urgency, risk, effort and reversibility; explain your scoring assumptions.",
+                "Select an option and define a small test with an owner, time period, success measure and stop condition.",
+                "Choose one balancing measure that would reveal whether the change causes an unintended problem."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What evidence would make you stop, revise or expand the proposed change?"
             },
             {
               "type": "check",
               "id": "m09-l02-c1",
               "kind": "single",
-              "prompt": "When applying critical thinking and workplace problem-solving, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A pilot reduces turnaround time but increases errors. What is the most responsible next step?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Declare success because the main target improved.",
+                "Hide the error data because it may undermine support for the project.",
+                "Review the outcome and balancing measures, assess the risk and adjust or stop the pilot before wider rollout.",
+                "Expand the pilot immediately so the team can collect more errors."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A balanced review checks the full outcome. Faster delivery does not justify a material decline in accuracy or safety."
             }
           ]
         }
@@ -1411,45 +1413,45 @@
     {
       "id": "m10",
       "title": "Career strategy and employment challenge",
-      "summary": "Apply development goals, networking and learning plans and a practical first-90-days workplace plan to a practical, evidence-led task.",
+      "summary": "Build a realistic career development strategy through skills evidence, networking and learning goals, then translate a new-role brief into a structured and reviewable first-90-days plan.",
       "objectives": [
-        "Explain the principles of career strategy and employment challenge.",
-        "Apply development goals, networking and learning plans to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Create a career development plan linked to evidence of current skills, target roles and capability gaps.",
+        "Build professional relationships and use focused learning goals to improve employability.",
+        "Plan the first 90 days in a new role through listening, agreed priorities, deliverables and progress reviews."
       ],
       "lessons": [
         {
           "id": "m10-l01",
-          "title": "Career strategy and employment challenge",
-          "minutes": 16,
+          "title": "Building a career development and networking plan",
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful development goals, networking and learning plans begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Career development is more effective when it is based on evidence rather than a vague wish to “move forward”. Start by identifying the kind of work, responsibility or environment you want to move towards. Research real role descriptions and compare their essential requirements with your current experience. Separate requirements you already meet from those you partly meet and those you do not yet meet. This gap analysis helps you choose a realistic next step instead of pursuing every available course or collecting qualifications without a clear purpose.\n\nBuild an evidence inventory. Record examples of work that demonstrate skills such as communication, problem-solving, customer service, organisation, technical ability or leadership. For each example, describe the situation, your contribution, the action you took and the result. Use measurable outcomes where available, while respecting confidentiality and avoiding claims that cannot be substantiated. Identify which examples are strongest for the roles you are targeting and what additional evidence would make your application more credible.\n\nTurn capability gaps into specific learning goals. A useful goal names the skill, the practice activity, the evidence of progress and a review date. “Improve Excel” is broad; “complete a practical spreadsheet exercise using lookups and a pivot table, then have the result reviewed by a colleague by the end of next month” is actionable. Choose learning methods that fit the skill: guided study, supervised practice, a small project, feedback from an experienced colleague or a recognised course. Check whether a credential is genuinely required before paying for it.\n\nNetworking is the process of building professional relationships through useful, respectful exchange—not collecting contacts or asking strangers for immediate employment. Start with colleagues, former classmates, professional groups, community organisations or people whose work you genuinely want to understand. Prepare a concise introduction, ask focused questions and listen to the answers. A short informational conversation can help you understand role expectations, industry language and routes into a field. Follow up with thanks and, where appropriate, share a relevant resource or update.\n\nMaintain a simple relationship record with the person's permission and only appropriate information. Do not store private details unnecessarily or send repeated unsolicited messages. Be cautious of recruitment scams: verify vacancies through official employer channels, never pay an unexplained recruitment fee and protect identity documents and banking information. Review your plan monthly. If your target role, available time or circumstances change, adjust the learning priorities and next action rather than treating the original plan as fixed."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Turn career direction into action",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good career strategy and employment challenge must achieve and who will judge it."
+                  "title": "Research a target role",
+                  "text": "Compare real role requirements with your current experience and identify the most important capability gaps."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Build an evidence inventory",
+                  "text": "Record specific examples, your contribution and verifiable outcomes while protecting confidential information."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to development goals, networking and learning plans; explain any trade-offs rather than hiding them."
+                  "title": "Set a learning goal",
+                  "text": "Choose a practice activity, evidence of progress, support and a realistic review date."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Build professional relationships",
+                  "text": "Use focused conversations, respectful follow-up and official channels to learn about opportunities."
                 }
               ]
             },
@@ -1457,69 +1459,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For career strategy and employment challenge, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "A development plan should connect a real role requirement to practice and evidence—not simply to a list of courses."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Career strategy and employment challenge",
-              "intro": "Create a small piece of work that demonstrates development goals, networking and learning plans in a realistic situation.",
+              "title": "Applied task: Create a 30-day career development plan",
+              "intro": "Build a focused plan that connects one target role, a capability gap and a professional relationship.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose a target role and identify three essential requirements from a credible role description.",
+                "Match each requirement to evidence you already have and identify one gap that needs development.",
+                "Write one measurable learning goal with a practice activity, support source and review date.",
+                "Draft a respectful request for an informational conversation that explains what you hope to learn."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What evidence will show that your development activity improved your readiness for the target role?"
             },
             {
               "type": "check",
               "id": "m10-l01-c1",
               "kind": "single",
-              "prompt": "When applying career strategy and employment challenge, which approach creates the strongest basis for a defensible result?",
+              "prompt": "You want to qualify for a role that requires a skill you have not yet demonstrated. What is the strongest next step?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Add the skill to your CV because you intend to learn it.",
+                "Pay for the most expensive course available without checking the role requirements.",
+                "Compare the requirement with your current evidence, choose a focused practice activity and produce a result that can be reviewed.",
+                "Wait until an employer offers the role before developing the skill."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A focused practice activity creates credible evidence and closes a specific gap identified from the target role."
             }
           ]
         },
         {
           "id": "m10-l02",
-          "title": "A practical first-90-days workplace plan",
-          "minutes": 16,
+          "title": "Planning your first 90 days in a new role",
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful a practical first-90-days workplace plan begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "The first 90 days in a new role are an opportunity to understand expectations, build trust and deliver useful work without rushing into changes before you understand the context. The exact pace will depend on the role, organisation and level of responsibility. Treat a 30-60-90-day plan as a discussion framework, not a universal rule or a promise that every objective can be completed within three months. Confirm priorities with your manager and adapt the plan to the actual onboarding process.\n\nDuring the first 30 days, focus on listening and learning. Clarify the role's purpose, key responsibilities, performance measures, decision authority and important deadlines. Learn the organisation's policies, systems, communication channels and escalation routes. Identify colleagues, customers or stakeholders whose work depends on yours. Ask what good performance looks like, which tasks are most time-sensitive and where mistakes would create significant risk. Keep notes, but do not collect or retain confidential information outside approved systems.\n\nDuring days 31 to 60, begin taking ownership of agreed work. Confirm the expected standard before delivering, use established processes and ask for feedback early enough to make corrections. Identify dependencies and communicate progress before someone has to chase you. Look for small opportunities to improve clarity or reduce rework, but check the impact with the people who use the process. Avoid presenting a new approach as an improvement until you understand why the current control exists.\n\nDuring days 61 to 90, review results with your manager and relevant colleagues. Compare completed work with agreed objectives, discuss what is going well and identify any capability gaps or blockers. Propose next-quarter priorities supported by evidence. If a process change is appropriate, describe the problem, expected benefit, risks, affected people and a proportionate way to test it. Agree what success will look like and who must approve the change.\n\nAcross all three stages, reliability matters more than trying to appear busy. Meet commitments, communicate delays early, protect sensitive information and ask for help when a task exceeds your authority. Keep a short record of goals, actions, feedback and outcomes so that progress can be reviewed fairly. A good first-90-days plan balances learning, delivery and relationships; it does not assume that a new employee should immediately redesign the workplace."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Learn, contribute and review",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good career strategy and employment challenge must achieve and who will judge it."
+                  "title": "Days 1–30: Understand",
+                  "text": "Clarify role expectations, policies, stakeholders, systems, measures and escalation routes."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Days 31–60: Contribute",
+                  "text": "Own agreed tasks, confirm standards, communicate dependencies and seek timely feedback."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to development goals, networking and learning plans; explain any trade-offs rather than hiding them."
+                  "title": "Days 61–90: Review",
+                  "text": "Compare results with objectives, identify development needs and propose evidence-based next priorities."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Throughout: Build trust",
+                  "text": "Keep commitments, protect information, raise risks early and work within your authority."
                 }
               ]
             },
@@ -1527,38 +1530,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For career strategy and employment challenge, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Learn why a process exists before proposing to change it; some steps are essential controls rather than unnecessary administration."
             },
             {
               "type": "exercise",
-              "title": "Your job-ready application and first-90-days portfolio",
-              "intro": "Select a real role that you could reasonably apply for now or after a defined period of development. Use the employer's requirements as evidence of what the role needs. Build an application package that presents your genuine experience clearly and shows how you would approach the first three months.",
+              "title": "Applied task: Prepare a first-90-days plan",
+              "intro": "Create a practical onboarding plan that balances learning, delivery and relationships.",
               "tasks": [
-                "A role analysis identifying essential requirements, preferred requirements and evidence you can honestly provide.",
-                "A tailored CV with concise achievement statements and relevant skills.",
-                "A role-specific cover letter or application response that connects your evidence to the employer's needs.",
-                "Three structured interview examples covering problem-solving, teamwork and handling responsibility.",
-                "A small portfolio item or work sample with a note explaining your contribution and any confidentiality limits.",
-                "A short interview preparation sheet with questions for the employer and a professional follow-up message.",
-                "A 30-60-90 day development plan with learning goals, relationships to build and ways to review progress."
+                "Write three questions you would ask your manager to clarify success measures and decision authority.",
+                "Set two learning objectives for days 1–30 and name the people or resources that can help.",
+                "Choose one deliverable for days 31–60 and define its quality standard, dependency and update rhythm.",
+                "Set a days 61–90 review with evidence of progress, a capability gap and one proposed next-quarter priority."
               ],
-              "reflection": "Review your work against the success criteria. Which assumptions remain untested, what feedback changed your approach, and what is the next realistic improvement?"
+              "reflection": "Which commitment would you confirm with your manager before treating it as a formal target?"
             },
             {
               "type": "check",
               "id": "m10-l02-c1",
               "kind": "single",
-              "prompt": "When applying career strategy and employment challenge, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A new employee notices a process that appears inefficient during their first week. What is the best response?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Replace it immediately to demonstrate initiative.",
+                "Ask colleagues to ignore the documented process.",
+                "Understand the purpose and controls, gather context and discuss a proportionate improvement with the responsible person.",
+                "Wait until the end of 90 days before asking any questions."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Understanding the process and its controls before changing it protects quality and builds trust with the people responsible for the work."
             }
           ]
         }
