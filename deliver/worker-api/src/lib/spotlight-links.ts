@@ -3,6 +3,7 @@
 import type { Env } from "../types";
 import { normalizeDownloadLinks } from "./spotlight-downloads";
 import { normalizeSong, normalizeVideo } from "./spotlight-media";
+import { safeSpotlightSocialUrl, safeSpotlightWebsiteUrl } from "./spotlight-url-safety";
 
 const SOCIAL = new Set(["youtube", "twitch", "instagram", "tiktok", "facebook", "linkedin", "x", "spotify", "pinterest"]);
 const DOWNLOAD_NAMES: Record<string, string> = { apple_app_store: "Apple App Store", google_play: "Google Play", generic: "Other download" };
@@ -22,12 +23,12 @@ export const linkTarget = (key: string): "website" | "social" | "media" | "other
   key === "website" ? "website" : key.startsWith("social:") ? "social" : key.startsWith("media:") ? "media" : "other";
 
 export function validLinkKey(key: string, profile: any): boolean {
-  if (key === "website") return Boolean(profile.website_url);
+  if (key === "website") return Boolean(safeSpotlightWebsiteUrl(profile.website_url));
   const [kind, name = "", extra] = key.split(":");
   if (extra !== undefined) return false;
   if (kind === "social") {
     if (!SOCIAL.has(name)) return false;
-    try { return Boolean(JSON.parse(profile.social_links || "{}")?.[name]); } catch { return false; }
+    try { return Boolean(safeSpotlightSocialUrl(name, JSON.parse(profile.social_links || "{}")?.[name])); } catch { return false; }
   }
   if (kind === "download") return normalizeDownloadLinks(profile.download_links).some(item => item.type === name);
   if (kind === "media") {
