@@ -57,6 +57,16 @@ These changes are targeted quality corrections, not a word-count exercise. No au
 - `deliver/worker-api/scripts/discover-build.mts`
 - Generated Discover pages: overview, category pages, the five published item guides and the dynamic item shell, solely to update the Discover script version.
 
+### Additional Phase 1.3 content files
+
+- `creative-toolkit.html`, `index.html`: current Toolkit feature copy and SoftwareApplication structured data.
+- `guide-scanning-old-photos.html`: safer handling, cleaning and qualified scan-resolution guidance.
+- Guide reading-time corrections: `guide-ai-vs-professional-editing.html`, `guide-jpeg-png-tiff.html`, `guide-logo-design-brief.html`, `guide-logo-variations.html`, `guide-logo-brand-guidelines.html`, `guide-prepare-photos-for-print.html`, `guide-photo-colour-management.html`, `guide-sharpening-and-noise-reduction.html`, `guide-logo-typography.html`, `guide-logo-colour.html`, `guide-logo-file-formats.html`.
+- `learning/resources/` articles and resource index, plus `deliver/worker-api/scripts/learning-resources.mts` and the sitemap lastmod ledger.
+- `discover/free-finds/index.html`, `spotlight/weekly/index.html`, `sitemap.xml`: temporary noindex decisions and sitemap exclusions for thin/empty landing pages.
+- `deliver/worker-api/scripts/discover-build.mts`, `deliver/worker-api/scripts/public-site-test.mjs`: generator safeguards and regression coverage.
+
+
 ## Verification performed
 
 | Check | Actual result |
