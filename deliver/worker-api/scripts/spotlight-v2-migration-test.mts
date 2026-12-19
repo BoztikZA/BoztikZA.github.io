@@ -127,7 +127,7 @@ test("0040 Spotlight cleanup retry table is additive, independently keyed and sa
   const sql = readFileSync(new URL("0040_spotlight_cleanup_retries.sql", dir), "utf8").replace(/--.*$/gm, "");
   assert.match(sql, /CREATE TABLE IF NOT EXISTS spotlight_cleanup_retries/i);
   assert.match(sql, /ON DELETE CASCADE/i);
-  assert.doesNotMatch(sql, /\\b(DROP|ALTER|UPDATE|DELETE\\s+FROM)\\b/i);
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE\s+FROM)\b/i);
   db.exec(sql); db.exec(sql);
   const insert = db.prepare("INSERT INTO spotlight_cleanup_retries(profile_id,task,attempts,next_attempt_at,last_error,updated_at) VALUES(?,?,?,?,?,?)");
   insert.run("a1","expiry",1,t+300,"expiry_cleanup_failed",t);
