@@ -31,7 +31,7 @@ export async function deferSpotlightCleanup(env: Env, profileId: string, task: S
      VALUES (?, ?, 1, ?, ?, ?)
      ON CONFLICT(profile_id,task) DO UPDATE SET
        attempts=MIN(spotlight_cleanup_retries.attempts+1,16),
-       next_attempt_at=excluded.updated_at+MIN(86400,300*(1 << MIN(spotlight_cleanup_retries.attempts,8))),
+       next_attempt_at=excluded.updated_at+MIN(86400,300*(1 << MIN(spotlight_cleanup_retries.attempts,9))),
        last_error=excluded.last_error,updated_at=excluded.updated_at`,
   ).bind(profileId,task,timestamp+CLEANUP_RETRY_BASE_SECONDS,errorCode,timestamp).run();
 }
@@ -108,6 +108,14 @@ export interface RetentionReport { redacted: number; images_removed: number; fai
  */
 export async function runSpotlightRetention(env: Env, max = 25): Promise<RetentionReport> {
   const t = nowSec();
+  await env.DB.prepare(
+    `DELETE FROM spotlight_cleanup_retries
+      WHERE task='retention' AND NOT EXISTS (
+        SELECT 1 FROM spotlight_profiles p
+         WHERE p.id=spotlight_cleanup_retries.profile_id AND p.status='archived' AND p.redacted_at IS NULL
+           AND (p.published_at IS NOT NULL OR COALESCE(p.archived_at,p.updated_at)<=?)
+      )`,
+  ).bind(t - UNPUBLISHED_REDACTION_GRACE_SECONDS).run();
   const due = await env.DB.prepare(
     `SELECT id FROM spotlight_profiles
       WHERE status='archived' AND redacted_at IS NULL
