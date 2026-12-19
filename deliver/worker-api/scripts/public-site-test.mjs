@@ -78,6 +78,19 @@ test("guide pages label their current navigation destination as Guides, not Lear
     assert.doesNotMatch(html, /<a href="guides\.html" aria-current="page">Learn<\/a>/, page + ": guide directory must not be confused with the Learning Hub");
   }
 });
+test("Site-wide navigation labels the Guides library separately from the Learning Hub", () => {
+  const pages = [
+    "about.html", "terms.html", "support.html", "contact.html",
+    "deliver.html", "services.html", "portfolio.html", "privacy.html",
+    "creative-toolkit.html",
+  ];
+  for (const page of pages) {
+    const html = read(page);
+    assert.match(html, /<a href="guides\\.html">Guides<\\/a>/, page + ": guides.html must be labelled Guides");
+    assert.doesNotMatch(html, /<a href="guides\\.html">Learn<\\/a>/, page + ": Learn should not point to the Guides library");
+  }
+});
+
 test("Guide library reading times match the corresponding article metadata", () => {
   const library = read("guides.html");
   const cards = library.split('<li class="gh-card').slice(1).map((part) => part.split("</li>")[0]);
