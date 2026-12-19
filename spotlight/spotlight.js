@@ -51,7 +51,7 @@ function card(profile) {
   return `<article class="sp-card" data-profile-id="${esc(profile.id)}" data-featured="${profile.featured ? "1" : "0"}">
     ${featured}
     <div class="sp-card-top">
-      <div class="sp-avatar" aria-hidden="true">${profile.image_url ? `<img src="${esc(profile.image_url)}" alt="" loading="lazy" decoding="async">` : esc(initials)}</div>
+      <div class="sp-avatar" data-initials="${esc(initials)}" aria-hidden="true">${profile.image_url ? `<img src="${esc(profile.image_url)}" alt="" loading="lazy" decoding="async">` : esc(initials)}</div>
       <div><h3 class="sp-card-name">${esc(profile.display_name)}</h3><span class="sp-card-category">${esc(label(profile.category))}</span></div>
     </div>
     ${profile.tagline ? `<h3 class="sp-card-offer">${esc(profile.tagline)}</h3>` : ""}
@@ -199,10 +199,32 @@ async function load(reset = true) {
     if (!response.ok) throw new Error("Spotlight is temporarily unavailable.");
     const data = await response.json();
     if (thisRequest !== requestNumber) return;
+    if (!data || data.ok !== true || !Array.isArray(data.profiles)
+      || !(data.next_cursor === null || typeof data.next_cursor === "string" || typeof data.next_cursor === "undefined")) {
+      throw new Error("Spotlight returned an invalid directory response.");
+    }
+    const incoming = data.profiles.filter(profile =>
+      profile && typeof profile === "object" && !Array.isArray(profile)
+      && typeof profile.id === "string" && profile.id.trim()
+      && typeof profile.slug === "string" && profile.slug.trim()
+      && typeof profile.display_name === "string" && profile.display_name.trim()
+    );
+    if (data.profiles.length > 0 && incoming.length === 0) {
+      throw new Error("Spotlight returned no usable profile records.");
+    }
     const seen = new Set(profiles.map(profile => profile.id));
-    for (const profile of Array.isArray(data.profiles) ? data.profiles : []) {
+    for (const profile of incoming) {
       if (!seen.has(profile.id)) {
-        profiles.push(profile);
+        profiles.push({
+          ...profile,
+          display_name: profile.display_name.trim(),
+          tagline: typeof profile.tagline === "string" ? profile.tagline : "",
+          description: typeof profile.description === "string" ? profile.description : "",
+          category: typeof profile.category === "string" && profile.category ? profile.category : "other",
+          created_at: Number.isFinite(Number(profile.created_at)) ? Number(profile.created_at) : 0,
+          social_links: profile.social_links && typeof profile.social_links === "object" && !Array.isArray(profile.social_links) ? profile.social_links : {},
+          featured: profile.featured === true
+        });
         seen.add(profile.id);
       }
     }
@@ -233,6 +255,13 @@ async function load(reset = true) {
     }
   }
 }
+
+grid.addEventListener("error", event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.closest(".sp-avatar")) return;
+  const avatar = image.closest(".sp-avatar");
+  avatar.textContent = avatar.dataset.initials || "";
+}, true);
 
 grid.addEventListener("click", async event => {
   const button = event.target.closest("button[data-share-slug]");
