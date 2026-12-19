@@ -112,11 +112,11 @@ test("guide further-reading sources are relevant to each article", () => {
 test("newer guide articles do not reuse generic boilerplate conclusions", () => {
   const logoGuides = ["guide-logo-design-brief.html","guide-logo-colour.html","guide-logo-typography.html","guide-logo-file-formats.html","guide-logo-variations.html","guide-logo-brand-guidelines.html"];
   for (const page of logoGuides) {
-    assert.doesNotMatch(read(page), /Good logo work is not about adding more effects or variations\\./, page + ": conclusion should be specific to the article");
+    assert.doesNotMatch(read(page), /Good logo work is not about adding more effects or variations\./, page + ": conclusion should be specific to the article");
   }
   const photoGuides = ["guide-photo-colour-management.html","guide-prepare-photos-for-print.html","guide-sharpening-and-noise-reduction.html"];
   for (const page of photoGuides) {
-    assert.doesNotMatch(read(page), /Keep a clean master file and make a separate copy for each destination\\./, page + ": conclusion should be specific to the workflow");
+    assert.doesNotMatch(read(page), /Keep a clean master file and make a separate copy for each destination\./, page + ": conclusion should be specific to the workflow");
   }
 });
 test("weekly Spotlight is counted; private learning pages are not", () => {
