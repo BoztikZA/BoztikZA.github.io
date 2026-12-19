@@ -12,6 +12,7 @@ class Statement {
 }
 class TestD1 {
   raw=new DatabaseSync(":memory:");
+  candidateRowsReturned=0;
   prepare(sql:string) { return new Statement(this,sql); }
   async batch(statements:Statement[]) {
     const results:unknown[]=[]; this.raw.exec("BEGIN");
@@ -45,6 +46,18 @@ const second=await rotateSpotlightFeature(env);
 assert.equal(second.rotated,true);
 assert.deepEqual(second.filled,["aaaaaaaaaaaaaaaaaaaa"]);
 assert.equal(Number((db.raw.prepare("SELECT listing_expires_at FROM spotlight_profiles WHERE id=?").get("aaaaaaaaaaaaaaaaaaaa") as any).listing_expires_at),Number(alphaExpiry));
+// Candidate hydration is bounded by the number of free featured slots, even when the eligible queue is large.
+for(let i=0;i<120;i++){ add.run(String(i).padStart(20,"e"),"bulk-"+i,"Bulk "+i,"Bulk profile","An eligible profile used to verify bounded rotation candidate loading.","creator","",now-500+i,now-500+i,now-500+i,now+30*86400); }
+db.raw.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL").run();
+db.raw.prepare("UPDATE spotlight_rotation_state SET auto_fill=1,last_profile_id=NULL WHERE id=1").run();
+db.candidateRowsReturned=0;
+const bounded=await rotateSpotlightFeature(env);
+assert.equal(bounded.filled.length,4);
+assert.ok(db.candidateRowsReturned<=4,"rotation loads no more candidate rows than there are free slots");
+assert.equal(active().length,4);
+db.raw.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL").run();
+db.raw.prepare("DELETE FROM spotlight_profiles WHERE id NOT LIKE 'eeeeeeeeeeeeeeee%'").run();
+db.raw.prepare("UPDATE spotlight_rotation_state SET last_profile_id=NULL WHERE id=1").run();
 // Never more than four, even with many eligible profiles.
 for(let i=0;i<6;i++){ add.run("c".repeat(19)+String(i),"c"+i,"Cee "+i,"Cee makes things","A published profile used to test the four slot cap.","creator","",now-50+i,now-50+i,now-50+i,now+30*86400); }
 db.raw.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL").run();
