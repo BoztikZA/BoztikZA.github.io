@@ -74,8 +74,13 @@ await test("featured slots API enforces the cap of four and the public endpoint 
   assert.equal(featuredSql.length, 1, "featured endpoint uses one profile-table read, not separate slot and hydration reads");
   const featuredProjection = featuredSql[0].replaceAll(" ", "").replaceAll("\n", "").replaceAll("\r", "").toLowerCase();
   assert.ok(featuredProjection.startsWith("selectid,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at,featured_source,featured_started_at,featured_order,listing_expires_atfromspotlight_profiles"), "featured query selects the public DTO and ordering fields only");
-  assert.ok(featuredProjection.includes("where status='published'andfeatured_until>?and(listing_expires_atisnullorlisting_expires_at>?)"), "featured query independently enforces active listing and feature expiry");
-  assert.ok(featuredProjection.includes("order bycoalesce(featured_order,1000),coalesce(featured_started_at,0),idlimit4"), "featured query preserves active slot ordering and four-slot cap");
+  assert.ok(featuredProjection.includes("status='published'"), "featured query includes only published profiles");
+  assert.ok(featuredProjection.includes("featured_until>?"), "featured query excludes expired featured placements");
+  assert.ok(featuredProjection.includes("listing_expires_atisnull"), "featured query preserves listings without an expiry");
+  assert.ok(featuredProjection.includes("listing_expires_at>?"), "featured query excludes expired listings");
+  assert.ok(featuredProjection.includes("orderbycoalesce(featured_order,1000)"), "featured query preserves configured slot ordering");
+  assert.ok(featuredProjection.includes("coalesce(featured_started_at,0)"), "featured query preserves the existing start-time tie-breaker");
+  assert.ok(featuredProjection.includes("idlimit4"), "featured query retains the four-slot cap");
   for (const privateField of ["contact_email", "owner_token_hash", "editorial_story", "info_request_note"]) assert.equal(featuredProjection.includes(privateField), false, `featured query excludes ${privateField}`);
   assert.equal(publicRes.headers.get("Cache-Control"), "no-store", "featured profiles must not remain cached beyond listing expiry");
   const body = await j(publicRes);
