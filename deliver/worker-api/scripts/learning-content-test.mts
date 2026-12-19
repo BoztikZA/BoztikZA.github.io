@@ -169,7 +169,7 @@ for (const slug of slugs) {
 
   await test("the reviewed entrepreneurship lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "small-business-entrepreneurship") return;
-    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02"];
+    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02"];
     const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
     assert.ok(lessons.every(Boolean), "all reviewed entrepreneurship lesson ids must exist");
     const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
@@ -183,6 +183,10 @@ for (const slug of slugs) {
       ["assumption register", "impact", "uncertainty", "success threshold", "paid trial"],
       ["customer problem", "workarounds", "direct competitors", "doing nothing", "opportunity statement"],
       ["opportunity scoring", "willingness to pay", "evidence", "legal", "ethical"],
+      ["customer discovery", "market validation", "recent behaviour", "independent participants", "contradictory"],
+      ["demand test", "qualified leads", "paid pilot", "success threshold", "proceed", "revise", "stop"],
+      ["value proposition", "customer outcome", "pain", "credible benefit", "differentiation"],
+      ["deliverables", "exclusions", "revision limits", "pricing structure", "delivery economics"],
     ];
     texts.forEach((body, i) => {
       const bodyNorm = norm(body);

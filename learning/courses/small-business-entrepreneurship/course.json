@@ -331,11 +331,11 @@
     {
       "id": "m03",
       "title": "Customer discovery and market validation",
-      "summary": "Apply interview design and evidence quality and testing demand before investing heavily to a practical, evidence-led task.",
+      "summary": "Plan customer interviews, separate behaviour from opinion, compare independent evidence and state what a small market test can legitimately validate.",
       "objectives": [
-        "Explain the principles of customer discovery and market validation.",
-        "Apply interview design and evidence quality to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Define a focused customer segment and conduct neutral, ethical discovery interviews about recent behaviour.",
+        "Separate observed evidence, opinions and founder interpretation; identify recurring and contradictory findings.",
+        "Design a proportionate demand test with transparent terms, measurable funnel stages and proceed, revise or stop thresholds."
       ],
       "lessons": [
         {
@@ -345,66 +345,70 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful interview design and evidence quality begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Customer discovery is a structured way to learn how people currently experience a problem before deciding what to build or sell. It is not a presentation in which the founder tries to persuade someone that an idea is excellent. The purpose is to understand the customer's context, recent behaviour, alternatives and decision process. Market validation then asks whether the problem is sufficiently important, whether a reachable group shares it and whether evidence supports a sustainable response. These are related activities, but a few friendly conversations do not validate an entire market.\\n\\nBegin by defining a narrow research segment. Describe people by relevant circumstances or behaviour, such as independent caterers who prepare orders from home, rather than simply saying small businesses. Decide what you need to learn: how often a problem occurs, what it costs, who makes the purchase decision and what triggers a search for help. Write neutral questions before the interview. Ask about the last real occurrence, what the person did, what happened next and what they paid in money or time. Avoid pitching your solution until you understand the existing situation.\\n\\nRecruit participants who actually fit the segment. A convenience sample of friends may be easy to reach but can create polite, biased answers. Record the recruitment method and the number of conversations so you understand the limits of the evidence. Ask permission before taking notes that identify someone, explain the purpose of the conversation and do not collect sensitive details that are unnecessary. Keep quotations anonymous in your research summary unless you have clear permission to attribute them.\\n\\nAfter each conversation, separate observed facts from interpretation. A statement such as “I paid for urgent delivery twice this month” is behavioural evidence. “I would probably use an app” is a preference or prediction. Code recurring themes, note contradictory cases and look for patterns across independent participants. Compare the problem's frequency, consequence, current workaround and willingness to change. Do not count repeated comments from one person as several independent signals.\\n\\nMarket validation is stronger when different evidence sources point in the same direction: interviews reveal a repeated problem, existing behaviour shows people already spend effort or money, and a small test produces qualified enquiries or commitments. State what the sample can and cannot establish. A small local test can guide a first offer; it cannot prove national demand. The result should be a clear decision about what to test next, not an exaggerated claim that the whole market is validated."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Run a customer discovery cycle",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good customer discovery and market validation must achieve and who will judge it."
+                  "title": "Define the learning goal",
+                  "text": "Write down the customer decision or problem you need to understand before preparing questions."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Recruit relevant participants",
+                  "text": "Set inclusion criteria and speak to people with direct recent experience, not only supportive friends."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to interview design and evidence quality; explain any trade-offs rather than hiding them."
+                  "title": "Ask about real behaviour",
+                  "text": "Use neutral prompts about the last occurrence, existing workaround, cost and decision process."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Code and compare evidence",
+                  "text": "Separate facts from opinions, group recurring themes and record disconfirming examples."
+                },
+                {
+                  "title": "State the validation limit",
+                  "text": "Explain what the sample supports, what remains unknown and the next test needed."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For customer discovery and market validation, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business decision",
+              "text": "Customer discovery reduces uncertainty; it does not turn a small convenience sample into proof of total market demand."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Customer discovery and market validation",
-              "intro": "Create a small piece of work that demonstrates interview design and evidence quality in a realistic situation.",
+              "title": "Customer interview and evidence map",
+              "intro": "Apply the method to a realistic business idea and keep the assumptions visible.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Define a narrow customer segment and write five neutral questions about a recent problem.",
+                "Create an interview note template that separates direct evidence, interpretation and unanswered questions.",
+                "Summarise three hypothetical or collected interviews, identifying one repeated pattern and one contradictory finding."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which finding would make you change your original idea, and how will you avoid selecting only evidence that supports it?"
             },
             {
               "type": "check",
               "id": "m03-l01-c1",
               "kind": "single",
-              "prompt": "When applying customer discovery and market validation, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Which interview question is most useful for customer discovery?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Would you buy my excellent new service?",
+                "Tell me about the last time this problem occurred and what you did next.",
+                "Do you think my idea will become popular?",
+                "Would you use an app if I built one?"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A recent-behaviour question invites a concrete account of what the person actually did, rather than a polite prediction about a hypothetical offer."
             }
           ]
         },
@@ -415,66 +419,70 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful testing demand before investing heavily begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A demand test should answer a specific commercial question while limiting the money, time and reputation placed at risk. The aim is not to make a launch look busy; it is to observe whether suitable customers take a meaningful action when presented with a clear offer. Likes, page views and compliments can help diagnose reach or messaging, but they are weak evidence of purchase intent. Stronger signals include a qualified enquiry, a scheduled demonstration, a deposit or a completed purchase, provided the test is honest and the commitment is genuine.\\n\\nChoose a test that matches the uncertainty. A landing page with a clear price and enquiry form can test whether a defined audience responds to a message. A prototype demonstration can test usability and whether the proposed outcome matters. A paid pilot can test demand alongside delivery effort, customer expectations and real costs. A preorder may be appropriate only when delivery terms, refund arrangements, timing and product limitations are disclosed clearly. Never imply that a product is ready when it is not, take payment without a credible fulfilment plan or manufacture scarcity to pressure people.\\n\\nBefore starting, define the audience, channel, offer, budget, duration and success threshold. For example, a local bookkeeping service might target sole traders in one sector, explain a limited monthly package, and measure qualified consultations booked from a small outreach campaign. The threshold should reflect the economics: ten unqualified clicks may be less useful than two conversations with buyers who have a real need and authority to purchase. Record the denominator as well as the positive responses so conversion rates are interpretable.\\n\\nTrack the full funnel: people reached, people who engage, qualified leads, proposals, bookings and paid customers. Note where people leave and ask why without pressuring them. Calculate the cost of acquiring each qualified lead and customer, but do not confuse a tiny pilot result with a stable long-term acquisition cost. Include the founder's time and any discounts when estimating the true cost of the experiment.\\n\\nReview results against the threshold you set in advance. Proceed when meaningful behaviour supports the offer and the next investment remains affordable. Revise when a specific obstacle, such as unclear packaging or a poorly chosen channel, can be corrected and retested. Stop when the target group shows little need, the economics cannot work or delivery would create unacceptable risk. Preserve the results, including failures, so later decisions are based on evidence rather than memory or excitement."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Design a low-risk demand test",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good customer discovery and market validation must achieve and who will judge it."
+                  "title": "Choose the uncertainty",
+                  "text": "Decide whether the test concerns attention, qualified interest, willingness to pay, usability or delivery."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Select the smallest honest test",
+                  "text": "Use a message test, prototype, limited pilot or paid trial with transparent terms."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to interview design and evidence quality; explain any trade-offs rather than hiding them."
+                  "title": "Set measures and thresholds",
+                  "text": "Define the target audience, timeframe, budget, funnel stages and proceed/revise/stop criteria."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Capture the whole funnel",
+                  "text": "Record reach, qualified leads, proposals, bookings, payments and reasons for drop-off."
+                },
+                {
+                  "title": "Make a proportionate decision",
+                  "text": "Compare evidence and unit costs with the threshold before committing more resources."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For customer discovery and market validation, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business decision",
+              "text": "A demand test must be truthful. Do not take money, promise delivery or use customer data in ways you cannot responsibly honour."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Customer discovery and market validation",
-              "intro": "Create a small piece of work that demonstrates interview design and evidence quality in a realistic situation.",
+              "title": "Demand-test plan and funnel scorecard",
+              "intro": "Apply the method to a realistic business idea and keep the assumptions visible.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose one offer and identify the single demand assumption that would be most expensive to get wrong.",
+                "Design a two-week test with a defined audience, transparent offer, capped budget and measurable threshold.",
+                "Create a funnel scorecard and write what result would make you proceed, revise or stop."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which metric would most tempt you to overstate demand, and what additional evidence would make it meaningful?"
             },
             {
               "type": "check",
               "id": "m03-l02-c1",
               "kind": "single",
-              "prompt": "When applying customer discovery and market validation, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Which result is the strongest demand signal in a small, clearly defined pilot?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "A high number of impressions with no enquiries",
+                "Friends sharing positive comments",
+                "Qualified customers pay the disclosed price and complete the agreed trial",
+                "Many visitors open the pricing page but leave"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A genuine paid trial records meaningful customer behaviour and a real exchange, while still requiring careful interpretation of sample size and delivery economics."
             }
           ]
         }
@@ -483,11 +491,11 @@
     {
       "id": "m04",
       "title": "Value propositions and offer design",
-      "summary": "Apply customer outcomes, pain points and differentiation and packaging a clear product or service offer to a practical, evidence-led task.",
+      "summary": "Translate validated customer outcomes into a credible value proposition, then package deliverables, boundaries, pricing and buying steps clearly.",
       "objectives": [
-        "Explain the principles of value propositions and offer design.",
-        "Apply customer outcomes, pain points and differentiation to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Connect a defined customer segment and important job or pain to a specific, supportable customer benefit.",
+        "Compare alternatives and select differentiation the business can consistently deliver.",
+        "Specify deliverables, exclusions, pricing structure, delivery economics and customer journey for a clear offer."
       ],
       "lessons": [
         {
@@ -497,66 +505,70 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful customer outcomes, pain points and differentiation begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A value proposition explains why a particular customer should choose an offer to achieve a useful outcome. It connects a customer segment, an important job or problem, the benefit promised and the reason the offer is a credible choice. It is not a slogan, a list of features or a claim that a business is the best. Strong value propositions are specific enough to guide product decisions and honest enough to be supported by evidence.\\n\\nStart with the customer's desired outcome. A busy independent retailer may want fewer stock errors, less time spent reconciling orders or clearer visibility of fast-moving products. Those outcomes are more useful than assuming the customer wants “innovative software”. Identify the pains that obstruct the outcome: repeated manual entry, missed replenishment, confusing reports or unreliable support. Also identify gains that matter, such as confidence, speed, lower waste or easier handover. Prioritise the pains and gains customers describe through actual behaviour, not those the founder finds interesting.\\n\\nMap each proposed feature to a customer outcome. A weekly stock report is a feature; spotting low stock before a sales opportunity is lost is a possible benefit. Ask what evidence supports the link. If the benefit depends on integrations, staff training or accurate data entry, state those conditions. Avoid promising guaranteed savings unless you can substantiate the figure and explain the assumptions.\\n\\nNext, compare alternatives. Customers may use a spreadsheet, a general-purpose tool, a competitor, a manual routine or do nothing. Differentiation can come from a narrower specialism, simpler setup, local availability, faster response or a more accessible price structure. It does not need to be a unique invention. Choose a difference that matters to the target customer and express it as a credible benefit the business can consistently deliver. A feature that competitors can copy quickly is not a durable advantage by itself.\\n\\nWrite a value proposition in plain language: “For [customer] who needs [job or outcome], [offer] provides [specific benefit] through [credible mechanism], unlike [relevant alternative].” Test it by asking target customers to explain what they think is being offered, who it is for and why it might matter. If they misunderstand the offer, revise the language or the offer itself. A useful value proposition is a working hypothesis that improves as customer evidence and delivery experience accumulate."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Build an evidence-led value proposition",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good value propositions and offer design must achieve and who will judge it."
+                  "title": "Name the target customer",
+                  "text": "Use the segment supported by discovery, including the situation in which the need occurs."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Describe the job and pain",
+                  "text": "State the outcome sought and the obstacle, cost or frustration that currently prevents it."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to customer outcomes, pain points and differentiation; explain any trade-offs rather than hiding them."
+                  "title": "Connect features to benefits",
+                  "text": "Explain how each important feature changes the customer's experience and what assumptions it relies on."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Choose credible differentiation",
+                  "text": "Compare real alternatives and select a benefit you can deliver consistently."
+                },
+                {
+                  "title": "Test comprehension",
+                  "text": "Ask customers to describe the offer in their own words and identify unclear or unsupported claims."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For value propositions and offer design, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business decision",
+              "text": "A feature is what the business provides; a benefit is the meaningful change the customer experiences. Do not promise a benefit your delivery cannot support."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Value propositions and offer design",
-              "intro": "Create a small piece of work that demonstrates customer outcomes, pain points and differentiation in a realistic situation.",
+              "title": "Customer value proposition canvas",
+              "intro": "Apply the method to a realistic business idea and keep the assumptions visible.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Select one customer segment and write its three most important desired outcomes and pains.",
+                "Map four offer features to specific customer benefits, noting evidence and delivery dependencies.",
+                "Draft two value proposition statements and test whether a reader can identify the customer, outcome and difference."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which benefit in your statement is supported by direct evidence, and which still needs validation?"
             },
             {
               "type": "check",
               "id": "m04-l01-c1",
               "kind": "single",
-              "prompt": "When applying value propositions and offer design, which approach creates the strongest basis for a defensible result?",
+              "prompt": "What makes a value proposition commercially useful?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "It uses impressive language and lists every feature.",
+                "It promises the lowest price in every market.",
+                "It links a defined customer's important outcome to a credible benefit the business can deliver.",
+                "It describes the founder's personal motivation."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A useful value proposition is customer-centred, specific and credible; it connects an important outcome to a deliverable benefit."
             }
           ]
         },
@@ -567,66 +579,70 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful packaging a clear product or service offer begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Offer packaging turns a value proposition into something a customer can understand, compare and buy. It defines what is included, who it is for, how delivery works, what it costs and what is outside the scope. Without those boundaries, customers may expect unlimited revisions, urgent support or extra work that was never priced. Clear packaging protects trust and helps the business estimate capacity and margin.\\n\\nDescribe the core outcome first, then list the deliverables that create it. For a freelance design service, a package might specify the number and format of initial concepts, the agreed revision rounds, final file types, handover date and whether editable source files are included. For a maintenance service, it might define the property or equipment covered, visit frequency, response window, consumables and exclusions. Avoid vague phrases such as “full service” unless you explain exactly what they mean.\\n\\nChoose a pricing structure that matches how value and effort are delivered. A fixed project fee can work when scope and acceptance criteria are stable. Hourly pricing may suit uncertain work, but customers need an estimate or spending limit. A recurring subscription can support ongoing service when the frequency and cancellation terms are clear. A tiered structure can offer different levels of scope, but each tier must have a meaningful distinction rather than artificial feature clutter. Calculate the labour, materials, payment fees, travel, overhead and likely rework behind each price.\\n\\nSet a simple customer journey: enquiry, qualification, written quote, acceptance, payment terms, delivery, approval and aftercare. Explain what information the customer must provide and when the business can begin. State turnaround times realistically and identify how scope changes are approved and priced. Include relevant cancellation, refund, warranty or service limitations in language customers can understand. Legal requirements vary by location and sector, so check the rules that apply before publishing terms or selling regulated services.\\n\\nBefore launch, test the package with a few target customers. Ask them to explain what they receive, what they pay, what happens next and what they believe is excluded. Confusion is a packaging problem, not automatically a customer problem. Track questions, objections, time spent delivering and actual costs. Revise the scope or price when the package repeatedly creates misunderstanding or loses money. A clear offer is not necessarily the cheapest; it is one whose value, boundaries and terms are understandable and deliverable."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Package an offer customers can understand",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good value propositions and offer design must achieve and who will judge it."
+                  "title": "Specify the outcome and deliverables",
+                  "text": "List the exact outputs, quantities, formats, service frequency and acceptance criteria."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Set boundaries and exclusions",
+                  "text": "Define revision limits, response times, customer responsibilities and work that requires a separate quote."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to customer outcomes, pain points and differentiation; explain any trade-offs rather than hiding them."
+                  "title": "Select a suitable price structure",
+                  "text": "Choose fixed, hourly, recurring or tiered pricing based on scope certainty and delivery pattern."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Calculate the delivery economics",
+                  "text": "Include labour, materials, fees, travel, overhead, support and a realistic allowance for rework."
+                },
+                {
+                  "title": "Explain the buying journey",
+                  "text": "Document enquiry, quote, acceptance, payment, delivery, approval and aftercare in plain language."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For value propositions and offer design, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business decision",
+              "text": "If a customer cannot tell what is included, what it costs or what happens next, the offer is not ready to publish."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Value propositions and offer design",
-              "intro": "Create a small piece of work that demonstrates customer outcomes, pain points and differentiation in a realistic situation.",
+              "title": "Offer specification and pricing structure",
+              "intro": "Apply the method to a realistic business idea and keep the assumptions visible.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Create a one-page offer sheet for a product or service with outcome, deliverables, exclusions and customer responsibilities.",
+                "Compare two possible pricing structures and calculate the costs each must cover.",
+                "Ask a peer to interpret the offer; record misunderstandings and revise the wording or scope."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which unclear boundary could create the largest cost or trust problem, and how will you make it explicit?"
             },
             {
               "type": "check",
               "id": "m04-l02-c1",
               "kind": "single",
-              "prompt": "When applying value propositions and offer design, which approach creates the strongest basis for a defensible result?",
+              "prompt": "What is the most important purpose of defining exclusions and revision limits in an offer?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "To make the offer sound more complicated",
+                "To prevent customers from asking questions",
+                "To set shared expectations, protect delivery capacity and make scope changes manageable",
+                "To avoid explaining the price"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Clear boundaries reduce misunderstandings and allow the business to price and schedule work responsibly while showing customers what they can expect."
             }
           ]
         }
