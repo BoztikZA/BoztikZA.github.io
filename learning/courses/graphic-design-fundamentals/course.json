@@ -1105,140 +1105,174 @@
         {
           "id": "m07-l01",
           "title": "Image-making and visual storytelling",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful image selection, cropping and visual meaning begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Visual storytelling starts before the camera or image library is opened. Translate the brief into a clear communication goal: what should the viewer notice, understand or do? Identify the audience, channel, viewing distance and format. A documentary image for an editorial article has different responsibilities from a product photograph for an online store. The first should preserve context and credibility; the second must show the product accurately and answer practical buying questions."
+            },
+            {
+              "type": "p",
+              "text": "Build a shot plan around the message. Establishing shots explain place and context, medium shots show relationships or activity, and close-ups reveal details that might otherwise be missed. A sequence can move from context to action to consequence, creating a readable narrative. Think about viewpoint, lens perspective, depth of field, light direction and background distractions. A shallow depth of field can isolate a subject, but it may hide useful context or make important product features appear soft."
+            },
+            {
+              "type": "p",
+              "text": "Composition directs attention through placement, scale, contrast, leading lines and negative space. Leave room in the frame when a layout needs a headline or caption, but do not leave empty space without a reason. Check the edges for accidental tangencies, clipped limbs, distracting highlights and objects that appear to merge with the subject. Cropping changes meaning: removing a person, sign or surrounding object can alter the viewer's understanding of an event. Preserve the context needed to interpret the image fairly."
+            },
+            {
+              "type": "p",
+              "text": "Select images against the brief, not personal attachment. Compare candidates at the final display size and check sharpness, exposure, colour, subject relevance and crop flexibility. For a sequence, maintain continuity in direction, lighting and visual tone while varying distance and composition enough to keep it engaging. Add captions or alt text where the publishing context requires them. Record the source, creator and usage permission so the image can be traced when the work is updated or reused."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Plan a purposeful image sequence"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Plan a purposeful image sequence",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good image-making and visual storytelling must achieve and who will judge it."
+                  "title": "Define the viewer takeaway",
+                  "text": "Write one sentence describing what the audience should understand or do after seeing the image."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Plan coverage",
+                  "text": "List establishing, medium and detail views; note viewpoint, lighting, orientation and any required negative space."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to image selection, cropping and visual meaning; explain any trade-offs rather than hiding them."
+                  "title": "Capture or shortlist",
+                  "text": "Make several purposeful variations and keep the original files so crops can be revised later."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Edit for meaning",
+                  "text": "Choose the frame and crop that communicate the brief without removing context that changes its meaning."
+                },
+                {
+                  "title": "Check delivery",
+                  "text": "Review at final size, add accurate captions or alt text where needed, and record image provenance."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For image-making and visual storytelling, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "A crop is an editorial decision",
+              "text": "Cropping can strengthen focus, but it can also remove evidence or change the apparent relationships in a scene. Keep an uncropped original and check that the selected frame remains truthful to the context."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Image-making and visual storytelling",
-              "intro": "Create a small piece of work that demonstrates image selection, cropping and visual meaning in a realistic situation.",
+              "title": "Build a three-frame visual story",
+              "intro": "Create a short image sequence for a community event, product launch or simple how-to topic.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write the audience and the single takeaway the sequence must communicate.",
+                "Plan one establishing image, one action or relationship image, and one detail image.",
+                "Annotate each frame with its intended focal point, crop and any reserved text space.",
+                "Review the sequence in order and identify whether any crop removes context the viewer needs."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which frame carries the most important information, and how does its composition direct attention?"
             },
             {
               "type": "check",
               "id": "m07-l01-c1",
               "kind": "single",
-              "prompt": "When applying image-making and visual storytelling, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Why should a designer review a crop for context as well as visual balance?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Because every image must use a centred subject",
+                "Because removing surrounding details can change the meaning or apparent evidence in the image",
+                "Because crops always reduce image resolution",
+                "Because a crop should contain as much empty space as possible"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Cropping is an editorial choice. Removing context can change how a viewer interprets people, events or objects."
             }
           ]
         },
         {
           "id": "m07-l02",
           "title": "Retouching, consistency and image rights",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful retouching, consistency and image rights begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Retouching should improve the communication goal without misrepresenting the subject. Start by separating global corrections from local changes. Global adjustments include exposure, white balance, contrast and colour balance; local work includes dust removal, selective dodging and burning, skin cleanup or background repair. Work non-destructively with adjustment layers, masks or editable raw settings, and keep an untouched original. This makes revisions safer and allows a client or editor to review the degree of change."
+            },
+            {
+              "type": "p",
+              "text": "Use a consistent order of operations. Correct lens and perspective issues where appropriate, establish neutral colour and exposure, balance tonal range, then make restrained local refinements. Check skin, product surfaces and fine textures at both fit-to-screen and 100 percent. Excessive clarity, noise reduction or sharpening can create halos, plastic skin and brittle edges. Avoid removing details that are material to a documentary, product or evidence-based image. The acceptable level of manipulation depends on the purpose and should be agreed in the brief."
+            },
+            {
+              "type": "p",
+              "text": "Consistency across a set is achieved through a shared visual target, not by applying identical settings blindly. Compare images side by side and match exposure, white balance, contrast and saturation while respecting different lighting conditions. A preset can establish a starting point, but mixed lighting and different camera profiles require individual corrections. Export a proof at the intended size and check that compression, colour conversion and sharpening do not damage the result."
+            },
+            {
+              "type": "p",
+              "text": "Image rights are separate from editing skill. A photograph may be protected by copyright even when it is publicly visible online. Permission may come from a licence, direct agreement or a valid public-domain status; check the permitted uses, territory, duration, attribution, modification and commercial restrictions. Images containing recognisable people or private property may also require releases or other permissions depending on use and local law. Keep the licence, source, creator credit and client usage terms with the project. When rights are unclear, do not publish until they are resolved."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A responsible retouching and rights workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "A responsible retouching and rights workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good image-making and visual storytelling must achieve and who will judge it."
+                  "title": "Preserve the source",
+                  "text": "Duplicate or reference the original and use non-destructive edits so the work can be reviewed or reversed."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Correct before styling",
+                  "text": "Set lens, white balance and exposure corrections before applying a creative look or local retouching."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to image selection, cropping and visual meaning; explain any trade-offs rather than hiding them."
+                  "title": "Match the set",
+                  "text": "Compare images together and adjust each file to a consistent target rather than copying settings without judgement."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Inspect and disclose",
+                  "text": "Check texture and edge quality, and disclose material alterations when the publishing context requires it."
+                },
+                {
+                  "title": "Verify permissions",
+                  "text": "Record the creator, licence, permitted use, attribution, releases and any client restrictions before delivery."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For image-making and visual storytelling, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "Publicly viewable does not mean free to reuse",
+              "text": "A search result or social post is not a usage licence. Verify the source and the specific rights granted for the intended publication."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Image-making and visual storytelling",
-              "intro": "Create a small piece of work that demonstrates image selection, cropping and visual meaning in a realistic situation.",
+              "title": "Prepare a retouching and rights handover",
+              "intro": "Imagine delivering a set of five edited portraits or product images to a client.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write down which global corrections and local retouches are permitted by the brief.",
+                "Describe two checks that will help preserve realistic texture and avoid visible artefacts.",
+                "Create a simple consistency checklist for exposure, white balance, contrast and crop.",
+                "List the source, creator, licence, attribution and release information that must accompany the files."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which edit or rights question would you escalate before delivery, and what risk does it prevent?"
             },
             {
               "type": "check",
               "id": "m07-l02-c1",
               "kind": "single",
-              "prompt": "When applying image-making and visual storytelling, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A client supplies an image found on a public website and asks for commercial use. What should the editor do first?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Assume public visibility permits commercial reuse",
+                "Remove the watermark and deliver it",
+                "Verify the source and the licence or permission for the specific intended use",
+                "Use it if the image can be downloaded without an account"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Access to a file does not establish permission. The editor must verify the rights and restrictions for the intended use."
             }
           ]
         }
@@ -1256,141 +1290,176 @@
       "lessons": [
         {
           "id": "m08-l01",
-          "title": "Brand identity and design systems",
-          "minutes": 16,
+          "title": "Logo concepts, wordmarks and symbol logic",
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful logo concepts, wordmarks and symbol logic begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A logo is an identifying asset, not a complete brand strategy. Its job is to help an organisation or product be recognised in the contexts where it appears. Before sketching, gather the organisation's name, audience, positioning, competitors, values, applications and practical constraints. Ask where the mark must work: storefront signage, packaging, social avatars, invoices, embroidery or a website header. These uses affect detail, shape, colour and the need for a compact alternative."
+            },
+            {
+              "type": "p",
+              "text": "Choose a logo structure that fits the name and application. A wordmark uses the name as the primary identifier and depends on letterform, spacing and distinctive typographic treatment. A lettermark uses initials when the full name is long or a shorter mark is useful. A symbol or pictorial mark can work independently after recognition has been established, but an abstract symbol may need the name alongside it during early use. A combination mark pairs a symbol with text; define how the parts can appear together and separately."
+            },
+            {
+              "type": "p",
+              "text": "Symbol logic should connect to the brief rather than rely on decoration. Translate a relevant idea into a simple visual metaphor, shape or relationship. Sketch several distinct directions before polishing one. Test silhouettes in black and white to see whether the form is recognisable without colour. Inspect positive and negative space, balance, optical alignment and small-size legibility. Avoid details that disappear when reduced or create unintended shapes when viewed quickly."
+            },
+            {
+              "type": "p",
+              "text": "Typography is part of the mark's identity. Check the licence for any typeface used in a logo, especially whether commercial use, embedding, modification or transfer to a client is permitted. Custom lettering can create distinction, but it should be converted and documented carefully so the client can use the asset consistently. Compare concepts against the brief and explain the rationale, strengths and limitations of each. A logo is not successful merely because the designer likes it; it must be recognisable, appropriate and usable in its real applications."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Develop and evaluate logo directions"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Develop and evaluate logo directions",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good brand identity and design systems must achieve and who will judge it."
+                  "title": "Extract the identity brief",
+                  "text": "Summarise audience, positioning, name, personality, competitors and the places the mark must appear."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Choose candidate structures",
+                  "text": "Compare wordmark, lettermark, symbol and combination-mark approaches against the name and use cases."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to logo concepts, wordmarks and symbol logic; explain any trade-offs rather than hiding them."
+                  "title": "Sketch distinct concepts",
+                  "text": "Explore different visual ideas and metaphors before refining details or choosing a colour palette."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Test form and scale",
+                  "text": "Review black-and-white silhouettes, negative space, legibility at small sizes and likely reproduction methods."
+                },
+                {
+                  "title": "Present rationale and usage",
+                  "text": "Explain how each concept answers the brief and show the mark in realistic applications."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For brand identity and design systems, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "Do not make the symbol explain everything",
+              "text": "A mark can be distinctive without illustrating every service. Clear typography, proportion and consistent use often build recognition more effectively than adding more visual detail."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Brand identity and design systems",
-              "intro": "Create a small piece of work that demonstrates logo concepts, wordmarks and symbol logic in a realistic situation.",
+              "title": "Create three logo concept routes",
+              "intro": "Develop initial directions for a fictional neighbourhood bicycle repair business.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write a short brief covering audience, positioning, personality and three real applications.",
+                "Sketch a wordmark, a symbol-led direction and a combination mark.",
+                "Test each in monochrome and at a small avatar size; note any legibility or reproduction issue.",
+                "Select one direction and explain how its form connects to the brief without relying on a long explanation."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which concept remains recognisable at the smallest size, and what feature makes it work?"
             },
             {
               "type": "check",
               "id": "m08-l01-c1",
               "kind": "single",
-              "prompt": "When applying brand identity and design systems, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Why should a logo concept be tested in monochrome and at small sizes?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "To confirm that its form and essential details remain clear without relying on colour or large display size",
+                "To ensure every logo uses only one shape",
+                "To make the logo look more complex",
+                "To avoid considering real-world applications"
               ],
               "correct": [
-                1
+                0
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Monochrome and small-size checks reveal whether the underlying form is distinctive, legible and practical across applications."
             }
           ]
         },
         {
           "id": "m08-l02",
           "title": "Building a repeatable visual identity",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful building a repeatable visual identity begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A visual identity is the repeatable system surrounding a brand's logo. It includes colour roles, typography, imagery, graphic devices, layout principles, tone and rules for applying the assets. The system should make related communications recognisable without forcing every design into the same template. Start by translating the brand strategy into a small number of visual principles, such as direct, warm, technical or playful, then define what those principles mean in observable design choices."
+            },
+            {
+              "type": "p",
+              "text": "Create design tokens for recurring decisions. Record primary and supporting colours with exact values and define approved foreground/background combinations. Specify type families, weights, hierarchy, line spacing and fallback fonts. Set image guidance for subject matter, lighting, crop, treatment and representation. Define graphic elements such as patterns, borders, icon style and corner treatment. Include examples of correct and incorrect use so another designer can apply the system without guessing."
+            },
+            {
+              "type": "p",
+              "text": "Build flexible layouts for the formats the organisation actually needs. A social tile, presentation, invoice and website page have different content and dimensions, but they can share alignment, spacing, hierarchy and colour roles. Define a few adaptable templates with clear areas for headlines, body copy, imagery and calls to action. Avoid rules that break when text is longer, translated or viewed on a narrow screen. Test the system with real content from more than one department or campaign."
+            },
+            {
+              "type": "p",
+              "text": "Governance keeps the identity useful as it grows. Store master assets in an accessible location, label approved versions and provide suitable file formats for print and digital use. Explain who can approve changes and how exceptions are documented. Review the system when the brand, audience, products or channels change. A brand guide should be concise enough to use, detailed enough to prevent common errors and maintained as a working reference rather than treated as a one-time PDF."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Turn brand principles into usable rules"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Turn brand principles into usable rules",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good brand identity and design systems must achieve and who will judge it."
+                  "title": "Define visual principles",
+                  "text": "Translate brand positioning into a few observable choices for colour, typography, imagery and composition."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Document design tokens",
+                  "text": "Record exact colour values, type roles, spacing units, image treatments and reusable graphic elements."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to logo concepts, wordmarks and symbol logic; explain any trade-offs rather than hiding them."
+                  "title": "Create flexible templates",
+                  "text": "Build examples for the real channels and allow for different content lengths, screen sizes and print requirements."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Show correct and incorrect use",
+                  "text": "Demonstrate logo clear space, minimum size, contrast, typography and image choices with practical examples."
+                },
+                {
+                  "title": "Assign ownership and review",
+                  "text": "Name the asset owner, approval route, version location and conditions that trigger a guide update."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For brand identity and design systems, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "Consistency is not identical layouts",
+              "text": "A strong identity system creates recognisable relationships across different formats. It should allow content to change while preserving the brand's visual principles."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Brand identity and design systems",
-              "intro": "Create a small piece of work that demonstrates logo concepts, wordmarks and symbol logic in a realistic situation.",
+              "title": "Draft a one-page identity system",
+              "intro": "Use the bicycle repair business from the previous lesson and create a compact guide for a social post and a service invoice.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Define three visual principles and translate each into a specific design decision.",
+                "Specify primary, supporting and neutral colour roles plus approved text/background combinations.",
+                "Set type roles for headline, body and small supporting information, including fallback choices.",
+                "Create two rough layouts and note which rules remain constant and which adapt to the format.",
+                "Record where master assets live and who approves future changes."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which rule will most reduce inconsistent output when another designer uses the identity?"
             },
             {
               "type": "check",
               "id": "m08-l02-c1",
               "kind": "single",
-              "prompt": "When applying brand identity and design systems, which approach creates the strongest basis for a defensible result?",
+              "prompt": "What is the main purpose of documenting design tokens and usage examples in a brand identity system?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "To prevent any future design variation",
+                "To make recurring design decisions consistent and easier for others to apply correctly",
+                "To replace the need for a brand strategy",
+                "To make every communication use the same dimensions"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Tokens and examples turn broad visual principles into repeatable decisions while allowing layouts to adapt to different content and formats."
             }
           ]
         }
