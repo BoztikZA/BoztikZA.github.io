@@ -23,8 +23,9 @@ assert.equal(next.redacted,1,"the failed oldest record is deferred so the next e
 assert.ok((db.raw.prepare("SELECT redacted_at FROM spotlight_profiles WHERE id=?").get(id(2)) as any).redacted_at>0);
 await deferSpotlightCleanup(env,id(1),"expiry","expiry_cleanup_failed",now);
 await deferSpotlightCleanup(env,id(1),"retention","retention_redaction_failed",now+1);
-const both=db.raw.prepare("SELECT task,attempts FROM spotlight_cleanup_retries WHERE profile_id=? ORDER BY task").all(id(1)) as any[];
+const both=db.raw.prepare("SELECT task,attempts,next_attempt_at FROM spotlight_cleanup_retries WHERE profile_id=? ORDER BY task").all(id(1)) as any[];
 assert.equal(both.length,2); assert.equal(both.find(x=>x.task==="expiry").attempts,1); assert.equal(both.find(x=>x.task==="retention").attempts,2);
+assert.equal(both.find(x=>x.task==="retention").next_attempt_at,now+601,"retry delay doubles after a second consecutive failure");
 await clearSpotlightCleanupRetry(env,id(1),"expiry");
 assert.equal((db.raw.prepare("SELECT COUNT(*) c FROM spotlight_cleanup_retries WHERE profile_id=? AND task='expiry'").get(id(1)) as any).c,0);
 assert.equal((db.raw.prepare("SELECT COUNT(*) c FROM spotlight_cleanup_retries WHERE profile_id=? AND task='retention'").get(id(1)) as any).c,1);
@@ -41,9 +42,16 @@ db.raw.prepare(`INSERT INTO spotlight_profiles
  VALUES(?,?,?,?,?,?,?,?, 'published','published',?,?,NULL,?,?,10,'image/png')`)
  .run(expired,"expired-3","Expired 3","Tagline","An expired listing used to test expiry retry fairness.","creator","","{}",now-1000,now-1000,now-1,"spotlight/expiry-failing");
 bucket.objects.set("spotlight/expiry-failing",10); bucket.fail.add("spotlight/expiry-failing");
+const expiryHealthy=id(4);
+db.raw.prepare(`INSERT INTO spotlight_profiles
+ (id,slug,display_name,tagline,description,category,contact_email,social_links,status,application_status,created_at,updated_at,published_at,listing_expires_at)
+ VALUES(?,?,?,?,?,?,?,?,'published','published',?,?,NULL,?)`)
+ .run(expiryHealthy,"expired-4","Expired 4","Tagline","A healthy expired listing must not be starved by a failing neighbour.","creator","","{}",now-900,now-900,now-1);
 const expiryFail=await cleanupSpotlightExpiry(env,1);
 assert.equal(expiryFail.failed,1);
 const expiryRetry=db.raw.prepare("SELECT attempts,next_attempt_at FROM spotlight_cleanup_retries WHERE profile_id=? AND task='expiry'").get(expired) as any;
 assert.equal(expiryRetry.attempts,1); assert.equal(expiryRetry.next_attempt_at,now+300);
+const expiryNext=await cleanupSpotlightExpiry(env,1);
+assert.equal(expiryNext.expired,1,"a healthy later expiry record proceeds while the failing record is deferred");
 assert.equal((await cleanupSpotlightExpiry(env,1)).expired,0,"the failed expiry record is not selected again during backoff");
 console.log("Spotlight cleanup retry/backoff tests passed.");
