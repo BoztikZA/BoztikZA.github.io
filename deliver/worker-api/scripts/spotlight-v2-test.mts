@@ -241,6 +241,8 @@ await test("nothing publishes without recorded applicant approval and complete c
   const draft = await selectWeeklyCandidate(env, { weekStart: week, profileId: id, actor: "t" });
   await assert.rejects(scheduleWeekly(env, draft.id), (e: any) => e.code === "applicant_approval_required");
   await assert.rejects(publishWeeklyNow(env, draft.id), (e: any) => e.code === "applicant_approval_required");
+  await assert.rejects(recordApplicantApproval(env, draft.id, ""), (e: any) => e.code === "approval_note_required");
+  await assert.rejects(recordApplicantApproval(env, draft.id, "   "), (e: any) => e.code === "approval_note_required");
   await recordApplicantApproval(env, draft.id, "Approved by email on the day");
   await assert.rejects(scheduleWeekly(env, draft.id), (e: any) => e.code === "copy_incomplete", "headline is still empty");
   await editWeekly(env, draft.id, { headline: "Building tools for makers" });
