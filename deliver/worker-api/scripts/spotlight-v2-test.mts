@@ -70,7 +70,7 @@ function setup() {
       contact_email: `owner${counter}@example.test`, website_url: "https://example.test/" + counter, social_links: "{}",
       status: "published", application_status: "published", created_at: t0 - 1000 + counter, updated_at: t0 - 1000 + counter,
       published_at: t0 - 1000 + counter, listing_expires_at: t0 + 20 * 86400, owner_token_hash: "hash" + counter,
-      editorial_opt_in: 1, editorial_category: "creator", editorial_status: "approved",
+      editorial_opt_in: 1, editorial_consent_at: t0 - 100, editorial_category: "creator", editorial_status: "approved",
       editorial_story: JSON.stringify({
         about: "I build tools for makers.", inspiration: "A frustrating weekend project.", challenge: "Finding time to build.",
         proud: "Shipping the first release.", different: "It is small and honest.", ambitions: "Reach a thousand users.",
