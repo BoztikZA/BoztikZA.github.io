@@ -490,7 +490,11 @@ await test("draft weekly snapshots do not exempt private profile images from ret
   db.raw.prepare("UPDATE spotlight_profiles SET image_key=?,image_size=10,image_content_type='image/png',editorial_image_key=?,editorial_image_size=10,editorial_image_content_type='image/png' WHERE id=?").run(mainKey, editorialKey, id);
   bucket.objects.set(mainKey, 10); bucket.objects.set(editorialKey, 10);
   const draft = await selectWeeklyCandidate(env, { weekStart: weekStartDate(t0), profileId: id, actor: "t" });
-  assert.deepEqual(await weeklyProtectedKeys(env, [mainKey, editorialKey]), new Set(), "a private draft is not a permanent public archive");
+  for (const status of ["draft", "scheduled", "cancelled"]) {
+    db.raw.prepare("UPDATE spotlight_weekly SET status=? WHERE id=?").run(status, draft.id);
+    assert.deepEqual(await weeklyProtectedKeys(env, [mainKey, editorialKey]), new Set(), `${status} snapshots are not permanent public archives`);
+  }
+  db.raw.prepare("UPDATE spotlight_weekly SET status='draft' WHERE id=?").run(draft.id);
   db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, id);
   await cleanupSpotlightExpiry(env);
   await runSpotlightRetention(env);
