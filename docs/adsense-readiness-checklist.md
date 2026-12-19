@@ -1,8 +1,14 @@
 # AdSense readiness checklist (Boztik)
 
-> **Current status — 19 December 2026:** PR #174 was merged to `main` as `719579c` and the GitHub Pages deployment, Worker API checks and Learning Hub quality checks all completed successfully. The deployment workflow's homepage and `ads.txt` smoke tests passed. The sections below contain historical audit notes from earlier reviews; they are useful context, not proof that every item remains current. Recheck against the live site before acting.
-
-Readiness work, not a guarantee of approval. The repeated "site down or unavailable" rejection is an availability matter that content changes do not cure.
+> **Current status — 19 December 2026:** AdSense quality remediation has progressed through PR #200. PRs #174–#200 have been merged into `main` in reviewable batches. The PR #200 Pages deployment and Pages build completed successfully on merge commit `f29950bf86f35b02e0b6287950983121004afdfe`; its Learning Hub quality and Worker API checks were still running at the time of this record. Do not treat a successful Pages deployment as proof that every workflow or Google's live crawler has passed.
+>
+> The nine published Learning Hub courses have all received targeted review. Five courses received substantive content improvements; the other four were audited and only specific corrections were made where warranted. The work also includes site navigation, thin/generated landing-page indexation, guide accuracy and reading-time consistency, Discover/Spotlight failure states, ad-free page classification, and regression coverage.
+>
+> **Repository-level safeguards:** the Pages workflow validates the staged homepage canonical, publisher loader, exact `ads.txt` declaration, sitemap URLs, ad-eligible versus ad-free routes, and access for named Google advertising crawlers in `robots.txt`. It also smoke-tests the deployed homepage and `ads.txt`. These checks do not replace AdSense account configuration, Search Console live URL inspection, independent uptime monitoring, or Google's review.
+>
+> **Final audit position:** no additional bulk content rewrites are justified by the checks completed so far. Preserve the current content unless a concrete accuracy, usefulness, policy, accessibility, or technical defect is identified. The remaining approval-critical items are account-side and live-environment verification listed below.
+>
+> Readiness work is not a guarantee of approval. The previous "site down or unavailable" rejection is an availability matter that content changes alone cannot cure.
 
 ## Done in the repo
 - Unsupported popularity/endorsement claims replaced with factual wording; generic About rewritten without invented details.
