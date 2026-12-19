@@ -448,7 +448,7 @@ export async function rotateSpotlightFeature(env: Env): Promise<{rotated:boolean
   // auto-fill off). Manual placements are never touched here.
   const t=nowSec();
   const before=await env.DB.prepare("SELECT id FROM spotlight_profiles WHERE featured_until>? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?) ORDER BY featured_until DESC LIMIT 1").bind(t,t).first<any>();
-  await env.DB.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL,featured_order=NULL,featured_started_at=NULL WHERE featured_until IS NOT NULL AND (featured_until<=? OR status<>'published' OR (listing_expires_at IS NOT NULL AND listing_expires_at<=?)").bind(t,t).run();
+  await env.DB.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL,featured_order=NULL,featured_started_at=NULL WHERE featured_until IS NOT NULL AND (featured_until<=? OR status<>'published' OR (listing_expires_at IS NOT NULL AND listing_expires_at<=?))").bind(t,t).run();
   const state=await env.DB.prepare("SELECT last_profile_id,next_rotation_at,auto_fill FROM spotlight_rotation_state WHERE id=1").first<any>();
   const countActive=async()=>Number((await env.DB.prepare("SELECT COUNT(*) AS c FROM spotlight_profiles WHERE featured_until>? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)").bind(t,t).first<any>())?.c||0);
   let active=await countActive();
