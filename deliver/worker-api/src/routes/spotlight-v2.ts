@@ -7,7 +7,7 @@ import {
   MAX_FEATURED_SLOTS, activeFeatured, addFeatured, getAutoFill, removeFeatured, reorderFeatured, rotateLead, setAutoFill,
 } from "../lib/spotlight-featured";
 import {
-  EDITORIAL_CATEGORIES, EDITORIAL_CATEGORY_LABELS, isEditorialCategory, parseStoredStory, parseSupportAmountUsd, suggestedCategory,
+  EDITORIAL_CATEGORIES, EDITORIAL_CATEGORY_LABELS, checkedEditorialStory, isEditorialCategory, parseStoredStory, parseSupportAmountUsd, suggestedCategory,
   supportLink, weekStartDate, addWeeks,
 } from "../lib/spotlight-editorial";
 import {
@@ -189,7 +189,9 @@ export async function handleSpotlightV2Admin(request: Request, seg: string[], en
           if (candidate.status !== "published" || !["approved", "published"].includes(String(candidate.application_status))) {
             throw new HttpError(409, "listing_not_eligible", "Only an approved, published Spotlight listing can be approved for editorial consideration.");
           }
-          if (!parseStoredStory(candidate.editorial_story)) {
+          try {
+            checkedEditorialStory(candidate.editorial_story);
+          } catch {
             throw new HttpError(422, "editorial_story_incomplete", "The applicant's editorial story is incomplete. Request the missing information before approval.");
           }
         }
