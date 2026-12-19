@@ -169,7 +169,7 @@ for (const slug of slugs) {
 
   await test("the reviewed graphic-design lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "graphic-design-fundamentals") return;
-    const ids = ["m01-l01", "m01-l02", "m02-l01", "m02-l02", "m03-l01", "m03-l02", "m04-l01", "m04-l02", "m05-l01", "m05-l02", "m06-l01", "m06-l02", "m07-l01", "m07-l02", "m08-l01", "m08-l02"];
+    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02","m07-l01","m07-l02","m08-l01","m08-l02","m09-l01","m09-l02","m10-l01","m10-l02"];
     const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
     assert.ok(lessons.every(Boolean), "all reviewed lesson ids must exist");
     const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
@@ -195,6 +195,10 @@ for (const slug of slugs) {
       ["non-destructive", "white balance", "licence", "releases"],
       ["wordmark", "lettermark", "combination mark", "negative space"],
       ["design tokens", "typography", "templates", "governance"],
+      ["bleed", "safe margins", "effective resolution", "colour profile"],
+      ["wcag", "4.5:1", "alternative text", "keyboard focus"],
+      ["case study", "authorship", "critique", "decision log"],
+      ["clear space", "logo variants", "type hierarchy", "version date"],
     ];
     texts.forEach((body, i) => {
       const bodyNorm = norm(body);
