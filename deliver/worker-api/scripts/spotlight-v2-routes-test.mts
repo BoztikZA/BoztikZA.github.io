@@ -66,7 +66,15 @@ await test("featured slots API enforces the cap of four and the public endpoint 
   assert.equal((await admin("POST", "featured/slots", { profile_id: ids[0], days: 99 })).status, 422);
   const listed = await j(await admin("GET", "featured/slots"));
   assert.equal(listed.slots.length, 4); assert.equal(listed.max, 4);
+  const featuredSql: string[] = [];
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = ((sql: string) => { if (sql.includes("FROM spotlight_profiles") && sql.includes("WHERE id IN (")) featuredSql.push(sql); return originalPrepare(sql); }) as typeof db.prepare;
   const publicRes = await pub("GET", "featured");
+  db.prepare = originalPrepare;
+  assert.equal(featuredSql.length, 1, "featured hydration uses one bounded profile query");
+  const featuredProjection = featuredSql[0].replaceAll(" ", "").replaceAll("\n", "").replaceAll("\r", "").toLowerCase();
+  assert.ok(featuredProjection.startsWith("selectid,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_atfromspotlight_profiles"), "featured hydration selects only public DTO fields");
+  for (const privateField of ["contact_email", "owner_token_hash", "editorial_story", "info_request_note"]) assert.equal(featuredProjection.includes(privateField), false, `featured query excludes ${privateField}`);
   assert.equal(publicRes.headers.get("Cache-Control"), "no-store", "featured profiles must not remain cached beyond listing expiry");
   const body = await j(publicRes);
   assert.equal(body.profiles.length, 4);
