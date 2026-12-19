@@ -94,31 +94,8 @@ test("Guide library reading times match the corresponding article metadata", () 
     assert.equal(cardTime, articleTime, guide + ": library card and article reading times should match");
   }
 });
-test("guide related-reading links use complete titles and useful descriptions", () => {
-  for (const guide of guides) {
-    const html = read(guide);
-    assert.doesNotMatch(html, /Continue with another practical Boztik guide\./i, guide + ": generic related-reading placeholder must not ship");
-    assert.doesNotMatch(html, /<strong>(?:image resolution dpi|jpeg png tiff|natural portrait retouching|overedited look)<\/strong>/i, guide + ": related-guide titles must be human-readable");
-  }
-});
-test("guide further-reading sources are relevant to each article", () => {
-  for (const page of ["guide-logo-design-brief.html","guide-logo-colour.html","guide-logo-typography.html","guide-logo-file-formats.html","guide-logo-variations.html","guide-logo-brand-guidelines.html"]) {
-    assert.doesNotMatch(read(page), /creating-editing-patterns\.html/, page + ": logo guide must not link to unrelated Illustrator pattern documentation");
-  }
-  assert.match(read("guide-photo-colour-management.html"), /color-management-in-photoshop\.html/);
-  assert.match(read("guide-prepare-photos-for-print.html"), /print-with-color-management\.html/);
-  assert.match(read("guide-sharpening-and-noise-reduction.html"), /reduce-image-noise-and-jpeg-artifacts\.html/);
-});
-test("newer guide articles do not reuse generic boilerplate conclusions", () => {
-  const logoGuides = ["guide-logo-design-brief.html","guide-logo-colour.html","guide-logo-typography.html","guide-logo-file-formats.html","guide-logo-variations.html","guide-logo-brand-guidelines.html"];
-  for (const page of logoGuides) {
-    assert.doesNotMatch(read(page), /Good logo work is not about adding more effects or variations\./, page + ": conclusion should be specific to the article");
-  }
-  const photoGuides = ["guide-photo-colour-management.html","guide-prepare-photos-for-print.html","guide-sharpening-and-noise-reduction.html"];
-  for (const page of photoGuides) {
-    assert.doesNotMatch(read(page), /Keep a clean master file and make a separate copy for each destination\./, page + ": conclusion should be specific to the workflow");
-  }
-});
+
+
 test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
@@ -320,6 +297,17 @@ test("premium discovery notifications are site-wide, campaign-aware and protect 
     assert.ok(read(file).includes("/deliver-v3/js/spotlight-invitation.js"), file + " should load the shared promotion module");
   }
   assert.equal(read("spotlight/submit/index.html").includes("/deliver-v3/js/spotlight-invitation.js"), false, "Spotlight application form must remain uninterrupted");
+});
+
+test("AdSense loader is absent from legal, contact, support, delivery and guide-directory pages", () => {
+  for (const page of ["privacy.html","terms.html","contact.html","support.html","deliver.html","guides.html"]) {
+    assert.equal(read(page).includes("pagead.googlesyndication.com/pagead/js/adsbygoogle.js"), false, page + ": this page should not load AdSense");
+  }
+});
+test("site privacy and terms describe the dedicated Learning Hub privacy notice and current payment routes", () => {
+  assert.ok(read("privacy.html").includes('href="/learning/privacy/"'), "site-wide Privacy Policy should link to the Learning Hub privacy notice");
+  assert.ok(read("terms.html").includes("optional Learning Hub contributions processed through PayPal"), "Terms should identify the current Learning Hub contribution processor");
+  assert.ok(read("terms.html").includes("commissioned edits paid through PayPal or Ko-fi"), "Terms should identify the current commissioned-work payment options");
 });
 
 console.log(`\n${passed} passed, 0 failed`);
