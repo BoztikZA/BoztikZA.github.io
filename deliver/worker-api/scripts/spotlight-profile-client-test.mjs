@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../../../spotlight/profile.js", import.meta.url), "utf8");
+const page = readFileSync(new URL("../../../spotlight/profile.html", import.meta.url), "utf8");
 const checks = [
   ["rejects missing or malformed profile slugs before making a request", /if \(!slug \|\| !\/\^\[a-z0-9-\]\{3,120\}\$\/\.test\(slug\)\)/],
   ["bounds profile requests with an abort timeout", /new AbortController\(\)[\s\S]*setTimeout\(\(\) => controller\.abort\(\), PROFILE_REQUEST_TIMEOUT_MS\)/],
@@ -14,6 +15,9 @@ const checks = [
   ["always clears the request timeout", /finally \{\s*clearTimeout\(timeout\)/],
   ["preserves existing profile content and gallery rendering", /renderGallery\(images, profile\.display_name\)[\s\S]*sp-profile-about[\s\S]*bindGallery\(images, profile\.display_name\)/]
 ];
+
+assert.match(page, /profile\\.js\\?v=21/, "profile script cache key is refreshed");
+console.log("  ok  refreshes the profile script cache key");
 
 for (const [name, pattern] of checks) {
   assert.match(source, pattern, name);
