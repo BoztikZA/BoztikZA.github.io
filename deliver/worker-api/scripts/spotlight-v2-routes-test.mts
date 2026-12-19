@@ -186,6 +186,11 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
     assert.equal((await j(await eventRequest(header))).counted, false, "privacy opt-outs and administrator previews are excluded");
   }
 
+  db.raw.prepare("UPDATE spotlight_weekly SET website_url=?,download_links=? WHERE id=?").run(
+    "javascript:alert(1)", JSON.stringify([{ type: "generic", url: "javascript:alert(1)" }]), id,
+  );
+  assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "website" }))).counted, false, "an unsafe legacy website cannot receive click attribution");
+  assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "download" }))).counted, false, "unsafe legacy downloads cannot receive click attribution");
   db.raw.prepare("UPDATE spotlight_weekly SET website_url=NULL,download_links=NULL WHERE id=?").run(id);
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "website" }))).counted, false, "a missing website cannot receive click attribution");
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "download" }))).counted, false, "missing downloads cannot receive click attribution");
