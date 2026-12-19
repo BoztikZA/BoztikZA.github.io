@@ -41,66 +41,79 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful audience, message and context begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Graphic design is visual problem-solving. A poster, menu, logo or social post is successful when a particular audience can understand its message and act on it. Before choosing colours or opening design software, write three things: who will see the work, what they need to understand, and what they should do next. A design for a first-time customer needs different information from a design for an existing customer."
+            },
+            {
+              "type": "p",
+              "text": "Audience, message and context work together. Audience describes the people using the design and what they already know. Message is the single main idea they should remember. Context includes where and how the design will appear: a phone screen, shop window, printed menu or presentation. The same artwork may fail when moved to a different context. Small text that is readable on a laptop can become unusable on a phone."
+            },
+            {
+              "type": "p",
+              "text": "Turn the brief into constraints before you make visual decisions. Record the required wording, dimensions, output format, deadline, available images, brand rules and accessibility needs. Separate confirmed facts from assumptions. If the client has not supplied a price or opening date, do not invent one to make the layout look finished. Mark the missing item and request confirmation."
+            },
+            {
+              "type": "p",
+              "text": "Consider a neighbourhood café promoting a new breakfast special. The audience may be commuters deciding quickly, the message is the offer and serving time, and the context is a phone-first social post. The design should make the offer and time easy to scan, use a genuine food photograph and keep secondary details subordinate. A decorative illustration may be attractive, but it should not compete with the information people need."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A design brief in three questions"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Translate the task before designing",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good visual communication and design foundations must achieve and who will judge it."
+                  "title": "Name the audience",
+                  "text": "Describe who will see the design, what they need and what might prevent them from understanding it."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Choose the message",
+                  "text": "Write one sentence that captures the most important thing the design must communicate."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to audience, message and context; explain any trade-offs rather than hiding them."
+                  "title": "Record the context",
+                  "text": "Note placement, dimensions, viewing distance, device, output format and any required content."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Check the constraints",
+                  "text": "List confirmed brand rules, deadlines, assets, accessibility needs and information still awaiting approval."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For visual communication and design foundations, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "A useful test",
+              "text": "If you cannot explain the audience, message and context in plain language, you are not ready to choose a typeface or colour palette."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Visual communication and design foundations",
-              "intro": "Create a small piece of work that demonstrates audience, message and context in a realistic situation.",
+              "title": "Build a one-page design brief",
+              "intro": "Use a real or fictional local service that needs one promotional graphic.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write a one-sentence audience description and the action you want that audience to take.",
+                "State the main message and where the design will appear.",
+                "List five constraints, separating confirmed information from details that still need approval.",
+                "Write one sentence explaining how you will judge whether the finished design works."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which missing piece of information could cause the greatest rework if you ignored it?"
             },
             {
               "type": "check",
               "id": "m01-l01-c1",
               "kind": "single",
-              "prompt": "When applying visual communication and design foundations, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A client asks for a promotional graphic but has not said where it will appear. What should you do before choosing the layout?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Choose a square layout because it is suitable for every platform",
+                "Ask where it will be used and record the required dimensions and viewing context",
+                "Start with the client's favourite colour and decide the format later",
+                "Design one large file and assume every platform will crop it correctly"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Placement and viewing context affect dimensions, hierarchy and readability. Confirm them before building the layout."
             }
           ]
         },
@@ -111,66 +124,79 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful visual hierarchy and attention begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Visual hierarchy is the order in which a viewer notices and understands information. It is not simply making the heading large. A useful hierarchy guides the eye from the main message to supporting information and then to the next action. If every element is bold, bright or oversized, nothing has priority and the viewer must work harder to understand the design."
+            },
+            {
+              "type": "p",
+              "text": "Build hierarchy by changing a small number of visual properties deliberately. Scale creates a difference between headline and supporting copy. Weight and type style distinguish headings from body text. Contrast separates important elements from their background. Position and alignment create predictable reading paths. Space groups related information and separates unrelated information. These choices should reinforce the message rather than decorate the page."
+            },
+            {
+              "type": "p",
+              "text": "Imagine a community workshop poster with a title, date, venue, price and booking instruction. A viewer should notice the workshop name first, then the date and venue, then the price and booking method. If the sponsor logos are larger than the event title, the hierarchy is working against the purpose. If the booking instruction is hidden in tiny text, the poster may attract attention but fail to produce registrations."
+            },
+            {
+              "type": "p",
+              "text": "Check hierarchy at the size and distance where the design will be used. Zoom out on screen or print a draft at actual size. Ask someone who has not seen the brief what they notice first and what action they think the design asks them to take. Their first response is more useful than asking whether they like the colours. Revise the order if the answer does not match your intended message."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Use hierarchy to control attention"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Review the reading path",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good visual communication and design foundations must achieve and who will judge it."
+                  "title": "Mark the primary message",
+                  "text": "Identify the one item that must be noticed first, such as an event name or product offer."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Rank supporting details",
+                  "text": "Place date, price, location and explanatory copy in the order people need them."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to audience, message and context; explain any trade-offs rather than hiding them."
+                  "title": "Create visible differences",
+                  "text": "Use scale, weight, contrast and spacing consistently instead of styling every item as important."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Test at real size",
+                  "text": "Reduce the design to its intended viewing size and ask a fresh viewer what they notice and understand."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For visual communication and design foundations, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "warning",
+              "title": "Avoid false emphasis",
+              "text": "A bright button or oversized heading is not useful if it draws attention away from the information needed to make a decision."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Visual communication and design foundations",
-              "intro": "Create a small piece of work that demonstrates audience, message and context in a realistic situation.",
+              "title": "Repair a crowded event poster",
+              "intro": "Sketch a poster containing an event title, date, venue, price, sponsor and booking instruction.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Rank all six elements from most to least important for the viewer.",
+                "Create a rough layout using only three text sizes and two levels of emphasis.",
+                "Show it at phone-screen size to another person and record what they notice first.",
+                "Change one element to improve the reading path and explain why."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Did the viewer notice the same priority that you intended? What evidence supports your answer?"
             },
             {
               "type": "check",
               "id": "m01-l02-c1",
               "kind": "single",
-              "prompt": "When applying visual communication and design foundations, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A poster's sponsor logo attracts attention before the event name. Which change most directly addresses the hierarchy problem?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Increase the sponsor logo's contrast further",
+                "Make every text element the same size",
+                "Give the event name stronger emphasis and reduce the sponsor's visual weight",
+                "Add more decorative shapes around the sponsor logo"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Hierarchy should reflect the viewer's needs. The event name is the primary message, so it needs greater emphasis than the sponsor mark."
             }
           ]
         }
@@ -193,66 +219,79 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful turning a client request into a design problem begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A design brief is an agreement about the problem to solve, the audience, the deliverables and the limits of the work. It may arrive as a formal document, an email or a conversation. Your job is to turn the request into decisions that can be checked. 'Make it modern' is not a production instruction. Ask what modern means to this client: simpler typography, fewer colours, more whitespace, a different audience or something else."
+            },
+            {
+              "type": "p",
+              "text": "Separate the brief into objective, audience, message, deliverables, specifications and constraints. The objective describes the result the client needs, such as more bookings or clearer product information. Deliverables list the actual files or layouts required. Specifications cover dimensions, file types, colour mode, resolution and whether the work is for print or screen. Constraints include budget, deadline, supplied assets, legal requirements and approval steps."
+            },
+            {
+              "type": "p",
+              "text": "Ask questions where the request is incomplete or contradictory. If a client asks for a detailed menu that must fit on a small phone screen, ask which information is essential and whether a second page is acceptable. If a logo must work on a dark background and on a receipt printed in one colour, include both uses in the requirements. Record answers so later changes can be compared with the agreed scope."
+            },
+            {
+              "type": "p",
+              "text": "A useful brief also defines how approval will happen. Identify who can approve the design, how many review rounds are included and what counts as a change to the original request. This protects both sides from avoidable confusion. It does not prevent creative exploration; it gives exploration a clear purpose and helps the designer explain why a decision meets the brief."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Questions that make a brief usable"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Clarify before creating",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good briefs, research and concept development must achieve and who will judge it."
+                  "title": "Confirm the objective",
+                  "text": "Ask what should change for the audience after they see the design."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Define the deliverables",
+                  "text": "List each required item, its dimensions, format, placement and intended use."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to turning a client request into a design problem; explain any trade-offs rather than hiding them."
+                  "title": "Expose constraints",
+                  "text": "Confirm deadlines, budget, supplied assets, brand rules, accessibility and approval responsibilities."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Agree the review process",
+                  "text": "Record who approves the work, the feedback method and the number of included revision rounds."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For briefs, research and concept development, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "example",
+              "title": "A specific question beats a vague one",
+              "text": "Instead of asking 'What style do you want?', ask 'Should this feel more formal and trustworthy, or energetic and informal for a younger audience? What makes that choice right for your customers?'"
             },
             {
               "type": "exercise",
-              "title": "Applied task: Briefs, research and concept development",
-              "intro": "Create a small piece of work that demonstrates turning a client request into a design problem in a realistic situation.",
+              "title": "Turn a vague request into a brief",
+              "intro": "A client sends: 'We need a fresh flyer for our new service by Friday.'",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write six clarification questions covering audience, objective, content, format, assets and approval.",
+                "Create a deliverables list with dimensions and file formats, marking unknowns as pending.",
+                "Draft a short scope statement that explains what is included and what still needs confirmation.",
+                "Identify one risk if the client delays feedback."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which question would prevent the most expensive misunderstanding?"
             },
             {
               "type": "check",
               "id": "m02-l01-c1",
               "kind": "single",
-              "prompt": "When applying briefs, research and concept development, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A client says a design should look 'premium'. What is the most useful next step?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Choose a black-and-gold palette without further discussion",
+                "Ask what premium should communicate to the target audience and request relevant references or examples",
+                "Use the most expensive typeface available",
+                "Add metallic effects so the design appears costly"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A subjective word needs to be translated into audience, message and observable visual direction before design decisions are made."
             }
           ]
         },
@@ -263,66 +302,79 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful moodboards, references and idea selection begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Visual research helps you make informed design choices instead of relying only on habit or personal taste. A reference is evidence of a visual approach, not a layout to copy. Collect examples that relate to the audience, industry, format or communication problem. A restaurant menu, for example, may need references for readable pricing, food photography and navigation, while a technology brand may need references for interface clarity and information density."
+            },
+            {
+              "type": "p",
+              "text": "A moodboard is a curated selection of references that communicates a proposed visual direction. It can include colour relationships, type treatments, image styles, shapes, materials and examples of composition. Add short notes explaining what each reference contributes. Without those notes, a moodboard can become a collage of attractive images with no clear design reasoning."
+            },
+            {
+              "type": "p",
+              "text": "Look for patterns across several sources rather than treating one example as a rule. Notice whether competitors use similar colours, how they organise key information and where their designs become difficult to read. Identify opportunities to be recognisable without becoming indistinguishable. Do not copy a logo, illustration or complete composition. Record source names and keep reference material separate from the original artwork you create."
+            },
+            {
+              "type": "p",
+              "text": "Select a direction against the brief. Useful criteria include audience fit, legibility, distinctiveness, accessibility, production cost and whether the style can work across all required formats. A dramatic display typeface may suit a poster but fail in a long menu. A detailed texture may look good on screen but reproduce poorly on a low-cost printer. State the trade-off and test the direction with a rough layout before committing to finished artwork."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Build a moodboard with a reason for every reference"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Research, organise and decide",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good briefs, research and concept development must achieve and who will judge it."
+                  "title": "Collect varied references",
+                  "text": "Gather examples from several relevant sources and note where each one came from."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Group visual observations",
+                  "text": "Separate typography, colour, imagery, composition and material or texture choices."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to turning a client request into a design problem; explain any trade-offs rather than hiding them."
+                  "title": "Annotate the evidence",
+                  "text": "Write what works, what does not and which part could inform your own design."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Choose against the brief",
+                  "text": "Compare directions for audience fit, clarity, accessibility, distinctiveness and practical production."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For briefs, research and concept development, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "warning",
+              "title": "Reference is not permission to copy",
+              "text": "Use research to understand visual decisions. Create original layouts and assets, and check usage rights before including third-party images or artwork."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Briefs, research and concept development",
-              "intro": "Create a small piece of work that demonstrates turning a client request into a design problem in a realistic situation.",
+              "title": "Create and defend a moodboard",
+              "intro": "Prepare a visual direction for a small independent bakery introducing a new product range.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Collect at least six references from more than one source and record the source of each.",
+                "Group the references into colour, typography, imagery and composition.",
+                "Annotate three choices that support the intended audience and message.",
+                "Compare two possible directions and choose one using at least four criteria from the lesson."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which reference influenced your thinking most, and how will you avoid copying its distinctive expression?"
             },
             {
               "type": "check",
               "id": "m02-l02-c1",
               "kind": "single",
-              "prompt": "When applying briefs, research and concept development, which approach creates the strongest basis for a defensible result?",
+              "prompt": "What makes a moodboard useful as part of a professional design process?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "It collects attractive images without needing explanations",
+                "It copies a successful competitor's finished layout",
+                "It organises relevant references, explains their purpose and compares directions against the brief",
+                "It replaces the need to confirm the client's audience and requirements"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A useful moodboard records visual evidence and design reasoning, then helps select a direction that fits the brief."
             }
           ]
         }
