@@ -15,6 +15,9 @@ import {
   selectWeeklyCandidate, weeklyArchive, weeklyBySlug, weeklyImageKey,
 } from "../lib/spotlight-weekly";
 import { publicDto, spotlightGalleryByProfile } from "./spotlight";
+import { analyticsExclusion } from "../lib/spotlight-analytics";
+import { normalizeDownloadLinks } from "../lib/spotlight-downloads";
+import { safeSpotlightWebsiteUrl } from "../lib/spotlight-url-safety";
 import { assertSameSiteOrigin, checkPublicRate, error, json, readJson, requireJson } from "./util";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -94,10 +97,14 @@ export async function handleSpotlightV2Public(request: Request, seg: string[], e
     const body = await readJson(request, 512);
     const column = body.type === "view" ? "views" : body.type === "website" ? "website_clicks" : body.type === "download" ? "download_clicks" : null;
     if (!column) throw new HttpError(422, "invalid_event", "Unknown event type.");
-    if (/bot|crawl|spider|headless|preview/i.test(request.headers.get("User-Agent") || "")) return json({ ok: true, counted: false }, 200, NO_STORE);
+    if (await analyticsExclusion(request, env)) return json({ ok: true, counted: false }, 200, NO_STORE);
     const t = nowSec();
-    const row = await env.DB.prepare("SELECT id FROM spotlight_weekly WHERE slug=? AND status='published' AND ends_at>?").bind(seg[1], t).first<{ id: string }>();
+    const row = await env.DB.prepare(
+      "SELECT id,website_url,download_links FROM spotlight_weekly WHERE slug=? AND status='published' AND (ends_at IS NULL OR ends_at>?)",
+    ).bind(seg[1], t).first<{ id: string; website_url: string | null; download_links: string | null }>();
     if (!row) return json({ ok: true, counted: false }, 200, NO_STORE);
+    if (body.type === "website" && !safeSpotlightWebsiteUrl(row.website_url)) return json({ ok: true, counted: false }, 200, NO_STORE);
+    if (body.type === "download" && normalizeDownloadLinks(row.download_links).length === 0) return json({ ok: true, counted: false }, 200, NO_STORE);
     const day = new Date((t + 7200) * 1000).toISOString().slice(0, 10);
     await env.DB.prepare(
       `INSERT INTO spotlight_weekly_daily(weekly_id,day,${column}) VALUES(?,?,1)
