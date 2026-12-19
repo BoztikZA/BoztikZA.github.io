@@ -420,12 +420,12 @@ export async function rotateSpotlightFeature(env: Env): Promise<{rotated:boolean
   const before=await env.DB.prepare("SELECT id FROM spotlight_profiles WHERE featured_until>? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?) ORDER BY featured_until DESC LIMIT 1").bind(t,t).first<any>();
   await env.DB.prepare("UPDATE spotlight_profiles SET featured_until=NULL,featured_source=NULL,featured_order=NULL,featured_started_at=NULL WHERE featured_until IS NOT NULL AND (featured_until<=? OR status<>'published' OR (listing_expires_at IS NOT NULL AND listing_expires_at<=?))").bind(t,t).run();
   const state=await env.DB.prepare("SELECT last_profile_id,next_rotation_at,auto_fill FROM spotlight_rotation_state WHERE id=1").first<any>();
-  const countActive=async()=>Number((await env.DB.prepare("SELECT COUNT(*) AS c FROM spotlight_profiles WHERE featured_until>? AND status='published'").bind(t).first<any>())?.c||0);
+  const countActive=async()=>Number((await env.DB.prepare("SELECT COUNT(*) AS c FROM spotlight_profiles WHERE featured_until>? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)").bind(t,t).first<any>())?.c||0);
   let active=await countActive();
   const filled:string[]=[];
   let lastId:string|null=state?.last_profile_id??null;
   if(Number(state?.auto_fill??1)===1 && active<MAX_FEATURED_SLOTS){
-    const base="SELECT id,COALESCE(published_at,created_at) AS sort_at FROM spotlight_profiles WHERE status='published' AND application_status IN ('approved','published') AND listing_expires_at>? AND (featured_until IS NULL OR featured_until<=?)";
+    const base="SELECT id,COALESCE(published_at,created_at) AS sort_at FROM spotlight_profiles WHERE status='published' AND application_status IN ('approved','published') AND (listing_expires_at IS NULL OR listing_expires_at>?) AND (featured_until IS NULL OR featured_until<=?)";
     const ordered=(await env.DB.prepare(base+" ORDER BY COALESCE(published_at,created_at),id").bind(t,t).all<any>()).results||[];
     const last=lastId?await env.DB.prepare("SELECT COALESCE(published_at,created_at) AS sort_at,id FROM spotlight_profiles WHERE id=?").bind(lastId).first<any>():null;
     let startIndex=0;
@@ -433,7 +433,7 @@ export async function rotateSpotlightFeature(env: Env): Promise<{rotated:boolean
     for(let i=0;i<ordered.length&&active<MAX_FEATURED_SLOTS;i++){
       const candidate=ordered[(startIndex+i)%ordered.length];
       const end=t+AUTO_FEATURE_SECONDS;
-      const res=await env.DB.prepare(`UPDATE spotlight_profiles SET featured_until=?,featured_source='auto',featured_started_at=?,featured_order=NULL,updated_at=? WHERE id=? AND status='published' AND listing_expires_at>? AND (featured_until IS NULL OR featured_until<=?) AND (SELECT COUNT(*) FROM spotlight_profiles WHERE featured_until>? AND status='published')<${MAX_FEATURED_SLOTS}`).bind(end,t,t,candidate.id,t,t,t).run();
+      const res=await env.DB.prepare(`UPDATE spotlight_profiles SET featured_until=?,featured_source='auto',featured_started_at=?,featured_order=NULL,updated_at=? WHERE id=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?) AND (featured_until IS NULL OR featured_until<=?) AND (SELECT COUNT(*) FROM spotlight_profiles WHERE featured_until>? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?))<${MAX_FEATURED_SLOTS}`).bind(end,t,t,candidate.id,t,t,t,t).run();
       if((res.meta.changes||0)===1){ filled.push(candidate.id); lastId=candidate.id; active+=1; }
     }
   }
