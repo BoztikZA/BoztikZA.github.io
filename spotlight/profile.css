@@ -10,6 +10,7 @@
 .sp-profile-gallery-heading p{margin:0;color:#dce5df;font:700 1rem "Plus Jakarta Sans",Inter,sans-serif}
 .sp-profile-gallery-stage{height:clamp(220px,48vw,480px);display:grid;place-items:center;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse at center,rgba(142,255,61,.06),transparent 65%),#080d0f}
 .sp-profile-gallery-stage img{width:100%;height:100%;object-fit:contain}
+.sp-gallery-fallback{margin:0;padding:24px;color:#a5b1aa;text-align:center;font-size:.9rem;line-height:1.6}
 .sp-profile-gallery-controls{display:flex;gap:9px;overflow-x:auto;padding:14px 2px 2px}
 .sp-gallery-thumb{width:72px;height:60px;flex:none;padding:3px;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:#080d0f;cursor:pointer}
 .sp-gallery-thumb img{width:100%;height:100%;object-fit:contain}
