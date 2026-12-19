@@ -246,7 +246,7 @@ await test("public weekly current, slug and archive reads select only public DTO
   assert.equal(weeklySql.length, 4, "current route, archive route and slug route use the expected bounded reads");
   const expected = "selectid,slug,category,week_start,display_name,tagline,headline,intro,article,editorial_image_key,main_image_key,website_url,social_links,download_links,published_at,starts_at,ends_at,statusfromspotlight_weekly";
   for (const sql of weeklySql) {
-    const normalized = sql.replaceAll(/\\s/g, "").toLowerCase();
+    const normalized = sql.replaceAll(/\s/g, "").toLowerCase();
     assert.ok(normalized.startsWith(expected), "public weekly query uses only the weekly public DTO projection");
     for (const privateField of ["profile_id", "applicant_approved_at", "applicant_approval_note", "created_by", "updated_by"]) {
       assert.equal(normalized.includes(privateField), false, `public weekly query excludes ${privateField}`);
