@@ -225,7 +225,12 @@ export async function handleSpotlightV2Admin(request: Request, seg: string[], en
       const result = await env.DB.prepare(
         `UPDATE spotlight_profiles SET ${sets.join(",")},updated_at=? WHERE id=? AND editorial_opt_in=1 AND status<>'archived'${eligibilityGuard}`,
       ).bind(...args, updatedAt, seg[2], ...(b.editorial_status === "approved" ? [updatedAt] : [])).run();
-      if ((result.meta.changes || 0) !== 1) throw new HttpError(404, "candidate_not_found", "Editorial candidate not found.");
+      if ((result.meta.changes || 0) !== 1) {
+        if (b.editorial_status === "approved") {
+          throw new HttpError(409, "listing_not_eligible", "The listing changed or expired before editorial approval could be saved. Refresh the candidate and try again.");
+        }
+        throw new HttpError(404, "candidate_not_found", "Editorial candidate not found.");
+      }
       return json({ ok: true }, 200, NO_STORE);
     }
     if (seg.length === 4 && ID.test(seg[2]!) && seg[3] === "image" && method === "GET") {
