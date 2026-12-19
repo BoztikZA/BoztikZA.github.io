@@ -34,18 +34,20 @@ export async function handleSpotlightV2Public(request: Request, seg: string[], e
   // Up to four featured placements, with the lead position rotating daily so every placement gets prime exposure.
   if (get && seg.length === 1 && seg[0] === "featured") {
     checkPublicRate(request, env, "spotlight-featured", 2);
-    const slots = await activeFeatured(env);
-    if (!slots.length) return json({ ok: true, profiles: [], max: MAX_FEATURED_SLOTS }, 200, NO_STORE);
-    const placeholders = slots.map(() => "?").join(",");
-    // Recheck listing expiry when hydrating the public response. A listing can expire
-    // between activeFeatured() and this query, so the second read must enforce it too.
+    // Fetch the four active placements and their public DTO fields in one D1 read.
+    // This is equivalent to activeFeatured() plus its hydration query, but avoids a second
+    // profile-table read on every public featured request.
+    const at = nowSec();
     const rows = await env.DB.prepare(`SELECT id,slug,display_name,tagline,description,category,website_url,social_links,download_links,
-      song_metadata,video_metadata,image_key,status,featured_until,created_at FROM spotlight_profiles
-      WHERE id IN (${placeholders}) AND status='published'
-        AND (listing_expires_at IS NULL OR listing_expires_at>?)`)
-      .bind(...slots.map(s => s.id), nowSec()).all<any>();
-    const byId = new Map((rows.results || []).map(row => [row.id, row]));
-    const ordered = rotateLead(slots.map(s => byId.get(s.id)).filter(Boolean));
+      song_metadata,video_metadata,image_key,status,featured_until,created_at,featured_source,featured_started_at,featured_order,listing_expires_at
+      FROM spotlight_profiles
+      WHERE status='published' AND featured_until>?
+        AND (listing_expires_at IS NULL OR listing_expires_at>?)
+      ORDER BY COALESCE(featured_order,1000),COALESCE(featured_started_at,0),id
+      LIMIT ${MAX_FEATURED_SLOTS}`)
+      .bind(at, at).all<any>();
+    const ordered = rotateLead(rows.results || []);
+    if (!ordered.length) return json({ ok: true, profiles: [], max: MAX_FEATURED_SLOTS }, 200, NO_STORE);
     const gallery = await spotlightGalleryByProfile(env, ordered.map(row => row.id));
     // Do not let a browser retain a public profile response beyond its listing's expiry.
     return json({ ok: true, max: MAX_FEATURED_SLOTS, profiles: ordered.map(row => publicDto(row, gallery.get(row.id))) }, 200, NO_STORE);
