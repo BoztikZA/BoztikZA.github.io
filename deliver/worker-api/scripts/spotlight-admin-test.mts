@@ -267,7 +267,7 @@ console.log("8. One save creates exactly one record; saving again edits it inste
 
 console.log("9. Saved profiles appear in the admin list");
 {
-  const { env } = await makeEnv();
+  const { db, env } = await makeEnv();
   const created = await (await create(env, websiteOnly())).json() as any;
   const list = await handleSpotlightAdmin(adminRequest("GET", undefined), "", env);
   const data = await list.json() as any;
