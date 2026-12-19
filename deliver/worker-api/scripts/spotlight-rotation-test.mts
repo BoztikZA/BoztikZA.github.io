@@ -23,6 +23,19 @@ class TestD1 {
 const db=new TestD1();
 const migrations=new URL("../migrations/",import.meta.url);
 for(const file of readdirSync(migrations).filter(name=>name.endsWith(".sql")).sort()) db.raw.exec(readFileSync(new URL(file,migrations),"utf8"));
+// The production candidate query must use the matching expression index and avoid a full temporary sort.
+const rotationPlan=db.raw.prepare(`EXPLAIN QUERY PLAN
+  SELECT id,COALESCE(published_at,created_at) AS sort_at
+    FROM spotlight_profiles
+   WHERE status='published'
+     AND application_status IN ('approved','published')
+     AND (listing_expires_at IS NULL OR listing_expires_at>?)
+     AND (featured_until IS NULL OR featured_until<=?)
+   ORDER BY COALESCE(published_at,created_at),id
+   LIMIT ?`).all(Math.floor(Date.now()/1000),Math.floor(Date.now()/1000),4) as any[];
+const rotationPlanDetails=rotationPlan.map(row=>String(row.detail||"")).join(" | ");
+assert.match(rotationPlanDetails,/idx_spotlight_profiles_rotation_queue/i,"rotation queue uses its expression index");
+assert.doesNotMatch(rotationPlanDetails,/USE TEMP B-TREE FOR ORDER BY/i,"rotation queue avoids a temporary sort");
 const now=Math.floor(Date.now()/1000);
 const add=db.raw.prepare("INSERT INTO spotlight_profiles(id,slug,display_name,tagline,description,category,contact_email,status,application_status,created_at,updated_at,published_at,listing_expires_at) VALUES(?,?,?,?,?,?,?,'published','published',?,?,?,?)");
 add.run("aaaaaaaaaaaaaaaaaaaa","alpha","Alpha Studio","Alpha makes things","A published profile used to test the automatic rotation lifecycle.","creator","",now-200,now-200,now-200,now+30*86400);

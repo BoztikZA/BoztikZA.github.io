@@ -97,7 +97,7 @@ test("0028 is additive: one new table, no change to existing rows", () => {
   assert.deepEqual(snapshot(), rows);
 });
 test("0037 weekly event idempotency migration is ordered, additive and safe to reapply", () => {
-  assert.equal(files[files.length - 1], "0037_spotlight_weekly_event_ids.sql");
+  assert.ok(files.includes("0037_spotlight_weekly_event_ids.sql"), "0037 weekly event migration remains present");
   const sql = readFileSync(new URL("0037_spotlight_weekly_event_ids.sql", dir), "utf8").replace(/--.*$/gm, "");
   assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE\s+FROM)\b/i);
   db.exec(sql); db.exec(sql);
@@ -110,5 +110,14 @@ test("0037 weekly event idempotency migration is ordered, additive and safe to r
   assert.throws(() => strictInsert.run("event-b", "w1", "bogus", t), /CHECK/);
   assert.throws(() => strictInsert.run("event-c", "missing-week", "view", t), /FOREIGN KEY/);
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
+});
+test("0038 Spotlight rotation queue index is additive and safely re-applicable", () => {
+  assert.equal(files[files.length - 1], "0038_spotlight_rotation_queue_index.sql");
+  const sql = readFileSync(new URL("0038_spotlight_rotation_queue_index.sql", dir), "utf8").replace(/--.*$/gm, "");
+  assert.match(sql, /CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS/i);
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE\s+FROM)\b/i);
+  db.exec(sql); db.exec(sql);
+  const index = db.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name='idx_spotlight_profiles_rotation_queue'").get() as any;
+  assert.match(String(index?.sql || ""), /COALESCE\(published_at, created_at\)/i);
 });
 console.log(`${passed} migration tests passed`);
