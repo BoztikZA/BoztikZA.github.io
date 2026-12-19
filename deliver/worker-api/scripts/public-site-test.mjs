@@ -70,6 +70,14 @@ test("every guide article is counted as 'guides' by the first-party page counter
   assert.ok(guides.length >= 19);
   for (const g of guides) assert.equal(countedAs("/" + g), "guides", g);
 });
+test("guide pages label their current navigation destination as Guides, not Learn", () => {
+  const guidePages = ["guides.html", ...guides];
+  for (const page of guidePages) {
+    const html = read(page);
+    assert.match(html, /<a href="guides\.html" aria-current="page">Guides<\/a>/, page + ": current guide navigation should be labelled Guides");
+    assert.doesNotMatch(html, /<a href="guides\.html" aria-current="page">Learn<\/a>/, page + ": guide directory must not be confused with the Learning Hub");
+  }
+});
 test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
