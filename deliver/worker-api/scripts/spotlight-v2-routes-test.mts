@@ -134,7 +134,10 @@ await test("editorial candidates: filter by category/status, approve/decline, ch
 });
 
 await test("end-to-end weekly workflow through the API: select → edit → approval → schedule → publish → public pages + archive", async () => {
-  const winner = addProfile();
+  const winner = addProfile({
+    website_url: "https://weekly-example.test/",
+    download_links: JSON.stringify([{ type: "generic", url: "https://weekly-example.test/download" }]),
+  });
   const week = weekStartDate(t0);
   assert.equal((await j(await admin("GET", "weekly"))).timezone, "Africa/Johannesburg");
   assert.equal((await admin("POST", "weekly", { week_start: addWeeks(week, -1), profile_id: winner })).status, 422);
@@ -171,10 +174,25 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal((await j(await pub("GET", "weekly/archive"))).entries.length, 0, "the current winner is not duplicated in previous winners");
   // Engagement counters: aggregate only, current feature only, bots ignored, same-site origin required.
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "view" }))).counted, true);
+  assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "website" }))).counted, true);
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "download" }))).counted, true);
   assert.equal((await pub("POST", `weekly/${created.feature.slug}/event`, { type: "bogus" })).status, 422);
+
+  const eventRequest = (headers: Record<string, string>) => handleSpotlightPublic(new Request(
+    `https://worker.test/api/public/spotlight/weekly/${created.feature.slug}/event`,
+    { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://www.boztik.com", ...headers }, body: JSON.stringify({ type: "view" }) },
+  ), `weekly/${created.feature.slug}/event`, env, {} as never);
+  for (const header of [{ DNT: "1" }, { "Sec-GPC": "1" }, { Authorization: "Bearer admin-token" }]) {
+    assert.equal((await j(await eventRequest(header))).counted, false, "privacy opt-outs and administrator previews are excluded");
+  }
+
+  db.raw.prepare("UPDATE spotlight_weekly SET website_url=NULL,download_links=NULL WHERE id=?").run(id);
+  assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "website" }))).counted, false, "a missing website cannot receive click attribution");
+  assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "download" }))).counted, false, "missing downloads cannot receive click attribution");
   const analytics = await j(await admin("GET", `weekly/${id}/analytics`));
-  assert.equal(analytics.totals.views, 1); assert.equal(analytics.totals.download_clicks, 1); assert.equal(analytics.totals.website_clicks, 0);
+  assert.equal(analytics.totals.views, 1);
+  assert.equal(analytics.totals.download_clicks, 1);
+  assert.equal(analytics.totals.website_clicks, 1);
   const evil = await handleSpotlightPublic(new Request(`https://worker.test/api/public/spotlight/weekly/${created.feature.slug}/event`, { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://evil.example" }, body: JSON.stringify({ type: "view" }) }), `weekly/${created.feature.slug}/event`, env, {} as never);
   assert.equal(evil.status, 403);
   // Locked after publication.
