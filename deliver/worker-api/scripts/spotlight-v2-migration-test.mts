@@ -130,13 +130,13 @@ test("0040 Spotlight cleanup retry table is additive, independently keyed and sa
   assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE\s+FROM)\b/i);
   db.exec(sql); db.exec(sql);
   const insert = db.prepare("INSERT INTO spotlight_cleanup_retries(profile_id,task,attempts,next_attempt_at,last_error,updated_at) VALUES(?,?,?,?,?,?)");
-  insert.run("a1","expiry",1,t+300,"expiry_cleanup_failed",t);
-  insert.run("a1","retention",2,t+600,"retention_redaction_failed",t);
-  assert.equal((db.prepare("SELECT COUNT(*) c FROM spotlight_cleanup_retries WHERE profile_id='a1'").get() as any).c,2);
-  assert.throws(() => insert.run("a1","unknown",1,t+300,"expiry_cleanup_failed",t));
+  insert.run("a2","expiry",1,t+300,"expiry_cleanup_failed",t);
+  insert.run("a2","retention",2,t+600,"retention_redaction_failed",t);
+  assert.equal((db.prepare("SELECT COUNT(*) c FROM spotlight_cleanup_retries WHERE profile_id='a2'").get() as any).c,2);
+  assert.throws(() => insert.run("a2","unknown",1,t+300,"expiry_cleanup_failed",t));
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(),[]);
   db.prepare("DELETE FROM spotlight_profiles WHERE id='a1'").run();
-  assert.equal((db.prepare("SELECT COUNT(*) c FROM spotlight_cleanup_retries WHERE profile_id='a1'").get() as any).c,0);
+  assert.equal((db.prepare("SELECT COUNT(*) c FROM spotlight_cleanup_retries WHERE profile_id='a2'").get() as any).c,0);
 });
 test("0039 Spotlight retention queue index is additive, re-applicable and matches the scheduled query", () => {
   assert.ok(files.includes("0039_spotlight_retention_queue_index.sql"), "0039 remains present");
