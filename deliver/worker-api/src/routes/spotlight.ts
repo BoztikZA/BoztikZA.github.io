@@ -300,8 +300,9 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
     }
     if (request.method === "GET" && seg[0] === "share" && seg.length === 2) {
       checkPublicRate(request, env, "spotlight-share", 2);
-      const slug = clean(seg[1], 60);
-      if (!slug || !/^[a-z0-9-]+$/.test(slug)) return error("Profile not found", 404);
+      const slug = seg[1]!;
+      // Do not truncate untrusted path segments: an oversized slug must be rejected before D1.
+      if (slug.length > 60 || !/^[a-z0-9-]+$/.test(slug)) return error("Profile not found", 404);
       const row = await env.DB.prepare("SELECT id,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at FROM spotlight_profiles WHERE slug=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)").bind(slug,now()).first<any>();
       if (!row) return error("Profile not found", 404);
       const gallery = await spotlightGalleryByProfile(env, [row.id]);
