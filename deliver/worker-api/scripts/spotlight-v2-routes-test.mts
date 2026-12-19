@@ -21,7 +21,7 @@ const addProfile = (over: Record<string, unknown> = {}) => {
     description: "A description long enough to be a real listing for testing purposes.", category: "creator",
     contact_email: `owner${n}@example.test`, social_links: "{}", status: "published", application_status: "published",
     created_at: t0 - 1000 + n, updated_at: t0 - 1000 + n, published_at: t0 - 1000 + n, listing_expires_at: t0 + 20 * 86400,
-    owner_token_hash: "secret-hash-" + n, editorial_opt_in: 1, editorial_category: "creator", editorial_status: "approved",
+    owner_token_hash: "secret-hash-" + n, editorial_opt_in: 1, editorial_consent_at: t0 - 100, editorial_category: "creator", editorial_status: "approved",
     editorial_story: JSON.stringify({ about: "I build things for makers.", inspiration: "A frustrating weekend.", challenge: "Finding time.", proud: "Shipping v1.", different: "It is honest.", ambitions: "A thousand users.", advice: "Start before ready.", extra: "" }),
     ...over,
   };
@@ -127,6 +127,10 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal((await j(await admin("GET", "weekly"))).timezone, "Africa/Johannesburg");
   assert.equal((await admin("POST", "weekly", { week_start: addWeeks(week, -1), profile_id: winner })).status, 422);
   assert.equal((await admin("POST", "weekly", { week_start: week, profile_id: "bad" })).status, 422);
+  const noConsent = addProfile({ editorial_consent_at: null });
+  assert.equal((await admin("POST", "weekly", { week_start: week, profile_id: noConsent })).status, 409, "selection independently requires recorded editorial consent");
+  const incomplete = addProfile({ editorial_story: "{}" });
+  assert.equal((await admin("POST", "weekly", { week_start: week, profile_id: incomplete })).status, 422, "selection independently validates every required applicant answer");
   const created = await j(await admin("POST", "weekly", { week_start: week, profile_id: winner, category: "business" }));
   const id = created.feature.id;
   assert.equal(created.feature.status, "draft");
