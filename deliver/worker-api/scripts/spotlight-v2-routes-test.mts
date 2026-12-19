@@ -68,12 +68,14 @@ await test("featured slots API enforces the cap of four and the public endpoint 
   assert.equal(listed.slots.length, 4); assert.equal(listed.max, 4);
   const featuredSql: string[] = [];
   const originalPrepare = db.prepare.bind(db);
-  db.prepare = ((sql: string) => { if (sql.includes("FROM spotlight_profiles") && sql.includes("WHERE id IN (")) featuredSql.push(sql); return originalPrepare(sql); }) as typeof db.prepare;
+  db.prepare = ((sql: string) => { if (sql.includes("FROM spotlight_profiles")) featuredSql.push(sql); return originalPrepare(sql); }) as typeof db.prepare;
   const publicRes = await pub("GET", "featured");
   db.prepare = originalPrepare;
-  assert.equal(featuredSql.length, 1, "featured hydration uses one bounded profile query");
+  assert.equal(featuredSql.length, 1, "featured endpoint uses one profile-table read, not separate slot and hydration reads");
   const featuredProjection = featuredSql[0].replaceAll(" ", "").replaceAll("\n", "").replaceAll("\r", "").toLowerCase();
-  assert.ok(featuredProjection.startsWith("selectid,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_atfromspotlight_profiles"), "featured hydration selects only public DTO fields");
+  assert.ok(featuredProjection.startsWith("selectid,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at,featured_source,featured_started_at,featured_order,listing_expires_atfromspotlight_profiles"), "featured query selects the public DTO and ordering fields only");
+  assert.ok(featuredProjection.includes("where status='published'andfeatured_until>?and(listing_expires_atisnullorlisting_expires_at>?)"), "featured query independently enforces active listing and feature expiry");
+  assert.ok(featuredProjection.includes("order bycoalesce(featured_order,1000),coalesce(featured_started_at,0),idlimit4"), "featured query preserves active slot ordering and four-slot cap");
   for (const privateField of ["contact_email", "owner_token_hash", "editorial_story", "info_request_note"]) assert.equal(featuredProjection.includes(privateField), false, `featured query excludes ${privateField}`);
   assert.equal(publicRes.headers.get("Cache-Control"), "no-store", "featured profiles must not remain cached beyond listing expiry");
   const body = await j(publicRes);
