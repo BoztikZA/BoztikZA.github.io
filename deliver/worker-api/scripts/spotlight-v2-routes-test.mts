@@ -131,7 +131,9 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal((await admin("PATCH", `weekly/${id}`, { headline: "Building for makers", category: "wizard" })).status, 422);
   const edited = await j(await admin("PATCH", `weekly/${id}`, { headline: "Building for makers", article: [{ heading: "Hello", body: "<img src=x onerror=alert(1)> plain text" }, { heading: "Empty", body: "   " }] }));
   assert.equal(edited.feature.article.length, 1, "empty sections are dropped");
-  assert.equal((await admin("POST", `weekly/${id}/approval`, { note: "Approved by email" })).status, 200);
+  assert.equal((await admin("POST", `weekly/${id}/approval`, { note: "" })).status, 422, "approval needs a factual audit note");
+  assert.equal((await admin("POST", `weekly/${id}/approval`, { note: "   " })).status, 422, "whitespace is not an approval record");
+  assert.equal((await admin("POST", `weekly/${id}/approval`, { note: "Approved by email on 19 Dec 2026" })).status, 200);
   assert.equal((await admin("POST", `weekly/${id}/publish`)).status, 200);
   const current = await j(await pub("GET", "weekly"));
   assert.equal(current.current.slug, created.feature.slug);

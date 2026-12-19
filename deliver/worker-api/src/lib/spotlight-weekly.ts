@@ -247,10 +247,14 @@ export async function editWeekly(env: Env, id: string, input: EditInput): Promis
 
 /** Records that the applicant approved the final editorial copy (administrator records it; never inferred). */
 export async function recordApplicantApproval(env: Env, id: string, note: unknown): Promise<any> {
+  const approvalNote = cleanBlock(note, 500);
+  if (!approvalNote) {
+    throw new HttpError(422, "approval_note_required", "Record how and when the applicant approved the final article before confirming approval.");
+  }
   const t = nowSec();
   const result = await env.DB.prepare(
     "UPDATE spotlight_weekly SET applicant_approved_at=?,applicant_approval_note=?,updated_at=? WHERE id=? AND status IN ('draft','scheduled')",
-  ).bind(t, cleanBlock(note, 500) || null, t, id).run();
+  ).bind(t, approvalNote, t, id).run();
   if ((result.meta.changes || 0) !== 1) throw new HttpError(409, "weekly_locked", "Approval can only be recorded on a draft or scheduled feature.");
   return weeklyAdminDto(await env.DB.prepare("SELECT * FROM spotlight_weekly WHERE id=?").bind(id).first<any>());
 }

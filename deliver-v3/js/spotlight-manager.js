@@ -2,7 +2,7 @@ import { config } from "./config.js";
 import { authHeaders, getSession, onAuthChange } from "./auth.js";
 import { prepareSpotlightImage } from "../../spotlight/image-processing.js";
 import { DOWNLOAD_TYPE_META, safeDownloadUrl, cleanDownloadLabel, normaliseDownloadLinks } from "../../spotlight/downloads.js";
-import { createSpotlightV2Manager } from "./spotlight-v2-manager.js?v=1";
+import { createSpotlightV2Manager } from "./spotlight-v2-manager.js?v=2";
 import { attentionReasons, editorialStatusLabel, lifecycle, promotionType } from "./spotlight-insights.js?v=1";
 import { createOverview } from "./spotlight-overview.js?v=1";
 import { createReportPanel } from "./spotlight-report-panel.js?v=2";

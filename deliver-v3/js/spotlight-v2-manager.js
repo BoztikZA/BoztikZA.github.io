@@ -16,6 +16,10 @@ const STORY_LABELS = {
 const TABS = [["featured", "Featured slots"], ["candidates", "Editorial candidates"], ["weekly", "Weekly manager"], ["archive", "Archive"], ["analytics", "Weekly analytics"]];
 
 /** Pure helper (unit tested): which weekly actions are available for a row, mirroring the Worker's rules. */
+export function normalizeApprovalNote(value) {
+  return typeof value === "string" ? value.trim().slice(0, 500) : "";
+}
+
 export function weeklyActions(feature) {
   const actions = [];
   if (!feature) return actions;
@@ -132,6 +136,7 @@ export function createSpotlightV2Manager({ api, fetchBlob, getProfiles, reload, 
       return `<li class="sp-v2-weekly" data-id="${esc(f.id)}">
         <div><strong>${esc(f.display_name)}</strong> <span class="sp-v2-badge">${esc(f.category_label)}</span> <span class="sp-v2-badge sp-v2-st-${esc(f.status)}">${esc(f.status)}</span></div>
         <small>Week of ${esc(f.week_start)} (Mon 00:00 SAST) · applicant approval: ${f.applicant_approved_at ? esc(fmtDate(f.applicant_approved_at)) : "<b>not yet recorded</b>"}</small>
+        ${f.applicant_approval_note ? `<p class="cc-muted"><strong>Approval record:</strong> ${esc(f.applicant_approval_note)}</p>` : ""}
         <div class="sp-v2-actions">
           ${acts.includes("edit") ? '<button class="cc-btn" data-act="edit">Edit article</button>' : ""}
           ${acts.includes("approval") ? '<button class="cc-btn" data-act="approval">Record applicant approval</button>' : ""}
@@ -249,8 +254,13 @@ export function createSpotlightV2Manager({ api, fetchBlob, getProfiles, reload, 
       const post = (path, body, ok) => guard(async () => { await api("/api/admin/spotlight/weekly/" + id + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); await loadTab(); }, ok);
       if (act === "edit") { state.editing = id; paint(); }
       if (act === "approval") {
-        if (!window.confirm("Record that the featured person has approved the final article?")) return;
-        await post("/approval", { note: "Recorded in Command Centre" }, "Applicant approval recorded.");
+        const confirmed = window.confirm("Only continue if the applicant has reviewed and approved this exact final article. This records your confirmation; it does not independently verify consent.");
+        if (!confirmed) return;
+        const entered = window.prompt("How and when did the applicant approve this final article? Enter a brief factual record (for example: email approval, 19 Dec 2026). Do not include private contact details.");
+        if (entered === null) return;
+        const note = normalizeApprovalNote(entered);
+        if (!note) { say("An approval record is required. No approval was recorded.", "error"); return; }
+        await post("/approval", { note }, "Applicant approval recorded with its audit note.");
       }
       if (act === "schedule") await post("/schedule", {}, "Scheduled. It will publish automatically at the start of its week.");
       if (act === "publish") { if (window.confirm("Publish this feature now? It replaces the current weekly feature.")) await post("/publish", {}, "Published."); }
