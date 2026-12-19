@@ -693,7 +693,20 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
       const gallery = await spotlightGalleryByProfile(env, (rows.results || []).map((row: any) => row.id));
       // Spotlight history shown during review: past/planned weekly features and recorded featured exposure.
       const weeklyRows = await env.DB.prepare("SELECT profile_id,week_start,status FROM spotlight_weekly WHERE profile_id IS NOT NULL AND status<>'cancelled' ORDER BY week_start DESC LIMIT 500").all<any>();
-      const exposure = await env.DB.prepare("SELECT profile_id,SUM(featured_impressions) AS impressions,MAX(day) AS last_day FROM spotlight_daily_metrics WHERE featured_impressions>0 GROUP BY profile_id").all<any>();
+      // The review screen only displays the latest 300 applications. Restrict historical exposure aggregation
+      // to those same profiles instead of scanning every profile's lifetime metrics on each admin refresh.
+      const exposure = await env.DB.prepare(
+        `SELECT profile_id,SUM(featured_impressions) AS impressions,MAX(day) AS last_day
+           FROM spotlight_daily_metrics
+          WHERE featured_impressions>0
+            AND profile_id IN (
+              SELECT id FROM spotlight_profiles
+               ORDER BY CASE application_status WHEN 'new' THEN 0 WHEN 'under_review' THEN 1 WHEN 'approved' THEN 2 WHEN 'declined' THEN 3 WHEN 'expired' THEN 4 ELSE 5 END,
+                        created_at DESC
+               LIMIT 300
+            )
+          GROUP BY profile_id`,
+      ).all<any>();
       const weeklyBy = new Map<string, Array<{ week_start: string; status: string }>>();
       for (const w of weeklyRows.results || []) weeklyBy.set(w.profile_id, [...(weeklyBy.get(w.profile_id) || []), { week_start: w.week_start, status: w.status }]);
       const exposureBy = new Map<string, any>((exposure.results || []).map((e: any) => [e.profile_id, e]));
