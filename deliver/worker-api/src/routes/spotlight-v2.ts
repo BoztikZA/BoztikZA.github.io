@@ -183,7 +183,10 @@ export async function handleSpotlightV2Admin(request: Request, seg: string[], en
           const candidate = await env.DB.prepare(
             "SELECT editorial_opt_in,editorial_consent_at,editorial_story,status,application_status FROM spotlight_profiles WHERE id=? AND editorial_opt_in=1 AND status<>'archived'",
           ).bind(seg[2]).first<any>();
-          if (!candidate || !candidate.editorial_consent_at) {
+          if (!candidate) {
+            throw new HttpError(404, "candidate_not_found", "Editorial candidate not found.");
+          }
+          if (!candidate.editorial_consent_at) {
             throw new HttpError(409, "editorial_consent_required", "Confirm recorded applicant consent before approving this editorial candidate.");
           }
           if (candidate.status !== "published" || !["approved", "published"].includes(String(candidate.application_status))) {
