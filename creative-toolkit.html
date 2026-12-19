@@ -13,13 +13,13 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Boztik Creative Toolkit 4.3.0 — Image, Photo &amp; Logo Tools</title>
-  <meta name="description" content="Free browser extension for image inspection, colour palettes, creative references, font tools, image capture, print checks, Photo Studio and Logo Studio.">
+  <title>Boztik Creative Toolkit — Image Inspector &amp; Photo Editing Tools</title>
+  <meta name="description" content="Free browser extension for inspecting images, checking print quality, extracting colour palettes, identifying fonts, capturing webpages and editing photos.">
   
   <meta name="author" content="Boztik">
   <meta name="theme-color" content="#8eff3d">
-  <meta property="og:title" content="Boztik Creative Toolkit 4.3.0 — Image, Photo &amp; Logo Tools">
-  <meta property="og:description" content="Inspect images, extract colours, save creative references, identify fonts, capture pages and work in Photo Studio or Logo Studio.">
+  <meta property="og:title" content="Boztik Creative Toolkit — Image Inspector &amp; Photo Editing Tools">
+  <meta property="og:description" content="Inspect images, check print quality, extract colours, identify fonts, capture pages and edit photos in your browser.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.boztik.com/creative-toolkit.html">
   <meta property="og:image" content="https://www.boztik.com/images/creative-toolkit/boztik-v4-website-promo-1200x630.png">
@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Boztik Creative Toolkit Version 4 promotional image for a free browser image editing extension">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Boztik Creative Toolkit 4.3.0 — Image, Photo &amp; Logo Tools">
-  <meta name="twitter:description" content="Free browser tools for image inspection, colour palettes, creative references, font tools, capture, print checks and editing.">
+  <meta name="twitter:title" content="Boztik Creative Toolkit — Image Inspector &amp; Photo Editing Tools">
+  <meta name="twitter:description" content="Free browser tools for image inspection, colour palettes, font detection, capture, print checks and photo editing.">
   <meta name="twitter:image" content="https://www.boztik.com/images/creative-toolkit/boztik-v4-website-promo-1200x630.png">
   <link rel="canonical" href="https://www.boztik.com/creative-toolkit.html">
   <link rel="icon" type="image/png" href="images/logo.png">
@@ -51,7 +51,6 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Boztik Creative Toolkit",
-    "softwareVersion": "4.3.0",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": ["Chrome", "Microsoft Edge", "Brave"],
     "offers": {
@@ -59,18 +58,19 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Free browser extension for image inspection, colour extraction, creative references, font identification, capture, print checks, photo editing and vector logo design.",
+    "description": "Free browser extension for inspecting images, checking print quality, extracting colour palettes, identifying fonts, capturing webpages and editing photos in a browser-based workspace.",
     "image": "https://www.boztik.com/images/creative-toolkit/boztik-v4-website-promo-1200x630.png",
     "featureList": [
-      "Image inspection and image metadata",
-      "Colour palette extraction and colour tools",
-      "Creative reference collection",
-      "Font identification and webpage capture",
-      "Image resizing, compression and format conversion",
-      "Print and screen checks",
-      "Photo Studio raster image editing",
-      "Logo Studio vector design",
-      "Optional AI assistance using a user-supplied provider API key"
+      "Image inspection: dimensions, resolution, aspect ratio, file size, format and metadata",
+      "Reverse image search and source discovery",
+      "Print-resolution and screen-size checks",
+      "Colour palette extraction and webpage colour picker",
+      "Font detection and webpage typography inspection",
+      "Screenshot capture and page annotation",
+      "Image Lab resizing, compression and format conversion",
+      "Browser-based photo editing with selections, layers, brushwork, retouching and object/background removal",
+      "Optional AI assistance using a user-supplied provider API key",
+      "Opt-in website permissions and local processing where supported"
     ],
     "url": "https://chromewebstore.google.com/detail/boztik-creative-toolkit/maaebbajegilfcpmljlpcclebdpngign"
   }
@@ -111,7 +111,7 @@
         "name": "What is Image Inspector?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Boztik Creative Toolkit combines image inspection, colour tools, creative references, font identification, capture, print checks, Photo Studio for raster editing and Logo Studio for vector design in one browser extension."
+          "text": "Boztik Creative Toolkit combines image inspection, reverse image search, print checks, colour tools, font detection, screenshot capture and browser-based photo editing in one extension."
         }
       },
       {
@@ -225,9 +225,9 @@
             <img src="images/logo.png" alt="" width="44" height="44">
             <span class="tk-brand__name">Boztik Creative Toolkit<small>Chrome, Edge &amp; Brave extension</small></span>
           </div>
-          <span class="tk-pill">Version 4.3.0 · Free creative browser toolkit</span>
+          <span class="tk-pill">Version 4 · Free creative browser toolkit</span>
           <h1 id="tk-hero-title">Free image editing tools for <em class="bz-signature-accent">real creative work</em>.</h1>
-          <p class="tk-lede">Boztik Creative Toolkit 4.3.0 brings image inspection, colour tools, creative references, font identification, capture, print checks, Photo Studio and Logo Studio together in one free browser extension.</p>
+          <p class="tk-lede">Boztik Creative Toolkit brings image inspection, reverse image search, colour tools, font detection, capture, print checks and browser-based photo editing together in one free browser extension.</p>
           <div class="tk-cta">
             <a class="support-button cta-green" href="https://chromewebstore.google.com/detail/boztik-creative-toolkit/maaebbajegilfcpmljlpcclebdpngign" target="_blank" rel="noopener noreferrer" aria-label="Install Boztik Creative Toolkit for Chrome from the Chrome Web Store (opens in a new tab)" data-toolkit-store="chrome_web_store" data-toolkit-placement="creative_toolkit"><img src="images/chrome.png" alt="" width="22" height="22" loading="lazy" decoding="async">Add to Chrome</a>
             <a class="secondary-link" href="https://microsoftedge.microsoft.com/addons/detail/ajpnibmfjlajpgijgaionelkdjgiemfi" target="_blank" rel="noopener noreferrer" aria-label="Install Boztik Creative Toolkit for Microsoft Edge from Edge Add-ons (opens in a new tab)" data-toolkit-store="edge_addons" data-toolkit-placement="creative_toolkit"><img src="images/edge.png" alt="" width="22" height="22" loading="lazy" decoding="async">Add to Edge</a>
@@ -349,8 +349,8 @@
       <div class="tk-wrap">
         <div class="tk-head tk-head--center tk-reveal">
           <span class="tk-eyebrow">Feature showcase</span>
-          <h2 class="bz-section-title" id="feature-showcase-title">Photo Studio for focused image editing.</h2>
-        <p>The editor screenshots in this section show the original Version 4 interface. Version 4.3.0 includes additional tools, so some controls may look different in the current release.</p>
+          <h2 class="bz-section-title" id="feature-showcase-title">Built-in photo editing for focused image work.</h2>
+        <p>The editor screenshots in this section show the original Version 4 interface. The current release includes additional tools, so some controls may look different.</p>
         </div>
         <div class="tk-hub__grid tk-showcase-grid">
           <article class="tk-card tk-reveal" style="--i:0">
@@ -664,7 +664,7 @@
             <span class="accordion-icon" aria-hidden="true">+</span>
           </button>
           <div class="accordion-panel">
-            <p>Image Inspector shows image dimensions, aspect ratio, format, file size, source address and available metadata. From there, you can open related tools for editing, colour work, references, capture and print checks.</p>
+            <p>Image Inspector shows image dimensions, aspect ratio, format, file size, source address and available metadata. From there, you can open related tools for reverse image search, print checks, colour work, font detection, capture and editing.</p>
           </div>
         </div>
         <div class="accordion-item" data-open="false">
@@ -738,7 +738,7 @@
     <section class="tk-section tk-final" aria-labelledby="tk-final-title" id="get">
       <div class="tk-wrap">
         <div class="cta-card tk-reveal">
-          <span class="cta-badge">Version 4.3.0 · Free to use</span>
+          <span class="cta-badge">Free to use</span>
           <h2 id="tk-final-title">Your creative workflow deserves better tools.</h2>
           <p>Install Boztik Creative Toolkit and keep your image tools in one place. It's free, there's no account to create, and it works in Chrome, Microsoft Edge and Brave.</p>
           <div class="tk-cta">
