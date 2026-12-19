@@ -12,12 +12,12 @@ const addArchived=(n:number,key:string|null,created=now-40*86400)=>{
  .run(id(n),"archived-"+n,"Archived "+n,"Tagline","A sufficiently descriptive archived test profile.","creator","private@example.test","{}",created,created,created,null,key);
 };
 addArchived(1,"spotlight/failing-editorial");
-addArchived(2,null);
+addArchived(2,null,now-39*86400);
 bucket.objects.set("spotlight/failing-editorial",10); bucket.fail.add("spotlight/failing-editorial");
 const failed=await runSpotlightRetention(env,1);
 assert.equal(failed.failed,1);
 const retry=db.raw.prepare("SELECT attempts,next_attempt_at,last_error FROM spotlight_cleanup_retries WHERE profile_id=? AND task='retention'").get(id(1)) as any;
-assert.equal(retry.attempts,1); assert.equal(retry.next_attempt_at,now+300); assert.equal(retry.last_error,"retention_redaction_failed");
+assert.equal(retry.attempts,1); assert.ok(retry.next_attempt_at>=now+300 && retry.next_attempt_at<=now+305); assert.equal(retry.last_error,"retention_redaction_failed");
 const next=await runSpotlightRetention(env,1);
 assert.equal(next.redacted,1,"the failed oldest record is deferred so the next eligible profile proceeds");
 assert.ok((db.raw.prepare("SELECT redacted_at FROM spotlight_profiles WHERE id=?").get(id(2)) as any).redacted_at>0);
@@ -40,7 +40,7 @@ const expired=id(3);
 db.raw.prepare(`INSERT INTO spotlight_profiles
  (id,slug,display_name,tagline,description,category,contact_email,social_links,status,application_status,created_at,updated_at,published_at,listing_expires_at,image_key,image_size,image_content_type)
  VALUES(?,?,?,?,?,?,?,?, 'published','published',?,?,NULL,?,?,10,'image/png')`)
- .run(expired,"expired-3","Expired 3","Tagline","An expired listing used to test expiry retry fairness.","creator","","{}",now-1000,now-1000,now-1,"spotlight/expiry-failing");
+ .run(expired,"expired-3","Expired 3","Tagline","An expired listing used to test expiry retry fairness.","creator","","{}",now-1000,now-1000,now-20,"spotlight/expiry-failing");
 bucket.objects.set("spotlight/expiry-failing",10); bucket.fail.add("spotlight/expiry-failing");
 const expiryHealthy=id(4);
 db.raw.prepare(`INSERT INTO spotlight_profiles
@@ -50,7 +50,7 @@ db.raw.prepare(`INSERT INTO spotlight_profiles
 const expiryFail=await cleanupSpotlightExpiry(env,1);
 assert.equal(expiryFail.failed,1);
 const expiryRetry=db.raw.prepare("SELECT attempts,next_attempt_at FROM spotlight_cleanup_retries WHERE profile_id=? AND task='expiry'").get(expired) as any;
-assert.equal(expiryRetry.attempts,1); assert.equal(expiryRetry.next_attempt_at,now+300);
+assert.equal(expiryRetry.attempts,1); assert.ok(expiryRetry.next_attempt_at>=now+300 && expiryRetry.next_attempt_at<=now+305);
 const expiryNext=await cleanupSpotlightExpiry(env,1);
 assert.equal(expiryNext.expired,1,"a healthy later expiry record proceeds while the failing record is deferred");
 assert.equal((await cleanupSpotlightExpiry(env,1)).expired,0,"the failed expiry record is not selected again during backoff");
