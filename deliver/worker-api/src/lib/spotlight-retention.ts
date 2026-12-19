@@ -29,8 +29,10 @@ export async function weeklyProtectedKeys(env: Env, keys: Array<string | null | 
   if (!wanted.length) return new Set();
   const placeholders = wanted.map(() => "?").join(",");
   const rows = await env.DB.prepare(
-    `SELECT editorial_image_key AS key FROM spotlight_weekly WHERE editorial_image_key IN (${placeholders})
-     UNION SELECT main_image_key AS key FROM spotlight_weekly WHERE main_image_key IN (${placeholders})`,
+    `SELECT editorial_image_key AS key FROM spotlight_weekly
+       WHERE status IN ('published','archived') AND editorial_image_key IN (${placeholders})
+     UNION SELECT main_image_key AS key FROM spotlight_weekly
+       WHERE status IN ('published','archived') AND main_image_key IN (${placeholders})`,
   ).bind(...wanted, ...wanted).all<{ key: string }>();
   return new Set((rows.results || []).map(row => row.key));
 }
