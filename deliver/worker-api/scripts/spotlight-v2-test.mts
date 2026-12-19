@@ -513,7 +513,12 @@ await test("a failed R2 delete keeps the record un-redacted and the next run ret
   const failed = await cleanupSpotlightExpiry(env);
   assert.equal(failed.failed, 1);
   assert.equal((db.raw.prepare("SELECT image_key FROM spotlight_profiles WHERE id=?").get(id) as any).image_key, key, "image reference retained so it can be retried");
+  const retryState = db.raw.prepare("SELECT attempts,next_attempt_at FROM spotlight_cleanup_retries WHERE profile_id=? AND task='expiry'").get(id) as any;
+  assert.equal(retryState.attempts, 1, "failed R2 deletion is recorded for retry");
+  assert.ok(retryState.next_attempt_at > Math.floor(Date.now() / 1000), "retry is deferred by backoff rather than retried immediately");
   bucket.fail.clear();
+  // Advance the persisted retry deadline to simulate the scheduled backoff window elapsing.
+  db.raw.prepare("UPDATE spotlight_cleanup_retries SET next_attempt_at=0 WHERE profile_id=? AND task='expiry'").run(id);
   const retry = await cleanupSpotlightExpiry(env);
   assert.equal(retry.failed, 0);
   assert.equal(bucket.objects.size, 0);

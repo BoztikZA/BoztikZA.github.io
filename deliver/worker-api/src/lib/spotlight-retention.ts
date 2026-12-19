@@ -20,6 +20,27 @@ import { markUncertain } from "./storage";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
 
+export type SpotlightCleanupTask = "expiry" | "retention";
+export type SpotlightCleanupFailureCode = "expiry_cleanup_failed" | "retention_redaction_failed";
+const CLEANUP_RETRY_BASE_SECONDS = 5 * 60;
+
+/** Persist task-specific exponential backoff so one failed profile cannot monopolise a bounded cron queue. */
+export async function deferSpotlightCleanup(env: Env, profileId: string, task: SpotlightCleanupTask, errorCode: SpotlightCleanupFailureCode, timestamp = nowSec()): Promise<void> {
+  await env.DB.prepare(
+    `INSERT INTO spotlight_cleanup_retries (profile_id,task,attempts,next_attempt_at,last_error,updated_at)
+     VALUES (?, ?, 1, ?, ?, ?)
+     ON CONFLICT(profile_id,task) DO UPDATE SET
+       attempts=MIN(spotlight_cleanup_retries.attempts+1,16),
+       next_attempt_at=excluded.updated_at+MIN(86400,300*(1 << MIN(spotlight_cleanup_retries.attempts,9))),
+       last_error=excluded.last_error,updated_at=excluded.updated_at`,
+  ).bind(profileId,task,timestamp+CLEANUP_RETRY_BASE_SECONDS,errorCode,timestamp).run();
+}
+
+/** Clear a retry marker after success or when the profile is no longer eligible. */
+export async function clearSpotlightCleanupRetry(env: Env, profileId: string, task: SpotlightCleanupTask): Promise<void> {
+  await env.DB.prepare("DELETE FROM spotlight_cleanup_retries WHERE profile_id=? AND task=?").bind(profileId,task).run();
+}
+
 /** Grace period before a never-published archived application is redacted. */
 export const UNPUBLISHED_REDACTION_GRACE_SECONDS = 30 * 24 * 60 * 60;
 
@@ -87,20 +108,31 @@ export interface RetentionReport { redacted: number; images_removed: number; fai
  */
 export async function runSpotlightRetention(env: Env, max = 25): Promise<RetentionReport> {
   const t = nowSec();
+  await env.DB.prepare(
+    `DELETE FROM spotlight_cleanup_retries
+      WHERE task='retention' AND NOT EXISTS (
+        SELECT 1 FROM spotlight_profiles p
+         WHERE p.id=spotlight_cleanup_retries.profile_id AND p.status='archived' AND p.redacted_at IS NULL
+           AND (p.published_at IS NOT NULL OR COALESCE(p.archived_at,p.updated_at)<=?)
+      )`,
+  ).bind(t - UNPUBLISHED_REDACTION_GRACE_SECONDS).run();
   const due = await env.DB.prepare(
     `SELECT id FROM spotlight_profiles
       WHERE status='archived' AND redacted_at IS NULL
         AND ( published_at IS NOT NULL
               OR COALESCE(archived_at,updated_at) <= ? )
+        AND NOT EXISTS (SELECT 1 FROM spotlight_cleanup_retries r WHERE r.profile_id=spotlight_profiles.id AND r.task='retention' AND r.next_attempt_at>?)
       ORDER BY COALESCE(archived_at,updated_at) LIMIT ?`,
-  ).bind(t - UNPUBLISHED_REDACTION_GRACE_SECONDS, max).all<{ id: string }>();
+  ).bind(t - UNPUBLISHED_REDACTION_GRACE_SECONDS, t, max).all<{ id: string }>();
   const report: RetentionReport = { redacted: 0, images_removed: 0, failed: 0 };
   for (const { id } of due.results || []) {
     try {
       report.images_removed += await removeEditorialImage(env, id);
       if (await redactArchivedProfile(env, id)) report.redacted += 1;
+      await clearSpotlightCleanupRetry(env, id, "retention");
     } catch (error) {
       console.error("[spotlight] retention redaction failed", id, error);
+      await deferSpotlightCleanup(env, id, "retention", "retention_redaction_failed", t);
       report.failed += 1;
     }
   }
