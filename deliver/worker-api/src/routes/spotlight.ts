@@ -298,7 +298,7 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       checkPublicRate(request, env, "spotlight-share", 2);
       const slug = clean(seg[1], 60);
       if (!slug || !/^[a-z0-9-]+$/.test(slug)) return error("Profile not found", 404);
-      const row = await env.DB.prepare("SELECT * FROM spotlight_profiles WHERE slug=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)").bind(slug,now()).first<any>();
+      const row = await env.DB.prepare("SELECT id,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at FROM spotlight_profiles WHERE slug=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)").bind(slug,now()).first<any>();
       if (!row) return error("Profile not found", 404);
       const gallery = await spotlightGalleryByProfile(env, [row.id]);
       const profile = publicDto(row, gallery.get(row.id));
@@ -327,7 +327,7 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
     }
     if (request.method === "GET" && seg[0] === "profile" && seg.length === 2) {
       checkPublicRate(request, env, "spotlight-profile", 2);
-      const row = await env.DB.prepare("SELECT * FROM spotlight_profiles WHERE slug=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)").bind(seg[1],now()).first<any>();
+      const row = await env.DB.prepare("SELECT id,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at FROM spotlight_profiles WHERE slug=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)").bind(seg[1],now()).first<any>();
       if (!row) return error("Profile not found", 404);
       const gallery = await spotlightGalleryByProfile(env, [row.id]);
       return json({ ok: true, profile: publicDto(row, gallery.get(row.id)) }, 200, { "Cache-Control": "no-store" });
