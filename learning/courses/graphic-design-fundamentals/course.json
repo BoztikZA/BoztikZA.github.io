@@ -1535,18 +1535,31 @@
             {
               "type": "exercise",
               "title": "Create a print-and-screen handover",
-              "intro": "A small community organisation needs an A4 event poster for print and a social graphic for mobile viewing. Prepare a delivery plan before exporting."
+              "intro": "A small community organisation needs an A4 event poster for print and a social graphic for mobile viewing. Prepare a delivery plan before exporting.",
+              "tasks": [
+                "Write separate specifications for the print PDF and social image, including dimensions and colour mode.",
+                "Identify which elements should remain vector and which photographs need an effective-resolution check.",
+                "Describe how bleed and safe margins will be handled on the poster.",
+                "Create a filename convention and a handover note listing approved files, source assets and any licensing restrictions.",
+                "Write a final preflight checklist that another person could follow."
+              ],
+              "reflection": "Which production requirement would you confirm directly with the printer instead of relying on a general rule?"
             },
             {
               "type": "check",
               "id": "m09-l01-c1",
               "kind": "single",
-              "prompt": "Write separate specifications for the print PDF and social image, including dimensions and colour mode.",
-              "options": "Identify which elements should remain vector and which photographs need an effective-resolution check.",
-              "correct": [
-                "Describe how bleed and safe margins will be handled on the poster."
+              "prompt": "A client needs a poster printed by a supplier whose export requirements are unknown. What is the best next step?",
+              "options": [
+                "Assume every printer accepts the same PDF settings",
+                "Confirm the supplier's bleed, colour profile and export requirements before final output",
+                "Convert the only editable source file repeatedly until the colours look right",
+                "Remove all margins so the artwork fills the page"
               ],
-              "explain": "Create a filename convention and a handover note listing approved files, source assets and any licensing restrictions."
+              "correct": [
+                1
+              ],
+              "explain": "Print suppliers can have different specifications. Confirm their requirements, preserve the editable master and inspect a separate output copy before delivery."
             }
           ]
         },
@@ -1610,18 +1623,31 @@
             {
               "type": "exercise",
               "title": "Audit a small event information graphic",
-              "intro": "Create an event graphic containing a heading, date, venue, price, booking link and a small colour-coded schedule."
+              "intro": "Create an event graphic containing a heading, date, venue, price, booking link and a small colour-coded schedule.",
+              "tasks": [
+                "Measure the contrast of the smallest essential text and record the ratio.",
+                "Add a non-colour cue to every schedule category and make the booking instruction descriptive.",
+                "Check the design at a narrow phone width and at enlarged text size.",
+                "Write alternative text for the informative image and identify any decorative image that should be ignored.",
+                "Prepare a short delivery note listing checks performed and limitations that remain."
+              ],
+              "reflection": "Which accessibility issue would most likely prevent someone from completing the intended task, and how would you test your correction?"
             },
             {
               "type": "check",
               "id": "m09-l02-c1",
               "kind": "single",
-              "prompt": "Measure the contrast of the smallest essential text and record the ratio.",
-              "options": "Add a non-colour cue to every schedule category and make the booking instruction descriptive.",
-              "correct": [
-                "Check the design at a narrow phone width and at enlarged text size."
+              "prompt": "Why should a schedule use labels or symbols in addition to colour?",
+              "options": [
+                "Because colour is always distracting",
+                "Because labels and symbols let people distinguish information when colour differences are not perceivable",
+                "Because WCAG requires every design to use only black and white",
+                "Because colour contrast checks are unnecessary when symbols are present"
               ],
-              "explain": "Write alternative text for the informative image and identify any decorative image that should be ignored."
+              "correct": [
+                1
+              ],
+              "explain": "Colour can support grouping, but it should not carry meaning by itself. Labels, symbols and direct values provide another way to interpret the information."
             }
           ]
         }
@@ -1697,18 +1723,31 @@
             {
               "type": "exercise",
               "title": "Prepare one portfolio case study",
-              "intro": "Use the final identity project from this course or another project you have permission to show."
+              "intro": "Use the final identity project from this course or another project you have permission to show.",
+              "tasks": [
+                "Write a short brief summary naming the audience, communication goal and constraints.",
+                "State your role and identify any collaborators, client permissions or third-party assets.",
+                "Show two early directions and explain why one was selected using the brief as evidence.",
+                "Record three pieces of feedback, the action taken and one suggestion you chose not to follow, with reasons.",
+                "Present the final work and write a concise reflection on what you would improve next."
+              ],
+              "reflection": "Which part of the case study gives the strongest evidence of your design judgement, and what would make that evidence clearer?"
             },
             {
               "type": "check",
               "id": "m10-l01-c1",
               "kind": "single",
-              "prompt": "Write a short brief summary naming the audience, communication goal and constraints.",
-              "options": "State your role and identify any collaborators, client permissions or third-party assets.",
-              "correct": [
-                "Show two early directions and explain why one was selected using the brief as evidence."
+              "prompt": "Which portfolio description is the most professionally accurate?",
+              "options": [
+                "Present a fictional concept as commissioned client work to make it appear more valuable",
+                "Show every draft without explaining the design decisions",
+                "Label a self-initiated concept clearly, explain the brief and identify your own contribution",
+                "Remove collaborator credits so the portfolio looks more consistent"
               ],
-              "explain": "Record three pieces of feedback, the action taken and one suggestion you chose not to follow, with reasons."
+              "correct": [
+                2
+              ],
+              "explain": "A credible portfolio states the nature of the project, your role and the permissions or credits that apply. Clear context helps reviewers assess the work fairly."
             }
           ]
         },
@@ -1772,18 +1811,32 @@
             {
               "type": "exercise",
               "title": "Create a compact identity handover pack",
-              "intro": "Use the café identity from the final project and prepare a handover another designer could continue."
+              "intro": "Use the café identity from the final project and prepare a handover another designer could continue.",
+              "tasks": [
+                "Create a folder structure for approved logo files, colour references, typography, templates and final exports.",
+                "Record primary and secondary colour values and explain when each should be used.",
+                "Define type roles and note any font licensing or fallback requirements.",
+                "Show clear-space, minimum-size and incorrect-use examples for the logo.",
+                "Test one poster template with a long headline and a different image proportion, then record the adjustments needed.",
+                "Add a version note and explain who approves future identity changes."
+              ],
+              "reflection": "Which part of the handover would be most likely to become outdated, and what simple ownership or versioning rule would prevent confusion?"
             },
             {
               "type": "check",
               "id": "m10-l02-c1",
               "kind": "single",
-              "prompt": "Create a folder structure for approved logo files, colour references, typography, templates and final exports.",
-              "options": "Record primary and secondary colour values and explain when each should be used.",
-              "correct": [
-                "Define type roles and note any font licensing or fallback requirements."
+              "prompt": "Why should a handover identify approved files and the person responsible for changes?",
+              "options": [
+                "So every team member can make unrelated versions without coordination",
+                "So the recipient can identify the current assets and maintain consistency through an agreed approval process",
+                "So the designer can avoid supplying editable or reusable assets",
+                "So the brand guide never needs to be reviewed"
               ],
-              "explain": "Show clear-space, minimum-size and incorrect-use examples for the logo."
+              "correct": [
+                1
+              ],
+              "explain": "Version clarity and ownership help prevent outdated assets and unapproved variations from spreading across the organisation."
             }
           ]
         }
