@@ -42,7 +42,10 @@ function track(entry, type) {
   if (!entry.current || !analyticsAllowed()) return;
   try {
     fetch(`${API}/${encodeURIComponent(entry.slug)}/event`, {
-      method: "POST", headers: { "Content-Type": "application/json", ...adminHeaders() }, body: JSON.stringify({ type }), keepalive: true
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...adminHeaders() },
+      body: JSON.stringify({ type, event_id: crypto.randomUUID() }),
+      keepalive: true
     }).catch(() => {});
   } catch { /* analytics are best-effort */ }
 }
