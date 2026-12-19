@@ -575,7 +575,7 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       const t = now();
       if (seg[1] === "analytics") {
         // Scoped by construction: the profile is the one whose hashed token matched; no profile ID is read from the request.
-        if (ownerStage(row) !== "live" && !row.published_at) return json({ ok: true, analytics: null }, 200, { "Cache-Control": "no-store" });
+        if (ownerStage(row, t) !== "live" && !row.published_at) return json({ ok: true, analytics: null }, 200, { "Cache-Control": "no-store" });
         return json({ ok: true, analytics: await profileAnalytics(env, row.id, parseRange(b.days)) }, 200, { "Cache-Control": "no-store" });
       }
       if (seg.length === 2) {
