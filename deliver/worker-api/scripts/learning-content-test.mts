@@ -309,6 +309,36 @@ for (const slug of slugs) {
     });
   });
 
+  await test("the workplace prioritisation lesson distinguishes scored factors from its effort tie-breaker", () => {
+    if (slug !== "advanced-workplace-productivity") return;
+    const lesson = course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === "m01-l02");
+    assert.ok(lesson, "m01-l02 must exist");
+    const heading = lesson.blocks.find((b: any) => b.type === "h" && b.text === "Score three factors; use effort to break ties");
+    assert.ok(heading, "heading must accurately describe the three scored factors");
+    const table = lesson.blocks.find((b: any) => b.type === "table" && b.caption === "A simple priority score");
+    assert.ok(table, "the priority score table must exist");
+    assert.deepEqual(table.headers, ["Question", "Low (1)", "Medium (2)", "High (3)"]);
+    assert.deepEqual(table.rows.map((r: string[]) => r[0]), ["Deadline pressure", "Impact if missed", "People waiting"]);
+    assert.ok(norm(lessonText(lesson.blocks)).includes("effort breaks ties"), "effort must be described as a tie-breaker, not a fourth scored factor");
+  });
+
+  await test("the reviewed cybersecurity lessons teach current password and phishing-resistant MFA guidance", () => {
+    if (slug !== "cybersecurity-digital-safety") return;
+    const ids = ["m02-l01","m03-l02"];
+    const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
+    assert.ok(lessons.every(Boolean), "both reviewed cybersecurity lesson ids must exist");
+    const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
+    assert.ok(jaccard(texts[0], texts[1]) < 0.72, "password and MFA lessons must teach distinct concepts");
+    const password = norm(texts[0]);
+    for (const term of ["15 characters", "single factor", "multi factor authentication", "eight", "composition rules", "routine password changes", "public examples"]) {
+      assert.ok(password.includes(norm(term)), `m02-l01 must teach current password guidance: ${term}`);
+    }
+    const mfa = norm(texts[1]);
+    for (const term of ["fido webauthn", "phishing resistant", "passkey", "authenticator app", "number matching", "last resort", "one time codes"]) {
+      assert.ok(mfa.includes(norm(term)), `m03-l02 must distinguish MFA methods accurately: ${term}`);
+    }
+  });
+
   await test("the reviewed graphic-design lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "graphic-design-fundamentals") return;
     const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02","m07-l01","m07-l02","m08-l01","m08-l02","m09-l01","m09-l02","m10-l01","m10-l02"];
