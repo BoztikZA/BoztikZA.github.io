@@ -3,7 +3,7 @@
 import { downloadButtonsMarkup } from "../downloads.js";
 import { safeSocialUrl } from "../social-links.js";
 import { spotlightV2Available } from "../v2-capability.js";
-import { analyticsAllowed } from "../analytics.js";
+import { adminHeaders, analyticsAllowed } from "../analytics.js";
 
 const API = "https://deliver-api.boztik.com/api/public/spotlight/weekly";
 const SLUG = /^[a-z0-9-]{3,120}$/;
@@ -42,7 +42,7 @@ function track(entry, type) {
   if (!entry.current || !analyticsAllowed()) return;
   try {
     fetch(`${API}/${encodeURIComponent(entry.slug)}/event`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type }), keepalive: true
+      method: "POST", headers: { "Content-Type": "application/json", ...adminHeaders() }, body: JSON.stringify({ type }), keepalive: true
     }).catch(() => {});
   } catch { /* analytics are best-effort */ }
 }
