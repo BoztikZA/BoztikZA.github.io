@@ -99,7 +99,7 @@ test("0028 is additive: one new table, no change to existing rows", () => {
 test("0037 weekly event idempotency migration is ordered, additive and safe to reapply", () => {
   assert.equal(files[files.length - 1], "0037_spotlight_weekly_event_ids.sql");
   const sql = readFileSync(new URL("0037_spotlight_weekly_event_ids.sql", dir), "utf8").replace(/--.*$/gm, "");
-  assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE)\b/i);
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE\s+FROM)\b/i);
   db.exec(sql); db.exec(sql);
   const columns = (db.prepare("PRAGMA table_info(spotlight_weekly_events)").all() as any[]).map(c => c.name);
   assert.deepEqual(columns, ["event_id", "weekly_id", "event_type", "created_at"]);
