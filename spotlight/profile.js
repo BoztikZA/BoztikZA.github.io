@@ -28,7 +28,8 @@ function safeProfileImageUrl(value) {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.hostname !== "deliver-api.boztik.com"
-      || !url.pathname.startsWith("/api/public/spotlight/image/")) return "";
+      || url.username || url.password || url.port || url.search || url.hash
+      || !/^\/api\/public\/spotlight\/image\/[a-f0-9]{20}(?:\/[1-4])?$/i.test(url.pathname)) return "";
     return url.href;
   } catch {
     return "";
@@ -92,21 +93,77 @@ function renderGallery(images, name) {
 }
 
 function bindGallery(images, name) {
-  const stage = host.querySelector("#sp-gallery-active-image");
-  if (!stage) return;
+  const stageContainer = host.querySelector(".sp-profile-gallery-stage");
+  let stage = stageContainer?.querySelector("#sp-gallery-active-image");
+  if (!stage || !stageContainer) return;
+
+  const fallback = document.createElement("p");
+  fallback.className = "sp-gallery-fallback";
+  fallback.setAttribute("role", "status");
+  fallback.textContent = "This image is unavailable. Choose another thumbnail below.";
+
+  const bindStageImage = image => {
+    image.addEventListener("error", () => {
+      if (image !== stage) return;
+      image.hidden = true;
+      if (!fallback.isConnected) stageContainer.append(fallback);
+    }, { once: true });
+    image.addEventListener("load", () => {
+      if (image !== stage) return;
+      image.hidden = false;
+      fallback.remove();
+    }, { once: true });
+  };
+  bindStageImage(stage);
+
   host.querySelectorAll("[data-gallery-index]").forEach(button => {
     button.addEventListener("click", () => {
       const index = Number(button.dataset.galleryIndex);
       const selected = images[index];
       if (!selected) return;
-      stage.src = selected.url;
-      stage.alt = `${name} — image ${index + 1} of ${images.length}`;
+
+      const nextImage = document.createElement("img");
+      nextImage.id = "sp-gallery-active-image";
+      nextImage.alt = name + " — image " + (index + 1) + " of " + images.length;
+      nextImage.loading = "lazy";
+      nextImage.decoding = "async";
+      bindStageImage(nextImage);
+      fallback.remove();
+      stage.replaceWith(nextImage);
+      stage = nextImage;
+      nextImage.src = selected.url;
+
       host.querySelectorAll("[data-gallery-index]").forEach(item => {
         const active = item === button;
         item.classList.toggle("is-active", active);
         item.setAttribute("aria-pressed", String(active));
       });
     });
+  });
+
+  host.querySelectorAll(".sp-gallery-thumb img").forEach(image => {
+    image.addEventListener("error", () => {
+      const button = image.closest("button");
+      if (button) {
+        button.hidden = true;
+        button.disabled = true;
+      }
+    }, { once: true });
+  });
+}
+
+function bindMediaArtworkFallbacks() {
+  host.querySelectorAll(".sp-media-thumb img").forEach(image => {
+    image.addEventListener("error", () => {
+      const thumb = image.closest(".sp-media-thumb");
+      if (!thumb) return;
+      const fallback = document.createElement("span");
+      fallback.setAttribute("aria-hidden", "true");
+      fallback.textContent = thumb.dataset.platform === "spotify" ? "♫" : "▶";
+      image.remove();
+      thumb.classList.add("sp-media-thumb-placeholder");
+      thumb.append(fallback);
+    }, { once: true });
   });
 }
 
@@ -280,14 +337,7 @@ async function load() {
       const avatar = event.currentTarget.closest(".sp-profile-avatar");
       avatar.textContent = initials;
     }, { once: true });
-    host.querySelector("#sp-gallery-active-image")?.addEventListener("error", event => {
-      const stage = event.currentTarget.parentElement;
-      stage.textContent = "This image is temporarily unavailable.";
-      stage.setAttribute("role", "status");
-    }, { once: true });
-    host.querySelectorAll(".sp-gallery-thumb img").forEach(image => {
-      image.addEventListener("error", () => { image.hidden = true; }, { once: true });
-    });
+    bindMediaArtworkFallbacks();
     host.querySelectorAll("[data-outbound]").forEach(link => {
       link.addEventListener("click", () => event(profile.id, "click", describeClick(link, profile)));
     });
