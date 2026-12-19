@@ -91,6 +91,16 @@ test("Spotlight of the Week has substantive server-rendered content when no feat
   assert.match(page, /Make your application useful/);
   assert.doesNotMatch(page, /Loading this week&rsquo;s feature/);
 });
+test("Free Finds stays accessible but is noindex until its curated collection has more depth", () => {
+  const page = read("discover/free-finds/index.html");
+  const generator = read("deliver/worker-api/scripts/discover-build.mts");
+  assert.match(page, /<meta name="robots" content="noindex, follow">/);
+  assert.doesNotMatch(page, /adsbygoogle\\.js/);
+  assert.ok(!sitemapFiles.includes("discover/free-finds/index.html"), "noindex category must not be in the sitemap");
+  assert.match(generator, /slug: "free-finds", name: "Free Finds", index: false/);
+  assert.match(generator, /"\\/discover\\/free-finds\\/"/);
+  assert.match(page, /Free finds worth bookmarking/);
+});
 test("Free Games pages provide useful server-rendered claim guidance and official store fallbacks", () => {
   const page = read("discover/free-games/index.html");
   const overview = read("discover/index.html");
