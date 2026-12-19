@@ -183,7 +183,7 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
 
 await test("weekly approval, scheduling and manual publishing recheck the source listing expiry", async () => {
   const winner = addProfile();
-  const week = weekStartDate(t0);
+  const week = addWeeks(weekStartDate(t0), 1);
   const selected = await j(await admin("POST", "weekly", { week_start: week, profile_id: winner }));
   const id = selected.feature.id;
   await admin("PATCH", `weekly/${id}`, { headline: "An expiring applicant" });
