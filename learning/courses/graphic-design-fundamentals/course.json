@@ -815,16 +815,17 @@
               "type": "check",
               "id": "m05-l01-c1",
               "kind": "single",
-              "prompt": [
+              "prompt": "When evaluating a text and background pair, which check is most important for legibility?",
+              "options": [
                 "Whether both colours are popular in current design trends",
                 "Their value contrast and the contrast ratio in the intended text size",
                 "Whether they are opposite each other on the colour wheel",
                 "Whether they look attractive as isolated swatches"
               ],
-              "options": 1,
               "correct": [
-                "Colour relationships can guide harmony, but text legibility depends on sufficient contrast between foreground and background at the intended size."
-              ]
+                1
+              ],
+              "explain": "Colour relationships can guide harmony, but text legibility depends on sufficient contrast between foreground and background at the intended size."
             }
           ]
         },
@@ -897,16 +898,17 @@
               "type": "check",
               "id": "m05-l02-c1",
               "kind": "single",
-              "prompt": [
+              "prompt": "A status card uses green, amber and red dots with no labels. What is the most important accessibility improvement?",
+              "options": [
                 "Increase the saturation of all three dots",
                 "Add labels or distinct symbols so status is not communicated by colour alone",
                 "Use a gradient between the three colours",
                 "Make the dots smaller to create more whitespace"
               ],
-              "options": 1,
               "correct": [
-                "Colour alone can exclude people who cannot distinguish the selected hues and can fail in monochrome contexts. Add a second, explicit signal."
-              ]
+                1
+              ],
+              "explain": "Colour alone can exclude people who cannot distinguish the selected hues and can fail in monochrome contexts. Add a second, explicit signal."
             }
           ]
         }
@@ -991,16 +993,17 @@
               "type": "check",
               "id": "m06-l01-c1",
               "kind": "single",
-              "prompt": [
+              "prompt": "What is the main purpose of gutters in a column grid?",
+              "options": [
                 "To provide consistent separation between adjacent columns",
                 "To increase the document's colour depth",
                 "To replace the page margins",
                 "To ensure every column contains the same amount of text"
               ],
-              "options": 0,
               "correct": [
-                "Gutters create controlled space between columns so content remains distinct and the grid has a predictable rhythm."
-              ]
+                0
+              ],
+              "explain": "Gutters create controlled space between columns so content remains distinct and the grid has a predictable rhythm."
             }
           ]
         },
@@ -1073,16 +1076,17 @@
               "type": "check",
               "id": "m06-l02-c1",
               "kind": "single",
-              "prompt": [
+              "prompt": "When should a responsive layout introduce a breakpoint?",
+              "options": [
                 "Whenever a new phone model is released",
                 "At a width where the current content arrangement no longer works well",
                 "Only at the exact width of a popular tablet",
                 "Whenever the designer wants a different background colour"
               ],
-              "options": 1,
               "correct": [
-                "Breakpoints should respond to content and layout needs. The arrangement changes when the current structure becomes cramped or harms usability."
-              ]
+                1
+              ],
+              "explain": "Breakpoints should respond to content and layout needs. The arrangement changes when the current structure becomes cramped or harms usability."
             }
           ]
         }
