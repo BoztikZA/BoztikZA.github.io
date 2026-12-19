@@ -169,7 +169,7 @@ for (const slug of slugs) {
 
   await test("the reviewed graphic-design lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "graphic-design-fundamentals") return;
-    const ids = ["m01-l01", "m01-l02", "m02-l01", "m02-l02", "m03-l01", "m03-l02", "m04-l01", "m04-l02"];
+    const ids = ["m01-l01", "m01-l02", "m02-l01", "m02-l02", "m03-l01", "m03-l02", "m04-l01", "m04-l02", "m05-l01", "m05-l02", "m06-l01", "m06-l02"];
     const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
     assert.ok(lessons.every(Boolean), "all reviewed lesson ids must exist");
     const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
@@ -187,6 +187,10 @@ for (const slug of slugs) {
       ["balance", "contrast", "rhythm", "alignment"],
       ["x-height", "ascenders", "serif", "licence"],
       ["leading", "tracking", "line length", "responsive"],
+      ["hue", "value", "saturation", "analogous"],
+      ["contrast ratio", "4.5:1", "wcag", "colour alone"],
+      ["margins", "columns", "gutters", "alignment"],
+      ["breakpoints", "reading order", "intermediate widths", "fluid"],
     ];
     texts.forEach((body, i) => {
       const bodyNorm = norm(body);
