@@ -112,7 +112,8 @@ test("0037 weekly event idempotency migration is ordered, additive and safe to r
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
 });
 test("0038 Spotlight rotation queue index is additive and safely re-applicable", () => {
-  assert.equal(files[files.length - 1], "0038_spotlight_rotation_queue_index.sql");
+  assert.ok(files.includes("0038_spotlight_rotation_queue_index.sql"), "0038 rotation index migration remains present");
+  assert.ok(files.indexOf("0038_spotlight_rotation_queue_index.sql") < files.indexOf("0039_spotlight_retention_queue_index.sql"), "0038 precedes 0039");
   const sql = readFileSync(new URL("0038_spotlight_rotation_queue_index.sql", dir), "utf8").replace(/--.*$/gm, "");
   assert.match(sql, /CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS/i);
   assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE\s+FROM)\b/i);
