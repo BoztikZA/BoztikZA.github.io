@@ -27,150 +27,150 @@
     {
       "id": "m01",
       "title": "Entrepreneurial thinking and personal readiness",
-      "summary": "Apply founder strengths, constraints and resources and risk, uncertainty and disciplined experimentation to a practical, evidence-led task.",
+      "summary": "Assess founder capability, time and financial limits, then use small, measurable experiments to reduce uncertainty before committing resources.",
       "objectives": [
-        "Explain the principles of entrepreneurial thinking and personal readiness.",
-        "Apply founder strengths, constraints and resources to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Assess founder skills, available time, financial capacity and capability gaps.",
+        "Distinguish risk from uncertainty and rank assumptions by impact and evidence.",
+        "Design ethical, low-cost experiments with measurable proceed, revise or stop criteria."
       ],
       "lessons": [
         {
           "id": "m01-l01",
           "title": "Entrepreneurial thinking and personal readiness",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful founder strengths, constraints and resources begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Entrepreneurship is the disciplined process of creating value under uncertainty. It is not simply having a clever idea or being willing to take risks. A founder notices a problem, investigates who experiences it, tests whether a useful solution is possible and decides whether the opportunity is worth pursuing. The work combines initiative with evidence: enthusiasm can help you begin, but it cannot prove that customers will pay or that the business can operate sustainably.\n\nStart with a founder readiness inventory. Record the skills you can use now, the skills you must learn, the time you can reliably commit and the money you can afford to put at risk. Include responsibilities outside the business. A person with strong technical ability but limited selling experience may need a partner, mentor or structured practice in customer conversations. A founder with little starting capital may choose a service that can be delivered with existing equipment rather than buying stock before demand is known.\n\nSeparate resources into three groups: available now, accessible through other people and unavailable without investment. This distinction prevents a plan from depending on resources you do not control. Estimate the weekly hours available after existing commitments, then identify the activities that only the founder can initially perform, such as customer discovery or quality approval. Routine tasks may later be automated or outsourced, but do not assume that delegation is free.\n\nUse a simple decision rule before committing: define the customer, the problem, the smallest useful offer, the evidence still missing and the maximum affordable experiment. For example, a home-based repair service might first interview potential customers and complete a small number of paid jobs using existing tools. It should not immediately rent premises or purchase a large inventory.\n\nPersonal readiness is not a pass-or-fail personality test. It is an honest assessment that changes as evidence, skills and circumstances change. Review your assumptions every few weeks. If the available time, cash or capability is insufficient, reduce the scope, seek support or pause. A smaller experiment that protects household finances is often a stronger entrepreneurial decision than a large launch built on optimism."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Build a realistic founder readiness picture",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good entrepreneurial thinking and personal readiness must achieve and who will judge it."
+                  "title": "Map your capabilities",
+                  "text": "List practical skills, relevant experience and gaps that could affect delivery, sales or compliance."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Set resource boundaries",
+                  "text": "Calculate available weekly hours, startup cash and the amount you can lose without endangering essential commitments."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to founder strengths, constraints and resources; explain any trade-offs rather than hiding them."
+                  "title": "Choose a narrow first offer",
+                  "text": "Describe one customer group, one problem and the smallest service or product you can deliver reliably."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Name the next evidence",
+                  "text": "Write down the assumption most likely to invalidate the idea and a low-cost way to test it."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For entrepreneurial thinking and personal readiness, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Founder decision",
+              "text": "A business plan should fit the founder's real capacity. Do not treat borrowed money, unpaid family labour or unconfirmed partnerships as resources already secured."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Entrepreneurial thinking and personal readiness",
-              "intro": "Create a small piece of work that demonstrates founder strengths, constraints and resources in a realistic situation.",
+              "title": "Founder capacity and first-step plan",
+              "intro": "Create a one-page readiness snapshot for a business idea you could realistically explore.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "List five relevant skills and three capability gaps; identify how each gap could be addressed.",
+                "Calculate a realistic weekly time allowance and a maximum experiment budget.",
+                "Describe a narrow first offer and identify the assumption that must be tested before spending more."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which constraint most changes the size or timing of your first experiment, and what will you do about it?"
             },
             {
               "type": "check",
               "id": "m01-l01-c1",
               "kind": "single",
-              "prompt": "When applying entrepreneurial thinking and personal readiness, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A founder has limited cash and only six hours a week available. What is the strongest initial decision?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Rent a shop immediately to appear established",
+                "Choose a small offer that fits existing skills and test demand within the time and cash limits",
+                "Buy broad stock so every possible customer can be served",
+                "Ignore the time limit and plan to work whenever demand appears"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A viable first step must fit the founder's actual resources. A narrow, reversible test creates evidence without exposing essential finances to unnecessary risk."
             }
           ]
         },
         {
           "id": "m01-l02",
           "title": "Risk, uncertainty and disciplined experimentation",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful risk, uncertainty and disciplined experimentation begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A new venture contains uncertainty about customers, delivery, costs, suppliers and regulation. Risk is the possible effect of an uncertain event on an objective; uncertainty is the lack of reliable knowledge about what will happen. Founders cannot remove every unknown, but they can identify the assumptions that matter and test them before making expensive commitments.\n\nCreate an assumption register with four columns: assumption, evidence currently available, consequence if it is wrong and next test. Rank assumptions by both impact and uncertainty. A belief that customers urgently need the service may be high impact and highly uncertain. The colour of a future logo may be uncertain but has little effect on whether the business is viable. Test the first assumption before spending time perfecting the second.\n\nA useful experiment is small, ethical, measurable and connected to a decision. If you believe local customers need weekly garden maintenance, speak to people who currently maintain their own gardens or pay someone else. Ask about recent behaviour, frequency, frustrations and current spending. Do not ask only whether they like your idea; polite approval is weaker evidence than a real booking or payment. A limited paid pilot can reveal travel time, job duration, materials and customer expectations.\n\nSet a success threshold before running the test. For example, decide that you need five qualified enquiries and two paid trial bookings from a defined group before investing in equipment. The exact threshold depends on the business, but writing it down prevents you from changing the definition of success after seeing the results. Record negative responses as carefully as positive ones.\n\nExperiments must respect people. Explain what is being tested, do not imply that a prototype is a finished service, protect contact details and avoid collecting information you do not need. If a test involves safety, regulated work or personal data, check the relevant obligations before proceeding. Never use a customer as an unwitting test subject.\n\nAt the review point, choose to proceed, revise or stop. Proceed only when the evidence meets the threshold and the next costs are affordable. Revise when a specific change could address the weak result. Stop when the core need is not supported or the risk is unacceptable. A failed experiment can be valuable if it prevents a much larger loss."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Run a controlled business experiment",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good entrepreneurial thinking and personal readiness must achieve and who will judge it."
+                  "title": "Write the assumption",
+                  "text": "State one testable belief about customer behaviour, delivery or cost."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Rank its importance",
+                  "text": "Estimate the consequence if it is wrong and how little evidence you currently have."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to founder strengths, constraints and resources; explain any trade-offs rather than hiding them."
+                  "title": "Choose a fair test",
+                  "text": "Use interviews, a landing-page enquiry, a sample, a pilot or a paid trial suited to the assumption."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Set the decision threshold",
+                  "text": "Decide in advance what result means proceed, revise or stop, including a review date."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For entrepreneurial thinking and personal readiness, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Founder decision",
+              "text": "Expressions of interest are not the same as sales. Record the difference between compliments, enquiries, bookings, deposits and completed payments."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Entrepreneurial thinking and personal readiness",
-              "intro": "Create a small piece of work that demonstrates founder strengths, constraints and resources in a realistic situation.",
+              "title": "Assumption register and experiment card",
+              "intro": "Design a low-cost experiment for one uncertain part of a proposed venture.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write three assumptions and rank them by impact and uncertainty.",
+                "Choose the highest-priority assumption and specify the test group, method, budget and time limit.",
+                "Set a measurable success threshold and describe what you will do if the result is weak."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What evidence would genuinely change your decision, rather than simply make you feel more confident?"
             },
             {
               "type": "check",
               "id": "m01-l02-c1",
               "kind": "single",
-              "prompt": "When applying entrepreneurial thinking and personal readiness, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Which result is strongest evidence that customers may pay for a proposed service?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Friends say the idea sounds exciting",
+                "A social post receives several likes",
+                "People in the target group complete paid trial bookings at the stated price",
+                "The founder believes the service is better than alternatives"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A paid trial demonstrates behaviour and willingness to exchange money, making it stronger demand evidence than praise, likes or founder confidence."
             }
           ]
         }
@@ -179,150 +179,150 @@
     {
       "id": "m02",
       "title": "Finding and evaluating opportunities",
-      "summary": "Apply customer problems, unmet needs and alternatives and opportunity scoring and ethical value creation to a practical, evidence-led task.",
+      "summary": "Investigate customer problems and existing alternatives, then compare opportunities using evidence, feasibility and responsible value creation.",
       "objectives": [
-        "Explain the principles of finding and evaluating opportunities.",
-        "Apply customer problems, unmet needs and alternatives to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Identify a reachable customer group and investigate problems through recent behaviour and existing workarounds.",
+        "Map direct competitors, substitutes, informal solutions and the option of doing nothing.",
+        "Compare opportunities with consistent criteria, evidence confidence and non-negotiable legal or ethical gates."
       ],
       "lessons": [
         {
           "id": "m02-l01",
           "title": "Finding and evaluating opportunities",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful customer problems, unmet needs and alternatives begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A business opportunity begins with a customer problem or unmet need, not with a product looking for a buyer. Problems may involve wasted time, unreliable service, high cost, limited access, inconvenience or a result customers cannot achieve themselves. The same problem can matter differently to different groups, so define the customer narrowly enough to investigate their circumstances.\n\nLook for evidence in everyday behaviour. People may use spreadsheets to work around poor software, travel far for a dependable supplier, repair an item repeatedly or combine several services to complete one task. These workarounds suggest friction, but they do not automatically prove a commercial opportunity. Ask who experiences the problem, how often it occurs, what it currently costs and what people already do about it.\n\nMap existing alternatives broadly. Alternatives include direct competitors, informal providers, do-it-yourself methods, substitutes and the option of doing nothing. A customer who pays a cleaner, asks a relative for help or postpones the task is choosing among different ways to deal with the need. Understanding those choices shows what a new offer must improve. Competing only on price may be a poor strategy if reliability, convenience or trust matters more.\n\nUse customer conversations to investigate recent examples rather than hypothetical preferences. Ask, “Tell me about the last time this happened,” “What did you do next?” and “What was frustrating or costly?” Avoid leading questions such as “Would you buy my excellent new service?” Record exact phrases, context and observable behaviour. Ask permission before recording identifiable information and keep notes proportionate to the research.\n\nA promising opportunity has a recognisable customer group, a problem that matters, an existing cost or workaround, a reachable route to buyers and a solution that can be delivered responsibly. It must also fit your resources and legal obligations. For example, demand for affordable bookkeeping support may be real, but the founder still needs suitable competence, secure handling of financial records and clarity about the services they are qualified to provide.\n\nFinish with an opportunity statement: “For [specific customer] who struggles with [observed problem], [proposed offer] helps by [measurable outcome], unlike [current alternative].” Treat this as a hypothesis to test, not a marketing claim. If you cannot name the customer or explain the current alternative, more discovery is needed before building the offer."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Turn an observed problem into an opportunity",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good finding and evaluating opportunities must achieve and who will judge it."
+                  "title": "Choose a customer group",
+                  "text": "Define a reachable group by context or behaviour, not by vague labels such as everyone or small businesses."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Investigate a recent problem",
+                  "text": "Collect examples of frequency, consequences, current workarounds and what customers already spend."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to customer problems, unmet needs and alternatives; explain any trade-offs rather than hiding them."
+                  "title": "Map the alternatives",
+                  "text": "Include competitors, informal solutions, do-it-yourself approaches and doing nothing."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Write a testable opportunity statement",
+                  "text": "Connect one customer, one observed problem and one outcome without claiming demand is already proven."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For finding and evaluating opportunities, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Founder decision",
+              "text": "A problem is not commercially attractive merely because it exists. It must matter enough to a reachable customer who can choose and pay for a suitable solution."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Finding and evaluating opportunities",
-              "intro": "Create a small piece of work that demonstrates customer problems, unmet needs and alternatives in a realistic situation.",
+              "title": "Customer problem and alternatives map",
+              "intro": "Investigate one problem experienced by a clearly defined customer group.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write a customer profile based on context and behaviour, then record three questions for discovery interviews.",
+                "List at least three current alternatives and the advantages or frustrations customers experience with each.",
+                "Draft an opportunity statement and mark every part that still needs evidence."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What did the existing workaround reveal about what customers value most?"
             },
             {
               "type": "check",
               "id": "m02-l01-c1",
               "kind": "single",
-              "prompt": "When applying finding and evaluating opportunities, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Which interview question is most likely to produce useful evidence about a real customer problem?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Would you definitely buy my new service?",
+                "Do you agree that current providers are poor?",
+                "Tell me about the last time you dealt with this problem and what you did",
+                "Would you prefer my idea to every other option?"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A recent-behaviour question invites a concrete account of the problem, context and existing response without leading the customer toward approval."
             }
           ]
         },
         {
           "id": "m02-l02",
           "title": "Opportunity scoring and ethical value creation",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful opportunity scoring and ethical value creation begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "After identifying several possible problems, compare them before choosing where to invest. Opportunity scoring is a structured way to make trade-offs visible; it is not a scientific prediction of success. Use a small set of criteria that reflect the venture's goals and constraints. Common criteria include problem severity, frequency, willingness to pay, customer reach, competitive alternatives, delivery capability, startup cost and regulatory or reputational risk.\n\nScore each opportunity against the same scale, such as one to five, and write the evidence behind each score. A high score for willingness to pay should be supported by observed spending, paid trials or credible purchasing behaviour, not by a guess. If evidence is missing, mark the score as low confidence rather than presenting it as fact. You can weight criteria when some matter more: a regulated service may give safety and qualification requirements a non-negotiable status rather than averaging them against market size.\n\nConsider a simple example. A founder is comparing mobile bicycle repairs with selling imported accessories. Repairs may have lower stock requirements and direct customer conversations, while accessories may involve supplier lead times, inventory cash and returns. Neither is automatically better. The founder should compare reachable demand, margins, capability, logistics and the consequences of a failed test. The scoring sheet helps identify which unknown to investigate next.\n\nEthical value creation means solving a genuine problem without shifting hidden costs onto customers, workers, suppliers or the community. Be accurate about what the offer can do, disclose material limitations and price transparently. Do not exaggerate qualifications, use fake reviews, copy another business's work or make environmental claims that cannot be supported. Consider accessibility, privacy, safe delivery and fair treatment when designing the service.\n\nCheck whether the business can create value and capture enough of it to continue. A very low price may attract attention but fail to cover labour, materials, transport, fees, tax obligations and after-sales support. A high-demand offer can still be unsuitable if it depends on unsafe practices or misleading claims. If a criterion is a legal or safety requirement, treat it as a gate: an opportunity that fails the gate should not proceed until the issue is resolved.\n\nChoose the opportunity with the strongest combination of customer evidence, feasible delivery and responsible value. Record why you selected it, what you rejected and which assumptions remain open. Re-score after new evidence arrives. The aim is not to defend your first choice; it is to make a better decision as you learn."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Compare opportunities with evidence",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good finding and evaluating opportunities must achieve and who will judge it."
+                  "title": "Choose decision criteria",
+                  "text": "Select criteria such as severity, frequency, willingness to pay, reach, capability, cost and risk."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Define a consistent scale",
+                  "text": "Describe what scores one, three and five mean so each idea is judged on the same basis."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to customer problems, unmet needs and alternatives; explain any trade-offs rather than hiding them."
+                  "title": "Attach evidence and confidence",
+                  "text": "Record the source behind each score and flag estimates or missing information."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Apply non-negotiable gates",
+                  "text": "Check legal, safety, competence and ethical requirements before ranking an opportunity for launch."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For finding and evaluating opportunities, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Founder decision",
+              "text": "Do not let a high market score cancel a legal, safety or integrity failure. Some requirements are gates, not trade-offs."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Finding and evaluating opportunities",
-              "intro": "Create a small piece of work that demonstrates customer problems, unmet needs and alternatives in a realistic situation.",
+              "title": "Opportunity comparison scorecard",
+              "intro": "Compare two possible business ideas using a consistent evidence-based method.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose five criteria and define a one-to-five scoring scale for each.",
+                "Score both ideas, add a short evidence note and mark confidence as high, medium or low.",
+                "Identify any non-negotiable legal, safety or ethical gate and state which opportunity deserves the next experiment."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which score is based on the weakest evidence, and what would you need to verify it?"
             },
             {
               "type": "check",
               "id": "m02-l02-c1",
               "kind": "single",
-              "prompt": "When applying finding and evaluating opportunities, which approach creates the strongest basis for a defensible result?",
+              "prompt": "An opportunity scores highly for demand but requires work the founder is not qualified or legally permitted to perform. What should happen next?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Launch quickly before competitors notice",
+                "Ignore the qualification issue because demand is strong",
+                "Treat the requirement as a gate and resolve competence or legal eligibility before proceeding",
+                "Raise the price to compensate for the risk"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Strong demand does not override legal or safety requirements. The founder must establish the required competence and eligibility before offering the work."
             }
           ]
         }
