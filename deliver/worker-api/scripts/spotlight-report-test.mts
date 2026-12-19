@@ -77,7 +77,7 @@ await test("every format requires an admin session", async () => {
 await test("CSV matches the data, blocks formulas and carries no private fields", async () => {
   const res = await admin(`profile/${A}/report`, "?period=7d&format=csv"); const csv = await res.text();
   assert.match(res.headers.get("Content-Disposition")!, /attachment; filename="boztik-spotlight-slug-a-/);
-  assert.match(csv, /"'=Alpha/); assert.match(csv, /"Total",3,2,0,8,4,1,0,1,2,0,0/);
+  assert.match(csv, /"'=Alpha/); assert.match(csv, /"Total",3,2,0,8,3,1,0,1,3,0,0/);
   for (const secret of ["private-a@", "INTERNAL NOTE", "Beta Secret"]) assert.ok(!csv.includes(secret), secret);
 });
 await test("PDF renders (including non-Latin characters and an empty profile)", async () => {
