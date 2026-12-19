@@ -27,6 +27,15 @@ const SOURCE_ELIGIBILITY_SQL = `EXISTS (
      AND p.status='published' AND p.application_status IN ('approved','published')
      AND (p.listing_expires_at IS NULL OR p.listing_expires_at>?)
 )`;
+const TARGET_SOURCE_ELIGIBILITY_SQL = `EXISTS (
+  SELECT 1 FROM spotlight_weekly target
+  JOIN spotlight_profiles p ON p.id=target.profile_id
+   WHERE target.id=? AND target.status IN ('draft','scheduled') AND target.applicant_approved_at IS NOT NULL
+     AND p.editorial_opt_in=1 AND p.editorial_consent_at IS NOT NULL
+     AND p.editorial_status='approved'
+     AND p.status='published' AND p.application_status IN ('approved','published')
+     AND (p.listing_expires_at IS NULL OR p.listing_expires_at>?)
+)`;
 
 function assertSourceProfileEligible(profile: any, at: number): void {
   if (!profile || profile.editorial_opt_in !== 1 || !profile.editorial_consent_at) {
@@ -324,8 +333,8 @@ export async function publishWeeklyNow(env: Env, id: string): Promise<any> {
   const results = await env.DB.batch([
     env.DB.prepare(
       `UPDATE spotlight_weekly SET status='archived',ends_at=MIN(COALESCE(ends_at,?),?),updated_at=?
-        WHERE status='published' AND id<>? AND ${SOURCE_ELIGIBILITY_SQL}`,
-    ).bind(t, t, t, id, t),
+        WHERE status='published' AND id<>? AND ${TARGET_SOURCE_ELIGIBILITY_SQL}`,
+    ).bind(t, t, t, id, id, t),
     env.DB.prepare(
       `UPDATE spotlight_weekly SET status='published',starts_at=?,ends_at=?,published_at=?,updated_at=?
         WHERE id=? AND status IN ('draft','scheduled') AND applicant_approved_at IS NOT NULL AND ${SOURCE_ELIGIBILITY_SQL}`,
@@ -383,8 +392,8 @@ export async function runWeeklyTransition(env: Env, at = nowSec()): Promise<Week
       const results = await env.DB.batch([
         env.DB.prepare(
           `UPDATE spotlight_weekly SET status='archived',ends_at=MIN(COALESCE(ends_at,?),?),updated_at=?
-            WHERE status='published' AND id<>? AND ${SOURCE_ELIGIBILITY_SQL}`,
-        ).bind(at, at, at, due.id, at),
+            WHERE status='published' AND id<>? AND ${TARGET_SOURCE_ELIGIBILITY_SQL}`,
+        ).bind(at, at, at, due.id, due.id, at),
         env.DB.prepare(
           `UPDATE spotlight_weekly SET status='published',published_at=?,updated_at=?
             WHERE id=? AND status='scheduled' AND applicant_approved_at IS NOT NULL AND ${SOURCE_ELIGIBILITY_SQL}`,
