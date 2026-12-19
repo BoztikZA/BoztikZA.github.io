@@ -27,11 +27,21 @@ Discover retains its static editorial guidance, official-source links, verificat
 
 ### Discover indexability
 
-Editor’s Picks is now explicitly noindex, like the other thin/generated Discover category pages. The generator also asserts that Tech News, Gaming News, Game Deals, Software Deals, Editor’s Picks and the dynamic item shell cannot enter the Discover sitemap block. The generated pages were rebuilt to reference the timeout-enabled Discover script.
+Editor’s Picks is explicitly noindex, like the other thin/generated Discover routes. The generator asserts that Tech News, Gaming News, Game Deals, Software Deals, Free Finds, Editor’s Picks and the dynamic item shell cannot enter the Discover sitemap block. Free Finds currently contains one curated listing; it remains available through Discover navigation, but is noindexed and excluded from the sitemap until the collection has enough breadth to justify indexing. The generated page and sitemap were updated to match the generator.
 
 ### Spotlight directory resilience
 
 Spotlight already supplied static directory context, review information, a useful empty state and a substantive weekly fallback. Its existing directory request now times out after ten seconds and displays the existing retryable unavailable state rather than loading forever. No profile, submission, visibility, rotation, privacy or backend behaviour changed.
+
+## Phase 1.3 — indexable content quality pass
+
+The content review found that the photo-scanning guide gave overly broad surface-cleaning advice and treated a single scan resolution as a default for most prints. It now recommends careful edge handling, explains when clean hands or gloves are appropriate, cautions against brushing or rubbing fragile photographic surfaces, and points readers to a hand-operated air bulb rather than canned air. The resolution guidance is now qualified by print size, intended use and the scanner’s optical capability; it explains that interpolation cannot recover missing detail. Current Library of Congress preservation and digitisation references are linked in the guide.
+
+Reading-time labels were corrected where they materially overstated or understated the reading effort. Several logo-development and print/colour workflow guides were labelled as 7–9 minute reads despite containing roughly 480–740 words; their estimates are now 3–4 minutes. The AI/manual editing and JPEG/PNG/TIFF guide estimates were also aligned between the article metadata and the “At a glance” panel.
+
+A sitemap review identified Free Finds as a category with one current listing. Its individual Photopea guide remains indexable and contains a practical workflow, limitations and hand-off advice. The category landing page remains accessible to visitors but is noindexed and removed from the sitemap until the curated collection has enough breadth to support a useful search landing page. A regression test protects this decision.
+
+These changes are targeted quality corrections, not a word-count exercise. No author credentials, user testimonials, reviews or product claims were invented.
 
 ## Files modified
 
