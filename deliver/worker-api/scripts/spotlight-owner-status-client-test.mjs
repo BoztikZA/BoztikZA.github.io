@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const source = readFileSync(new URL("../../../../spotlight/status/status.js", import.meta.url), "utf8");
-const html = readFileSync(new URL("../../../../spotlight/status/index.html", import.meta.url), "utf8");
+const source = readFileSync(new URL("../../../spotlight/status/status.js", import.meta.url), "utf8");
+const html = readFileSync(new URL("../../../spotlight/status/index.html", import.meta.url), "utf8");
 const checks = [
   ["owner token is constrained to the expected capability format", /TOKEN_PATTERN\s*=\s*\/\^\[A-Za-z0-9_-\]\{43\}\$\//.test(source)],
   ["status and analytics requests have an abort timeout", /new AbortController\(\)/.test(source) && /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/.test(source)],
