@@ -51,7 +51,7 @@ export const LEARNING_RESOURCES = [
     description: "A practical guide to cleaning Excel or Google Sheets data: consistent headers, duplicates, blank rows, dates, text and quality checks.",
     courseSlug: "data-analysis-spreadsheets",
     category: "Data & Analytics",
-    readTime: "8 min read",
+    readTime: "4 min read",
     publishedAt: "2026-11-26",
     excerpt: "Reliable spreadsheet analysis starts with reliable data. Learn a repeatable cleaning process that protects the original file and makes errors easier to find.",
     sections: [
@@ -72,7 +72,7 @@ export const LEARNING_RESOURCES = [
     description: "Understand what a PivotTable does and learn how to summarise spreadsheet records by category, date or location without changing the source data.",
     courseSlug: "data-analysis-spreadsheets",
     category: "Data & Analytics",
-    readTime: "7 min read",
+    readTime: "4 min read",
     publishedAt: "2026-11-26",
     excerpt: "PivotTables help turn long lists of records into useful summaries. Learn how to prepare the source, choose fields and check the result.",
     sections: [
