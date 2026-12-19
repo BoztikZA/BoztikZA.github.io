@@ -335,45 +335,45 @@
     {
       "id": "m03",
       "title": "Building a clear, evidence-led CV",
-      "summary": "Apply cv structure, relevance and achievement statements and tailoring without exaggerating to a practical, evidence-led task.",
+      "summary": "Build a readable, evidence-led CV and tailor it to genuine vacancy requirements without exaggerating skills, qualifications or achievements.",
       "objectives": [
-        "Explain the principles of building a clear, evidence-led cv.",
-        "Apply cv structure, relevance and achievement statements to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Structure a CV so that relevant skills, experience and qualifications are easy to assess.",
+        "Write achievement statements that accurately describe actions, context and results.",
+        "Tailor CV content to essential and desirable criteria while preserving factual accuracy."
       ],
       "lessons": [
         {
           "id": "m03-l01",
           "title": "Building a clear, evidence-led CV",
-          "minutes": 16,
+          "minutes": 19,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful cv structure, relevance and achievement statements begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A curriculum vitae (CV) is a decision document: it helps an employer judge whether your experience is relevant enough to investigate further. Its structure should make that judgement easy. Begin with your name and reliable contact details, followed by a concise professional profile, relevant skills, work experience, education and appropriate additional information. The order can change when a recent qualification, portfolio or relevant project is more persuasive than older employment history. Use clear headings and consistent dates so that a recruiter can scan the document quickly.\n\nYour profile should summarise the role you are targeting, the strongest relevant capabilities and the evidence that supports them. Avoid unsupported claims such as “excellent team player” or “dynamic professional”. A more useful statement identifies a field, a capability and context: for example, an administration applicant might describe experience maintaining accurate records, coordinating appointments and handling confidential information. The statement must reflect work you have actually done. If you are entering a field, include relevant study, volunteering, projects or transferable experience rather than inventing employment history.\n\nWork experience should normally use reverse chronological order, with the most recent role first. For each position, include the employer, job title and dates, then select duties and achievements that relate to the vacancy. A duty explains responsibility; an achievement explains what changed because of your work. Use a concise action-result structure: what you did, how you did it and the outcome. Quantify results only when you can substantiate the number. If the result was shared, describe your contribution accurately rather than claiming the whole team's work.\n\nEducation and training should be relevant and truthful. State the qualification, institution and completion status. Do not imply that a course is accredited or completed if it is not. Include software, languages, licences or professional memberships only when they are current and relevant. References can be supplied when requested; avoid publishing another person's private contact details without permission.\n\nBefore sending, check spelling, dates, contact details, consistent formatting and whether every claim can be explained at interview. Use a readable layout and a file format requested by the employer. A CV is not a biography: remove details that do not help assess suitability, and never include sensitive personal information simply because an old template asks for it."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Apply the method",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good building a clear, evidence-led cv must achieve and who will judge it."
+                  "title": "Read the vacancy first",
+                  "text": "Identify the role's main duties, essential criteria and language before choosing what to emphasise."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Choose a clear structure",
+                  "text": "Use consistent headings, reverse chronological experience and a readable layout suited to the role."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to cv structure, relevance and achievement statements; explain any trade-offs rather than hiding them."
+                  "title": "Write evidence-led entries",
+                  "text": "Describe responsibilities and achievements with accurate actions, context and outcomes."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Proof and verify",
+                  "text": "Check dates, contact details, claims, spelling and the requested file format before submission."
                 }
               ]
             },
@@ -381,69 +381,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For building a clear, evidence-led cv, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "A CV should make relevant evidence easy to find. It must never make experience, qualifications, dates or results appear stronger than the facts support."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Building a clear, evidence-led CV",
-              "intro": "Create a small piece of work that demonstrates cv structure, relevance and achievement statements in a realistic situation.",
+              "title": "Applied task: Build a targeted CV",
+              "intro": "Create a two-page maximum CV for a real or supplied entry-level vacancy, using only information you can substantiate.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Extract five important requirements from a vacancy and rank them by relevance.",
+                "Write a short profile that connects the target role to two evidenced capabilities.",
+                "Draft two experience or project entries using action, context and result; label team contributions accurately.",
+                "Check education status, dates, contact details, readability and every factual claim."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which part of the CV gives the clearest evidence of your suitability, and which claim would an interviewer reasonably ask you to explain?"
             },
             {
               "type": "check",
               "id": "m03-l01-c1",
               "kind": "single",
-              "prompt": "When applying building a clear, evidence-led cv, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Which CV achievement statement is strongest?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Responsible for many important tasks and always worked hard.",
+                "Helped the office.",
+                "Updated the appointment register each morning and checked entries against source documents, reducing avoidable scheduling errors during the placement.",
+                "I am the best administrator in the region."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "It identifies a specific action, context and quality outcome without making an unsupported superlative or inventing a number."
             }
           ]
         },
         {
           "id": "m03-l02",
-          "title": "Tailoring without exaggerating",
-          "minutes": 16,
+          "title": "Tailoring a CV without exaggerating",
+          "minutes": 19,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful tailoring without exaggerating begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Tailoring without exaggerating means selecting and explaining genuine evidence that is most relevant to a particular vacancy. It does not mean changing your history to match every requirement. Start by highlighting the essential criteria, key duties and recurring terms in the job advertisement. For each one, identify a real example from employment, study, volunteering or a project. If you cannot identify evidence, record a gap rather than copying the phrase into your CV as if you have the skill.\n\nA simple evidence matrix keeps the process honest. Use columns for the employer's requirement, your example, the result and the strength of the evidence. Strong evidence is specific and recent, and can be discussed or demonstrated. Partial evidence may show related experience but not the exact task. No evidence means you should not claim competence. You may still apply if the criterion is desirable or if you can explain a credible development plan; mandatory licences, registrations and legal requirements must not be misrepresented.\n\nTranslate experience into the employer's language without distorting it. A retail role may demonstrate cash handling, customer communication, stock control and working under pressure. A school project may demonstrate research, planning and presenting findings, but it should be labelled as a project rather than paid employment. If a vacancy asks for spreadsheet reporting and you have used spreadsheets in a course, state the task and level you completed. Do not imply advanced workplace experience when your evidence is introductory.\n\nPrioritise relevance over volume. A short CV with well-chosen examples is often easier to assess than a long list of unrelated duties. Reorder sections where appropriate, adapt the profile and select achievements that match the role. Keep job titles, dates, qualification names and employment status accurate. Never insert keywords invisibly, copy another applicant's claims or alter a document to imply a qualification you do not hold.\n\nUse a final consistency check: every claim should be traceable to an example, every number should have a source and every skill should be described at a level you can defend. Ask someone to compare the CV against the vacancy and identify where the evidence is unclear. Tailoring is successful when the employer can see the genuine connection between your experience and the role—not when the document simply repeats the advertisement."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Apply the method",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good building a clear, evidence-led cv must achieve and who will judge it."
+                  "title": "Extract the selection criteria",
+                  "text": "Separate essential requirements, desirable criteria and the main work outcomes."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Map evidence honestly",
+                  "text": "For every criterion, record a real example and rate it as strong, partial or missing."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to cv structure, relevance and achievement statements; explain any trade-offs rather than hiding them."
+                  "title": "Prioritise relevant content",
+                  "text": "Reorder genuine skills and achievements so the strongest role-related evidence is easy to find."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Audit every claim",
+                  "text": "Verify titles, dates, qualifications, numbers and skill levels before sending the tailored version."
                 }
               ]
             },
@@ -451,34 +452,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For building a clear, evidence-led cv, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Never claim a qualification, licence, result or level of experience you do not have. An honest skills gap is safer than a false claim that may be checked."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Building a clear, evidence-led CV",
-              "intro": "Create a small piece of work that demonstrates cv structure, relevance and achievement statements in a realistic situation.",
+              "title": "Applied task: Tailor one CV to two vacancies",
+              "intro": "Compare two related vacancies and produce a truthful version of your CV for one of them.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Create a requirement-to-evidence matrix for both vacancies.",
+                "Identify three strong examples, two partial matches and any mandatory requirement you do not meet.",
+                "Revise the profile and reorder relevant skills or achievements for the selected vacancy.",
+                "Highlight any wording that could overstate your responsibility or competence and correct it."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What did you change to improve relevance, and how did you ensure that the revised CV remained factually accurate?"
             },
             {
               "type": "check",
               "id": "m03-l02-c1",
               "kind": "single",
-              "prompt": "When applying building a clear, evidence-led cv, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A vacancy requests advanced spreadsheet reporting, but your only experience is a basic course exercise. What should you do?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "List advanced spreadsheet reporting as a proven skill to pass screening.",
+                "Describe the course exercise and your current level accurately, then identify how you could build further evidence.",
+                "Remove the qualification and claim workplace experience instead.",
+                "Copy the vacancy wording into your CV without explanation."
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A truthful description of the actual task and skill level preserves credibility while showing a development path."
             }
           ]
         }
@@ -487,45 +489,45 @@
     {
       "id": "m04",
       "title": "Applications and professional written communication",
-      "summary": "Apply cover letters and application questions and email etiquette, clarity and tone to a practical, evidence-led task.",
+      "summary": "Prepare targeted cover letters and application answers, then communicate clearly and professionally through workplace email.",
       "objectives": [
-        "Explain the principles of applications and professional written communication.",
-        "Apply cover letters and application questions to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Write concise cover letters that connect verified examples to employer requirements.",
+        "Answer behavioural and application questions directly using structured evidence such as STAR.",
+        "Apply professional email conventions, recipient discipline and privacy-aware attachment practices."
       ],
       "lessons": [
         {
           "id": "m04-l01",
-          "title": "Applications and professional written communication",
-          "minutes": 16,
+          "title": "Cover letters and application questions",
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful cover letters and application questions begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A cover letter should explain why you are applying and connect a small number of relevant examples to the employer's needs. It is not a second CV. Before writing, confirm the job title, reference number, employer name, submission method and any instructions about length or format. Address the named contact when the vacancy provides one; otherwise use a professional greeting that does not guess a person's identity.\n\nUse a clear structure. In the opening, identify the role and briefly state why it interests you. In the middle, select two or three requirements from the advertisement and explain how your evidence relates to them. Give a specific example rather than repeating adjectives from your CV. In the closing, express interest in discussing the application and thank the reader. Keep the letter concise, normally to one page, and remove generic paragraphs that could be sent unchanged to any employer.\n\nApplication questions often ask for evidence against a criterion. Read the wording carefully: “describe a time” asks for an example; “explain how” asks for a process; “what would you do” may ask for a reasoned response to a hypothetical situation. For behavioural examples, use the STAR structure: Situation, Task, Action and Result. Keep the focus on your own actions, while acknowledging teamwork where relevant. The result can be a completed task, improved accuracy, positive feedback or a lesson learned. Do not invent a dramatic outcome when the honest result was modest.\n\nAnswer the question directly and follow any word limit. Use plain language, define specialist terms when needed and avoid unsupported claims. If you lack direct experience, explain a related example and what you learned, rather than pretending to have performed the exact task. Check whether the employer requests separate answers, a supporting statement or a form; do not attach extra documents that were not requested.\n\nBefore submitting, compare the letter and answers with the CV. Dates, job titles, qualification status and examples must agree. Check the employer's name, vacancy reference, spelling, attachments and file names. Save a copy of the final application so you can prepare accurately if invited to interview."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Apply the method",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good applications and professional written communication must achieve and who will judge it."
+                  "title": "Decode the instructions",
+                  "text": "Confirm the role, reference, requested documents, word limits and submission route."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Select evidence",
+                  "text": "Choose two or three relevant examples that directly address the employer's requirements."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to cover letters and application questions; explain any trade-offs rather than hiding them."
+                  "title": "Draft with structure",
+                  "text": "Use a concise opening, evidence-led middle and professional closing; use STAR for behavioural questions."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Cross-check the application",
+                  "text": "Align facts with the CV and verify names, attachments, file formats and deadlines."
                 }
               ]
             },
@@ -533,69 +535,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For applications and professional written communication, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "A persuasive application is specific and consistent. Do not use a generic letter, invent experience or ignore the employer's stated instructions."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Applications and professional written communication",
-              "intro": "Create a small piece of work that demonstrates cover letters and application questions in a realistic situation.",
+              "title": "Applied task: Write a targeted cover letter and STAR response",
+              "intro": "Use a real or supplied vacancy to prepare a concise letter and one evidence-based application answer.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Record the employer, role title, vacancy reference and three priority criteria.",
+                "Write a one-page cover letter with a role-specific opening, two evidence examples and a professional close.",
+                "Answer one behavioural question using Situation, Task, Action and Result, staying within the stated word limit.",
+                "Compare all facts and examples against your CV and correct any inconsistency."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which example most directly answers the employer's requirement, and what would make its result clearer or more credible?"
             },
             {
               "type": "check",
               "id": "m04-l01-c1",
               "kind": "single",
-              "prompt": "When applying applications and professional written communication, which approach creates the strongest basis for a defensible result?",
+              "prompt": "An application asks, “Describe a time you resolved a difficult customer issue.” Which response best follows the request?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "I am an excellent communicator and always solve problems.",
+                "I enjoy helping people and would be suitable for the role.",
+                "Describe the situation, your responsibility, the actions you personally took and the result, including what you learned.",
+                "Repeat the job advertisement's customer-service requirements."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "The question requests a real behavioural example; STAR gives the reader context, your actions and the outcome."
             }
           ]
         },
         {
           "id": "m04-l02",
-          "title": "Email etiquette, clarity and tone",
-          "minutes": 16,
+          "title": "Email etiquette, clarity and professional tone",
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful email etiquette, clarity and tone begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Professional email is a work record as well as a communication channel. A useful message makes its purpose clear, gives the reader the information needed to act and uses a tone appropriate to the relationship. Begin with a specific subject line, such as “Application for Administrative Assistant – vacancy 1042” or “Request to confirm interview arrangements”. Avoid vague subjects such as “Hi” or “Important” because they make messages harder to find and prioritise.\n\nUse a suitable greeting and identify yourself when the recipient may not recognise your address. Put the main request or update near the beginning, then provide only the context needed to understand it. Use short paragraphs and bullets for several separate points. If you need a decision, state exactly what you need and by when. If you are replying to a question, answer it directly before adding background information.\n\nTone should be courteous, calm and precise. Avoid slang, sarcasm, unnecessary capital letters and emotional language, especially when dealing with a complaint or disagreement. Read the message as if you were the recipient. A sentence that feels neutral to the writer may sound abrupt without context. Replace “You failed to send this” with a factual statement such as “I have not yet received the document; could you confirm whether it has been sent?” Do not make promises or commitments on behalf of another person.\n\nUse To, Cc and Bcc carefully. Send the message to people who need to act; copy others only when they need visibility. Bcc can protect recipients' addresses in a group message, but should not be used to create misleading hidden conversations. Check recipient names and addresses before sending. Never forward confidential information or personal data to people who are not authorised to receive it.\n\nAttachments require special care. Mention the attachment in the message, use a clear file name and confirm that the correct version is attached. Check permissions on shared links and avoid sending passwords or sensitive identity information in an ordinary email. If a message contains personal or confidential information, use the organisation's approved secure channel and follow its retention and privacy rules.\n\nBefore sending, proofread the subject, greeting, names, dates, request, tone, recipients and attachments. If the issue is sensitive, urgent or likely to be misunderstood, consider whether a call or approved secure channel is more appropriate. A professional email should leave a clear record of what was communicated and what action is expected."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Apply the method",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good applications and professional written communication must achieve and who will judge it."
+                  "title": "Write a useful subject",
+                  "text": "State the topic and, where helpful, the role or reference number."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Lead with the purpose",
+                  "text": "Put the request, update or decision needed in the opening lines."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to cover letters and application questions; explain any trade-offs rather than hiding them."
+                  "title": "Protect recipients and information",
+                  "text": "Check To/Cc/Bcc, recipient permissions, attachments and secure-channel requirements."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Review before sending",
+                  "text": "Proofread names, tone, dates, links, files and the action or deadline requested."
                 }
               ]
             },
@@ -603,34 +606,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For applications and professional written communication, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Email is not automatically a secure channel. Follow workplace privacy rules and use approved systems for confidential or sensitive information."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Applications and professional written communication",
-              "intro": "Create a small piece of work that demonstrates cover letters and application questions in a realistic situation.",
+              "title": "Applied task: Improve a professional email",
+              "intro": "Rewrite a poorly structured workplace message as a clear, courteous email with a specific action request.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Create a subject line that identifies the topic and reference.",
+                "Write a greeting and opening sentence that states the purpose.",
+                "Organise the facts, request and deadline into short paragraphs or bullets.",
+                "Check recipient roles, tone, privacy, attachment names and whether a secure channel is required."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What did you change to make the message easier to understand and safer to send?"
             },
             {
               "type": "check",
               "id": "m04-l02-c1",
               "kind": "single",
-              "prompt": "When applying applications and professional written communication, which approach creates the strongest basis for a defensible result?",
+              "prompt": "You need to send a document containing confidential client information to a colleague. What is the best approach?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Send it to a personal email account so it is easy to access.",
+                "Copy the whole team so everyone has a record.",
+                "Use the organisation's approved secure channel and verify that the colleague is authorised to receive it.",
+                "Put the information in the subject line so it is not missed."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Confidential information should be shared only with authorised recipients through the organisation's approved secure process."
             }
           ]
         }
