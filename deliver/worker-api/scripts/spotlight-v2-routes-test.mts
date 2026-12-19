@@ -267,7 +267,7 @@ await test("public profile DTO sanitizes legacy website URLs before returning th
   const profileResponse = await pub("GET", "profile/studio-" + n);
   assert.equal(profileResponse.status, 200);
   assert.equal((await j(profileResponse)).profile.website_url, null, "profile API must omit unsafe legacy website destinations");
-  const directoryResponse = await pub("GET", "directory");
+  const directoryResponse = await pub("GET", "");
   assert.equal(directoryResponse.status, 200);
   const listed = await j(directoryResponse);
   assert.equal(listed.profiles.find((profile: any) => profile.id === id)?.website_url, null, "directory API must use the same safe public DTO");
