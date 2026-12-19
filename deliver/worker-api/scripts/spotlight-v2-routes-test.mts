@@ -264,6 +264,22 @@ await test("deleting a profile keeps images referenced by the weekly archive and
   assert.equal(row.profile_id, null); assert.equal(row.display_name, "Studio " + Number(BigInt("0x" + winner)));
 });
 
+await test("deleting a profile removes images referenced only by a private weekly draft", async () => {
+  const winner = addProfile();
+  const mainKey = `spotlight/${winner}/${"f".repeat(16)}`;
+  db.raw.prepare("UPDATE spotlight_profiles SET image_key=?,image_size=4,image_content_type='image/png' WHERE id=?").run(mainKey, winner);
+  bucket.objects.set(mainKey, 4);
+  const created = await j(await admin("POST", "weekly", { week_start: addWeeks(weekStartDate(t0), 3), profile_id: winner }));
+  const deleted = await admin("DELETE", "profile/" + winner);
+  assert.equal(deleted.status, 200);
+  assert.equal(bucket.objects.has(mainKey), false, "a private draft must not keep its source image in R2");
+  const row = db.raw.prepare("SELECT profile_id,status,main_image_key FROM spotlight_weekly WHERE id=?").get(created.feature.id) as any;
+  assert.equal(row.profile_id, null, "deleting the source profile preserves the weekly draft row without its foreign key");
+  assert.equal(row.status, "draft");
+  assert.equal(row.main_image_key, mainKey, "the private snapshot remains an admin record, not a public image");
+  assert.equal(await pub("GET", `weekly/image/${created.feature.slug}/main`).then(response => response.status), 404);
+});
+
 await test("public profile DTO sanitizes legacy website URLs before returning them", async () => {
   const base = {
     id: "a".repeat(20), slug: "safe-profile", display_name: "Safe Profile",
