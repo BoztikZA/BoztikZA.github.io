@@ -330,7 +330,7 @@ for (const slug of slugs) {
     const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
     assert.ok(jaccard(texts[0], texts[1]) < 0.72, "password and MFA lessons must teach distinct concepts");
     const password = norm(texts[0]);
-    for (const term of ["15 characters", "single factor", "multi factor authentication", "eight", "composition rules", "routine forced password changes", "public examples"]) {
+    for (const term of ["15 characters", "single factor", "multi factor authentication", "eight", "composition rules", "routine password changes", "public examples"]) {
       assert.ok(password.includes(norm(term)), `m02-l01 must teach current password guidance: ${term}`);
     }
     const mfa = norm(texts[1]);
