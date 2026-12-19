@@ -52,11 +52,11 @@ Spotlight already supplied static directory context, review information, a usefu
 | `npm run test:spotlight` | Passed: Spotlight regression suite |
 | Static checks | Passed: no `Learn` link targets `guides.html`; required noindex Discover paths are absent from `sitemap.xml`; every sitemap page has exactly one H1; `git diff --check` passed |
 
-The Discover and Spotlight suites intentionally print simulated storage-error messages while testing recovery paths; their commands exited successfully.
+The automated suites validate existing fallback/error handling and static output. They do not directly simulate a stalled request reaching the new ten-second client-side timeout. The Discover and Spotlight suites intentionally print simulated storage-error messages while testing recovery paths; their commands exited successfully.
 
 ## Remaining problems and risks
 
-- Browser/mobile testing and a live API outage simulation were not run. The timeout behaviour is source- and test-suite-validated, not manually browser-verified.
+- Browser/mobile testing and an end-to-end stalled-request simulation were not run. The ten-second timeout was not directly simulated; its source wiring was inspected, while existing automated tests validate the fallback/error paths used after a failed request.
 - A live crawl of every sitemap URL, canonical and robots response was not run in this local implementation. Production availability and Search Console indexing remain unverified.
 - Spotlight’s real-world directory value still depends on having enough approved, useful live profiles; this cannot be solved truthfully with static code.
 - A ten-second timeout may show a retry state on an unusually slow connection. It prevents indefinite loading and leaves the existing retry path available.
