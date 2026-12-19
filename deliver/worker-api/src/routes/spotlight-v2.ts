@@ -39,7 +39,8 @@ export async function handleSpotlightV2Public(request: Request, seg: string[], e
     const placeholders = slots.map(() => "?").join(",");
     // Recheck listing expiry when hydrating the public response. A listing can expire
     // between activeFeatured() and this query, so the second read must enforce it too.
-    const rows = await env.DB.prepare(`SELECT * FROM spotlight_profiles
+    const rows = await env.DB.prepare(`SELECT id,slug,display_name,tagline,description,category,website_url,social_links,download_links,
+      song_metadata,video_metadata,image_key,status,featured_until,created_at FROM spotlight_profiles
       WHERE id IN (${placeholders}) AND status='published'
         AND (listing_expires_at IS NULL OR listing_expires_at>?)`)
       .bind(...slots.map(s => s.id), nowSec()).all<any>();
