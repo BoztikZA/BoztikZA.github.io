@@ -179,7 +179,7 @@ for (const slug of slugs) {
       }
     }
     const required = [
-      ["founder readiness", "available weekly hours", "startup cash", "maximum affordable experiment"],
+      ["founder readiness", "weekly hours available", "starting capital", "maximum affordable experiment"],
       ["assumption register", "impact", "uncertainty", "success threshold", "paid trial"],
       ["customer problem", "workarounds", "direct competitors", "doing nothing", "opportunity statement"],
       ["opportunity scoring", "willingness to pay", "evidence", "legal", "ethical"],
