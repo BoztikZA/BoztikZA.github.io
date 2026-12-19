@@ -19,7 +19,7 @@ The homepage platform introduction now states, in one concise paragraph, that Bo
 
 ### Discover usefulness and failure states
 
-Discover retains its static editorial guidance, official-source links, verification labels and static software library. Its existing single public API request now has a ten-second timeout. A failed or timed-out request follows the existing truthful fallback path instead of leaving a loading message indefinitely. Free Games continues to direct visitors to the official Epic and Steam pages; other feeds direct visitors back to the curated Discover overview. No request, listing, offer, source or backend logic was added.
+Discover retains its static editorial guidance, official-source links, verification labels and static software library. Its existing single public API request now has a ten-second timeout that remains active through both response-header receipt and JSON-body parsing. A failed or timed-out request follows the existing truthful fallback path instead of leaving a loading message indefinitely. Free Games continues to direct visitors to the official Epic and Steam pages; other feeds direct visitors back to the curated Discover overview. No request, listing, offer, source or backend logic was added.
 
 ### Discover indexability
 
@@ -52,7 +52,7 @@ Spotlight already supplied static directory context, review information, a usefu
 | `npm run test:spotlight` | Passed: Spotlight regression suite |
 | Static checks | Passed: no `Learn` link targets `guides.html`; required noindex Discover paths are absent from `sitemap.xml`; every sitemap page has exactly one H1; `git diff --check` passed |
 
-The automated suites validate existing fallback/error handling and static output. They do not directly simulate a stalled request reaching the new ten-second client-side timeout. The Discover and Spotlight suites intentionally print simulated storage-error messages while testing recovery paths; their commands exited successfully.
+The automated suites validate existing fallback/error handling and static output. The follow-up timeout correction keeps the deadline active until JSON parsing completes; a dedicated browser-level simulation of a stalled response body has not yet been run. The Discover and Spotlight suites intentionally print simulated storage-error messages while testing recovery paths; their commands exited successfully.
 
 ## Remaining problems and risks
 
@@ -70,4 +70,4 @@ The automated suites validate existing fallback/error handling and static output
 
 ## Commit
 
-The implementation is committed locally on this branch; the commit hash is reported in the handoff. The audit input is excluded from the commit.
+The implementation is committed on the separate GitHub branch; the audit input is excluded from the commit. Follow-up timeout correction: `1b9ce4c` (pending CI at the time of this report update).
