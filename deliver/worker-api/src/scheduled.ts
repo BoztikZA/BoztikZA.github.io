@@ -84,6 +84,7 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
         env.DB.prepare("DELETE FROM spotlight_events WHERE created_at < ?").bind(cutoff),
         env.DB.prepare("DELETE FROM spotlight_visitors WHERE created_at < ?").bind(cutoff),
         env.DB.prepare("DELETE FROM spotlight_impressions WHERE created_at < ?").bind(cutoff),
+        env.DB.prepare("DELETE FROM spotlight_weekly_events WHERE created_at < ?").bind(cutoff),
         env.DB.prepare("DELETE FROM spotlight_submission_limits WHERE window_start < ?").bind(submissionLimitCutoff)
       ]);
     } catch (error) { console.error("hourly idempotency retention failed", error); }
