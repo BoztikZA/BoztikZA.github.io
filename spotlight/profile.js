@@ -163,19 +163,55 @@ function bindShare(profile) {
   });
 }
 
+const PROFILE_REQUEST_TIMEOUT_MS = 10000;
+
+function showProfileError(message, retryable = true) {
+  host.innerHTML = `<div class="sp-empty" role="alert"><h2>We couldn’t load that profile.</h2><p>${esc(message)}</p>${
+    retryable
+      ? '<button class="sp-button sp-button-primary" type="button" data-profile-retry>Try again</button>'
+      : '<a class="sp-button sp-button-primary" href="./">Return to Spotlight</a>'
+  }</div>`;
+  host.querySelector("[data-profile-retry]")?.addEventListener("click", load, { once: true });
+}
+
 async function load() {
-  if (!slug) {
-    host.textContent = "Profile not found.";
+  if (!slug || !/^[a-z0-9-]{3,120}$/.test(slug)) {
+    showProfileError("That profile link is invalid or incomplete.", false);
     return;
   }
 
-  try {
-    const response = await fetch(API + "/profile/" + encodeURIComponent(slug));
-    const data = await response.json();
-    if (!response.ok || !data.profile) throw new Error("This profile could not be found.");
+  host.innerHTML = '<p class="sp-loading" role="status">Loading this profile…</p>';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), PROFILE_REQUEST_TIMEOUT_MS);
 
-    const profile = data.profile;
-        const initials = profile.display_name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  try {
+    const response = await fetch(API + "/profile/" + encodeURIComponent(slug), {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      credentials: "omit",
+      signal: controller.signal
+    });
+    if (response.status === 404) {
+      showProfileError("It may have been removed or is no longer published.", false);
+      return;
+    }
+    if (!response.ok) throw new Error("Spotlight is temporarily unavailable.");
+
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("Spotlight returned an unreadable profile response.");
+    }
+    const profile = data?.profile;
+    if (!data || data.ok !== true || !profile || typeof profile !== "object" || Array.isArray(profile)
+      || typeof profile.id !== "string" || !/^[a-f0-9]{20}$/i.test(profile.id)
+      || typeof profile.slug !== "string" || profile.slug !== slug
+      || typeof profile.display_name !== "string" || !profile.display_name.trim()) {
+      throw new Error("Spotlight returned an invalid profile response.");
+    }
+
+    const initials = profile.display_name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
     const images = profileImages(profile);
     const mainImage = images[0]?.url || "";
     let websiteUrl = "";
@@ -255,8 +291,13 @@ async function load() {
     host.querySelectorAll("[data-outbound]").forEach(link => {
       link.addEventListener("click", () => event(profile.id, "click", describeClick(link, profile)));
     });
-  } catch {
-    host.innerHTML = '<div class="sp-empty"><h2>We couldn’t find that profile.</h2><p>It may have been removed or is no longer published.</p><a class="sp-button sp-button-primary" href="./">Return to Spotlight</a></div>';
+  } catch (error) {
+    const message = error?.name === "AbortError"
+      ? "The request took too long. Check your connection and try again."
+      : "Spotlight is temporarily unavailable. Please try again in a moment.";
+    showProfileError(message, true);
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
