@@ -951,45 +951,45 @@
     {
       "id": "m07",
       "title": "Workplace communication and collaboration",
-      "summary": "Apply meetings, updates, feedback and active listening and working across roles and resolving friction to a practical, evidence-led task.",
+      "summary": "Run effective meetings, write useful status updates, give and receive actionable feedback, and coordinate work across roles with clear ownership and respectful conflict resolution.",
       "objectives": [
-        "Explain the principles of workplace communication and collaboration.",
-        "Apply meetings, updates, feedback and active listening to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Prepare meetings with a clear purpose, agenda, participation plan and recorded decisions.",
+        "Write concise status updates that distinguish completed work, risks, blockers, owners and next actions.",
+        "Coordinate responsibilities across roles, use constructive feedback and resolve disagreements through evidence and agreed escalation."
       ],
       "lessons": [
         {
           "id": "m07-l01",
-          "title": "Workplace communication and collaboration",
-          "minutes": 16,
+          "title": "Running meetings and communicating progress",
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful meetings, updates, feedback and active listening begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Workplace communication is effective when it helps people make decisions, coordinate action and understand what is expected. A meeting is not automatically useful because several people attend. Before scheduling one, define the decision or outcome required, identify who needs to contribute and consider whether an email, shared document or short conversation would be more efficient. Invite only people whose knowledge or authority is relevant, and provide enough context for them to prepare.\n\nA focused agenda gives the meeting structure. State the purpose, list topics in priority order, allocate realistic time and identify whether each item is for information, discussion or a decision. Share relevant documents in advance and make clear what participants should review. During the meeting, keep discussion connected to the agenda, invite quieter contributors and distinguish facts from assumptions. If a topic needs more investigation, assign an owner and take it out of the live discussion rather than allowing it to consume the entire session.\n\nThe meeting record should capture decisions, actions, owners and due dates. An action such as “improve the process” is too vague to track. “Thandi will compare the two supplier quotations and circulate a recommendation by Thursday” identifies responsibility and a verifiable deliverable. Record unresolved questions and dependencies as well. Distribute notes promptly, correct misunderstandings and follow up when an agreed action is at risk.\n\nWritten status updates should make progress easy to scan. A useful format covers the objective, work completed, next milestone, current risk or blocker, decision required and named owner. Be specific about dates and impact. “The report is delayed” gives little information; “the report is one day behind because the source file is incomplete; the data owner has been asked to provide the missing fields by 14:00” gives colleagues a basis for action. Do not hide bad news or describe planned work as completed.\n\nChoose the channel according to urgency, sensitivity and the need for a durable record. A routine update may belong in a project channel; a sensitive performance matter should use an appropriate private channel. Confirm important verbal decisions in writing where a shared record is needed. Communication is complete only when the recipient understands the message and the next step, so invite questions and check for agreement rather than assuming that sending a message means it has been understood."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Prepare and communicate clearly",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good workplace communication and collaboration must achieve and who will judge it."
+                  "title": "Define the outcome",
+                  "text": "State the decision or coordination result required and decide whether a meeting is necessary."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Prepare participants",
+                  "text": "Set an agenda, invite relevant contributors and share the information they need beforehand."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to meetings, updates, feedback and active listening; explain any trade-offs rather than hiding them."
+                  "title": "Record decisions",
+                  "text": "Capture the decision, action, accountable owner, due date and unresolved dependency."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Send a useful update",
+                  "text": "Summarise progress, next milestone, risks and decisions required in a concise written record."
                 }
               ]
             },
@@ -997,69 +997,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For workplace communication and collaboration, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "A meeting record is an operational control: every action needs a clear owner, a deliverable and a due date."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Workplace communication and collaboration",
-              "intro": "Create a small piece of work that demonstrates meetings, updates, feedback and active listening in a realistic situation.",
+              "title": "Applied task: Run a short project meeting",
+              "intro": "Use a realistic shared task to practise agenda design, decision recording and progress communication.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose a small project with at least three contributors and write a one-sentence meeting purpose.",
+                "Create a 20-minute agenda with three items, identifying which item needs a decision.",
+                "Write minutes containing two decisions and at least three actions with owners and due dates.",
+                "Draft a status update that reports progress, one blocker, its impact and the next action."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Could someone who missed the meeting understand what was decided and what they must do next?"
             },
             {
               "type": "check",
               "id": "m07-l01-c1",
               "kind": "single",
-              "prompt": "When applying workplace communication and collaboration, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A project update says only, “Work is progressing and we hope to finish soon.” What is the most useful improvement?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Add more positive language so the team remains motivated.",
+                "State completed work, the next milestone, any blocker, its impact and the person responsible for resolving it.",
+                "Send the same message more frequently without adding detail.",
+                "Wait until the deadline has passed before reporting a risk."
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A useful update gives the team verifiable progress, a forward milestone and enough information to act on risks or blockers."
             }
           ]
         },
         {
           "id": "m07-l02",
-          "title": "Working across roles and resolving friction",
-          "minutes": 16,
+          "title": "Working across roles and resolving workplace friction",
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful working across roles and resolving friction begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Most workplace outcomes depend on people with different responsibilities coordinating their work. A handover can fail when one person assumes another has accepted a task, when ownership is unclear or when important context is missing. At the start of shared work, agree the outcome, scope, responsibilities, dependencies and decision authority. A simple responsibility map can distinguish who performs the work, who is accountable for the result, who must be consulted and who needs updates. Avoid assigning shared accountability so broadly that no one knows who must act.\n\nMake dependencies visible. If one team cannot begin until another supplies information, name the information, its owner and the date it is needed. Agree how changes will be communicated and where the current version of a document or task record will be kept. Use a clear handover that states the status, work completed, outstanding items, risks, relevant contacts and next deadline. Confirm that the receiving person has accepted the handover; sending a message alone does not prove that responsibility has transferred.\n\nDisagreement is not always misconduct. People may have different priorities, technical views or interpretations of a brief. Address the work issue early and respectfully. Describe the observable situation, explain its impact and ask for the other person's perspective. For example: “The revised figures arrived after the agreed cut-off, so the report could not be checked before submission. What caused the delay, and how can we protect the next deadline?” This is more productive than labelling a colleague careless or assigning motives without evidence.\n\nSeparate positions from underlying interests. One person may want an early draft because they need time for review; another may resist because the source data is not reliable. A shared solution might be to issue a clearly marked provisional draft while keeping final approval dependent on verified figures. Agree the action, owner and review date, then record it. Feedback should be specific, timely and focused on behaviour or work, not personal worth. When receiving feedback, ask for an example, clarify the expected standard and agree what improvement would look like.\n\nEscalate when the issue cannot be resolved at the appropriate level, repeatedly threatens delivery, involves harassment or discrimination, creates a safety or legal concern, or exceeds your authority. Follow the organisation's policy and use the correct manager, HR, compliance or safety channel. Keep factual notes and protect confidential information. Do not retaliate, gossip or promise secrecy where formal reporting duties may apply. Good collaboration does not mean avoiding difficult conversations; it means resolving them fairly, proportionately and with clear accountability."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Coordinate work across roles",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good workplace communication and collaboration must achieve and who will judge it."
+                  "title": "Map responsibilities",
+                  "text": "Agree who does the work, who is accountable, who must be consulted and who needs updates."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Make dependencies explicit",
+                  "text": "Name required inputs, owners, handover dates and the location of the current working record."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to meetings, updates, feedback and active listening; explain any trade-offs rather than hiding them."
+                  "title": "Discuss friction constructively",
+                  "text": "Describe observable facts and impact, listen to the other perspective and agree a practical action."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Escalate appropriately",
+                  "text": "Use formal channels for unresolved, repeated, unsafe or policy-sensitive issues and keep factual records."
                 }
               ]
             },
@@ -1067,34 +1068,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For workplace communication and collaboration, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "Challenge the work or behaviour with evidence; do not turn a disagreement about a task into a judgement about a person's character."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Workplace communication and collaboration",
-              "intro": "Create a small piece of work that demonstrates meetings, updates, feedback and active listening in a realistic situation.",
+              "title": "Applied task: Resolve a cross-team handover problem",
+              "intro": "Build a responsibility and resolution plan for a task that depends on more than one role.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Describe a shared task and list three roles, their responsibilities and one dependency between them.",
+                "Create a handover note showing completed work, outstanding items, risks, owner and due date.",
+                "Write a respectful message that describes a missed dependency, its impact and a question to understand the cause.",
+                "Set out when the issue should be escalated and which organisational channel would be appropriate."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What would make the handover accepted and actionable rather than simply sent?"
             },
             {
               "type": "check",
               "id": "m07-l02-c1",
               "kind": "single",
-              "prompt": "When applying workplace communication and collaboration, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Two teams disagree about a deadline because one needs verified data and the other needs an early draft. What is the best first response?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Choose the louder team's deadline and tell the other team to comply.",
+                "Record the disagreement as misconduct and immediately bypass both managers.",
+                "Clarify each team's need, agree whether a labelled provisional draft is useful, and record the owner and approval condition.",
+                "Send an unfinished document without explaining its limitations."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Understanding the underlying interests can produce a workable compromise while keeping verification and approval controls intact."
             }
           ]
         }
@@ -1103,45 +1105,45 @@
     {
       "id": "m08",
       "title": "Professional conduct, ethics and responsibility",
-      "summary": "Apply reliability, boundaries, confidentiality and integrity and digital professionalism and responsible ai use to a practical, evidence-led task.",
+      "summary": "Apply professional reliability, accountability, boundaries and ethical judgement; protect confidential information, manage conflicts of interest and use digital tools and AI transparently and safely.",
       "objectives": [
-        "Explain the principles of professional conduct, ethics and responsibility.",
-        "Apply reliability, boundaries, confidentiality and integrity to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Demonstrate reliability through ownership, accurate records, appropriate boundaries and timely escalation.",
+        "Apply confidentiality, privacy, integrity and conflict-of-interest principles to realistic workplace decisions.",
+        "Assess digital and AI-assisted work for accuracy, bias, privacy, permissions and disclosure before use."
       ],
       "lessons": [
         {
           "id": "m08-l01",
-          "title": "Professional conduct, ethics and responsibility",
-          "minutes": 16,
+          "title": "Professional conduct, ethics and accountability",
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful reliability, boundaries, confidentiality and integrity begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Professional conduct is demonstrated through repeated decisions, not through a job title or a statement that you are trustworthy. Reliability means arriving prepared, meeting agreed commitments, keeping accurate records and warning the right person when a deadline or standard is at risk. If you make a mistake, report it promptly, explain what is known, take reasonable steps to limit the impact and help prevent a recurrence. Concealing an error can turn a manageable problem into a larger operational, financial or safety issue.\n\nIntegrity requires honesty in records, claims and decisions. Do not alter figures to make performance look better, claim credit for another person's work, backdate an approval or describe an uncompleted task as finished. If information is uncertain, label it and identify what must be checked. Keep a clear distinction between fact, estimate and opinion. Follow authorised procedures for approvals and expenditure; a colleague's informal request does not automatically give you authority to bypass a control.\n\nProfessional boundaries protect both people and the organisation. Treat colleagues, customers and service users respectfully, avoid discriminatory or humiliating behaviour and do not use your position to seek personal favours. Be careful about accepting gifts, hospitality or benefits from suppliers, applicants or people affected by your decisions. A benefit may create an actual, potential or perceived conflict of interest even when you believe you can remain impartial. Disclose relevant relationships or interests through the prescribed process and follow instructions about recusal or independent review.\n\nConfidentiality means accessing and sharing information only for a legitimate work purpose and through an authorised channel. Do not discuss sensitive cases in public spaces, leave documents visible or send records to a personal email account for convenience. Check the recipient before sharing, use approved storage and apply the organisation's retention and disposal rules. In South Africa, personal information must be handled in line with applicable privacy requirements, including POPIA where it applies. If information is sent to the wrong person or exposed, report the incident through the approved process rather than trying to hide or quietly delete evidence.\n\nEthical decisions can involve competing duties. Use a structured check: identify who may be affected, establish the facts, review the relevant policy or law, consider fairness and foreseeable harm, identify your authority and seek advice when needed. Record the reasoning and decision through the proper channel. If you witness harassment, discrimination, fraud, unsafe practice or serious misconduct, use the organisation's reporting route. Do not investigate beyond your role or promise absolute confidentiality. Ethical professionalism is accountable, proportionate and willing to raise concerns when doing nothing would expose others to harm."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Apply professional accountability",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good professional conduct, ethics and responsibility must achieve and who will judge it."
+                  "title": "Own commitments",
+                  "text": "Confirm expectations, track deadlines and warn the relevant person early when delivery is at risk."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Keep records honest",
+                  "text": "Separate facts from estimates, correct errors transparently and never falsify approvals or results."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to reliability, boundaries, confidentiality and integrity; explain any trade-offs rather than hiding them."
+                  "title": "Check boundaries and interests",
+                  "text": "Disclose gifts, relationships or benefits that could affect—or appear to affect—impartial judgement."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Protect and report",
+                  "text": "Use authorised channels for confidential information and report incidents or serious concerns through policy."
                 }
               ]
             },
@@ -1149,69 +1151,70 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For professional conduct, ethics and responsibility, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "When a decision could affect someone else's rights, safety or access to a service, pause and check your authority, policy and evidence before acting."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Professional conduct, ethics and responsibility",
-              "intro": "Create a small piece of work that demonstrates reliability, boundaries, confidentiality and integrity in a realistic situation.",
+              "title": "Applied task: Work through an ethical decision",
+              "intro": "Use a realistic workplace scenario to document a fair, accountable response.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose a scenario involving a possible conflict of interest, confidential information or an error in a work record.",
+                "List the known facts, affected people, relevant policy questions and information that is still missing.",
+                "Identify your authority, the person or channel from whom you would seek guidance and any immediate harm-reduction step.",
+                "Write a short decision record that explains the action, reason, disclosure or escalation and follow-up."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which part of the decision required you to pause, disclose an interest or seek authority rather than act alone?"
             },
             {
               "type": "check",
               "id": "m08-l01-c1",
               "kind": "single",
-              "prompt": "When applying professional conduct, ethics and responsibility, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A supplier offers you a personal benefit while you are helping evaluate their quotation. What is the most appropriate response?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Accept it if you believe it will not change your judgement.",
+                "Keep it private because the quotation is not yet approved.",
+                "Disclose the offer through the required process and follow instructions about participation in the evaluation.",
+                "Ask the supplier to provide the benefit after the evaluation instead."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Disclosure allows the organisation to assess an actual, potential or perceived conflict and protect the fairness of the decision."
             }
           ]
         },
         {
           "id": "m08-l02",
           "title": "Digital professionalism and responsible AI use",
-          "minutes": 16,
+          "minutes": 20,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful digital professionalism and responsible ai use begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Digital professionalism applies the same standards of accuracy, respect, confidentiality and accountability to online work as to face-to-face conduct. Use organisation-approved accounts, devices, storage and collaboration tools for work information. Strong, unique passwords and multi-factor authentication reduce account risk, while screen locks, software updates and careful link handling reduce common exposure. Do not share credentials or approve an unexpected sign-in request simply because it appears to come from a colleague.\n\nBefore posting or forwarding material, consider the audience, permanence and possible impact. A private message can be copied; a deleted post may already have been saved. Do not publish internal documents, personal information, screenshots of customer records or identifiable workplace incidents without a lawful basis and appropriate authorisation. Keep personal opinions distinct from official organisational statements, and do not imply that you speak on behalf of an employer unless that responsibility has been assigned. Professional disagreement online should address the issue without harassment, threats or disclosure of private details.\n\nArtificial intelligence tools can help draft, summarise, classify or generate ideas, but their output is not automatically accurate, fair or safe. Never enter personal, confidential, commercially sensitive or restricted workplace information into a public AI service unless the organisation has explicitly approved that tool and use case. Check the tool's data-handling terms and your employer's policy; do not assume that a prompt is private or that submitted material can be fully removed later.\n\nTreat AI output as a draft requiring human review. Verify factual claims against authoritative sources, check calculations independently, inspect citations and confirm that references actually support the statements. Look for fabricated details, outdated guidance, stereotypes, missing context and language that could unfairly disadvantage a person or group. For decisions affecting recruitment, performance, access to services or other important interests, follow applicable policy and legal requirements; do not delegate judgement to an automated score without authorised safeguards and meaningful human oversight.\n\nRespect copyright, licences and attribution. Generated text or images may resemble existing work, contain errors or include material you do not have permission to use. Check the rights attached to source assets and the intended output, and disclose AI assistance when policy, a client agreement, assessment rules or the audience requires it. Keep a record of the tool, purpose, important prompts or edits and the checks performed when the work needs an audit trail.\n\nUse AI where it adds value and where the risks can be controlled. A low-risk first draft may be suitable after policy checks; sensitive case decisions or unverified advice may not be. If you discover that an AI-assisted output contains inaccurate or harmful information, stop its distribution, correct the record and notify the appropriate owner. The accountable person remains responsible for the final work, even when a tool produced part of it."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Use digital tools responsibly",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good professional conduct, ethics and responsibility must achieve and who will judge it."
+                  "title": "Check the tool and data",
+                  "text": "Use only approved services and never submit restricted information without explicit authorisation."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Define a suitable task",
+                  "text": "Choose a low-risk purpose and retain human responsibility for the final decision."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to reliability, boundaries, confidentiality and integrity; explain any trade-offs rather than hiding them."
+                  "title": "Verify the output",
+                  "text": "Check facts, calculations, sources, bias, context, permissions and suitability for the audience."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Document and disclose",
+                  "text": "Record material checks and disclose AI assistance when policy, agreement or audience expectations require it."
                 }
               ]
             },
@@ -1219,34 +1222,35 @@
               "type": "callout",
               "tone": "key",
               "title": "Professional standard",
-              "text": "For professional conduct, ethics and responsibility, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "text": "AI can assist with a task; it does not take responsibility for the accuracy, legality or consequences of the work you submit."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Professional conduct, ethics and responsibility",
-              "intro": "Create a small piece of work that demonstrates reliability, boundaries, confidentiality and integrity in a realistic situation.",
+              "title": "Applied task: Review an AI-assisted workplace draft",
+              "intro": "Create a review checklist that would prevent unsafe or misleading AI-assisted work from being shared.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose a low-risk draft task and identify what information must not be entered into an unapproved AI tool.",
+                "List five factual or quality checks, including source verification, calculations, bias and missing context.",
+                "Identify any copyright, licence, attribution or disclosure requirement relevant to the output.",
+                "Write a sign-off note naming the human reviewer, changes made and any remaining limitation or escalation."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which risk could not be solved by simply proofreading the AI output, and what additional control would be needed?"
             },
             {
               "type": "check",
               "id": "m08-l02-c1",
               "kind": "single",
-              "prompt": "When applying professional conduct, ethics and responsibility, which approach creates the strongest basis for a defensible result?",
+              "prompt": "An AI assistant produces a polished summary using confidential client records. What should the employee do before using it?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Use it because the writing is clear and the tool produced it quickly.",
+                "Paste the summary into a public document so colleagues can check it.",
+                "Confirm the tool and use case are authorised, protect the data, and verify the summary against approved source records before any permitted use.",
+                "Assume the summary is correct because it was generated from detailed records."
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A polished result does not remove privacy, authorisation or accuracy obligations. Approved handling and independent verification are essential."
             }
           ]
         }
