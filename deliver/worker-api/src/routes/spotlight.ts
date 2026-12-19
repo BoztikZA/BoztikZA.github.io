@@ -585,10 +585,12 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       if ((insert.meta.changes || 0) > 0) {
         // A destination that really exists on the profile decides the click type; unknown keys are ignored.
         const link = type === "click" && linkKey && validLinkKey(linkKey, profile) ? linkKey : "";
-        if (link) target = linkTarget(link);
+        // Never trust the client-supplied target for analytics attribution. Only a validated destination key
+        // that exists on this profile may determine the website/social/media breakdown.
+        const attributedTarget = link ? linkTarget(link) : "";
         await env.DB.prepare(`INSERT INTO spotlight_daily_metrics(profile_id,day,${type === "view" ? "views" : "outbound_clicks"}) VALUES(?,?,1) ON CONFLICT(profile_id,day) DO UPDATE SET ${type === "view" ? "views" : "outbound_clicks"}=${type === "view" ? "views" : "outbound_clicks"}+1`).bind(profileId,d).run();
-        if (type === "click" && target && target !== "other") {
-          const column = target === "website" ? "website_clicks" : target === "social" ? "social_clicks" : "media_clicks";
+        if (type === "click" && attributedTarget && attributedTarget !== "other") {
+          const column = attributedTarget === "website" ? "website_clicks" : attributedTarget === "social" ? "social_clicks" : "media_clicks";
           await env.DB.prepare(`UPDATE spotlight_daily_metrics SET ${column}=${column}+1 WHERE profile_id=? AND day=?`).bind(profileId,d).run();
         }
         if (link) await recordLinkClick(env, profileId, d, link);
