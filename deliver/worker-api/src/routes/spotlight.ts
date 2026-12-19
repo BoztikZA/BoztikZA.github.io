@@ -15,6 +15,7 @@ import { reportCsv, spotlightReport } from "../lib/spotlight-report";
 import { renderReportPdf } from "../lib/spotlight-report-pdf";
 import { checkedDownloadLinks, normalizeDownloadLinks } from "../lib/spotlight-downloads";
 import { publicSpotlightSocialLinks as publicSocialLinks, safeSpotlightSocialUrl as safeSocialUrl, safeSpotlightWebsiteUrl as safeWebsiteUrl } from "../lib/spotlight-url-safety";
+export { safeSocialUrl };
 import { reserveUpload, claimUpload, commitUpload, getPendingUpload, holdStoredUploadReservation, releaseReservation, releaseStoredPending, markUncertain, reconcileStorage } from "../lib/storage";
 import { EDITORIAL_SLOT, checkedEditorialStory, isEditorialCategory } from "../lib/spotlight-editorial";
 import { weeklyProtectedKeys } from "../lib/spotlight-retention";
