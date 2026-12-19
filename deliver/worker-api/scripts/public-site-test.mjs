@@ -106,8 +106,8 @@ test("guide further-reading sources are relevant to each article", () => {
     assert.doesNotMatch(read(page), /creating-editing-patterns\.html/, page + ": logo guide must not link to unrelated Illustrator pattern documentation");
   }
   assert.match(read("guide-photo-colour-management.html"), /color-management-in-photoshop\.html/);
-  assert.match(read("guide-prepare-photos-for-print.html"), /print-with-color-management\\.html/);
-  assert.match(read("guide-sharpening-and-noise-reduction.html"), /reduce-image-noise-and-jpeg-artifacts\\.html/);
+  assert.match(read("guide-prepare-photos-for-print.html"), /print-with-color-management\.html/);
+  assert.match(read("guide-sharpening-and-noise-reduction.html"), /reduce-image-noise-and-jpeg-artifacts\.html/);
 });
 test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
