@@ -397,66 +397,79 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful shape, line, space, texture and scale begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "The basic elements of visual design are the materials you organise: point, line, shape, form, space, texture and value. They are not a checklist to decorate every page. Each element should help communicate the message. A line can connect related information or direct attention; a geometric shape can make a button or label feel stable; an organic shape can introduce a more informal character. The same element can communicate differently depending on its scale, position, colour and surrounding space."
+            },
+            {
+              "type": "p",
+              "text": "Space is active, not empty. Positive space contains the subject or content; negative space separates, groups and gives those elements room to be understood. When a layout feels crowded, adding another graphic rarely solves the problem. Removing a nonessential element or increasing the gap between unrelated groups can improve clarity. Texture adds a surface quality, but it must not reduce legibility behind text. Scale establishes relationships: a large object can feel dominant, while a small repeated detail can create rhythm or precision."
+            },
+            {
+              "type": "p",
+              "text": "Value describes how light or dark a colour appears. Strong value differences can separate foreground from background even when the colours have similar hues. This matters in monochrome artwork and when checking whether a design remains understandable for viewers with different colour-vision abilities. Do not rely on hue alone to distinguish important information; combine colour with labels, shape, position or pattern."
+            },
+            {
+              "type": "p",
+              "text": "Consider a one-page poster for a weekend market. A simple map-like line can connect the venue and transport details, a solid shape can contain the date, and generous negative space can keep the vendor list readable. A textured background may suit the market's handmade character, but it should remain subtle enough that small type is still clear. The design is successful when these elements support navigation and meaning rather than compete for attention."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Choose elements for a reason"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Build a purposeful visual vocabulary",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good elements and principles of design must achieve and who will judge it."
+                  "title": "Identify the communication task",
+                  "text": "Write down what the viewer must notice, understand or do before selecting visual elements."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Select the simplest useful elements",
+                  "text": "Choose line, shape, texture, value or imagery only where it improves grouping, direction, emphasis or tone."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to shape, line, space, texture and scale; explain any trade-offs rather than hiding them."
+                  "title": "Control relationships",
+                  "text": "Adjust scale, position and negative space so the most important elements are easy to find."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Test without colour",
+                  "text": "View the design in greyscale or at small size to check whether value and structure still communicate clearly."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For elements and principles of design, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "Design test",
+              "text": "Temporarily remove decorative elements. If the message becomes clearer, those elements were not helping the communication task."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Elements and principles of design",
-              "intro": "Create a small piece of work that demonstrates shape, line, space, texture and scale in a realistic situation.",
+              "title": "Create a market poster using design elements",
+              "intro": "Design a rough poster for a fictional weekend market. Include its name, date, location, three activity types and one clear visitor action.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Sketch two different arrangements using only basic shapes, lines and type placeholders.",
+                "Use negative space to separate the event details from the activity list.",
+                "Choose one texture or graphic motif and explain what mood or information it contributes.",
+                "Convert the sketch to greyscale and check whether the main message and sections remain distinct."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which element does the most useful work in your layout, and what would be lost if you removed it?"
             },
             {
               "type": "check",
               "id": "m03-l01-c1",
               "kind": "single",
-              "prompt": "When applying elements and principles of design, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A poster uses colour alone to distinguish three types of market activity. What is the strongest accessibility improvement?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Use three brighter colours so the categories stand out",
+                "Add clear labels or distinct symbols as well as colour",
+                "Reduce the size of the category names",
+                "Place a texture over the whole poster"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Labels or symbols provide a second way to identify categories, so meaning does not depend on colour perception alone."
             }
           ]
         },
@@ -467,66 +480,79 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful balance, contrast, rhythm and alignment begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Design principles describe how visual elements work together. Balance is the distribution of visual weight. Symmetrical balance places similar weight on either side of an axis and can feel formal or stable. Asymmetrical balance uses different sizes, shapes or positions to create equilibrium without mirroring. A small, high-contrast element can balance a much larger, quieter area, so balance is not measured by counting objects."
+            },
+            {
+              "type": "p",
+              "text": "Contrast creates meaningful differences. It can come from light and dark, large and small, thick and thin, smooth and rough, or a quiet area beside a busy one. Contrast helps establish hierarchy, but too many competing contrasts make a composition noisy. Choose the differences that clarify the message. Rhythm is created when visual features repeat or vary in a deliberate sequence. Repeated spacing, shapes or colour accents can connect a series of items, while controlled variation prevents the result from becoming monotonous."
+            },
+            {
+              "type": "p",
+              "text": "Alignment gives elements a visible relationship. When headings, images and captions share consistent edges or a grid, the composition feels organised and easier to scan. Random alignment can make a layout feel unsettled unless that tension is intentional and supports the subject. Proximity works with alignment: items that belong together should usually be closer to each other than to unrelated content. This reduces the need for extra lines, boxes and labels."
+            },
+            {
+              "type": "p",
+              "text": "Imagine a community newsletter cover with a lead story, three short updates and a date. A large photograph may dominate one side, while a compact title block balances it on the other. A single accent colour can identify section labels; repeated column edges can align the updates; consistent gaps can group each headline with its summary. If every headline uses a different colour and alignment, the reader has to relearn the structure each time."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Use principles to organise the page"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Review the composition in sequence",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good elements and principles of design must achieve and who will judge it."
+                  "title": "Check visual weight",
+                  "text": "Look at the page as a thumbnail and see whether one area overwhelms the rest."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Set the contrast priorities",
+                  "text": "Reserve the strongest size, value or weight differences for the most important information."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to shape, line, space, texture and scale; explain any trade-offs rather than hiding them."
+                  "title": "Create a repeatable rhythm",
+                  "text": "Repeat a small set of spacing, shape or colour decisions, then vary them only when meaning requires it."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Align related content",
+                  "text": "Use shared edges and consistent gaps to show which items belong together."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For elements and principles of design, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "warning",
+              "title": "Avoid accidental emphasis",
+              "text": "If an unrelated decorative element is the first thing noticed, reduce its contrast or scale before adding more visual effects."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Elements and principles of design",
-              "intro": "Create a small piece of work that demonstrates shape, line, space, texture and scale in a realistic situation.",
+              "title": "Rebalance a newsletter cover",
+              "intro": "Make a rough cover with one lead story, three short updates, a date and a photograph.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Create one symmetrical and one asymmetrical arrangement using the same content.",
+                "Mark the strongest contrast and explain why that item deserves attention first.",
+                "Apply a consistent alignment edge and spacing rhythm to the three updates.",
+                "Ask another person to identify the lead story and the related update groups without explanation."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which arrangement communicates the story order more clearly, and what did the viewer notice first?"
             },
             {
               "type": "check",
               "id": "m03-l02-c1",
               "kind": "single",
-              "prompt": "When applying elements and principles of design, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A page contains several unrelated blocks that appear to belong together. Which change is most likely to clarify their relationships?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Add a different decorative border to every block",
+                "Align related blocks and use consistent proximity and spacing",
+                "Increase the contrast of every heading equally",
+                "Scatter the blocks to create more movement"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Consistent alignment and proximity communicate grouping. Decorative borders and indiscriminate contrast add noise rather than clarify structure."
             }
           ]
         }
@@ -549,66 +575,79 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful typeface anatomy, classification and pairing begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Typography is the design of written language. A typeface is the design of a family of characters; a font is a specific style and weight within that family. Understanding basic anatomy helps you compare typefaces beyond their overall appearance. The baseline is where most letters sit, the x-height is the height of lowercase letters such as x, ascenders rise above the x-height and descenders extend below the baseline. These proportions influence how large and open text appears at a given point size."
+            },
+            {
+              "type": "p",
+              "text": "Typefaces are often grouped by visual characteristics and intended use. Serif faces have finishing strokes and can range from traditional to contemporary. Sans serif faces omit those strokes and cover a wide range of voices, from neutral to geometric. Script faces imitate handwriting and display faces are designed for distinctive emphasis. These are broad categories, not quality rankings. A typeface should be judged in the actual words, size, medium and audience context in which it will appear."
+            },
+            {
+              "type": "p",
+              "text": "Pairing typefaces is about establishing useful contrast without losing coherence. Start with one family that performs the main job well. If a second face adds a clear role, such as a distinctive heading against a highly readable body face, compare their proportions, x-heights, stroke contrast and overall tone. Two faces that are almost identical may look like a mistake; two that compete strongly can fragment the page. Using different weights and sizes within one well-designed family is often enough."
+            },
+            {
+              "type": "p",
+              "text": "Check the characters you will actually use. A typeface may have attractive capitals but awkward numerals, punctuation or currency symbols. For multilingual work, confirm that it contains the required glyphs and that accents render correctly. Also check the licence and embedding or commercial-use terms before using a font in client work. A font installed on your computer is not automatically licensed for every project or distribution method."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Select typefaces with a practical test"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Evaluate a type system before committing",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good typography and readable systems must achieve and who will judge it."
+                  "title": "Write the real sample",
+                  "text": "Use the actual heading, paragraph, prices, dates and names from the project rather than relying on specimen words."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Compare functional details",
+                  "text": "Check x-height, letter spacing, numeral clarity, punctuation and the characters required by the audience."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to typeface anatomy, classification and pairing; explain any trade-offs rather than hiding them."
+                  "title": "Assign clear roles",
+                  "text": "Choose a body face first, then add a heading face only if it improves hierarchy or brand character."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Verify usage rights",
+                  "text": "Check the font provider's licence for the intended commercial, web, app, print or embedding use."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For typography and readable systems, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "A reliable starting point",
+              "text": "One type family with a regular, medium and bold weight can create a complete hierarchy before a second typeface is introduced."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Typography and readable systems",
-              "intro": "Create a small piece of work that demonstrates typeface anatomy, classification and pairing in a realistic situation.",
+              "title": "Build a two-role type specimen",
+              "intro": "Create a small type specimen for a café menu using a title, section heading, item name, description, price and opening time.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Test two candidate typefaces with the same real menu text.",
+                "Choose a body face and explain why its letterforms and spacing suit the intended reading size.",
+                "If you add a heading face, identify the specific contrast it contributes.",
+                "Check numerals, punctuation and currency symbols, then record where you verified the font licence."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which type choice improved reading most, and which choice was mainly aesthetic?"
             },
             {
               "type": "check",
               "id": "m04-l01-c1",
               "kind": "single",
-              "prompt": "When applying typography and readable systems, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A display typeface looks distinctive in a logo but its lowercase forms are difficult to read in long descriptions. What is the best system decision?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Use the display face for every text element to maintain consistency",
+                "Use a more readable text face for body copy and reserve the display face for brief emphasis",
+                "Reduce all text to a smaller size",
+                "Add extra tracking to every paragraph without testing"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Different roles can use different typefaces. A display face can provide character while a readable text face supports sustained reading."
             }
           ]
         },
@@ -619,66 +658,79 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A useful hierarchy, spacing and text composition begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Typographic hierarchy makes written information scannable. Readers should be able to distinguish a page title, section heading, body copy, caption and action without having to inspect every word. Establish hierarchy with a limited set of sizes, weights and spacing rules. A heading should look different because it has a defined role, not because every heading has been styled independently. Consistency lets readers predict how information is organised."
+            },
+            {
+              "type": "p",
+              "text": "Line length and line spacing affect reading comfort. Very long lines make it difficult to find the next line; very short lines cause frequent breaks and can disrupt the reading rhythm. Leading is the vertical distance between lines of type. Tight leading may work for a short headline but can make body paragraphs feel crowded. Tracking changes spacing across a range of letters, while kerning adjusts the space between a specific pair. Avoid using tracking as a universal fix for poor font choice or unsuitable text size."
+            },
+            {
+              "type": "p",
+              "text": "Alignment should support the content. Left-aligned paragraphs are usually easy to follow in left-to-right languages because each line begins at a predictable position. Centred text can work for short invitations or headings, but long centred paragraphs create an uneven starting point on every line. Fully justified text can create distracting gaps if the column is narrow or hyphenation is poor. Choose alignment based on reading length, language and layout width."
+            },
+            {
+              "type": "p",
+              "text": "Spacing also communicates grouping. Keep a heading closer to the paragraph it introduces than to the previous section. Use consistent paragraph spacing rather than inserting multiple spaces or empty lines manually. On a responsive page, test the same content at narrow and wide widths: headings may wrap, buttons may move and columns may collapse. A hierarchy that works only on a large desktop canvas is not a complete system."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Create a readable typographic layout"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Set and test the text structure",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good typography and readable systems must achieve and who will judge it."
+                  "title": "Define the roles",
+                  "text": "List the text styles required and assign each one a clear purpose, such as page title, section heading, body, caption or action."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Set readable measures",
+                  "text": "Choose a suitable text size, line length and leading for the intended medium; avoid judging only while zoomed in."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to typeface anatomy, classification and pairing; explain any trade-offs rather than hiding them."
+                  "title": "Use spacing to show structure",
+                  "text": "Keep related headings and paragraphs close, and use larger gaps to separate sections."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Test responsive behaviour",
+                  "text": "Review long headings, narrow columns, buttons and paragraphs at phone and desktop widths."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For typography and readable systems, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "warning",
+              "title": "Do not fake hierarchy with empty space",
+              "text": "Repeated blank lines and manual spaces are fragile. Use consistent paragraph, margin and layout settings so the structure survives different screen sizes."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Typography and readable systems",
-              "intro": "Create a small piece of work that demonstrates typeface anatomy, classification and pairing in a realistic situation.",
+              "title": "Typeset a short service information page",
+              "intro": "Lay out a page with a title, three sections, two short paragraphs, a quotation and a booking action.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Define no more than five text styles and record the purpose of each.",
+                "Set a consistent body measure and line spacing, then check a full paragraph at actual viewing size.",
+                "Use spacing and alignment to show which headings belong to which paragraphs.",
+                "Review the page at a narrow phone width and correct any awkward wrapping or cramped controls."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which spacing or type decision made the page easier to scan, and how did you test that?"
             },
             {
               "type": "check",
               "id": "m04-l02-c1",
               "kind": "single",
-              "prompt": "When applying typography and readable systems, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A long paragraph is centred and difficult to follow. Which adjustment is most likely to improve sustained reading?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Keep the centring and increase decorative elements",
+                "Use a consistent left edge, comfortable line length and appropriate leading",
+                "Set every word in bold",
+                "Remove all paragraph spacing"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A predictable line start, suitable measure and comfortable leading help readers track long passages."
             }
           ]
         }
