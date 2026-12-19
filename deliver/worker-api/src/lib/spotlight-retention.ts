@@ -23,7 +23,7 @@ const nowSec = () => Math.floor(Date.now() / 1000);
 /** Grace period before a never-published archived application is redacted. */
 export const UNPUBLISHED_REDACTION_GRACE_SECONDS = 30 * 24 * 60 * 60;
 
-/** Keys that a Spotlight of the Week entry references and which must therefore never be deleted as profile cleanup. */
+/** Only images in a published or archived public weekly snapshot are exempt from profile-image cleanup. */
 export async function weeklyProtectedKeys(env: Env, keys: Array<string | null | undefined>): Promise<Set<string>> {
   const wanted = keys.filter((key): key is string => Boolean(key));
   if (!wanted.length) return new Set();
