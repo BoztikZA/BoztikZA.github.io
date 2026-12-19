@@ -959,150 +959,160 @@
     {
       "id": "m07",
       "title": "Cash flow and financial controls",
-      "summary": "Apply cash timing, working capital and forecasting and record keeping, tax awareness and financial discipline to a practical, evidence-led task.",
+      "summary": "Forecast cash needs, manage working capital and establish reliable bookkeeping, tax awareness and financial controls.",
       "objectives": [
-        "Explain the principles of cash flow and financial controls.",
-        "Apply cash timing, working capital and forecasting to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Prepare a cash-flow forecast that distinguishes profit from the timing of cash receipts and payments.",
+        "Identify working-capital pressures, funding gaps and practical actions for managing late payments and shortfalls.",
+        "Maintain organised business records and understand tax obligations, filing dates and when qualified advice is needed."
       ],
       "lessons": [
         {
           "id": "m07-l01",
-          "title": "Cash flow and financial controls",
+          "title": "Cash flow, working capital and forecasting",
           "minutes": 16,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful cash timing, working capital and forecasting begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Cash flow describes money moving into and out of a business over time. It is not the same as profit. A business can record a profitable sale but still struggle to pay rent or suppliers if the customer pays several weeks later. A cash-flow forecast helps a founder anticipate this timing gap before it becomes a crisis. It estimates when cash will actually be received and when payments must be made, rather than treating every invoice as money already in the bank.\n\nStart with an opening cash balance: the money available at the beginning of the forecast period. List expected receipts by realistic date, such as customer payments, deposits or other confirmed income. Separate confirmed receipts from estimates and avoid counting a quotation or verbal promise as cash. Then list payments by due date: stock, materials, wages, rent, utilities, transport, subscriptions, tax payments, loan instalments and owner drawings where relevant. Include irregular costs that are easy to overlook, such as annual licences, equipment repairs and seasonal demand changes.\n\nFor each week or month, calculate closing cash as opening cash plus receipts minus payments. The closing balance becomes the next period's opening balance. A negative balance signals a funding gap. When forecast cash available is insufficient to cover payments due, the business faces a cash shortfall: it may be unable to pay suppliers, wages or other obligations on time even when its sales are profitable. A very low positive balance can also be dangerous if one customer pays late or an urgent expense arises. Use a rolling forecast and update it with actual figures. Compare forecast with actual receipts and payments, investigate material differences and adjust future assumptions.\n\nWorking capital is the short-term money tied up in operating the business. Stock sitting unsold, work completed but not invoiced and invoices awaiting payment can all consume cash. A founder can improve the cash cycle by agreeing deposits, invoicing promptly, setting clear payment terms, following up overdue accounts respectfully, monitoring stock turnover and negotiating supplier terms before a crisis. Reduce exposure by checking customer credit and payment history where appropriate, agreeing clear written terms before work begins, requesting a reasonable deposit for larger jobs, invoicing immediately at the agreed milestone and keeping a dated receivables list. Send a polite reminder before or just after the due date, confirm that the invoice was received and resolve genuine disputes promptly. Escalate overdue accounts consistently under the contract and applicable law; do not assume every late payer is unwilling or able to pay. These actions must remain fair and consistent with contracts and applicable law.\n\nTest the forecast with scenarios. Ask what happens if sales are 20% lower, a major customer pays 30 days late or a supplier requires an earlier deposit. Identify the lowest projected cash balance and the date it occurs. Decide in advance which actions are available, such as delaying a non-essential purchase, reducing a stock order or arranging an appropriate facility. Do not treat uncertain credit as guaranteed funding. A forecast is a decision tool, not a promise; its value comes from honest assumptions and frequent updates."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Cash flow, working capital and forecasting workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good cash flow and financial controls must achieve and who will judge it."
+                  "title": "Set the opening position",
+                  "text": "Reconcile bank and cash records, then record the opening balance."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Estimate dated receipts",
+                  "text": "List expected receipts by likely payment date and label confirmed, probable and uncertain amounts."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to cash timing, working capital and forecasting; explain any trade-offs rather than hiding them."
+                  "title": "Schedule every payment",
+                  "text": "Include routine, irregular, tax, supplier, payroll and owner-related payments."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Calculate and stress-test",
+                  "text": "Roll closing balances forward, identify the lowest point and test late-payment or lower-sales scenarios."
+                },
+                {
+                  "title": "Take and review action",
+                  "text": "Choose affordable actions for any shortfall and compare forecast with actual cash weekly."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For cash flow and financial controls, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Protect the cash position",
+              "text": "An unpaid invoice is not spendable cash. Track due dates, follow up late payments promptly and plan for the possibility that a customer pays after the date promised."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Cash flow and financial controls",
-              "intro": "Create a small piece of work that demonstrates cash timing, working capital and forecasting in a realistic situation.",
+              "title": "Build a 6-week cash-flow forecast",
+              "intro": "Use a real or clearly labelled hypothetical microbusiness. Work with dated amounts rather than one monthly sales estimate.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Record an opening cash balance and list at least five expected receipts with realistic dates.",
+                "List at least eight payments, including an irregular cost and any relevant tax or statutory payment.",
+                "Calculate weekly closing balances and identify the lowest cash point and any funding gap.",
+                "Create a lower-sales or late-payment scenario and state two actions that could reduce the shortfall."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which assumption has the greatest effect on the lowest cash balance, and what evidence could make that estimate more reliable?"
             },
             {
               "type": "check",
               "id": "m07-l01-c1",
               "kind": "single",
-              "prompt": "When applying cash flow and financial controls, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A service business has invoiced a profitable job, but the customer will pay in 45 days while supplier costs are due next week. What should the founder do first?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Treat the invoice as cash already received",
+                "Update the dated cash-flow forecast, identify the shortfall and consider fair deposit, payment-follow-up or supplier-term options",
+                "Ignore the supplier due date because the job is profitable",
+                "Record the full invoice as available bank money"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Profit recognition does not make an unpaid invoice available cash. The founder needs to model timing and act on the working-capital gap before payments fall due."
             }
           ]
         },
         {
           "id": "m07-l02",
-          "title": "Record keeping, tax awareness and financial discipline",
+          "title": "Bookkeeping, tax awareness and financial discipline",
           "minutes": 16,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful record keeping, tax awareness and financial discipline begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Reliable records allow a small business to understand performance, support tax returns, answer customer queries and demonstrate what happened when a decision was made. Bookkeeping is the regular recording and classification of financial transactions; it is not simply keeping a folder of receipts until year-end. If records are incomplete, a founder may confuse personal and business spending, miss unpaid invoices, overlook tax liabilities or make decisions using an inaccurate view of available money.\n\nChoose a consistent recording method suited to the size and complexity of the business. Record each sale and expense with its date, amount, description, category and supporting evidence. Keep invoices, receipts, credit notes, bank statements, supplier statements and proof of payment in an orderly, backed-up system. Reconcile the business bank account regularly by matching recorded transactions to the statement and investigating differences. Track money customers owe, bills the business must pay, stock purchases, asset purchases, loans and owner contributions separately where appropriate.\n\nSeparate business and personal finances as far as practicable. A dedicated business account makes reconciliation easier and reduces the risk of treating household money as business revenue. Record owner drawings and contributions clearly. Do not classify every bank deposit as sales: it may be a loan, refund, capital contribution or transfer. Similarly, buying equipment may need different accounting treatment from an ordinary consumable expense. When classification is unclear, ask a suitably qualified bookkeeper or accountant rather than guessing.\n\nTax obligations depend on the business structure, location, turnover, activities and current law. A South African business may need to consider income tax, provisional tax, VAT registration rules, payroll-related duties and other requirements depending on its circumstances. Registration thresholds, filing dates and rules can change. Use current South African Revenue Service guidance or a qualified tax practitioner to confirm what applies; this lesson is a general learning guide, not individual tax advice. Keep a calendar of relevant registrations, returns and payment dates, and retain supporting records for the required period.\n\nBuild a monthly close routine: reconcile accounts, check outstanding customer invoices, review supplier bills, compare actual spending with the budget, set aside money for known tax obligations and investigate unusual transactions. Restrict access to financial records, use strong authentication and keep secure backups. Never alter a record to make results look better. Correct errors transparently with an audit trail. Accurate records are a control that protects the business and supports better decisions."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Bookkeeping, tax awareness and financial discipline workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good cash flow and financial controls must achieve and who will judge it."
+                  "title": "Capture transactions promptly",
+                  "text": "Record sales, expenses, refunds, loans and owner transactions with dates, categories and source documents."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Reconcile and investigate",
+                  "text": "Match bank activity to the books and resolve missing, duplicated or unexplained entries."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to cash timing, working capital and forecasting; explain any trade-offs rather than hiding them."
+                  "title": "Separate obligations",
+                  "text": "Track receivables, payables, assets, loans and potential tax liabilities distinctly."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Maintain a compliance calendar",
+                  "text": "Confirm applicable registrations, returns and deadlines using current official guidance or qualified advice."
+                },
+                {
+                  "title": "Close the month",
+                  "text": "Review cash, overdue accounts, spending variances, records security and backup status."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For cash flow and financial controls, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Founder decision",
+              "text": "Choose controls that match the real exposure and the capacity of the business. Keep evidence, assign responsibility and review the result; a document alone does not control a risk."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Cash flow and financial controls",
-              "intro": "Create a small piece of work that demonstrates cash timing, working capital and forecasting in a realistic situation.",
+              "title": "Create a monthly financial-control checklist",
+              "intro": "Design a repeatable bookkeeping routine for a small business and show how it prevents errors.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Create a transaction-record template with date, description, category, amount and supporting-document reference.",
+                "List the records needed to reconcile a bank account and investigate an unexplained transaction.",
+                "Draft a compliance calendar with placeholders for confirmed tax registrations, filing dates and payment dates.",
+                "Write a monthly close checklist covering receivables, payables, budget variances, backups and access control."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which record-keeping failure would be most damaging to this business, and what simple control would catch it early?"
             },
             {
               "type": "check",
               "id": "m07-l02-c1",
               "kind": "single",
-              "prompt": "When applying cash flow and financial controls, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A founder receives a deposit into the business account but cannot identify whether it is a customer payment, loan or owner contribution. What is the correct treatment?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Record it as sales so revenue looks higher",
+                "Leave it unrecorded until year-end",
+                "Investigate the source, retain evidence and classify it correctly before relying on the figures",
+                "Delete the bank transaction from the records"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A bank deposit is not automatically revenue. Correct classification and supporting evidence are essential for reliable accounts and tax reporting."
             }
           ]
         }
@@ -1111,150 +1121,160 @@
     {
       "id": "m08",
       "title": "Operations, suppliers and business risk",
-      "summary": "Apply processes, service standards and supplier choices and risk registers, continuity and responsible data handling to a practical, evidence-led task.",
+      "summary": "Design repeatable service operations, select and monitor suppliers, and manage business risks, continuity and customer information responsibly.",
       "objectives": [
-        "Explain the principles of operations, suppliers and business risk.",
-        "Apply processes, service standards and supplier choices to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Map an end-to-end operating process and define measurable service standards and quality controls.",
+        "Evaluate suppliers using cost, reliability, capacity, dependency and contingency criteria.",
+        "Maintain a proportionate risk register and continuity plan, including secure and lawful handling of customer data."
       ],
       "lessons": [
         {
           "id": "m08-l01",
-          "title": "Operations, suppliers and business risk",
+          "title": "Operating processes, service standards and supplier selection",
           "minutes": 16,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful processes, service standards and supplier choices begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Operations turn a business promise into a product or service that customers actually receive. A clear process shows how work moves from enquiry to delivery, payment and after-sales support. Without a defined process, quality may depend on memory, different customers may receive inconsistent service and the founder may not notice where time or money is being lost.\n\nMap the customer journey as a sequence of activities. For a small repair service, this might include receiving an enquiry, clarifying the fault, issuing an estimate, obtaining approval, ordering parts, completing the repair, checking quality, collecting payment and recording any warranty issue. Identify who is responsible at each stage, what information is required, what output is produced and what could cause delay or rework. Mark hand-offs, waiting time and steps that depend on one person or one supplier.\n\nSet service standards that can be observed and measured. Examples include acknowledging enquiries within one business day, confirming appointment windows, checking work against a written specification or notifying a customer promptly when a delay occurs. Choose standards the business can realistically meet with its current capacity. A promise that sounds impressive but is routinely missed damages trust. Track a small number of useful indicators, such as on-time completion, rework rate, complaints, response time or cost per job. Review trends rather than reacting to one unusual case.\n\nSupplier selection should consider more than the quoted price. Compare product or service quality, total cost including delivery, lead time, reliability, payment terms, minimum order quantities, support, location, capacity and the supplier's ability to meet required specifications. Check references or samples where proportionate, confirm terms in writing and assess whether the supplier depends on a single critical input. A cheaper supplier can become expensive if delays create missed customer commitments or defective materials cause rework.\n\nUse a simple supplier scorecard with criteria weighted by business importance. For a time-sensitive service, dependable lead time may matter more than a small price difference. For a food or safety-related business, compliance and traceability may be non-negotiable. Record the evidence behind scores and review supplier performance after delivery. Do not claim a supplier is certified or compliant without checking current documentation.\n\nFinally, design quality checks into the process rather than relying only on customer complaints. Use checklists for repeatable tasks, inspect outputs against agreed specifications and record defects and corrective actions. Document a practical backup supplier or alternative process for critical items. Strong operations reduce avoidable errors and help a small business deliver consistently as it grows."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Operating processes, service standards and supplier selection workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good operations, suppliers and business risk must achieve and who will judge it."
+                  "title": "Map the workflow",
+                  "text": "Trace the customer journey from first enquiry through delivery, payment and support."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Set measurable standards",
+                  "text": "Define realistic response, quality, completion and communication expectations."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to processes, service standards and supplier choices; explain any trade-offs rather than hiding them."
+                  "title": "Compare suppliers fairly",
+                  "text": "Use written criteria for total cost, quality, lead time, reliability, capacity and compliance evidence."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Build quality checks",
+                  "text": "Add checklists or inspections where errors would be costly to correct."
+                },
+                {
+                  "title": "Review performance",
+                  "text": "Track delays, defects, rework and supplier reliability, then update the process."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For operations, suppliers and business risk, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Founder decision",
+              "text": "Choose controls that match the real exposure and the capacity of the business. Keep evidence, assign responsibility and review the result; a document alone does not control a risk."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Operations, suppliers and business risk",
-              "intro": "Create a small piece of work that demonstrates processes, service standards and supplier choices in a realistic situation.",
+              "title": "Create an operations map and supplier scorecard",
+              "intro": "Use a small product or service business and make the operating process visible to another person.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Map at least six steps from customer enquiry to completed delivery and identify one hand-off or bottleneck.",
+                "Define three measurable service standards and explain how each will be recorded.",
+                "Compare two hypothetical suppliers using at least five criteria, including total cost, lead time and reliability.",
+                "Add one quality-control check and one alternative for a critical supplier failure."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which process or supplier dependency could most easily prevent the business from keeping its customer promise?"
             },
             {
               "type": "check",
               "id": "m08-l01-c1",
               "kind": "single",
-              "prompt": "When applying operations, suppliers and business risk, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A supplier offers the lowest unit price but has unpredictable lead times that regularly cause missed customer deadlines. What is the best decision method?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Choose the lowest price because purchase cost is the only relevant measure",
+                "Compare total cost and customer impact using reliability, lead time, quality and contingency evidence",
+                "Ignore delivery performance until a major failure occurs",
+                "Promise customers shorter deadlines to offset supplier delays"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Supplier value depends on total operating and customer impact, not unit price alone. Reliability and lead time can be critical service requirements."
             }
           ]
         },
         {
           "id": "m08-l02",
-          "title": "Risk registers, continuity and responsible data handling",
+          "title": "Risk registers, business continuity and responsible data handling",
           "minutes": 16,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful risk registers, continuity and responsible data handling begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A business risk is an uncertain event or condition that could affect objectives such as cash flow, customer safety, service quality, legal compliance or reputation. Small businesses are often exposed because a single person, device, customer or supplier may be essential to daily operations. A risk register makes these exposures visible and assigns practical actions instead of relying on memory.\n\nWrite each risk as a cause, an event and a consequence. For example: “Because the business relies on one supplier for a critical component, a delivery interruption could delay customer orders and reduce cash receipts.” This is more useful than writing only “supplier risk”. Record existing controls, the person responsible, a review date and the next action. Rate likelihood and impact using a simple consistent scale, then prioritise risks that could cause serious harm or interrupt essential service. Do not allow a low numerical score to override a legal, safety or ethical obligation.\n\nChoose treatments that fit the risk: avoid an activity, reduce likelihood or impact, transfer an appropriate financial consequence through insurance or contract, or accept a risk with informed approval and monitoring. Examples include maintaining tested backups, using more than one suitable supplier, setting spending approval limits, checking equipment, training a backup person and keeping emergency contact details accessible. Insurance does not replace prevention and may not cover every loss; read exclusions and conditions.\n\nA continuity plan explains how the business will maintain or restore essential activities after disruption. Identify the services that must continue, the maximum tolerable interruption, key dependencies, minimum resources and recovery steps. Consider events such as power or internet failure, illness of the owner, fire, theft, cyber incident, supplier failure or loss of premises. Keep the plan short enough to use under pressure. Include current contact details, alternative work arrangements, communication templates and the location of secure backups. Test the plan with a simple scenario and update it after changes.\n\nCustomer and employee information is also a business asset and a responsibility. Apply data minimisation: collect only information needed for a defined purpose, explain how it will be used, limit access to people who need it and protect it with appropriate passwords, multi-factor authentication, device security and backups. Set retention and deletion practices, and do not share personal information with suppliers or marketing services without a lawful basis and appropriate safeguards. In South Africa, consider the Protection of Personal Information Act (POPIA) and consult current Information Regulator guidance or qualified advice for the business's specific duties. A data breach or suspected loss should trigger a documented response, not concealment.\n\nReview the register after an incident, near miss, new product, supplier change or significant business change. Assign owners and dates to actions. A risk register that is never reviewed is only a list; a useful one changes decisions and improves resilience."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical method"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Risk registers, business continuity and responsible data handling workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good operations, suppliers and business risk must achieve and who will judge it."
+                  "title": "Describe the risk",
+                  "text": "Write the cause, uncertain event and likely consequence in one clear statement."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Assess and prioritise",
+                  "text": "Rate likelihood and impact consistently, while treating safety and legal duties as mandatory controls."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to processes, service standards and supplier choices; explain any trade-offs rather than hiding them."
+                  "title": "Assign a treatment and owner",
+                  "text": "Choose prevention, reduction, transfer or informed acceptance and set a due date."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Plan for disruption",
+                  "text": "Identify essential services, dependencies, recovery steps, contacts and secure backup locations."
+                },
+                {
+                  "title": "Protect and review information",
+                  "text": "Limit personal-data collection and access, test backups and review the plan after changes or incidents."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For operations, suppliers and business risk, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Founder decision",
+              "text": "Choose controls that match the real exposure and the capacity of the business. Keep evidence, assign responsibility and review the result; a document alone does not control a risk."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Operations, suppliers and business risk",
-              "intro": "Create a small piece of work that demonstrates processes, service standards and supplier choices in a realistic situation.",
+              "title": "Build a small-business risk and continuity register",
+              "intro": "Create a practical register for a business with a small team and limited spare capacity.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write five risks using cause-event-consequence wording, including supplier, cash, people, technology and personal-data risks.",
+                "Rate likelihood and impact, list existing controls and assign an owner and next action to the three highest priorities.",
+                "Draft a one-page continuity checklist for loss of internet, supplier interruption or founder illness.",
+                "Describe how customer information is collected, accessed, backed up, retained and securely deleted."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which single dependency could stop the business operating, and what affordable alternative would reduce that exposure?"
             },
             {
               "type": "check",
               "id": "m08-l02-c1",
               "kind": "single",
-              "prompt": "When applying operations, suppliers and business risk, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A small business stores customer contact details in a shared spreadsheet that every temporary worker can access. What is the strongest first improvement?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Collect more personal details so the business has a complete profile",
+                "Restrict access by role, remove unnecessary data and document the purpose and retention approach",
+                "Send the spreadsheet to every supplier for backup",
+                "Keep access unchanged because the business is small"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Responsible data handling requires purpose limitation, data minimisation and access restricted to people who need the information. Small businesses still have privacy responsibilities."
             }
           ]
         }

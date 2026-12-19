@@ -169,7 +169,7 @@ for (const slug of slugs) {
 
   await test("the reviewed entrepreneurship lessons teach distinct, subject-specific concepts", () => {
     if (slug !== "small-business-entrepreneurship") return;
-    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02"];
+    const ids = ["m01-l01","m01-l02","m02-l01","m02-l02","m03-l01","m03-l02","m04-l01","m04-l02","m05-l01","m05-l02","m06-l01","m06-l02","m07-l01","m07-l02","m08-l01","m08-l02"];
     const lessons = ids.map((id) => course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === id));
     assert.ok(lessons.every(Boolean), "all reviewed entrepreneurship lesson ids must exist");
     const texts = lessons.map((l: any) => lessonText(l.blocks.filter((b: any) => b.type !== "check")));
@@ -191,6 +191,10 @@ for (const slug of slugs) {
       ["direct competitors", "substitutes", "informal providers", "do-it-yourself", "doing nothing", "comparison criteria", "positioning statement", "defensible"],
       ["fixed costs", "variable costs", "unit economics", "contribution per unit", "selling price", "variable cost", "labour", "payment fees"],
       ["break-even", "fixed costs", "contribution per unit", "gross margin", "contribution margin", "markup", "sales volume", "capacity"],
+      ["cash flow", "cash-flow forecast", "opening cash balance", "working capital", "dated receipts", "closing cash", "late payments", "cash shortfall"],
+      ["bookkeeping", "reconcile", "bank statements", "supporting evidence", "tax obligations", "South African Revenue Service", "owner drawings", "financial records"],
+      ["operating process", "customer journey", "service standards", "supplier scorecard", "total cost", "lead time", "quality checks", "rework"],
+      ["risk register", "likelihood", "impact", "continuity plan", "recovery", "data minimisation", "access", "popia"],
     ];
     texts.forEach((body, i) => {
       const bodyNorm = norm(body);
