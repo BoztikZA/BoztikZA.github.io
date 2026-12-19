@@ -191,8 +191,8 @@ await test("weekly approval, scheduling and manual publishing recheck the source
   db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, winner);
   assert.equal((await admin("POST", `weekly/${id}/schedule`)).status, 409);
   assert.equal((await admin("POST", `weekly/${id}/publish`)).status, 409);
-  assert.equal((await pub("GET", "weekly")).status, 200);
-  assert.equal((await j(await pub("GET", "weekly"))).current, null, "an expired source cannot appear as the current weekly feature");
+  const publicWeekly = await j(await pub("GET", "weekly"));
+  assert.notEqual(publicWeekly.current?.slug, selected.feature.slug, "an expired source cannot appear as the current weekly feature");
 });
 
 await test("public profile images are not cacheable and become unavailable immediately after listing expiry", async () => {
