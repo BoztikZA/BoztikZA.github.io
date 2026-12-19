@@ -376,6 +376,8 @@ await test("only one weekly feature can ever be published; publishing another mo
   for (const row of [a, b]) { await editWeekly(env, row.id, { headline: "H " + row.id }); await recordApplicantApproval(env, row.id, "ok"); }
   await publishWeeklyNow(env, a.id);
   assert.equal((await currentWeekly(env))?.slug, a.slug);
+  // The previous source listing can expire independently; publishing the next eligible winner must still archive it.
+  db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, (db.raw.prepare("SELECT profile_id FROM spotlight_weekly WHERE id=?").get(a.id) as any).profile_id);
   // The database itself refuses a second published row.
   assert.throws(() => db.raw.prepare("UPDATE spotlight_weekly SET status='published' WHERE id=?").run(b.id), /UNIQUE/);
   await publishWeeklyNow(env, b.id);
