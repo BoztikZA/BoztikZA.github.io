@@ -1283,150 +1283,154 @@
     {
       "id": "m09",
       "title": "Marketing, sales and customer retention",
-      "summary": "Apply lead generation, sales conversations and conversion and customer experience, complaints and repeat business to a practical, evidence-led task.",
+      "summary": "Build measurable marketing and sales processes, deliver consistent customer experiences, resolve complaints fairly and improve retention using evidence.",
       "objectives": [
-        "Explain the principles of marketing, sales and customer retention.",
-        "Apply lead generation, sales conversations and conversion to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Define a customer segment, value proposition and measurable acquisition process.",
+        "Apply ethical sales, customer-journey and complaint-resolution practices.",
+        "Evaluate retention and service improvements using customer and business evidence."
       ],
       "lessons": [
         {
           "id": "m09-l01",
           "title": "Marketing, sales and customer retention",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful lead generation, sales conversations and conversion begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Marketing is the process of helping a suitable customer recognise a problem, understand an offer and decide whether it deserves consideration. It is not simply posting frequently or making attractive adverts. Define a customer segment narrowly enough to understand its needs: for example, independent tradespeople who need reliable monthly bookkeeping, rather than everyone who owns a business. Describe the customer outcome, the problem or pain that creates demand, and the credible benefit your offer can deliver. A strong value proposition explains why the offer is relevant and what makes it different without promising results you cannot control.\n\nChoose channels according to customer behaviour and the economics of reaching them. A local service might generate enquiries through referrals, a clear business profile, community networks or partnerships; a specialist digital product may use search content, demonstrations and an email list. Track each channel separately. Record enquiries, qualified leads, sales, acquisition cost and the time spent following up. Reach and likes can indicate attention, but they do not prove that a channel produces profitable customers. Compare the cost of acquiring a customer with the contribution that customer is expected to generate, and include your own time where it is a real delivery cost.\n\nA sales conversation should diagnose before it recommends. Ask what the customer is trying to achieve, what they currently do, what has not worked and what constraints matter. Confirm your understanding, explain the relevant offer, state the price and scope clearly, and invite questions. Avoid pressure tactics or artificial scarcity. If the offer is unsuitable, say so. Record objections accurately: repeated concerns about timing, trust, price or unclear outcomes may reveal a genuine weakness in the offer rather than a customer who needs more persuasion.\n\nCreate a simple follow-up process with permission and a sensible interval. Note the enquiry source, need, agreed next step and date; protect personal information and stop marketing when consent is withdrawn. Review conversion by stage so you can see whether leads are poorly qualified, proposals are unclear or follow-up is inconsistent. Retention begins after the sale: deliver what was promised, check whether the customer achieved the intended outcome, resolve issues and ask for feedback. Repeat purchases and referrals are valuable only when the experience earns them. Use evidence to improve the offer, not to manipulate customers."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Create a measurable customer-acquisition and sales process"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "A practical workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good marketing, sales and customer retention must achieve and who will judge it."
+                  "title": "Define the segment",
+                  "text": "Describe one customer group, its problem, desired outcome and supporting evidence."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Select a channel",
+                  "text": "Choose a channel customers already use and estimate its cost, time and lead quality."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to lead generation, sales conversations and conversion; explain any trade-offs rather than hiding them."
+                  "title": "Qualify and diagnose",
+                  "text": "Ask open questions, confirm need and fit, then explain scope, price, limitations and next steps."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Measure and retain",
+                  "text": "Track qualified leads, conversion, acquisition cost, delivery feedback and repeat business."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For marketing, sales and customer retention, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business standard",
+              "text": "A marketing channel is useful when it attracts suitable customers at a sustainable cost. Attention without qualified demand is not a business result."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Marketing, sales and customer retention",
-              "intro": "Create a small piece of work that demonstrates lead generation, sales conversations and conversion in a realistic situation.",
+              "title": "Create a customer-acquisition plan",
+              "intro": "Use a real or clearly labelled hypothetical business. Design a process that can be measured without collecting unnecessary personal information.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Define one customer segment, its problem, desired outcome and evidence supporting that choice.",
+                "Choose two acquisition channels and estimate the time and direct cost of each.",
+                "Write five discovery questions and an honest offer statement explaining scope, price basis and exclusions.",
+                "Create a funnel with enquiries, qualified leads, proposals and sales; state how each figure will be recorded.",
+                "Describe an after-sale check-in and a fair way to invite feedback or repeat business."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which stage is most likely to lose a suitable customer, and what evidence would show whether your proposed change improved it?"
             },
             {
               "type": "check",
               "id": "m09-l01-c1",
               "kind": "single",
-              "prompt": "When applying marketing, sales and customer retention, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A service business receives many social-media likes but few paying enquiries. What is the most useful next step?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Increase posting frequency without changing the message",
+                "Measure qualified enquiries by channel and interview suitable prospects about their needs",
+                "Offer a large discount to every follower",
+                "Treat likes as proof that the business has product-market fit"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Qualified enquiries and customer conversations reveal whether a channel reaches the right segment and whether the offer addresses a real need."
             }
           ]
         },
         {
           "id": "m09-l02",
           "title": "Customer experience, complaints and repeat business",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful customer experience, complaints and repeat business begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Customer experience is the complete impression created by every interaction before, during and after a purchase. It includes how easily a person finds accurate information, receives a quote, pays, gets the service, asks for help and resolves a problem. Map the customer journey from first contact to follow-up. At each stage, identify what the customer needs, what the business promises, who is responsible and what could cause confusion or delay. This turns a vague ambition to provide good service into specific standards that can be checked.\n\nSet service standards that are realistic and observable. Examples include acknowledging an enquiry within one working day, confirming an appointment in writing, explaining delays promptly or providing an itemised invoice. Do not promise response times or turnaround periods that staffing and capacity cannot support. Explain what happens when a standard cannot be met. Clear expectations are more useful than ambitious claims that repeatedly disappoint customers. Keep records of agreed scope, delivery dates and changes so both sides can understand what was authorised.\n\nA complaint is information about a gap between expectation and experience. Listen without interrupting, acknowledge the concern, clarify the facts and check the original agreement. Separate the customer's impact from the internal cause: a missed appointment affects the customer even if a supplier caused the delay. Agree a proportionate remedy within your authority, explain the next action and give a realistic time for an update. If the matter involves safety, suspected fraud, legal exposure or a serious privacy incident, escalate it through the appropriate process rather than improvising. Record the cause and resolution, but restrict access to personal details.\n\nLook for patterns instead of treating every complaint as isolated. Categorise issues such as unclear quotations, late delivery, defects, billing errors or poor communication. Review frequency, severity and repeat occurrence. A simple root-cause review asks what happened, why the control failed and what change would prevent recurrence. Train staff and update checklists where needed. Do not hide negative feedback or pressure customers to change an honest review.\n\nRepeat business should follow reliable value, not lock-in or misleading incentives. Ask customers whether the service solved the problem, make reordering straightforward and explain any renewal terms before commitment. Measure retention using a consistent period and customer definition; distinguish a returning customer from a new referral. Review satisfaction alongside refunds, complaints and delivery costs. If retention is weak, investigate service quality and fit before spending more on advertising."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Design a consistent service and complaint-resolution process"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "A practical workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good marketing, sales and customer retention must achieve and who will judge it."
+                  "title": "Map the journey",
+                  "text": "List touchpoints from discovery and quotation through delivery, support and follow-up."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Set service standards",
+                  "text": "Define realistic response, confirmation, delivery and update commitments with an owner."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to lead generation, sales conversations and conversion; explain any trade-offs rather than hiding them."
+                  "title": "Resolve fairly",
+                  "text": "Listen, verify the agreement, acknowledge impact, agree a remedy and escalate serious matters."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Learn from patterns",
+                  "text": "Categorise complaints, identify root causes, change the process and review retention measures."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For marketing, sales and customer retention, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business standard",
+              "text": "A complaint handled fairly can reveal a process weakness. A quick apology without correcting the cause is not continuous improvement."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Marketing, sales and customer retention",
-              "intro": "Create a small piece of work that demonstrates lead generation, sales conversations and conversion in a realistic situation.",
+              "title": "Build a customer-service recovery procedure",
+              "intro": "Create a one-page procedure for a small business that receives a complaint about a late or incomplete service.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Map the customer journey and identify three points where expectations could become unclear.",
+                "Write four measurable service standards the business can realistically meet.",
+                "Draft a complaint-handling sequence covering listening, verification, remedy, escalation and follow-up.",
+                "Create a complaint log with categories, dates, owner, resolution and root cause; exclude unnecessary personal data.",
+                "Choose two retention measures and explain the period and customer group each covers."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "How will the business distinguish a one-off mistake from a recurring process failure, and how will it prove the correction worked?"
             },
             {
               "type": "check",
               "id": "m09-l02-c1",
               "kind": "single",
-              "prompt": "When applying marketing, sales and customer retention, which approach creates the strongest basis for a defensible result?",
+              "prompt": "Several customers complain that quotations omit important exclusions. Which response best addresses the underlying problem?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Offer each customer a discount but keep the quotation template unchanged",
+                "Review the quotation process, define standard exclusions and check that customers understand them before approval",
+                "Ask customers not to complain publicly",
+                "Increase advertising to replace dissatisfied customers"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Repeated complaints point to a process weakness. Clear standard exclusions and a confirmation step reduce misunderstanding at its source."
             }
           ]
         }
@@ -1435,154 +1439,154 @@
     {
       "id": "m10",
       "title": "Launch planning and the founder pitch",
-      "summary": "Apply milestones, measures and 90-day execution and presenting a credible business case to a practical, evidence-led task.",
+      "summary": "Plan a controlled 90-day launch and present a credible business case supported by customer evidence, realistic economics, milestones and risk controls.",
       "objectives": [
-        "Explain the principles of launch planning and the founder pitch.",
-        "Apply milestones, measures and 90-day execution to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Develop a phased launch roadmap with measurable milestones and decision thresholds.",
+        "Present a business model, financial assumptions and operating capacity clearly.",
+        "Evaluate risks, funding needs and business-case evidence without overstating certainty."
       ],
       "lessons": [
         {
           "id": "m10-l01",
           "title": "Launch planning and the founder pitch",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful milestones, measures and 90-day execution begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A launch plan converts a business idea into a sequence of tests and operating decisions. It should not assume that a launch date creates demand. Begin with the customer problem, the offer, the evidence already collected and the uncertainties that remain. Separate essential launch conditions from activities that can wait. Essential conditions may include legal registration or permits where applicable, a safe delivery process, a way to accept payment, clear pricing, supplier readiness and enough working capital to meet early obligations. Requirements differ by business type and location, so verify them with the relevant authority or qualified adviser rather than relying on a generic checklist.\n\nBuild a 90-day roadmap around outcomes, not a long list of tasks. In the first phase, validate the riskiest assumptions through interviews, a prototype, a landing-page test or a small paid pilot. In the second, prepare delivery capacity, supplier arrangements, customer support and record-keeping. In the third, run a controlled launch, review results and decide whether to proceed, revise or pause. Each milestone should have an owner, due date, evidence of completion and a measurable threshold. For example, a milestone might require a defined number of qualified enquiries and a minimum conversion rate, not merely that an advert has been published.\n\nChoose a small set of measures that reflect business health. These may include qualified leads, conversion rate, average order value, contribution per sale, cash balance, on-time delivery and customer complaints. Define each measure so it is calculated consistently. A target without a baseline or a clear data source can create false confidence. Review the numbers weekly during launch, but avoid changing several variables at once; otherwise you will not know which change affected the result. Record what was tested, what happened and what decision follows.\n\nA founder pitch is a concise explanation of the business case, not a performance designed to hide uncertainty. State the customer problem, target segment, proposed solution, evidence of demand, alternatives, revenue model, important costs, delivery approach and next milestone. Use realistic figures and label forecasts as assumptions. Explain what has been validated and what remains unproven. If asking for funding, specify the amount, intended use, expected runway or milestone and key risks. A credible founder can explain why the plan may fail and what evidence would trigger a change. The aim is to help a listener assess the opportunity, not to guarantee success."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Turn a business idea into a controlled 90-day launch"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "A practical workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good launch planning and the founder pitch must achieve and who will judge it."
+                  "title": "Set launch conditions",
+                  "text": "Check customer evidence, legal or permit requirements, pricing, payment, delivery capacity and cash needs."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Plan three phases",
+                  "text": "Allocate 90 days to validation, operational readiness and a controlled launch with review points."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to milestones, measures and 90-day execution; explain any trade-offs rather than hiding them."
+                  "title": "Define milestones and measures",
+                  "text": "Give each milestone an owner, due date, evidence and threshold linked to customer and financial outcomes."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Prepare the pitch",
+                  "text": "Explain the problem, evidence, model, costs, risks, assumptions and next milestone."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For launch planning and the founder pitch, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business standard",
+              "text": "A launch milestone is complete when its evidence and success threshold are met—not simply when the related task is marked done."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Launch planning and the founder pitch",
-              "intro": "Create a small piece of work that demonstrates milestones, measures and 90-day execution in a realistic situation.",
+              "title": "Prepare a 90-day launch roadmap",
+              "intro": "Use a small business idea and state clearly which figures are estimates. Show how the idea will be tested before major spending.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write the target customer, problem, offer and strongest evidence of demand; list untested assumptions.",
+                "Create three 30-day phases with milestones, owners, dates, evidence and proceed/revise/stop thresholds.",
+                "Select five measures covering demand, sales, cash and delivery; define the calculation and data source for each.",
+                "List essential launch requirements, supplier dependencies, legal checks and operational risks to resolve.",
+                "Prepare a two-minute founder pitch that distinguishes validated facts from forecasts and identifies the next decision."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which assumption could cause the greatest loss if it proves false, and what is the cheapest responsible test before committing more money?"
             },
             {
               "type": "check",
               "id": "m10-l01-c1",
               "kind": "single",
-              "prompt": "When applying launch planning and the founder pitch, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A launch plan is on schedule, but the paid pilot has not reached its pre-agreed success threshold. What should the founder do?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Launch at full scale because the calendar says it is time",
+                "Review the evidence and follow the agreed proceed, revise or stop decision rule",
+                "Remove the threshold so the pilot appears successful",
+                "Spend more on promotion without examining the result"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Milestones are evidence-based decision points. Review results against the threshold and adjust the plan rather than treating dates as proof of demand."
             }
           ]
         },
         {
           "id": "m10-l02",
           "title": "Presenting a credible business case",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful presenting a credible business case begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A business case explains why a proposed venture or investment deserves resources and what those resources are expected to achieve. It should connect customer evidence to an operating model and financial assumptions. Start with a clear problem statement and identify who experiences the problem, how they currently solve it and why an alternative may be valuable. Summarise customer discovery, competitor research and any paid tests. Distinguish direct competitors from substitutes, informal providers and do-it-yourself options. A customer may also choose doing nothing. Understanding these alternatives helps explain the real basis for demand rather than presenting an incomplete list of businesses with similar names.\n\nShow how the business creates and captures value. Describe the offer, customer segment, channels, key activities, resources and partners. Explain the pricing structure and how revenue is earned: one-off sales, recurring subscriptions, service retainers or another model. Link the model to delivery economics. Include direct materials, labour, payment fees, packaging, transport, returns and other variable costs, as well as fixed costs such as rent, software or insurance. Calculate contribution per sale and estimate how many sales are needed to cover fixed costs. Check whether the sales volume is achievable within available capacity. A forecast that ignores the founder's time or the cost of acquiring customers may overstate profitability.\n\nPresent a base case and a downside case. State the assumptions behind price, sales volume, payment timing, supplier costs and customer acquisition. Show how a delay in customer payments or a slower sales ramp affects cash, not just accounting profit. Identify the amount of funding required, when it is needed and which milestone it supports. Explain the use of funds in specific categories and avoid mixing business spending with personal drawings. If you cannot justify a number, label it as unknown and describe how you will obtain better evidence.\n\nA credible case includes execution risks and controls. Consider supplier failure, demand uncertainty, compliance, data protection, staff capacity and dependence on one large customer. Rate important risks by likelihood and impact, name an owner and describe a practical response. Set decision points at which the plan will be revised or stopped. A pitch deck or written proposal should be concise, consistent and easy to challenge: use readable charts, label periods and units, cite the source of key figures and avoid unsupported market-size claims. Finish with a specific request and next step. A business case earns trust by showing the reasoning, limitations and evidence behind the proposal."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Present the evidence, economics and risks behind a business proposal"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "A practical workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good launch planning and the founder pitch must achieve and who will judge it."
+                  "title": "Explain the opportunity",
+                  "text": "Describe the customer problem, evidence, alternatives and why the offer has a defensible position."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Show the operating model",
+                  "text": "Connect customers, channels, activities, resources, partners, revenue and delivery responsibilities."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to milestones, measures and 90-day execution; explain any trade-offs rather than hiding them."
+                  "title": "Test the economics",
+                  "text": "Calculate contribution, break-even volume, capacity and base/downside cash assumptions."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Make a specific case",
+                  "text": "Present risks, controls, use of funds, milestones, evidence sources and a clear decision request."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For launch planning and the founder pitch, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Business standard",
+              "text": "A forecast is a reasoned scenario, not a promise. Label assumptions and show how a downside case changes the funding need and decision."
             },
             {
               "type": "exercise",
-              "title": "Build and defend a 90-day business launch plan",
-              "intro": "Choose a small business idea that could realistically operate in your community or online. Do not assume that enthusiasm proves demand. Build a plan that demonstrates who has the problem, why your offer is useful, how the business earns revenue and whether the numbers and operating plan are credible.",
+              "title": "Build and defend a business-case presentation",
+              "intro": "Prepare a concise proposal for a small business idea. Use realistic research or clearly labelled assumptions; do not present invented figures as verified market facts.",
               "tasks": [
-                "A concise opportunity statement and target-customer profile supported by at least five discovery conversations or equivalent first-hand evidence.",
-                "A competitor comparison and value proposition that explains why a customer might choose the offer.",
-                "A business model showing customer segments, channels, key activities, resources, partners, revenue and cost structure.",
-                "A pricing worksheet showing variable cost, contribution per sale and break-even volume using clearly stated assumptions.",
-                "A simple 3-month cash-flow forecast with expected receipts, payments and a low-sales scenario.",
-                "A risk register, customer acquisition plan and 90-day roadmap with milestones, owners and measures.",
-                "A short founder pitch explaining what has been validated, what remains uncertain and the next test."
+                "Compare direct competitors, substitutes, informal providers, do-it-yourself alternatives and doing nothing using consistent comparison criteria.",
+                "Write a positioning statement explaining the target customer, customer outcome, credible benefit and defensible difference.",
+                "Map the operating model, including customer segment, channels, key activities, resources, partners, revenue and major costs.",
+                "Calculate contribution per sale and break-even volume; test the result against realistic sales capacity and a downside scenario.",
+                "Present a risk register, funding request, use of funds, 90-day milestones and evidence that would change your recommendation."
               ],
-              "reflection": "Review your work against the success criteria. Which assumptions remain untested, what feedback changed your approach, and what is the next realistic improvement?"
+              "reflection": "Which part of your business case is supported by first-hand evidence, which relies on assumptions, and what would a cautious reviewer challenge first?"
             },
             {
               "type": "check",
               "id": "m10-l02-c1",
               "kind": "single",
-              "prompt": "When applying launch planning and the founder pitch, which approach creates the strongest basis for a defensible result?",
+              "prompt": "A founder presents a large market-size figure but cannot explain how many customers the business can realistically reach or serve. What is the strongest improvement?",
               "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+                "Repeat the market-size figure more prominently",
+                "Connect a defined target segment to reachable channels, conversion assumptions, delivery capacity and evidence",
+                "Remove all financial estimates from the proposal",
+                "Claim that competitors prove the business will succeed"
               ],
               "correct": [
                 1
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "A credible business case translates broad market context into a reachable customer segment, measurable acquisition assumptions and operational capacity."
             }
           ]
         }
