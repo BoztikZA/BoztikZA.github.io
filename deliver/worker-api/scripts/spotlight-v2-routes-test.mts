@@ -178,6 +178,23 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal((await admin("PATCH", `weekly/${id}`, { headline: "changed" })).status, 409);
 });
 
+await test("public profile images are not cacheable and become unavailable immediately after listing expiry", async () => {
+  const profileId = addProfile();
+  const imageKey = `spotlight/${profileId}/${"d".repeat(16)}`;
+  db.raw.prepare("UPDATE spotlight_profiles SET image_key=?,image_size=4,image_content_type='image/png' WHERE id=?").run(imageKey, profileId);
+  bucket.objects.set(imageKey, 4);
+  (bucket as any).get = async (key: string) => (bucket.objects.has(key) ? { body: new Blob(["png!"]).stream() } : null);
+
+  const image = await pub("GET", "image/" + profileId);
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get("Cache-Control"), "no-store", "published profile images must not remain cached after expiry or removal");
+  assert.equal(image.headers.get("X-Content-Type-Options"), "nosniff");
+
+  db.raw.prepare("UPDATE spotlight_profiles SET listing_expires_at=? WHERE id=?").run(t0 - 1, profileId);
+  const expired = await pub("GET", "image/" + profileId);
+  assert.equal(expired.status, 404, "an expired listing image must no longer be served");
+});
+
 await test("weekly images are served only for published/archived entries and only the snapshotted keys", async () => {
   const winner = addProfile();
   const key = `spotlight/${winner}/${"a".repeat(16)}`;
