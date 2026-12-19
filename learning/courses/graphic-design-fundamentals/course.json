@@ -1478,140 +1478,150 @@
         {
           "id": "m09-l01",
           "title": "Production, accessibility and handover",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful digital export, print preparation and file hygiene begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Preparing a design for delivery is a technical stage, not an afterthought. The correct export depends on where the artwork will be used, how it will be reproduced and who will receive the files. A social graphic is normally delivered as a pixel-based image in the platform's required dimensions. A commercial printer may request a PDF with embedded fonts, appropriate bleed and a defined colour profile. Ask the supplier for its specification sheet rather than assuming every printer uses the same settings."
+            },
+            {
+              "type": "p",
+              "text": "Digital artwork is usually built in RGB because screens emit light. Print workflows commonly use CMYK or a printer-specific profile because inks reflect light and have a smaller reproducible gamut. Conversion can change vivid greens, blues and other out-of-gamut colours. Keep an editable source file, convert a copy for the output destination and inspect the result after conversion. Do not repeatedly convert between colour spaces; each conversion can discard information. A proof or test print is valuable when colour accuracy matters."
+            },
+            {
+              "type": "p",
+              "text": "Resolution must be considered at the final physical size. A photograph that looks sharp when zoomed out may become visibly soft when enlarged for a poster. Vector artwork is resolution-independent for many shapes and text elements, while raster images are made from pixels. Check effective image resolution after scaling, not only the original file's pixel dimensions. For print, confirm the supplier's preferred resolution and PDF standard. For screen, export at dimensions that suit the display density without creating unnecessarily large downloads."
+            },
+            {
+              "type": "p",
+              "text": "Bleed extends artwork beyond the trim edge so small cutting variations do not leave an unprinted sliver. Safe margins keep important text and logos away from the trim. Package the handover with clearly named final exports, linked assets where required, fonts or licensing notes, and a short readme that identifies the approved version. Remove unused drafts and avoid names such as final-final-new. Keep the editable working file separate from the delivery folder, and never flatten the only copy of a project."
+            },
+            {
+              "type": "p",
+              "text": "Before sending files, open the exported files on another device or in a different viewer. Check missing fonts, substituted images, clipping, transparency, page size, colour appearance and spelling. A technically valid file can still contain a production error. Record the export settings and the version approved by the client so that a later reprint can be traced to the correct artwork."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "From working file to reliable handover"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "A practical production workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good production, accessibility and handover must achieve and who will judge it."
+                  "title": "Confirm the destination",
+                  "text": "Obtain the printer or platform specifications, including dimensions, colour mode, bleed, file type and resolution."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Prepare a delivery copy",
+                  "text": "Preserve the editable master, then create a separate output copy for the intended production process."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to digital export, print preparation and file hygiene; explain any trade-offs rather than hiding them."
+                  "title": "Inspect the export",
+                  "text": "Check fonts, linked images, trim and bleed, image resolution, transparency, spelling and page dimensions."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Package and document",
+                  "text": "Use clear filenames, include required assets and licensing notes, and identify the approved version."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For production, accessibility and handover, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "A production file is a promise",
+              "text": "The recipient should be able to open the file, understand which version is approved and reproduce it without guessing at missing settings."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Production, accessibility and handover",
-              "intro": "Create a small piece of work that demonstrates digital export, print preparation and file hygiene in a realistic situation.",
-              "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
-              ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "title": "Create a print-and-screen handover",
+              "intro": "A small community organisation needs an A4 event poster for print and a social graphic for mobile viewing. Prepare a delivery plan before exporting."
             },
             {
               "type": "check",
               "id": "m09-l01-c1",
               "kind": "single",
-              "prompt": "When applying production, accessibility and handover, which approach creates the strongest basis for a defensible result?",
-              "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
-              ],
+              "prompt": "Write separate specifications for the print PDF and social image, including dimensions and colour mode.",
+              "options": "Identify which elements should remain vector and which photographs need an effective-resolution check.",
               "correct": [
-                1
+                "Describe how bleed and safe margins will be handled on the poster."
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Create a filename convention and a handover note listing approved files, source assets and any licensing restrictions."
             }
           ]
         },
         {
           "id": "m09-l02",
           "title": "Accessibility checks and professional delivery",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful accessibility checks and professional delivery begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Accessibility is part of design quality because a message only works when people can perceive and understand it. Start with text contrast. The Web Content Accessibility Guidelines (WCAG) define a contrast ratio between foreground text and its background. For normal-sized text, the AA minimum is 4.5:1; for large text, it is 3:1. These thresholds are useful checks for digital interfaces and graphics, but passing a ratio alone does not make a design fully accessible."
+            },
+            {
+              "type": "p",
+              "text": "Do not communicate meaning through colour alone. A red status indicator should also include a label, icon or pattern so that a person who cannot distinguish the colour can still understand it. Charts should use direct labels, different line styles or symbols as well as colour. Links should have descriptive wording rather than relying only on a colour change. Check that text remains readable when enlarged and that important content is not embedded only inside an image."
+            },
+            {
+              "type": "p",
+              "text": "Typography and layout affect access too. Use a clear typeface, sufficient line spacing and manageable line lengths. Avoid long passages in all capitals, overly thin weights and decorative fonts for essential information. Align related content consistently and create a predictable reading order. On a responsive page, test narrow and wide layouts to make sure headings, controls and instructions remain in a logical sequence. Do not use visual position alone to imply a sequence that disappears on a small screen."
+            },
+            {
+              "type": "p",
+              "text": "Alternative text should communicate the purpose of an informative image, not describe every visible detail mechanically. A decorative image can usually be given empty alternative text so assistive technology skips it. If an image contains essential wording, provide that wording as live text nearby. For a complex chart, include a concise summary and an accessible data table. Captions and transcripts provide equivalent access to meaningful audio or video information."
+            },
+            {
+              "type": "p",
+              "text": "Professional delivery includes checking the exported result, not just the design file. Test keyboard focus and visible focus indicators on interactive work. Use a contrast checker, inspect at mobile size, zoom text and ask someone unfamiliar with the design to complete a simple task. Record any known limitation and a plan to address it. A truthful handover explains what was checked and what was not; never claim a formal accessibility audit if only a quick visual review was performed."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A repeatable accessibility review"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "A practical production workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good production, accessibility and handover must achieve and who will judge it."
+                  "title": "Check contrast",
+                  "text": "Measure text and interface contrast against WCAG targets and adjust foreground or background colours where needed."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Check meaning without colour",
+                  "text": "Add labels, symbols, patterns or direct values so that colour is never the only way to understand information."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to digital export, print preparation and file hygiene; explain any trade-offs rather than hiding them."
+                  "title": "Check reading and interaction",
+                  "text": "Review type size, line length, reading order, zoom behaviour, keyboard access and visible focus."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Describe and document",
+                  "text": "Write useful alternative text, provide equivalents for complex media and record checks plus known limitations."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For production, accessibility and handover, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Be precise about the level of review",
+              "text": "A contrast check or visual review is useful evidence, but it is not the same as a complete accessibility audit with assistive-technology testing."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Production, accessibility and handover",
-              "intro": "Create a small piece of work that demonstrates digital export, print preparation and file hygiene in a realistic situation.",
-              "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
-              ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "title": "Audit a small event information graphic",
+              "intro": "Create an event graphic containing a heading, date, venue, price, booking link and a small colour-coded schedule."
             },
             {
               "type": "check",
               "id": "m09-l02-c1",
               "kind": "single",
-              "prompt": "When applying production, accessibility and handover, which approach creates the strongest basis for a defensible result?",
-              "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
-              ],
+              "prompt": "Measure the contrast of the smallest essential text and record the ratio.",
+              "options": "Add a non-colour cue to every schedule category and make the booking instruction descriptive.",
               "correct": [
-                1
+                "Check the design at a narrow phone width and at enlarged text size."
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Write alternative text for the informative image and identify any decorative image that should be ignored."
             }
           ]
         }
@@ -1630,143 +1640,150 @@
         {
           "id": "m10-l01",
           "title": "Portfolio, critique and final design challenge",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful presenting rationale and responding to critique begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A portfolio is a curated argument about your design capability, not a storage folder containing every file you have made. Select work that demonstrates the kind of problem you want to solve and the standard you can reliably deliver. A small set of well-explained projects is often stronger than a long gallery of unrelated images. Each case study should make the brief, your contribution, the constraints and the result understandable to someone who was not present during the project."
+            },
+            {
+              "type": "p",
+              "text": "Show the process as well as the polished outcome. Explain the audience and communication goal, then show selected research, early concepts and the reason a direction was chosen. Include meaningful iterations: what changed, what feedback or evidence prompted the change, and how the revision improved the work. Do not fill a case study with decorative mockups that conceal whether the actual design is readable or technically sound. Present real outputs at useful scale and include close-ups only when they clarify a decision."
+            },
+            {
+              "type": "p",
+              "text": "Be accurate about authorship. State whether the work was commissioned, self-initiated, completed as part of a course or produced collaboratively. Identify your own contribution to a team project. Obtain permission before publishing client material, confidential information, photographs of identifiable people or assets supplied under restricted terms. If you use a fictional brief, label it as a concept project. Never imply that a speculative design was adopted by a real organisation."
+            },
+            {
+              "type": "p",
+              "text": "Critique is a method for improving a design against its purpose, not a vote on personal taste. Ask reviewers focused questions: can they identify the main message, find the required information, read the smallest text and understand the next action? Separate observations from interpretations. 'The booking detail is difficult to find at phone size' is actionable; 'I do not like the green' is not enough without explaining the communication problem. Invite feedback from people who represent the intended audience when possible."
+            },
+            {
+              "type": "p",
+              "text": "Respond to critique by identifying the underlying issue before changing the artwork. Several reviewers may suggest different solutions to the same problem. You remain responsible for choosing a response that meets the brief and explaining why. Keep a simple decision log with the comment, the evidence, the action taken and any point you chose not to change. This demonstrates professional judgement and makes the final presentation more credible."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Build a case study that explains the decisions"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "A practical production workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good portfolio, critique and final design challenge must achieve and who will judge it."
+                  "title": "Choose relevant work",
+                  "text": "Select projects that show the skills and audience you want to serve; remove work that does not support that direction."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Explain the brief and role",
+                  "text": "State the problem, intended audience, constraints, your contribution and whether the work was real or speculative."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to presenting rationale and responding to critique; explain any trade-offs rather than hiding them."
+                  "title": "Show purposeful development",
+                  "text": "Include selected references, concepts and revisions, explaining the evidence or feedback behind important changes."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Present and reflect",
+                  "text": "Show the final outputs clearly, summarise outcomes honestly and identify a next improvement."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For portfolio, critique and final design challenge, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "A portfolio must be truthful",
+              "text": "Credit collaborators, secure permission for published material and distinguish client work from self-initiated concepts."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Portfolio, critique and final design challenge",
-              "intro": "Create a small piece of work that demonstrates presenting rationale and responding to critique in a realistic situation.",
-              "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
-              ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "title": "Prepare one portfolio case study",
+              "intro": "Use the final identity project from this course or another project you have permission to show."
             },
             {
               "type": "check",
               "id": "m10-l01-c1",
               "kind": "single",
-              "prompt": "When applying portfolio, critique and final design challenge, which approach creates the strongest basis for a defensible result?",
-              "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
-              ],
+              "prompt": "Write a short brief summary naming the audience, communication goal and constraints.",
+              "options": "State your role and identify any collaborators, client permissions or third-party assets.",
               "correct": [
-                1
+                "Show two early directions and explain why one was selected using the brief as evidence."
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Record three pieces of feedback, the action taken and one suggestion you chose not to follow, with reasons."
             }
           ]
         },
         {
           "id": "m10-l02",
           "title": "Refining and packaging a finished design system",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful refining and packaging a finished design system begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A finished design system needs more than a collection of attractive assets. It should help another person reproduce the identity consistently across common situations. Start with the core components: approved logo artwork, colour values, typography roles, spacing rules, image direction and reusable layouts. Record the values in practical formats, such as HEX for digital colour, RGB for screen workflows and CMYK or a named print profile when required by the production supplier. Do not assume that one colour value will look identical on every display or printed material."
+            },
+            {
+              "type": "p",
+              "text": "Define logo use with clear examples. Supply appropriate master artwork, including vector formats for scalable production and transparent raster exports for common digital uses. Explain minimum size, clear space, approved colour versions and what not to do. Show how the mark behaves on light and dark backgrounds. A logo should not be stretched, recoloured arbitrarily, outlined, placed on a visually noisy photograph or combined with unapproved effects. Include a one-colour version for processes where full colour is unavailable."
+            },
+            {
+              "type": "p",
+              "text": "Create a type hierarchy that identifies roles rather than prescribing a new font size for every individual layout. For example, define display heading, section heading, body copy, caption and button roles. State the chosen typeface, weights and fallback options. Include guidance for line spacing, alignment and minimum practical sizes. If the selected typeface has licensing restrictions, record the licence and explain whether the client must obtain their own seat or web-use permission. Do not package font files unless the licence allows redistribution."
+            },
+            {
+              "type": "p",
+              "text": "Templates should make correct use easier without preventing necessary adaptation. Provide named layout areas, safe zones, grid or spacing tokens and examples of content at different lengths. Test a template with realistic short and long copy, a portrait image and a landscape image. A layout that works only with the sample headline is not robust. Document which elements are fixed and which can change, and identify who is responsible for approving new variations."
+            },
+            {
+              "type": "p",
+              "text": "Before handover, remove unused versions, check links and package the approved assets with a concise brand guide. Use predictable folder names such as Logo, Colour, Typography, Templates and Exports. Include a version date and contact or ownership details where appropriate. Open the files after packaging and confirm that they work without access to your original computer. A good handover reduces future inconsistency and makes the identity easier to maintain."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Assemble a maintainable brand handover"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "A practical production workflow",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good portfolio, critique and final design challenge must achieve and who will judge it."
+                  "title": "Define the system",
+                  "text": "Document logo variants, colour values, type roles, spacing rules, image direction and template behaviour."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Prepare usable assets",
+                  "text": "Export scalable vector masters and suitable transparent raster versions; include only files the recipient is permitted to use."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to presenting rationale and responding to critique; explain any trade-offs rather than hiding them."
+                  "title": "Test the templates",
+                  "text": "Try realistic content lengths and image shapes, then check that hierarchy and spacing remain consistent."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Package and govern",
+                  "text": "Organise approved files, record version and licensing notes, and name the person responsible for approving changes."
                 }
               ]
             },
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "For portfolio, critique and final design challenge, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "title": "Consistency needs ownership",
+              "text": "A brand guide is useful only when people know which files are current and who can approve a change to the system."
             },
             {
               "type": "exercise",
-              "title": "Client-ready visual identity challenge",
-              "intro": "A fictional independent café is opening in a busy neighbourhood. It needs a recognisable identity that feels welcoming, works on a small phone screen and can be reproduced consistently on printed menus and promotional material. Create a system for a defined audience rather than designing only for personal taste.",
-              "tasks": [
-                "A one-page client brief defining audience, message, competitors, constraints and success criteria.",
-                "A research board with at least three visual directions and a short rationale for the selected concept.",
-                "A logo concept, primary and supporting type choices, colour palette and basic spacing rules.",
-                "One promotional poster plus two social media layouts adapted to different content proportions.",
-                "A one-page brand guide showing correct use, contrast checks, clear space and examples of misuse.",
-                "A presentation explaining design decisions, feedback received and revisions made."
-              ],
-              "reflection": "Review your work against the success criteria. Which assumptions remain untested, what feedback changed your approach, and what is the next realistic improvement?"
+              "title": "Create a compact identity handover pack",
+              "intro": "Use the café identity from the final project and prepare a handover another designer could continue."
             },
             {
               "type": "check",
               "id": "m10-l02-c1",
               "kind": "single",
-              "prompt": "When applying portfolio, critique and final design challenge, which approach creates the strongest basis for a defensible result?",
-              "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
-              ],
+              "prompt": "Create a folder structure for approved logo files, colour references, typography, templates and final exports.",
+              "options": "Record primary and secondary colour values and explain when each should be used.",
               "correct": [
-                1
+                "Define type roles and note any font licensing or fallback requirements."
               ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+              "explain": "Show clear-space, minimum-size and incorrect-use examples for the logo."
             }
           ]
         }
