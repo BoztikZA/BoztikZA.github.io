@@ -78,6 +78,19 @@ test("guide pages label their current navigation destination as Guides, not Lear
     assert.doesNotMatch(html, /<a href="guides\.html" aria-current="page">Learn<\/a>/, page + ": guide directory must not be confused with the Learning Hub");
   }
 });
+test("Guide library reading times match the corresponding article metadata", () => {
+  const library = read("guides.html");
+  const cards = [...library.matchAll(/<li class="gh-card[^"]*"([\\s\\S]*?)<\\/li>/g)].map(([, body]) => body);
+  for (const guide of guides) {
+    const card = cards.find((body) => body.includes('href="' + guide + '"'));
+    assert.ok(card, guide + ": guide should have a library card");
+    const cardTime = card.match(/<span>(\\d+ min read)<\\/span>/)?.[1];
+    const article = read(guide);
+    const articleTime = article.match(/<div class="gd-meta">[\\s\\S]*?<span>(\\d+ min read)<\\/span>/)?.[1];
+    assert.ok(articleTime, guide + ": article reading time should exist");
+    assert.equal(cardTime, articleTime, guide + ": library card and article reading times should match");
+  }
+});
 test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
