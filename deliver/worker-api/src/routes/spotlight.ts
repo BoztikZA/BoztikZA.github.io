@@ -284,11 +284,15 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
     if (request.method === "GET" && seg[0] === "image" && (seg.length === 2 || seg.length === 3)) {
       // Public profile images read from R2; apply the same abuse-damping policy as other public resources.
       checkPublicRate(request, env, "spotlight-image", 3);
+      const profileId = seg[1]!;
+      // Profile IDs are generated as 20-character hexadecimal values. Reject malformed path
+      // segments before D1 so arbitrary identifiers cannot consume database reads.
+      if (!/^[a-f0-9]{20}$/i.test(profileId)) return error("Image not found", 404);
       const position = seg.length === 3 ? Number(seg[2]) : 0;
       if (seg.length === 3 && (!Number.isInteger(position) || position < 1 || position > 4)) return error("Image not found",404);
       const row = position === 0
-        ? await env.DB.prepare("SELECT image_key,image_content_type FROM spotlight_profiles WHERE id=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)").bind(seg[1],now()).first<any>()
-        : await env.DB.prepare("SELECT g.image_key,g.image_content_type FROM spotlight_gallery_images g JOIN spotlight_profiles p ON p.id=g.profile_id WHERE g.profile_id=? AND g.position=? AND p.status='published' AND (p.listing_expires_at IS NULL OR p.listing_expires_at>?)").bind(seg[1], position, now()).first<any>();
+        ? await env.DB.prepare("SELECT image_key,image_content_type FROM spotlight_profiles WHERE id=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)").bind(profileId,now()).first<any>()
+        : await env.DB.prepare("SELECT g.image_key,g.image_content_type FROM spotlight_gallery_images g JOIN spotlight_profiles p ON p.id=g.profile_id WHERE g.profile_id=? AND g.position=? AND p.status='published' AND (p.listing_expires_at IS NULL OR p.listing_expires_at>?)").bind(profileId, position, now()).first<any>();
       if (!row?.image_key) return error("Image not found",404);
       const object = await env.BUCKET.get(row.image_key);
       if (!object) return error("Image not found",404);
