@@ -16,8 +16,10 @@ const checks = [
   ["preserves existing profile content and gallery rendering", /renderGallery\(images, profile\.display_name\)[\s\S]*sp-profile-about[\s\S]*bindGallery\(images, profile\.display_name\)/]
 ];
 
-assert.match(page, /profile\\.js\\?v=21/, "profile script cache key is refreshed");
+assert.ok(page.includes("profile.js?v=21"), "profile script cache key is refreshed");
 console.log("  ok  refreshes the profile script cache key");
+assert.ok(source.includes("  } finally {\\n    clearTimeout(timeout);\\n  }\\n}\\n\\nload();"), "profile loader closes after its finally block");
+console.log("  ok  closes the loader after its finally block");
 
 for (const [name, pattern] of checks) {
   assert.match(source, pattern, name);
