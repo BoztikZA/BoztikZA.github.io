@@ -990,6 +990,10 @@
               "text": "Change one or two things at a time so that you can tell what helped. If a chat has become tangled, start a fresh one and paste in the best version so far."
             },
             {
+              "type": "p",
+              "text": "Keep a short record of the prompt, the change you made and what improved. This makes iteration repeatable and helps you notice when a new instruction fixes one problem but creates another. For important work, compare the result with the original brief: check factual accuracy, audience, required format, tone and constraints separately. Do not keep adding instructions just because the output feels weak; identify the specific failure first. If the assistant misunderstood a fact, correct the source information. If it missed the format, state the format more precisely. If the task itself is unclear, answer its questions before asking for another draft. Treat a polished answer as a candidate, not as proof that the task is complete."
+            },
+            {
               "type": "h",
               "text": "Ask it to ask you questions"
             },
@@ -1412,6 +1416,10 @@
               "text": "Emails often contain other people's personal details, account numbers or confidential matters. Remove or replace them first, and check what your workplace allows. Module 9 covers this in detail."
             },
             {
+              "type": "p",
+              "text": "A safer routine is to work from the minimum information needed. Replace names with roles, remove email addresses, phone numbers, account references, attachments and quoted message history, and do not paste credentials or reset links. Check whether your employer or client permits the use of an external AI service and which approved service, if any, may handle work information. Never give an assistant access to your mailbox or permission to send, delete, archive or forward messages unless the system and your organisation explicitly authorise that workflow and you can review each action. Keep the original email as the record; the generated summary is only a convenience."
+            },
+            {
               "type": "check",
               "id": "m06-l01-c1",
               "kind": "single",
@@ -1683,6 +1691,10 @@
               ]
             },
             {
+              "type": "p",
+              "text": "Set clear escalation rules before using these drafts in a live customer channel. Send a person to handle threats, injury, electrical or product-safety concerns, suspected fraud, legal demands, complaints involving discrimination, and requests for refunds or exceptions outside the written policy. If a message is ambiguous, the facts sheet is silent, or the customer appears distressed, ask a human to review it rather than forcing a quick answer. Keep the facts sheet dated and assign someone to update it when prices, hours, delivery areas or policies change. A correct answer based on last month's price can still mislead a customer today."
+            },
+            {
               "type": "callout",
               "tone": "warning",
               "title": "Never let it speak for you on allergens or safety",
@@ -1764,6 +1776,10 @@
               "tone": "warning",
               "title": "The claim check",
               "text": "AI loves persuasive phrases: best in town, guaranteed results, 100 percent natural, award-winning. If you cannot prove it, cut it. Untrue claims can damage trust and, in some cases, break advertising rules."
+            },
+            {
+              "type": "p",
+              "text": "For each objective claim, keep the evidence beside the approved wording: product specification, ingredient or material record, test result, award details, customer permission or other supporting document. Distinguish measurable facts from opinions. A stated size or price should match the current product record; words such as safest, organic, sustainable, hypoallergenic or clinically proven need appropriate evidence and may be subject to specific rules. Do not let an assistant turn a supplier description into a guarantee about your own product. If the evidence is missing or the claim cannot be checked, remove it or ask the responsible person before publishing. Recheck time-sensitive claims when the product, supplier or offer changes."
             },
             {
               "type": "h",
