@@ -749,140 +749,164 @@
         {
           "id": "m05-l01",
           "title": "Colour theory and accessible palettes",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful hue, value, saturation and relationships begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Colour is a system of relationships, not a list of attractive swatches. Hue identifies the colour family, such as red, blue or yellow. Value describes how light or dark a colour is, while saturation describes its intensity. A palette can contain several distinct hues yet still feel calm if their values and saturation levels are controlled. When building a palette, assess all three properties rather than choosing colours by name alone."
+            },
+            {
+              "type": "p",
+              "text": "The colour wheel helps explain relationships. Analogous colours sit next to one another and often create a coherent, low-conflict palette. Complementary colours sit opposite one another and create stronger separation, useful for emphasis but potentially tiring when both are used at full saturation. Triadic palettes use three evenly spaced hues and need a clear dominant colour so the result does not become visually noisy. These relationships are starting points, not rules that replace judgement."
+            },
+            {
+              "type": "p",
+              "text": "Value is especially important when a design must work in different conditions. A pale yellow and a saturated yellow may be different hues in practice, but both can have similar light values and disappear against a white background. Convert a draft to greyscale or inspect it with a contrast analyser to see whether important shapes and text remain distinct. A palette should also include neutral colours for backgrounds, body text, borders and quiet areas."
+            },
+            {
+              "type": "p",
+              "text": "Build palettes around roles rather than assigning a new colour to every component. Define a primary brand colour, supporting colour, accent, background, surface and text colours. Record where each role is used and which combinations are permitted. Test the system on the actual design: a social tile, poster, interface or printed leaflet. Screen colours can shift in print, so confirm the output process and request a proof when colour accuracy matters."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A practical palette-building sequence"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Build a palette with a purpose",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good colour theory and accessible palettes must achieve and who will judge it."
+                  "title": "Choose the mood and message",
+                  "text": "Write the intended impression and identify the audience, context and brand constraints before selecting hues."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Select a relationship",
+                  "text": "Try analogous, complementary or triadic hues, then choose one dominant colour and limit competing accents."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to hue, value, saturation and relationships; explain any trade-offs rather than hiding them."
+                  "title": "Balance value and saturation",
+                  "text": "Add light, dark and neutral options; check that text, shapes and backgrounds remain distinguishable."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Assign reusable roles",
+                  "text": "Name primary, secondary, accent, background and text roles, then test them in a real layout and output."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For colour theory and accessible palettes, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "Do not confuse variety with function",
+              "text": "A palette with many colours is not automatically more expressive. A small set of well-defined roles is easier to apply consistently and maintain across formats."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Colour theory and accessible palettes",
-              "intro": "Create a small piece of work that demonstrates hue, value, saturation and relationships in a realistic situation.",
+              "title": "Create a palette for a local food brand",
+              "intro": "Develop a six-role palette for a small food business that needs a menu cover and a square social post.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Write three words that describe the brand and identify the audience and viewing context.",
+                "Create an analogous or complementary group of hues and explain why that relationship supports the brief.",
+                "Choose light, dark and neutral values, then assign primary, accent, background and text roles.",
+                "Apply the palette to two rough layouts and record one adjustment needed for print or small-screen use."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "Which part of the palette should you check before deciding that two colours will work together for text and background? "
             },
             {
               "type": "check",
               "id": "m05-l01-c1",
               "kind": "single",
-              "prompt": "When applying colour theory and accessible palettes, which approach creates the strongest basis for a defensible result?",
-              "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+              "prompt": [
+                "Whether both colours are popular in current design trends",
+                "Their value contrast and the contrast ratio in the intended text size",
+                "Whether they are opposite each other on the colour wheel",
+                "Whether they look attractive as isolated swatches"
               ],
+              "options": 1,
               "correct": [
-                1
-              ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+                "Colour relationships can guide harmony, but text legibility depends on sufficient contrast between foreground and background at the intended size."
+              ]
             }
           ]
         },
         {
           "id": "m05-l02",
           "title": "Colour meaning, contrast and palette systems",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful colour meaning, contrast and palette systems begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Colour can influence how a message is interpreted, but meanings are not universal. Red may signal urgency, celebration or a brand identity depending on context; white can suggest simplicity in one setting and have different associations elsewhere. Do not rely on a colour-psychology chart as proof that an audience will react in a particular way. Research the audience, review category conventions and test the design with representative viewers when the interpretation matters."
+            },
+            {
+              "type": "p",
+              "text": "Contrast is a measurable design requirement as well as an aesthetic choice. The Web Content Accessibility Guidelines (WCAG) 2.2 specify a minimum contrast ratio of 4.5:1 for normal text and 3:1 for large text at Level AA. Large text is generally at least 18 point regular or 14 point bold. These ratios apply to text and its background; do not assume that a colour combination passes because it looks clear on your own display. Use a contrast checker and verify the actual colours used."
+            },
+            {
+              "type": "p",
+              "text": "Colour must not be the only way information is communicated. A status system that uses green for approved and red for rejected should also include words, icons, patterns or another clear indicator. This helps people who have colour-vision differences and also improves clarity in monochrome printing, low-quality displays and bright outdoor conditions. Check charts, buttons, form errors and links for this issue, not just paragraphs."
+            },
+            {
+              "type": "p",
+              "text": "A usable palette system documents accessible combinations. Specify which text colour belongs on each background, which accent is reserved for emphasis and what happens when the design is viewed in dark mode or printed. Check hover, focus, disabled and error states in interfaces. For print, confirm the intended colour profile and proof the output; a screen contrast check does not guarantee that a printed colour will reproduce identically."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Contrast and meaning: a review checklist"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Test the palette in context",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good colour theory and accessible palettes must achieve and who will judge it."
+                  "title": "Check audience interpretation",
+                  "text": "Ask whether the chosen colours fit the brand, audience and setting; avoid treating cultural associations as universal facts."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Measure text contrast",
+                  "text": "Use a WCAG contrast checker for each foreground and background pair at its intended text size."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to hue, value, saturation and relationships; explain any trade-offs rather than hiding them."
+                  "title": "Add a second signal",
+                  "text": "Use labels, icons, patterns or shape differences so meaning is not carried by colour alone."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Review real states and outputs",
+                  "text": "Test links, focus, errors, charts, dark surfaces and print proofs rather than checking only one static swatch."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For colour theory and accessible palettes, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "A passing ratio is a baseline",
+              "text": "Contrast compliance does not guarantee a good design. Type size, weight, spacing, glare, viewing distance and surrounding colours still affect readability."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Colour theory and accessible palettes",
-              "intro": "Create a small piece of work that demonstrates hue, value, saturation and relationships in a realistic situation.",
+              "title": "Audit a colour-coded information card",
+              "intro": "Design a small information card with three statuses, a heading, supporting text and a call to action.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Choose three status colours and explain the meaning each is intended to convey in this context.",
+                "Measure the contrast of every text/background pairing and record the ratios.",
+                "Add a non-colour cue to each status and check the card in greyscale.",
+                "Document the approved colour combinations and any use restrictions."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "A status card uses green, amber and red dots with no labels. What is the most important accessibility improvement?"
             },
             {
               "type": "check",
               "id": "m05-l02-c1",
               "kind": "single",
-              "prompt": "When applying colour theory and accessible palettes, which approach creates the strongest basis for a defensible result?",
-              "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+              "prompt": [
+                "Increase the saturation of all three dots",
+                "Add labels or distinct symbols so status is not communicated by colour alone",
+                "Use a gradient between the three colours",
+                "Make the dots smaller to create more whitespace"
               ],
+              "options": 1,
               "correct": [
-                1
-              ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+                "Colour alone can exclude people who cannot distinguish the selected hues and can fail in monochrome contexts. Add a second, explicit signal."
+              ]
             }
           ]
         }
@@ -901,140 +925,164 @@
         {
           "id": "m06-l01",
           "title": "Composition, grids and layout",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful margins, columns, modules and alignment begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "A grid is an underlying structure that helps organise content; it is not a visible cage that every element must obey. A page grid commonly defines outer margins, columns and gutters. Margins create a boundary between content and the edge, columns establish repeatable vertical zones, and gutters provide separation between columns. A modular grid adds horizontal divisions so repeated items can align across both directions."
+            },
+            {
+              "type": "p",
+              "text": "Choose the grid from the content and format. A single-column layout can suit a narrow mobile screen or a short editorial page. A multi-column grid can support a magazine spread, dashboard or product catalogue with several content types. More columns do not automatically create more flexibility: too many narrow columns make alignment decisions harder and can produce awkward line lengths. Start with the number of content groups and the width of the final format."
+            },
+            {
+              "type": "p",
+              "text": "Alignment creates relationships that viewers recognise even when the grid lines are invisible. Align headings, image edges, captions and body text to consistent guides. Use a baseline rhythm to make repeated text blocks feel orderly, while allowing deliberate exceptions when the content needs emphasis. White space is part of the system: it separates groups, establishes hierarchy and gives the layout room to breathe. Do not fill every gap simply because it is available."
+            },
+            {
+              "type": "p",
+              "text": "A grid should support variation without losing consistency. A feature image may span several columns, while a caption occupies one. A callout may break the column structure to signal a change in content. Such exceptions work when they are intentional and repeated rules remain visible elsewhere. Before finalising the page, check alignment, spacing, line length and image crops at the actual output size. A grid is successful when it makes the content easier to scan and understand."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "Constructing a useful grid"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Set up and test the layout structure",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good composition, grids and layout must achieve and who will judge it."
+                  "title": "Measure the format",
+                  "text": "Record page or canvas dimensions, safe areas, binding or trim requirements and the smallest expected viewing size."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Choose margins and columns",
+                  "text": "Set outer margins, a practical column count and gutters that leave enough usable width for the content."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to margins, columns, modules and alignment; explain any trade-offs rather than hiding them."
+                  "title": "Create alignment rules",
+                  "text": "Choose consistent guides for headings, text, images, captions and repeated components."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Test a real content spread",
+                  "text": "Place actual content, inspect line lengths and spacing, and make deliberate exceptions only where they improve the reading experience."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For composition, grids and layout, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "Do not force every item into equal boxes",
+              "text": "A grid provides consistency, not sameness. Vary span and scale when the content hierarchy calls for it, while preserving a clear alignment system."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Composition, grids and layout",
-              "intro": "Create a small piece of work that demonstrates margins, columns, modules and alignment in a realistic situation.",
+              "title": "Build a two-page community newsletter",
+              "intro": "Create a rough layout for a newsletter with a lead story, two short notices, one photograph and contact details.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Record the page size and choose margins, columns and gutters suitable for the content.",
+                "Sketch the grid and mark the alignment guides before placing text or images.",
+                "Place the lead story and notices, varying column spans to establish hierarchy.",
+                "Review the page at actual size and note any line-length, spacing or alignment problems."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "What is the main purpose of gutters in a column grid?"
             },
             {
               "type": "check",
               "id": "m06-l01-c1",
               "kind": "single",
-              "prompt": "When applying composition, grids and layout, which approach creates the strongest basis for a defensible result?",
-              "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+              "prompt": [
+                "To provide consistent separation between adjacent columns",
+                "To increase the document's colour depth",
+                "To replace the page margins",
+                "To ensure every column contains the same amount of text"
               ],
+              "options": 0,
               "correct": [
-                1
-              ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+                "Gutters create controlled space between columns so content remains distinct and the grid has a predictable rhythm."
+              ]
             }
           ]
         },
         {
           "id": "m06-l02",
           "title": "Responsive hierarchy and information flow",
-          "minutes": 16,
+          "minutes": 18,
           "blocks": [
             {
               "type": "p",
-              "text": "A useful responsive hierarchy and information flow begins with a clearly defined outcome. Identify who will use the result, what problem it must solve and which constraints cannot be ignored. Constraints may include time, budget, available skills, accessibility, legal responsibilities or the information supplied in a brief. Record them before choosing a tool or technique. This prevents a polished piece of work from becoming disconnected from the actual need. A good result is not simply attractive or complete; it is appropriate to its audience and purpose.\n\nSeparate verified evidence from assumptions. Evidence may come from a client brief, direct feedback, measured costs, a job advertisement, a documented process or a test result. An assumption is something believed but not yet checked. Label assumptions and identify which could cause the greatest harm if wrong. Test high-risk assumptions early with a small, reversible experiment. For example, before investing time in a finished deliverable, show a rough concept or proposed process to a relevant person and ask focused questions. Record what changed because of the feedback.\n\nProfessional judgement also requires trade-offs. A faster method may reduce detail; a cheaper option may increase maintenance; a visually striking choice may reduce readability; a broad job application may be less relevant than a tailored one. State the trade-off rather than hiding it. Choose according to the brief and explain the reasoning in plain language. Where there is uncertainty, make it visible and set a review point.\n\nDocument the decision, the evidence behind it and the next action. This record supports constructive critique, makes handovers easier and prevents the same mistake from being repeated. It can later become a checklist or reusable process. Review the result against the original outcome, not merely against whether the task was completed. Ask what worked, what did not, what evidence supports that judgement and what you would change in the next version."
+              "text": "Responsive design adapts a layout to the available space and the way people use it. It is not simply shrinking a desktop page until it fits a phone. A wide screen may support a two-column article with a sidebar, while a narrow screen may need one reading column and a reordered sequence. The content should remain available and understandable as the layout changes."
+            },
+            {
+              "type": "p",
+              "text": "Begin with content priority. Identify the main task, essential information and supporting material, then decide how the reading order should work at each size. A sidebar that is useful beside an article on desktop may belong after the article on mobile. Do not hide essential details merely to make a compact layout look clean. Reordering should preserve a logical sequence for both visual readers and people using assistive technology."
+            },
+            {
+              "type": "p",
+              "text": "Use breakpoints when the content needs a structural change, not because a device list says a particular phone width is common. Test the design at intermediate widths as well as common screen sizes. Look for headings that wrap awkwardly, buttons that become difficult to reach, images that crop out important subjects and navigation that no longer fits. Fluid widths, flexible images and sensible maximum line lengths often solve problems without adding many breakpoints."
+            },
+            {
+              "type": "p",
+              "text": "Information flow includes more than position. Type size, line length, spacing and emphasis must remain usable at each size. Check that text can be enlarged, that interactive controls have adequate target size and spacing, and that focus order follows the meaningful reading sequence. Test real content rather than placeholder words, because long names, translated text and error messages expose layout weaknesses. A responsive design is complete only when its key task works across the supported range."
             },
             {
               "type": "h",
-              "text": "A repeatable workflow"
+              "text": "A responsive review workflow"
             },
             {
               "type": "steps",
-              "title": "Move from intention to evidence",
+              "title": "Check the experience across widths",
               "items": [
                 {
-                  "title": "Define the result",
-                  "text": "Describe what good composition, grids and layout must achieve and who will judge it."
+                  "title": "Rank content by importance",
+                  "text": "Separate essential task information from supporting detail and define a logical reading sequence."
                 },
                 {
-                  "title": "Check the context",
-                  "text": "List constraints, verified information, missing details and assumptions that need testing."
+                  "title": "Build the narrow layout first",
+                  "text": "Establish a clear single-column flow, readable type and usable controls before adding wider-screen arrangements."
                 },
                 {
-                  "title": "Choose and apply a method",
-                  "text": "Use a process suited to margins, columns, modules and alignment; explain any trade-offs rather than hiding them."
+                  "title": "Introduce content-driven breakpoints",
+                  "text": "Change columns or navigation only when the current arrangement becomes cramped or difficult to use."
                 },
                 {
-                  "title": "Review and improve",
-                  "text": "Compare the result with the original need, gather feedback and record one specific improvement."
+                  "title": "Test edge cases",
+                  "text": "Check intermediate widths, enlarged text, long content, image crops, keyboard focus and the complete task flow."
                 }
               ]
             },
             {
               "type": "callout",
-              "tone": "key",
-              "title": "Professional standard",
-              "text": "For composition, grids and layout, the method should fit the audience and evidence. A familiar technique is not automatically the right technique."
+              "tone": "tip",
+              "title": "Responsive does not mean mobile-only",
+              "text": "A layout must remain usable on narrow and wide screens, including intermediate widths and zoomed text. Test the actual content and interactions at each stage."
             },
             {
               "type": "exercise",
-              "title": "Applied task: Composition, grids and layout",
-              "intro": "Create a small piece of work that demonstrates margins, columns, modules and alignment in a realistic situation.",
+              "title": "Adapt an event information page",
+              "intro": "Create a desktop and mobile layout for an event page containing a title, date, venue, description, map link and booking action.",
               "tasks": [
-                "Write the audience, intended outcome and two constraints.",
-                "List three pieces of evidence you need and identify assumptions.",
-                "Produce a first version, review it against the outcome and explain one improvement."
+                "Rank the six content elements by importance to someone deciding whether to attend.",
+                "Sketch the wide layout and define what changes in the narrow layout.",
+                "Choose a breakpoint based on when the columns become cramped, not a device name.",
+                "Test long event titles and enlarged text, then record changes needed to preserve reading order and access to booking."
               ],
-              "reflection": "Which decision had the greatest effect on quality, and what evidence supports that conclusion?"
+              "reflection": "When should a responsive layout introduce a breakpoint?"
             },
             {
               "type": "check",
               "id": "m06-l02-c1",
               "kind": "single",
-              "prompt": "When applying composition, grids and layout, which approach creates the strongest basis for a defensible result?",
-              "options": [
-                "Start with a familiar tool and decide the purpose later",
-                "Define the outcome, check evidence and review the result against the original need",
-                "Treat untested assumptions as confirmed facts",
-                "Avoid recording decisions so no one can question them"
+              "prompt": [
+                "Whenever a new phone model is released",
+                "At a width where the current content arrangement no longer works well",
+                "Only at the exact width of a popular tablet",
+                "Whenever the designer wants a different background colour"
               ],
+              "options": 1,
               "correct": [
-                1
-              ],
-              "explain": "A defensible process begins with the intended outcome, distinguishes evidence from assumptions and reviews the work against the original need."
+                "Breakpoints should respond to content and layout needs. The arrangement changes when the current structure becomes cramped or harms usability."
+              ]
             }
           ]
         }
