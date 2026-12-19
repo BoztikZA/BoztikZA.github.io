@@ -34,11 +34,16 @@ const admin = (method: string, path: string, body?: unknown, token = "admin-toke
     method, headers: { ...(token ? { Authorization: "Bearer " + token } : {}), ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   }), path.split("?")[0]!, env);
-const pub = (method: string, path: string, body?: unknown) =>
-  handleSpotlightPublic(new Request("https://worker.test/api/public/spotlight/" + path, {
-    method, headers: { ...(body !== undefined ? { "Content-Type": "application/json", Origin: "https://www.boztik.com" } : {}) },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+let weeklyEventSequence = 0;
+const pub = (method: string, path: string, body?: unknown) => {
+  const payload = body !== undefined && /^weekly\/[^/]+\/event$/.test(path) && body && typeof body === "object"
+    ? { event_id: `00000000-0000-4000-8000-${String(++weeklyEventSequence).padStart(12, "0")}`, ...(body as Record<string, unknown>) }
+    : body;
+  return handleSpotlightPublic(new Request("https://worker.test/api/public/spotlight/" + path, {
+    method, headers: { ...(payload !== undefined ? { "Content-Type": "application/json", Origin: "https://www.boztik.com" } : {}) },
+    body: payload !== undefined ? JSON.stringify(payload) : undefined,
   }), path.split("?")[0]!, env, {} as never);
+};
 const j = async (r: Response) => (await r.json()) as any;
 
 let passed = 0;
@@ -177,10 +182,14 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "website" }))).counted, true);
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "download" }))).counted, true);
   assert.equal((await pub("POST", `weekly/${created.feature.slug}/event`, { type: "bogus" })).status, 422);
+  assert.equal((await pub("POST", `weekly/${created.feature.slug}/event`, { event_id: "not-a-uuid", type: "view" })).status, 422);
+  const replayId = "11111111-1111-4111-8111-111111111111";
+  assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { event_id: replayId, type: "view" }))).counted, true);
+  assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { event_id: replayId, type: "view" }))).counted, false, "replaying the same event ID must not increment analytics twice");
 
   const eventRequest = (headers: Record<string, string>) => handleSpotlightPublic(new Request(
     `https://worker.test/api/public/spotlight/weekly/${created.feature.slug}/event`,
-    { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://www.boztik.com", ...headers }, body: JSON.stringify({ type: "view" }) },
+    { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://www.boztik.com", ...headers }, body: JSON.stringify({ type: "view", event_id: "22222222-2222-4222-8222-222222222222" }) },
   ), `weekly/${created.feature.slug}/event`, env, {} as never);
   for (const header of [{ DNT: "1" }, { "Sec-GPC": "1" }, { Authorization: "Bearer admin-token" }]) {
     assert.equal((await j(await eventRequest(header))).counted, false, "privacy opt-outs and administrator previews are excluded");
@@ -195,7 +204,7 @@ await test("end-to-end weekly workflow through the API: select → edit → appr
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "website" }))).counted, false, "a missing website cannot receive click attribution");
   assert.equal((await j(await pub("POST", `weekly/${created.feature.slug}/event`, { type: "download" }))).counted, false, "missing downloads cannot receive click attribution");
   const analytics = await j(await admin("GET", `weekly/${id}/analytics`));
-  assert.equal(analytics.totals.views, 1);
+  assert.equal(analytics.totals.views, 2);
   assert.equal(analytics.totals.download_clicks, 1);
   assert.equal(analytics.totals.website_clicks, 1);
   const evil = await handleSpotlightPublic(new Request(`https://worker.test/api/public/spotlight/weekly/${created.feature.slug}/event`, { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://evil.example" }, body: JSON.stringify({ type: "view" }) }), `weekly/${created.feature.slug}/event`, env, {} as never);
