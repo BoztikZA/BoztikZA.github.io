@@ -349,7 +349,7 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
       if (!row?.image_key) return error("Image not found",404);
       const object = await env.BUCKET.get(row.image_key);
       if (!object) return error("Image not found",404);
-      return new Response(object.body,{headers:{"Content-Type":row.image_content_type || "image/jpeg","Cache-Control":"public, max-age=60","X-Content-Type-Options":"nosniff"}});
+      return new Response(object.body,{headers:{"Content-Type":row.image_content_type || "image/jpeg","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
     }
     if (request.method === "GET" && seg[0] === "share" && seg.length === 2) {
       checkPublicRate(request, env, "spotlight-share", 2);
