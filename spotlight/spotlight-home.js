@@ -193,6 +193,7 @@ import {
           <div class="hm-spotlight-empty-actions">
             <a class="hm-spotlight-profile-link" href="spotlight/">Open the directory <span aria-hidden="true">↗</span></a>
             <a class="hm-spotlight-website-link" href="spotlight/submit/">Apply to be listed</a>
+            <button class="hm-spotlight-retry" type="button" data-spotlight-retry>Try again</button>
           </div>
         </div>
       </div>`;
@@ -244,30 +245,52 @@ import {
     if (host.querySelector("[data-countdown]")) countdownInterval = window.setInterval(updateCountdowns, 1000);
   }
 
-  fetch(API + "?limit=" + DISCOVER_LIMIT, { headers: { Accept: "application/json" } })
-    .then(response => {
+  async function loadProfiles() {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    host.setAttribute("aria-busy", "true");
+    try {
+      const response = await fetch(API + "?limit=" + DISCOVER_LIMIT, {
+        headers: { Accept: "application/json" },
+        signal: controller.signal
+      });
       if (!response.ok) throw new Error("Spotlight is temporarily unavailable.");
-      return response.json();
-    })
-    .then(data => {
-      if (!data || !Array.isArray(data.profiles)) throw new Error("Spotlight returned an invalid profile list.");
-      const nowSeconds = Math.floor(Date.now() / 1000);
-      const valid = data.profiles.filter(profile => profile && typeof profile === "object"
-        && typeof profile.display_name === "string" && profile.display_name.trim()
-        && typeof profile.slug === "string" && profile.slug);
-      const featured = valid.find(profile => profile.featured === true && Number(profile.featured_until) > nowSeconds) || valid[0] || null;
+      const data = await response.json();
+      if (!data || data.ok !== true || !Array.isArray(data.profiles)) {
+        throw new Error("Spotlight returned an invalid profile list.");
+      }
 
+      const valid = data.profiles.filter(profile => profile && typeof profile === "object" && !Array.isArray(profile)
+        && typeof profile.id === "string" && profile.id.trim()
+        && typeof profile.display_name === "string" && profile.display_name.trim()
+        && typeof profile.slug === "string" && profile.slug.trim());
+      if (data.profiles.length > 0 && valid.length === 0) {
+        throw new Error("Spotlight returned no usable profile records.");
+      }
+
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      const featured = valid.find(profile => profile.featured === true && Number(profile.featured_until) > nowSeconds) || valid[0] || null;
       if (!featured) { showEmptyState(); return; }
 
       // The server owns the 24-hour rotation schedule. Do not rotate on a visitor-side timer:
       // that would make the featured profile change every few seconds and bypass Command Centre choices.
       renderProfiles(featured, valid.filter(profile => profile !== featured), featured.featured ? "rotation" : "manual");
-    })
-    .catch(error => {
+    } catch (error) {
       console.error("[spotlight-home] Unable to load published profiles.", error);
       showUnavailableState();
-    })
-    .finally(() => {
+    } finally {
+      window.clearTimeout(timeout);
       host.setAttribute("aria-busy", "false");
-    });
+    }
+  }
+
+  host.addEventListener("click", event => {
+    const retry = event.target instanceof Element ? event.target.closest("[data-spotlight-retry]") : null;
+    if (retry) {
+      retry.disabled = true;
+      loadProfiles();
+    }
+  });
+
+  loadProfiles();
 })();
