@@ -94,6 +94,8 @@ test("Guide library reading times match the corresponding article metadata", () 
     assert.equal(cardTime, articleTime, guide + ": library card and article reading times should match");
   }
 });
+
+
 test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
@@ -295,6 +297,17 @@ test("premium discovery notifications are site-wide, campaign-aware and protect 
     assert.ok(read(file).includes("/deliver-v3/js/spotlight-invitation.js"), file + " should load the shared promotion module");
   }
   assert.equal(read("spotlight/submit/index.html").includes("/deliver-v3/js/spotlight-invitation.js"), false, "Spotlight application form must remain uninterrupted");
+});
+
+test("AdSense loader is absent from legal, contact, support, delivery and guide-directory pages", () => {
+  for (const page of ["privacy.html","terms.html","contact.html","support.html","deliver.html","guides.html"]) {
+    assert.equal(read(page).includes("pagead.googlesyndication.com/pagead/js/adsbygoogle.js"), false, page + ": this page should not load AdSense");
+  }
+});
+test("site privacy and terms describe the dedicated Learning Hub privacy notice and current payment routes", () => {
+  assert.ok(read("privacy.html").includes('href="/learning/privacy/"'), "site-wide Privacy Policy should link to the Learning Hub privacy notice");
+  assert.ok(read("terms.html").includes("optional Learning Hub contributions processed through PayPal"), "Terms should identify the current Learning Hub contribution processor");
+  assert.ok(read("terms.html").includes("commissioned edits paid through PayPal or Ko-fi"), "Terms should identify the current commissioned-work payment options");
 });
 
 console.log(`\n${passed} passed, 0 failed`);
