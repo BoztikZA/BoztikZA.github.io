@@ -19,7 +19,7 @@ import {
 } from "./storage";
 import { enqueueSpotlightLifecycleEmails, processSpotlightEmailOutbox } from "./spotlight-email";
 import { AUTO_FEATURE_SECONDS, MAX_FEATURED_SLOTS } from "./spotlight-featured";
-import { redactArchivedProfile, removeEditorialImage, runSpotlightRetention, weeklyProtectedKeys, type RetentionReport } from "./spotlight-retention";
+import { clearSpotlightCleanupRetry, deferSpotlightCleanup, redactArchivedProfile, removeEditorialImage, runSpotlightRetention, weeklyProtectedKeys, type RetentionReport } from "./spotlight-retention";
 import { runWeeklyTransition, type WeeklyTransitionReport } from "./spotlight-weekly";
 
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -317,131 +317,98 @@ export interface SpotlightExpiryReport {
 export async function cleanupSpotlightExpiry(env: Env, max = 25): Promise<SpotlightExpiryReport> {
   const timestamp = nowSec();
   const due = await env.DB.prepare(
-    `SELECT id,application_status,status
-       FROM spotlight_profiles
-      WHERE (application_status IN ('new','under_review','approved','declined','expired')
-             AND review_expires_at IS NOT NULL AND review_expires_at<=?)
-         OR (status='published' AND listing_expires_at IS NOT NULL AND listing_expires_at<=?)
-      ORDER BY COALESCE(review_expires_at,listing_expires_at)
-      LIMIT ?`,
-  ).bind(timestamp, timestamp, max).all<{ id: string; application_status: string; status: string }>();
+    `SELECT id,application_status,status FROM spotlight_profiles
+      WHERE ((application_status IN ('new','under_review','approved','declined','expired')
+              AND review_expires_at IS NOT NULL AND review_expires_at<=?)
+         OR (status='published' AND listing_expires_at IS NOT NULL AND listing_expires_at<=?))
+        AND NOT EXISTS (SELECT 1 FROM spotlight_cleanup_retries r
+          WHERE r.profile_id=spotlight_profiles.id AND r.task='expiry' AND r.next_attempt_at>?)
+      ORDER BY COALESCE(review_expires_at,listing_expires_at) LIMIT ?`,
+  ).bind(timestamp,timestamp,timestamp,max).all<{ id: string; application_status: string; status: string }>();
   const report: SpotlightExpiryReport = { expired: 0, failed: 0, removed_images: 0 };
   let storageReconcileNeeded = false;
 
   for (const profile of due.results || []) {
-    const current = await env.DB.prepare(
-      "SELECT id,application_status,status,review_expires_at,listing_expires_at,image_key,published_at FROM spotlight_profiles WHERE id=?",
-    ).bind(profile.id).first<any>();
-    if (!current) continue;
-    const reviewDue = ["new","under_review","approved","declined","expired"].includes(current.application_status)
-      && current.review_expires_at !== null && Number(current.review_expires_at) <= nowSec();
-    const listingDue = current.status === "published"
-      && current.listing_expires_at !== null && Number(current.listing_expires_at) <= nowSec();
-    if (!reviewDue && !listingDue) continue;
+    try {
+      const current = await env.DB.prepare(
+        "SELECT id,application_status,status,review_expires_at,listing_expires_at,image_key,published_at FROM spotlight_profiles WHERE id=?",
+      ).bind(profile.id).first<any>();
+      if (!current) { await clearSpotlightCleanupRetry(env,profile.id,"expiry"); continue; }
+      const reviewDue = ["new","under_review","approved","declined","expired"].includes(current.application_status)
+        && current.review_expires_at !== null && Number(current.review_expires_at) <= nowSec();
+      const listingDue = current.status === "published"
+        && current.listing_expires_at !== null && Number(current.listing_expires_at) <= nowSec();
+      if (!reviewDue && !listingDue) { await clearSpotlightCleanupRetry(env,profile.id,"expiry"); continue; }
 
-    // Spotlight 2.0: an expired listing is NOT deleted. It becomes an archived tombstone (below) that keeps the
-    // administrative/reporting record, loses its R2 images, and has personal data redacted (see spotlight-retention.ts).
-    const nextApplicationStatus = current.application_status === "declined" ? "declined" : "expired";
-    if (current.status !== "archived" || current.application_status !== nextApplicationStatus) {
-      const expiryAt = current.review_expires_at ?? current.listing_expires_at ?? timestamp;
-      const staged = await env.DB.batch([
-        env.DB.prepare(
-          `UPDATE spotlight_profiles
-              SET status='archived',application_status=?,featured_until=NULL,featured_source=NULL,featured_order=NULL,
-                  archived_at=COALESCE(archived_at,?),review_expires_at=COALESCE(review_expires_at,?),updated_at=?
-            WHERE id=? AND application_status=? AND status=?`,
-        ).bind(nextApplicationStatus,nowSec(),expiryAt,nowSec(),profile.id,current.application_status,current.status),
-        env.DB.prepare(
-          `INSERT INTO spotlight_review_events(id,profile_id,actor,action,from_status,to_status,created_at)
-           SELECT ?,?,'system','expire',?,?,? WHERE changes()>0`,
-        ).bind(crypto.randomUUID().replace(/-/g,"").slice(0,20),profile.id,current.application_status,nextApplicationStatus,nowSec()),
-      ]);
-      if ((staged[0]?.meta.changes || 0) !== 1) {
+      const nextApplicationStatus = current.application_status === "declined" ? "declined" : "expired";
+      if (current.status !== "archived" || current.application_status !== nextApplicationStatus) {
+        const expiryAt = current.review_expires_at ?? current.listing_expires_at ?? timestamp;
+        const staged = await env.DB.batch([
+          env.DB.prepare(`UPDATE spotlight_profiles SET status='archived',application_status=?,featured_until=NULL,featured_source=NULL,featured_order=NULL,
+            archived_at=COALESCE(archived_at,?),review_expires_at=COALESCE(review_expires_at,?),updated_at=?
+            WHERE id=? AND application_status=? AND status=?`).bind(nextApplicationStatus,nowSec(),expiryAt,nowSec(),profile.id,current.application_status,current.status),
+          env.DB.prepare(`INSERT INTO spotlight_review_events(id,profile_id,actor,action,from_status,to_status,created_at)
+            SELECT ?,?,'system','expire',?,?,? WHERE changes()>0`).bind(crypto.randomUUID().replace(/-/g,"").slice(0,20),profile.id,current.application_status,nextApplicationStatus,nowSec()),
+        ]);
+        if ((staged[0]?.meta.changes || 0) !== 1) { await clearSpotlightCleanupRetry(env,profile.id,"expiry"); continue; }
+      }
+
+      const stagedProfile = await env.DB.prepare("SELECT image_key FROM spotlight_profiles WHERE id=? AND status='archived' AND application_status=?")
+        .bind(profile.id,nextApplicationStatus).first<{ image_key: string | null }>();
+      if (!stagedProfile) { await clearSpotlightCleanupRetry(env,profile.id,"expiry"); continue; }
+      const gallery = await env.DB.prepare("SELECT image_key FROM spotlight_gallery_images WHERE profile_id=?")
+        .bind(profile.id).all<{ image_key: string }>();
+      const keys = [stagedProfile.image_key,...(gallery.results || []).map(image=>image.image_key)].filter((key):key is string=>Boolean(key));
+      const protectedKeys = await weeklyProtectedKeys(env,keys);
+      let deletionFailed = false;
+      for (const key of keys) {
+        if (protectedKeys.has(key)) continue;
+        try { await deleteObject(env,key); report.removed_images += 1; storageReconcileNeeded = true; }
+        catch (error) { console.error("[spotlight] expired image delete failed",profile.id,error); deletionFailed = true; }
+      }
+      if (deletionFailed) {
         report.failed += 1;
+        await markUncertain(env,"spotlight_expiry_image_delete_failed");
+        await deferSpotlightCleanup(env,profile.id,"expiry","expiry_cleanup_failed",timestamp);
         continue;
       }
-    }
 
-    const stagedProfile = await env.DB.prepare(
-      "SELECT image_key FROM spotlight_profiles WHERE id=? AND status='archived' AND application_status=?",
-    ).bind(profile.id,nextApplicationStatus).first<{ image_key: string | null }>();
-    if (!stagedProfile) continue;
-    const gallery = await env.DB.prepare(
-      "SELECT image_key FROM spotlight_gallery_images WHERE profile_id=?",
-    ).bind(profile.id).all<{ image_key: string }>();
-    const keys = [stagedProfile.image_key, ...(gallery.results || []).map(image => image.image_key)]
-      .filter((key): key is string => Boolean(key));
-    // Images referenced by a Spotlight of the Week archive entry are a permanent public record: never delete them here.
-    const protectedKeys = await weeklyProtectedKeys(env, keys);
-    let deletionFailed = false;
-    for (const key of keys) {
-      if (protectedKeys.has(key)) continue;
-      try {
-        await deleteObject(env, key);
-        report.removed_images += 1;
-        storageReconcileNeeded = true;
-      } catch (error) {
-        console.error("[spotlight] expired image delete failed", profile.id, error);
-        deletionFailed = true;
-      }
-    }
-    if (deletionFailed) {
-      report.failed += 1;
-      await markUncertain(env, "spotlight_expiry_image_delete_failed");
-      continue;
-    }
-
-    try {
       const result = await env.DB.batch([
-        env.DB.prepare(
-          `UPDATE spotlight_profiles
-              SET image_key=NULL,image_size=0,image_content_type=NULL,
-                  listing_expires_at=NULL,review_expires_at=NULL,updated_at=?
-            WHERE id=? AND application_status=? AND status='archived' AND image_key IS ?`,
-        ).bind(nowSec(),profile.id,nextApplicationStatus,stagedProfile.image_key ?? null),
+        env.DB.prepare(`UPDATE spotlight_profiles SET image_key=NULL,image_size=0,image_content_type=NULL,listing_expires_at=NULL,review_expires_at=NULL,updated_at=?
+          WHERE id=? AND application_status=? AND status='archived' AND image_key IS ?`).bind(nowSec(),profile.id,nextApplicationStatus,stagedProfile.image_key ?? null),
         env.DB.prepare("DELETE FROM spotlight_gallery_images WHERE profile_id=?").bind(profile.id),
       ]);
       if ((result[0]?.meta.changes || 0) !== 1) {
-        report.failed += 1;
-        await markUncertain(env, "spotlight_expiry_profile_changed");
-        continue;
+        report.failed += 1; await markUncertain(env,"spotlight_expiry_profile_changed");
+        await deferSpotlightCleanup(env,profile.id,"expiry","expiry_cleanup_failed",timestamp); continue;
       }
       report.expired += 1;
-      if (keys.length) await markUncertain(env, "spotlight_expiry_images_removed");
-      // Data minimisation for listings that had been published: drop the editorial photo and clear personal data now.
-      // (Never-published applications are redacted by the retention sweep after a grace period.)
+      await clearSpotlightCleanupRetry(env,profile.id,"expiry");
+      if (keys.length) await markUncertain(env,"spotlight_expiry_images_removed");
       if (current.published_at) {
-        try {
-          report.removed_images += await removeEditorialImage(env, profile.id);
-          await redactArchivedProfile(env, profile.id);
-        } catch (redactError) {
-          console.error("[spotlight] expiry redaction deferred to retention sweep", profile.id, redactError);
-        }
+        try { report.removed_images += await removeEditorialImage(env,profile.id); await redactArchivedProfile(env,profile.id); }
+        catch (redactError) { console.error("[spotlight] expiry redaction deferred to retention sweep",profile.id,redactError); }
       }
     } catch (error) {
-      console.error("[spotlight] expiry metadata cleanup failed", profile.id, error);
+      console.error("[spotlight] expiry cleanup failed",profile.id,error);
       report.failed += 1;
-      await markUncertain(env, "spotlight_expiry_metadata_cleanup_failed");
+      await deferSpotlightCleanup(env,profile.id,"expiry","expiry_cleanup_failed",timestamp);
     }
   }
   if (storageReconcileNeeded) {
     try {
       const reconciled = await reconcileStorage(env);
       if (reconciled.deferred || reconciled.state.needs_reconcile === 1) {
-        report.failed += 1;
-        await markUncertain(env, "spotlight_expiry_storage_reconcile_deferred");
+        report.failed += 1; await markUncertain(env,"spotlight_expiry_storage_reconcile_deferred");
       }
     } catch (error) {
-      console.error("[spotlight] expiry storage reconciliation failed", error);
-      report.failed += 1;
-      await markUncertain(env, "spotlight_expiry_storage_reconcile_failed");
+      console.error("[spotlight] expiry storage reconciliation failed",error);
+      report.failed += 1; await markUncertain(env,"spotlight_expiry_storage_reconcile_failed");
     }
   }
   return report;
 }
 
-
-/** Persisted round-robin homepage rotation, advanced by the Worker cron. */
 export async function rotateSpotlightFeature(env: Env): Promise<{rotated:boolean;featured_id:string|null;previous_id:string|null;next_rotation_at:number|null;filled:string[]}> {
   // Spotlight 2.0: up to four concurrent featured slots. This step (1) releases lapsed/expired placements and
   // (2) tops free slots up from the fair round-robin queue for 24 hours each (unless an administrator switched
