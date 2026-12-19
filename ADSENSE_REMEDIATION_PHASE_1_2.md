@@ -4,7 +4,7 @@
 
 - Branch: `fix/adsense-quality-remediation`
 - Base: `main` / `origin/main` at `f57e9ad`
-- Deployment, push and merge: not performed
+- Branch push: performed to the PR branch. Production deployment and merge: not performed.
 - Audit input: `ADSENSE_QUALITY_AUDIT.md` was deliberately left untracked and unchanged.
 
 ## Changes made
@@ -70,4 +70,4 @@ The automated suites validate existing fallback/error handling and static output
 
 ## Commit
 
-The implementation is committed on the separate GitHub branch; the audit input is excluded from the commit. Follow-up timeout correction: `1b9ce4c` (pending CI at the time of this report update).
+The implementation is committed on the separate GitHub branch; the audit input is excluded from the commit. Follow-up timeout correction: `1b9ce4cb8620c06e04d19134343cc0937f5904bd`. The subsequent documentation commit is `15ebc1af57b15e188c8ba30e6c9027a6c8b4ca42`. GitHub Actions PR workflow run `50488446914` completed successfully for that head commit. Browser-level stalled-body simulation and live production verification remain outstanding.
