@@ -263,7 +263,7 @@ form.addEventListener("submit", async event => {
   button.disabled = true;
   status.textContent = "Optimizing images and sending your profile securely for review…";
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 60000);
+  let timeout;
   try {
     const optimized = await Promise.all(files.map(prepareSpotlightImage));
     payload.set("main_image", optimized[0], optimized[0].name);
@@ -274,6 +274,7 @@ form.addEventListener("submit", async event => {
       payload.set("editorial_image", editorial, editorial.name);
     }
     let response;
+    timeout = window.setTimeout(() => controller.abort(), 60000);
     try {
       response = await fetch(API, { method: "POST", body: payload, signal: controller.signal });
     } catch (requestError) {
@@ -312,7 +313,7 @@ form.addEventListener("submit", async event => {
     status.dataset.kind = "error";
     status.textContent = error.message || "We couldn't submit your profile. Please try again.";
   } finally {
-    window.clearTimeout(timeout);
+    if (timeout !== undefined) window.clearTimeout(timeout);
     submissionInProgress = false;
     button.disabled = false;
   }
