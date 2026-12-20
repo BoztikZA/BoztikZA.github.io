@@ -3258,6 +3258,24 @@
               "text": "Security is a habit, not a project. Set a reminder for every six months to repeat a short version of the assessment: new accounts, retired devices, a test restore, a look at what has changed in your life. People change jobs, buy phones and start businesses, and each one changes what needs protecting."
             },
             {
+              "type": "h",
+              "text": "South African reporting routes"
+            },
+            {
+              "type": "p",
+              "text": "If you are in South Africa, separate protecting yourself from reporting a crime and an organisation's legal duty after a personal-information breach. If money, card details or banking access may be involved, contact your bank's fraud team immediately using a trusted number from your bank card or official app. Report suspected fraud, identity theft or other cybercrime to the South African Police Service (SAPS) at a police station. Keep messages, transaction records and other evidence, and ask for the case reference number so you can follow up."
+            },
+            {
+              "type": "p",
+              "text": "A different process applies when an organisation is responsible for personal information that has been compromised. Under POPIA, the responsible party must notify the Information Regulator and affected data subjects as soon as reasonably possible after discovering a security compromise. The organisation's Information Officer or Deputy Information Officer should coordinate this duty. Since 1 April 2025, responsible parties must submit security-compromise notifications through the Regulator's eServices portal. An employee, customer or other affected person should promptly alert the organisation through its established incident-reporting route; do not assume that making a police report fulfils the organisation's POPIA notification duty."
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Choose the right route — and do not delay urgent action",
+              "text": "Bank or payment exposure: contact the bank immediately. Suspected crime: report it to SAPS. Personal information compromised under an organisation's control: alert the organisation's Information Officer or incident-response contact so the responsible party can meet its POPIA duties. These routes can run in parallel; one does not replace the others."
+            },
+            {
               "type": "exercise",
               "title": "Write your incident card",
               "intro": "Prepare now so you are not working it out in a panic. Keep the finished card somewhere safe that does not depend on your phone.",
@@ -3367,6 +3385,18 @@
       "provider": "National Institute of Standards and Technology (NIST)",
       "url": "https://www.nist.gov/itl/smallbusinesscyber/cybersecurity-basics",
       "description": "Practical small-business security actions covering strong passphrases, multi-factor authentication, backups, software updates and phishing awareness."
+    },
+    {
+      "title": "Fact Sheet: Handling of Security Compromises",
+      "provider": "Information Regulator South Africa",
+      "url": "https://inforegulator.org.za/2025/08/19/fact-sheet-handling-of-security-compromises/",
+      "description": "Official guidance on POPIA security-compromise responsibilities, notification to affected people and reporting through the eServices portal."
+    },
+    {
+      "title": "Cybercrime Prevention Tips",
+      "provider": "South African Police Service (SAPS)",
+      "url": "https://www.saps.gov.za/alert/cybercrime_prev_tips.php",
+      "description": "Official South African Police Service guidance on preventing cybercrime and reporting suspected incidents."
     }
   ]
 }
