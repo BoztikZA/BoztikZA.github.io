@@ -431,6 +431,20 @@ for (const slug of slugs) {
     });
   }
 
+  if (slug === "data-analysis-spreadsheets") {
+    await test("exam: every Data Analysis explanation is distinct and assessment covers all ten modules evenly", () => {
+      const explanations = questions.map((q) => norm(q.explain));
+      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
+      for (const module of course.modules) {
+        assert.equal(questions.filter((q) => q.module === module.id).length, 6, `${module.id} must have six exam questions`);
+      }
+      const allText = norm(questions.map((q) => q.prompt + " " + q.options.join(" ") + " " + q.explain).join(" "));
+      for (const term of ["data quality", "absolute reference", "duplicate", "sumif", "pivottable", "subtotal", "chart", "sample", "dashboard", "reconcile"]) {
+        assert.ok(allText.includes(norm(term)), `Data Analysis exam must assess the course concept: ${term}`);
+      }
+    });
+  }
+
   if (slug === "graphic-design-fundamentals") {
     await test("exam: every Graphic Design explanation is distinct and question-specific", () => {
       const explanations = questions.map((q) => norm(q.explain));
