@@ -86,7 +86,7 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 * **Banned filler:** "In today's fast-paced world", "In the digital age", "delve", "dive in", "unlock the power",
   "game-changer", "it is important to note", "in conclusion", "navigate the landscape", "seamless", "leverage"
   (as a verb), "revolutionise". No sentence that could open any article on any topic.
-* Do not pad. Each lesson targets **280–750 words** of teaching prose across its blocks, with at least one concrete example, and **1–2 `check` blocks** at the end. The automated content test enforces the word-count range and check structure. Each module has at least one `exercise`.
+* Do not pad. Each lesson targets **280–750 words** of teaching prose across its blocks, with at least one concrete example, and **1–2 `check` blocks** at the end. Use a second check when it adds a distinct applied decision or tests a different important concept; do not add one merely to increase the count. The automated content test enforces the word-count range and check structure. Each module has at least one `exercise`.
 * No walls of text: alternate paragraphs with a `callout`, `steps`, `table`, or `code` block.
 * Be accurate. Do not invent statistics, laws, product features, prices or quotes. Prefer principles and
   verifiable facts. Where a tool's interface changes often, teach the idea, not exact menu paths.
