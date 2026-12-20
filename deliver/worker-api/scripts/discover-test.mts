@@ -1078,6 +1078,16 @@ await test("published software guides explain the limits of official-source veri
   }
 });
 
+await test("Discover software cards use the accurate verified-guide label, not an editorial-pick label", () => {
+  for (const f of ["discover/index.html", "discover/useful-software/index.html", "discover/free-finds/index.html", "discover/item/gimp/index.html", "discover/item/krita/index.html", "discover/item/inkscape/index.html", "discover/item/bitwarden/index.html", "discover/item/photopea/index.html"]) {
+    const html = readSite(f);
+    assert.ok(!html.includes("Verified pick"), "avoid implying an editorial selection in " + f);
+    if (html.includes("dc-card--static dc-card--software")) {
+      assert.ok(html.includes('class="dc-badge dc-badge--verified">Verified guide</span>'), "use the guide verification label in " + f);
+    }
+  }
+});
+
 await test("homepage showcase CSS only stacks slides when JavaScript is running (html.js), never keyed to a late class", () => {
   const css = readSite("homepage-showcase.css");
   assert.match(css, /html\.js \.homepage \.showcase/);
