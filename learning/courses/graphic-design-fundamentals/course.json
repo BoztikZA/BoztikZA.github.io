@@ -29,9 +29,9 @@
       "title": "Visual communication and design foundations",
       "summary": "Apply audience, message and context and visual hierarchy and attention to a practical, evidence-led task.",
       "objectives": [
-        "Explain the principles of visual communication and design foundations.",
-        "Apply audience, message and context to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Explain how audience, purpose, message and context shape the way a design communicates.",
+        "Establish a clear focal point by using scale, contrast, placement and spacing to guide attention.",
+        "Evaluate whether a composition communicates its intended message at the size and setting where it will be viewed."
       ],
       "lessons": [
         {
@@ -239,9 +239,9 @@
       "title": "Briefs, research and concept development",
       "summary": "Apply turning a client request into a design problem and moodboards, references and idea selection to a practical, evidence-led task.",
       "objectives": [
-        "Explain the principles of briefs, research and concept development.",
-        "Apply turning a client request into a design problem to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Translate a client request into a brief that defines the audience, objective, message, deliverables, constraints and success criteria.",
+        "Gather relevant visual references, record their sources and distinguish informed inspiration from copying.",
+        "Compare concept directions against the brief and justify a selected route using audience needs and project constraints."
       ],
       "lessons": [
         {
@@ -449,9 +449,9 @@
       "title": "Elements and principles of design",
       "summary": "Apply shape, line, space, texture and scale and balance, contrast, rhythm and alignment to a practical, evidence-led task.",
       "objectives": [
-        "Explain the principles of elements and principles of design.",
-        "Apply shape, line, space, texture and scale to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Use line, shape, texture, space and scale to organise visual elements and communicate relationships.",
+        "Apply balance, contrast, rhythm and alignment to create a deliberate visual structure.",
+        "Diagnose composition problems by examining visual weight, repetition, spacing and alignment."
       ],
       "lessons": [
         {
@@ -660,9 +660,9 @@
       "title": "Typography and readable systems",
       "summary": "Apply typeface anatomy, classification and pairing and hierarchy, spacing and text composition to a practical, evidence-led task.",
       "objectives": [
-        "Explain the principles of typography and readable systems.",
-        "Apply typeface anatomy, classification and pairing to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Recognise typeface classifications and anatomical features that affect tone, legibility and suitability.",
+        "Build a readable typographic hierarchy using size, weight, spacing, line length and alignment.",
+        "Pair typefaces and compose headings, body text and supporting labels into a consistent system."
       ],
       "lessons": [
         {
@@ -870,9 +870,9 @@
       "title": "Colour theory and accessible palettes",
       "summary": "Apply hue, value, saturation and relationships and colour meaning, contrast and palette systems to a practical, evidence-led task.",
       "objectives": [
-        "Explain the principles of colour theory and accessible palettes.",
-        "Apply hue, value, saturation and relationships to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Explain hue, value, saturation and basic colour relationships when developing a visual palette.",
+        "Build a limited palette with defined roles for primary, supporting, background and accent colours.",
+        "Evaluate colour choices for contrast, accessibility and context without relying on colour alone to communicate meaning."
       ],
       "lessons": [
         {
@@ -1080,9 +1080,9 @@
       "title": "Composition, grids and layout",
       "summary": "Apply margins, columns, modules and alignment and responsive hierarchy and information flow to a practical, evidence-led task.",
       "objectives": [
-        "Explain the principles of composition, grids and layout.",
-        "Apply margins, columns, modules and alignment to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Use margins, columns, grids and alignment to create consistent, repeatable page structures.",
+        "Arrange content according to priority and adapt the hierarchy to different screen sizes and proportions.",
+        "Test reading order and responsive layout changes while preserving the most important information."
       ],
       "lessons": [
         {
@@ -1290,9 +1290,9 @@
       "title": "Image-making and visual storytelling",
       "summary": "Apply image selection, cropping and visual meaning and retouching, consistency and image rights to a practical, evidence-led task.",
       "objectives": [
-        "Explain the principles of image-making and visual storytelling.",
-        "Apply image selection, cropping and visual meaning to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Select images according to the brief, audience, message, composition and permitted use.",
+        "Use cropping, sequencing and visual emphasis to support a clear narrative rather than decorate the layout.",
+        "Apply consistent, restrained retouching while preserving truthful representation and documenting rights and permissions."
       ],
       "lessons": [
         {
@@ -1510,9 +1510,9 @@
       "title": "Brand identity and design systems",
       "summary": "Apply logo concepts, wordmarks and symbol logic and building a repeatable visual identity to a practical, evidence-led task.",
       "objectives": [
-        "Explain the principles of brand identity and design systems.",
-        "Apply logo concepts, wordmarks and symbol logic to a realistic brief or workplace situation.",
-        "Evaluate a result using evidence, constraints and feedback."
+        "Develop logo, wordmark and symbol concepts from a defined brand brief and explain the reasoning behind each direction.",
+        "Combine logo assets, typography, colour and spacing into a coherent identity system.",
+        "Document practical identity rules for clear space, backgrounds, minimum use, misuse and reproducible asset handover."
       ],
       "lessons": [
         {

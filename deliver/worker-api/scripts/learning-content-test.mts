@@ -652,6 +652,25 @@ for (const slug of slugs) {
     assert.deepEqual(short, [], `Data Analysis knowledge-check explanations need at least 20 words: ${short.join("; ")}`);
   });
 
+  await test("Graphic Design module objectives are specific, distinct and not template filler", () => {
+    if (slug !== "graphic-design-fundamentals") return;
+    const objectives = course.modules.flatMap((module: any) => module.objectives.map((objective: string) => norm(objective)));
+    assert.equal(objectives.length, 30, "Graphic Design Fundamentals must retain three objectives in each of ten modules");
+    assert.equal(new Set(objectives).size, objectives.length, "module objectives must be distinct across the course");
+    const generic = [
+      "explain the principles of",
+      "apply turning a client request into a design problem to a realistic brief or workplace situation",
+      "evaluate a result using evidence constraints and feedback"
+    ];
+    for (const phrase of generic) {
+      assert.ok(!objectives.some((objective: string) => objective.includes(norm(phrase))), `generic module objective remains: ${phrase}`);
+    }
+    for (const module of course.modules) {
+      assert.equal(module.objectives.length, 3, `${module.id} must retain three module-specific objectives`);
+      assert.ok(module.objectives.every((objective: string) => objective.trim().length >= 55), `${module.id} objectives must state meaningful learner actions`);
+    }
+  });
+
   await test("Graphic Design knowledge-check explanations teach the reason behind the answer", () => {
     if (slug !== "graphic-design-fundamentals") return;
     const short: string[] = [];
