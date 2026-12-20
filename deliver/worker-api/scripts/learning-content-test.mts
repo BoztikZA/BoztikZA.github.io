@@ -671,6 +671,17 @@ for (const slug of slugs) {
     }
   });
 
+  await test("Cybersecurity module objectives are specific, distinct and action-focused", () => {
+    if (slug !== "cybersecurity-digital-safety") return;
+    const objectives = course.modules.flatMap((module: any) => module.objectives.map((objective: string) => norm(objective)));
+    assert.equal(objectives.length, 40, "Cybersecurity must retain four objectives in each of ten modules");
+    assert.equal(new Set(objectives).size, objectives.length, "module objectives must be distinct across the course");
+    for (const module of course.modules) {
+      assert.equal(module.objectives.length, 4, `${module.id} must retain four module-specific objectives`);
+      assert.ok(module.objectives.every((objective: string) => objective.trim().length >= 55), `${module.id} objectives must state meaningful learner actions`);
+    }
+  });
+
   await test("Graphic Design knowledge-check explanations teach the reason behind the answer", () => {
     if (slug !== "graphic-design-fundamentals") return;
     const short: string[] = [];
