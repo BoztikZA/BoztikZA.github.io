@@ -122,6 +122,10 @@ for (const slug of slugs) {
       assert.ok(typeof criterion === "string" && criterion.trim().length >= 20, `review criterion ${i + 1} must be a meaningful sentence`);
     }
     assert.equal(new Set(project.criteria.map(norm)).size, project.criteria.length, "final project review criteria must be distinct");
+    assert.ok(Array.isArray(project.criterionEvidence) && project.criterionEvidence.length === project.criteria.length, "each review criterion needs one evidence prompt");
+    for (const [i, evidence] of project.criterionEvidence.entries()) {
+      assert.ok(typeof evidence === "string" && evidence.trim().length >= 40, `criterion evidence ${i + 1} must explain what a learner should inspect`);
+    }
   });
 
   const shape = RULES[slug] ?? {};

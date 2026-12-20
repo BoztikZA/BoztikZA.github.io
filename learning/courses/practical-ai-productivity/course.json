@@ -2842,6 +2842,14 @@
       "Sensitive information, copyright, likeness and disclosure risks are handled responsibly.",
       "A human review point remains before any external action or commitment.",
       "The evaluation considers quality and risk as well as speed."
+    ],
+    "criterionEvidence": [
+      "Show the task map, the reason AI is or is not suitable, and a before-and-after workflow tied to the task.",
+      "Provide the reusable prompt template and a test run showing how its context, constraints and output format shape the result.",
+      "Include source links or source notes beside checked claims, plus a correction log for any unsupported or inaccurate output.",
+      "Include a safe-use note identifying prohibited information, approved-tool boundaries, copyright or likeness concerns, and any disclosure decision.",
+      "Show the original input, AI draft, specific human corrections and the final approved version.",
+      "Compare baseline and final time, correction effort, error types and output quality; state limitations rather than claiming speed alone proves value."
     ]
   },
   "references": [

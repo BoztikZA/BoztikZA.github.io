@@ -3092,6 +3092,14 @@
       "Charts match the question and avoid misleading scales or decoration.",
       "The report distinguishes evidence, interpretation and recommendation.",
       "The dashboard makes its audience, period and KPI definitions clear."
+    ],
+    "criterionEvidence": [
+      "Retain an unchanged source copy and a cleaning log that records each material correction, exclusion and reason.",
+      "Provide a workbook with labelled fields, consistent data types and formulas that can be inspected and refreshed without hidden manual steps.",
+      "Show the formulas used, independent recalculations or reconciliation checks, and the result of those checks; identify at least two findings checked against the source.",
+      "Include at least three clearly stated business questions with matching summary tables or PivotTables and traceable source fields.",
+      "Label each KPI, reporting period and chart; explain why each visual suits the comparison and disclose known data limitations.",
+      "Separate observed figures, interpretation and recommended action; cite the workbook cells or tables supporting key findings and record remaining QA exceptions."
     ]
   },
   "references": [

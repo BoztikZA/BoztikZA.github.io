@@ -72,6 +72,14 @@
       "SEO and platform recommendations avoid ranking guarantees and respect current guidance.",
       "Performance calculations use correct denominators and explain their limitations.",
       "Recommendations identify a specific test, measure, owner and review date."
+    ],
+    "criterionEvidence": [
+      "Show the business goal and measurable objectives with baselines, targets, deadlines, budget and capacity assumptions.",
+      "Provide audience evidence, distinguish observed facts from assumptions, and connect audience needs to the proposed customer journey.",
+      "Include sample posts with claim checks, permissions, accessible alt text, a clear next action and a record of the content strategy or brand voice they follow.",
+      "Show search intent, the page or content mapped to each phrase, local listing checks and measures without promising rankings.",
+      "Provide calculations and source data for campaign metrics, a margin check, labelled fictional data where applicable, caveats and prioritised next actions.",
+      "Provide a prioritised experiment with hypothesis, measure, owner and review date, and show how the result would change the next decision."
     ]
   },
   "modules": [

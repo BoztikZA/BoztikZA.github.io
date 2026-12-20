@@ -59,7 +59,7 @@ The module count is set per course in `rules.json` (currently 8 or 10); module i
 
 The `estimatedHours` range is the total expected study commitment, including guided lessons, independent practice, the final project and assessment. Its lower bound must be at least the sum of all lesson `minutes`. The course page displays that calculated guided lesson time separately so learners can distinguish lesson duration from the full study estimate.
 
-A final project is required for every course. It should combine skills from multiple modules into a realistic, reusable output. List concrete deliverables and observable quality criteria; avoid vague criteria such as “good quality”. The course page displays the brief, deliverables and review criteria before enrolment.
+A final project is required for every course. It should combine skills from multiple modules into a realistic, reusable output. List concrete deliverables and observable quality criteria; avoid vague criteria such as “good quality”. Every review criterion must have one matching `criterionEvidence` entry explaining the specific artefact, calculation, record or observation a learner should inspect. Evidence prompts guide self-review; they are not grades or formal accreditation. The course page displays the brief, deliverables, review criteria and matching evidence prompts before enrolment.
 
 ## Lesson blocks
 
