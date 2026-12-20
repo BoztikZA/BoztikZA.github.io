@@ -1414,6 +1414,15 @@ await test("Discover public revamp: SEO metadata, CollectionPage/ItemList schema
   for (const id of ["tech-news", "gaming-news", "free-games", "free-software"]) {
     assert.ok(html.includes(`id="${id}"`), "section anchor present: " + id);
   }
+  for (const [path, phrase] of [
+    ["discover/tech-news/index.html", "Daily 24-hour briefings summarise selected technology coverage"],
+    ["discover/gaming-news/index.html", "Daily 24-hour briefings summarise selected gaming coverage"],
+  ]) {
+    const page = readSite(path);
+    assert.ok(page.includes(phrase), path + " explains that the feed contains summaries");
+    assert.doesNotMatch(page, /Daily original summaries/i, path + " must not imply original reporting");
+  }
+
   const js = readSite("discover/discover.js");
   assert.ok(js.includes("dc-lead"), "featured lead layout implemented");
   assert.ok(js.includes("dc-fallback-art"), "fallback artwork replaces empty image boxes");
