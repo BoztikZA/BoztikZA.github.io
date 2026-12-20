@@ -431,6 +431,21 @@ for (const slug of slugs) {
     });
   }
 
+  if (slug === "practical-ai-productivity") {
+    await test("exam: Practical AI has 60 distinct explanations and six assessment candidates in every module", () => {
+      const explanations = questions.map((q) => norm(q.explain));
+      assert.equal(questions.length, 60, "Practical AI bank must contain 60 questions");
+      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
+      for (const module of course.modules) {
+        assert.equal(questions.filter((q) => q.module === module.id).length, 6, `${module.id} must have six exam questions`);
+      }
+      const allText = norm(questions.map((q) => q.prompt + " " + q.options.join(" ") + " " + q.explain).join(" "));
+      for (const term of ["narrow ai", "training data", "hallucination", "generative ai", "output format", "primary source", "meeting notes", "data minimisation", "deepfake", "disclosure", "reusable prompt", "time saved"]) {
+        assert.ok(allText.includes(norm(term)), `Practical AI exam must assess the course concept: ${term}`);
+      }
+    });
+  }
+
   if (slug === "cybersecurity-digital-safety") {
     await test("exam: every Cybersecurity explanation is distinct and all ten modules have six assessment candidates", () => {
       const explanations = questions.map((q) => norm(q.explain));
