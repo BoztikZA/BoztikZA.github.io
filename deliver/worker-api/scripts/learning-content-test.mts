@@ -418,6 +418,18 @@ for (const slug of slugs) {
     });
   });
 
+  await test("Graphic Design knowledge-check explanations teach the reason behind the answer", () => {
+    if (slug !== "graphic-design-fundamentals") return;
+    const short: string[] = [];
+    for (const module of course.modules) for (const lesson of module.lessons) {
+      for (const check of lesson.blocks.filter((b: any) => b.type === "check")) {
+        const count = words(check.explain);
+        if (count < 20) short.push(`${check.id}: ${count} words`);
+      }
+    }
+    assert.deepEqual(short, [], `knowledge-check explanations need at least 20 words: ${short.join("; ")}`);
+  });
+
   await test("no banned filler phrases, no HTML, no emoji, no markdown links", () => {
     const text = JSON.stringify(course, null, 0);
     const lower = lessonText(course.modules.flatMap((m: any) => m.lessons.flatMap((l: any) => l.blocks))).toLowerCase() + " " + [course.summary, course.description, ...course.outcomes].join(" ").toLowerCase();
