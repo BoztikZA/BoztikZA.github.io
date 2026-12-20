@@ -3226,10 +3226,10 @@
       "description": "The official guide describing Scrum's accountabilities, events, artefacts and rules."
     },
     {
-      "title": "Atlassian project planning resources",
+      "title": "The 5 Project Management Phases",
       "provider": "Atlassian",
-      "url": "https://www.atlassian.com/project-management/project-planning",
-      "description": "A focused collection of project initiation, planning, execution, monitoring and closure guidance, including practical templates for milestones, capacity, scope and stakeholder coordination."
+      "url": "https://www.atlassian.com/work-management/project-management/phases",
+      "description": "A focused guide to initiation, planning, execution, monitoring and closure. It explains how goals, owners, milestones, scope, risks and lessons connect across a project lifecycle; use it as one practical model rather than a universal methodology."
     },
     {
       "title": "Eight Project Management Processes",
