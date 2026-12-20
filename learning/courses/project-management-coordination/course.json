@@ -3226,10 +3226,10 @@
       "description": "The official guide describing Scrum's accountabilities, events, artefacts and rules."
     },
     {
-      "title": "Project management: getting started",
+      "title": "Atlassian project planning resources",
       "provider": "Atlassian",
-      "url": "https://www.atlassian.com/project-management",
-      "description": "Practical explainers and templates for planning, tracking and coordinating projects."
+      "url": "https://www.atlassian.com/project-management/project-planning",
+      "description": "A focused collection of project initiation, planning, execution, monitoring and closure guidance, including practical templates for milestones, capacity, scope and stakeholder coordination."
     },
     {
       "title": "Project management resources",
@@ -3244,4 +3244,4 @@
       "description": "A structured reference for governing and managing projects, programmes and portfolios, useful for comparing your own planning and control practices."
     }
   ]
-}
+}\n
