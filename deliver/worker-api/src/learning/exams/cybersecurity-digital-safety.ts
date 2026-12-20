@@ -21,7 +21,7 @@ export const questions: ExamQuestion[] = [
     "id": "sec-02",
     "module": "m01",
     "kind": "scenario",
-    "prompt": "Nomsa says her accounts hold nothing worth stealing, so she uses one password for her email, her cloud storage and a gaming site. Which response is most accurate?",
+    "prompt": "Morgan says her accounts hold nothing worth stealing, so she uses one password for her email, her cloud storage and a gaming site. Which response is most accurate?",
     "options": [
       "Her email is the real prize, because it can reset her other accounts, so the reuse puts much more than a game at risk",
       "She is right, because criminals only bother with people who have large savings",
@@ -308,7 +308,7 @@ export const questions: ExamQuestion[] = [
     "id": "sec-20",
     "module": "m07",
     "kind": "scenario",
-    "prompt": "Mpho must email a copy of her ID to a letting agent for a rental application. Which approach reduces the risk most?",
+    "prompt": "Riley must email a copy of her ID to a letting agent for a rental application. Which approach reduces the risk most?",
     "options": [
       "Send it only to the named agent, mark the copy with its purpose and date, and delete stored copies once the application is done",
       "Send it from a shared office mailbox so colleagues can help if there is a problem",
@@ -407,7 +407,7 @@ export const questions: ExamQuestion[] = [
     "id": "sec-26",
     "module": "m09",
     "kind": "scenario",
-    "prompt": "A supplier phones Lindiwe, who runs a small shop, and says their bank details have changed and today's invoice must go to the new account. The caller sounds familiar and knows the invoice number. What should she do?",
+    "prompt": "A supplier phones Maya, who runs a small shop, and says their bank details have changed and today's invoice must go to the new account. The caller sounds familiar and knows the invoice number. What should she do?",
     "options": [
       "Pay as asked, since the caller knew the invoice number",
       "Pay half to the new account and half to the old one until it is sorted",
@@ -775,7 +775,7 @@ export const questions: ExamQuestion[] = [
     "id": "sec-49",
     "module": "m07",
     "kind": "single",
-    "prompt": "Under POPIA, what is the most appropriate approach when collecting a customer's personal information?",
+    "prompt": "Which approach best reflects responsible data protection practice when collecting a customer's personal information?",
     "options": [
       "Collect every detail that might be useful in the future",
       "Collect information for a defined lawful purpose and limit it to what is necessary",
@@ -785,7 +785,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "POPIA promotes responsible processing, including purpose specification and minimality. A business should know why it needs information, collect only what is relevant and retain it only as permitted and necessary."
+    "explain": "Sound data protection practice requires a defined, lawful purpose and data minimisation. A business should know why it needs information, collect only what is relevant and retain it only as permitted and necessary under applicable law."
   },
   {
     "id": "sec-50",
