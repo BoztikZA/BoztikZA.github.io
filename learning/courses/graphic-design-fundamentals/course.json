@@ -2200,10 +2200,10 @@
   },
   "references": [
     {
-      "title": "Discover graphic design",
+      "title": "Designing Effective Graphics",
       "provider": "Adobe",
-      "url": "https://www.adobe.com/creativecloud/design/discover.html",
-      "description": "Guides to typography, logo design, kerning, typesetting and other design fundamentals."
+      "url": "https://www.adobe.com/learn/express/web/graphic-design-process",
+      "description": "A guided Adobe tutorial that follows a graphic from its purpose and visual direction through font selection, colour palette, hierarchy and refinement. It provides a practical companion to the course's brief-to-finished-asset workflow."
     },
     {
       "title": "Understanding WCAG 2.2",
