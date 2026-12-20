@@ -77,6 +77,7 @@ for (const slug of slugs) {
 
   await test("top-level fields are present and well-formed", () => {
     assert.equal(course.slug, slug, "slug must match the folder name");
+    assert.doesNotMatch(JSON.stringify(course), /\\bbcurrency units\\b/i, "course contains corrupted brand terminology");
     for (const f of ["title", "subtitle", "level", "summary", "description", "estimatedHours", "prerequisites"]) {
       assert.equal(typeof course[f], "string", `${f} must be a string`);
       assert.ok(course[f].trim().length > 3, `${f} is empty`);
