@@ -45,7 +45,7 @@ for (const slug of slugs) {
     if (!q.id || questionIds.has(q.id)) throw new Error(`${slug}: exam question ids must be present and unique`);
     questionIds.add(q.id);
     if (!q.prompt?.trim() || !q.explain?.trim()) throw new Error(`${slug}: exam question ${q.id} needs a prompt and answer explanation`);
-    const promptKey = q.prompt.toLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, " ").replace(/\\s+/g, " ").trim();
+    const promptKey = q.prompt.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
     if (questionPrompts.has(promptKey)) throw new Error(`${slug}: duplicate exam prompt in ${q.id}`);
     questionPrompts.add(promptKey);
     if (!(q.kind in questionKinds)) throw new Error(`${slug}: exam question ${q.id} has an unsupported question kind`);
