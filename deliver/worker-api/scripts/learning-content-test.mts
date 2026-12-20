@@ -12,7 +12,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const COURSES_DIR = join(here, "../../../learning/courses");
 const EXAMS_DIR = join(here, "../src/learning/exams");
 
-const REGIONAL_REFERENCE = /\b(?:South Africa(?:n)?|SARS|POPIA|Information Regulator|ZAR|Western Cape|Gauteng|KwaZulu[- ]Natal|Eastern Cape|Free State|Northern Cape|North West Province|Mpumalanga|Limpopo|Johannesburg|Cape Town|Durban|Pretoria|Bloemfontein|Polokwane|Gqeberha|Port Elizabeth|East London|Pietermaritzburg|Stellenbosch|Umhlanga|Soweto|load[- ]shedding|Thandi|Ayanda|Naledi|Thabo|Pieter|Ruan|Karabo|Amahle|Sipho|Bongani|Lerato|Nomsa|Zanele|Nkosazana|Mandla|Sibusiso|Mpho|Kgosi|Themba|Lindiwe|Zinhle|Nandi|Boitumelo|Tshepo)\b|\bR\s?\d{2,}(?:[,.]\d{2})?\b/i;
+const REGIONAL_REFERENCE = /\b(?:South Africa(?:n)?|SARS|POPIA|Information Regulator|ZAR|Western Cape|Gauteng|KwaZulu[- ]Natal|Eastern Cape|Free State|Northern Cape|North West Province|Mpumalanga|Limpopo|Johannesburg|Cape Town|Durban|Pretoria|Bloemfontein|Polokwane|Gqeberha|Port Elizabeth|East London|Pietermaritzburg|Stellenbosch|Umhlanga|Soweto|load[- ]shedding|Thandi|Ayanda|Naledi|Thabo|Pieter|Ruan|Karabo|Amahle|Sipho|Bongani|Lerato|Nomsa|Zanele|Nkosazana|Mandla|Sibusiso|Mpho|Kgosi|Themba|Lindiwe|Zinhle|Nandi|Boitumelo|Tshepo)\b|\bR\s?\d{2,}(?:[,.]\d{2})?\b|\.(?:co|gov|org|ac|net)\.za\b/i;
 
 const BANNED = [
   "in today's fast-paced", "in today’s fast-paced", "in the digital age", "delve", "dive in", "dive into", "unlock the power",
