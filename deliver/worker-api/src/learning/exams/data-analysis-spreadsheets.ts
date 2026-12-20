@@ -477,7 +477,7 @@ export const questions: ExamQuestion[] = [
       1
     ],
     "explain": "Orders are counted as rows, and both conditions apply: the category and the month. On the practice file the answer is 12. The other methods count units or revenue, or ignore a condition."
-  }
+  },
   {
     "id": "data-31",
     "module": "m01",
