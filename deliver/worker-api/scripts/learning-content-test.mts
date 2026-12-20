@@ -362,6 +362,32 @@ for (const slug of slugs) {
     assert.ok(norm(lessonText(lesson.blocks)).includes("effort breaks ties"), "effort must be described as a tie-breaker, not a fourth scored factor");
   });
 
+  await test("Workplace Productivity has two distinct applied checks per lesson with explanatory feedback and balanced answers", () => {
+    if (slug !== "advanced-workplace-productivity") return;
+    const lessons = course.modules.flatMap((m: any) => m.lessons);
+    assert.equal(lessons.length, 18, "Workplace Productivity must retain its 18-lesson curriculum");
+    const secondCheckPositions = [0, 0, 0, 0];
+    const ids = new Set<string>();
+    for (const lesson of lessons) {
+      const checks = lesson.blocks.filter((b: any) => b.type === "check");
+      assert.equal(checks.length, 2, `${lesson.id} must have exactly two formative checks`);
+      const [first, second] = checks;
+      for (const check of checks) {
+        assert.ok(!ids.has(check.id), `duplicate workplace check id: ${check.id}`);
+        ids.add(check.id);
+        assert.ok(words(check.explain) >= 20, `${check.id} explanation must contain at least 20 words`);
+      }
+      assert.ok(jaccard(first.prompt, second.prompt) < 0.7, `${lesson.id} checks must assess distinct decisions or concepts`);
+      assert.equal(second.kind, "single", `${second.id} must be an applied single-choice decision`);
+      assert.equal(second.options.length, 4, `${second.id} must have four answer options`);
+      assert.equal(second.correct.length, 1, `${second.id} must have exactly one correct answer`);
+      assert.ok(Number.isInteger(second.correct[0]) && second.correct[0] >= 0 && second.correct[0] < 4, `${second.id} must identify a valid correct option`);
+      secondCheckPositions[second.correct[0]]++;
+    }
+    assert.ok(Math.max(...secondCheckPositions) - Math.min(...secondCheckPositions) <= 3,
+      `Workplace second-check answers must be reasonably balanced across four positions: ${secondCheckPositions.join(", ")}`);
+  });
+
   await test("the reviewed cybersecurity lessons teach current password and phishing-resistant MFA guidance", () => {
     if (slug !== "cybersecurity-digital-safety") return;
     const ids = ["m02-l01","m03-l02"];
