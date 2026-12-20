@@ -675,6 +675,10 @@
 .tk-guide h3 { margin-bottom: 12px; font-family: var(--font-heading); font-size: 1.08rem; line-height: 1.3; }
 .tk-guide p { color: var(--text-muted); font-size: 0.93rem; line-height: 1.65; }
 .tk-guide p + p { margin-top: 12px; }
+.tk-guide ol { margin: 14px 0 16px; padding-left: 22px; color: var(--text-muted); }
+.tk-guide li { padding-left: 4px; font-size: 0.92rem; line-height: 1.6; }
+.tk-guide li + li { margin-top: 7px; }
+.tk-guide li::marker { color: var(--primary); font-weight: 700; }
 .tk-guide strong { color: var(--text); }
 @media (max-width: 900px) { .tk-v5-grid, .tk-guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .tk-v5-grid, .tk-guide-grid { grid-template-columns: minmax(0, 1fr); } }
