@@ -111,3 +111,8 @@ Maintain a balanced mix by share of the full bank: **45â€“65% `single`**, **15â€
 Every question must be answerable from the specific module material and its objectives, unambiguous (one defensible answer set),
 free of "all of the above" / "none of the above", with plausible distractors of similar length. A scenario must test a realistic decision from that subject, not a generic project or writing workflow.
 Each explanation must teach why the correct answer is right and clarify the relevant subject-specific distinction; do not reuse generic explanations or template distractors across modules. Do not copy knowledge-check wording. Vary the position of correct options.
+
+
+### Digital Marketing & Social Media Strategy formative assessments
+
+Each of the 21 lessons contains two distinct formative knowledge checks. The second check is an applied, four-option single-choice decision with one correct answer and at least 20 words of explanatory feedback. Correct-answer positions are balanced across the course; the checks reinforce practical campaign planning, audience research, platform selection, accessible content, SEO, advertising decisions, measurement and conversion improvement.
