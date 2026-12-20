@@ -147,10 +147,11 @@
 <p>A digital photo is a grid of tiny squares called <dfn>pixels</dfn>. A photo that is 3000 pixels wide and 2000 pixels tall has 6,000,000 of them, which is where the figure "6 megapixels" comes from. That pixel count is the photo's real resolution. Everything else in this guide follows from it.</p>
 <p>Two other terms cause most of the confusion:</p>
 <ul>
-  <li><dfn>PPI</dfn> (pixels per inch) describes how many pixels are packed into each inch when an image is displayed or printed at a particular size.</li>
-  <li><dfn>DPI</dfn> (dots per inch) strictly describes the dots of ink a printer lays down. In everyday use, and in many software dialogs, people say DPI when they mean PPI. For editing purposes you can treat them as the same thing.</li>
+  <li><dfn>PPI</dfn> (pixels per inch) describes how densely image pixels are assigned across an inch at a chosen physical print size. In Photoshop's Image Size dialog, this is the image-resolution value.</li>
+  <li><dfn>DPI</dfn> (dots per inch) describes how many dots of ink a printer lays down per inch. It is a printer-output measurement, not the number of pixels in your image. Print providers sometimes use "DPI" loosely when asking for an image's PPI, so check their specification if the wording is unclear.</li>
 </ul>
-<p>The important point is that PPI is not stored in the pixels. It is a label that says "print this many pixels per inch", and it only means something once you decide on a print size.</p>
+<p>PPI and DPI are related, but they are not interchangeable. For image editing and print-size calculations, use PPI for the image; printer DPI describes the output device. See <a href="https://helpx.adobe.com/photoshop/desktop/crop-resize-transform/resize-adjust-resolution/printed-image-resolution.html" target="_blank" rel="noopener noreferrer">Adobe's Photoshop documentation on printed image resolution</a>.</p>
+<p>The PPI value is metadata, not extra image detail. It helps calculate the physical print size from the pixel dimensions, but changing it without resampling does not add or remove pixels.</p>
 
 <h2 id="formula">The one calculation you need</h2>
 <figure class="gd-fig">
