@@ -418,6 +418,22 @@ for (const slug of slugs) {
     });
   });
 
+  await test("Career Launch has two distinct applied knowledge checks per lesson with explanatory feedback", () => {
+    if (slug !== "career-launch-professional-readiness") return;
+    const short: string[] = [];
+    for (const module of course.modules) for (const lesson of module.lessons) {
+      const checks = lesson.blocks.filter((b: any) => b.type === "check");
+      assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
+      assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
+      for (const check of checks) {
+        const count = words(check.explain);
+        if (count < 20) short.push(`${check.id}: ${count} words`);
+      }
+      assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct decisions`);
+    }
+    assert.deepEqual(short, [], `Career Launch knowledge-check explanations need at least 20 words: ${short.join("; ")}`);
+  });
+
   await test("Graphic Design knowledge-check explanations teach the reason behind the answer", () => {
     if (slug !== "graphic-design-fundamentals") return;
     const short: string[] = [];
