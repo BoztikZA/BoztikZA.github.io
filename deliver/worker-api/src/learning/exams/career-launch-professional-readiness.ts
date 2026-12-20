@@ -1,6 +1,7 @@
 import type { ExamQuestion } from "../types.ts";
 
 export const questions: ExamQuestion[] = 
+
 [
   {
     "id": "clpr-01",
@@ -76,13 +77,12 @@ export const questions: ExamQuestion[] =
       "A capability gap linked to an essential requirement",
       "A measurable practice task and review date",
       "A promise that an employer will promote the learner",
-      "A record of evidence gained and remaining limitations"
+      "A guaranteed promotion date agreed before applying."
     ],
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "A useful plan connects a realistic direction to requirements, practice, dates and evidence. It cannot guarantee an employer's decision."
   },
@@ -174,13 +174,12 @@ export const questions: ExamQuestion[] =
       "Check the employer's official site and current vacancy details",
       "Separate verified facts from assumptions or promotional claims",
       "Treat anonymous reviews as definitive proof of working conditions",
-      "Prepare questions about unclear duties or employment conditions"
+      "Assume unclear duties will be resolved after accepting an offer."
     ],
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "Dated sources, official information and clearly labelled uncertainty create a more balanced picture. Reviews can suggest questions but should not be treated as conclusive evidence."
   },
@@ -272,13 +271,12 @@ export const questions: ExamQuestion[] =
       "Claims can be explained with real examples",
       "The document is readable and relevant to the vacancy",
       "Confidential information from a previous employer is included to impress",
-      "Spelling, links and file naming have been checked"
+      "Remove dates and qualification details so the recruiter cannot check them."
     ],
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "Accuracy, relevance, readability and confidentiality all affect the credibility and safety of an application."
   },
@@ -370,13 +368,12 @@ export const questions: ExamQuestion[] =
       "Check the recipient address before sending",
       "Use a suitable attachment name and confirm the correct file is attached",
       "Copy unrelated recipients to show that the application was sent",
-      "Check that the message contains no unnecessary sensitive personal information"
+      "Include unrelated personal and sensitive information to appear transparent."
     ],
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "A professional application is easy to identify, correctly addressed and limited to relevant information. Unnecessary recipients create privacy risks."
   },
@@ -467,14 +464,13 @@ export const questions: ExamQuestion[] =
       "Review public profile details for accuracy",
       "Restrict unnecessary personal information",
       "Check permission, copyright and attribution for shared work",
-      "Use a consistent but truthful description of experience",
+      "Use an inflated description of experience to attract more profile views.",
       "Publish confidential work to prove authenticity"
     ],
     "correct": [
       0,
       1,
-      2,
-      3
+      2
     ],
     "explain": "Professional visibility should be accurate and relevant while protecting personal information and respecting the rights of others."
   },
@@ -565,14 +561,13 @@ export const questions: ExamQuestion[] =
       "Review the vacancy and map examples to its requirements",
       "Check the location, time or video-call arrangements",
       "Prepare relevant questions for the employer",
-      "Practise concise answers while keeping them truthful",
+      "Memorise every answer word for word and avoid adapting to follow-up questions.",
       "Memorise a script and refuse to adapt when asked a follow-up"
     ],
     "correct": [
       0,
       1,
-      2,
-      3
+      2
     ],
     "explain": "Preparation should make answers relevant and logistics reliable, while leaving room to listen and respond naturally."
   },
@@ -664,13 +659,12 @@ export const questions: ExamQuestion[] =
       "Outstanding actions and their owners",
       "Dependencies, risks and relevant due dates",
       "A personal judgement about the colleague taking over",
-      "Where the authorised records or files can be found"
+      "Include shared passwords in the handover so the next person can log in."
     ],
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "A handover should let the next person continue safely without guessing. Neutral facts and access to authorised records are more useful than personal commentary."
   },
@@ -761,14 +755,13 @@ export const questions: ExamQuestion[] =
       "Raise a material error promptly through the correct channel",
       "Keep accurate records of decisions and approvals",
       "Respect confidentiality and role boundaries",
-      "Disclose relevant conflicts of interest",
+      "Conceal a relevant conflict of interest unless someone discovers it.",
       "Agree to a request that breaches policy to avoid disagreement"
     ],
     "correct": [
       0,
       1,
-      2,
-      3
+      2
     ],
     "explain": "Accountability includes transparency, accurate records and appropriate boundaries. Avoiding discomfort is not a valid reason to ignore policy."
   },
@@ -859,14 +852,13 @@ export const questions: ExamQuestion[] =
       "Separate observed facts from assumptions",
       "Compare more than one possible response, including no change",
       "Consider impact, risk, effort and available resources",
-      "Define a measure and review period before testing",
+      "Roll out the first proposed change permanently without measuring the result.",
       "Treat the first improvement as permanent without checking results"
     ],
     "correct": [
       0,
       1,
-      2,
-      3
+      2
     ],
     "explain": "Good decisions make uncertainty visible, compare proportionate options and define how results will be reviewed before wider adoption."
   },
@@ -957,14 +949,13 @@ export const questions: ExamQuestion[] =
       "Learning goals and key relationships for the first month",
       "A deliverable with a quality standard and dependencies for the second month",
       "A progress review and next-quarter priorities for the third month",
-      "Success measures agreed with the manager",
+      "Promise guaranteed outcomes regardless of changing priorities or dependencies.",
       "A guarantee that every planned target will be achieved regardless of circumstances"
     ],
     "correct": [
       0,
       1,
-      2,
-      3
+      2
     ],
     "explain": "A useful plan sequences learning, delivery and review, with measures agreed by the manager. It should be realistic and adjusted when evidence or priorities change."
   },
@@ -983,4 +974,5 @@ export const questions: ExamQuestion[] =
     "explain": "Specific, behaviour-focused feedback is easier to act on than personal judgement."
   }
 ]
+
 ;
