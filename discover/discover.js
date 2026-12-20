@@ -8,10 +8,11 @@
   var now = function () { return Math.floor(Date.now() / 1000); };
   var REQUEST_TIMEOUT_MS = 10000;
 
-  function fetchJsonWithTimeout(url) {
+  function fetchJsonWithTimeout(url, allowNotFound) {
     var controller = typeof AbortController === "function" ? new AbortController() : null;
     var timer;
     var request = fetch(url, controller ? { signal: controller.signal } : undefined).then(function (response) {
+      if (allowNotFound && response.status === 404) return null;
       if (!response.ok) throw new Error("Discover request failed");
       return response.json();
     });
@@ -515,7 +516,7 @@
       box.replaceChildren(el("h1", "", "Discover listing"), p);
     }
     if (!/^[a-z0-9-]{3,90}$/.test(slug)) return message("That listing does not exist.");
-    fetch(API + "/item/" + slug).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error(); return r.json(); }).then(function (data) {
+    fetchJsonWithTimeout(API + "/item/" + slug, true).then(function (data) {
       if (!data) return message("That listing is no longer available.");
       var item = data.item, art = el("article", "dc-article");
       document.title = item.meta_title || (item.title + " | Boztik Discover");
