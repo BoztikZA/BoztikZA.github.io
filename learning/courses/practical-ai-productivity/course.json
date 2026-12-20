@@ -503,7 +503,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A made-up source",
-              "text": "A student asks an assistant for three academic articles on township tourism, with authors and journal names. The reply lists three neat references. Two of them do not exist. The titles are believable, the authors are plausible, and nothing in the tone hints at a problem. The model produced what a reference list usually looks like."
+              "text": "A student asks an assistant for three academic articles about a little-documented local industry, with authors and journal names. The reply lists three neat references. Two of them do not exist. The titles are believable, the authors are plausible, and nothing in the tone hints at a problem. The model produced what a reference list usually looks like."
             },
             {
               "type": "h",
@@ -2750,7 +2750,7 @@
             },
             {
               "type": "p",
-              "text": "Models learn from human writing, and human writing contains stereotypes, gaps and unequal attention. The result is that AI output can reflect those patterns. It may assume a nurse is a woman and an engineer is a man, describe some groups more negatively than others, or know far more about some countries and languages than about others. It may handle English better than isiZulu or Sesotho, and writing about African contexts may be thinner or more generic."
+              "text": "Models learn from human writing, and human writing contains stereotypes, gaps and unequal attention. The result is that AI output can reflect those patterns. It may assume a nurse is a woman and an engineer is a man, describe some groups more negatively than others, or know far more about some countries and languages than about others. It may handle widely represented languages better than less represented languages, and its coverage of smaller countries, regions and specialist communities may be thinner or more generic."
             },
             {
               "type": "callout",
