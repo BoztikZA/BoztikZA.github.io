@@ -263,7 +263,7 @@
             {
               "type": "check",
               "id": "m01-l02-c2",
-              "kind": "truefalse",
+              "kind": "single",
               "prompt": "A sports club is building a payment register. Which layout makes the records easiest to filter and total later?",
               "options": [
                 "Put each learner's name, sport and payment in one long text cell",
@@ -648,7 +648,7 @@
             {
               "type": "check",
               "id": "m02-l02-c2",
-              "kind": "truefalse",
+              "kind": "single",
               "prompt": "A cell stores 77.654545 but is formatted to display 77.65. A later formula adds that cell to other values. Which value does the formula use?",
               "options": [
                 "77.65, because formatting permanently rounds the stored value",
