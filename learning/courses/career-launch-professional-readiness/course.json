@@ -1343,7 +1343,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Professional conduct is demonstrated through repeated decisions, not through a job title or a statement that you are trustworthy. Reliability means arriving prepared, meeting agreed commitments, keeping accurate records and warning the right person when a deadline or standard is at risk. If you make a mistake, report it promptly, explain what is known, take reasonable steps to limit the impact and help prevent a recurrence. Concealing an error can turn a manageable problem into a larger operational, financial or safety issue.\n\nIntegrity requires honesty in records, claims and decisions. Do not alter figures to make performance look better, claim credit for another person's work, backdate an approval or describe an uncompleted task as finished. If information is uncertain, label it and identify what must be checked. Keep a clear distinction between fact, estimate and opinion. Follow authorised procedures for approvals and expenditure; a colleague's informal request does not automatically give you authority to bypass a control.\n\nProfessional boundaries protect both people and the organisation. Treat colleagues, customers and service users respectfully, avoid discriminatory or humiliating behaviour and do not use your position to seek personal favours. Be careful about accepting gifts, hospitality or benefits from suppliers, applicants or people affected by your decisions. A benefit may create an actual, potential or perceived conflict of interest even when you believe you can remain impartial. Disclose relevant relationships or interests through the prescribed process and follow instructions about recusal or independent review.\n\nConfidentiality means accessing and sharing information only for a legitimate work purpose and through an authorised channel. Do not discuss sensitive cases in public spaces, leave documents visible or send records to a personal email account for convenience. Check the recipient before sharing, use approved storage and apply the organisation's retention and disposal rules. In South Africa, personal information must be handled in line with applicable privacy requirements, including POPIA where it applies. If information is sent to the wrong person or exposed, report the incident through the approved process rather than trying to hide or quietly delete evidence.\n\nEthical decisions can involve competing duties. Use a structured check: identify who may be affected, establish the facts, review the relevant policy or law, consider fairness and foreseeable harm, identify your authority and seek advice when needed. Record the reasoning and decision through the proper channel. If you witness harassment, discrimination, fraud, unsafe practice or serious misconduct, use the organisation's reporting route. Do not investigate beyond your role or promise absolute confidentiality. Ethical professionalism is accountable, proportionate and willing to raise concerns when doing nothing would expose others to harm."
+              "text": "Professional conduct is demonstrated through repeated decisions, not through a job title or a statement that you are trustworthy. Reliability means arriving prepared, meeting agreed commitments, keeping accurate records and warning the right person when a deadline or standard is at risk. If you make a mistake, report it promptly, explain what is known, take reasonable steps to limit the impact and help prevent a recurrence. Concealing an error can turn a manageable problem into a larger operational, financial or safety issue.\n\nIntegrity requires honesty in records, claims and decisions. Do not alter figures to make performance look better, claim credit for another person's work, backdate an approval or describe an uncompleted task as finished. If information is uncertain, label it and identify what must be checked. Keep a clear distinction between fact, estimate and opinion. Follow authorised procedures for approvals and expenditure; a colleague's informal request does not automatically give you authority to bypass a control.\n\nProfessional boundaries protect both people and the organisation. Treat colleagues, customers and service users respectfully, avoid discriminatory or humiliating behaviour and do not use your position to seek personal favours. Be careful about accepting gifts, hospitality or benefits from suppliers, applicants or people affected by your decisions. A benefit may create an actual, potential or perceived conflict of interest even when you believe you can remain impartial. Disclose relevant relationships or interests through the prescribed process and follow instructions about recusal or independent review.\n\nConfidentiality means accessing and sharing information only for a legitimate work purpose and through an authorised channel. Do not discuss sensitive cases in public spaces, leave documents visible or send records to a personal email account for convenience. Check the recipient before sharing, use approved storage and apply the organisation's retention and disposal rules. Follow the privacy and data-protection laws and organisational policies that apply where you work. Requirements vary by jurisdiction, so check current local guidance and use approved procedures. If information is sent to the wrong person or exposed, report the incident through the approved process rather than trying to hide or quietly delete evidence.\n\nEthical decisions can involve competing duties. Use a structured check: identify who may be affected, establish the facts, review the relevant policy or law, consider fairness and foreseeable harm, identify your authority and seek advice when needed. Record the reasoning and decision through the proper channel. If you witness harassment, discrimination, fraud, unsafe practice or serious misconduct, use the organisation's reporting route. Do not investigate beyond your role or promise absolute confidentiality. Ethical professionalism is accountable, proportionate and willing to raise concerns when doing nothing would expose others to harm."
             },
             {
               "type": "h",
@@ -1888,7 +1888,7 @@
   "furtherLearning": [
     "Compare several real vacancies for one role and update your skills-gap analysis as requirements change.",
     "Practise describing achievements with evidence, then ask a trusted reviewer to check whether each claim is accurate.",
-    "Use the official South African employment-services portal to understand available job-seeker support and registration requirements."
+    "Find the official public employment service or a recognised career-support organisation in your country and compare its job-seeker resources; verify eligibility and registration rules locally."
   ],
   "finalProject": {
     "title": "Your job-ready application and first-90-days portfolio",
@@ -1925,10 +1925,10 @@
       "description": "Guidance on presenting experience, skills and achievements clearly and accurately."
     },
     {
-      "title": "Employment Services of South Africa",
-      "provider": "South African Department of Employment and Labour",
-      "url": "https://essa.labour.gov.za/EssaOnline/WebBeans/",
-      "description": "The official employment-services portal for job seekers and employers in South Africa."
+      "title": "Skills and lifelong learning",
+      "provider": "International Labour Organization",
+      "url": "https://www.ilo.org/topics/skills-and-lifelong-learning",
+      "description": "International guidance and resources on skills development, lifelong learning and employment-related capability. Use it for broader context, then check the public employment and career-support services available in your own country."
     },
     {
       "title": "Career development resources",
@@ -1937,10 +1937,10 @@
       "description": "Articles and practical perspectives on career planning, job searching and professional growth."
     },
     {
-      "title": "Finding a Job",
-      "provider": "South African Government",
-      "url": "https://www.gov.za/issues/finding-job-0",
-      "description": "South African public guidance that links job seekers to CV preparation, job-hunting advice, interview preparation and employment services."
+      "title": "Career advice: finding a job",
+      "provider": "Indeed Career Guide",
+      "url": "https://www.indeed.com/career-advice/finding-a-job",
+      "description": "Practical job-search guidance covering vacancy research, applications and preparation. Adapt the advice to the recruitment practices and employment rules that apply in your location."
     }
   ]
 }
