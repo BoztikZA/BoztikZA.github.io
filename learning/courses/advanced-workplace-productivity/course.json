@@ -339,11 +339,11 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: weekly work schedule and prioritisation framework",
-              "intro": "This is the first component of your final project. Produce two items: a one-week schedule and a short set of priority rules. You can complete both in a document or spreadsheet.",
+              "intro": "Build a one-week schedule and priority rules for your final project.",
               "tasks": [
-                "List 10 to 15 real or realistic tasks expected in the coming week, with deadlines and estimated effort where known.",
+                "List 10 to 15 tasks expected next week, with deadlines and estimated effort.",
                 "Score each task for deadline, impact and people waiting; write the scoring scale and sort the list by priority.",
-                "Draw a Monday-to-Friday schedule with fixed commitments, two focus blocks, daily administration time and a realistic buffer. State the working hours you assumed.",
+                "Draw a Monday-to-Friday schedule with fixed commitments, two focus blocks, admin time and a realistic buffer. State your working hours.",
                 "Write four or five priority rules in your own words, and add a fallback plan for an interruption such as an internet outage or an urgent request.",
                 "Save both items in one clearly named document and check that every high-priority task appears in the schedule or has a recorded reason for exclusion."
               ],
