@@ -1122,13 +1122,14 @@
             {
               "type": "exercise",
               "title": "Flag and remove duplicates",
-              "intro": "Continue on the Clean sheet from the last lesson.",
+              "intro": "Continue with the Clean sheet after removing the five blank rows. Keep the Raw sheet unchanged so you can compare the result if needed.",
               "tasks": [
-                "Add the running COUNTIF helper column and filter for values above 1. Count the flagged rows.",
-                "Remove duplicate rows by comparing the OrderID column, then delete the helper column.",
-                "Count the remaining orders and compare with your expected 110."
+                "Add a running COUNTIF helper formula beside OrderID so each repeated occurrence after the first is flagged; record the number of flagged rows.",
+                "Filter the helper column, inspect the flagged records against the original rows, and confirm that each repeated OrderID represents a duplicate record rather than a legitimate separate order.",
+                "Remove only the confirmed duplicate records, delete the helper column, and record the remaining order count. It should be 110.",
+                "Write a two-line change log stating how many rows you removed and how you preserved the untouched source."
               ],
-              "reflection": "Why is it safer to flag duplicates first than to remove them straight away?"
+              "reflection": "What evidence would make you pause before deleting a flagged row, and how does keeping the Raw sheet protect your analysis?"
             },
             {
               "type": "check",
@@ -1960,13 +1961,14 @@
             {
               "type": "exercise",
               "title": "Region summary with a PivotTable",
-              "intro": "Use your cleaned café data.",
+              "intro": "Use the cleaned 110-order dataset with the Revenue column. Build a PivotTable from the complete data range, including its headers.",
               "tasks": [
-                "Build the PivotTable above and sort it by revenue.",
-                "Change the value to Count of OrderID and note the order counts per region.",
-                "Change it to Average of Revenue and find which region has the highest average order."
+                "Place Region in Rows and Revenue in Values, confirm the value field is summarised by Sum, and sort the regions from highest to lowest revenue.",
+                "Change the value field to Count of OrderID and record the order count for each region.",
+                "Change the value field to Average of Revenue and identify the region with the highest average order value.",
+                "Save the three summaries or capture them in a clearly labelled results table, keeping currency units and order counts distinct."
               ],
-              "reflection": "Which of the three summaries would you show the owner, and why?"
+              "reflection": "Which summary answers a question about total sales, which describes order volume, and why would confusing them lead to a poor decision?"
             },
             {
               "type": "check",
@@ -2119,13 +2121,14 @@
             {
               "type": "exercise",
               "title": "Month and category summaries",
-              "intro": "Use your cleaned café data with the PivotTable you built.",
+              "intro": "Use the cleaned café dataset and the PivotTable you created. Check that date grouping and category labels are consistent before interpreting the results.",
               "tasks": [
-                "Group the dates by month and confirm that revenue reads 2,344, 2,904 and 3,294.",
-                "Rearrange the PivotTable with Category in rows and month in columns, counting OrderID.",
-                "Show the category revenue as a percentage of the grand total and identify the biggest share."
+                "Group OrderDate by month and confirm that monthly revenue is CU 2,344, CU 2,904 and CU 3,294, respectively.",
+                "Create a second PivotTable with Category in Rows, month in Columns and OrderID summarised by Count; label the table clearly.",
+                "Create a category revenue summary and display each category's share of the CU 8,542 grand total as a percentage.",
+                "Record the largest category share and one limitation that prevents the summary from proving why customers chose that category."
               ],
-              "reflection": "Which result surprised you, and what extra data would you want before drawing a conclusion?"
+              "reflection": "Which comparison is supported directly by the PivotTables, and what additional information would you need before explaining the reason behind it?"
             },
             {
               "type": "check",
@@ -2656,13 +2659,14 @@
             {
               "type": "exercise",
               "title": "Reconcile your own analysis",
-              "intro": "Use your café Summary sheet.",
+              "intro": "Use your completed Summary sheet and the cleaned 110-order dataset. Reconcile the figures before preparing the workbook for another person.",
               "tasks": [
-                "Add up the four region totals and the four category totals and confirm both equal CU 8,542.",
-                "Recalculate one region total by SUMIF and compare it with your PivotTable.",
-                "Write a three-line check log and give your file a name that includes a date and version."
+                "Add the four regional revenue totals and the four category revenue totals separately; both sets must reconcile to CU 8,542.",
+                "Recalculate one region's revenue with SUMIF and compare the result with the matching PivotTable value.",
+                "Check that the order count is 110 and that the average order value rounds to CU 77.65.",
+                "Create a three-line validation log with the check, expected result, actual result and pass/fail status; save the workbook with a date and version in its filename."
               ],
-              "reflection": "Which check would have caught your most likely mistake?"
+              "reflection": "Which independent check is most likely to expose a formula or filter error that a visually convincing chart would hide?"
             },
             {
               "type": "check",
@@ -2824,13 +2828,15 @@
             {
               "type": "exercise",
               "title": "Sketch a dashboard on paper",
-              "intro": "You do not need software.",
+              "intro": "Plan a dashboard for the owner of the practice café. Work on paper or in a document first; the goal is to decide what the dashboard should help its reader do.",
               "tasks": [
-                "Write a one-sentence purpose and name the audience for a café dashboard.",
-                "Choose four KPIs from the cleaned café data and one chart.",
-                "Draw a rough grid showing where each item sits, and number the reading order."
+                "Write a one-sentence dashboard purpose and name the decision-maker who will use it.",
+                "Select four KPIs from the cleaned dataset. For each, write its definition, unit and calculation or source field.",
+                "Choose one chart that answers a specific business question and write the question as its proposed title.",
+                "Sketch a labelled dashboard grid, number the reading order, and add one sentence explaining why each item deserves space.",
+                "List one important question the available data cannot answer."
               ],
-              "reflection": "What did you leave out, and why?"
+              "reflection": "If the owner had only thirty seconds, what should they notice first, and what evidence supports that reading order?"
             },
             {
               "type": "check",
@@ -3126,13 +3132,15 @@
             {
               "type": "exercise",
               "title": "Run the whole routine",
-              "intro": "Use the café practice file. Allow 60 to 90 minutes, and keep your log open.",
+              "intro": "Complete an end-to-end analysis using the café practice file. Allow 60 to 90 minutes and keep a separate validation log so another person can follow your work.",
               "tasks": [
-                "Back up the raw data, clean it, and confirm each checkpoint in the table.",
-                "Add the Revenue column and calculate total revenue and the average order value.",
-                "Build a region PivotTable, make a chart, and write a four-line report with a caveat."
+                "Preserve a read-only copy of the raw file, create a working copy, remove blank rows and confirmed duplicates, and record the before-and-after counts.",
+                "Standardise the Region values, calculate Revenue, and verify the total revenue, order count and average order value against the course checkpoints.",
+                "Build a PivotTable for revenue by region and a chart with a clear title, labelled units and an honest axis.",
+                "Write a four-line report stating one finding, the supporting figures, one data limitation and one reasonable next step.",
+                "Save the workbook, chart and validation log using matching filenames and a date/version label."
               ],
-              "reflection": "Which step took longest, and what would you automate if you had to repeat this every month?"
+              "reflection": "Which stage created the greatest risk of an incorrect conclusion, and what repeatable control would reduce that risk next time?"
             },
             {
               "type": "check",
@@ -3268,13 +3276,14 @@
             {
               "type": "exercise",
               "title": "Answer all eight on the practice file",
-              "intro": "Use your cleaned file and write each answer next to its question number.",
+              "intro": "Use your cleaned workbook to answer the eight practice questions from the course. Record each answer beside its question number and retain the formulas or PivotTable evidence used.",
               "tasks": [
-                "Find all eight answers and compare them with the table above.",
-                "For any answer that differs, find the cause before correcting anything.",
-                "Then answer two new questions of your own: Tea orders in March and the revenue share of Coffee. Check the second against the shares given in this course."
+                "Answer all eight questions and include the relevant unit, date range or denominator with each result.",
+                "Compare your results with the course's worked checkpoints. For every difference, trace the cause before changing a value or formula.",
+                "Create two additional questions: one about Tea orders in March and one about Coffee's share of revenue. Show the calculation or PivotTable field settings for both.",
+                "Add a short note distinguishing a result supported by the dataset from an explanation that would require more evidence."
               ],
-              "reflection": "Which question type needed the most care, and what mistake would it have been easy to make?"
+              "reflection": "Which answer was easiest to misinterpret because its unit, time period or denominator was not made explicit?"
             },
             {
               "type": "check",
@@ -3398,13 +3407,14 @@
             {
               "type": "exercise",
               "title": "Rehearse the practical",
-              "intro": "Use the café practice file as if it were the real assessment.",
+              "intro": "Rehearse the practical assessment with the café practice file. Work without looking at the worked examples until the timed attempt is complete.",
               "tasks": [
-                "Set a timer for 60 minutes and answer the eight question types, writing each answer with its units.",
-                "Use the checks above and log any number you corrected.",
-                "Afterwards, list the three slips you came closest to making."
+                "Set a 60-minute timer and answer the eight practical question types, recording each result with its unit and calculation evidence.",
+                "Use a separate check log to record any validation step, correction or unresolved difference; do not silently overwrite an unexpected result.",
+                "After the attempt, compare your answers with the course checkpoints and classify each error as data cleaning, formula, summary, chart or interpretation.",
+                "Choose the three most important improvements and write one specific action for each before your next attempt."
               ],
-              "reflection": "What one habit will you add to your own routine before attempting the practical?"
+              "reflection": "Which error category appeared most often, and what single checking habit would prevent the largest share of those errors?"
             },
             {
               "type": "check",
