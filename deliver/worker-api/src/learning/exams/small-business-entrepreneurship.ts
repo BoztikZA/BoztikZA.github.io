@@ -24,12 +24,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A founder has six hours each week and limited savings. Which first step best fits those constraints?",
     "options": [
       "Lease premises to signal commitment",
-      "Buy stock for several product lines",
       "Offer one service using existing skills and test it with a small paid pilot",
+      "Buy stock for several product lines",
       "Hire staff before demand is understood"
     ],
     "correct": [
-      2
+      1
     ],
     "explain": "A narrow pilot tests demand while keeping time and financial exposure within known limits."
   },
@@ -40,12 +40,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "How should a founder rank assumptions in an assumption register?",
     "options": [
       "By how easy each is to discuss",
-      "By impact if wrong and how little evidence supports it",
       "By the order they appeared in the business idea",
+      "By impact if wrong and how little evidence supports it",
       "By how attractive the assumption sounds"
     ],
     "correct": [
-      1
+      2
     ],
     "explain": "High-impact assumptions with weak evidence deserve attention before low-impact details."
   },
@@ -56,12 +56,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A founder plans to spend most of their savings on equipment because several friends praised the idea. What is the strongest next move?",
     "options": [
       "Buy the equipment while interest is high",
-      "Set a low-cost demand test and a proceed, revise or stop threshold before spending",
       "Treat praise as confirmed demand",
-      "Borrow more so the original plan can continue"
+      "Borrow more so the original plan can continue",
+      "Set a low-cost demand test and a proceed, revise or stop threshold before spending"
     ],
     "correct": [
-      1
+      3
     ],
     "explain": "A pre-defined experiment tests whether target customers will act or pay before the founder takes on an unaffordable commitment."
   },
@@ -104,13 +104,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "Which evidence best indicates that a customer problem may represent an opportunity?",
     "options": [
+      "A reachable group describes a recurring problem and the cost of its current workaround",
       "A founder personally dislikes the current options",
       "A social post about the idea receives likes",
-      "A reachable group describes a recurring problem and the cost of its current workaround",
       "A competitor has an attractive logo"
     ],
     "correct": [
-      2
+      0
     ],
     "explain": "Recurring problems, existing workarounds and meaningful costs help establish that a need matters to a reachable group."
   },
@@ -137,12 +137,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "Two opportunities score similarly on demand and feasibility, but one requires a licence the founder does not have. How should this be treated?",
     "options": [
       "Ignore the requirement until launch",
-      "Treat compliance as a gate that must be resolved before proceeding",
       "Give the opportunity extra points for ambition",
+      "Treat compliance as a gate that must be resolved before proceeding",
       "Assume a competitor's licence covers the new business"
     ],
     "correct": [
-      1
+      2
     ],
     "explain": "Legal and ethical requirements are non-negotiable gates, not weaknesses that can be averaged away by a high score."
   },
@@ -152,13 +152,13 @@ export const questions: ExamQuestion[] = [
     "kind": "scenario",
     "prompt": "A town has several food outlets, but interviews reveal that shift workers struggle to find reliable meals after normal trading hours. What should the founder investigate next?",
     "options": [
-      "Whether an after-hours offer can be delivered safely and profitably to this segment",
       "How to copy the largest outlet's menu",
       "Whether a more expensive logo would attract everyone",
-      "How to open a full restaurant immediately"
+      "How to open a full restaurant immediately",
+      "Whether an after-hours offer can be delivered safely and profitably to this segment"
     ],
     "correct": [
-      0
+      3
     ],
     "explain": "The segment-specific unmet need is a hypothesis; the founder should test reachable demand, delivery feasibility and costs."
   },
@@ -201,13 +201,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "Which interview question is least likely to lead a respondent toward a preferred answer?",
     "options": [
+      "Tell me about the last time you needed this service and what you did",
       "Would you buy my excellent new service?",
       "Don't you agree the current service is too slow?",
-      "Tell me about the last time you needed this service and what you did",
       "Would a cheaper option solve everything?"
     ],
     "correct": [
-      2
+      0
     ],
     "explain": "Asking about a recent real event reveals behaviour and workarounds without asking the respondent to endorse the founder's idea."
   },
@@ -234,12 +234,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A landing page receives many visits but few qualified enquiries. Which interpretation is most defensible?",
     "options": [
       "The product is proven because traffic is high",
-      "The test has revealed a funnel gap that needs diagnosis",
       "Every visitor should be counted as a potential sale",
+      "The test has revealed a funnel gap that needs diagnosis",
       "The price must be reduced immediately"
     ],
     "correct": [
-      1
+      2
     ],
     "explain": "Visits measure attention, not qualified demand; the founder should examine audience fit, message, offer and conversion friction."
   },
@@ -250,12 +250,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A founder wants to interview customers and record their names, phone numbers and detailed personal circumstances. What is the best approach?",
     "options": [
       "Collect everything in case it becomes useful",
-      "Explain the purpose, obtain appropriate permission and record only necessary information securely",
       "Share the recordings with other founders for feedback",
-      "Keep the information indefinitely without a retention reason"
+      "Keep the information indefinitely without a retention reason",
+      "Explain the purpose, obtain appropriate permission and record only necessary information securely"
     ],
     "correct": [
-      1
+      3
     ],
     "explain": "Transparent purpose, appropriate permission, data minimisation and secure handling reduce privacy risk."
   },
@@ -298,13 +298,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "Which statement is the strongest value proposition?",
     "options": [
+      "For independent retailers who lose time reconciling sales, we organise weekly records into a clear stock and sales summary",
       "We use modern tools and work hard",
       "We are the best provider in the area",
-      "For independent retailers who lose time reconciling sales, we organise weekly records into a clear stock and sales summary",
       "We offer many services for every customer"
     ],
     "correct": [
-      2
+      0
     ],
     "explain": "A useful value proposition names a customer, a meaningful problem and a supportable outcome."
   },
@@ -331,12 +331,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "What makes a claimed point of differentiation defensible?",
     "options": [
       "It is distinctive wording on the website",
-      "It is a benefit customers value and the business can consistently deliver",
       "It is a feature the founder hopes to add later",
+      "It is a benefit customers value and the business can consistently deliver",
       "It is a claim copied from a market leader"
     ],
     "correct": [
-      1
+      2
     ],
     "explain": "Differentiation must matter to the target customer and be supported by repeatable capability."
   },
@@ -347,12 +347,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "Customers like a home-cleaning service but often expect window washing and deep-cleaning tasks that were not priced. What should the owner do?",
     "options": [
       "Keep accepting the extra work without recording it",
-      "Specify standard tasks, exclusions and separately priced add-ons before booking",
       "Remove all service details to avoid questions",
-      "Raise every customer's price after the job"
+      "Raise every customer's price after the job",
+      "Specify standard tasks, exclusions and separately priced add-ons before booking"
     ],
     "correct": [
-      1
+      3
     ],
     "explain": "Clear scope and optional add-ons align customer expectations with the time and cost of delivery."
   },
@@ -395,13 +395,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "Which description best captures a business model?",
     "options": [
-      "A logo, slogan and colour palette",
       "How the venture creates, delivers and captures value through customers, channels, activities, resources, partners and revenue",
+      "A logo, slogan and colour palette",
       "A list of social media platforms",
       "A forecast of sales without operating assumptions"
     ],
     "correct": [
-      1
+      0
     ],
     "explain": "A business model connects the customer proposition to the activities and economics required to deliver it."
   },
@@ -427,13 +427,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "How should a small business compare its position with competitors?",
     "options": [
-      "Use dated, observable evidence about customer segment, offer, price and service",
       "Repeat unverified claims from online comments",
       "Assume the largest competitor is always the most profitable",
+      "Use dated, observable evidence about customer segment, offer, price and service",
       "Choose a position based only on the owner's preference"
     ],
     "correct": [
-      0
+      2
     ],
     "explain": "Fair positioning compares observable customer-relevant factors and avoids unsupported assumptions about rivals."
   },
@@ -444,12 +444,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A handmade-products business sells through a marketplace but pays high fees and has little customer contact. Which action best improves its model analysis?",
     "options": [
       "Immediately abandon every sales channel",
-      "Compare the marketplace's reach and fees with direct sales options, fulfilment effort and customer acquisition costs",
       "Assume direct sales have no costs",
-      "Increase production before checking channel economics"
+      "Increase production before checking channel economics",
+      "Compare the marketplace's reach and fees with direct sales options, fulfilment effort and customer acquisition costs"
     ],
     "correct": [
-      1
+      3
     ],
     "explain": "Channel choice should account for reach, fees, fulfilment and the cost of acquiring and serving customers."
   },
@@ -468,8 +468,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "A coherent model links customer value, delivery capability, revenue, cost and important dependencies."
   },
@@ -526,12 +525,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A product has a 40% markup on cost. Which statement is correct?",
     "options": [
       "Its gross margin is also automatically 40%",
-      "Markup and margin use different bases, so they are not interchangeable",
       "The selling price must equal 40% of cost",
+      "Markup and margin use different bases, so they are not interchangeable",
       "The product has no variable costs"
     ],
     "correct": [
-      1
+      2
     ],
     "explain": "Markup is measured against cost, while margin is measured against selling price; confusing them distorts pricing decisions."
   },
@@ -541,13 +540,13 @@ export const questions: ExamQuestion[] = [
     "kind": "scenario",
     "prompt": "A service provider copies a competitor's R500 rate, but the provider needs four hours per job and incurs R180 in materials and travel. What should be calculated before confirming the price?",
     "options": [
-      "The provider's contribution after all variable costs and the value of labour, then compare it with capacity and target earnings",
       "Only the competitor's advertised rate",
       "The number of likes on the service page",
-      "The cost of a new logo"
+      "The cost of a new logo",
+      "The provider's contribution after all variable costs and the value of labour, then compare it with capacity and target earnings"
     ],
     "correct": [
-      0
+      3
     ],
     "explain": "A competitor's price does not reveal this provider's own delivery cost, labour requirement or sustainable contribution."
   },
@@ -566,8 +565,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "Break-even units are fixed costs divided by contribution per unit; price and variable cost establish that contribution."
   },
@@ -591,13 +589,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "Why can a profitable business still be unable to pay a supplier on time?",
     "options": [
-      "Profit and cash flow are identical",
       "Cash may arrive after bills fall due, or money may be tied up in stock and unpaid invoices",
+      "Profit and cash flow are identical",
       "Suppliers are not included in business records",
       "Profit always means cash is held in the bank"
     ],
     "correct": [
-      1
+      0
     ],
     "explain": "Profit measures performance over a period; cash flow tracks when money actually enters and leaves the business."
   },
@@ -607,13 +605,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A customer pays 30 days after delivery, but the business must pay its supplier in 7 days. What issue does this create?",
     "options": [
-      "A working-capital timing gap",
       "An increase in gross margin",
+      "A working-capital timing gap",
       "A reduction in fixed costs",
       "A guaranteed tax refund"
     ],
     "correct": [
-      0
+      1
     ],
     "explain": "The business must fund the gap between outgoing supplier payments and later customer receipts."
   },
@@ -624,12 +622,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "Which record-keeping practice best supports financial control?",
     "options": [
       "Mix personal and business transactions to save time",
-      "Keep dated invoices, receipts, bank records and reconciliations organised by period",
       "Record only cash sales",
+      "Keep dated invoices, receipts, bank records and reconciliations organised by period",
       "Estimate expenses at year end from memory"
     ],
     "correct": [
-      1
+      2
     ],
     "explain": "Consistent source records and reconciliation make it easier to understand performance, obligations and discrepancies."
   },
@@ -640,12 +638,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A business has a strong month of sales, but several customers have not paid and tax money has been spent on stock. What should the owner do first?",
     "options": [
       "Treat invoices as cash received and continue spending",
-      "Update the cash forecast, follow up overdue invoices and separate funds for upcoming obligations",
       "Stop recording sales until payment arrives",
-      "Use new customer deposits for unrelated personal expenses"
+      "Use new customer deposits for unrelated personal expenses",
+      "Update the cash forecast, follow up overdue invoices and separate funds for upcoming obligations"
     ],
     "correct": [
-      1
+      3
     ],
     "explain": "A current cash forecast exposes timing pressure; collection follow-up and separation of obligations help protect liquidity."
   },
@@ -664,8 +662,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "Reconciliation, receivables tracking, dated forecasts and separation of transactions improve visibility and control."
   },
@@ -689,13 +686,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "What is the main purpose of mapping an operating process from order to delivery?",
     "options": [
-      "To make the business appear larger",
       "To identify hand-offs, delays, quality checks and responsibility at each step",
+      "To make the business appear larger",
       "To remove all customer communication",
       "To guarantee that suppliers never fail"
     ],
     "correct": [
-      1
+      0
     ],
     "explain": "A process map makes the work visible so the owner can improve reliability and identify control points."
   },
@@ -722,12 +719,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "What should a proportionate risk register contain?",
     "options": [
       "Only risks that have already happened",
-      "Risk description, likelihood, impact, controls, owner and review date",
       "A list of optimistic sales targets",
+      "Risk description, likelihood, impact, controls, owner and review date",
       "Customer passwords for emergency access"
     ],
     "correct": [
-      1
+      2
     ],
     "explain": "A useful register connects each material risk to a control, accountable owner and review point."
   },
@@ -738,12 +735,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A catering business relies on one supplier for a critical ingredient, and a delivery delay could cancel booked events. What is the strongest control?",
     "options": [
       "Wait until a delivery fails before considering alternatives",
-      "Qualify a backup supplier and define stock, substitution and customer communication triggers",
       "Order unlimited stock without checking shelf life",
-      "Remove delivery dates from customer agreements"
+      "Remove delivery dates from customer agreements",
+      "Qualify a backup supplier and define stock, substitution and customer communication triggers"
     ],
     "correct": [
-      1
+      3
     ],
     "explain": "A tested backup and clear trigger points reduce single-supplier dependency while managing waste and customer expectations."
   },
@@ -762,8 +759,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "Documented processes, supplier alternatives, limited access and a disruption plan address distinct operational risks."
   },
@@ -835,13 +831,13 @@ export const questions: ExamQuestion[] = [
     "kind": "scenario",
     "prompt": "A campaign produces 80 enquiries but only two completed sales. What should the owner investigate before increasing the advertising budget?",
     "options": [
-      "The stages between enquiry and purchase, including response time, fit, pricing clarity and objections",
       "Whether the business should post more often without analysis",
       "How to count all enquiries as sales",
-      "Whether to stop recording unsuccessful enquiries"
+      "Whether to stop recording unsuccessful enquiries",
+      "The stages between enquiry and purchase, including response time, fit, pricing clarity and objections"
     ],
     "correct": [
-      0
+      3
     ],
     "explain": "Diagnosing conversion friction helps determine whether the issue is lead quality, offer clarity, response or sales process."
   },
@@ -860,8 +856,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "Transparent terms, useful follow-up, complaint learning and clear support build trust without manipulative pressure."
   },
@@ -885,13 +880,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "What makes a 90-day launch roadmap actionable?",
     "options": [
-      "Broad goals with no dates",
       "Milestones with owners, dates, evidence measures and decision thresholds",
+      "Broad goals with no dates",
       "A list of ambitions without resource estimates",
       "A promise that every target will be achieved"
     ],
     "correct": [
-      1
+      0
     ],
     "explain": "Specific ownership, timing and measures allow progress to be reviewed and plans to be adjusted."
   },
@@ -918,12 +913,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A launch milestone is missed because supplier approval is delayed. What is the best response?",
     "options": [
       "Hide the delay from stakeholders",
-      "Update dependencies and dates, assess the effect on cash and customers, and revise the plan",
       "Keep the original date in every forecast",
+      "Update dependencies and dates, assess the effect on cash and customers, and revise the plan",
       "Spend more on marketing to compensate"
     ],
     "correct": [
-      1
+      2
     ],
     "explain": "A revised plan should show the cause, downstream effect, mitigation and new decision point."
   },
@@ -934,12 +929,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A lender asks how a small venture will use funding during its first 90 days. Which response is strongest?",
     "options": [
       "Request the largest amount possible without a breakdown",
-      "Show a phased use-of-funds plan tied to validated milestones, cash needs and measurable outcomes",
       "Promise immediate national expansion",
-      "Use projected sales as if they were already received"
+      "Use projected sales as if they were already received",
+      "Show a phased use-of-funds plan tied to validated milestones, cash needs and measurable outcomes"
     ],
     "correct": [
-      1
+      3
     ],
     "explain": "A staged funding plan links expenditure to evidence and cash requirements while making uncertainty visible."
   },
@@ -958,8 +953,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2,
-      3
+      2
     ],
     "explain": "A launch plan joins execution, cash, measurement and risk rather than relying on a sales target alone."
   },
