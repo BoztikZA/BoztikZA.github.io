@@ -1,16 +1,16 @@
 {
   "slug": "digital-marketing-social-media",
   "title": "Digital Marketing & Social Media Strategy",
-  "subtitle": "Plan, run and measure an honest digital marketing campaign for a business, organisation or personal bcurrency units.",
+  "subtitle": "Plan, run and measure an honest digital marketing campaign for a business, organisation or personal brand.",
   "category": "business-entrepreneurship",
   "level": "Intermediate",
   "summary": "Develop, run and evaluate digital marketing strategies: audience research, social media, content, SEO basics, campaigns, analytics and conversion improvement.",
-  "description": "This course teaches a practical, evidence-based approach to digital marketing for small businesses, organisations and personal bcurrency unitss. You will research an audience, choose platforms, plan content, apply search basics, run a campaign with a budget, measure results with clear formulas and improve what you find. You build a complete campaign pack for a fictional business as your final project.",
+  "description": "This course teaches a practical, evidence-based approach to digital marketing for small businesses, organisations and personal brands. You will research an audience, choose platforms, plan content, apply search basics, run a campaign with a budget, measure results with clear formulas and improve what you find. You build a complete campaign pack for a fictional business as your final project.",
   "estimatedHours": "6–8 hours",
   "outcomes": [
     "Write marketing objectives with a baseline, target, deadline and capacity check",
     "Research an audience from your own records and build an evidence-based customer persona",
-    "Choose social media platforms by audience, objective, format and capacity, and write a bcurrency units voice guide",
+    "Choose social media platforms by audience, objective, format and capacity, and write a brand voice guide",
     "Plan content pillars and build a realistic content calendar with accessible, honest posts",
     "Apply SEO basics and local visibility habits without promising rankings",
     "Plan a campaign brief, a small paid test and a launch routine that respects advertising, disclosure and consent rules",
@@ -46,7 +46,7 @@
       },
       {
         "title": "Content strategy",
-        "description": "Platform roles, bcurrency units voice guide, content pillars and response standards."
+        "description": "Platform roles, brand voice guide, content pillars and response standards."
       },
       {
         "title": "Social media content calendar",
@@ -76,7 +76,7 @@
     "criterionEvidence": [
       "Show the business goal and measurable objectives with baselines, targets, deadlines, budget and capacity assumptions.",
       "Provide audience evidence, distinguish observed facts from assumptions, and connect audience needs to the proposed customer journey.",
-      "Include sample posts with claim checks, permissions, accessible alt text, a clear next action and a record of the content strategy or bcurrency units voice they follow.",
+      "Include sample posts with claim checks, permissions, accessible alt text, a clear next action and a record of the content strategy or brand voice they follow.",
       "Show search intent, the page or content mapped to each phrase, local listing checks and measures without promising rankings.",
       "Provide calculations and source data for campaign metrics, a margin check, labelled fictional data where applicable, caveats and prioritised next actions.",
       "Provide a prioritised experiment with hypothesis, measure, owner and review date, and show how the result would change the next decision."
@@ -621,7 +621,7 @@
               "prompt": "A persona says customers value convenience, but interview notes show most abandon orders because prices are unclear. What should guide the journey map?",
               "options": [
                 "The unsupported persona statement",
-                "The owner's preferred bcurrency units personality",
+                "The owner's preferred brand personality",
                 "The observed pricing questions and abandonment evidence",
                 "A competitor's follower count"
               ],
@@ -641,7 +641,7 @@
       "objectives": [
         "Choose platforms by audience, objective, format and capacity rather than popularity",
         "Assign each channel a clear role in the customer journey",
-        "Write a short bcurrency units voice guide and response standards",
+        "Write a short brand voice guide and response standards",
         "Handle comments, complaints and reviews honestly"
       ],
       "lessons": [
@@ -785,7 +785,7 @@
         },
         {
           "id": "m03-l02",
-          "title": "Profiles, bcurrency units voice and community management",
+          "title": "Profiles, brand voice and community management",
           "minutes": 10,
           "blocks": [
             {
@@ -812,7 +812,7 @@
             },
             {
               "type": "p",
-              "text": "Bcurrency units voice is how you sound. It keeps posts from different days, and from different helpers, recognisably yours. Choose three adjectives and write one do and one don't for each."
+              "text": "Brand voice is how you sound. It keeps posts from different days, and from different helpers, recognisably yours. Choose three adjectives and write one do and one don't for each."
             },
             {
               "type": "callout",
@@ -858,7 +858,7 @@
             },
             {
               "type": "exercise",
-              "title": "Project checkpoint: Platform plan and bcurrency units voice",
+              "title": "Project checkpoint: Platform plan and brand voice",
               "intro": "Complete the first half of your content strategy: where you will show up and how you will sound.",
               "tasks": [
                 "Fill in the platform decision matrix for at least four candidates and choose two or three, with a role for each.",
@@ -1077,7 +1077,7 @@
             },
             {
               "type": "p",
-              "text": "Write in your bcurrency units voice and in your audience's words. If customers say \"cupcake box\" and not \"assorted mini confectionery selection\", use their phrase."
+              "text": "Write in your brand voice and in your audience's words. If customers say \"cupcake box\" and not \"assorted mini confectionery selection\", use their phrase."
             },
             {
               "type": "h",
@@ -1138,7 +1138,7 @@
                 "That the image has high resolution only",
                 "That the friend has many followers",
                 "That the business has appropriate permission and any required disclosure",
-                "That the image matches the bcurrency units colours"
+                "That the image matches the brand colours"
               ],
               "correct": [
                 2
@@ -1414,7 +1414,7 @@
                 "Navigational, because they want a particular website",
                 "Informational, because they want to learn something",
                 "Transactional, because they will buy immediately",
-                "Bcurrency unitsed, because it mentions a bakery"
+                "Branded, because it mentions a bakery"
               ],
               "correct": [
                 1
@@ -2480,7 +2480,7 @@
             {
               "type": "code",
               "label": "Template: campaign pack contents",
-              "text": "1. ONE-PAGE SUMMARY (business, dates, objectives, audience, budget)\n2. MARKETING OBJECTIVES (baseline, target, deadline, capacity limit)\n3. TARGET AUDIENCE PROFILE (evidence notes, personas, journey table)\n4. CONTENT STRATEGY (platform roles, bcurrency units voice, pillars, response standards)\n5. SOCIAL MEDIA CONTENT CALENDAR (full campaign period)\n6. SAMPLE MARKETING POSTS (hook, body, action, alt text)\n7. SEO RECOMMENDATIONS (phrases, page plan, local listing, what we will not do)\n8. CAMPAIGN BRIEF, LAUNCH CHECKLIST AND DECISION RULES\n9. CAMPAIGN PERFORMANCE REPORT (labelled fictional if invented)\n10. FACTS LIST (prices, lead times, areas, offer terms, contact details)"
+              "text": "1. ONE-PAGE SUMMARY (business, dates, objectives, audience, budget)\n2. MARKETING OBJECTIVES (baseline, target, deadline, capacity limit)\n3. TARGET AUDIENCE PROFILE (evidence notes, personas, journey table)\n4. CONTENT STRATEGY (platform roles, brand voice, pillars, response standards)\n5. SOCIAL MEDIA CONTENT CALENDAR (full campaign period)\n6. SAMPLE MARKETING POSTS (hook, body, action, alt text)\n7. SEO RECOMMENDATIONS (phrases, page plan, local listing, what we will not do)\n8. CAMPAIGN BRIEF, LAUNCH CHECKLIST AND DECISION RULES\n9. CAMPAIGN PERFORMANCE REPORT (labelled fictional if invented)\n10. FACTS LIST (prices, lead times, areas, offer terms, contact details)"
             },
             {
               "type": "h",
@@ -2493,7 +2493,7 @@
             {
               "type": "code",
               "label": "Checklist: campaign quality review",
-              "text": "CONSISTENCY\n[ ] Prices, lead times, areas and offer terms match the facts list everywhere\n[ ] The bcurrency units voice is the same in posts, replies and the page text\n[ ] Every objective has content and a metric tied to it\nACCURACY AND HONESTY\n[ ] No claim you cannot back up; allergen, ingredient and result claims verified\n[ ] Offer terms and closing dates are real and stated in plain words\n[ ] No promises of rankings, virality or sales\nACCESSIBILITY\n[ ] Alt text or caption note for every visual; readable text on graphics\n[ ] Multi-word hashtags capitalised\nPERMISSION AND CONSENT\n[ ] Customer photos, quotes and stories used with permission\n[ ] Paid partnerships disclosed; contact lists built with recorded consent\nMEASUREMENT\n[ ] Every metric has a formula and a baseline; invented numbers labelled fictional\n[ ] Review dates and owners are written down"
+              "text": "CONSISTENCY\n[ ] Prices, lead times, areas and offer terms match the facts list everywhere\n[ ] The brand voice is the same in posts, replies and the page text\n[ ] Every objective has content and a metric tied to it\nACCURACY AND HONESTY\n[ ] No claim you cannot back up; allergen, ingredient and result claims verified\n[ ] Offer terms and closing dates are real and stated in plain words\n[ ] No promises of rankings, virality or sales\nACCESSIBILITY\n[ ] Alt text or caption note for every visual; readable text on graphics\n[ ] Multi-word hashtags capitalised\nPERMISSION AND CONSENT\n[ ] Customer photos, quotes and stories used with permission\n[ ] Paid partnerships disclosed; contact lists built with recorded consent\nMEASUREMENT\n[ ] Every metric has a formula and a baseline; invented numbers labelled fictional\n[ ] Review dates and owners are written down"
             },
             {
               "type": "check",
