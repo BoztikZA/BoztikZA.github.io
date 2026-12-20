@@ -2437,5 +2437,25 @@
     "Practise analytics with your own or a practice dataset, building charts and weekly reports in a spreadsheet",
     "Learn basic copywriting, photography and short-video editing to improve your content",
     "Study email and messaging marketing with consent management, and basic website and landing page building"
+  ],
+  "references": [
+    {
+      "title": "SEO Starter Guide",
+      "provider": "Google Search Central",
+      "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "description": "Google's guidance on creating useful, discoverable content and helping search engines understand a website."
+    },
+    {
+      "title": "Meta Blueprint",
+      "provider": "Meta",
+      "url": "https://www.facebook.com/business/learn",
+      "description": "Official learning paths for Facebook, Instagram, Messenger and WhatsApp marketing."
+    },
+    {
+      "title": "Google Analytics Help",
+      "provider": "Google Analytics",
+      "url": "https://support.google.com/analytics/?hl=en",
+      "description": "Documentation for understanding website and campaign measurement in Google Analytics."
+    }
   ]
 }
