@@ -3001,6 +3001,12 @@
       "provider": "Information Regulator South Africa",
       "url": "https://inforegulator.org.za/popia/",
       "description": "South Africa's official information and guidance on personal-information protection and POPIA."
+    },
+    {
+      "title": "Cybersecurity Basics",
+      "provider": "National Institute of Standards and Technology (NIST)",
+      "url": "https://www.nist.gov/itl/smallbusinesscyber/cybersecurity-basics",
+      "description": "Practical small-business security actions covering strong passphrases, multi-factor authentication, backups, software updates and phishing awareness."
     }
   ]
 }
