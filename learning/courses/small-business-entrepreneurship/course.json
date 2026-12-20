@@ -450,7 +450,7 @@
             {
               "type": "exercise",
               "title": "Customer interview and evidence map",
-              "intro": "Apply the method to a realistic business idea and keep the assumptions visible.",
+              "intro": "Prepare an interview plan for one clearly defined customer group. Separate what people actually say from your interpretation of their answers.",
               "tasks": [
                 "Define a narrow customer segment and write five neutral questions about a recent problem.",
                 "Create an interview note template that separates direct evidence, interpretation and unanswered questions.",
@@ -540,7 +540,7 @@
             {
               "type": "exercise",
               "title": "Demand-test plan and funnel scorecard",
-              "intro": "Apply the method to a realistic business idea and keep the assumptions visible.",
+              "intro": "Design a small, time-limited demand test for one offer. Set the decision threshold before collecting responses so the result cannot be reinterpreted afterwards.",
               "tasks": [
                 "Choose one offer and identify the single demand assumption that would be most expensive to get wrong.",
                 "Design a two-week test with a defined audience, transparent offer, capped budget and measurable threshold.",
@@ -642,7 +642,7 @@
             {
               "type": "exercise",
               "title": "Customer value proposition canvas",
-              "intro": "Apply the method to a realistic business idea and keep the assumptions visible.",
+              "intro": "Translate a validated customer problem into a value proposition. Link each proposed benefit to evidence or mark it as an assumption to test.",
               "tasks": [
                 "Select one customer segment and write its three most important desired outcomes and pains.",
                 "Map four offer features to specific customer benefits, noting evidence and delivery dependencies.",
@@ -732,7 +732,7 @@
             {
               "type": "exercise",
               "title": "Offer specification and pricing structure",
-              "intro": "Apply the method to a realistic business idea and keep the assumptions visible.",
+              "intro": "Turn the proposed product or service into a clear offer that a customer could understand before agreeing to buy.",
               "tasks": [
                 "Create a one-page offer sheet for a product or service with outcome, deliverables, exclusions and customer responsibilities.",
                 "Compare two possible pricing structures and calculate the costs each must cover.",
@@ -830,7 +830,7 @@
             {
               "type": "exercise",
               "title": "One-page business model and positioning",
-              "intro": "Apply the method to a real or clearly labelled hypothetical small venture. Show your assumptions so another person can follow the reasoning.",
+              "intro": "Map how a small venture creates, delivers and earns value. Make the assumptions visible so another person can challenge the model.",
               "tasks": [
                 "Choose one venture and describe its customer segment, problem and core offer in one sentence.",
                 "Map at least five model elements, including the route to customers, delivery activities, resources, partners and revenue.",
@@ -917,7 +917,7 @@
             {
               "type": "exercise",
               "title": "Competitor and substitute comparison",
-              "intro": "Apply the method to a real or clearly labelled hypothetical small venture. Show your assumptions so another person can follow the reasoning.",
+              "intro": "Compare the customer's real alternatives, including direct competitors and the option of doing nothing. Use dated evidence rather than unsupported impressions.",
               "tasks": [
                 "Select a customer group and list at least five ways they currently solve the same problem.",
                 "Build a comparison table with offer, price evidence, delivery, strengths, limitations and source date.",
