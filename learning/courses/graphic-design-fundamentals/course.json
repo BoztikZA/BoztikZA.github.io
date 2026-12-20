@@ -1762,22 +1762,22 @@
             },
             {
               "type": "steps",
-              "title": "A practical production workflow",
+              "title": "Prepare and verify print and digital exports",
               "items": [
                 {
-                  "title": "Confirm the destination",
+                  "title": "Confirm the output format, specifications and recipient needs",
                   "text": "Obtain the printer or platform specifications, including dimensions, colour mode, bleed, file type and resolution."
                 },
                 {
-                  "title": "Prepare a delivery copy",
+                  "title": "Set colour, dimensions, bleed and resolution for the destination",
                   "text": "Preserve the editable master, then create a separate output copy for the intended production process."
                 },
                 {
-                  "title": "Inspect the export",
+                  "title": "Inspect the exported file at its intended size",
                   "text": "Check fonts, linked images, trim and bleed, image resolution, transparency, spelling and page dimensions."
                 },
                 {
-                  "title": "Package and document",
+                  "title": "Package approved assets with version and production notes",
                   "text": "Use clear filenames, include required assets and licensing notes, and identify the approved version."
                 }
               ]
@@ -1866,22 +1866,22 @@
             },
             {
               "type": "steps",
-              "title": "A practical production workflow",
+              "title": "Verify accessibility and document delivery checks",
               "items": [
                 {
-                  "title": "Check contrast",
+                  "title": "Measure text contrast and identify weak combinations",
                   "text": "Measure text and interface contrast against WCAG targets and adjust foreground or background colours where needed."
                 },
                 {
-                  "title": "Check meaning without colour",
+                  "title": "Check that labels and patterns reinforce colour-coded meaning",
                   "text": "Add labels, symbols, patterns or direct values so that colour is never the only way to understand information."
                 },
                 {
-                  "title": "Check reading and interaction",
+                  "title": "Review reading order, text scaling and keyboard interaction",
                   "text": "Review type size, line length, reading order, zoom behaviour, keyboard access and visible focus."
                 },
                 {
-                  "title": "Describe and document",
+                  "title": "Write useful alternative text and record the checks completed",
                   "text": "Write useful alternative text, provide equivalents for complex media and record checks plus known limitations."
                 }
               ]
@@ -1982,22 +1982,22 @@
             },
             {
               "type": "steps",
-              "title": "A practical production workflow",
+              "title": "Select and present evidence in a portfolio case study",
               "items": [
                 {
-                  "title": "Choose relevant work",
+                  "title": "Select work that demonstrates the required design capability",
                   "text": "Select projects that show the skills and audience you want to serve; remove work that does not support that direction."
                 },
                 {
-                  "title": "Explain the brief and role",
+                  "title": "Explain the brief, audience, contribution and constraints",
                   "text": "State the problem, intended audience, constraints, your contribution and whether the work was real or speculative."
                 },
                 {
-                  "title": "Show purposeful development",
+                  "title": "Show key iterations and the reasoning behind decisions",
                   "text": "Include selected references, concepts and revisions, explaining the evidence or feedback behind important changes."
                 },
                 {
-                  "title": "Present and reflect",
+                  "title": "Present the outcome, credit contributors and reflect on learning",
                   "text": "Show the final outputs clearly, summarise outcomes honestly and identify a next improvement."
                 }
               ]
@@ -2086,22 +2086,22 @@
             },
             {
               "type": "steps",
-              "title": "A practical production workflow",
+              "title": "Package a maintainable identity system for handover",
               "items": [
                 {
-                  "title": "Define the system",
+                  "title": "Define the approved identity rules and asset inventory",
                   "text": "Document logo variants, colour values, type roles, spacing rules, image direction and template behaviour."
                 },
                 {
-                  "title": "Prepare usable assets",
+                  "title": "Prepare correctly named master files and usable exports",
                   "text": "Export scalable vector masters and suitable transparent raster versions; include only files the recipient is permitted to use."
                 },
                 {
-                  "title": "Test the templates",
+                  "title": "Test templates with realistic content and common variations",
                   "text": "Try realistic content lengths and image shapes, then check that hierarchy and spacing remain consistent."
                 },
                 {
-                  "title": "Package and govern",
+                  "title": "Package documentation, ownership and a clear update process",
                   "text": "Organise approved files, record version and licensing notes, and name the person responsible for approving changes."
                 }
               ]
