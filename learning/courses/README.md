@@ -90,6 +90,7 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 * No walls of text: alternate paragraphs with a `callout`, `steps`, `table`, or `code` block.
 * Be accurate. Do not invent statistics, laws, product features, prices or quotes. Prefer principles and
   verifiable facts. Where a tool's interface changes often, teach the idea, not exact menu paths.
+* Curate references as learning destinations, not link-count fillers: prefer a specific official guide, course, standard or topic page over a product homepage, broad feed or sales landing page. The title and description must accurately identify what the linked page contains and explain how it supports this course. Recheck destinations when editing course content; a search result or successful domain response alone does not prove the exact resource is suitable.
 * Cybersecurity: defensive recognition and protection only. No intrusion, exploitation, credential-attack,
   malware-building or evasion instructions.
 * Knowledge-check ids: `<lessonId>-c1` (and `-c2`).
