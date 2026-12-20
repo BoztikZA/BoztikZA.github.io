@@ -73,6 +73,14 @@
       "Risks include causes, events, impacts, owners, triggers and practical responses.",
       "Progress reports distinguish planned work from actual results and identify decisions required.",
       "Closure records explain variances, outstanding items and lessons that can improve future projects."
+    ],
+    "criterionEvidence": [
+      "Provide a scope statement, measurable outcomes, acceptance criteria, assumptions and exclusions that prevent the project boundary being interpreted differently.",
+      "Show a sequenced schedule with dependencies, estimates, milestones, owners and cost assumptions; explain any important variance or dependency.",
+      "Include a responsibility or decision-rights matrix showing who performs, approves, advises and receives updates.",
+      "Show a risk register with causes, events, impacts, owners, triggers and practical responses.",
+      "Include a progress report comparing planned and actual work, explaining variance and identifying decisions required and action owners.",
+      "Provide closure evidence, outstanding items, outcome review and lessons with follow-up actions for future projects."
     ]
   },
   "modules": [
