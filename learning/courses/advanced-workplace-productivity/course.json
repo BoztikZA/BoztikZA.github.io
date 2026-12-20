@@ -936,7 +936,7 @@
               "correct": [
                 1
               ],
-              "explain": "A shared written record gives absent colleagues the same information and provides a traceable reference for later work."
+              "explain": "A shared written decision record gives absent colleagues the same information, identifies agreed actions and provides a traceable reference when the team later needs to confirm what was decided."
             }
           ]
         }
@@ -1921,7 +1921,7 @@
               "correct": [
                 1
               ],
-              "explain": "The person who sends or signs the work is accountable for its accuracy, whatever tool helped draft it."
+              "explain": "The person who sends or signs the work remains accountable for checking its accuracy, context and consequences; using an AI assistant does not transfer that professional responsibility."
             },
             {
               "type": "check",
@@ -2184,7 +2184,7 @@
               "correct": [
                 1
               ],
-              "explain": "Completion rate equals tasks done divided by tasks planned: 30 divided by 40 is 0.75, or 75 percent."
+              "explain": "Calculate completion as completed tasks divided by planned tasks: 30 divided by 40 equals 0.75, which is 75 percent; keep the denominator and reporting period clear."
             },
             {
               "type": "check",
