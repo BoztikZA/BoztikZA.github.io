@@ -2981,6 +2981,14 @@
       "Recovery and backup arrangements are considered, not just prevention.",
       "The incident card gives safe first steps and relies on trusted contact channels.",
       "The plan includes dates and evidence that improvements were completed."
+    ],
+    "criterionEvidence": [
+      "List only accounts, devices and information you own or are authorised to review; explain the scope and exclude passwords and recovery secrets.",
+      "Show each risk's likelihood, impact, supporting observation and priority so another person can understand why it ranks there.",
+      "Provide a completed control checklist showing where unique passwords, a password manager, MFA, recovery codes, safe sharing and privacy limits are in place or still outstanding.",
+      "Identify backup scope, frequency, storage separation, responsible person and the date or result of a restoration check.",
+      "Include safe first actions for each named incident, trusted contact routes and a clear instruction not to use links or contact details supplied in a suspicious message.",
+      "Provide dated actions, named owners or role owners, completion evidence and a review date for each priority improvement."
     ]
   },
   "references": [
