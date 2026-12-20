@@ -2825,5 +2825,25 @@
     "Study Scrum and Kanban in more depth, and try them on a small real project with a willing team",
     "Learn facilitation and meeting skills to run clearer planning sessions and lessons learned reviews",
     "Read your organisation's procurement, data protection and project governance policies and ask which training it offers"
+  ],
+  "references": [
+    {
+      "title": "The Scrum Guide",
+      "provider": "Scrum Guides",
+      "url": "https://scrumguides.org/scrum-guide.html",
+      "description": "The official guide describing Scrum's accountabilities, events, artefacts and rules."
+    },
+    {
+      "title": "Project management: getting started",
+      "provider": "Atlassian",
+      "url": "https://www.atlassian.com/project-management",
+      "description": "Practical explainers and templates for planning, tracking and coordinating projects."
+    },
+    {
+      "title": "Project management resources",
+      "provider": "Project Management Institute (PMI)",
+      "url": "https://www.pmi.org/learning",
+      "description": "Professional articles and learning resources covering project delivery, teams, risk and stakeholders."
+    }
   ]
 }
