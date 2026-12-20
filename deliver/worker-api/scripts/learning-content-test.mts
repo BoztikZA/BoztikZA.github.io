@@ -234,7 +234,7 @@ for (const slug of slugs) {
       ["cash flow", "cash-flow forecast", "opening cash balance", "working capital", "dated receipts", "closing cash", "late payments", "cash shortfall"],
       ["bookkeeping", "reconcile", "bank statements", "supporting evidence", "tax obligations", "tax authority", "owner drawings", "financial records"],
       ["operating process", "customer journey", "service standards", "supplier scorecard", "total cost", "lead time", "quality checks", "rework"],
-      ["risk register", "likelihood", "impact", "continuity plan", "recovery", "data minimisation", "access", "popia"],
+      ["risk register", "likelihood", "impact", "continuity plan", "recovery", "data minimisation", "access", "privacy", "data protection"],
       ["customer segment", "customer outcome", "pain", "credible benefit", "value proposition", "qualified leads", "acquisition cost", "conversion", "retention"],
       ["customer journey", "service standards", "complaint", "root cause", "remedy", "escalate", "retention"],
       ["90-day roadmap", "milestone", "owner", "success threshold", "paid pilot", "proceed", "revise", "stop", "founder pitch"],
