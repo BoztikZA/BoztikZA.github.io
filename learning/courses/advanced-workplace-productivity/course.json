@@ -329,7 +329,7 @@
             },
             {
               "type": "p",
-              "text": "Buffer is the part most people skip, then wonder why the plan collapses on Tuesday. If your area has scheduled power cuts, treat the schedule as a fixed item and put offline work, such as reading, calls or drafting on paper, into those hours."
+              "text": "If power or network disruption is predictable, treat it as a fixed constraint and schedule offline work, such as reading, calls or paper drafting, during those periods."
             },
             {
               "type": "code",
