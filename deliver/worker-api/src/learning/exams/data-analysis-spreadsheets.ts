@@ -492,7 +492,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "A useful analysis question names an observable outcome and a comparison period. On-time deliveries per week can be measured before and after launch; the other options do not answer whether service improved."
+    "explain": "A useful analysis question names an observable outcome and a comparison period. On-time deliveries per week can be measured before and after launch; the other options do not answer whether service improved. Data quality also depends on using a consistent definition of on-time delivery."
   },
   {
     "id": "data-32",
