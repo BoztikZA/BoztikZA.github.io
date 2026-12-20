@@ -663,6 +663,7 @@
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
 }
 .tk-v5-panel img { width: 58px; height: 58px; margin-bottom: 20px; border-radius: 15px; }
+.tk-v5-panel .tk-v5-overview-image { display: block; width: 100%; height: auto; max-width: 100%; margin: 0 0 20px; border: 1px solid var(--tk-line); border-radius: 14px; }
 .tk-v5-panel h2 { max-width: 14ch; font-family: var(--font-heading); font-size: clamp(1.55rem, 3vw, 2.35rem); line-height: 1.1; }
 .tk-v5-panel ul { margin: 24px 0 18px; padding: 0; list-style: none; }
 .tk-v5-panel li { position: relative; padding: 9px 0 9px 24px; color: var(--text-muted); }
