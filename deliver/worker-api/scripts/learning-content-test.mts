@@ -284,6 +284,30 @@ for (const slug of slugs) {
       for (const term of required[i]) assert.ok(bodyNorm.includes(norm(term)), `${ids[i]} must teach its subject-specific concept: ${term}`);
     });
   });
+  await test("digital-marketing lessons have two distinct applied formative checks with clear feedback", () => {
+    if (slug !== "digital-marketing-social-media") return;
+    const lessons = course.modules.flatMap((m: any) => m.lessons);
+    assert.equal(lessons.length, 21, "digital marketing course must retain 21 lessons");
+    const prompts: string[] = [];
+    const positions = [0, 0, 0, 0];
+    for (const lesson of lessons) {
+      const checks = lesson.blocks.filter((b: any) => b.type === "check");
+      assert.equal(checks.length, 2, `${lesson.id} must have exactly two formative checks`);
+      assert.equal(checks[0].id, `${lesson.id}-c1`);
+      assert.equal(checks[1].id, `${lesson.id}-c2`);
+      assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct decisions`);
+      for (const check of checks) prompts.push(norm(check.prompt));
+      const second = checks[1];
+      assert.equal(second.kind, "single", `${lesson.id}-c2 must be applied single-choice`);
+      assert.equal(second.options.length, 4, `${lesson.id}-c2 must have four options`);
+      assert.equal(second.correct.length, 1, `${lesson.id}-c2 must have one correct answer`);
+      assert.ok(second.explain.trim().length > 0 && words(second.explain) >= 20, `${lesson.id}-c2 needs at least 20 words of explanatory feedback`);
+      positions[second.correct[0]]++;
+    }
+    assert.equal(new Set(prompts).size, prompts.length, "digital marketing check prompts must be globally unique");
+    assert.deepEqual(positions, [5, 5, 5, 5], "second-check correct answers must be evenly balanced across four positions");
+  });
+
   await test("the reviewed digital-marketing lessons teach distinct, measurable campaign concepts", () => {
     if (slug !== "digital-marketing-social-media") return;
     const ids = ["m07-l01","m07-l02","m07-l03","m08-l03"];
