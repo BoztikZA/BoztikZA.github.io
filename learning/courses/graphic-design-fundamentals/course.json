@@ -90,12 +90,12 @@
             {
               "type": "exercise",
               "title": "Build a one-page design brief",
-              "intro": "Use a real or fictional local service that needs one promotional graphic.",
+              "intro": "Use a real service you understand or a clearly fictional service that needs one promotional graphic. Do not assume the client, audience or design format without stating it.",
               "tasks": [
                 "Write a one-sentence audience description and the action you want that audience to take.",
-                "State the main message and where the design will appear.",
+                "State the main message and where the design will appear, including the expected viewing size or context.",
                 "List five constraints, separating confirmed information from details that still need approval.",
-                "Write one sentence explaining how you will judge whether the finished design works."
+                "Write one sentence explaining how you will judge whether the finished design works, and identify one way to test that judgement."
               ],
               "reflection": "Which missing piece of information could cause the greatest rework if you ignored it?"
             },
@@ -609,14 +609,15 @@
             {
               "type": "exercise",
               "title": "Rebalance a newsletter cover",
-              "intro": "Make a rough cover with one lead story, three short updates, a date and a photograph.",
+              "intro": "Create two rough newsletter-cover layouts using the same content: one symmetrical and one asymmetrical. Include one lead story, three short updates, a date and a photograph.",
               "tasks": [
-                "Create one symmetrical and one asymmetrical arrangement using the same content.",
-                "Mark the strongest contrast and explain why that item deserves attention first.",
-                "Apply a consistent alignment edge and spacing rhythm to the three updates.",
-                "Ask another person to identify the lead story and the related update groups without explanation."
+                "Produce both layouts at the same page size and label the lead story, updates, date and image area.",
+                "Mark the strongest contrast in each layout and explain why that item should attract attention first.",
+                "Apply a consistent alignment edge and spacing rhythm to the three updates in both versions.",
+                "Show both versions to a viewer without explaining them. Record which story they identify first and one comment about grouping.",
+                "Choose the stronger layout, make one evidence-led revision and save both the original and revised versions."
               ],
-              "reflection": "Which arrangement communicates the story order more clearly, and what did the viewer notice first?"
+              "reflection": "Which arrangement communicated the story order more clearly, and what did the viewer notice first?"
             },
             {
               "type": "check",
@@ -1354,12 +1355,13 @@
             {
               "type": "exercise",
               "title": "Build a three-frame visual story",
-              "intro": "Create a short image sequence for a community event, product launch or simple how-to topic.",
+              "intro": "Create a three-frame image sequence for a product, event or simple how-to topic. The sequence should communicate one takeaway without relying on a long caption.",
               "tasks": [
-                "Write the audience and the single takeaway the sequence must communicate.",
-                "Plan one establishing image, one action or relationship image, and one detail image.",
-                "Annotate each frame with its intended focal point, crop and any reserved text space.",
-                "Review the sequence in order and identify whether any crop removes context the viewer needs."
+                "Write the intended audience and the single takeaway the sequence must communicate.",
+                "Produce an establishing frame, an action or relationship frame, and a detail frame; use sketches or placeholder images if final assets are unavailable.",
+                "Annotate each frame with its focal point, crop, intended reading order and any reserved text space.",
+                "Review the sequence at the intended display size and record whether any crop removes context the viewer needs.",
+                "Revise one frame and explain what information or reading-path problem the change addresses."
               ],
               "reflection": "Which frame carries the most important information, and how does its composition direct attention?"
             },
@@ -1457,12 +1459,13 @@
             {
               "type": "exercise",
               "title": "Prepare a retouching and rights handover",
-              "intro": "Imagine delivering a set of five edited portraits or product images to a client.",
+              "intro": "Prepare a retouching and rights handover for five edited portraits or product images. Use files you own or have permission to process.",
               "tasks": [
-                "Write down which global corrections and local retouches are permitted by the brief.",
+                "Write down which global corrections and local retouches are permitted by the brief, and identify edits that would change the subject's identity or product accuracy.",
                 "Describe two checks that will help preserve realistic texture and avoid visible artefacts.",
-                "Create a simple consistency checklist for exposure, white balance, contrast and crop.",
-                "List the source, creator, licence, attribution and release information that must accompany the files."
+                "Create a consistency checklist for exposure, white balance, contrast and crop, then apply it to all five images.",
+                "List the source, creator, licence, attribution and release information that must accompany the files; mark any missing permission as unresolved.",
+                "Prepare a handover note that identifies the approved exports, editable files, unresolved rights questions and person responsible for approval."
               ],
               "reflection": "Which edit or rights question would you escalate before delivery, and what risk does it prevent?"
             },
@@ -1572,12 +1575,13 @@
             {
               "type": "exercise",
               "title": "Create three logo concept routes",
-              "intro": "Develop initial directions for a fictional neighbourhood bicycle repair business.",
+              "intro": "Develop three initial logo directions for a fictional bicycle repair business. Keep the audience, positioning and intended applications consistent across all concepts.",
               "tasks": [
-                "Write a short brief covering audience, positioning, personality and three real applications.",
+                "Write a short brief covering audience, positioning, personality and three intended applications.",
                 "Sketch a wordmark, a symbol-led direction and a combination mark.",
-                "Test each in monochrome and at a small avatar size; note any legibility or reproduction issue.",
-                "Select one direction and explain how its form connects to the brief without relying on a long explanation."
+                "Test each concept in monochrome and at a small avatar size; note any legibility or reproduction issue.",
+                "Select one direction and explain how its form connects to the brief without relying on a long explanation.",
+                "Save the three routes together with a comparison note showing which brief criteria each route meets or misses."
               ],
               "reflection": "Which concept remains recognisable at the smallest size, and what feature makes it work?"
             },
@@ -1675,13 +1679,13 @@
             {
               "type": "exercise",
               "title": "Draft a one-page identity system",
-              "intro": "Use the bicycle repair business from the previous lesson and create a compact guide for a social post and a service invoice.",
+              "intro": "Use the fictional bicycle repair brand from the previous exercise, or define a new one in two sentences if you are starting here. Create a compact identity guide for a social post and a service invoice.",
               "tasks": [
                 "Define three visual principles and translate each into a specific design decision.",
                 "Specify primary, supporting and neutral colour roles plus approved text/background combinations.",
                 "Set type roles for headline, body and small supporting information, including fallback choices.",
-                "Create two rough layouts and note which rules remain constant and which adapt to the format.",
-                "Record where master assets live and who approves future changes."
+                "Create two rough layouts and note which rules remain constant and which adapt to each format.",
+                "Record where master assets live, the current version and who approves future changes."
               ],
               "reflection": "Which rule will most reduce inconsistent output when another designer uses the identity?"
             },
@@ -1791,13 +1795,13 @@
             {
               "type": "exercise",
               "title": "Create a print-and-screen handover",
-              "intro": "A small community organisation needs an A4 event poster for print and a social graphic for mobile viewing. Prepare a delivery plan before exporting.",
+              "intro": "A small organisation needs an event poster for print and a social graphic for mobile viewing. Prepare a delivery plan before exporting, and confirm the print size and production requirements with the client or printer rather than assuming a standard.",
               "tasks": [
-                "Write separate specifications for the print PDF and social image, including dimensions and colour mode.",
-                "Identify which elements should remain vector and which photographs need an effective-resolution check.",
-                "Describe how bleed and safe margins will be handled on the poster.",
-                "Create a filename convention and a handover note listing approved files, source assets and any licensing restrictions.",
-                "Write a final preflight checklist that another person could follow."
+                "Write separate specifications for the print PDF and social image, including confirmed dimensions, colour mode and intended use.",
+                "Identify which elements should remain vector and which photographs need an effective-resolution check at final size.",
+                "Describe how bleed and safe margins will be handled according to the printer's supplied specification; mark unknown requirements as pending.",
+                "Create a filename convention and handover note listing approved files, source assets and any licensing restrictions.",
+                "Write a final preflight checklist that another person could follow and identify who signs off the files."
               ],
               "reflection": "Which production requirement would you confirm directly with the printer instead of relying on a general rule?"
             },
