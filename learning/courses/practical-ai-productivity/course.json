@@ -438,14 +438,14 @@
               "type": "callout",
               "tone": "example",
               "title": "Same prompt, two replies",
-              "text": "Ask for a one-line slogan for a bakery in Durban twice. You will almost certainly get two different slogans. Neither is the correct answer, because there is no single correct answer. For creative work that variety is a benefit. For a factual question it is a warning sign."
+              "text": "Ask for a one-line slogan for a neighbourhood bakery twice. You will almost certainly get two different slogans. Neither is the correct answer, because there is no single correct answer. For creative work that variety is a benefit. For a factual question it is a warning sign."
             },
             {
               "type": "exercise",
               "title": "Watch it predict",
               "intro": "A short experiment you can do with any free chat assistant, or on paper if you have none.",
               "tasks": [
-                "Type the start of a sentence, such as 'The best thing about load-shedding is', and ask the assistant to continue it in one sentence. Ask again in a new chat.",
+                "Type the start of a sentence, such as 'One challenge during a power or internet outage is', and ask the assistant to continue it in one sentence. Ask again in a new chat.",
                 "Compare the two answers. Note what is the same (structure, tone) and what differs (details).",
                 "Ask it: 'What was the most recent event you know about?' Note how it describes its own knowledge limits.",
                 "No AI tool? Write the start of a sentence on a card, hand it to a friend, and ask them to finish it quickly without thinking too hard. Compare how many different endings you get from three people."
@@ -1036,7 +1036,7 @@
             {
               "type": "code",
               "label": "After",
-              "text": "I freelance as a photographer and also have a day job on weekdays until 17:00. This week I must edit 40 wedding photos by Thursday, invoice two clients, and shoot a family session on Saturday morning. Load-shedding may cut evening editing time. Suggest a day-by-day plan with realistic time blocks, and flag anything that looks too tight."
+              "text": "I freelance as a photographer and also have a day job on weekdays until 17:00. This week I must edit 40 wedding photos by Thursday, invoice two clients, and shoot a family session on Saturday morning. A power or internet outage may interrupt evening editing time. Suggest a day-by-day plan with realistic time blocks, and flag anything that looks too tight."
             },
             {
               "type": "callout",
@@ -1588,7 +1588,7 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "After a long load-shedding day",
+              "title": "After a day of power or internet disruption",
               "text": "Zanele, a freelance bookkeeper, has twenty-two unread emails and two hours of power left on her laptop. She pastes the subject lines, finds three that need replies today, and writes three sets of bullets. Ten minutes later three short, courteous replies are ready for her to read, adjust and send."
             },
             {
@@ -2477,8 +2477,8 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "Grandfather's new face",
-              "text": "Sizwe uploads a faded 1970s portrait of his grandfather and asks an enhancer to sharpen it. The new version looks crisp. His aunt looks at it and says it is not him. The tool had given him a slightly different nose, smoother skin, and teeth that were never in the original. It looked better and showed someone who did not exist."
+              "title": "A family photograph changed by AI",
+              "text": "Alex uploads a faded 1970s portrait of his grandfather and asks an enhancer to sharpen it. The new version looks crisp. His aunt looks at it and says it is not him. The tool had given him a slightly different nose, smoother skin, and teeth that were never in the original. It looked better and showed someone who did not exist."
             },
             {
               "type": "h",
