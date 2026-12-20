@@ -153,6 +153,69 @@ for (const slug of slugs) {
     }
   });
 
+  await test("final-project evidence prompts are distinct and criterion-specific", () => {
+    const evidence = course.finalProject.criterionEvidence;
+    assert.equal(new Set(evidence.map(norm)).size, evidence.length, "each review criterion needs a distinct evidence prompt");
+    for (const [i, prompt] of evidence.entries()) {
+      assert.ok(words(prompt) >= 8, `criterion evidence ${i + 1} must state an inspectable learner action`);
+      assert.ok(!/\b(?:demonstrate your understanding|show what you learned|explain the topic)\b/i.test(prompt), `criterion evidence ${i + 1} must not use generic evidence language`);
+    }
+  });
+
+  await test("Career Launch final-project evidence maps each criterion to inspectable application evidence", () => {
+    if (slug !== "career-launch-professional-readiness") return;
+    const evidence = course.finalProject.criterionEvidence;
+    assert.match(evidence[0], /target role description.*essential.*preferred.*truthful evidence/i, "role-analysis evidence must map requirements to honest proof or gaps");
+    assert.match(evidence[1], /tailored CV and application.*achievement statements.*supported/i, "application evidence must inspect tailored, supportable claims");
+    assert.match(evidence[2], /three STAR examples.*context.*personal actions.*outcomes.*interview questions.*follow-up/i, "interview evidence must inspect structured examples and professional follow-up");
+    assert.match(evidence[3], /work sample.*contribution.*confidential information.*professional boundaries/i, "portfolio evidence must establish contribution and confidentiality");
+    assert.match(evidence[4], /dated 30-, 60- and 90-day goals.*learning activities.*review measure/i, "development-plan evidence must inspect dated goals and review measures");
+  });
+
+  await test("Cybersecurity final-project evidence inspects defensive scope, controls and recovery", () => {
+    if (slug !== "cybersecurity-digital-safety") return;
+    const evidence = course.finalProject.criterionEvidence;
+    assert.match(evidence[0], /own or are authorised.*scope.*passwords.*recovery secrets/i, "scope evidence must enforce authorisation and exclude secrets");
+    assert.match(evidence[1], /likelihood.*impact.*supporting observation.*priority/i, "risk evidence must show the basis for prioritisation");
+    assert.match(evidence[2], /unique passwords.*password manager.*MFA.*recovery codes.*safe sharing.*privacy/i, "control evidence must inspect the core account and privacy safeguards");
+    assert.match(evidence[3], /backup scope.*frequency.*storage separation.*restoration check/i, "recovery evidence must inspect backup design and restoration");
+    assert.match(evidence[4], /safe first actions.*named incident.*trusted contact.*suspicious message/i, "incident evidence must inspect safe response steps and trusted contact routes");
+    assert.match(evidence[5], /dated actions.*owners.*completion evidence.*review date/i, "improvement evidence must be dated, owned and verifiable");
+  });
+
+  await test("Data Analysis final-project evidence traces cleaning, calculations and recommendations", () => {
+    if (slug !== "data-analysis-spreadsheets") return;
+    const evidence = course.finalProject.criterionEvidence;
+    assert.match(evidence[0], /unchanged source copy.*cleaning log.*correction.*exclusion.*reason/i, "data-cleaning evidence must preserve the source and document decisions");
+    assert.match(evidence[1], /labelled fields.*consistent data types.*formulas.*inspected and refreshed/i, "workbook evidence must be reusable and inspectable");
+    assert.match(evidence[2], /formulas used.*independent recalculations.*reconciliation checks.*two findings/i, "calculation evidence must include independent verification");
+    assert.match(evidence[3], /three clearly stated business questions.*summary tables or PivotTables.*traceable source fields/i, "analysis evidence must connect questions to source-backed summaries");
+    assert.match(evidence[4], /each KPI.*reporting period.*chart.*visual suits.*data limitations/i, "dashboard evidence must define measures and disclose limitations");
+    assert.match(evidence[5], /observed figures.*interpretation.*recommended action.*workbook cells.*QA exceptions/i, "report evidence must trace recommendations and disclose unresolved QA issues");
+  });
+
+  await test("Digital Marketing final-project evidence inspects campaign assumptions, claims and measurement", () => {
+    if (slug !== "digital-marketing-social-media") return;
+    const evidence = course.finalProject.criterionEvidence;
+    assert.match(evidence[0], /business goal.*measurable objectives.*baselines.*targets.*deadlines.*budget.*capacity/i, "objective evidence must include measurable and resourced targets");
+    assert.match(evidence[1], /audience evidence.*observed facts.*assumptions.*customer journey/i, "audience evidence must distinguish research from assumptions");
+    assert.match(evidence[2], /sample posts.*claim checks.*permissions.*alt text.*clear next action/i, "content evidence must inspect accuracy, permissions and accessibility");
+    assert.match(evidence[3], /search intent.*page or content mapped.*local listing.*without promising rankings/i, "SEO evidence must connect intent to content and avoid ranking guarantees");
+    assert.match(evidence[4], /calculations and source data.*margin check.*fictional data.*caveats/i, "performance evidence must inspect calculations, source data and caveats");
+    assert.match(evidence[5], /prioritised experiment.*hypothesis.*measure.*owner.*review date/i, "optimisation evidence must define a test and accountable review");
+  });
+
+  await test("Practical AI final-project evidence inspects workflow value, verification and human control", () => {
+    if (slug !== "practical-ai-productivity") return;
+    const evidence = course.finalProject.criterionEvidence;
+    assert.match(evidence[0], /task map.*reason AI is or is not suitable.*before-and-after workflow/i, "workflow evidence must justify whether AI adds value");
+    assert.match(evidence[1], /reusable prompt template.*test run.*context.*constraints.*output format/i, "prompt evidence must include a reusable template and test");
+    assert.match(evidence[2], /source links or source notes.*checked claims.*correction log.*unsupported or inaccurate/i, "verification evidence must trace sources and corrections");
+    assert.match(evidence[3], /safe-use note.*prohibited information.*approved-tool boundaries.*copyright or likeness.*disclosure/i, "safety evidence must inspect privacy, rights and disclosure decisions");
+    assert.match(evidence[4], /original input.*AI draft.*human corrections.*final approved version/i, "human-review evidence must show the changes before approval");
+    assert.match(evidence[5], /baseline and final time.*correction effort.*error types.*output quality.*limitations/i, "evaluation evidence must measure quality and risk as well as speed");
+  });
+
   const shape = RULES[slug] ?? {};
   const expectedModules = shape.moduleCount ?? 10;
   const drawn = shape.questionsPerAttempt != null; // new-style course: bank larger than one attempt
