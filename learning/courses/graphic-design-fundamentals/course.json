@@ -1885,6 +1885,12 @@
       "provider": "Google Fonts",
       "url": "https://fonts.google.com/knowledge",
       "description": "Educational articles about typography, type selection and the practical use of fonts."
+    },
+    {
+      "title": "Understanding Contrast (Minimum), WCAG 2.2",
+      "provider": "World Wide Web Consortium (W3C)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "description": "Explains the WCAG 2.2 minimum text-contrast requirements and why sufficient contrast improves readability for people with low vision."
     }
   ]
 }

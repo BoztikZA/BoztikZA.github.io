@@ -37,10 +37,10 @@ for (const slug of slugs) {
   const exam = (await import(pathToFileURL(join(here, "../src/learning/exams", `${slug}.ts`)).href)).questions as ExamQuestion[];
   const lessons = c.modules.flatMap((m: any) => m.lessons);
   if (!c.finalProject || !c.finalProject.title || !(c.finalProject.brief || c.finalProject.summary) || !Array.isArray(c.finalProject.deliverables) || c.finalProject.deliverables.length < 3 || !Array.isArray(c.finalProject.criteria) || c.finalProject.criteria.length < 3) throw new Error(`${slug}: finalProject is required and must include a title, brief/summary, at least three deliverables and three assessment criteria`);
-  if (!Array.isArray(c.references) || c.references.length < 3 || c.references.length > 5) throw new Error(`${slug}: references must contain three to five curated external sources`);
+  if (!Array.isArray(c.references) || c.references.length < 4 || c.references.length > 5) throw new Error(`${slug}: references must contain three to five curated external sources`);
   const referenceUrls = new Set<string>();
   for (const [index, ref] of c.references.entries()) {
-    if (!ref || typeof ref.title !== "string" || !ref.title.trim() || typeof ref.provider !== "string" || !ref.provider.trim() || typeof ref.description !== "string" || !ref.description.trim()) throw new Error(`${slug}: reference ${index + 1} needs a title, provider and learner-focused description`);
+    if (!ref || typeof ref.title !== "string" || !ref.title.trim() || typeof ref.provider !== "string" || !ref.provider.trim() || typeof ref.description !== "string" || ref.description.trim().length < 40) throw new Error(`${slug}: reference ${index + 1} needs a title, provider and learner-focused description`);
     let parsedUrl: URL;
     try { parsedUrl = new URL(ref.url); } catch { throw new Error(`${slug}: reference ${index + 1} has an invalid URL`); }
     if (parsedUrl.protocol !== "https:") throw new Error(`${slug}: reference ${index + 1} must use HTTPS`);

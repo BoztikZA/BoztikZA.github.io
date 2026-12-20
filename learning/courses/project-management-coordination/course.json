@@ -2844,6 +2844,12 @@
       "provider": "Project Management Institute (PMI)",
       "url": "https://www.pmi.org/learning",
       "description": "Professional articles and learning resources covering project delivery, teams, risk and stakeholders."
+    },
+    {
+      "title": "Government Functional Standard GovS 002: Project Delivery",
+      "provider": "UK Government Project Delivery and Cabinet Office",
+      "url": "https://www.gov.uk/government/publications/project-delivery-functional-standard",
+      "description": "A structured reference for governing and managing projects, programmes and portfolios, useful for comparing your own planning and control practices."
     }
   ]
 }

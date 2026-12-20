@@ -86,10 +86,10 @@ for (const slug of slugs) {
     assert.ok(Array.isArray(course.outcomes) && course.outcomes.length >= 6 && course.outcomes.length <= 8, "outcomes must list 6–8 items");
     assert.ok(Array.isArray(course.audience) && course.audience.length >= 3 && course.audience.length <= 4, "audience must list 3–4 items");
     assert.ok(Array.isArray(course.furtherLearning) && course.furtherLearning.length >= 2 && course.furtherLearning.length <= 4, "furtherLearning must list 2–4 items");
-    assert.ok(Array.isArray(course.references) && course.references.length >= 3 && course.references.length <= 5, "references must list 3–5 curated sources");
+    assert.ok(Array.isArray(course.references) && course.references.length >= 4 && course.references.length <= 5, "references must list 4–5 curated sources");
     const referenceUrls = new Set<string>();
     for (const ref of course.references) {
-      assert.ok(ref.title?.trim() && ref.provider?.trim() && ref.description?.trim(), "each reference needs a title, provider and description");
+      assert.ok(ref.title?.trim() && ref.provider?.trim() && typeof ref.description === "string" && ref.description.trim().length >= 40, "each reference needs a title, provider and a useful description of at least 40 characters");
       assert.equal(new URL(ref.url).protocol, "https:", "references must use HTTPS");
       assert.ok(!referenceUrls.has(ref.url), `duplicate reference URL: ${ref.url}`);
       referenceUrls.add(ref.url);

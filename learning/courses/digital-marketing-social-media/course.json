@@ -2456,6 +2456,12 @@
       "provider": "Google Analytics",
       "url": "https://support.google.com/analytics/?hl=en",
       "description": "Documentation for understanding website and campaign measurement in Google Analytics."
+    },
+    {
+      "title": "Guidance Note on Direct Marketing under POPIA",
+      "provider": "Information Regulator South Africa",
+      "url": "https://inforegulator.org.za/wp-content/uploads/2020/07/GUIDANCE-NOTE-ON-DIRECT-MARKETING-IN-TERMS-OF-THE-PROTECTION-OF-PERSONAL-INFORMATION-ACT-4-OF-2013-POPIA.pdf",
+      "description": "South African regulatory guidance on personal information and direct marketing, including the rules relevant to unsolicited electronic communications."
     }
   ]
 }

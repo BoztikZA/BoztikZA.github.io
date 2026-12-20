@@ -1608,6 +1608,12 @@
       "provider": "LinkedIn",
       "url": "https://www.linkedin.com/pulse/topics/career-development-s686/",
       "description": "Articles and practical perspectives on career planning, job searching and professional growth."
+    },
+    {
+      "title": "Finding a Job",
+      "provider": "South African Government",
+      "url": "https://www.gov.za/issues/finding-job-0",
+      "description": "South African public guidance that links job seekers to CV preparation, job-hunting advice, interview preparation and employment services."
     }
   ]
 }

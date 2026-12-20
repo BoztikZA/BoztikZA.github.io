@@ -3112,6 +3112,12 @@
       "provider": "Google Workspace Learning Center",
       "url": "https://support.google.com/a/users/answer/9282959?hl=en",
       "description": "Official tutorials for creating, organising, analysing and collaborating on spreadsheets."
+    },
+    {
+      "title": "About Power Query in Excel",
+      "provider": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/excel/about-power-query-in-excel",
+      "description": "Official guidance to connect, clean, combine and refresh data with Power Query while keeping transformation steps visible and repeatable."
     }
   ]
 }
