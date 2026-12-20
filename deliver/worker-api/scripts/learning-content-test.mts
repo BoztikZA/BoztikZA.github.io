@@ -232,7 +232,7 @@ for (const slug of slugs) {
       ["fixed costs", "variable costs", "unit economics", "contribution per unit", "selling price", "variable cost", "labour", "payment fees"],
       ["break-even", "fixed costs", "contribution per unit", "gross margin", "contribution margin", "markup", "sales volume", "capacity"],
       ["cash flow", "cash-flow forecast", "opening cash balance", "working capital", "dated receipts", "closing cash", "late payments", "cash shortfall"],
-      ["bookkeeping", "reconcile", "bank statements", "supporting evidence", "tax obligations", "South African Revenue Service", "owner drawings", "financial records"],
+      ["bookkeeping", "reconcile", "bank statements", "supporting evidence", "tax obligations", "tax authority", "owner drawings", "financial records"],
       ["operating process", "customer journey", "service standards", "supplier scorecard", "total cost", "lead time", "quality checks", "rework"],
       ["risk register", "likelihood", "impact", "continuity plan", "recovery", "data minimisation", "access", "popia"],
       ["customer segment", "customer outcome", "pain", "credible benefit", "value proposition", "qualified leads", "acquisition cost", "conversion", "retention"],
