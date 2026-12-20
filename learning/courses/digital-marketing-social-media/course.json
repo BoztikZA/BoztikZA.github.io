@@ -137,7 +137,7 @@
                 ],
                 [
                   "What should they do?",
-                  "Send a a messaging app enquiry about a cake",
+                  "Send a business messaging app enquiry about a cake",
                   "A tap-to-chat button on every profile and ad"
                 ],
                 [
@@ -186,7 +186,7 @@
                 },
                 {
                   "title": "Action",
-                  "text": "She sends a a messaging app message asking about a design and a date."
+                  "text": "She sends a business messaging app message asking about a design and a date."
                 },
                 {
                   "title": "Loyalty and advocacy",
@@ -291,7 +291,7 @@
                 },
                 {
                   "title": "Pick the behaviour",
-                  "text": "People start a a messaging app enquiry."
+                  "text": "People start a business messaging app enquiry."
                 },
                 {
                   "title": "Choose the metric and baseline",
@@ -1241,7 +1241,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A week for Crumb & Coast (fictional)",
-              "text": "Monday: teach, lead-time reminder as a graphic on Facebook and groups. Wednesday: show, finished-cake carousel on Instagram. Friday: prove, customer thank-you with permission, plus a a messaging app status. One reserve slot on Saturday for a behind-the-kitchen clip if time allows. That is three planned posts and one optional extra, which fits about five hours of weekly work including replies."
+              "text": "Monday: teach, lead-time reminder as a graphic on Facebook and groups. Wednesday: show, finished-cake carousel on Instagram. Friday: prove, customer thank-you with permission, plus a business messaging app status. One reserve slot on Saturday for a behind-the-kitchen clip if time allows. That is three planned posts and one optional extra, which fits about five hours of weekly work including replies."
             },
             {
               "type": "exercise",
@@ -1515,7 +1515,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Maya's one-page site (fictional)",
-              "text": "She builds a single page with five sections: a gallery of finished cakes, a price range, lead times, delivery areas and a a messaging app button. The page title is \"Custom birthday cakes and cupcake boxes, the local service area\". She adds alt text to every photo, a serving guide further down and a contact section with her business hours. It takes one weekend and costs her time, not a developer's fee."
+              "text": "She builds a single page with five sections: a gallery of finished cakes, a price range, lead times, delivery areas and a business messaging app button. The page title is \"Custom birthday cakes and cupcake boxes, the local service area\". She adds alt text to every photo, a serving guide further down and a contact section with her business hours. It takes one weekend and costs her time, not a developer's fee."
             },
             {
               "type": "p",
@@ -1955,7 +1955,7 @@
             },
             {
               "type": "p",
-              "text": "To know which activity brought an enquiry, add a simple tag to the links you control. Many analytics tools read **UTM parameters**, small labels added to a link such as the source (instagram), the medium (social) and the campaign name. Tag each link differently. Where tags cannot be used, such as a a messaging app chat started from a tap, add a first auto-reply that asks how the person found you, and record the answer. Neither method is perfect, and some customers arrive through paths you cannot see, so treat the data as a good estimate."
+              "text": "To know which activity brought an enquiry, add a simple tag to the links you control. Many analytics tools read **UTM parameters**, small labels added to a link such as the source (instagram), the medium (social) and the campaign name. Tag each link differently. Where tags cannot be used, such as a business messaging app chat started from a tap, add a first auto-reply that asks how the person found you, and record the answer. Neither method is perfect, and some customers arrive through paths you cannot see, so treat the data as a good estimate."
             },
             {
               "type": "steps",
@@ -2187,7 +2187,7 @@
                 [
                   "Conversion",
                   "A person completing the action you wanted",
-                  "Defined per objective, such as a a messaging app enquiry or a paid order"
+                  "Defined per objective, such as a business messaging app enquiry or a paid order"
                 ],
                 [
                   "Conversion rate",
