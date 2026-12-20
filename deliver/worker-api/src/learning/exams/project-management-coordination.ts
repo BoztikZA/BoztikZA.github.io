@@ -69,7 +69,7 @@ export const questions: ExamQuestion[] = [
     "id": "pm-05",
     "module": "m01",
     "kind": "scenario",
-    "prompt": "A municipal department must replace its filing system by a fixed date within a fixed budget. The requirements are clear and rework after installation would be very costly. Which approach fits best?",
+    "prompt": "A regional service organisation must replace its filing system by a fixed date within a fixed budget. The requirements are clear and rework after installation would be very costly. Which approach fits best?",
     "options": [
       "Scrum, with two-week sprints and no agreed end scope",
       "Kanban, with no plan because requirements will emerge",
@@ -213,7 +213,7 @@ export const questions: ExamQuestion[] = [
     "id": "pm-14",
     "module": "m02",
     "kind": "scenario",
-    "prompt": "A ward councillor assumes that old files will be digitised during a records move, but the project's scope says nothing either way. What is the best way to prevent a dispute in month three?",
+    "prompt": "A community representative assumes that old files will be digitised during a records move, but the project's scope says nothing either way. What is the best way to prevent a dispute in month three?",
     "options": [
       "State digitising as an explicit exclusion and confirm it with the stakeholders in writing",
       "Wait to see whether anyone raises it again before writing anything",
@@ -395,7 +395,7 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "Which wording describes a milestone that two different people could verify in the same way?",
     "options": [
-      "Boundary wall completed and signed off by the municipal inspector",
+      "Boundary wall completed and signed off by the authorised site inspector",
       "Boundary wall construction, weeks 3 to 7",
       "Site preparation phase",
       "Contractor works on the wall"
@@ -757,7 +757,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "Personal information should be shared only with people who need it, and organisations have obligations under the Protection of Personal Information Act. Hiding the file or moving it to a chat group does not fix the problem."
+    "explain": "Personal information should be shared only with people who need it, and organisations have obligations under applicable privacy and data-protection laws. Hiding the file or moving it to a chat group does not fix the problem."
   },
   {
     "id": "pm-48",
