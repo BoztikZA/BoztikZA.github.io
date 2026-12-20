@@ -91,7 +91,7 @@
               "type": "callout",
               "tone": "example",
               "title": "One small business, three goals",
-              "text": "Thandi bakes for a living from her home. She takes orders on WhatsApp, keeps her customer list in a spreadsheet on her laptop and gets paid by EFT. Her customers' addresses need confidentiality. The banking details on her invoices need integrity. The laptop holding her order book needs availability, because a dead laptop on a Friday means no weekend deliveries."
+              "text": "Jordan bakes for a living from her home. She takes orders on WhatsApp, keeps her customer list in a spreadsheet on her laptop and gets paid by bank transfer. Her customers' addresses need confidentiality. The banking details on her invoices need integrity. The laptop holding her order book needs availability, because a dead laptop on a Friday means no weekend deliveries."
             },
             {
               "type": "p",
@@ -403,7 +403,7 @@
               ],
               "rows": [
                 [
-                  "Thandi1990!",
+                  "Jordan1990!",
                   "Weak",
                   "Built from a name and a birth year, which are easy to find or guess"
                 ],
@@ -438,7 +438,7 @@
               "type": "callout",
               "tone": "warning",
               "title": "Keep personal details out",
-              "text": "Avoid birthdays, ID numbers, pet names, sports teams, cellphone numbers and anything about your family that appears on social media. Those are the first things a person who wants into your account would try."
+              "text": "Avoid birthdays, ID numbers, pet names, sports teams, mobile phone numbers and anything about your family that appears on social media. Those are the first things a person who wants into your account would try."
             },
             {
               "type": "p",
@@ -754,7 +754,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The midnight prompts",
-              "text": "Karabo's phone buzzes at 1am with six sign-in requests for his email. He has not touched his laptop. He denies them all, changes his password from his phone's password manager, and checks his account's recent activity page the next morning. His second factor did its job because he refused to be worn down."
+              "text": "Alex's phone buzzes at 1am with six sign-in requests for his email. He has not touched his laptop. He denies them all, changes his password from his phone's password manager, and checks his account's recent activity page the next morning. His second factor did its job because he refused to be worn down."
             },
             {
               "type": "check",
@@ -1050,7 +1050,7 @@
                 ],
                 [
                   "Odd payment method",
-                  "Gift vouchers, crypto, or an EFT to a personal account",
+                  "Gift vouchers, crypto, or an bank transfer to a personal account",
                   "Hard to trace and nearly impossible to reverse"
                 ],
                 [
@@ -1381,7 +1381,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The free invoice template",
-              "text": "Pieter, who runs a small plumbing business, searches for a free invoice program and downloads the top result. The setup file is not from the real developer. Nothing looks wrong, but weeks later his bank login stops working and his email is sending strange messages. The 'free' tool came with an extra."
+              "text": "Morgan, who runs a small plumbing business, searches for a free invoice program and downloads the top result. The setup file is not from the real developer. Nothing looks wrong, but weeks later his bank login stops working and his email is sending strange messages. The 'free' tool came with an extra."
             },
             {
               "type": "h",
@@ -1735,7 +1735,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The helpful coupon finder",
-              "text": "Ruan installs a free coupon extension recommended in an advert. It works, but its permissions let it see every page he opens. When he reviews his extensions for the exercise below, he cannot say why it needs that access, so he removes it. Nothing bad had happened yet, and now it is less likely to."
+              "text": "Jamie installs a free coupon extension recommended in an advert. It works, but its permissions let it see every page he opens. When he reviews his extensions for the exercise below, he cannot say why it needs that access, so he removes it. Nothing bad had happened yet, and now it is less likely to."
             },
             {
               "type": "check",
@@ -2152,8 +2152,8 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "Thandi's customer list",
-              "text": "Thandi's baking orders and addresses sit in WhatsApp chats and a spreadsheet. She moves the list into one locked, backed-up spreadsheet, deletes old chats where customers sent addresses, and stops forwarding order screenshots to her helper. If her phone is stolen, far less is exposed, and she can show a customer exactly what she keeps."
+              "title": "Jordan's customer list",
+              "text": "Jordan's baking orders and addresses sit in WhatsApp chats and a spreadsheet. She moves the list into one locked, backed-up spreadsheet, deletes old chats where customers sent addresses, and stops forwarding order screenshots to her helper. If her phone is stolen, far less is exposed, and she can show a customer exactly what she keeps."
             },
             {
               "type": "p",
@@ -2284,7 +2284,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The label on the box",
-              "text": "Neo's router still has the admin login printed on the label: the same word on thousands of routers from the same provider. Anyone who got onto his network could try it. He logs in once, replaces it with a long passphrase from his password manager and notes the new Wi-Fi name and password on a card for visitors."
+              "text": "Sam's router still has the admin login printed on the label: the same word on thousands of routers from the same provider. Anyone who got onto his network could try it. He logs in once, replaces it with a long passphrase from his password manager and notes the new Wi-Fi name and password on a card for visitors."
             },
             {
               "type": "p",
@@ -2626,7 +2626,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The director on video",
-              "text": "A finance assistant is invited to a short video call where the managing director asks for an urgent payment to a new supplier. The face and voice seem right. Company policy says any new bank detail must be confirmed by a call to a known number, so she ends the call and phones the director's usual cellphone. He knows nothing about it. The rule saved the company, not her ability to spot a fake."
+              "text": "A finance assistant is invited to a short video call where the managing director asks for an urgent payment to a new supplier. The face and voice seem right. Company policy says any new bank detail must be confirmed by a call to a known number, so she ends the call and phones the director's usual mobile phone. He knows nothing about it. The rule saved the company, not her ability to spot a fake."
             },
             {
               "type": "p",
@@ -2691,7 +2691,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The streaming surprise",
-              "text": "Amahle gets an email that a login occurred from another country on her streaming account. She did not do it, but years ago she used the same password on a small shopping site that was later breached. She changes the password, switches on a second sign-in step, and then updates the same password on two other accounts she had forgotten about."
+              "text": "Taylor gets an email that a login occurred from another country on her streaming account. She did not do it, but years ago she used the same password on a small shopping site that was later breached. She changes the password, switches on a second sign-in step, and then updates the same password on two other accounts she had forgotten about."
             },
             {
               "type": "h",
@@ -3001,7 +3001,7 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "Rating Thandi's list",
+              "title": "Rating Jordan's list",
               "text": "Her customer spreadsheet is on an unlocked laptop with no backup. A stolen bag or a dead hard drive is quite likely, and losing the order book would be serious. High likelihood, high impact: fix first. Her old streaming login is reused but holds little of value. Fix when convenient."
             },
             {
