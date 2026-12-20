@@ -272,7 +272,7 @@ for (const slug of slugs) {
       ["active listening", "clarification", "panel interview", "follow-up", "recruitment timeline", "feedback"],
       ["agenda", "meeting record", "action", "owner", "due date", "status update", "blocker"],
       ["responsibility map", "handover", "dependency", "constructive", "escalate", "accountable"],
-      ["professional conduct", "integrity", "professional boundaries", "conflict of interest", "confidentiality", "popia", "disclose"],
+      ["professional conduct", "integrity", "professional boundaries", "conflict of interest", "confidentiality", "privacy", "data protection", "disclose"],
       ["digital professionalism", "multi-factor authentication", "artificial intelligence", "human review", "verify", "copyright", "disclose"],
       ["problem statement", "symptom", "baseline", "root cause", "hypothesis", "evidence"],
       ["decision criteria", "pilot", "balancing measure", "baseline", "continuous improvement", "reversibility"],
