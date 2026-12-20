@@ -134,6 +134,13 @@ for (const slug of slugs) {
       assert.match(project.criterionEvidence[1], /pricing worksheet.*variable-cost.*contribution.*break-even/i, "pricing criterion evidence must directly inspect the pricing and break-even deliverable");
       assert.match(project.criterionEvidence[2], /cash-flow forecast.*receipts and payments.*low-sales scenario.*operational/i, "cash-flow criterion evidence must inspect timing and operating constraints");
     }
+    if (slug === "graphic-design-fundamentals") {
+      assert.match(project.criterionEvidence[0], /final visual system.*message.*audience needs.*hierarchy/i, "communication evidence must inspect the final design against its message and audience");
+      assert.match(project.criterionEvidence[1], /typography, colour, hierarchy and layout specifications.*legibility checks/i, "readability evidence must inspect the actual visual specifications and legibility");
+      assert.match(project.criterionEvidence[2], /logo and supporting assets.*required formats.*recognition/i, "identity evidence must inspect related assets across formats");
+      assert.match(project.criterionEvidence[3], /final poster and two adapted social layouts.*dimensions.*colour mode.*resolution/i, "production evidence must inspect final assets and technical export details");
+      assert.match(project.criterionEvidence[4], /design rationale.*brief.*testing.*source and licence notes/i, "presentation evidence must connect design decisions to the brief and evidence");
+    }
     if (slug === "advanced-workplace-productivity") {
       assert.match(project.criterionEvidence[0], /schedule.*prioritisation framework.*task board.*document workflow.*report/i, "usability criterion evidence must cover every project deliverable");
       assert.match(project.criterionEvidence[1], /actionable tasks.*owners.*dates.*priorities.*definitions of done/i, "task-management criterion evidence must inspect the task board");
