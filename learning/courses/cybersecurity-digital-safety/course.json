@@ -318,7 +318,7 @@
               "title": "Map what you protect",
               "intro": "This takes about fifteen minutes and uses only your own accounts. You are building the picture the rest of the course will improve.",
               "tasks": [
-                "Write down the five accounts you would hate to lose (for example email, bank, cloud storage, WhatsApp and your main social media account).",
+                "Write down five accounts you would hate to lose, such as your primary email, a financial account, cloud storage, a messaging account and a social profile.",
                 "Beside each one, write what an intruder could reach through it, such as other accounts, money, private photos or your contacts.",
                 "Circle the account that could reset the others. For most people this is their main email address.",
                 "For each account, note which layers you already have: a unique password, a second sign-in step, and a way to recover it."
@@ -953,10 +953,10 @@
               "title": "Turn on MFA where it counts",
               "intro": "Do this on your own accounts, and have your phone and a pen or your password manager ready.",
               "tasks": [
-                "Turn on MFA for your main email account, choosing an authenticator app, hardware key or passkey if offered.",
-                "Turn on MFA for one financial or payment account and one more from your Module 1 list.",
-                "Save the recovery codes somewhere that does not depend on your phone, such as your password manager or a printout kept safely at home.",
-                "Turn on WhatsApp two-step verification and add a recovery email."
+                "Turn on MFA for your primary email account, choosing a passkey, hardware security key or authenticator method where supported.",
+                "Enable MFA on a financial or payment account, if available, and one other important account from your Module 1 list.",
+                "Store recovery codes somewhere secure that does not depend on the device used for sign-in; do not share them with another person.",
+                "Check that you have a second recovery method and understand the provider's official account-recovery process."
               ],
               "reflection": "If your phone vanished tonight, could you still get into your email? If not, what is missing?"
             },
@@ -1274,10 +1274,10 @@
               "title": "Build your verify-first routine",
               "intro": "Do this now, while you are calm, so the answers are ready when you are pressured. Do not click any link or open any attachment in the messages you review.",
               "tasks": [
-                "Save the official phone numbers of your bank and your mobile provider in your contacts, copying them from your bank card or a bill, not from a message.",
-                "Find the 'report phishing' or 'report spam' option in your email app and your messaging app, so you know where it is.",
-                "Open your spam folder and look at three suspicious messages without clicking anything. Write down which red flags each one shows.",
-                "Choose one person you trust, such as a partner or friend, and agree that you will check with each other before acting on any message that asks for money."
+                "Find the official contact method for your financial provider and mobile or internet provider, if relevant, using their verified app, account portal or official website—not details supplied in a suspicious message.",
+                "Locate the report-phishing or report-spam option in your email and messaging services without opening suspicious links or attachments.",
+                "Review three suspicious messages in a spam or reporting folder and record the warning signs you can identify without interacting with their contents.",
+                "Agree on a simple verification step with someone you trust before either of you acts on an unexpected request for money, credentials or recovery codes."
               ],
               "reflection": "Which of the red flags are you most likely to miss on a busy day, and what will you do to slow yourself down?"
             },
@@ -1837,11 +1837,11 @@
               "title": "Browser tidy-up",
               "intro": "Do this on your own browser and devices. It takes about twenty minutes and removes a surprising amount of risk.",
               "tasks": [
-                "Open your browser's extensions page. For each extension, write down what it does and whether you still use it. Remove any you do not need or do not recognise.",
-                "Check your browser's site permissions, especially notifications. Remove permission from any site you do not recognise or no longer visit.",
-                "Make sure the browser and your device are set to update automatically, and restart if an update is waiting.",
-                "Bookmark the official site of your bank, your mobile network and your email, and use those bookmarks from now on.",
-                "Look at the list of programs or apps installed on your main computer and uninstall anything you do not remember adding."
+                "Review the extensions installed in your browser. Record each extension's purpose and whether you still need it; research unfamiliar items before deciding whether to remove them.",
+                "Review site permissions, especially notifications, camera, microphone and location. Revoke permissions that are no longer needed or cannot be justified.",
+                "Check that your browser and operating system receive security updates, and install pending updates through their normal settings or official update process.",
+                "Use bookmarks or a password manager to reach important account sign-in pages rather than following links in unsolicited messages.",
+                "Review installed applications. Remove software you have verified is unnecessary; on a managed work or school device, ask the administrator before making changes."
               ],
               "reflection": "Which item surprised you most, and what will you do differently when a site next tells you to download or update something?"
             },
@@ -2500,11 +2500,11 @@
               "title": "Phone lock-down",
               "intro": "Use your own phone, and take about fifteen minutes.",
               "tasks": [
-                "Check your screen lock. If it is shorter than six digits or easy to guess, change it.",
-                "Turn on automatic updates and install any pending update.",
-                "Open the permissions list for camera, microphone, contacts and location. Remove any permission from an app that does not clearly need it.",
-                "Turn on find-my-device, and test it by locating your phone from another device or a computer.",
-                "Hide message previews on the lock screen, and write down your network's customer-care number from a trustworthy source."
+                "Check that your phone uses a strong screen lock that is not easy to guess.",
+                "Enable automatic operating-system and app updates, and install pending security updates through the device's normal update process.",
+                "Review camera, microphone, contacts and location permissions. Remove access that an app does not need for its stated purpose.",
+                "Enable the device manufacturer's find-or-locate feature if available, and learn how to use its official lost-device process without exposing your account credentials.",
+                "Find the official support contact for your mobile service provider, if you use one, and store it somewhere accessible if the phone is unavailable."
               ],
               "reflection": "If your phone vanished from your bag in a taxi right now, what would you do in the first ten minutes?"
             },
@@ -3280,10 +3280,10 @@
               "title": "Write your incident card",
               "intro": "Prepare now so you are not working it out in a panic. Keep the finished card somewhere safe that does not depend on your phone.",
               "tasks": [
-                "Write the contact numbers for your bank, card issuer and mobile provider, copied from your card or the official website rather than a message.",
-                "Note where your recovery codes, backup drive and a second trusted device are.",
-                "Write the first three actions you will take if your phone is lost, if you click a phishing link and if your laptop is locked by a ransom note.",
-                "Share the card's location, not its contents, with one trusted person."
+                "Record the official support channels for your financial provider, card issuer and mobile service provider, where applicable. Obtain them from verified apps or official websites.",
+                "Note where your recovery codes, backup drive and any secondary recovery device are stored; never write passwords or recovery codes on the incident card itself.",
+                "Write the first three safe actions you would take if your phone were lost, if you entered credentials on a phishing page, and if your computer displayed a ransomware demand. Include when to disconnect a device and seek trusted technical support.",
+                "Store the card securely and tell one trusted person where it is kept without sharing its sensitive contents."
               ],
               "reflection": "Which of your accounts would be hardest to recover, and what could you do this week to make that easier?"
             },
