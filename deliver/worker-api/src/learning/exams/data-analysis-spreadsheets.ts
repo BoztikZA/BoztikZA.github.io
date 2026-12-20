@@ -528,7 +528,7 @@ export const questions: ExamQuestion[] = [
     "id": "data-34",
     "module": "m02",
     "kind": "single",
-    "prompt": "Cell B1 contains a tax rate. A formula in C2 must be copied down and always use B1.  You want the formula in C2 copied down to always use B1. Which reference should the formula use for the tax rate?",
+    "prompt": "Cell B1 contains a tax rate. You copy a formula in C2 down the column and need every row to keep using B1. Which reference should the formula use for the tax rate?",
     "options": [
       "B1",
       "$B$1",
