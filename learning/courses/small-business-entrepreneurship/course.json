@@ -45,7 +45,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Assess founder capability and resource limits"
             },
             {
               "type": "steps",
@@ -131,7 +131,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Identify and test the venture's riskiest assumptions"
             },
             {
               "type": "steps",
@@ -229,7 +229,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Convert an observed customer problem into an opportunity"
             },
             {
               "type": "steps",
@@ -315,7 +315,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Score opportunities without ignoring ethical constraints"
             },
             {
               "type": "steps",
@@ -413,7 +413,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Plan and interpret customer discovery"
             },
             {
               "type": "steps",
@@ -503,7 +503,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Test real demand before committing capital"
             },
             {
               "type": "steps",
@@ -605,7 +605,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Connect customer needs to a credible value proposition"
             },
             {
               "type": "steps",
@@ -695,7 +695,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Define a clear, deliverable customer offer"
             },
             {
               "type": "steps",
@@ -797,26 +797,26 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Map how the venture creates, delivers and captures value"
             },
             {
               "type": "steps",
               "title": "Build a connected business model",
               "items": [
                 {
-                  "title": "Define the scope",
+                  "title": "Define the customer and value created",
                   "text": "Define the customer segment and the job the customer needs done."
                 },
                 {
-                  "title": "Map the evidence",
+                  "title": "Connect delivery activities and resources",
                   "text": "Map the offer, channels, key activities, resources, partners and revenue streams."
                 },
                 {
-                  "title": "Calculate or compare",
+                  "title": "Trace revenue and cost dependencies",
                   "text": "Separate verified facts from assumptions; identify the highest-impact unknowns."
                 },
                 {
-                  "title": "Make the decision",
+                  "title": "Test whether the model can operate sustainably",
                   "text": "Write a positioning statement and check that delivery capacity supports its promise."
                 }
               ]
@@ -884,26 +884,26 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Compare alternatives and establish credible differentiation"
             },
             {
               "type": "steps",
               "title": "Map customer alternatives fairly",
               "items": [
                 {
-                  "title": "Define the scope",
+                  "title": "List direct and indirect customer alternatives",
                   "text": "List direct competitors, substitutes, informal options, do-it-yourself methods and doing nothing."
                 },
                 {
-                  "title": "Map the evidence",
+                  "title": "Collect dated and comparable market evidence",
                   "text": "Record current offer details, price evidence, service limits and the date each source was checked."
                 },
                 {
-                  "title": "Calculate or compare",
+                  "title": "Compare the factors customers actually value",
                   "text": "Compare alternatives using criteria that matter to the target customer."
                 },
                 {
-                  "title": "Make the decision",
+                  "title": "Choose a difference the business can prove",
                   "text": "Identify a capability-backed difference and test whether customers value it."
                 }
               ]
@@ -983,26 +983,26 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Calculate contribution from a single sale"
             },
             {
               "type": "steps",
               "title": "Calculate the economics of one sale",
               "items": [
                 {
-                  "title": "Define the scope",
+                  "title": "Separate period costs from per-sale costs",
                   "text": "List fixed costs for a clear period and variable costs for one sale or job."
                 },
                 {
-                  "title": "Map the evidence",
+                  "title": "Build a complete cost for one delivery",
                   "text": "Calculate the full delivery cost, including labour, transaction fees, fulfilment and rework."
                 },
                 {
-                  "title": "Calculate or compare",
+                  "title": "Calculate contribution after variable costs",
                   "text": "Calculate contribution per unit as selling price minus variable cost per unit."
                 },
                 {
-                  "title": "Make the decision",
+                  "title": "Check whether price and delivery remain viable",
                   "text": "Compare the required price with customer evidence and test the assumptions using real jobs."
                 }
               ]
@@ -1070,26 +1070,26 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Estimate break-even and test pricing assumptions"
             },
             {
               "type": "steps",
               "title": "Calculate and stress-test break-even",
               "items": [
                 {
-                  "title": "Define the scope",
+                  "title": "Calculate contribution and confirm inputs",
                   "text": "Calculate contribution per unit and confirm that variable costs are complete."
                 },
                 {
-                  "title": "Map the evidence",
+                  "title": "Estimate the sales volume needed to break even",
                   "text": "Divide period fixed costs by contribution per unit to estimate break-even volume."
                 },
                 {
-                  "title": "Calculate or compare",
+                  "title": "Distinguish margin from markup correctly",
                   "text": "Distinguish gross margin, contribution margin and markup; state the formula used."
                 },
                 {
-                  "title": "Make the decision",
+                  "title": "Stress-test volume, cost and capacity assumptions",
                   "text": "Model lower sales, higher costs and capacity limits before changing price or committing to fixed costs."
                 }
               ]
@@ -1169,7 +1169,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Forecast cash timing and identify funding gaps"
             },
             {
               "type": "steps",
@@ -1260,7 +1260,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Maintain reliable records and financial controls"
             },
             {
               "type": "steps",
@@ -1363,7 +1363,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Design repeatable operations and evaluate suppliers"
             },
             {
               "type": "steps",
@@ -1394,8 +1394,8 @@
             {
               "type": "callout",
               "tone": "key",
-              "title": "Founder decision",
-              "text": "Choose controls that match the real exposure and the capacity of the business. Keep evidence, assign responsibility and review the result; a document alone does not control a risk."
+              "title": "Supplier resilience",
+              "text": "A low quoted price does not establish best value. Check the full cost, delivery reliability, quality evidence, payment terms and what happens if the supplier cannot deliver. Keep a realistic alternative for critical inputs."
             },
             {
               "type": "exercise",
@@ -1454,7 +1454,7 @@
             },
             {
               "type": "h",
-              "text": "A practical method"
+              "text": "Prioritise risks and prepare for business disruption"
             },
             {
               "type": "steps",
@@ -1485,8 +1485,8 @@
             {
               "type": "callout",
               "tone": "key",
-              "title": "Founder decision",
-              "text": "Choose controls that match the real exposure and the capacity of the business. Keep evidence, assign responsibility and review the result; a document alone does not control a risk."
+              "title": "Recovery must be usable",
+              "text": "A continuity plan is only useful if someone can follow it under pressure. Name responsible people, keep emergency contacts accessible, protect backup access and test how essential work would continue if a key device or supplier became unavailable."
             },
             {
               "type": "exercise",
@@ -1564,19 +1564,19 @@
               "title": "A practical workflow",
               "items": [
                 {
-                  "title": "Define the segment",
+                  "title": "Specify the customer segment and need",
                   "text": "Describe one customer group, its problem, desired outcome and supporting evidence."
                 },
                 {
-                  "title": "Select a channel",
+                  "title": "Choose a channel based on customer behaviour",
                   "text": "Choose a channel customers already use and estimate its cost, time and lead quality."
                 },
                 {
-                  "title": "Qualify and diagnose",
+                  "title": "Qualify the enquiry before proposing an offer",
                   "text": "Ask open questions, confirm need and fit, then explain scope, price, limitations and next steps."
                 },
                 {
-                  "title": "Measure and retain",
+                  "title": "Measure acquisition cost and customer value",
                   "text": "Track qualified leads, conversion, acquisition cost, delivery feedback and repeat business."
                 }
               ]
@@ -1652,19 +1652,19 @@
               "title": "A practical workflow",
               "items": [
                 {
-                  "title": "Map the journey",
+                  "title": "Identify friction across the customer journey",
                   "text": "List touchpoints from discovery and quotation through delivery, support and follow-up."
                 },
                 {
-                  "title": "Set service standards",
+                  "title": "Set service commitments the business can meet",
                   "text": "Define realistic response, confirmation, delivery and update commitments with an owner."
                 },
                 {
-                  "title": "Resolve fairly",
+                  "title": "Resolve complaints using a fair documented process",
                   "text": "Listen, verify the agreement, acknowledge impact, agree a remedy and escalate serious matters."
                 },
                 {
-                  "title": "Learn from patterns",
+                  "title": "Use complaint patterns to improve retention",
                   "text": "Categorise complaints, identify root causes, change the process and review retention measures."
                 }
               ]
@@ -1752,19 +1752,19 @@
               "title": "A practical workflow",
               "items": [
                 {
-                  "title": "Set launch conditions",
+                  "title": "Confirm the minimum conditions for a safe launch",
                   "text": "Check customer evidence, legal or permit requirements, pricing, payment, delivery capacity and cash needs."
                 },
                 {
-                  "title": "Plan three phases",
+                  "title": "Sequence validation, readiness and controlled launch",
                   "text": "Allocate 90 days to validation, operational readiness and a controlled launch with review points."
                 },
                 {
-                  "title": "Define milestones and measures",
+                  "title": "Assign owners, dates and measurable milestones",
                   "text": "Give each milestone an owner, due date, evidence and threshold linked to customer and financial outcomes."
                 },
                 {
-                  "title": "Prepare the pitch",
+                  "title": "Prepare a pitch grounded in current evidence",
                   "text": "Explain the problem, evidence, model, costs, risks, assumptions and next milestone."
                 }
               ]
@@ -1840,19 +1840,19 @@
               "title": "A practical workflow",
               "items": [
                 {
-                  "title": "Explain the opportunity",
+                  "title": "Present customer evidence and alternatives",
                   "text": "Describe the customer problem, evidence, alternatives and why the offer has a defensible position."
                 },
                 {
-                  "title": "Show the operating model",
+                  "title": "Explain how the business will deliver its offer",
                   "text": "Connect customers, channels, activities, resources, partners, revenue and delivery responsibilities."
                 },
                 {
-                  "title": "Test the economics",
+                  "title": "Show unit economics and cash-flow scenarios",
                   "text": "Calculate contribution, break-even volume, capacity and base/downside cash assumptions."
                 },
                 {
-                  "title": "Make a specific case",
+                  "title": "Make a specific, evidence-backed funding or approval request",
                   "text": "Present risks, controls, use of funds, milestones, evidence sources and a clear decision request."
                 }
               ]
