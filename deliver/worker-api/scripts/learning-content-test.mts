@@ -130,6 +130,15 @@ for (const slug of slugs) {
     for (const [i, evidence] of project.criterionEvidence.entries()) {
       assert.ok(typeof evidence === "string" && evidence.trim().length >= 40, `criterion evidence ${i + 1} must explain what a learner should inspect`);
     }
+    if (slug === "small-business-entrepreneurship") {
+      assert.match(project.criterionEvidence[1], /pricing worksheet.*variable-cost.*contribution.*break-even/i, "pricing criterion evidence must directly inspect the pricing and break-even deliverable");
+      assert.match(project.criterionEvidence[2], /cash-flow forecast.*receipts and payments.*low-sales scenario.*operational/i, "cash-flow criterion evidence must inspect timing and operating constraints");
+    }
+    if (slug === "advanced-workplace-productivity") {
+      assert.match(project.criterionEvidence[0], /schedule.*prioritisation framework.*task board.*document workflow.*report/i, "usability criterion evidence must cover every project deliverable");
+      assert.match(project.criterionEvidence[1], /actionable tasks.*owners.*dates.*priorities.*definitions of done/i, "task-management criterion evidence must inspect the task board");
+      assert.match(project.criterionEvidence[2], /complete week.*focus blocks.*admin time.*buffers/i, "schedule criterion evidence must inspect the weekly schedule");
+    }
   });
 
   const shape = RULES[slug] ?? {};
