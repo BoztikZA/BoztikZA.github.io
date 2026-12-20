@@ -775,7 +775,7 @@ export const questions: ExamQuestion[] = [
     "id": "sec-49",
     "module": "m07",
     "kind": "single",
-    "prompt": "Under POPIA, what is the most appropriate approach when collecting a customer's personal information?",
+    "prompt": "Which approach best reflects responsible data protection practice when collecting a customer's personal information?",
     "options": [
       "Collect every detail that might be useful in the future",
       "Collect information for a defined lawful purpose and limit it to what is necessary",
@@ -785,7 +785,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "POPIA promotes responsible processing, including purpose specification and minimality. A business should know why it needs information, collect only what is relevant and retain it only as permitted and necessary."
+    "explain": "Sound data protection practice requires a defined, lawful purpose and data minimisation. A business should know why it needs information, collect only what is relevant and retain it only as permitted and necessary under applicable law."
   },
   {
     "id": "sec-50",
