@@ -468,6 +468,30 @@ for (const slug of slugs) {
     assert.deepEqual(short, [], `Cybersecurity knowledge-check explanations need at least 20 words: ${short.join("; ")}`);
   });
 
+  await test("Small Business has two distinct applied decision checks per lesson with balanced answers and explanatory feedback", () => {
+    if (slug !== "small-business-entrepreneurship") return;
+    const short: string[] = [];
+    const secondCheckPositions = [0, 0, 0, 0];
+    for (const module of course.modules) for (const lesson of module.lessons) {
+      const checks = lesson.blocks.filter((b: any) => b.type === "check");
+      assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
+      assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
+      for (const check of checks) {
+        const count = words(check.explain);
+        if (count < 20) short.push(`${check.id}: ${count} words`);
+      }
+      assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct business decisions`);
+      const second = checks[1];
+      assert.equal(second.kind, "single", `${lesson.id} second check must be single-choice`);
+      assert.equal(second.options.length, 4, `${lesson.id} second check must have four options`);
+      assert.equal(second.correct.length, 1, `${lesson.id} second check must have one correct answer`);
+      assert.ok(Number.isInteger(second.correct[0]) && second.correct[0] >= 0 && second.correct[0] < 4, `${lesson.id} second check answer index must be valid`);
+      secondCheckPositions[second.correct[0]]++;
+    }
+    assert.deepEqual(secondCheckPositions, [5, 5, 5, 5], "Small Business second-check answers must be balanced across four option positions");
+    assert.deepEqual(short, [], `Small Business knowledge-check explanations need at least 20 words: ${short.join("; ")}`);
+  });
+
   await test("Graphic Design knowledge-check explanations teach the reason behind the answer", () => {
     if (slug !== "graphic-design-fundamentals") return;
     const short: string[] = [];
