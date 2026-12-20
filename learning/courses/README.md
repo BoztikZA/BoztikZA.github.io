@@ -126,3 +126,8 @@ Each of the 24 lessons contains two distinct formative knowledge checks. The sec
 ### Workplace Productivity applied judgement refinements
 
 The hybrid-team meeting and AI-assisted reporting lessons use applied single-choice scenarios rather than binary true/false checks. The scenarios assess decision recording for absent colleagues and verification of AI-assisted figures against authoritative source records before release.
+
+
+### Graphic Design Fundamentals formative assessments
+
+Each of the 20 lessons contains two distinct formative checks. The second check is an applied, four-option single-choice design decision with one correct answer and at least 20 words of explanatory feedback. Correct-answer positions are evenly balanced. Scenarios cover audience and format, hierarchy, brief interpretation, ethical reference use, visual principles, typography, accessible colour, grids, responsive layouts, truthful image editing, licensing, identity systems, print production, portfolio ethics and professional handover.

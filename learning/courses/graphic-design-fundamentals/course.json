@@ -114,6 +114,22 @@
                 1
               ],
               "explain": "The final placement determines the canvas, viewing distance and available detail. A phone-first post needs a different hierarchy and text scale from a shop-window poster, so confirm the channel and dimensions before laying out content."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c2",
+              "kind": "single",
+              "prompt": "A client approves a square social post, then asks for the same artwork as a large shop-window poster. What should you check before reusing the layout?",
+              "options": [
+                "The new viewing distance, dimensions, content priority, image resolution and production requirements",
+                "Whether the original file can simply be enlarged without review",
+                "Whether the square version received the most likes",
+                "Whether the poster can use a smaller version of every text element"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A new context changes legibility, hierarchy, crop and technical requirements. Reassess the layout at the actual viewing distance and confirm image resolution and output specifications before production."
             }
           ]
         },
@@ -197,6 +213,22 @@
                 2
               ],
               "explain": "Hierarchy should reflect the viewer's needs. The event name is the primary message, so it needs greater emphasis than the sponsor mark."
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c2",
+              "kind": "single",
+              "prompt": "A workshop poster is visually striking, but viewers cannot find the date and booking method quickly. What is the best revision?",
+              "options": [
+                "Give the event name first priority, then make date, venue and booking action clearly scannable",
+                "Increase the size of every element equally",
+                "Add more decorative graphics around the title",
+                "Move the booking details into a low-contrast footer"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Hierarchy should lead viewers from the main message to essential supporting details and the next action. Increasing everything equally removes priority instead of solving the information problem."
             }
           ]
         }
@@ -292,6 +324,22 @@
                 1
               ],
               "explain": "Words such as modern or friendly can mean different things to different people. Translate them into an audience, message and observable visual choices, then confirm those choices against the brief before producing polished concepts."
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c2",
+              "kind": "single",
+              "prompt": "A client asks for a detailed product flyer but has not supplied final prices or legal wording. What should you do before final artwork approval?",
+              "options": [
+                "Use placeholder content, identify the missing approvals and confirm the specifications and authorised approver",
+                "Invent plausible prices and use standard legal wording",
+                "Publish the design with a note that details may change",
+                "Ask the printer to decide which wording is acceptable"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Missing facts must remain visible as unresolved items, not be invented. Confirm final copy, specifications and approval authority so the design is accurate and the scope is clear."
             }
           ]
         },
@@ -375,6 +423,22 @@
                 2
               ],
               "explain": "A moodboard should show more than attractive references: it records the visual qualities being considered and why they fit the brief. This makes the direction easier to compare, explain and approve rather than choosing by personal taste alone."
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c2",
+              "kind": "single",
+              "prompt": "A moodboard contains several attractive competitor logos and a complete poster that closely matches one reference. What is the most professional next step?",
+              "options": [
+                "Select the references that explain useful visual principles, record sources and develop original compositions",
+                "Trace the strongest poster and change its colours",
+                "Use the competitor logo as a temporary starting point",
+                "Remove source notes because the moodboard is internal"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "References should inform reasoning, not become artwork to copy. Explain what each source contributes, retain attribution and create original solutions that fit the brief and avoid confusing similarity."
             }
           ]
         }
@@ -470,6 +534,22 @@
                 1
               ],
               "explain": "Colour should not be the only way to distinguish categories or communicate status. Labels, patterns or symbols provide a second signal, helping people interpret the design when colours look similar or the work is printed in monochrome."
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c2",
+              "kind": "single",
+              "prompt": "A safety notice uses red and green shapes to distinguish two instructions. Some viewers may not distinguish those colours. Which revision is strongest?",
+              "options": [
+                "Add clear text labels or distinct symbols as well as colour",
+                "Make the red and green more saturated",
+                "Use a gradient between the two colours",
+                "Place both instructions in the same shape"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Colour should not carry meaning by itself. Labels, symbols or patterns provide a second cue and preserve meaning for colour-vision differences, monochrome copies and poor displays."
             }
           ]
         },
@@ -553,6 +633,22 @@
                 1
               ],
               "explain": "Alignment and proximity make related items read as a group, reducing the need for extra borders. Adding decoration or equal emphasis everywhere creates competing signals instead of showing readers which elements belong together."
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c2",
+              "kind": "single",
+              "prompt": "A flyer has inconsistent left edges, unrelated items grouped together and many competing accents. Which change should be made first?",
+              "options": [
+                "Add another accent colour to separate every block",
+                "Apply a consistent alignment structure, group related items by proximity and reserve contrast for key information",
+                "Make every heading the same size as the main title",
+                "Rotate individual elements until the layout feels dynamic"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Alignment and proximity reveal relationships and reduce scanning effort. A controlled contrast system then directs attention, whereas more competing accents and arbitrary rotations add noise."
             }
           ]
         }
@@ -648,6 +744,22 @@
                 1
               ],
               "explain": "Different roles can use different typefaces. A display face can provide character while a readable text face supports sustained reading."
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c2",
+              "kind": "single",
+              "prompt": "A brand uses a decorative display typeface for long paragraphs, and readers struggle to finish the text. What should the designer change?",
+              "options": [
+                "Increase tracking until the paragraph fills more space",
+                "Use the display face only for short emphasis and choose a readable body face tested at the final size",
+                "Set all body text in uppercase",
+                "Reduce the paragraph to the smallest available size"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Display faces are designed for distinctive emphasis, not necessarily sustained reading. A suitable body face, tested at its real size and medium, improves legibility while preserving brand character."
             }
           ]
         },
@@ -731,6 +843,22 @@
                 1
               ],
               "explain": "Left alignment gives each line a predictable starting point, while suitable line length and leading support the eye as it moves between lines. Centred long paragraphs create uneven starts and make sustained reading harder."
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c2",
+              "kind": "single",
+              "prompt": "A mobile information sheet has long centred paragraphs and inconsistent heading styles. What is the best typographic correction?",
+              "options": [
+                "Centre every line and increase letter spacing",
+                "Use consistent heading roles and left-align body paragraphs with comfortable line length and leading",
+                "Use a different typeface for every section",
+                "Remove paragraph spacing to fit more text"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Consistent typographic roles make structure predictable. Left-aligned paragraphs provide a stable starting edge, while suitable line length and leading support sustained reading on narrow screens."
             }
           ]
         }
@@ -826,6 +954,22 @@
                 1
               ],
               "explain": "Colour relationships can guide harmony, but text legibility depends on sufficient contrast between foreground and background at the intended size."
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c2",
+              "kind": "single",
+              "prompt": "A pale yellow button sits on a white background and contains small white text. It looks attractive but is difficult to read. What should you test and adjust?",
+              "options": [
+                "Choose colours only by their position on the colour wheel",
+                "Measure foreground/background contrast and change the values or colours until the text is legible",
+                "Increase the button's shadow and leave the text unchanged",
+                "Make the button smaller so it attracts less attention"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Hue relationships do not guarantee readable contrast. Measure the actual foreground and background values, then adjust the pair and verify it at the intended size and display conditions."
             }
           ]
         },
@@ -909,6 +1053,22 @@
                 1
               ],
               "explain": "Colour alone can exclude people who cannot distinguish the selected hues and can fail in monochrome contexts. Add a second, explicit signal."
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c2",
+              "kind": "single",
+              "prompt": "A client wants a dashboard status system using green, amber and red only. What should you recommend?",
+              "options": [
+                "Use brighter versions of the same three colours",
+                "Keep the colours but add labels, icons or patterns so each status has another identifiable cue",
+                "Remove all text labels to keep the interface clean",
+                "Use red for every status because it is easiest to notice"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Colour meanings vary and some users cannot distinguish particular hues. A redundant label, icon or pattern communicates status in more conditions and supports accessible interpretation."
             }
           ]
         }
@@ -1004,6 +1164,22 @@
                 0
               ],
               "explain": "Gutters are the deliberate gaps between columns. They keep adjacent content groups visually separate and make the grid easier to scan; margins instead separate the content area from the page edge."
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c2",
+              "kind": "single",
+              "prompt": "A catalogue layout uses six narrow columns, causing product descriptions to wrap into very short lines. What is the best design response?",
+              "options": [
+                "Keep six columns because more columns always improve flexibility",
+                "Remove all gutters so the columns touch",
+                "Choose a simpler grid with fewer columns based on content groups and comfortable line lengths",
+                "Shrink the type until every description fits on one line"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A grid should serve the content, not dictate it. Fewer columns and useful gutters can improve line length, grouping and scanning without sacrificing alignment."
             }
           ]
         },
@@ -1087,6 +1263,22 @@
                 1
               ],
               "explain": "Breakpoints should respond to content and layout needs. The arrangement changes when the current structure becomes cramped or harms usability."
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c2",
+              "kind": "single",
+              "prompt": "At an intermediate mobile width, a two-column layout compresses the article and pushes its main action below several unrelated sidebar links. What should you do?",
+              "options": [
+                "Wait until a specific phone model is released before deciding",
+                "Hide the main action on narrow screens",
+                "Introduce a content-driven breakpoint and reorder the essential reading sequence while preserving access to all key information",
+                "Shrink the entire desktop layout proportionally"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Breakpoints should respond to content stress. Reorder the page so the main task and essential information remain in a logical sequence, and test intermediate widths as well as common devices."
             }
           ]
         }
@@ -1186,6 +1378,22 @@
                 1
               ],
               "explain": "A crop can remove a sign, person or surrounding detail that changes how an event is understood. Review the full frame and retain the context needed for a fair interpretation, not only the composition that looks strongest."
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c2",
+              "kind": "single",
+              "prompt": "A product image is cropped tightly for a social advert. The crop removes a safety label that buyers need to see. What is the correct response?",
+              "options": [
+                "Keep the crop because visual balance is more important",
+                "Blur the label so it does not distract",
+                "Restore the material product context or create a different crop that preserves the required label",
+                "Add a decorative badge instead of showing the label"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A crop changes the information an image communicates. Do not remove material details that affect understanding or buying decisions; adjust the composition while preserving accurate context."
             }
           ]
         },
@@ -1273,6 +1481,22 @@
                 2
               ],
               "explain": "Access to a file does not establish permission. The editor must verify the rights and restrictions for the intended use."
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c2",
+              "kind": "single",
+              "prompt": "A client supplies a portrait downloaded from a public website and requests a commercial campaign. No licence information is available. What should you do?",
+              "options": [
+                "Assume publicly viewable means commercially reusable",
+                "Retouch the portrait first and ask about rights later",
+                "Request evidence of permission or a suitable licence before using it, and keep the source and usage terms on record",
+                "Remove the website watermark and proceed"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Public availability does not grant reuse rights. Confirm permission, licence scope and any model or property releases relevant to the intended commercial use before editing or publishing."
             }
           ]
         }
@@ -1372,6 +1596,22 @@
                 0
               ],
               "explain": "Testing in monochrome shows whether the mark depends on colour to be recognised, while small-size tests expose details that disappear or merge. Both checks reveal whether the logo will remain legible in real applications such as avatars and invoices."
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c2",
+              "kind": "single",
+              "prompt": "A proposed logo looks distinctive in full colour but becomes an indistinct blob when used as a small black-and-white avatar. What should the designer do?",
+              "options": [
+                "Add more fine detail to the small version",
+                "Rely on a gradient to separate the shapes",
+                "Test and simplify the silhouette, spacing and essential forms at realistic sizes before approving the mark",
+                "Use the full logo only at larger sizes and never define a compact version"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A logo must remain recognisable across practical applications. Monochrome and small-size tests expose dependence on colour or detail and help refine the silhouette and spacing."
             }
           ]
         },
@@ -1460,6 +1700,22 @@
                 1
               ],
               "explain": "Tokens and examples turn broad visual principles into repeatable decisions while allowing layouts to adapt to different content and formats."
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c2",
+              "kind": "single",
+              "prompt": "A second designer must create a presentation and invoice using the same identity. Which handover material best supports consistency?",
+              "options": [
+                "A folder containing only the final logo PNG",
+                "A list of the designer's favourite colours without values",
+                "A single flattened image of the original social post",
+                "Documented colour roles, type hierarchy, spacing and image guidance with adaptable examples and approved assets"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A repeatable identity requires usable rules and assets, not just a logo. Exact values, typography roles, image direction and flexible examples let another designer apply the system consistently."
             }
           ]
         }
@@ -1560,6 +1816,22 @@
                 1
               ],
               "explain": "Print suppliers can have different specifications. Confirm their requirements, preserve the editable master and inspect a separate output copy before delivery."
+            },
+            {
+              "type": "check",
+              "id": "m09-l01-c2",
+              "kind": "single",
+              "prompt": "A printer requests a PDF/X file, bleed and a specific CMYK profile, but your current artwork is an RGB social graphic. What is the safest workflow?",
+              "options": [
+                "Send the RGB social image and ask the printer to fix it",
+                "Change the file extension to PDF/X",
+                "Convert the only source file repeatedly until the colours look right",
+                "Confirm the printer's specification, prepare a production copy, convert appropriately and inspect a proof while retaining the editable source"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Print requirements vary by supplier and process. Confirm the specification, prepare a separate output copy, use the requested profile and inspect the proof without destroying the editable source."
             }
           ]
         },
@@ -1648,6 +1920,22 @@
                 1
               ],
               "explain": "Colour can support grouping, but it should not carry meaning by itself. Labels, symbols and direct values provide another way to interpret the information."
+            },
+            {
+              "type": "check",
+              "id": "m09-l02-c2",
+              "kind": "single",
+              "prompt": "A chart uses red and green lines with no labels or different line styles. What should be changed before delivery?",
+              "options": [
+                "Increase saturation of both lines",
+                "Move the legend outside the page and remove the axis labels",
+                "Add a colour gradient behind the chart",
+                "Add direct labels or distinct line styles and verify the chart remains understandable without colour"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Redundant visual cues make charts understandable when colour perception, printing or display quality varies. Direct labels and distinct line styles should support the colour distinction."
             }
           ]
         }
@@ -1748,6 +2036,22 @@
                 2
               ],
               "explain": "A credible portfolio states the nature of the project, your role and the permissions or credits that apply. Clear context helps reviewers assess the work fairly."
+            },
+            {
+              "type": "check",
+              "id": "m10-l01-c2",
+              "kind": "single",
+              "prompt": "A portfolio case study includes a client project with identifiable customers and internal performance figures. The client has not approved publication. What should you do?",
+              "options": [
+                "Publish it because the design work belongs in your portfolio",
+                "Blur only the customer names and publish the figures",
+                "Claim the whole project as your own if you designed the final layout",
+                "Obtain permission or remove confidential and identifiable material, and describe your contribution accurately"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Portfolio quality includes professional ethics. Obtain permission for client material, protect personal and confidential information, and state your own role accurately, especially in collaborative work."
             }
           ]
         },
@@ -1837,6 +2141,22 @@
                 1
               ],
               "explain": "A dated, approved asset set gives users a reliable source of truth. Naming an owner and an approval route helps prevent old files, unauthorised edits and inconsistent variations from becoming the versions people use."
+            },
+            {
+              "type": "check",
+              "id": "m10-l02-c2",
+              "kind": "single",
+              "prompt": "A design system handover contains only flattened previews, with no approved source files, logo variants or change instructions. What is the most important correction?",
+              "options": [
+                "Add more mockup images to make the presentation impressive",
+                "Send every working draft without identifying the approved version",
+                "Convert all vector assets to low-resolution JPEG files",
+                "Provide approved editable and export assets, usage rules, file identification and a named owner for future changes"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A useful handover must support future production and controlled updates. Identify approved masters, provide suitable vector and raster formats, document usage rules and assign change ownership."
             }
           ]
         }

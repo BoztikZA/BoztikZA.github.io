@@ -464,6 +464,36 @@ for (const slug of slugs) {
       `Workplace second-check answers must be reasonably balanced across four positions: ${secondCheckPositions.join(", ")}`);
   });
 
+  await test("Graphic Design Fundamentals has two distinct applied checks per lesson with balanced answer positions", () => {
+    if (slug !== "graphic-design-fundamentals") return;
+    const lessons = course.modules.flatMap((m: any) => m.lessons);
+    assert.equal(lessons.length, 20, "Graphic Design Fundamentals must retain 20 lessons");
+    const positions = [0, 0, 0, 0];
+    const ids = new Set<string>();
+    const prompts: string[] = [];
+    for (const lesson of lessons) {
+      const checks = lesson.blocks.filter((b: any) => b.type === "check");
+      assert.equal(checks.length, 2, `${lesson.id} must have exactly two formative checks`);
+      const [first, second] = checks;
+      for (const check of checks) {
+        assert.ok(!ids.has(check.id), `duplicate graphic design check id: ${check.id}`);
+        ids.add(check.id);
+        prompts.push(norm(check.prompt));
+        assert.ok(words(check.explain) >= 20, `${check.id} needs at least 20 words of explanatory feedback`);
+      }
+      assert.notEqual(norm(first.prompt), norm(second.prompt), `${lesson.id} checks must assess distinct decisions`);
+      assert.equal(second.id, `${lesson.id}-c2`);
+      assert.equal(second.kind, "single", `${second.id} must be applied single-choice`);
+      assert.equal(second.options.length, 4, `${second.id} must have four options`);
+      assert.equal(new Set(second.options.map((x: string) => norm(x))).size, 4, `${second.id} options must be unique`);
+      assert.equal(second.correct.length, 1, `${second.id} must have one correct answer`);
+      assert.ok(Number.isInteger(second.correct[0]) && second.correct[0] >= 0 && second.correct[0] < 4, `${second.id} answer index must be valid`);
+      positions[second.correct[0]]++;
+    }
+    assert.equal(new Set(prompts).size, prompts.length, "graphic design check prompts must be globally unique");
+    assert.deepEqual(positions, [5, 5, 5, 5], "second-check answers must be evenly balanced across four positions");
+  });
+
   await test("the reviewed cybersecurity lessons teach current password and phishing-resistant MFA guidance", () => {
     if (slug !== "cybersecurity-digital-safety") return;
     const ids = ["m02-l01","m03-l02"];
