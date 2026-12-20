@@ -12,6 +12,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const COURSES_DIR = join(here, "../../../learning/courses");
 const EXAMS_DIR = join(here, "../src/learning/exams");
 
+const REGIONAL_REFERENCE = /\b(?:South Africa(?:n)?|SARS|POPIA|Information Regulator|ZAR|Western Cape|Gauteng|KwaZulu[- ]Natal|Eastern Cape|Free State|Northern Cape|North West Province|Mpumalanga|Limpopo|Johannesburg|Cape Town|Durban|Pretoria|Bloemfontein|Polokwane|Gqeberha|Port Elizabeth|East London|Pietermaritzburg|Stellenbosch|Umhlanga|Soweto|load[- ]shedding|Thandi|Ayanda|Naledi|Thabo|Pieter|Ruan|Karabo|Amahle|Sipho|Bongani|Lerato|Nomsa|Zanele|Nkosazana|Mandla|Sibusiso|Mpho|Kgosi|Themba|Lindiwe|Zinhle|Nandi|Boitumelo|Tshepo)\b|\bR\s?\d{2,}(?:[,.]\d{2})?\b/i;
+
 const BANNED = [
   "in today's fast-paced", "in today’s fast-paced", "in the digital age", "delve", "dive in", "dive into", "unlock the power",
   "game-changer", "game changer", "it is important to note", "it's important to note", "it’s important to note", "in conclusion",
@@ -78,6 +80,7 @@ for (const slug of slugs) {
   await test("top-level fields are present and well-formed", () => {
     assert.equal(course.slug, slug, "slug must match the folder name");
     assert.doesNotMatch(JSON.stringify(course), /\bbcurrency units\b/i, "course contains corrupted brand terminology");
+    assert.doesNotMatch(JSON.stringify(course), REGIONAL_REFERENCE, "course contains South African names or references");
     for (const f of ["title", "subtitle", "level", "summary", "description", "estimatedHours", "prerequisites"]) {
       assert.equal(typeof course[f], "string", `${f} must be a string`);
       assert.ok(course[f].trim().length > 3, `${f} is empty`);
@@ -836,6 +839,7 @@ for (const slug of slugs) {
 
   await test("exam: no banned phrases, and questions are distinct from the public knowledge checks", () => {
     const blob = questions.map((q) => `${q.prompt} ${q.options.join(" ")} ${q.explain}`).join(" ").toLowerCase();
+    assert.doesNotMatch(blob, REGIONAL_REFERENCE, "exam bank contains South African names or references");
     for (const phrase of BANNED) assert.ok(!blob.includes(phrase), `banned phrase "${phrase}" in exam bank`);
     for (const q of questions) {
       for (const kp of knowledgePrompts) assert.ok(jaccard(q.prompt, kp) < 0.7, `${q.id} is too similar to a public knowledge check: "${kp.slice(0, 70)}…"`);
@@ -845,6 +849,12 @@ for (const slug of slugs) {
     }
   });
 }
+
+await test("downloadable practice dataset contains no South African names or references", () => {
+  const datasetPath = join(COURSES_DIR, "../assets/data/boztik-cafe-practice.csv");
+  if (!existsSync(datasetPath)) return;
+  assert.doesNotMatch(readFileSync(datasetPath, "utf8"), REGIONAL_REFERENCE, "practice dataset contains South African names or references");
+});
 
 console.log(`\nlearning-content: ${passed} checks passed${failures ? `, ${failures} FAILED` : ""}`);
 if (failures) process.exit(1);
