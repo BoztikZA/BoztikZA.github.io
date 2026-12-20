@@ -3093,5 +3093,25 @@
       "The report distinguishes evidence, interpretation and recommendation.",
       "The dashboard makes its audience, period and KPI definitions clear."
     ]
-  }
+  },
+  "references": [
+    {
+      "title": "Excel help and learning",
+      "provider": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/excel",
+      "description": "Official guidance for formulas, tables, charts, data cleaning and spreadsheet analysis."
+    },
+    {
+      "title": "Create a PivotTable to analyse worksheet data",
+      "provider": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/office/create-a-pivottable-to-analyze-worksheet-data-a9a84538-bfe9-40a9-a8e9-f99134456576",
+      "description": "Step-by-step reference for summarising and exploring structured spreadsheet data."
+    },
+    {
+      "title": "Google Sheets training and help",
+      "provider": "Google Workspace Learning Center",
+      "url": "https://support.google.com/a/users/answer/9282959?hl=en",
+      "description": "Official tutorials for creating, organising, analysing and collaborating on spreadsheets."
+    }
+  ]
 }
