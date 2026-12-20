@@ -23,13 +23,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A social graphic looks attractive at full size but its key message disappears in a phone feed. Which design principle has most clearly failed?",
     "options": [
-      "Visual hierarchy at the intended viewing context",
-      "The use of vector artwork",
       "The number of colours in the palette",
+      "The use of vector artwork",
+      "Visual hierarchy at the intended viewing context",
       "The choice of file naming convention"
     ],
     "correct": [
-      0
+      2
     ],
     "explain": "Hierarchy must work at the real display size. A design that only communicates when enlarged has not been tested in its intended context."
   },
@@ -217,13 +217,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A call-to-action button blends into the background. Which principle should be reviewed first?",
     "options": [
-      "Contrast between the control and surrounding elements",
-      "Texture resolution in unrelated photographs",
       "The number of typefaces in the footer",
+      "Texture resolution in unrelated photographs",
+      "Contrast between the control and surrounding elements",
       "The file's folder structure"
     ],
     "correct": [
-      0
+      2
     ],
     "explain": "Sufficient contrast helps the action stand apart and remain perceivable. It should be tested against accessibility requirements as well as appearance."
   },
@@ -233,13 +233,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A repeating set of cards looks inconsistent because their headings and edges do not line up. Which principle is most relevant?",
     "options": [
-      "Alignment",
-      "Texture",
       "Perspective",
+      "Texture",
+      "Alignment",
       "Saturation"
     ],
     "correct": [
-      0
+      2
     ],
     "explain": "Consistent alignment creates visual relationships and makes repeated components easier to scan."
   },
@@ -298,13 +298,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A long report uses a highly decorative display typeface for every paragraph. What is the most important concern?",
     "options": [
-      "The typeface may be less legible for sustained reading",
-      "The report has too few colours",
       "The page cannot contain images",
+      "The report has too few colours",
+      "The typeface may be less legible for sustained reading",
       "The headings are not all uppercase"
     ],
     "correct": [
-      0
+      2
     ],
     "explain": "Display faces can work for short headings, but extended text needs a typeface and setting that support comfortable reading."
   },
@@ -330,13 +330,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A paragraph appears cramped even though the font size is appropriate. Which setting should the designer inspect first?",
     "options": [
-      "Line spacing and measure",
-      "Image resolution",
       "Bleed allowance",
+      "Image resolution",
+      "Line spacing and measure",
       "Colour profile"
     ],
     "correct": [
-      0
+      2
     ],
     "explain": "Leading and line length strongly affect reading comfort. The designer should adjust spacing and measure before arbitrarily enlarging every element."
   },
@@ -395,13 +395,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A brand palette looks attractive but its text and background combinations are difficult to read. Which property should be checked?",
     "options": [
-      "Contrast ratio for the relevant text size and use",
-      "The number of swatches in the palette",
       "Whether every colour is highly saturated",
+      "The number of swatches in the palette",
+      "Contrast ratio for the relevant text size and use",
       "The order in which colours were selected"
     ],
     "correct": [
-      0
+      2
     ],
     "explain": "Contrast should be checked for actual foreground and background combinations, using the applicable accessibility criteria."
   },
@@ -411,13 +411,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A designer needs a lighter and darker version of a brand colour while preserving its hue. Which colour dimension is being adjusted most directly?",
     "options": [
-      "Value or lightness",
-      "Typeface weight",
       "Image resolution",
+      "Typeface weight",
+      "Value or lightness",
       "Grid column count"
     ],
     "correct": [
-      0
+      2
     ],
     "explain": "Value describes relative lightness or darkness. Adjusting it can create tonal variation while keeping the hue relationship."
   },
@@ -427,13 +427,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A palette uses several saturated colours, and every section competes for attention. What is the most useful refinement?",
     "options": [
-      "Assign roles and reduce competing emphasis with a controlled dominant, supporting and accent structure",
-      "Increase saturation in every colour",
       "Use a different palette on each page",
+      "Increase saturation in every colour",
+      "Assign roles and reduce competing emphasis with a controlled dominant, supporting and accent structure",
       "Remove all neutral colours"
     ],
     "correct": [
-      0
+      2
     ],
     "explain": "A role-based palette establishes hierarchy and consistency. Not every colour needs equal prominence."
   },
