@@ -49,7 +49,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Imagine a spaza shop owner who writes every sale in an exercise book. After a year she has hundreds of pages of entries. That pile is **data**: raw facts, recorded one at a time, with no meaning attached yet. If she sits down and works out that Fridays bring in twice the takings of Tuesdays, she has produced **information**: data that has been organised and interpreted so it helps someone decide something."
+              "text": "Imagine a small grocery shop owner who writes every sale in an exercise book. After a year she has hundreds of pages of entries. That pile is **data**: raw facts, recorded one at a time, with no meaning attached yet. If she sits down and works out that Fridays bring in twice the takings of Tuesdays, she has produced **information**: data that has been organised and interpreted so it helps someone decide something."
             },
             {
               "type": "p",
@@ -66,17 +66,17 @@
               "rows": [
                 [
                   "Data",
-                  "BZC-1008, 2026-01-01, Johannesburg, Flat white, 2, R38",
+                  "BZC-1008, 2026-01-01, North region, Flat white, 2, CU 38",
                   "Almost nothing on its own"
                 ],
                 [
                   "Information",
-                  "Cape Town sold R2,579 in the quarter across 33 orders",
+                  "South region sold CU 2,579 in the quarter across 33 orders",
                   "Compare it with other branches"
                 ],
                 [
                   "Decision",
-                  "Gqeberha earns far less than the other three branches, so check whether staffing or opening hours explain it",
+                  "West region earns far less than the other three branches, so check whether staffing or opening hours explain it",
                   "Act, or ask a better follow-up question"
                 ]
               ]
@@ -176,7 +176,7 @@
                 [
                   "BZC-1008",
                   "2026-01-01",
-                  "Johannesburg",
+                  "North region",
                   "Flat white",
                   "2",
                   "38.00"
@@ -184,7 +184,7 @@
                 [
                   "BZC-1017",
                   "2026-01-01",
-                  "durban",
+                  "east region",
                   "Flat white",
                   "1",
                   "38.00"
@@ -192,7 +192,7 @@
                 [
                   "BZC-1025",
                   "2026-01-02",
-                  "Durban",
+                  "East region",
                   "Blueberry muffin",
                   "1",
                   "32.00"
@@ -242,7 +242,7 @@
               "type": "callout",
               "tone": "example",
               "title": "One fact per field",
-              "text": "A café owner types \"Cape Town - Cappuccino - 2\" into a single cell. It reads fine to a human. But she cannot total the quantity or count the Cape Town orders without untangling the text first. Splitting it into Region, Product and Quantity costs three columns and saves hours."
+              "text": "A café owner types \"South region - Cappuccino - 2\" into a single cell. It reads fine to a human. But she cannot total the quantity or count the South region orders without untangling the text first. Splitting it into Region, Product and Quantity costs three columns and saves hours."
             },
             {
               "type": "check",
@@ -252,7 +252,7 @@
               "options": [
                 "OrderID, because it labels an order and is never added up",
                 "Quantity, because it counts items",
-                "UnitPrice, because it is shown in rand",
+                "UnitPrice, because it is shown in currency units (CU)",
                 "OrderDate, because it contains digits"
               ],
               "correct": [
@@ -309,13 +309,13 @@
                 [
                   "Consistent",
                   "Is the same thing written the same way?",
-                  "Durban appears as Durban, durban, DURBAN and Durban with a trailing space"
+                  "East region appears as East region, east region, EAST REGION and East region with a trailing space"
                 ]
               ]
             },
             {
               "type": "p",
-              "text": "The practice file also has 9 orders that were entered twice. That is a fourth problem, duplication, and it is a quiet one: nothing looks wrong, but the revenue is inflated. If you added up every row without removing the repeats, the total would be R9,152 instead of the true R8,542. That is a gap of R610 caused by nothing more than copy-and-paste."
+              "text": "The practice file also has 9 orders that were entered twice. That is a fourth problem, duplication, and it is a quiet one: nothing looks wrong, but the revenue is inflated. If you added up every row without removing the repeats, the total would be CU 9,152 instead of the true CU 8,542. That is a gap of CU 610 caused by nothing more than copy-and-paste."
             },
             {
               "type": "callout",
@@ -329,7 +329,7 @@
             },
             {
               "type": "p",
-              "text": "A customer list, a class register or a staff payroll is not just a table. Each row is a person. In South Africa, the Protection of Personal Information Act (POPIA) sets rules for how personal information may be collected and used, and good habits matter even for small projects."
+              "text": "A customer list, class register or staff payroll is not just a table. Each row represents a person, so handle it with care. Privacy and data-protection requirements vary by country, sector and purpose. Before collecting, using, sharing or retaining personal information, check the rules that apply to your organisation and ask its privacy or security contact when unsure. For practice work, use fictional or properly anonymised data."
             },
             {
               "type": "list",
@@ -759,7 +759,7 @@
               "type": "check",
               "id": "m03-l01-c1",
               "kind": "single",
-              "prompt": "Your program rejects `=SUMIF(C2:C50,\"Durban\",I2:I50)` but the same formula works for a colleague. Which cause should you check first?",
+              "prompt": "Your program rejects `=SUMIF(C2:C50,\"East region\",I2:I50)` but the same formula works for a colleague. Which cause should you check first?",
               "options": [
                 "Whether your settings expect semicolons between arguments",
                 "Whether the sheet has too few rows",
@@ -832,7 +832,7 @@
               "type": "list",
               "ordered": false,
               "items": [
-                "Type each category the same way every time. A drop-down list, called data validation, can enforce this so \"Durban\" cannot become \"durban\".",
+                "Type each category the same way every time. A drop-down list, called data validation, can enforce this so \"East region\" cannot become \"east region\".",
                 "Enter dates in an unambiguous order, such as 2026-03-14 (year, month, day), so 03/04 can never mean two different things.",
                 "Put one fact in each cell. Do not type \"2 x Cappuccino\" when you need a quantity and a product.",
                 "Never type a total over the top of a formula, and never hide a number inside a formula, such as `=36*2`. Put the price and the quantity in their own cells.",
@@ -843,7 +843,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A café's weekly sheet",
-              "text": "A branch manager records orders daily. Without validation, Region is typed freely and the file ends up with spellings such as \"durban\", \"DURBAN\" and a trailing-space \"Durban \" (all of which appear in the practice file). A three-line drop-down would have stopped every one of them."
+              "text": "A branch manager records orders daily. Without validation, Region is typed freely and the file ends up with spellings such as \"east region\", \"EAST REGION\" and a trailing-space \"East region \" (all of which appear in the practice file). A three-line drop-down would have stopped every one of them."
             },
             {
               "type": "exercise",
@@ -1044,7 +1044,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A duplicate is one record that has been entered more than once. In the café file, the same order appears twice on adjacent rows in nine cases. They are not obvious as you scroll, but they matter: if you add up all 119 non-blank rows without removing them, revenue comes out at R9,152 instead of R8,542."
+              "text": "A duplicate is one record that has been entered more than once. In the café file, the same order appears twice on adjacent rows in nine cases. They are not obvious as you scroll, but they matter: if you add up all 119 non-blank rows without removing them, revenue comes out at CU 9,152 instead of CU 8,542."
             },
             {
               "type": "h",
@@ -1117,7 +1117,7 @@
               "type": "callout",
               "tone": "example",
               "title": "When a repeat is not a mistake",
-              "text": "Two rows with the same Product, Date and Region are not necessarily duplicates. Two customers can buy a flat white in Durban on the same day. That is why the OrderID, not the other columns, decides what counts as the same order."
+              "text": "Two rows with the same Product, Date and Region are not necessarily duplicates. Two customers can buy a flat white in East region on the same day. That is why the OrderID, not the other columns, decides what counts as the same order."
             },
             {
               "type": "exercise",
@@ -1171,7 +1171,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Blank rows and duplicates change how many rows you have. Inconsistent text changes how your rows get grouped. The Region column in the café file contains sixteen different spellings of four branches: Durban, durban, DURBAN, Durban with a trailing space, and so on. A person reads all of them as Durban. A formula does not."
+              "text": "Blank rows and duplicates change how many rows you have. Inconsistent text changes how your rows get grouped. The Region column in the café file contains sixteen different spellings of four branches: East region, east region, EAST REGION, East region with a trailing space, and so on. A person reads all of them as East region. A formula does not."
             },
             {
               "type": "h",
@@ -1179,7 +1179,7 @@
             },
             {
               "type": "p",
-              "text": "COUNTIF and SUMIF ignore upper or lower case, so \"durban\" and \"DURBAN\" match \"Durban\". But they do not ignore stray spaces. After removing blanks and duplicates, a SUMIF for \"Johannesburg\" on the untouched Region column returns R2,498. The correct figure is R2,712. Johannesburg still tops the list, but your answer for its revenue would be R214 short, with nothing to warn you."
+              "text": "COUNTIF and SUMIF ignore upper or lower case, so \"east region\" and \"EAST REGION\" match \"East region\". But they do not ignore stray spaces. After removing blanks and duplicates, a SUMIF for \"North region\" on the untouched Region column returns CU 2,498. The correct figure is CU 2,712. North region still tops the list, but your answer for its revenue would be CU 214 short, with nothing to warn you."
             },
             {
               "type": "table",
@@ -1191,22 +1191,22 @@
               ],
               "rows": [
                 [
-                  "Johannesburg",
+                  "North region",
                   "32",
                   "35"
                 ],
                 [
-                  "Cape Town",
+                  "South region",
                   "29",
                   "33"
                 ],
                 [
-                  "Durban",
+                  "East region",
                   "27",
                   "30"
                 ],
                 [
-                  "Gqeberha",
+                  "West region",
                   "12",
                   "12"
                 ]
@@ -1221,9 +1221,9 @@
               "ordered": false,
               "items": [
                 "`TRIM(text)` removes spaces at the start and end and shrinks repeated spaces inside to one.",
-                "`UPPER`, `LOWER` and `PROPER` change case. PROPER capitalises the first letter of each word, so \"cape town\" becomes \"Cape Town\".",
+                "`UPPER`, `LOWER` and `PROPER` change case. PROPER capitalises the first letter of each word, so \"south region\" becomes \"South region\".",
                 "Find and replace swaps one piece of text for another across a range. Use it for known mistakes, such as a typo that appears in many places.",
-                "Text to columns splits one cell into several at a separator, for example a combined \"Durban - Tea\" cell into two."
+                "Text to columns splits one cell into several at a separator, for example a combined \"East region - Tea\" cell into two."
               ]
             },
             {
@@ -1256,7 +1256,7 @@
               "tasks": [
                 "Add a helper column with `=PROPER(TRIM(C2))` and fill it down.",
                 "Check how many distinct regions remain. You should see exactly four.",
-                "Paste the results as values into the Region column, then use COUNTIF to confirm Johannesburg 35, Cape Town 33, Durban 30 and Gqeberha 12."
+                "Paste the results as values into the Region column, then use COUNTIF to confirm North region 35, South region 33, East region 30 and West region 12."
               ],
               "reflection": "How would you have noticed the problem if nobody had told you the Region column was untidy?"
             },
@@ -1264,7 +1264,7 @@
               "type": "check",
               "id": "m04-l03-c1",
               "kind": "multi",
-              "prompt": "Select all that apply. Which of these would make \"CAPE TOWN \" (capitals, trailing space) match \"Cape Town\" in a lookup or SUMIF?",
+              "prompt": "Select all that apply. Which of these would make \"SOUTH REGION \" (capitals, trailing space) match \"South region\" in a lookup or SUMIF?",
               "options": [
                 "Wrapping the cell in TRIM",
                 "Wrapping the TRIM result in PROPER",
@@ -1337,12 +1337,12 @@
                 [
                   "SUM(range)",
                   "The total of the numbers",
-                  "Total revenue R8,542"
+                  "Total revenue CU 8,542"
                 ],
                 [
                   "AVERAGE(range)",
                   "The mean",
-                  "Average order R77.65"
+                  "Average order CU 77.65"
                 ],
                 [
                   "COUNT(range)",
@@ -1352,12 +1352,12 @@
                 [
                   "MIN(range)",
                   "The smallest value",
-                  "R26"
+                  "CU 26"
                 ],
                 [
                   "MAX(range)",
                   "The largest value",
-                  "R275"
+                  "CU 275"
                 ]
               ]
             },
@@ -1380,7 +1380,7 @@
             },
             {
               "type": "p",
-              "text": "The first order, BZC-1008, is two flat whites at R38. The formula returns 76. When you fill the formula down, each row refers to its own quantity and price: row 3 becomes `=F3*G3`, row 4 becomes `=F4*G4`. That behaviour is called a **relative reference**, because the address shifts relative to where the formula sits."
+              "text": "The first order, BZC-1008, is two flat whites at CU 38. The formula returns 76. When you fill the formula down, each row refers to its own quantity and price: row 3 becomes `=F3*G3`, row 4 becomes `=F4*G4`. That behaviour is called a **relative reference**, because the address shifts relative to where the formula sits."
             },
             {
               "type": "table",
@@ -1418,7 +1418,7 @@
             },
             {
               "type": "p",
-              "text": "Now `=SUM(I2:I111)` gives total revenue of R8,542 and `=AVERAGE(I2:I111)` gives the average order value, R77.65 (the full value is 77.6545...). This assumes that you cleaned the data first. On the uncleaned 119 rows, the repeated orders would push the total to R9,152."
+              "text": "Now `=SUM(I2:I111)` gives total revenue of CU 8,542 and `=AVERAGE(I2:I111)` gives the average order value, CU 77.65 (the full value is 77.6545...). This assumes that you cleaned the data first. On the uncleaned 119 rows, the repeated orders would push the total to CU 9,152."
             },
             {
               "type": "callout",
@@ -1433,7 +1433,7 @@
               "tasks": [
                 "Add a header Revenue in I1 and the formula `=F2*G2` in I2. Fill it down to row 111.",
                 "Calculate the total, the average, the minimum and the maximum of the Revenue column.",
-                "Compare your results with R8,542, R77.65, R26 and R275."
+                "Compare your results with CU 8,542, CU 77.65, CU 26 and CU 275."
               ],
               "reflection": "If your total came out different, which cleaning step would you re-check first?"
             },
@@ -1504,7 +1504,7 @@
             },
             {
               "type": "p",
-              "text": "Thirty of the 110 clean orders reach R100 or more. Quote text in double quotes, and remember that the test is a statement that is either true or false."
+              "text": "Thirty of the 110 clean orders reach CU 100 or more. Quote text in double quotes, and remember that the test is a statement that is either true or false."
             },
             {
               "type": "h",
@@ -1548,7 +1548,7 @@
             {
               "type": "code",
               "label": "Café examples on the clean data (rows 2 to 111)",
-              "text": "=SUMIF(C2:C111,\"Johannesburg\",I2:I111)   returns 2712\n=COUNTIF(C2:C111,\"Durban\")               returns 30\n=AVERAGEIF(C2:C111,\"Durban\",I2:I111)     returns 85.17 (rounded)\n=COUNTIFS(E2:E111,\"Coffee\",B2:B111,\">=\"&DATE(2026,2,1),B2:B111,\"<\"&DATE(2026,3,1))   returns 12"
+              "text": "=SUMIF(C2:C111,\"North region\",I2:I111)   returns 2712\n=COUNTIF(C2:C111,\"East region\")               returns 30\n=AVERAGEIF(C2:C111,\"East region\",I2:I111)     returns 85.17 (rounded)\n=COUNTIFS(E2:E111,\"Coffee\",B2:B111,\">=\"&DATE(2026,2,1),B2:B111,\"<\"&DATE(2026,3,1))   returns 12"
             },
             {
               "type": "p",
@@ -1558,7 +1558,7 @@
               "type": "callout",
               "tone": "tip",
               "title": "Point to a cell, not typed text",
-              "text": "Instead of typing \"Johannesburg\" into each formula, put the region name in a cell such as K2 and use `=SUMIF($C$2:$C$111,K2,$I$2:$I$111)`. Copy it down a list of regions and each row calculates its own total. This is where absolute references earn their keep."
+              "text": "Instead of typing \"North region\" into each formula, put the region name in a cell such as K2 and use `=SUMIF($C$2:$C$111,K2,$I$2:$I$111)`. Copy it down a list of regions and each row calculates its own total. This is where absolute references earn their keep."
             },
             {
               "type": "exercise",
@@ -1567,7 +1567,7 @@
               "tasks": [
                 "List the four regions in a small table beside the data.",
                 "Write one SUMIF formula using locked ranges and fill it down.",
-                "Add up the four results and confirm they equal your overall total of R8,542."
+                "Add up the four results and confirm they equal your overall total of CU 8,542."
               ],
               "reflection": "What does it tell you if the four regional totals do not add up to the overall total?"
             },
@@ -1756,7 +1756,7 @@
             },
             {
               "type": "p",
-              "text": "Imagine a block of orders where each row holds an OrderID, a region and a price. You click on the Region column, choose \"sort A to Z\" and the program sorts only that one column. Each region name moves to a new row, but the prices stay where they were. Every record is now scrambled: Durban's name sits beside Johannesburg's price. Some programs ask whether to expand the selection, and a hurried click on the wrong answer causes exactly this. The sheet looks fine until someone checks a single order."
+              "text": "Imagine a block of orders where each row holds an OrderID, a region and a price. You click on the Region column, choose \"sort A to Z\" and the program sorts only that one column. Each region name moves to a new row, but the prices stay where they were. Every record is now scrambled: East region's name sits beside North region's price. Some programs ask whether to expand the selection, and a hurried click on the wrong answer causes exactly this. The sheet looks fine until someone checks a single order."
             },
             {
               "type": "callout",
@@ -1774,7 +1774,7 @@
             },
             {
               "type": "p",
-              "text": "You can sort by one column first and break ties with another. To see the biggest orders in each region, sort by Region A to Z, then by Revenue largest to smallest. Within Cape Town the highest-revenue orders come first, then Durban, and so on."
+              "text": "You can sort by one column first and break ties with another. To see the biggest orders in each region, sort by Region A to Z, then by Revenue largest to smallest. Within South region the highest-revenue orders come first, then East region, and so on."
             },
             {
               "type": "table",
@@ -1786,7 +1786,7 @@
               "rows": [
                 [
                   "Revenue, largest first",
-                  "The top order overall comes first: BZC-1063, R275 (Soup of the day, Cape Town)"
+                  "The top order overall comes first: BZC-1063, CU 275 (Soup of the day, South region)"
                 ],
                 [
                   "Region A to Z, then Revenue largest first",
@@ -1800,7 +1800,7 @@
             },
             {
               "type": "p",
-              "text": "A filter adds a drop-down to each header. Choose Durban in the Region filter and only Durban rows remain visible. The other rows are hidden, not deleted, and clearing the filter brings them back. Use filters to inspect, to check suspicious rows and to copy a subset elsewhere."
+              "text": "A filter adds a drop-down to each header. Choose East region in the Region filter and only East region rows remain visible. The other rows are hidden, not deleted, and clearing the filter brings them back. Use filters to inspect, to check suspicious rows and to copy a subset elsewhere."
             },
             {
               "type": "p",
@@ -1809,7 +1809,7 @@
             {
               "type": "code",
               "label": "A total that follows the filter",
-              "text": "=SUBTOTAL(9,I2:I111)\n\nWith no filter: 8542\nFiltered to Durban: 2555"
+              "text": "=SUBTOTAL(9,I2:I111)\n\nWith no filter: 8542\nFiltered to East region: 2555"
             },
             {
               "type": "callout",
@@ -1830,7 +1830,7 @@
               "tasks": [
                 "Sort by Revenue, largest first, with the whole block selected. Note the top order and its region.",
                 "Sort again by Region, then by Revenue largest first.",
-                "Filter to Durban and compare `=SUBTOTAL(9,I2:I111)` with a plain SUM of the same range."
+                "Filter to East region and compare `=SUBTOTAL(9,I2:I111)` with a plain SUM of the same range."
               ],
               "reflection": "Which row of the data would have been scrambled if you had sorted only column C?"
             },
@@ -1912,19 +1912,19 @@
               ],
               "rows": [
                 [
-                  "Johannesburg",
+                  "North region",
                   "2,712"
                 ],
                 [
-                  "Cape Town",
+                  "South region",
                   "2,579"
                 ],
                 [
-                  "Durban",
+                  "East region",
                   "2,555"
                 ],
                 [
-                  "Gqeberha",
+                  "West region",
                   "696"
                 ],
                 [
@@ -1935,7 +1935,7 @@
             },
             {
               "type": "p",
-              "text": "Johannesburg is the top region by revenue, at R2,712. The grand total matches your formula total, which is the cross-check that tells you the PivotTable is reading the right data."
+              "text": "North region is the top region by revenue, at CU 2,712. The grand total matches your formula total, which is the cross-check that tells you the PivotTable is reading the right data."
             },
             {
               "type": "h",
@@ -1943,7 +1943,7 @@
             },
             {
               "type": "p",
-              "text": "In the Values area you choose how to summarise. Sum of Revenue answers \"how much money\". Count of OrderID answers \"how many orders\". Average of Revenue answers \"how big is a typical order\". The same field can give three different tables. Johannesburg leads on orders with 35 and on revenue. Durban has the highest average order, about R85.17, even though it ranks third on revenue."
+              "text": "In the Values area you choose how to summarise. Sum of Revenue answers \"how much money\". Count of OrderID answers \"how many orders\". Average of Revenue answers \"how big is a typical order\". The same field can give three different tables. North region leads on orders with 35 and on revenue. East region has the highest average order, about CU 85.17, even though it ranks third on revenue."
             },
             {
               "type": "callout",
@@ -1974,15 +1974,15 @@
               "kind": "single",
               "prompt": "You build a PivotTable of Sum of Revenue by Region from the cleaned café data. The grand total should equal which figure?",
               "options": [
-                "R8,542, the total revenue of the 110 orders",
-                "R9,152, the total of all 119 non-blank rows",
-                "R2,712, the top region's revenue",
-                "R77.65, the average order value"
+                "CU 8,542, the total revenue of the 110 orders",
+                "CU 9,152, the total of all 119 non-blank rows",
+                "CU 2,712, the top region's revenue",
+                "CU 77.65, the average order value"
               ],
               "correct": [
                 0
               ],
-              "explain": "The PivotTable summarises the same 110 clean orders as your SUM formula, so the grand total must match R8,542. R9,152 would include repeated orders."
+              "explain": "The PivotTable summarises the same 110 clean orders as your SUM formula, so the grand total must match CU 8,542. CU 9,152 would include repeated orders."
             },
             {
               "type": "check",
@@ -2047,7 +2047,7 @@
             },
             {
               "type": "p",
-              "text": "Revenue rose each month, from R2,344 to R3,294. That is a pattern worth asking about, though it does not say why. More orders contributed; the file alone cannot tell you whether more customers came or the same customers came more often."
+              "text": "Revenue rose each month, from CU 2,344 to CU 3,294. That is a pattern worth asking about, though it does not say why. More orders contributed; the file alone cannot tell you whether more customers came or the same customers came more often."
             },
             {
               "type": "h",
@@ -2103,7 +2103,7 @@
             },
             {
               "type": "p",
-              "text": "PivotTables can show each value as a percentage of the grand total instead of a raw sum. Revenue by category, as a share of R8,542: Coffee R3,358 (39.3%), Light meals R2,486 (29.1%), Tea R1,360 (15.9%) and Bakery R1,338 (15.7%). You can reach the same figure by hand with a formula: a category's total divided by the overall total, then formatted as a percentage."
+              "text": "PivotTables can show each value as a percentage of the grand total instead of a raw sum. Revenue by category, as a share of CU 8,542: Coffee CU 3,358 (39.3%), Light meals CU 2,486 (29.1%), Tea CU 1,360 (15.9%) and Bakery CU 1,338 (15.7%). You can reach the same figure by hand with a formula: a category's total divided by the overall total, then formatted as a percentage."
             },
             {
               "type": "code",
@@ -2220,7 +2220,7 @@
             },
             {
               "type": "p",
-              "text": "Bars work because we judge length well. Revenue by region, as four bars, shows at once that Johannesburg (R2,712), Cape Town (R2,579) and Durban (R2,555) are close and that Gqeberha (R696) is far behind. Sort the bars from largest to smallest, unless the categories have a natural order such as months. Use horizontal bars when the labels are long, such as product names."
+              "text": "Bars work because we judge length well. Revenue by region, as four bars, shows at once that North region (CU 2,712), South region (CU 2,579) and East region (CU 2,555) are close and that West region (CU 696) is far behind. Sort the bars from largest to smallest, unless the categories have a natural order such as months. Use horizontal bars when the labels are long, such as product names."
             },
             {
               "type": "h",
@@ -2228,7 +2228,7 @@
             },
             {
               "type": "p",
-              "text": "A line connects points that come in order, so the eye reads direction. The café's monthly revenue of R2,344, R2,904 and R3,294 forms a rising line. With only three months, columns would also be fine. With 12 or 52 points, a line is clearly better. Never use a line for unordered categories like regions, because the line suggests that one region leads into the next."
+              "text": "A line connects points that come in order, so the eye reads direction. The café's monthly revenue of CU 2,344, CU 2,904 and CU 3,294 forms a rising line. With only three months, columns would also be fine. With 12 or 52 points, a line is clearly better. Never use a line for unordered categories like regions, because the line suggests that one region leads into the next."
             },
             {
               "type": "h",
@@ -2242,7 +2242,7 @@
               "type": "callout",
               "tone": "warning",
               "title": "Thirteen slices are not a pie chart",
-              "text": "The café sells thirteen products. A pie of units sold would have thirteen thin wedges with a legend nobody can follow. A sorted bar chart shows Cappuccino's 55 units against Rooibos latte's 23 immediately."
+              "text": "The café sells thirteen products. A pie of units sold would have thirteen thin wedges with a legend nobody can follow. A sorted bar chart shows Cappuccino's 55 units against Herbal tea latte's 23 immediately."
             },
             {
               "type": "h",
@@ -2324,15 +2324,15 @@
             },
             {
               "type": "p",
-              "text": "A bar's length stands for its value. If the axis starts above zero, the bars are chopped, and a small difference looks huge. Take the two top regions: Johannesburg R2,712 and Cape Town R2,579. Johannesburg's revenue is about 5% higher. If the axis starts at R2,500, Johannesburg's visible bar is 212 units tall and Cape Town's only 79, nearly three times as tall, for a difference of 5%."
+              "text": "A bar's length stands for its value. If the axis starts above zero, the bars are chopped, and a small difference looks huge. Take the two top regions: North region CU 2,712 and South region CU 2,579. North region's revenue is about 5% higher. If the axis starts at CU 2,500, North region's visible bar is 212 units tall and South region's only 79, nearly three times as tall, for a difference of 5%."
             },
             {
               "type": "table",
               "caption": "The same two bars, two axes",
               "headers": [
                 "Axis starts at",
-                "Johannesburg bar",
-                "Cape Town bar",
+                "North region bar",
+                "South region bar",
                 "Looks like"
               ],
               "rows": [
@@ -2362,7 +2362,7 @@
             },
             {
               "type": "p",
-              "text": "\"Revenue by region\" describes the chart. \"Johannesburg leads, but only by R133 over Cape Town\" tells the reader what to notice. A finding-style title does the first job of the analyst: it says what the data means. Add axis labels with units, such as rand, and a note of the data period."
+              "text": "\"Revenue by region\" describes the chart. \"North region leads, but only by CU 133 over South region\" tells the reader what to notice. A finding-style title does the first job of the analyst: it says what the data means. Add axis labels with units, such as currency units (CU), and a note of the data period."
             },
             {
               "type": "h",
@@ -2422,7 +2422,7 @@
               "type": "check",
               "id": "m07-l02-c2",
               "kind": "single",
-              "prompt": "Two regions have values of R2,500 and R2,700. A column chart starts its vertical axis at R2,400, making the columns look dramatically different. What is the concern?",
+              "prompt": "Two regions have values of CU 2,500 and CU 2,700. A column chart starts its vertical axis at CU 2,400, making the columns look dramatically different. What is the concern?",
               "options": [
                 "The chart has too few data labels",
                 "The regions should be alphabetised",
@@ -2499,11 +2499,11 @@
             {
               "type": "code",
               "label": "Café sales, January to March 2026",
-              "text": "Question: Which branch earned the most, and how is the business trending?\n\nAnswer: The four branches earned R8,542 from 110 orders, an average of R77.65 per order. Johannesburg earned the most, R2,712, narrowly ahead of Cape Town (R2,579) and Durban (R2,555). Gqeberha earned R696 from 12 orders. Monthly revenue rose from R2,344 in January to R2,904 in February and R3,294 in March.\n\nSupporting: Coffee brought in 39.3% of revenue. Cappuccino was the best seller with 55 units.\n\nCaveats: 5 blank rows and 9 repeated orders were removed, and region spellings were standardised. The data covers three months only.\n\nNext step: Ask the Gqeberha manager what explains its low order count before the next review."
+              "text": "Question: Which branch earned the most, and how is the business trending?\n\nAnswer: The four branches earned CU 8,542 from 110 orders, an average of CU 77.65 per order. North region earned the most, CU 2,712, narrowly ahead of South region (CU 2,579) and East region (CU 2,555). West region earned CU 696 from 12 orders. Monthly revenue rose from CU 2,344 in January to CU 2,904 in February and CU 3,294 in March.\n\nSupporting: Coffee brought in 39.3% of revenue. Cappuccino was the best seller with 55 units.\n\nCaveats: 5 blank rows and 9 repeated orders were removed, and region spellings were standardised. The data covers three months only.\n\nNext step: Ask the West region manager what explains its low order count before the next review."
             },
             {
               "type": "p",
-              "text": "Notice what that report does not do. It does not describe every step you took, and it does not bury the answer under a method section. It also does not claim a reason for Gqeberha's result, because the file does not contain one."
+              "text": "Notice what that report does not do. It does not describe every step you took, and it does not bury the answer under a method section. It also does not claim a reason for West region's result, because the file does not contain one."
             },
             {
               "type": "callout",
@@ -2587,9 +2587,9 @@
               "type": "list",
               "ordered": false,
               "items": [
-                "**Reconcile.** Do the parts add up to the whole? The four region totals (R2,712, R2,579, R2,555 and R696) must sum to R8,542, and the four category totals must reach the same figure.",
-                "**Cross-check with a second method.** If a PivotTable says Johannesburg earned R2,712, a SUMIF should say so too. If they disagree, one of them is wrong.",
-                "**Sanity-check the size.** Is the average order R77.65? Check against the smallest and largest orders (R26 and R275). An average of R700 would be impossible.",
+                "**Reconcile.** Do the parts add up to the whole? The four region totals (CU 2,712, CU 2,579, CU 2,555 and CU 696) must sum to CU 8,542, and the four category totals must reach the same figure.",
+                "**Cross-check with a second method.** If a PivotTable says North region earned CU 2,712, a SUMIF should say so too. If they disagree, one of them is wrong.",
+                "**Sanity-check the size.** Is the average order CU 77.65? Check against the smallest and largest orders (CU 26 and CU 275). An average of CU 700 would be impossible.",
                 "**Retrace the cleaning.** Confirm your counts: 124 rows became 119 after blanks and 110 after repeats."
               ]
             },
@@ -2658,7 +2658,7 @@
               "title": "Reconcile your own analysis",
               "intro": "Use your café Summary sheet.",
               "tasks": [
-                "Add up the four region totals and the four category totals and confirm both equal R8,542.",
+                "Add up the four region totals and the four category totals and confirm both equal CU 8,542.",
                 "Recalculate one region total by SUMIF and compare it with your PivotTable.",
                 "Write a three-line check log and give your file a name that includes a date and version."
               ],
@@ -2686,7 +2686,7 @@
               "type": "check",
               "id": "m08-l02-c2",
               "kind": "single",
-              "prompt": "Your PivotTable reports R8,542 in revenue, but your independent SUMIF check returns R8,392. What should you do before sending the report?",
+              "prompt": "Your PivotTable reports CU 8,542 in revenue, but your independent SUMIF check returns CU 8,392. What should you do before sending the report?",
               "options": [
                 "Choose the higher figure because PivotTables are always correct",
                 "Average the two figures and report the midpoint",
@@ -2746,7 +2746,7 @@
                 [
                   "KPI cells",
                   "Show a key number big and clear",
-                  "Total revenue R8,542; 110 orders; average order R77.65"
+                  "Total revenue CU 8,542; 110 orders; average order CU 77.65"
                 ],
                 [
                   "Linked charts",
@@ -2756,7 +2756,7 @@
                 [
                   "Selector",
                   "Let the viewer choose a region or period",
-                  "A drop-down to pick Durban"
+                  "A drop-down to pick East region"
                 ],
                 [
                   "Notes",
@@ -2890,7 +2890,7 @@
             },
             {
               "type": "p",
-              "text": "Format each KPI cell with a large font and a currency or number format, and put a small label above it. Locking the ranges and checking the answers against what you know to be true, R8,542 and 110, is what makes them trustworthy."
+              "text": "Format each KPI cell with a large font and a currency or number format, and put a small label above it. Locking the ranges and checking the answers against what you know to be true, CU 8,542 and 110, is what makes them trustworthy."
             },
             {
               "type": "h",
@@ -2917,21 +2917,21 @@
               "rows": [
                 [
                   "All",
-                  "R8,542",
+                  "CU 8,542",
                   "110",
-                  "R77.65"
+                  "CU 77.65"
                 ],
                 [
-                  "Durban",
-                  "R2,555",
+                  "East region",
+                  "CU 2,555",
                   "30",
-                  "R85.17"
+                  "CU 85.17"
                 ],
                 [
-                  "Johannesburg",
-                  "R2,712",
+                  "North region",
+                  "CU 2,712",
                   "35",
-                  "R77.49"
+                  "CU 77.49"
                 ]
               ]
             },
@@ -2971,8 +2971,8 @@
               "title": "Build a mini dashboard",
               "intro": "Use your cleaned café data.",
               "tasks": [
-                "Create a Dashboard sheet with KPI cells for total revenue, orders and average order, and confirm they show R8,542, 110 and R77.65.",
-                "Add a region drop-down and the revenue formula with an All option, and test it for Durban.",
+                "Create a Dashboard sheet with KPI cells for total revenue, orders and average order, and confirm they show CU 8,542, 110 and CU 77.65.",
+                "Add a region drop-down and the revenue formula with an All option, and test it for East region.",
                 "Add one chart of revenue by month and check that its title states the finding."
               ],
               "reflection": "Which KPI would you remove first if the dashboard felt crowded?"
@@ -3095,13 +3095,13 @@
                 ],
                 [
                   "Total revenue",
-                  "R8,542"
+                  "CU 8,542"
                 ]
               ]
             },
             {
               "type": "p",
-              "text": "If your total is R9,152, you added the repeated orders. If a region total looks low, check for trailing spaces in Region. If a region appears several times in a PivotTable, the standardising step is incomplete."
+              "text": "If your total is CU 9,152, you added the repeated orders. If a region total looks low, check for trailing spaces in Region. If a region appears several times in a PivotTable, the standardising step is incomplete."
             },
             {
               "type": "callout",
@@ -3113,7 +3113,7 @@
               "type": "callout",
               "tone": "example",
               "title": "What a stubborn mismatch looks like",
-              "text": "A learner's Johannesburg total shows R2,498 instead of R2,712 after removing duplicates. Everything else seems fine. The cause is the stray spaces: some Johannesburg rows have a space before or after the name, and the SUMIF skips them. TRIM, then recalculate."
+              "text": "A learner's North region total shows CU 2,498 instead of CU 2,712 after removing duplicates. Everything else seems fine. The cause is the stray spaces: some North region rows have a space before or after the name, and the SUMIF skips them. TRIM, then recalculate."
             },
             {
               "type": "h",
@@ -3121,7 +3121,7 @@
             },
             {
               "type": "p",
-              "text": "Make a column chart of revenue by region, with the axis starting at zero and a title that states the finding: \"Johannesburg leads Cape Town by only R133 across three months\". Then write the first lines of your report, answer first. You have done the full job."
+              "text": "Make a column chart of revenue by region, with the axis starting at zero and a title that states the finding: \"North region leads South region by only CU 133 across three months\". Then write the first lines of your report, answer first. You have done the full job."
             },
             {
               "type": "exercise",
@@ -3138,7 +3138,7 @@
               "type": "check",
               "id": "m10-l01-c1",
               "kind": "single",
-              "prompt": "You remove blank rows and duplicates from the practice file and calculate total revenue. You get R9,152. What most likely happened?",
+              "prompt": "You remove blank rows and duplicates from the practice file and calculate total revenue. You get CU 9,152. What most likely happened?",
               "options": [
                 "The repeated orders were still in the data",
                 "The blank rows were counted twice",
@@ -3148,23 +3148,23 @@
               "correct": [
                 0
               ],
-              "explain": "R9,152 is the total of all 119 non-blank rows, including the nine repeated orders. The correct cleaned total is R8,542."
+              "explain": "CU 9,152 is the total of all 119 non-blank rows, including the nine repeated orders. The correct cleaned total is CU 8,542."
             },
             {
               "type": "check",
               "id": "m10-l01-c2",
               "kind": "single",
-              "prompt": "Your cleaning log shows 119 rows after removing blanks, but the revenue total is still R9,152. What step was most likely missed?",
+              "prompt": "Your cleaning log shows 119 rows after removing blanks, but the revenue total is still CU 9,152. What step was most likely missed?",
               "options": [
                 "Removing the nine duplicate OrderID occurrences",
-                "Changing the currency display to rand",
+                "Changing the currency display to currency units (CU)",
                 "Sorting the Region column alphabetically",
                 "Adding a chart of revenue by month"
               ],
               "correct": [
                 0
               ],
-              "explain": "R9,152 is the total before duplicate orders are removed. The cleaned dataset should contain 110 unique orders and total R8,542, so the duplicate-removal step was missed."
+              "explain": "CU 9,152 is the total before duplicate orders are removed. The cleaned dataset should contain 110 unique orders and total CU 8,542, so the duplicate-removal step was missed."
             }
           ]
         },
@@ -3194,22 +3194,22 @@
                 [
                   "2",
                   "Total revenue",
-                  "R8,542.00"
+                  "CU 8,542.00"
                 ],
                 [
                   "3",
                   "Top region by revenue",
-                  "Johannesburg"
+                  "North region"
                 ],
                 [
                   "4",
                   "That region's revenue",
-                  "R2,712.00"
+                  "CU 2,712.00"
                 ],
                 [
                   "5",
                   "Average order value",
-                  "R77.65"
+                  "CU 77.65"
                 ],
                 [
                   "6",
@@ -3235,11 +3235,11 @@
             {
               "type": "code",
               "label": "Formulas used (clean data in rows 2 to 111, Revenue in I)",
-              "text": "1  =COUNTA(A2:A111)\n2  =SUM(I2:I111)\n3  PivotTable: Region in rows, Sum of Revenue in values, sorted\n4  =SUMIF(C2:C111,\"Johannesburg\",I2:I111)\n5  =AVERAGE(I2:I111)   or   =SUM(I2:I111)/COUNTA(A2:A111)\n6  PivotTable: Product in rows, Sum of Quantity, sorted\n7  =COUNTIFS(E2:E111,\"Coffee\",B2:B111,\">=\"&DATE(2026,2,1),B2:B111,\"<\"&DATE(2026,3,1))\n8  =SUMIF(E2:E111,\"Bakery\",I2:I111)/SUM(I2:I111)"
+              "text": "1  =COUNTA(A2:A111)\n2  =SUM(I2:I111)\n3  PivotTable: Region in rows, Sum of Revenue in values, sorted\n4  =SUMIF(C2:C111,\"North region\",I2:I111)\n5  =AVERAGE(I2:I111)   or   =SUM(I2:I111)/COUNTA(A2:A111)\n6  PivotTable: Product in rows, Sum of Quantity, sorted\n7  =COUNTIFS(E2:E111,\"Coffee\",B2:B111,\">=\"&DATE(2026,2,1),B2:B111,\"<\"&DATE(2026,3,1))\n8  =SUMIF(E2:E111,\"Bakery\",I2:I111)/SUM(I2:I111)"
             },
             {
               "type": "p",
-              "text": "Question 5 uses the full average, 77.6545..., shown as R77.65. Question 8 returns 0.1566, which is 15.7% when shown to one decimal place. Round at the end only, never in the middle of a calculation."
+              "text": "Question 5 uses the full average, 77.6545..., shown as CU 77.65. Question 8 returns 0.1566, which is 15.7% when shown to one decimal place. Round at the end only, never in the middle of a calculation."
             },
             {
               "type": "h",
@@ -3247,7 +3247,7 @@
             },
             {
               "type": "p",
-              "text": "Best-selling by units is not the same as best-selling by revenue. Cappuccino leads on both here, with 55 units and R1,980. But second place differs: Rooibos latte is next by units with 23, while Chicken wrap is next by revenue with R884. Read the question: \"best-selling\" in the practical is measured in units."
+              "text": "Best-selling by units is not the same as best-selling by revenue. Cappuccino leads on both here, with 55 units and CU 1,980. But second place differs: Herbal tea latte is next by units with 23, while Chicken wrap is next by revenue with CU 884. Read the question: \"best-selling\" in the practical is measured in units."
             },
             {
               "type": "p",
@@ -3387,7 +3387,7 @@
               "type": "callout",
               "tone": "warning",
               "title": "Your answers must be your own numbers",
-              "text": "The practice file's answers, such as R8,542 and Johannesburg, are for practice only. Your assessment dataset is different. Do not enter practice-file answers, and do not guess. Calculate from the file you downloaded."
+              "text": "The practice file's answers, such as CU 8,542 and North region, are for practice only. Your assessment dataset is different. Do not enter practice-file answers, and do not guess. Calculate from the file you downloaded."
             },
             {
               "type": "callout",
