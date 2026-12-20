@@ -497,7 +497,7 @@ export const questions: ExamQuestion[] = [
   {
     "id": "data-32",
     "module": "m01",
-    "kind": "scenario",
+    "kind": "single",
     "prompt": "A clinic administrator is asked to report the average waiting time, but the file contains patient names, phone numbers, appointment dates and waiting minutes. What should she do before sharing the analysis?",
     "options": [
       "Send the full file to everyone who requested the average",
