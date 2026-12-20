@@ -974,7 +974,7 @@ export const questions: ExamQuestion[] = [
     "id": "wp-61",
     "module": "m08",
     "kind": "scenario",
-    "prompt": "A municipal administrator is interrupted by applicants phoning about their application status, and status is held on a paper register and private spreadsheets. Which combination best addresses the problem?",
+    "prompt": "A regional service-office administrator is interrupted by applicants phoning about their application status, and status is held on a paper register and private spreadsheets. Which combination best addresses the problem?",
     "options": [
       "Switch off the office phone for the week",
       "Ask applicants to email so that nobody has to reply",
