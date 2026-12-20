@@ -277,6 +277,19 @@ for (const slug of slugs) {
     }
   });
 
+  await test("formative checks have distinct prompts, unique options and useful explanatory feedback", () => {
+    const prompts = new Set<string>();
+    for (const module of course.modules) for (const lesson of module.lessons) {
+      for (const check of lesson.blocks.filter((block: any) => block.type === "check")) {
+        const prompt = norm(check.prompt);
+        assert.ok(!prompts.has(prompt), `duplicate formative prompt: ${check.id}`);
+        prompts.add(prompt);
+        assert.equal(new Set(check.options.map(norm)).size, check.options.length, `${check.id} options must be distinct`);
+        assert.ok(words(check.explain) >= 20, `${check.id} needs at least 20 words of explanatory feedback`);
+      }
+    }
+  });
+
   await test("every module has at least one practical exercise", () => {
     for (const m of course.modules) {
       const n = m.lessons.flatMap((l: any) => l.blocks).filter((b: any) => b.type === "exercise").length;
