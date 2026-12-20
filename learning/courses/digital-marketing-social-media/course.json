@@ -214,21 +214,23 @@
               "correct": [
                 1
               ],
-              "explain": "Audience, desired action and measurement are strategic choices. A scheduled video is one tactic that should follow from them."
+              "explain": "Audience, desired action and measurement are strategic choices. Scheduling a particular video is a tactic, and it should follow from the strategy rather than replace it."
             },
             {
               "type": "check",
               "id": "m01-l01-c2",
-              "kind": "truefalse",
-              "prompt": "True or false: a customer journey always moves in a straight line from awareness to loyalty.",
+              "kind": "single",
+              "prompt": "A bakery notices that customers often revisit its menu page before sending an enquiry. What should the marketer conclude about the customer journey?",
               "options": [
-                "True",
-                "False"
+                "Every customer follows the same fixed sequence",
+                "Some customers compare information or return to earlier stages before acting",
+                "The menu page should be removed",
+                "A revisit proves the customer has already purchased"
               ],
               "correct": [
-                1
+                3
               ],
-              "explain": "Real customers skip stages, loop back and compare options. The journey is a planning model, not a fixed path."
+              "explain": "Customer journeys are useful planning models, not fixed sequences. Revisits and comparisons are normal, so content should help people evaluate choices at each stage."
             }
           ]
         },
