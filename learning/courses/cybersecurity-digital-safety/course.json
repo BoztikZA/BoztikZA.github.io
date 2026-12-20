@@ -3258,6 +3258,24 @@
               "text": "Security is a habit, not a project. Set a reminder for every six months to repeat a short version of the assessment: new accounts, retired devices, a test restore, a look at what has changed in your life. People change jobs, buy phones and start businesses, and each one changes what needs protecting."
             },
             {
+              "type": "h",
+              "text": "Choosing the right reporting route"
+            },
+            {
+              "type": "p",
+              "text": "Reporting routes and legal duties differ by country. If money, card details or banking access may be exposed, contact your bank or payment provider immediately using a trusted number from its official app, card or website. For suspected fraud, identity theft or cybercrime, use the channel provided by your local police or national cybercrime authority. Preserve evidence and keep any report reference."
+            },
+            {
+              "type": "p",
+              "text": "If an organisation's personal information is compromised, notify its security or privacy contact. Its privacy lead or Data Protection Officer should assess the breach-notification rules in the jurisdictions where it operates. Local law may require notifying a regulator and affected individuals. A police report does not replace the organisation's separate notification duties."
+            },
+            {
+              "type": "callout",
+              "tone": "key",
+              "title": "Use the route that matches the incident",
+              "text": "Payment exposure: contact the bank or provider immediately. Suspected crime: report it to local police or the national cybercrime authority. Organisational breach: alert the security or privacy contact so notification duties can be assessed. These routes may run in parallel."
+            },
+            {
               "type": "exercise",
               "title": "Write your incident card",
               "intro": "Prepare now so you are not working it out in a panic. Keep the finished card somewhere safe that does not depend on your phone.",
@@ -3357,16 +3375,16 @@
       "description": "Plain-language guidance on passwords, multifactor authentication, software updates and phishing."
     },
     {
-      "title": "Protection of Personal Information Act (POPIA)",
-      "provider": "Information Regulator South Africa",
-      "url": "https://inforegulator.org.za/popia/",
-      "description": "South Africa's official information and guidance on personal-information protection and POPIA."
-    },
-    {
       "title": "Cybersecurity Basics",
       "provider": "National Institute of Standards and Technology (NIST)",
       "url": "https://www.nist.gov/itl/smallbusinesscyber/cybersecurity-basics",
       "description": "Practical small-business security actions covering strong passphrases, multi-factor authentication, backups, software updates and phishing awareness."
+    },
+    {
+      "title": "Have I Been Pwned",
+      "provider": "Have I Been Pwned",
+      "url": "https://haveibeenpwned.com/",
+      "description": "A public service for checking whether an email address appears in known data breaches; use it to understand exposure and never enter an account password."
     }
   ]
 }
