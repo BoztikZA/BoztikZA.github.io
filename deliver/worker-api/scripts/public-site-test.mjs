@@ -91,6 +91,14 @@ test("Site-wide navigation labels the Guides library separately from the Learnin
   }
 });
 
+test("Image resolution guide distinguishes image PPI from printer DPI", () => {
+  const page = read("guide-image-resolution-dpi.html");
+  assert.match(page, /PPI and DPI are related, but they are not interchangeable/);
+  assert.match(page, /DPI<\/dfn> \(dots per inch\) describes how many dots of ink a printer lays down/);
+  assert.doesNotMatch(page, /For editing purposes you can treat them as the same thing/i);
+  assert.ok(page.includes("helpx.adobe.com/photoshop/desktop/crop-resize-transform/resize-adjust-resolution/printed-image-resolution.html"));
+});
+
 test("Guide library reading times match the corresponding article metadata", () => {
   const library = read("guides.html");
   const cards = library.split('<li class="gh-card').slice(1).map((part) => part.split("</li>")[0]);
