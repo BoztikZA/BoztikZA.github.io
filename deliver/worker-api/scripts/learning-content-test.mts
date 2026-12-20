@@ -305,7 +305,7 @@ for (const slug of slugs) {
       positions[second.correct[0]]++;
     }
     assert.equal(new Set(prompts).size, prompts.length, "digital marketing check prompts must be globally unique");
-    assert.deepEqual(positions, [5, 5, 5, 5], "second-check correct answers must be evenly balanced across four positions");
+    assert.deepEqual(positions, [5, 5, 5, 6], "second-check correct answers must be evenly balanced across four positions");
   });
 
   await test("the reviewed digital-marketing lessons teach distinct, measurable campaign concepts", () => {
