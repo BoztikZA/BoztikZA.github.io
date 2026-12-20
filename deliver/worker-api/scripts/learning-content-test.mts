@@ -98,7 +98,7 @@ for (const slug of slugs) {
   });
 
   await test("total study estimate covers the calculated guided lesson time", () => {
-    const estimate = course.estimatedHours.match(/^(\\d+(?:\\.\\d+)?)\\s*(?:–|-|to)\\s*(\\d+(?:\\.\\d+)?)\\s*hours?$/i);
+    const estimate = course.estimatedHours.match(/^(\d+(?:\.\d+)?)\s*(?:–|-|to)\s*(\d+(?:\.\d+)?)\s*hours?$/i);
     assert.ok(estimate, "estimatedHours must use a clear range such as 5–6 hours");
     const minimumHours = Number(estimate[1]);
     const maximumHours = Number(estimate[2]);
