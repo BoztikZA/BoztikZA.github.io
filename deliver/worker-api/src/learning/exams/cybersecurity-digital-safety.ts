@@ -483,7 +483,6 @@ export const questions: ExamQuestion[] = [
     ],
     "explain": "Evidence helps the people who can act, such as banks and investigators. Deleting it removes information that could help recover money or stop the criminal."
   },
-,
   {
     "id": "sec-31",
     "module": "m01",
