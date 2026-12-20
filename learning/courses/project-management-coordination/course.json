@@ -76,11 +76,11 @@
     ],
     "criterionEvidence": [
       "Provide a scope statement, measurable outcomes, acceptance criteria, assumptions and exclusions that prevent the project boundary being interpreted differently.",
-      "Show a sequenced schedule with dependencies, estimates, milestones, owners and cost assumptions; explain any important variance or dependency.",
+      "Show the work breakdown structure, three-point duration estimates, dependency links and milestone dates. Include the critical-path calculation, identify the longest dependent sequence and its total duration, show available float and the visible buffer, and reconcile the schedule and cost assumptions to the approved baseline.",
       "Include a responsibility or decision-rights matrix showing who performs, approves, advises and receives updates.",
       "Show a risk register with causes, events, impacts, owners, triggers and practical responses.",
-      "Include a progress report comparing planned and actual work, explaining variance and identifying decisions required and action owners.",
-      "Provide closure evidence, outstanding items, outcome review and lessons with follow-up actions for future projects."
+      "Provide the progress report with baseline and actual work for the reporting period, plus planned value (PV), earned value (EV) and actual cost (AC). Show the calculations for cost variance (CV), schedule variance (SV), cost performance index (CPI), schedule performance index (SPI) and estimate at completion (EAC); reconcile the figures to source records and state the decisions, actions and owners required.",
+      "Provide closure evidence comparing baseline and actual dates, costs and scope; explain material schedule and budget variances, approved changes, outstanding items and acceptance status. Include the outcome review, lessons learned and specific follow-up actions with owners."
     ]
   },
   "modules": [
