@@ -677,7 +677,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A tutor and a spreadsheet",
-              "text": "Sipho tutors maths after school and tracks which learners have paid. He asks an assistant for a spreadsheet formula that flags anyone who owes more than R500. The formula it gives looks sensible. He tests it on five invented rows, one of which he knows should be flagged, before trusting it with real learners. The formula had one wrong bracket. Testing caught it in two minutes."
+              "text": "Alex tutors maths after school and tracks which learners have paid. He asks an assistant for a spreadsheet formula that flags anyone who owes more than CU 500. The formula it gives looks sensible. He tests it on five invented rows, one of which he knows should be flagged, before trusting it with real learners. The formula had one wrong bracket. Testing caught it in two minutes."
             },
             {
               "type": "h",
@@ -685,7 +685,7 @@
             },
             {
               "type": "p",
-              "text": "Because the system works from patterns, it is strongest where patterns are rich and forgiving. Many different emails are acceptable, so drafting one is easy. There is only one right answer to what R4 850 less 12 percent equals, so loose pattern-matching is risky. Pictures work the same way. The tool knows what a bakery counter usually looks like, but it does not count the loaves."
+              "text": "Because the system works from patterns, it is strongest where patterns are rich and forgiving. Many different emails are acceptable, so drafting one is easy. There is only one right answer to what CU 4 850 less 12 percent equals, so loose pattern-matching is risky. Pictures work the same way. The tool knows what a bakery counter usually looks like, but it does not count the loaves."
             },
             {
               "type": "callout",
@@ -911,7 +911,7 @@
                 [
                   "Constraints",
                   "What must or must not appear?",
-                  "Under 50 words, friendly, no exclamation marks, include the R65 price"
+                  "Under 50 words, friendly, no exclamation marks, include the CU 65 price"
                 ],
                 [
                   "Examples",
@@ -1252,7 +1252,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A tax threshold",
-              "text": "Lindiwe is a freelancer asking about the income level at which she must register for a tax. An assistant gives a clear-sounding figure. Tax thresholds change and differ by country, and the assistant may be using old information. She uses the answer only to learn the terms, then finds the current figure on the revenue authority's own website and quotes that."
+              "text": "Maya is a freelancer asking about the income level at which she must register for a tax. An assistant gives a clear-sounding figure. Tax thresholds change and differ by country, and the assistant may be using old information. She uses the answer only to learn the terms, then finds the current figure on the revenue authority's own website and quotes that."
             },
             {
               "type": "h",
@@ -1589,7 +1589,7 @@
               "type": "callout",
               "tone": "example",
               "title": "After a day of power or internet disruption",
-              "text": "Zanele, a freelance bookkeeper, has twenty-two unread emails and two hours of power left on her laptop. She pastes the subject lines, finds three that need replies today, and writes three sets of bullets. Ten minutes later three short, courteous replies are ready for her to read, adjust and send."
+              "text": "Taylor, a freelance bookkeeper, has twenty-two unread emails and two hours of power left on her laptop. She pastes the subject lines, finds three that need replies today, and writes three sets of bullets. Ten minutes later three short, courteous replies are ready for her to read, adjust and send."
             },
             {
               "type": "table",
@@ -1826,7 +1826,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Learning spreadsheets",
-              "text": "Kagiso wants to use spreadsheets for his side-hustle stock list. He asks for a four-week plan at thirty minutes a day. He follows it, asks the assistant to quiz him on formulas, and checks anything unfamiliar in the spreadsheet program's own help pages. After a month he can build the sheet himself."
+              "text": "Casey wants to use spreadsheets for his side-hustle stock list. He asks for a four-week plan at thirty minutes a day. He follows it, asks the assistant to quiz him on formulas, and checks anything unfamiliar in the spreadsheet program's own help pages. After a month he can build the sheet himself."
             },
             {
               "type": "check",
@@ -1895,7 +1895,7 @@
             {
               "type": "code",
               "label": "Facts-and-voice sheet (example: a bakery)",
-              "text": "Business: Lekker Loaf, small home bakery in Bloemfontein.\nHours: Tue to Sat, 07:00 to 14:00. Closed Sunday and Monday.\nOrders: custom cakes need 5 days notice and a 50% deposit.\nDelivery: within 10 km, R60. Otherwise collection only.\nAllergens: we use wheat, eggs, milk and nuts in the same kitchen. Never state that anything is allergen-free.\nVoice: warm, brief, first names, no exclamation marks, English with the odd Afrikaans word."
+              "text": "Business: Lekker Loaf, small home bakery in Bloemfontein.\nHours: Tue to Sat, 07:00 to 14:00. Closed Sunday and Monday.\nOrders: custom cakes need 5 days notice and a 50% deposit.\nDelivery: within 10 km, CU 60. Otherwise collection only.\nAllergens: we use wheat, eggs, milk and nuts in the same kitchen. Never state that anything is allergen-free.\nVoice: warm, brief, first names, no exclamation marks, English with the odd Afrikaans word."
             },
             {
               "type": "p",
@@ -2010,7 +2010,7 @@
             {
               "type": "code",
               "label": "Product description prompt",
-              "text": "Write two short product descriptions (under 60 words each) for a hand-poured soy candle, 200 g, burns about 40 hours, scents: lavender and rooibos, R145, made in Pietermaritzburg. For gift buyers. Use only the facts I gave you. Do not claim health benefits or use the word 'eco-friendly'."
+              "text": "Write two short product descriptions (under 60 words each) for a hand-poured soy candle, 200 g, burns about 40 hours, scents: lavender and chamomile, CU 145, made in a small workshop. For gift buyers. Use only the facts I gave you. Do not claim health benefits or use the word 'eco-friendly'."
             },
             {
               "type": "table",
@@ -2071,7 +2071,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A tutor's post",
-              "text": "Naledi tutors maths for Grade 8 and 9. Her first draft promised 'guaranteed distinctions'. She removed it. Her final post said what she does: weekly small-group sessions, past-paper practice, and a short progress note to parents each month."
+              "text": "Jordan tutors maths for Grade 8 and 9. Her first draft promised 'guaranteed distinctions'. She removed it. Her final post said what she does: weekly small-group sessions, past-paper practice, and a short progress note to parents each month."
             },
             {
               "type": "check",
@@ -2123,7 +2123,7 @@
             {
               "type": "code",
               "label": "Quote structure prompt",
-              "text": "I am a freelance photographer. Draft a one-page quote for a 4-hour family shoot. Use these details only: R2 800 for the session, 30 edited images delivered online within 14 days, R400 extra for a printed album, 50% deposit to secure the date, balance due on the day. Include a short friendly introduction, a clear list of what is included and not included, and a line asking the client to reply to confirm. Do not add terms I have not listed."
+              "text": "I am a freelance photographer. Draft a one-page quote for a 4-hour family shoot. Use these details only: CU 2 800 for the session, 30 edited images delivered online within 14 days, CU 400 extra for a printed album, 50% deposit to secure the date, balance due on the day. Include a short friendly introduction, a clear list of what is included and not included, and a line asking the client to reply to confirm. Do not add terms I have not listed."
             },
             {
               "type": "p",
@@ -2639,7 +2639,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Swap the details, keep the task",
-              "text": "A bookkeeper wants help wording a payment reminder. Instead of pasting the client's invoice, she writes: 'Client A, invoice for R12 400, 30 days overdue, regular customer, polite but firm.' She gets a good draft, then adds the real name and amount herself. The assistant never saw either."
+              "text": "A bookkeeper wants help wording a payment reminder. Instead of pasting the client's invoice, she writes: 'Client A, invoice for CU 12 400, 30 days overdue, regular customer, polite but firm.' She gets a good draft, then adds the real name and amount herself. The assistant never saw either."
             },
             {
               "type": "h",
@@ -2686,7 +2686,7 @@
               "title": "Clean up a risky prompt",
               "intro": "Paper or screen. No AI tool is needed.",
               "tasks": [
-                "Take this prompt: 'Write a letter to Mrs Dlamini, ID 7203150123083, at 14 Protea Road, telling her that her account 4012 3456 is R3 200 overdue.' Rewrite it so no private detail remains.",
+                "Take this prompt: 'Write a letter to Customer A, account reference TEST-4012, at [MAILING ADDRESS], telling them that invoice TEST-8841 for CU 3,200 is overdue.' Rewrite it so no identifying detail remains.",
                 "List what you would now add back by hand, after you have the draft.",
                 "Look at your last three prompts to any AI tool. Mark anything you would remove if you did them again.",
                 "Find the privacy or data-use settings in one tool you use, and note what they say about your conversations."
@@ -2852,7 +2852,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Two ways to hand in the same report",
-              "text": "Thabo drafts a report, uses an assistant to tidy his grammar, and checks every fact. His manager has said light editing help is fine, so he sends it as is. Lerato asks the assistant to write the whole report from scratch, does not read it closely, and sends it with an invented statistic inside. Both used AI. Only one was responsible for the result."
+              "text": "Chris drafts a report, uses an assistant to tidy his grammar, and checks every fact. His manager has said light editing help is fine, so he sends it as is. Priya asks the assistant to write the whole report from scratch, does not read it closely, and sends it with an invented statistic inside. Both used AI. Only one was responsible for the result."
             },
             {
               "type": "callout",
@@ -3014,7 +3014,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A tutor's weekly parent update",
-              "text": "Naledi tutors six learners. Her old routine: remember how each session went, write a message to each parent, find the homework page, send on WhatsApp. It took about 90 minutes on Sunday. Her workflow: she types three rough bullets per learner (the human step, because only she knows how the session went). The assistant turns each set into a warm, short message in a fixed format (the AI step). She reads each one, corrects anything wrong and adds a personal line (the review step), then sends them herself (the human step). Her step list is now one page, and she knows exactly where a mistake could creep in."
+              "text": "Jordan tutors six learners. Her old routine: remember how each session went, write a message to each parent, find the homework page, send on WhatsApp. It took about 90 minutes on Sunday. Her workflow: she types three rough bullets per learner (the human step, because only she knows how the session went). The assistant turns each set into a warm, short message in a fixed format (the AI step). She reads each one, corrects anything wrong and adds a personal line (the review step), then sends them herself (the human step). Her step list is now one page, and she knows exactly where a mistake could creep in."
             },
             {
               "type": "callout",
