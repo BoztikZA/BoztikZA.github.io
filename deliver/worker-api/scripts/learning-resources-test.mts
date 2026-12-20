@@ -24,6 +24,13 @@ const relatedResources: Record<string, string[]> = {
   "build-your-first-pivottable": ["clean-spreadsheet-data"],
   "add-online-course-certificates-to-your-cv": ["clean-spreadsheet-data", "build-your-first-pivottable"],
 };
+const practicalExamples: Record<string, string> = {
+  "write-better-ai-prompts": "Worked example: turn source notes into a checked summary",
+  "spot-and-report-phishing": "Worked example: assess an urgent account message",
+  "clean-spreadsheet-data": "Worked example: clean five sales records without deleting valid orders",
+  "build-your-first-pivottable": "Worked example: summarise the practice sales data by branch",
+  "add-online-course-certificates-to-your-cv": "Worked example: turn a course into an honest CV entry",
+};
 const slugs = new Set<string>();
 assert.ok(LEARNING_RESOURCES.length >= 4, "publish a useful initial resource library");
 
@@ -50,6 +57,10 @@ for (const resource of LEARNING_RESOURCES) {
   assert.ok(!page.includes("Boztik Learning Editorial Team"), `${resource.slug}: unsupported editorial-team attribution must not appear`);
   assert.ok(page.includes('/js/pageview.js?v=4'), `${resource.slug}: first-party page counting is not enabled`);
   assert.ok(page.includes(`<h1>${resource.title}</h1>`), `${resource.slug}: visible H1 is missing`);
+  assert.ok(page.includes("<h2>" + practicalExamples[resource.slug] + "</h2>"), resource.slug + ": practical worked example is missing");
+  assert.ok(page.includes("<h3>Practice it yourself</h3>"), resource.slug + ": learner practice task is missing");
+  assert.ok(page.includes("<h3>Check your answer</h3>"), resource.slug + ": answer check is missing");
+  assert.ok(page.includes("6 min read · Published"), resource.slug + ": reading time is not updated");
   assert.ok(!/name="robots" content="noindex/i.test(page), `${resource.slug}: public article must be indexable`);
   assert.ok(hub.includes(`/learning/resources/${resource.slug}/`), `${resource.slug}: resource hub link is missing`);
   for (const relatedSlug of relatedResources[resource.slug] ?? []) {
