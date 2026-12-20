@@ -258,8 +258,8 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "Sipho's chain reaction",
-              "text": "Sipho used one password for a small online forum and for his email. The forum was leaked. Someone tried that password on his email, and it worked. From there they reset his cloud storage password, found a scan of his ID, and messaged his brother asking for 'a quick loan'. Sipho had no savings worth stealing. The damage still cost him weeks."
+              "title": "Alex's chain reaction",
+              "text": "Alex used one password for a small online forum and for his email. The forum was leaked. Someone tried that password on his email, and it worked. From there they reset his cloud storage password, found a scan of his ID, and messaged his brother asking for 'a quick loan'. Alex had no savings worth stealing. The damage still cost him weeks."
             },
             {
               "type": "p",
@@ -618,7 +618,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The breach email",
-              "text": "Lindiwe receives a message: 'We detected a security incident. Click here to reset your password within 24 hours.' She stops, opens the company's app on her own and finds the same notice in her account. The email was real, but she never had to trust the link. A fake breach notice is a common scam, so always reach the company through its official app or an address you type yourself."
+              "text": "Maya receives a message: 'We detected a security incident. Click here to reset your password within 24 hours.' She stops, opens the company's app on her own and finds the same notice in her account. The email was real, but she never had to trust the link. A fake breach notice is a common scam, so always reach the company through its official app or an address you type yourself."
             },
             {
               "type": "steps",
@@ -920,7 +920,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The dropped phone",
-              "text": "Naledi's phone falls into a river on a weekend away. Her authenticator app is on it. Because she printed her recovery codes after setting up MFA, she signs in to her email from her partner's laptop, moves her authenticator to a new phone and carries on. Without the codes she would have spent days proving her identity to each service."
+              "text": "Jordan's phone falls into a river on a weekend away. Her authenticator app is on it. Because she printed her recovery codes after setting up MFA, she signs in to her email from her partner's laptop, moves her authenticator to a new phone and carries on. Without the codes she would have spent days proving her identity to each service."
             },
             {
               "type": "steps",
@@ -1634,7 +1634,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The sponsored search result",
-              "text": "Zanele needs her electricity vendor's website and types the name into a search engine. The first result carries a small 'Sponsored' label and looks right, with a padlock. It is a copy that collects her card details. The real site was one line lower. She now types the address once and saves it as a bookmark."
+              "text": "Taylor needs her electricity vendor's website and types the name into a search engine. The first result carries a small 'Sponsored' label and looks right, with a padlock. It is a copy that collects her card details. The real site was one line lower. She now types the address once and saves it as a bookmark."
             },
             {
               "type": "p",
@@ -1826,7 +1826,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The grandmother and the siren",
-              "text": "Mrs Dlamini is shown a loud 'virus detected' alarm on her tablet. She nearly rings the number, then remembers her grandson saying that websites cannot scan a device. She restarts the tablet, the alarm vanishes, and she tells him about it. No harm done, because she closed rather than clicked."
+              "text": "Mrs Carter is shown a loud 'virus detected' alarm on her tablet. She nearly rings the number, then remembers her grandson saying that websites cannot scan a device. She restarts the tablet, the alarm vanishes, and she tells him about it. No harm done, because she closed rather than clicked."
             },
             {
               "type": "p",
@@ -1957,7 +1957,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The ID copy that travels",
-              "text": "Mpho sends a photo of her ID to a landlord, who forwards it to an agent, who saves it to a phone that is later lost. She never intended it to travel. Now she writes across any copy she must send, for example 'For the flat rental application only, 12 March', which makes the copy far less useful to a thief."
+              "text": "Riley sends a photo of her ID to a landlord, who forwards it to an agent, who saves it to a phone that is later lost. She never intended it to travel. Now she writes across any copy she must send, for example 'For the flat rental application only, 12 March', which makes the copy far less useful to a thief."
             },
             {
               "type": "callout",
@@ -2040,7 +2040,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The quote that went to the wrong person",
-              "text": "A freelance bookkeeper emails a spreadsheet of client salaries to the wrong Sipho because the address auto-filled. Nothing was hacked. The fix is simple: check the recipient before sending, and for anything sensitive, share a restricted link that she could revoke."
+              "text": "A freelance bookkeeper emails a spreadsheet of client salaries to the wrong Alex because the address auto-filled. Nothing was hacked. The fix is simple: check the recipient before sending, and for anything sensitive, share a restricted link that she could revoke."
             },
             {
               "type": "h",
@@ -2382,7 +2382,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The airport top-up",
-              "text": "Kagiso needs to top up his bundle while waiting for a flight. Rather than join the first free network he sees, he asks at the desk for the official name, checks it matches, and then uses his mobile data for the actual payment. Total extra effort: one minute."
+              "text": "Casey needs to top up his bundle while waiting for a flight. Rather than join the first free network he sees, he asks at the desk for the official name, checks it matches, and then uses his mobile data for the actual payment. Total extra effort: one minute."
             },
             {
               "type": "callout",
@@ -2493,7 +2493,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The phone that went quiet",
-              "text": "On a Tuesday afternoon Lerato's phone shows no signal for an hour. She borrows a colleague's phone, rings her network and discovers that someone has moved her number. She tells her bank at once, then secures her email. Because her email used an authenticator app, the criminal could not get in."
+              "text": "On a Tuesday afternoon Priya's phone shows no signal for an hour. She borrows a colleague's phone, rings her network and discovers that someone has moved her number. She tells her bank at once, then secures her email. Because her email used an authenticator app, the criminal could not get in."
             },
             {
               "type": "exercise",
@@ -3110,8 +3110,8 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "Sipho's plan",
-              "text": "Sipho's inventory shows his email has no second factor and his forum password is reused on his email. In week one he changes the email password, adds an authenticator app and prints recovery codes. By week four he has fixed his five main accounts, backed up his photos and set a diary reminder for six months ahead."
+              "title": "Alex's plan",
+              "text": "Alex's inventory shows his email has no second factor and his forum password is reused on his email. In week one he changes the email password, adds an authenticator app and prints recovery codes. By week four he has fixed his five main accounts, backed up his photos and set a diary reminder for six months ahead."
             },
             {
               "type": "exercise",
