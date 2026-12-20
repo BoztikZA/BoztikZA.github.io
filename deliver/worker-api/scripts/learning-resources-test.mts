@@ -39,7 +39,7 @@ for (const resource of LEARNING_RESOURCES) {
   assert.ok(page.includes(`<link rel="canonical" href="${canonical}">`), `${resource.slug}: canonical URL mismatch`);
   assert.ok(page.includes('"@type":"Article"'), `${resource.slug}: Article structured data is missing`);
   assert.ok(page.includes('"author":{"@type":"Organization","name":"Boztik Learning"}'), `${resource.slug}: structured author attribution must identify Boztik Learning`);
-  assert.ok(page.includes("Published ${resource.publishedAt} · Boztik Learning"), `${resource.slug}: visible author attribution must identify Boztik Learning`);
+  assert.ok(page.includes(`Published ${resource.publishedAt} · Boztik Learning`), `${resource.slug}: visible author attribution must identify Boztik Learning`);
   assert.ok(!page.includes("Boztik Learning Editorial Team"), `${resource.slug}: unsupported editorial-team attribution must not appear`);
   assert.ok(page.includes('/js/pageview.js?v=4'), `${resource.slug}: first-party page counting is not enabled`);
   assert.ok(page.includes(`<h1>${resource.title}</h1>`), `${resource.slug}: visible H1 is missing`);
