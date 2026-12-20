@@ -9,7 +9,7 @@ export const COURSE_RULES: CourseRules[] = [
     "category": "ai-emerging-technology",
     "passMark": 70,
     "practicalPassMark": null,
-    "questionCount": 30,
+    "questionCount": 60,
     "questionsPerAttempt": 25,
     "moduleIds": [
       "m01",
