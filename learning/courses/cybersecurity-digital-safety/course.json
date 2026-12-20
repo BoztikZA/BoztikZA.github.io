@@ -1301,9 +1301,9 @@
               "type": "check",
               "id": "m04-l03-c2",
               "kind": "single",
-              "prompt": "You entered your email password on a page you now suspect was fake. What should you do first?",
+              "prompt": "A caller claiming to be your bank says they can reverse a fraudulent payment if you read out the one-time code just sent to your phone. What should you do?",
               "options": [
-                "Change the password through the official site and anywhere it was reused",
+                "Hang up and contact the bank using its official number; never share the code",
                 "Wait to see whether anything happens",
                 "Delete the email and carry on",
                 "Reply to the sender"
