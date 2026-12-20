@@ -121,3 +121,8 @@ Each of the 21 lessons contains two distinct formative knowledge checks. The sec
 ### Project Management & Professional Coordination formative assessments
 
 Each of the 24 lessons contains two distinct formative knowledge checks. The second check is an applied, four-option single-choice decision with one correct answer and at least 20 words of explanatory feedback. Correct-answer positions are evenly balanced across the four options. Scenarios reinforce project governance, objectives, scope control, estimating, dependencies, resources, risk, coordination, stakeholder communication, performance reporting and closure.
+
+
+### Workplace Productivity applied judgement refinements
+
+The hybrid-team meeting and AI-assisted reporting lessons use applied single-choice scenarios rather than binary true/false checks. The scenarios assess decision recording for absent colleagues and verification of AI-assisted figures against authoritative source records before release.
