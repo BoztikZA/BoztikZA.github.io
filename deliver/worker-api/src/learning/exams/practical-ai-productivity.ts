@@ -560,7 +560,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "A plausible citation can also be fabricated. Open the original publication from the responsible organisation and confirm that it exists and supports the claim."
+    "explain": "A fabricated citation is a form of hallucination. Open the original publication from the responsible organisation and confirm that it exists and supports the claim."
   },
   {
     "id": "ai-36",
@@ -679,10 +679,9 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2,
-      3
+      2
     ],
-    "explain": "Context, task, audience, output requirements and useful examples reduce guesswork. A blanket ban on clarification can hide missing information rather than solve it."
+    "explain": "Context, task, audience and output requirements reduce guesswork. A blanket ban on clarification can hide missing information rather than solve it. A blanket ban on clarification can hide missing information rather than solve it."
   },
   {
     "id": "ai-43",
@@ -867,17 +866,16 @@ export const questions: ExamQuestion[] = [
     "options": [
       "Whether the prompt or source material includes a protected person's likeness",
       "Whether the image could mislead viewers about a real event or customer",
-      "Whether the asset meets the intended format and accessibility needs",
+      "Whether the generated image can be treated as a documentary record without checking",
       "Whether the output contains visual errors or unwanted artefacts",
       "Whether the tool's output automatically grants every commercial right"
     ],
     "correct": [
       0,
       1,
-      2,
       3
     ],
-    "explain": "Review likeness, context, quality and usage terms before publication. A tool's ability to generate an asset does not automatically grant every copyright, trademark or publicity right."
+    "explain": "Review likeness, context, visual quality and usage terms before publication. A tool's ability to generate an asset does not automatically grant every copyright, trademark or publicity right."
   },
   {
     "id": "ai-55",
@@ -964,15 +962,14 @@ export const questions: ExamQuestion[] = [
     "prompt": "Which elements belong in a dependable AI-assisted workflow? Select all that apply.",
     "options": [
       "A defined task, inputs and expected output",
-      "A named person responsible for review and approval",
-      "A check for facts, privacy and quality before use",
+      "A named person responsible for checking facts, privacy and quality and approving the output",
+      "A fixed prompt that is never updated when the task changes",
       "A way to record time saved or recurring errors",
       "An instruction that the AI should make every final decision"
     ],
     "correct": [
       0,
       1,
-      2,
       3
     ],
     "explain": "A dependable workflow defines the work, inputs, output, human ownership and review criteria. Measuring time and errors shows whether it helps; final accountability stays with a person."
