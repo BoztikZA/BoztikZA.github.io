@@ -213,7 +213,7 @@ add({
           <p class="lh-lead">Free, practical courses written to be completed — self-paced, with clear lessons, honest assessments and a certificate you earn by passing.</p>
           <div class="lh-btnrow" style="margin-top:26px"><a class="lh-btn lh-btn--primary" href="#course-catalogue">Browse free courses</a><a class="lh-btn" href="#categories-trust">Browse by category</a></div>
           <div class="lh-stats"><span><strong>${catalogue.length}</strong>launch courses</span><span><strong>100%</strong>free, no account needed</span><span><strong>Any device</strong>resume with your private link</span></div>
-          <p class="lh-trust-note"><a href="#certificates">Free certificates on completion</a> — independently issued, non-accredited.</p>
+          <p class="lh-trust-note"><a href="#certificates">Free certificates on completion</a> — issued by Boztik after you pass; non-accredited.</p>
         </div>
         <img class="lh-hero__art" src="/learning/assets/img/completion.svg" alt="Steps rising towards a summit flag" width="400" height="220">
       </div>
