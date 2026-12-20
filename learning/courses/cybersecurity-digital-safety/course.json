@@ -118,6 +118,22 @@
                 1
               ],
               "explain": "The invoice was altered without your knowledge, so its accuracy (integrity) was attacked. Nothing was necessarily read or made unavailable."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c2",
+              "kind": "single",
+              "prompt": "A family member receives a parcel message asking for their date of birth and address. What is the safest response?",
+              "options": [
+                "Check through the courier's official app or independently verified website",
+                "Reply because the message knows their name",
+                "Forward the message to friends to test it",
+                "Open the link on another device"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A familiar name or delivery reference does not prove a message is genuine. Verify the parcel through a known official channel and avoid submitting personal information through an unsolicited link."
             }
           ]
         },
@@ -324,6 +340,22 @@
                 1
               ],
               "explain": "Password resets usually go to your inbox, so control of your email can open many other accounts. That makes it your master key."
+            },
+            {
+              "type": "check",
+              "id": "m01-l03-c2",
+              "kind": "single",
+              "prompt": "You use the same email address for banking, shopping and social media. Which improvement best limits the impact of one stolen password?",
+              "options": [
+                "Change the email display name",
+                "Use a unique password for each account and protect email with strong MFA",
+                "Keep passwords in a note beside the computer",
+                "Use the same longer password everywhere"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Unique passwords contain the damage from a breach at one service. Strong MFA on the email account adds protection to the account that often controls password resets elsewhere."
             }
           ]
         }
@@ -427,6 +459,22 @@
                 2
               ],
               "explain": "A unique, randomly generated passphrase is difficult to guess and is not reused elsewhere. Never copy a password example published in a lesson or article."
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c2",
+              "kind": "single",
+              "prompt": "A website requires a password that you do not need to type manually. What is the strongest practical choice?",
+              "options": [
+                "A short password with the current year",
+                "A familiar phrase reused with different punctuation",
+                "A unique random password generated and stored by a reputable password manager",
+                "The same password used for email"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A password manager can create and store a long random password for each service. Uniqueness prevents a password exposed by one site from being reused to access another."
             }
           ]
         },
@@ -522,6 +570,22 @@
                 3
               ],
               "explain": "Managers make unique passwords practical, tend to fill only on the matching site, and can flag weak or reused ones. Your master password must still be used nowhere else."
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c2",
+              "kind": "single",
+              "prompt": "A password manager warns that a saved password appears in a breach. What should you do?",
+              "options": [
+                "Ignore it if the account still opens",
+                "Change only the manager's master password",
+                "Post the warning publicly",
+                "Change it on the affected service and anywhere it was reused"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A breached password may already be in criminal password lists. Replace it with a unique generated password on every affected service and review account activity."
             }
           ]
         },
@@ -597,6 +661,22 @@
                 2
               ],
               "explain": "Go to the service yourself rather than trusting a link in a message. Fake breach notices are a common phishing trick."
+            },
+            {
+              "type": "check",
+              "id": "m02-l03-c2",
+              "kind": "single",
+              "prompt": "You enable a passkey on your main email account. Which action best protects recovery if your primary phone is lost?",
+              "options": [
+                "Keep an approved recovery method or additional passkey securely separate",
+                "Share your phone unlock code with a friend",
+                "Disable all recovery options",
+                "Store recovery details in a public cloud note"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Recovery must remain available without depending on the lost device. Use the provider's supported additional passkey or recovery method and protect it separately from everyday access."
             }
           ]
         }
@@ -691,6 +771,22 @@
                 1
               ],
               "explain": "A password is something you know and a phone code is something you have. The other pairs combine two things you know."
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c2",
+              "kind": "single",
+              "prompt": "A colleague asks you to approve an unexpected login prompt on your phone. What should you do?",
+              "options": [
+                "Approve it so the notification disappears",
+                "Decline it and investigate through the service's official security settings",
+                "Send them a screenshot of the code",
+                "Turn off MFA"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "An unexpected approval request may mean someone already knows your password. Decline it, secure the account through its official settings and investigate recent sign-ins."
             }
           ]
         },
@@ -879,6 +975,22 @@
                 2
               ],
               "explain": "Recovery codes must survive the loss of your phone and stay out of reach of attackers, so a password manager or a safely stored printout works well."
+            },
+            {
+              "type": "check",
+              "id": "m03-l03-c2",
+              "kind": "single",
+              "prompt": "You replace your phone and cannot access your authenticator app. What is the safest recovery approach?",
+              "options": [
+                "Search for a tool that bypasses MFA",
+                "Ask a stranger to receive a code",
+                "Use the service's official recovery process and securely restore or replace your second factor",
+                "Disable security alerts"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Use only the service's verified recovery procedure. After access is restored, register the new authenticator or passkey, remove lost devices and refresh recovery codes."
             }
           ]
         }
@@ -984,6 +1096,22 @@
                 1
               ],
               "explain": "An unusual payment method combined with urgency is a classic scam signal. Logos and names are easy to copy and prove nothing."
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c2",
+              "kind": "single",
+              "prompt": "A supplier emails that their bank details have changed and asks you to pay today's invoice urgently. What should you do?",
+              "options": [
+                "Use the new details because the sender looks familiar",
+                "Reply to the email for confirmation",
+                "Pay a small amount to test the account",
+                "Verify the change through a previously known phone number or trusted contact method"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Supplier email accounts can be compromised or spoofed. Verify payment-detail changes through a separate, previously trusted channel before changing beneficiaries or transferring money."
             }
           ]
         },
@@ -1167,7 +1295,23 @@
               "correct": [
                 1
               ],
-              "explain": "Acting quickly limits harm. Change the password through the genuine site, change any reused copies and turn on MFA."
+              "explain": "Change the exposed password through the genuine service, replace reused passwords, revoke suspicious sessions and enable MFA. Report the incident if the account or work data may be affected."
+            },
+            {
+              "type": "check",
+              "id": "m04-l03-c2",
+              "kind": "single",
+              "prompt": "A caller claiming to be your bank says they can reverse a fraudulent payment if you read out the one-time code just sent to your phone. What should you do?",
+              "options": [
+                "Hang up and contact the bank using its official number; never share the code",
+                "Wait to see whether anything happens",
+                "Delete the email and carry on",
+                "Reply to the sender"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Change the exposed password immediately through the genuine service, replace any reused passwords, revoke suspicious sessions and enable MFA. Then report the incident if the account or work data may be affected."
             }
           ]
         }
@@ -1273,6 +1417,22 @@
                 1
               ],
               "explain": "Most malware needs a person to open, run or approve something. That is why safe habits matter more than gadgets."
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c2",
+              "kind": "single",
+              "prompt": "A free document converter asks for permission to access all files during installation. What is the safest decision?",
+              "options": [
+                "Approve it because converters need access to everything",
+                "Stop and verify the publisher, source and whether those permissions are necessary",
+                "Disable antivirus to prevent errors",
+                "Install it on your main work device to test it"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Unexpected broad permissions increase the potential impact of malicious software. Stop and verify the publisher and legitimate need before installing, especially on a device containing sensitive files."
             }
           ]
         },
@@ -1499,6 +1659,22 @@
                 1
               ],
               "explain": "The padlock only tells you the connection is private. Criminals can obtain it for fake sites too, so you must still check the address and the context."
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c2",
+              "kind": "single",
+              "prompt": "A search result advertises a bank login page, but its domain contains an extra word and unusual spelling. What should you do?",
+              "options": [
+                "Use it if the page has a padlock",
+                "Enter only your username",
+                "Avoid it and open the bank through its official app or a saved trusted address",
+                "Use private browsing mode"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "HTTPS encrypts a connection but does not prove the site belongs to the bank. Use a known official route and inspect the domain rather than trusting search placement or appearance."
             }
           ]
         },
@@ -1684,6 +1860,22 @@
                 1
               ],
               "explain": "Web pages cannot scan your device. The alert is a trick, so close it without interacting and never call the number."
+            },
+            {
+              "type": "check",
+              "id": "m06-l03-c2",
+              "kind": "single",
+              "prompt": "A browser pop-up will not close and repeatedly opens new tabs. What is a sensible response?",
+              "options": [
+                "Call the phone number shown",
+                "Install the pop-up's recommended cleaner",
+                "Enter payment details",
+                "Avoid clicking the alert, close the browser using normal device controls and scan with trusted security software if needed"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "The alert may be designed to keep you interacting with a scam page. Close the browser without using its controls, then use trusted device security tools to investigate."
             }
           ]
         }
@@ -1791,7 +1983,23 @@
               "correct": [
                 1
               ],
-              "explain": "Questioning why data is needed, and withholding what is not needed, is the heart of sharing the minimum."
+              "explain": "Ask what purpose requires the information, whether a less sensitive alternative is sufficient and how long it will be retained. Do not disclose an identity number merely because a form requests it."
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c2",
+              "kind": "single",
+              "prompt": "A colleague only needs delivery dates but asks for a spreadsheet containing customer names and identity numbers. What should you do?",
+              "options": [
+                "Provide only necessary delivery information through an authorised restricted channel",
+                "Send the full spreadsheet because they work for the company",
+                "Upload the spreadsheet to a public link",
+                "Send it to a personal email"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Data minimisation means sharing only what the recipient needs for an authorised purpose. Remove unnecessary sensitive fields and use the organisation's approved access-controlled channel."
             }
           ]
         },
@@ -1883,6 +2091,22 @@
                 1
               ],
               "explain": "A restricted link keeps a single copy under your control. You can limit who sees it and revoke access, which you cannot do with copies already sent."
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c2",
+              "kind": "single",
+              "prompt": "You accidentally share a restricted customer document with the wrong colleague. What should you do first?",
+              "options": [
+                "Assume they will ignore it",
+                "Revoke access if possible, notify the responsible person and follow the incident process",
+                "Delete your sent message and do nothing else",
+                "Ask them to forward it"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Revoking access can limit further exposure, but it does not erase what may already have been viewed or downloaded. Report the mistake promptly and follow the organisation's incident procedure."
             }
           ]
         },
@@ -1964,6 +2188,22 @@
                 2
               ],
               "explain": "Locking and encrypting devices and keeping a controlled, backed-up copy protect other people's data. Spreading details across chats and keeping them forever increase risk."
+            },
+            {
+              "type": "check",
+              "id": "m07-l03-c2",
+              "kind": "single",
+              "prompt": "A small business no longer needs an old customer list for its stated purpose. What is the safest practice?",
+              "options": [
+                "Keep it indefinitely just in case",
+                "Copy it to a personal device",
+                "Retain it only if a valid legal or operational requirement applies; otherwise securely delete it under the retention process",
+                "Share it with another business"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Keeping personal information without a valid purpose increases exposure and may conflict with retention obligations. Follow the applicable retention schedule and securely dispose of data when permitted."
             }
           ]
         }
@@ -2068,7 +2308,23 @@
               "correct": [
                 1
               ],
-              "explain": "A default admin login and outdated firmware are common weaknesses. Fixing them closes the easiest doors."
+              "explain": "Changing the administrator password prevents use of widely known defaults, while supported firmware updates fix vulnerabilities. Also use modern Wi-Fi encryption and disable remote administration unless genuinely needed."
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c2",
+              "kind": "single",
+              "prompt": "Your router offers WPA2 and WPA3 security. Which is the better choice when all devices support it?",
+              "options": [
+                "An open network with a hidden name",
+                "WEP because older devices support it",
+                "No Wi-Fi password indoors",
+                "WPA3 with a strong unique Wi-Fi password"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "WPA3 provides stronger modern wireless protection than legacy options when supported. A strong unique network password and current router firmware add important layers of defence."
             }
           ]
         },
@@ -2149,6 +2405,22 @@
                 2
               ],
               "explain": "A VPN shifts trust from the local network to the VPN provider. It does not provide anonymity or protect you from malware or scams."
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c2",
+              "kind": "single",
+              "prompt": "You must use public Wi-Fi to access a work account. What is the safest practical approach?",
+              "options": [
+                "Confirm the genuine network with staff, use approved secure access and avoid unexpected login prompts",
+                "Use any network with the venue's name",
+                "Turn off device updates",
+                "Assume a VPN makes every website safe"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Fake hotspots can imitate legitimate networks. Verify the network, use approved secure access and continue checking website addresses because a VPN does not prevent phishing or malware."
             }
           ]
         },
@@ -2251,6 +2523,22 @@
                 1
               ],
               "explain": "Loss of signal followed by unexpected reset requests is a classic sign of a SIM swap. Acting quickly from another device limits the damage."
+            },
+            {
+              "type": "check",
+              "id": "m08-l03-c2",
+              "kind": "single",
+              "prompt": "A message from your mobile provider asks you to install an app to prevent a SIM swap. What should you do?",
+              "options": [
+                "Install it from the message link",
+                "Contact the provider through its official app or published number to verify the alert",
+                "Send the message your SIM serial number",
+                "Forward it to other customers"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Scammers may impersonate mobile providers to steal credentials or install malicious apps. Verify the alert through a known official channel before installing anything or sharing account information."
             }
           ]
         }
@@ -2359,6 +2647,22 @@
                 1
               ],
               "explain": "You cannot count on spotting a fake by ear. A prepared verification routine works regardless of how convincing the voice is."
+            },
+            {
+              "type": "check",
+              "id": "m09-l01-c2",
+              "kind": "single",
+              "prompt": "A caller claiming to be your manager urgently requests gift cards and says they cannot speak freely. What is the safest response?",
+              "options": [
+                "Follow the instruction because it is urgent",
+                "Send the card codes but keep receipts",
+                "Verify the request with your manager using a known contact method before spending money",
+                "Ask for the caller's employee number"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Urgency and secrecy are common social-engineering tactics. Verify unusual financial instructions independently through a trusted contact route, even when the caller knows workplace details."
             }
           ]
         },
@@ -2435,7 +2739,7 @@
               "correct": [
                 1
               ],
-              "explain": "Credential stuffing relies on reuse. A unique password means a leak at one service reveals nothing that works elsewhere."
+              "explain": "Credential stuffing succeeds when people reuse passwords exposed in unrelated breaches. Unique credentials prevent a leaked password from unlocking another service, even when attackers automate many login attempts."
             },
             {
               "type": "check",
@@ -2557,6 +2861,22 @@
                 1
               ],
               "explain": "Restricting access to named people and checking the setting limits who can open it. Open links and extra copies multiply the chance of leaks."
+            },
+            {
+              "type": "check",
+              "id": "m09-l03-c2",
+              "kind": "single",
+              "prompt": "A public post shows a colleague's access badge and a visible door code. What is the best action?",
+              "options": [
+                "Share it so others can identify the risk",
+                "Comment with the full code",
+                "Save the image without telling anyone",
+                "Notify the colleague or responsible security contact so the exposure can be removed and access details changed"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Visible access credentials can enable physical or digital intrusion. Report the exposure through an appropriate channel so the post can be removed and compromised credentials rotated."
             }
           ]
         }
@@ -2705,6 +3025,22 @@
                 1
               ],
               "explain": "Risk combines how likely something is with how much it would hurt. High on both means it goes to the top of your list."
+            },
+            {
+              "type": "check",
+              "id": "m10-l01-c2",
+              "kind": "single",
+              "prompt": "Your security review finds an old phone still has access to your email and cloud storage. What should you do?",
+              "options": [
+                "Revoke the old device's sessions and confirm current recovery methods and MFA are secure",
+                "Leave it connected in case you need it",
+                "Change its wallpaper",
+                "Delete your email account"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "An unused device remains a valid access path if its sessions or credentials are active. Revoke access, review recent activity and verify that current recovery and MFA methods are controlled."
             }
           ]
         },
@@ -2805,6 +3141,22 @@
                 1
               ],
               "explain": "Password resets usually go to your email, so protecting it first stops weak spots elsewhere from being used against you."
+            },
+            {
+              "type": "check",
+              "id": "m10-l02-c2",
+              "kind": "single",
+              "prompt": "You have 30 minutes this week to improve security. Your email has no MFA and uses a reused password. Which task is most useful first?",
+              "options": [
+                "Read several security news articles",
+                "Change to a unique password and enable a strong supported MFA method",
+                "Install multiple browser extensions",
+                "Change the router colour"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Prioritise weaknesses that can expose many other accounts. A unique email password and strong MFA reduce the chance that a single credential compromise becomes a wider account takeover."
             }
           ]
         },
@@ -2931,7 +3283,7 @@
               "correct": [
                 1
               ],
-              "explain": "Your bank can block the card and stop fraudulent payments quickly. Speed limits the loss."
+              "explain": "Contact the bank immediately using a trusted number, ask it to block or secure the affected card and review recent transactions. Prompt reporting gives the bank the best chance to limit further loss."
             },
             {
               "type": "check",
