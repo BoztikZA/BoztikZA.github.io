@@ -1594,8 +1594,9 @@
     }
   ],
   "furtherLearning": [
-    "Continue with related Boztik courses and free learning resources.",
-    "Develop the final project with feedback, further practice and a portfolio review."
+    "Check the current SARS guidance that applies to your business type and turnover before making tax or registration decisions.",
+    "Use SEDA's business-support information to identify practical assistance, training or advisory services relevant to your stage.",
+    "Test one customer, pricing or delivery assumption with a small experiment and record actual costs and paid demand separately from expressions of interest."
   ],
   "finalProject": {
     "title": "Build and defend a 90-day business launch plan",
@@ -1616,5 +1617,25 @@
       "Risks have practical mitigations and clear review triggers.",
       "The 90-day plan has measurable actions and realistic sequencing."
     ]
-  }
+  },
+  "references": [
+    {
+      "title": "Small business taxpayers",
+      "provider": "South African Revenue Service (SARS)",
+      "url": "https://www.sars.gov.za/businesses-and-employers/small-businesses-taxpayers/",
+      "description": "Official South African tax information and guidance relevant to small businesses."
+    },
+    {
+      "title": "Small Enterprise Development Agency (SEDA)",
+      "provider": "SEDA South Africa",
+      "url": "https://www.seda.org.za/",
+      "description": "Government-supported business development information and support for South African small enterprises."
+    },
+    {
+      "title": "Starting a business",
+      "provider": "South African Government",
+      "url": "https://www.gov.za/services/business-registration",
+      "description": "Government guidance on business registration and related starting requirements."
+    }
+  ]
 }
