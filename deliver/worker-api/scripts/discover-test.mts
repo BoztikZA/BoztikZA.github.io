@@ -1083,7 +1083,7 @@ await test("Discover software cards use the accurate verified-guide label, not a
     const html = readSite(f);
     assert.ok(!html.includes("Verified pick"), "avoid implying an editorial selection in " + f);
     if (html.includes("dc-card--static dc-card--software")) {
-      assert.match(html, /dc-badge--verified">Verified guide<\\/span>/, "use the guide verification label in " + f);
+      assert.ok(html.includes('class="dc-badge dc-badge--verified">Verified guide</span>'), "use the guide verification label in " + f);
     }
   }
 });
