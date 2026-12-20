@@ -98,7 +98,7 @@ export const questions: ExamQuestion[] =
     "correct": [
       0
     ],
-    "explain": "Tailoring changes emphasis and language; it must remain truthful."
+    "explain": "Tailoring changes emphasis and language, not the underlying facts; every claim must remain accurate and supported by evidence."
   },
   {
     "id": "clpr-07",
@@ -195,7 +195,7 @@ export const questions: ExamQuestion[] =
     "correct": [
       1
     ],
-    "explain": "Skills need evidence; titles do not establish every competency."
+    "explain": "Skills need evidence; job titles alone do not prove that a candidate can perform every competency required by the role."
   },
   {
     "id": "clpr-13",
@@ -292,7 +292,7 @@ export const questions: ExamQuestion[] =
     "correct": [
       0
     ],
-    "explain": "Clear ownership and outcomes help an employer understand the evidence."
+    "explain": "Clear ownership, context and outcomes help an employer understand what the candidate personally contributed to the work."
   },
   {
     "id": "clpr-19",
@@ -583,7 +583,7 @@ export const questions: ExamQuestion[] =
     "correct": [
       0
     ],
-    "explain": "Prepared examples help make claims specific and credible."
+    "explain": "Prepared examples help make claims specific, credible and easier to connect to the role's requirements."
   },
   {
     "id": "clpr-37",
@@ -680,7 +680,7 @@ export const questions: ExamQuestion[] =
     "correct": [
       0
     ],
-    "explain": "Clarifying and summarising reduce avoidable misunderstanding."
+    "explain": "Clarifying and summarising confirm shared understanding, expose missing details and reduce avoidable misunderstanding."
   },
   {
     "id": "clpr-43",
@@ -777,7 +777,7 @@ export const questions: ExamQuestion[] =
     "correct": [
       1
     ],
-    "explain": "Professional conduct includes boundaries, ethical judgement and raising concerns appropriately."
+    "explain": "Professional conduct includes boundaries, ethical judgement, confidentiality and raising concerns through appropriate channels."
   },
   {
     "id": "clpr-49",
@@ -874,7 +874,7 @@ export const questions: ExamQuestion[] =
     "correct": [
       0
     ],
-    "explain": "A goal becomes actionable when progress can be observed and reviewed."
+    "explain": "A goal becomes actionable when progress can be observed, measured against a target and reviewed at a defined time."
   },
   {
     "id": "clpr-55",
@@ -971,7 +971,7 @@ export const questions: ExamQuestion[] =
     "correct": [
       0
     ],
-    "explain": "Specific, behaviour-focused feedback is easier to act on than personal judgement."
+    "explain": "Specific, behaviour-focused feedback is easier to act on because it describes observable work rather than personal judgement."
   }
 ]
 
