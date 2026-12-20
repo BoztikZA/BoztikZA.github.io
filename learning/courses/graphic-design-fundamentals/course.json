@@ -113,7 +113,7 @@
               "correct": [
                 1
               ],
-              "explain": "Placement and viewing context affect dimensions, hierarchy and readability. Confirm them before building the layout."
+              "explain": "The final placement determines the canvas, viewing distance and available detail. A phone-first post needs a different hierarchy and text scale from a shop-window poster, so confirm the channel and dimensions before laying out content."
             }
           ]
         },
@@ -291,7 +291,7 @@
               "correct": [
                 1
               ],
-              "explain": "A subjective word needs to be translated into audience, message and observable visual direction before design decisions are made."
+              "explain": "Words such as modern or friendly can mean different things to different people. Translate them into an audience, message and observable visual choices, then confirm those choices against the brief before producing polished concepts."
             }
           ]
         },
@@ -374,7 +374,7 @@
               "correct": [
                 2
               ],
-              "explain": "A useful moodboard records visual evidence and design reasoning, then helps select a direction that fits the brief."
+              "explain": "A moodboard should show more than attractive references: it records the visual qualities being considered and why they fit the brief. This makes the direction easier to compare, explain and approve rather than choosing by personal taste alone."
             }
           ]
         }
@@ -469,7 +469,7 @@
               "correct": [
                 1
               ],
-              "explain": "Labels or symbols provide a second way to identify categories, so meaning does not depend on colour perception alone."
+              "explain": "Colour should not be the only way to distinguish categories or communicate status. Labels, patterns or symbols provide a second signal, helping people interpret the design when colours look similar or the work is printed in monochrome."
             }
           ]
         },
@@ -552,7 +552,7 @@
               "correct": [
                 1
               ],
-              "explain": "Consistent alignment and proximity communicate grouping. Decorative borders and indiscriminate contrast add noise rather than clarify structure."
+              "explain": "Alignment and proximity make related items read as a group, reducing the need for extra borders. Adding decoration or equal emphasis everywhere creates competing signals instead of showing readers which elements belong together."
             }
           ]
         }
@@ -730,7 +730,7 @@
               "correct": [
                 1
               ],
-              "explain": "A predictable line start, suitable measure and comfortable leading help readers track long passages."
+              "explain": "Left alignment gives each line a predictable starting point, while suitable line length and leading support the eye as it moves between lines. Centred long paragraphs create uneven starts and make sustained reading harder."
             }
           ]
         }
@@ -1003,7 +1003,7 @@
               "correct": [
                 0
               ],
-              "explain": "Gutters create controlled space between columns so content remains distinct and the grid has a predictable rhythm."
+              "explain": "Gutters are the deliberate gaps between columns. They keep adjacent content groups visually separate and make the grid easier to scan; margins instead separate the content area from the page edge."
             }
           ]
         },
@@ -1185,7 +1185,7 @@
               "correct": [
                 1
               ],
-              "explain": "Cropping is an editorial choice. Removing context can change how a viewer interprets people, events or objects."
+              "explain": "A crop can remove a sign, person or surrounding detail that changes how an event is understood. Review the full frame and retain the context needed for a fair interpretation, not only the composition that looks strongest."
             }
           ]
         },
@@ -1371,7 +1371,7 @@
               "correct": [
                 0
               ],
-              "explain": "Monochrome and small-size checks reveal whether the underlying form is distinctive, legible and practical across applications."
+              "explain": "Testing in monochrome shows whether the mark depends on colour to be recognised, while small-size tests expose details that disappear or merge. Both checks reveal whether the logo will remain legible in real applications such as avatars and invoices."
             }
           ]
         },
@@ -1836,7 +1836,7 @@
               "correct": [
                 1
               ],
-              "explain": "Version clarity and ownership help prevent outdated assets and unapproved variations from spreading across the organisation."
+              "explain": "A dated, approved asset set gives users a reliable source of truth. Naming an owner and an approval route helps prevent old files, unauthorised edits and inconsistent variations from becoming the versions people use."
             }
           ]
         }
