@@ -14,7 +14,7 @@
   "data-analysis-spreadsheets": {
     "passMark": 75,
     "practicalPassMark": 75,
-    "questionsPerAttempt": 30,
+    "questionsPerAttempt": 25,
     "minBankQuestions": 60,
     "moduleCount": 10
   },
