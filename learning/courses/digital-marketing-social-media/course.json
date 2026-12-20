@@ -449,7 +449,7 @@
             },
             {
               "type": "p",
-              "text": "In South Africa, the Protection of Personal Information Act (POPIA) governs how organisations handle information about identifiable people. In plain terms: collect only what you need, tell people why, use it for that purpose, keep it secure and delete it when you no longer need it. Do not paste customer chats with names and numbers into public posts or shared documents, and ask before quoting someone. Laws differ elsewhere, so learners outside South Africa should check their own country's rules."
+              "text": "Privacy requirements differ by jurisdiction. As a sound baseline, collect only information needed for a defined purpose, explain how it will be used, restrict access, protect it, set a retention period and securely delete it when no longer needed. Do not paste identifiable customer messages or contact details into public posts or unapproved tools, and obtain permission before publishing a customer's words or image. Check the laws and platform rules that apply where the organisation and audience are located."
             },
             {
               "type": "steps",
