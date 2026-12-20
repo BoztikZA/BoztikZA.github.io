@@ -354,13 +354,13 @@
               "kind": "single",
               "prompt": "A campaign target is set at 80 enquiries, but the business can fulfil only 25 additional orders. What should the marketer do before launch?",
               "options": [
-                "Keep the target and accept every enquiry",
                 "Align the target and campaign spend with fulfilment capacity",
+                "Keep the target and accept every enquiry",
                 "Remove the capacity limit from the plan",
                 "Measure follower growth instead"
               ],
               "correct": [
-                1
+                0
               ],
               "explain": "The objective must reflect operational capacity. Revise the target, offer, timing or fulfilment plan before spending money to create demand."
             }
@@ -498,12 +498,12 @@
               "prompt": "A survey response sample comes only from the owner's closest friends. What is the strongest next step?",
               "options": [
                 "Treat the results as representative",
-                "Increase the sample by asking the same friends again",
                 "Recruit a broader mix of recent and potential customers",
+                "Increase the sample by asking the same friends again",
                 "Use the most positive answers as the persona"
               ],
               "correct": [
-                2
+                1
               ],
               "explain": "A convenience sample is likely biased. Broaden recruitment, ask about recent behaviour and compare responses with actual enquiry or sales records."
             }
@@ -619,12 +619,12 @@
               "prompt": "A persona says customers value convenience, but interview notes show most abandon orders because prices are unclear. What should guide the journey map?",
               "options": [
                 "The unsupported persona statement",
-                "The observed pricing questions and abandonment evidence",
                 "The owner's preferred brand personality",
+                "The observed pricing questions and abandonment evidence",
                 "A competitor's follower count"
               ],
               "correct": [
-                1
+                2
               ],
               "explain": "A useful persona and journey map distinguish evidence from assumptions. Observed customer behaviour should guide the next content and experience decisions."
             }
@@ -771,11 +771,11 @@
               "options": [
                 "Open accounts on every platform",
                 "Choose the channel with the highest global user count",
-                "Prioritise useful local search information and a reliable enquiry path",
-                "Post identical content everywhere"
+                "Post identical content everywhere",
+                "Prioritise useful local search information and a reliable enquiry path"
               ],
               "correct": [
-                2
+                3
               ],
               "explain": "Channel selection should follow audience behaviour and the business objective. A well-maintained local discovery and enquiry path is more useful than scattered activity."
             }
@@ -886,13 +886,13 @@
               "kind": "single",
               "prompt": "A customer posts a specific complaint about a delayed order. What is the best community-management response?",
               "options": [
+                "Acknowledge it, protect private details and move order-specific resolution to a private channel",
                 "Delete it immediately",
                 "Argue publicly about the customer's expectations",
-                "Acknowledge it, protect private details and move order-specific resolution to a private channel",
                 "Ask followers to decide who is right"
               ],
               "correct": [
-                2
+                0
               ],
               "explain": "A calm public acknowledgement demonstrates accountability while private details stay private. Resolve the issue through an appropriate channel and document the outcome."
             }
@@ -1277,11 +1277,11 @@
               "options": [
                 "Increase the number of weekly posts",
                 "Copy a competitor's calendar",
-                "Reduce frequency to a sustainable schedule with clear owners and contingency content",
-                "Stop measuring content performance"
+                "Stop measuring content performance",
+                "Reduce frequency to a sustainable schedule with clear owners and contingency content"
               ],
               "correct": [
-                2
+                3
               ],
               "explain": "A calendar must fit available capacity. A smaller reliable schedule with ownership and contingency is more sustainable than an ambitious plan that repeatedly fails."
             }
@@ -1807,12 +1807,12 @@
               "prompt": "A campaign brief has an objective but no named approver or launch date. What should happen before production?",
               "options": [
                 "Start creating assets immediately",
-                "Confirm decision ownership, approval points and timing",
                 "Ask the audience to approve the campaign",
-                "Remove the objective"
+                "Remove the objective",
+                "Confirm decision ownership, approval points and timing"
               ],
               "correct": [
-                1
+                3
               ],
               "explain": "A usable brief assigns accountability and approval gates. Confirming owners and dates reduces rework and prevents unapproved material from going live."
             }
@@ -1917,13 +1917,13 @@
               "kind": "single",
               "prompt": "An ad test spends R600 but produces no qualified enquiries. The owner wants to double the budget tomorrow. What is the soundest decision?",
               "options": [
-                "Double the budget to force results",
                 "Check tracking, audience fit, offer and test threshold before deciding whether to revise or stop",
+                "Double the budget to force results",
                 "Report impressions as sales",
                 "Keep spending until the budget is exhausted"
               ],
               "correct": [
-                1
+                0
               ],
               "explain": "A failed test is evidence to investigate, not a reason to spend more automatically. Validate measurement and diagnose the offer or audience against pre-set rules."
             }
@@ -2153,12 +2153,12 @@
               "prompt": "A post receives 120 interactions from 3,000 people reached. Which denominator should be used for reach-based engagement rate?",
               "options": [
                 "Total followers from last year",
-                "People reached",
                 "Number of impressions on another post",
+                "People reached",
                 "Paid budget"
               ],
               "correct": [
-                1
+                2
               ],
               "explain": "A reach-based engagement rate uses people reached as its denominator. State the formula consistently because impressions-based and follower-based rates answer different questions."
             }
@@ -2296,12 +2296,12 @@
               "prompt": "A campaign costs R2,000 and generates R5,000 in attributed revenue, but the goods cost R3,800 to fulfil. What should the owner examine before calling it profitable?",
               "options": [
                 "Revenue divided by impressions",
-                "Contribution after fulfilment and marketing costs",
                 "Follower growth",
-                "The number of creative variations"
+                "The number of creative variations",
+                "Contribution after fulfilment and marketing costs"
               ],
               "correct": [
-                1
+                3
               ],
               "explain": "Revenue alone does not establish profit. Account for variable fulfilment costs and marketing spend, then compare contribution with other relevant operating costs."
             }
@@ -2409,13 +2409,13 @@
               "kind": "single",
               "prompt": "A report compares this month's conversions with last month's, but tracking changed midway through the period. What should the analyst do?",
               "options": [
+                "Disclose the measurement break and avoid an unsupported like-for-like conclusion",
                 "Present the increase as certain growth",
                 "Hide the tracking change",
-                "Disclose the measurement break and avoid an unsupported like-for-like conclusion",
                 "Replace missing data with estimates without labelling them"
               ],
               "correct": [
-                2
+                0
               ],
               "explain": "A measurement change limits comparability. Disclose the break, explain what can still be compared and avoid presenting uncertain attribution as proven campaign impact."
             }
@@ -2640,12 +2640,12 @@
               "prompt": "A landing page gets many visits but few completed enquiries. What should the team investigate first?",
               "options": [
                 "Increase impressions immediately",
-                "Inspect the steps between arrival and submission and identify where people drop off",
                 "Change the logo without evidence",
+                "Inspect the steps between arrival and submission and identify where people drop off",
                 "Count likes on unrelated posts"
               ],
               "correct": [
-                1
+                2
               ],
               "explain": "Conversion optimisation starts by locating the funnel leak. Use step-level evidence to form a testable hypothesis before changing page elements or increasing traffic."
             }
@@ -2747,11 +2747,11 @@
               "options": [
                 "The campaign definitely caused higher sales",
                 "Reach proves return on investment",
-                "The campaign achieved visibility, while sales impact remains unverified",
-                "All future campaigns should use the same budget"
+                "All future campaigns should use the same budget",
+                "The campaign achieved visibility, while sales impact remains unverified"
               ],
               "correct": [
-                2
+                3
               ],
               "explain": "Separate measured outcomes from inferred impact. Report visibility accurately and state that sales contribution cannot be established without reliable attribution evidence."
             }
