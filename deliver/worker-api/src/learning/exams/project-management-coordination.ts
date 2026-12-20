@@ -69,7 +69,7 @@ export const questions: ExamQuestion[] = [
     "id": "pm-05",
     "module": "m01",
     "kind": "scenario",
-    "prompt": "A municipal department must replace its filing system by a fixed date within a fixed budget. The requirements are clear and rework after installation would be very costly. Which approach fits best?",
+    "prompt": "A regional service organisation must replace its filing system by a fixed date within a fixed budget. The requirements are clear and rework after installation would be very costly. Which approach fits best?",
     "options": [
       "Scrum, with two-week sprints and no agreed end scope",
       "Kanban, with no plan because requirements will emerge",
@@ -197,7 +197,7 @@ export const questions: ExamQuestion[] = [
     "id": "pm-13",
     "module": "m02",
     "kind": "scenario",
-    "prompt": "Midway through a school hall project, the principal asks in the corridor for an extra power circuit. The PM's authority is R20 000, and the circuit would cost R35 000 and add four days. What should the PM do?",
+    "prompt": "Midway through a school hall project, the principal asks in the corridor for an extra power circuit. The PM's authority is CU 20 000, and the circuit would cost CU 35 000 and add four days. What should the PM do?",
     "options": [
       "Agree on the spot and absorb the cost within existing lines",
       "Refuse it for good, because change requests harm the schedule",
@@ -207,13 +207,13 @@ export const questions: ExamQuestion[] = [
     "correct": [
       2
     ],
-    "explain": "Requests should be written down, assessed for impact and decided at the right level. At R35 000 this exceeds the PM's R20 000 authority, so the sponsor or steering group decides."
+    "explain": "Requests should be written down, assessed for impact and decided at the right level. At CU 35 000 this exceeds the PM's CU 20 000 authority, so the sponsor or steering group decides."
   },
   {
     "id": "pm-14",
     "module": "m02",
     "kind": "scenario",
-    "prompt": "A ward councillor assumes that old files will be digitised during a records move, but the project's scope says nothing either way. What is the best way to prevent a dispute in month three?",
+    "prompt": "A community representative assumes that old files will be digitised during a records move, but the project's scope says nothing either way. What is the best way to prevent a dispute in month three?",
     "options": [
       "State digitising as an explicit exclusion and confirm it with the stakeholders in writing",
       "Wait to see whether anyone raises it again before writing anything",
@@ -395,7 +395,7 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "Which wording describes a milestone that two different people could verify in the same way?",
     "options": [
-      "Boundary wall completed and signed off by the municipal inspector",
+      "Boundary wall completed and signed off by the authorised site inspector",
       "Boundary wall construction, weeks 3 to 7",
       "Site preparation phase",
       "Contractor works on the wall"
@@ -473,17 +473,17 @@ export const questions: ExamQuestion[] = [
     "id": "pm-30",
     "module": "m04",
     "kind": "scenario",
-    "prompt": "A PM is preparing a cost baseline. The cost lines total R740 000, and the sponsor wants a visible contingency reserve equal to 10% of that base budget, added on top. What total budget should be put forward?",
+    "prompt": "A PM is preparing a cost baseline. The cost lines total CU 740 000, and the sponsor wants a visible contingency reserve equal to 10% of that base budget, added on top. What total budget should be put forward?",
     "options": [
-      "R754 000",
-      "R814 000",
-      "R822 000",
-      "R840 000"
+      "CU 754 000",
+      "CU 814 000",
+      "CU 822 000",
+      "CU 840 000"
     ],
     "correct": [
       1
     ],
-    "explain": "Contingency = 10% of R740 000 = R74 000. Total = R740 000 + R74 000 = R814 000. R822 000 would result from treating the contingency as 10% of the total, which is not what the sponsor asked for."
+    "explain": "Contingency = 10% of CU 740 000 = CU 74 000. Total = CU 740 000 + CU 74 000 = CU 814 000. CU 822 000 would result from treating the contingency as 10% of the total, which is not what the sponsor asked for."
   },
   {
     "id": "pm-31",
@@ -559,7 +559,7 @@ export const questions: ExamQuestion[] = [
       "Ordering shelving early to shorten the supplier lead time",
       "Requiring the removal contractor to carry transit insurance under a fixed-price contract",
       "Moving the move date to avoid the month-end billing peak",
-      "Noting the risk and setting aside R5 000 of contingency for it"
+      "Noting the risk and setting aside CU 5 000 of contingency for it"
     ],
     "correct": [
       1
@@ -757,7 +757,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "Personal information should be shared only with people who need it, and organisations have obligations under the Protection of Personal Information Act. Hiding the file or moving it to a chat group does not fix the problem."
+    "explain": "Personal information should be shared only with people who need it, and organisations have obligations under applicable privacy and data-protection laws. Hiding the file or moving it to a chat group does not fix the problem."
   },
   {
     "id": "pm-48",
@@ -830,23 +830,23 @@ export const questions: ExamQuestion[] = [
     "id": "pm-52",
     "module": "m07",
     "kind": "single",
-    "prompt": "A work package has BAC R400 000. At a review it should be 50% complete but only 40% is complete, and actual spending is R190 000. Using CV = EV - AC, what is the cost variance?",
+    "prompt": "A work package has BAC CU 400 000. At a review it should be 50% complete but only 40% is complete, and actual spending is CU 190 000. Using CV = EV - AC, what is the cost variance?",
     "options": [
-      "CV of -R40 000",
-      "CV of -R30 000",
-      "CV of R30 000 (favourable)",
-      "CV of -R10 000"
+      "CV of -CU 40 000",
+      "CV of -CU 30 000",
+      "CV of CU 30 000 (favourable)",
+      "CV of -CU 10 000"
     ],
     "correct": [
       1
     ],
-    "explain": "EV = 40% x R400 000 = R160 000. CV = EV - AC = 160 000 - 190 000 = -R30 000, so the package is over budget for the work done. The -R40 000 figure is the schedule variance: 160 000 - 200 000."
+    "explain": "EV = 40% x CU 400 000 = CU 160 000. CV = EV - AC = 160 000 - 190 000 = -CU 30 000, so the package is over budget for the work done. The -CU 40 000 figure is the schedule variance: 160 000 - 200 000."
   },
   {
     "id": "pm-53",
     "module": "m07",
     "kind": "scenario",
-    "prompt": "At a review, a work package shows PV = R250 000, EV = R200 000 and AC = R160 000. Which conclusion is correct?",
+    "prompt": "At a review, a work package shows PV = CU 250 000, EV = CU 200 000 and AC = CU 160 000. Which conclusion is correct?",
     "options": [
       "Under budget for the work done, but behind schedule",
       "Over budget for the work done, and behind schedule",
@@ -862,17 +862,17 @@ export const questions: ExamQuestion[] = [
     "id": "pm-54",
     "module": "m07",
     "kind": "scenario",
-    "prompt": "A project has BAC R900 000. At a review, EV is R300 000 and AC is R360 000. Using EAC = BAC / CPI, which assumes the cost efficiency so far continues, what is the forecast final cost?",
+    "prompt": "A project has BAC CU 900 000. At a review, EV is CU 300 000 and AC is CU 360 000. Using EAC = BAC / CPI, which assumes the cost efficiency so far continues, what is the forecast final cost?",
     "options": [
-      "R960 000",
-      "R1 080 000",
-      "R1 200 000",
-      "R1 260 000"
+      "CU 960 000",
+      "CU 1 080 000",
+      "CU 1 200 000",
+      "CU 1 260 000"
     ],
     "correct": [
       1
     ],
-    "explain": "CPI = 300 000 / 360 000 = 0.8333. EAC = 900 000 / 0.8333 = R1 080 000. The same result comes from BAC x AC / EV = 900 000 x 360 000 / 300 000 = 1 080 000."
+    "explain": "CPI = 300 000 / 360 000 = 0.8333. EAC = 900 000 / 0.8333 = CU 1 080 000. The same result comes from BAC x AC / EV = 900 000 x 360 000 / 300 000 = 1 080 000."
   },
   {
     "id": "pm-55",
@@ -975,7 +975,7 @@ export const questions: ExamQuestion[] = [
     "id": "pm-61",
     "module": "m08",
     "kind": "scenario",
-    "prompt": "A small agency agreed to build a R85 000 website under a one-page agreement. The client has kept adding pages by WhatsApp message, and effort now stands at R104 000. Which combination would most likely have prevented this?",
+    "prompt": "A small agency agreed to build a CU 85 000 website under a one-page agreement. The client has kept adding pages by WhatsApp message, and effort now stands at CU 104 000. Which combination would most likely have prevented this?",
     "options": [
       "A scope statement with exclusions, a change process and a decision log",
       "A longer warranty period and a lower hourly rate",
@@ -991,11 +991,11 @@ export const questions: ExamQuestion[] = [
     "id": "pm-62",
     "module": "m08",
     "kind": "scenario",
-    "prompt": "While assembling a portfolio, you find that the progress report gives contingency remaining as R90 000, but your budget and decision log add up to R112 000. What is the right next step?",
+    "prompt": "While assembling a portfolio, you find that the progress report gives contingency remaining as CU 90 000, but your budget and decision log add up to CU 112 000. What is the right next step?",
     "options": [
       "Use the larger figure because it looks better",
       "Delete the contingency line from the report",
-      "Round both figures to R100 000",
+      "Round both figures to CU 100 000",
       "Trace the draws in the logs, correct the wrong figure at its source and update the version number"
     ],
     "correct": [

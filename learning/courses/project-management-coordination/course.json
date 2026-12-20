@@ -35,7 +35,7 @@
   ],
   "finalProject": {
     "title": "A complete project management portfolio",
-    "summary": "You will build one connected portfolio around a single mid-sized project, adding a document at the end of each module and assembling and reviewing the whole portfolio in the final module. The course uses a fictional municipal records office relocation with a rand budget, and you may substitute a real project you are allowed to plan. The result is a portfolio piece that shows how you plan, coordinate, report on and close a project.",
+    "summary": "You will build one connected portfolio around a single mid-sized project, adding a document at the end of each module and assembling and reviewing the whole portfolio in the final module. The course uses a fictional regional records office relocation with a fictional budget, and you may substitute a real project you are allowed to plan. The result is a portfolio piece that shows how you plan, coordinate, report on and close a project.",
     "deliverables": [
       {
         "title": "Project charter",
@@ -102,7 +102,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A project is a temporary effort that creates something specific: a new building, a rolled-out system, a finished event. It has a start, an end and a result that did not exist before. Running a municipal records office every day is **operations**. Moving that office to a new building by a fixed date is a **project**."
+              "text": "A project is a temporary effort that creates something specific: a new building, a rolled-out system, a finished event. It has a start, an end and a result that did not exist before. Running a regional records office every day is **operations**. Moving that office to a new building by a fixed date is a **project**."
             },
             {
               "type": "p",
@@ -185,7 +185,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The running project in this course",
-              "text": "Throughout this course you will plan one fictional project: relocating the Records Office of the Mbali Local Municipality from an old annex to a renovated library building. The approved budget is R1 850 000, the office serves the public daily, and about 640 archive boxes and 38 filing cabinets must move without losing a single file. Every portfolio checkpoint builds on this project, and you can swap in a real project from your own workplace or school if you prefer."
+              "text": "Throughout this course you will plan one fictional project: relocating the Records Office of the Northbridge Regional Services from an old annex to a renovated library building. The approved budget is CU 1,850,000, the office serves the public daily, and about 640 archive boxes and 38 filing cabinets must move without losing a single file. Every portfolio checkpoint builds on this project, and you can swap in a real project from your own workplace or school if you prefer."
             },
             {
               "type": "callout",
@@ -364,7 +364,7 @@
             },
             {
               "type": "p",
-              "text": "**Governance** means the rules for decisions: who approves changes, who may spend what, how problems are escalated, and how often a steering group meets. For a small project it can be as simple as one line: the PM decides anything under R10 000 and within the plan; the sponsor decides everything else."
+              "text": "**Governance** means the rules for decisions: who approves changes, who may spend what, how problems are escalated, and how often a steering group meets. For a small project it can be as simple as one line: the PM decides anything under CU 10 000 and within the plan; the sponsor decides everything else."
             },
             {
               "type": "h",
@@ -383,7 +383,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Charter extract for the Records Office relocation",
-              "text": "Purpose: the annex has a failing roof and limited space, and public service must continue. Objective: reopen the Records Office at the library building by the end of week 9, with all 640 boxes and 38 cabinets located and indexed, and no more than 3 working days of closed counter service. Budget: R1 850 000 including R150 000 contingency. Authority: the PM may move money between budget lines up to R20 000; larger changes go to the Director of Corporate Services."
+              "text": "Purpose: the annex has a failing roof and limited space, and public service must continue. Objective: reopen the Records Office at the library building by the end of week 9, with all 640 boxes and 38 cabinets located and indexed, and no more than 3 working days of closed counter service. Budget: CU 1,850,000 including CU 150 000 contingency. Authority: the PM may move money between budget lines up to CU 20 000; larger changes go to the Executive Sponsor."
             },
             {
               "type": "callout",
@@ -400,7 +400,7 @@
                 "Write the purpose in three sentences or fewer: the problem, who is affected, and what changes when the project succeeds.",
                 "Write three measurable objectives, each with a number or a date.",
                 "List in-scope and out-of-scope items, five of each at most.",
-                "Add a budget figure in rand, a target end date, and three assumptions you are making.",
+                "Add a budget figure in fictional currency units (CU), a target end date, and three assumptions you are making.",
                 "List the top three risks and the decisions you, as project manager, may make without approval."
               ],
               "reflection": "Which statement in your charter would the sponsor be most likely to dispute, and what could you do now to resolve it?"
@@ -718,13 +718,13 @@
             {
               "type": "code",
               "label": "Template: change request",
-              "text": "CHANGE REQUEST\nReference: CR-001            Date raised:\nRequested by:                Raised via (meeting/email/call):\n\nDescription of the change:\nReason (what problem or opportunity does it address?):\n\nImpact assessment\nScope:\nSchedule (days added or removed):\nCost (rand):\nQuality / risk:\n\nOptions considered:\nRecommendation:\n\nDecision:  Approved / Rejected / Deferred     Decided by:      Date:\nPlan documents updated (list versions):"
+              "text": "CHANGE REQUEST\nReference: CR-001            Date raised:\nRequested by:                Raised via (meeting/email/call):\n\nDescription of the change:\nReason (what problem or opportunity does it address?):\n\nImpact assessment\nScope:\nSchedule (days added or removed):\nCost (CU):\nQuality / risk:\n\nOptions considered:\nRecommendation:\n\nDecision:  Approved / Rejected / Deferred     Decided by:      Date:\nPlan documents updated (list versions):"
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "A ramp request, handled",
-              "text": "In week 4 the Mayoral Committee asks for a ramp at the new public counter. Impact: R38 000, plus 3 working days because the joinery order can only be placed after the design is changed. Cost exceeds the PM's R20 000 authority, so the sponsor decides. She approves it, drawing R38 000 from the contingency reserve and moving the shelving installation start by 3 days, which the PM checks against the critical path before agreeing. The scope statement becomes version 1.1."
+              "text": "In week 4 the project steering committee asks for a ramp at the new public counter. Impact: CU 38 000, plus 3 working days because the joinery order can only be placed after the design is changed. Cost exceeds the PM's CU 20 000 authority, so the sponsor decides. She approves it, drawing CU 38 000 from the contingency reserve and moving the shelving installation start by 3 days, which the PM checks against the critical path before agreeing. The scope statement becomes version 1.1."
             },
             {
               "type": "h",
@@ -905,7 +905,7 @@
             },
             {
               "type": "p",
-              "text": "Dependencies come in three flavours worth naming. **Logical** ones follow from the work itself (you cannot move records onto shelves that do not exist). **Resource** ones arise because the same person or crew cannot do two things at once. **External** ones depend on someone outside the project, such as a supplier's delivery date or a municipal approval. External dependencies deserve extra attention because you cannot control them."
+              "text": "Dependencies come in three flavours worth naming. **Logical** ones follow from the work itself (you cannot move records onto shelves that do not exist). **Resource** ones arise because the same person or crew cannot do two things at once. **External** ones depend on someone outside the project, such as a supplier's delivery date or a relevant authority approval. External dependencies deserve extra attention because you cannot control them."
             },
             {
               "type": "h",
@@ -1131,7 +1131,7 @@
             },
             {
               "type": "p",
-              "text": "The critical path above is counted in working days. Convert to calendar dates by counting only the days your team actually works, then remove public holidays and any shutdown periods. South African planners also note school holidays when training involves teachers, and the financial year-end when procurement is slow. Write the working calendar at the top of the schedule so readers know what the days mean."
+              "text": "The critical path above is counted in working days. Convert to calendar dates by counting only the days your team actually works, then remove public holidays and any shutdown periods. Project calendars should also account for locally observed public holidays, school breaks when training involves educators, and fiscal year-end periods when procurement may slow. Write the working calendar at the top of the schedule so readers know what the days mean."
             },
             {
               "type": "h",
@@ -1151,19 +1151,19 @@
             },
             {
               "type": "p",
-              "text": "Money works the same way: keep the **contingency reserve** (R150 000 in the running project) as an explicit line that the PM controls, not hidden inside each budget line."
+              "text": "Money works the same way: keep the **contingency reserve** (CU 150 000 in the running project) as an explicit line that the PM controls, not hidden inside each budget line."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Buffers on the Records Office timeline",
-              "text": "The critical chain takes 36 working days from the start. The PM adds a visible 5-day buffer before reopening, covering load-shedding on move days, a possible late shelving delivery and a re-check of the register. Reopening is planned for day 41, inside the week 9 target in the charter, which leaves a few spare days for public holidays. If the buffer is half used by the end of the shelving installation, that is the signal to look for recovery options."
+              "text": "The critical chain takes 36 working days from the start. The PM adds a visible 5-day buffer before reopening, covering power or network disruption on move days, a possible late shelving delivery and a re-check of the register. Reopening is planned for day 41, inside the week 9 target in the charter, which leaves a few spare days for public holidays. If the buffer is half used by the end of the shelving installation, that is the signal to look for recovery options."
             },
             {
               "type": "callout",
               "tone": "tip",
               "title": "Plan for what you already know",
-              "text": "Supplier lead times, public notice periods for a service closure and approval cycles are all known delays. Add them as activities in the schedule rather than as hopeful footnotes. For load-shedding, schedule the move on days with generator support, or add a half-day allowance per move day for interrupted lifting equipment."
+              "text": "Supplier lead times, public notice periods for a service closure and approval cycles are all known delays. Add them as activities in the schedule rather than as hopeful footnotes. For power or network disruption, schedule the move on days with generator support, or add a half-day allowance per move day for interrupted lifting equipment."
             },
             {
               "type": "h",
@@ -1280,7 +1280,7 @@
                   "M1",
                   "Charter and budget approved",
                   "3",
-                  "Charter signed by the Director of Corporate Services",
+                  "Charter signed by the Executive Sponsor",
                   "Yes"
                 ],
                 [
@@ -1564,7 +1564,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The records audit",
-              "text": "The audit needs 28 person-days of effort, and the Records Manager can give about 20 hours a week, which is 2.5 days. Alone, she would need over 11 weeks, far beyond the 14 working days planned and the 12 days of float. With two temporary clerks working full time (10 days a week between them) plus her 2.5 days, the team delivers 12.5 days a week and finishes in a little over two weeks. The R120 000 for temps is already a budget line, so the plan is realistic."
+              "text": "The audit needs 28 person-days of effort, and the Records Manager can give about 20 hours a week, which is 2.5 days. Alone, she would need over 11 weeks, far beyond the 14 working days planned and the 12 days of float. With two temporary clerks working full time (10 days a week between them) plus her 2.5 days, the team delivers 12.5 days a week and finishes in a little over two weeks. The CU 120 000 for temps is already a budget line, so the plan is realistic."
             },
             {
               "type": "p",
@@ -1636,7 +1636,7 @@
               "type": "callout",
               "tone": "key",
               "title": "Who controls the contingency",
-              "text": "The contingency reserve is for identified risks and unexpected needs, and it is released by a stated rule, such as the PM up to R20 000 and the sponsor above that. Track what has been drawn and what remains. In week 4 the approved ramp took R38 000, and the PM updated the balance in the budget the same day."
+              "text": "The contingency reserve is for identified risks and unexpected needs, and it is released by a stated rule, such as the PM up to CU 20 000 and the sponsor above that. Track what has been drawn and what remains. In week 4 the approved ramp took CU 38 000, and the PM updated the balance in the budget the same day."
             },
             {
               "type": "callout",
@@ -1729,7 +1729,7 @@
               "type": "callout",
               "tone": "example",
               "title": "From vague to usable",
-              "text": "Vague: 'Load-shedding.' Clear: 'Because the library building is on a municipal schedule with up to four hours of load-shedding on some days, power may fail during the network cutover, resulting in corrupted configuration and a delay of one to three days to reopening.' The clear version tells you what to protect and when."
+              "text": "Vague: 'Power or network disruption.' Clear: 'Because the building has a documented power-disruption window on some days, power may fail during the network cutover, resulting in corrupted configuration and a delay of one to three days to reopening.' The clear version tells you what to protect and when."
             },
             {
               "type": "h",
@@ -1752,7 +1752,7 @@
             },
             {
               "type": "p",
-              "text": "Rate each risk on **probability** and **impact**, each from 1 (very low) to 5 (very high), and multiply. The **score** ranks the risks so attention goes where it matters. Define the scale before you start, for example: impact 1 is under R10 000 or under one day, impact 5 is over R200 000 or more than two weeks. Without defined scales, people rate by mood."
+              "text": "Rate each risk on **probability** and **impact**, each from 1 (very low) to 5 (very high), and multiply. The **score** ranks the risks so attention goes where it matters. Define the scale before you start, for example: impact 1 is under CU 10 000 or under one day, impact 5 is over CU 200 000 or more than two weeks. Without defined scales, people rate by mood."
             },
             {
               "type": "table",
@@ -1810,7 +1810,7 @@
               "type": "callout",
               "tone": "tip",
               "title": "A rough money value",
-              "text": "For major risks you can estimate **expected monetary value**: probability multiplied by cost. A 30% chance of R40 000 in overtime is R12 000. Treat it as an input for sizing contingency, not as a forecast. The probabilities are judgement, so be wary of false precision."
+              "text": "For major risks you can estimate **expected monetary value**: probability multiplied by cost. A 30% chance of CU 40 000 in overtime is CU 12 000. Treat it as an input for sizing contingency, not as a forecast. The probabilities are judgement, so be wary of false precision."
             },
             {
               "type": "check",
@@ -1996,7 +1996,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A trigger fires",
-              "text": "On day 12 the supplier has not confirmed dispatch. The Facilities Coordinator, who owns R1, calls the supplier and learns that a component has run short. She tells the PM the same day. The contingency plan is to confirm the second quote, and the PM asks the sponsor to approve a part payment for air freight of the missing item, R22 000, from contingency, since it is above the PM's R20 000 limit. Because the trigger fired early, the PM could choose between options instead of apologising to the sponsor."
+              "text": "On day 12 the supplier has not confirmed dispatch. The Facilities Coordinator, who owns R1, calls the supplier and learns that a component has run short. She tells the PM the same day. The contingency plan is to confirm the second quote, and the PM asks the sponsor to approve a part payment for air freight of the missing item, CU 22,000, from contingency, since it is above the PM's CU 20 000 limit. Because the trigger fired early, the PM could choose between options instead of apologising to the sponsor."
             },
             {
               "type": "h",
@@ -2027,7 +2027,7 @@
               "tasks": [
                 "Review your assumptions, your external dependencies and your critical path activities, and list at least ten risks.",
                 "Write each risk as a cause, event and effect statement.",
-                "Define your probability and impact scales with at least two rand or time thresholds, then score each risk and mark its band.",
+                "Define your probability and impact scales with at least two currency or time thresholds, then score each risk and mark its band.",
                 "Choose a response for each risk (at least one of each: avoid, mitigate, transfer and accept), with a specific action, a trigger and a named owner.",
                 "Record a residual score for each of your top three risks.",
                 "Write a contingency plan for your highest scoring risk and check that the budget and schedule have room for it."
@@ -2135,9 +2135,9 @@
               "ordered": false,
               "items": [
                 "**Fit to size:** a six-week project with eight people does not need a tool that takes two weeks to learn.",
-                "**Access:** can everyone use it on their own devices, and does it cope with weak connections or power cuts? A team working across sites under load-shedding values tools that work on a phone and with low data use.",
+                "**Access:** can everyone use it on their own devices, and does it cope with weak connections or power cuts? A team working across sites under power or network disruption values tools that work on a phone and with low data use.",
                 "**Cost and approval:** free tiers often have limits, and public bodies usually must use approved software. Ask your IT department before you commit.",
-                "**Data protection:** if the tool holds personal information about residents or staff, you are responsible under the Protection of Personal Information Act (POPIA) for how that information is handled. Use tools your organisation has approved and share only what people need.",
+                "**Data protection:** if the tool holds personal information about residents or staff, you are responsible under applicable privacy and data-protection laws for how that information is handled. Use tools your organisation has approved and share only what people need.",
                 "**Getting data out:** you should be able to export your plan and tasks, so the project is not trapped in one product."
               ]
             },
@@ -2145,7 +2145,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Tool choices for the Records Office relocation",
-              "text": "Schedule and budget: one spreadsheet with a tab per document, kept on the municipality's shared drive. Task board: a Kanban board in the planning tool the municipality already licenses. Decisions and approvals: email. Day-of coordination on move days: a WhatsApp group with named participants, with a rule that anything agreed there is summarised by email the same day."
+              "text": "Schedule and budget: one spreadsheet with a tab per document, kept on the organisation's shared drive. Task board: a Kanban board in the planning tool the organisationity already licenses. Decisions and approvals: email. Day-of coordination on move days: a WhatsApp group with named participants, with a rule that anything agreed there is summarised by email the same day."
             },
             {
               "type": "callout",
@@ -2231,7 +2231,7 @@
             {
               "type": "code",
               "label": "Template: task card",
-              "text": "Title:       Install network points in Records Hall (WBS 2.3)\nOwner:       IT Officer              Due: day 27\nLinked to:   Milestone M5 Network and access control working\nDescription: 14 data points and 2 access readers per floor plan v2\nDefinition of done: all points tested and labelled; IT test sheet signed by the IT Officer and Facilities Coordinator\nDependencies: shelving installed (WBS 2.2)\nBlocked by:  (blank unless blocked; write who or what is needed)\nNotes:       work to avoid load-shedding window 10:00-12:00 per schedule"
+              "text": "Title:       Install network points in Records Hall (WBS 2.3)\nOwner:       IT Officer              Due: day 27\nLinked to:   Milestone M5 Network and access control working\nDescription: 14 data points and 2 access readers per floor plan v2\nDefinition of done: all points tested and labelled; IT test sheet signed by the IT Officer and Facilities Coordinator\nDependencies: shelving installed (WBS 2.2)\nBlocked by:  (blank unless blocked; write who or what is needed)\nNotes:       schedule work outside the documented disruption window"
             },
             {
               "type": "p",
@@ -2263,7 +2263,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A blocked card",
-              "text": "On day 22 the card 'Install shelving' shows Blocked: electrical contractor has not finished power points in Records Hall. At the daily check-in the Facilities Coordinator says the contractor needs a distribution board from the municipal stores. The PM phones the stores manager after the meeting, gets a delivery date for day 24 and updates the card. The board made a two-day risk visible while there was still time to act."
+              "text": "On day 22 the card 'Install shelving' shows Blocked: electrical contractor has not finished power points in Records Hall. At the daily check-in the Facilities Coordinator says the contractor needs a distribution board from the organisation's central stores. The PM phones the stores manager after the meeting, gets a delivery date for day 24 and updates the card. The board made a two-day risk visible while there was still time to act."
             },
             {
               "type": "callout",
@@ -2357,7 +2357,7 @@
             {
               "type": "code",
               "label": "Template: decision log",
-              "text": "DECISION LOG\nNo.   Date   Decision                                Made by       Reason / options considered                 Effect on plan\nD-01  d12    Part payment for air freight, R22 000   Sponsor       Avoid 2 week delay; above PM limit of R20 000   Contingency now R128 000\nD-02  d18    Ramp added at public counter (CR-001)   Sponsor       Accessibility; R38 000 from contingency     Shelving start +3 days; contingency now R90 000"
+              "text": "DECISION LOG\nNo.   Date   Decision                                Made by       Reason / options considered                 Effect on plan\nD-01  d12    Part payment for air freight, CU 22,000   Sponsor       Avoid 2 week delay; above PM limit of CU 20 000   Contingency now CU 128 000\nD-02  d18    Ramp added at public counter (CR-001)   Sponsor       Accessibility; CU 38 000 from contingency     Shelving start +3 days; contingency now CU 90 000"
             },
             {
               "type": "h",
@@ -2376,7 +2376,7 @@
               "type": "callout",
               "tone": "warning",
               "title": "Personal information in project files",
-              "text": "Staff names, ID numbers and resident details do not belong in a widely shared folder. Restrict access to the people who need them and keep personal data out of reports and chats unless it is needed. Follow your organisation's policy and POPIA obligations."
+              "text": "Staff names, ID numbers and resident details do not belong in a widely shared folder. Restrict access to the people who need them and keep personal data out of reports and chats unless it is needed. Follow your organisation's policy and applicable privacy and data-protection obligations."
             },
             {
               "type": "h",
@@ -2408,7 +2408,7 @@
                 "Schedule final FINAL new",
                 "RO-RELOC_Schedule_v1.2_2026-03-14.xlsx",
                 "Schedule (2)",
-                "latest schedule from Thabo"
+                "latest schedule from Jordan"
               ],
               "correct": [
                 1
@@ -2486,7 +2486,7 @@
             },
             {
               "type": "p",
-              "text": "The grid is a starting point, not a verdict. Power and interest change. A resident group with little formal power can gain a lot of influence through a local newspaper or a ward councillor. Review the register as the project moves."
+              "text": "The grid is a starting point, not a verdict. Power and interest change. A resident group with little formal power can gain a lot of influence through a local newspaper or a community representative. Review the register as the project moves."
             },
             {
               "type": "table",
@@ -2500,7 +2500,7 @@
               ],
               "rows": [
                 [
-                  "Director of Corporate Services (sponsor)",
+                  "Executive Sponsor (sponsor)",
                   "High",
                   "High",
                   "Progress, decisions, early warning",
@@ -2514,7 +2514,7 @@
                   "Manage closely"
                 ],
                 [
-                  "Ward councillors",
+                  "Community representatives",
                   "High",
                   "Medium",
                   "Closure dates, service impact, a contact for complaints",
@@ -2547,19 +2547,19 @@
             {
               "type": "code",
               "label": "Template: communication plan",
-              "text": "COMMUNICATION PLAN\nAudience           Information needed            Channel / format        Frequency        Sender\nSponsor            Status, risks, decisions      One page report + call  Weekly (Fri)     PM\nProject team       Tasks, blockers, changes      Board + 10 min check-in Daily            PM\nWard councillors   Closure dates, contact point  Email briefing          At M2, M6, M7    Sponsor\nPublic             Closure and reopening dates   Notices, municipal page Day 20, day 38   Records Manager\nSuppliers          Dates, access, specs          Email + call            As needed        Facilities\nFeedback route:    (who people contact with questions)"
+              "text": "COMMUNICATION PLAN\nAudience           Information needed            Channel / format        Frequency        Sender\nSponsor            Status, risks, decisions      One page report + call  Weekly (Fri)     PM\nProject team       Tasks, blockers, changes      Board + 10 min check-in Daily            PM\nCommunity representatives   Closure dates, contact point  Email briefing          At M2, M6, M7    Sponsor\nPublic             Closure and reopening dates   Notices, organisation website Day 20, day 38   Records Manager\nSuppliers          Dates, access, specs          Email + call            As needed        Facilities\nFeedback route:    (who people contact with questions)"
             },
             {
               "type": "callout",
               "tone": "tip",
               "title": "Public communication and consent",
-              "text": "If you collect contact details to send updates by SMS or WhatsApp, collect only what you need, say what you will use it for, and follow your organisation's policy and POPIA. Never add residents to a group chat that exposes their numbers to each other."
+              "text": "If you collect contact details to send updates by SMS or WhatsApp, collect only what you need, say what you will use it for, and follow your organisation's policy and applicable privacy and data-protection requirements. Never add residents to a group chat that exposes their numbers to each other."
             },
             {
               "type": "check",
               "id": "m07-l01-c1",
               "kind": "single",
-              "prompt": "A ward councillor has high power over the project and moderate interest. According to the power and interest grid, how should the PM treat her?",
+              "prompt": "A community representative has high power over the project and moderate interest. According to the power and interest grid, how should the PM treat her?",
               "options": [
                 "Monitor with minimal effort",
                 "Keep satisfied, with briefings at key points and consultation before decisions that affect her ward",
@@ -2627,7 +2627,7 @@
               "type": "callout",
               "tone": "example",
               "title": "An Amber report that earns its rating",
-              "text": "Overall status: AMBER. A component shortage put the shelving delivery at risk. The sponsor approved R22 000 for air freight of the missing part, so installation should still start on day 21, the date set when the ramp change was approved. Reopening stays on day 41, with 3 of the 5 buffer days already used by that change. Decision needed: none now. If the freight misses day 21, the PM will ask the sponsor on day 22 to approve overtime for the installers."
+              "text": "Overall status: AMBER. A component shortage put the shelving delivery at risk. The sponsor approved CU 22,000 for air freight of the missing part, so installation should still start on day 21, the date set when the ramp change was approved. Reopening stays on day 41, with 3 of the 5 buffer days already used by that change. Decision needed: none now. If the freight misses day 21, the PM will ask the sponsor on day 22 to approve overtime for the installers."
             },
             {
               "type": "h",
@@ -2690,7 +2690,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Comparing money spent with money budgeted can mislead. A project that has spent less than planned may be behind on the work rather than efficient. **Earned value management** fixes this by measuring three things in rand on the same scale."
+              "text": "Comparing money spent with money budgeted can mislead. A project that has spent less than planned may be behind on the work rather than efficient. **Earned value management** fixes this by measuring three things in fictional currency units (CU) on the same scale."
             },
             {
               "type": "list",
@@ -2709,7 +2709,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked example: the shelving contract",
-              "text": "The shelving work package has a BAC of R620 000. Halfway through the contract period, the baseline says 60% of the work should be done, so PV = 0.60 x 620 000 = R372 000. Inspection shows 50% is finished, so EV = 0.50 x 620 000 = R310 000. The supplier has invoiced R341 000, so AC = R341 000."
+              "text": "The shelving work package has a BAC of CU 620 000. Halfway through the contract period, the baseline says 60% of the work should be done, so PV = 0.60 x 620 000 = CU 372 000. Inspection shows 50% is finished, so EV = 0.50 x 620 000 = CU 310 000. The supplier has invoiced CU 341 000, so AC = CU 341 000."
             },
             {
               "type": "table",
@@ -2724,20 +2724,20 @@
                 [
                   "Cost variance",
                   "310 000 - 341 000",
-                  "-R31 000",
+                  "-CU 31 000",
                   "Over budget for the work done"
                 ],
                 [
                   "Schedule variance",
                   "310 000 - 372 000",
-                  "-R62 000",
+                  "-CU 62 000",
                   "Behind schedule, in value terms"
                 ],
                 [
                   "CPI",
                   "310 000 / 341 000",
                   "0.91",
-                  "Each rand spent earned about 91 cents of planned work"
+                  "Each CU spent earned about 91 cents of planned work"
                 ],
                 [
                   "SPI",
@@ -2748,20 +2748,20 @@
                 [
                   "EAC",
                   "620 000 / 0.909",
-                  "R682 000",
+                  "CU 682 000",
                   "Forecast final cost if the trend continues"
                 ],
                 [
                   "Variance at completion",
                   "620 000 - 682 000",
-                  "-R62 000",
+                  "-CU 62 000",
                   "Expected overrun on this package"
                 ]
               ]
             },
             {
               "type": "p",
-              "text": "The EAC check: BAC x AC / EV = 620 000 x 341 000 / 310 000 = R682 000, since 620 000 / 310 000 = 2. The expected overrun is R62 000, which is just over two thirds of the R90 000 contingency left after the air freight and the ramp, so this deserves attention in the progress report."
+              "text": "The EAC check: BAC x AC / EV = 620 000 x 341 000 / 310 000 = CU 682 000, since 620 000 / 310 000 = 2. The expected overrun is CU 62 000, which is just over two thirds of the CU 90 000 contingency left after the air freight and the ramp, so this deserves attention in the progress report."
             },
             {
               "type": "callout",
@@ -2786,7 +2786,7 @@
               "type": "check",
               "id": "m07-l03-c1",
               "kind": "single",
-              "prompt": "A work package has BAC R200 000. At a review, PV is R100 000, EV is R80 000 and AC is R100 000. What is the SPI?",
+              "prompt": "A work package has BAC CU 200 000. At a review, PV is CU 100 000, EV is CU 80 000 and AC is CU 100 000. What is the SPI?",
               "options": [
                 "0.80",
                 "1.25",
@@ -2802,12 +2802,12 @@
               "type": "check",
               "id": "m07-l03-c2",
               "kind": "single",
-              "prompt": "A project has earned value (EV) of R90,000 and actual cost (AC) of R100,000. What does a cost performance index below one indicate?",
+              "prompt": "A project has earned value (EV) of CU 90,000 and actual cost (AC) of CU 100,000. What does a cost performance index below one indicate?",
               "options": [
                 "The project is ahead of schedule",
                 "The project has no remaining scope",
                 "The project has completed all deliverables",
-                "The project is earning less value per rand spent than planned"
+                "The project is earning less value per CU spent than planned"
               ],
               "correct": [
                 3
@@ -2913,9 +2913,9 @@
                 ],
                 [
                   "Total cost",
-                  "R1 850 000",
-                  "R1 791 000",
-                  "R59 000 under; contingency R150 000, R91 000 used"
+                  "CU 1,850,000",
+                  "CU 1 791 000",
+                  "CU 59 000 under; contingency CU 150 000, CU 91 000 used"
                 ]
               ]
             },
@@ -2923,7 +2923,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Explaining the variances",
-              "text": "Shelving finished at R682 000 against R620 000, including R22 000 for air freight, matching the earned value forecast made mid-project. The ramp added R38 000 by approved change request. Other lines netted out at R9 000 under budget. The report states these causes plainly and notes that the early warning from the earned value calculation allowed the sponsor to agree the overrun before it happened."
+              "text": "Shelving finished at CU 682 000 against CU 620 000, including CU 22,000 for air freight, matching the earned value forecast made mid-project. The ramp added CU 38 000 by approved change request. Other lines netted out at CU 9 000 under budget. The report states these causes plainly and notes that the early warning from the earned value calculation allowed the sponsor to agree the overrun before it happened."
             },
             {
               "type": "callout",
@@ -3020,7 +3020,7 @@
             {
               "type": "code",
               "label": "Template: lessons learned entry",
-              "text": "LESSON LEARNED\nNo.:         LL-04            Phase / topic: Procurement\nWhat happened:       Shelving supplier quoted a 15 day lead time but a component was short; delivery was at risk of slipping about 3 days.\nImpact:              Threat to the critical path; R22 000 air freight protected the date.\nRoot cause:          Lead time was not confirmed in writing and no trigger date was set.\nRecommendation:      Obtain written lead-time confirmation and set a dispatch check-in one week before delivery for every critical supply item.\nOwner / audience:    Procurement office, for all municipal relocation projects.\nWhere recorded:      Corporate project library, folder 08."
+              "text": "LESSON LEARNED\nNo.:         LL-04            Phase / topic: Procurement\nWhat happened:       Shelving supplier quoted a 15 day lead time but a component was short; delivery was at risk of slipping about 3 days.\nImpact:              Threat to the critical path; CU 22,000 air freight protected the date.\nRoot cause:          Lead time was not confirmed in writing and no trigger date was set.\nRecommendation:      Obtain written lead-time confirmation and set a dispatch check-in one week before delivery for every critical supply item.\nOwner / audience:    Procurement office, for all regional office relocation projects.\nWhere recorded:      Corporate project library, folder 08."
             },
             {
               "type": "callout",
@@ -3034,7 +3034,7 @@
             },
             {
               "type": "p",
-              "text": "Hillview Primary School, a fictional school, refurbishes its hall for R2 400 000 over 16 weeks, to be ready before the first event of the new term. The project starts from a supplier quote and a verbal brief. By week 7 the schedule is a spreadsheet nobody trusts, the principal has verbally added stage lighting, a kitchenette and a new sound system, the electrician cannot book the electrical certificate of compliance inspection, and an earned value check shows an SPI of about 0.70."
+              "text": "Hillview Primary School, a fictional school, refurbishes its hall for CU 2 400 000 over 16 weeks, to be ready before the first event of the new term. The project starts from a supplier quote and a verbal brief. By week 7 the schedule is a spreadsheet nobody trusts, the principal has verbally added stage lighting, a kitchenette and a new sound system, the electrician cannot book the electrical certificate of compliance inspection, and an earned value check shows an SPI of about 0.70."
             },
             {
               "type": "table",
@@ -3064,7 +3064,7 @@
             },
             {
               "type": "p",
-              "text": "The governing body chose to defer the kitchenette and the sound system to a second phase, keep the stage lighting, and add a second crew for painting and flooring in parallel, funded from contingency and a R96 000 top-up. The hall reopened six days after the original date but before the first event, at R2 496 000 in total. The recovery worked because the PM stopped, told the truth, gave the sponsor options and re-baselined through approved change control, instead of working harder inside a plan nobody believed."
+              "text": "The governing body chose to defer the kitchenette and the sound system to a second phase, keep the stage lighting, and add a second crew for painting and flooring in parallel, funded from contingency and a CU 96 000 top-up. The hall reopened six days after the original date but before the first event, at CU 2 496 000 in total. The recovery worked because the PM stopped, told the truth, gave the sponsor options and re-baselined through approved change control, instead of working harder inside a plan nobody believed."
             },
             {
               "type": "check",
@@ -3148,13 +3148,13 @@
               "type": "callout",
               "tone": "example",
               "title": "Case 2: Kopano Digital and the unlimited website",
-              "text": "A fictional small agency agrees to build a website for R85 000, with a one-page agreement. The client adds a booking page, a members area and three languages through WhatsApp messages. No change requests are written. Seven weeks later the agency has spent R104 000 of effort and the client believes everything was included. A scope statement with exclusions, a change process and a decision log would have turned each request into a priced choice."
+              "text": "A fictional small agency agrees to build a website for CU 85 000, with a one-page agreement. The client adds a booking page, a members area and three languages through WhatsApp messages. No change requests are written. Seven weeks later the agency has spent CU 104 000 of effort and the client believes everything was included. A scope statement with exclusions, a change process and a decision log would have turned each request into a priced choice."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Case 3: a hybrid school registration rollout",
-              "text": "A fictional district office must open online registration by a fixed term-start date with a fixed budget. The PM plans predictively for the date, budget and approvals, then runs two-week cycles to test the form with parents and office staff. Early feedback shows that parents without data cannot upload documents, so the team adds a help-desk day and a paper alternative before launch. The date held because the fixed frame was protected while the details stayed flexible."
+              "text": "A fictional regional service office must open online registration by a fixed term-start date with a fixed budget. The PM plans predictively for the date, budget and approvals, then runs two-week cycles to test the form with parents and office staff. Early feedback shows that parents without data cannot upload documents, so the team adds a help-desk day and a paper alternative before launch. The date held because the fixed frame was protected while the details stayed flexible."
             },
             {
               "type": "exercise",
@@ -3179,10 +3179,10 @@
               "type": "check",
               "id": "m08-l03-c1",
               "kind": "single",
-              "prompt": "While reviewing your portfolio you find that the charter says the budget is R1 850 000, but the budget baseline totals R1 790 000 with no contingency line. What should you do?",
+              "prompt": "While reviewing your portfolio you find that the charter says the budget is CU 1,850,000, but the budget baseline totals CU 1 790 000 with no contingency line. What should you do?",
               "options": [
                 "Leave it, since the difference is small",
-                "Change the charter to R1 790 000 without telling anyone",
+                "Change the charter to CU 1 790 000 without telling anyone",
                 "Reconcile the two at the source, add the contingency line or correct the amount, and update the version numbers",
                 "Delete the budget from one of the documents"
               ],
