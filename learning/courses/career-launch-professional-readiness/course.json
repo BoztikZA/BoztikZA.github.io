@@ -45,11 +45,11 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Translate experience into evidence"
             },
             {
               "type": "steps",
-              "title": "Turn research into a decision",
+              "title": "Build a career evidence inventory",
               "items": [
                 {
                   "title": "Build a task inventory",
@@ -72,8 +72,8 @@
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "Make claims about your skills and an employer only when you can support them with accurate, relevant evidence. Be clear about gaps and unresolved questions."
+              "title": "Evidence before labels",
+              "text": "A skill claim is strongest when it connects a task you performed to an observable result and makes your own contribution clear. Keep the original context so the example can be checked."
             },
             {
               "type": "exercise",
@@ -132,11 +132,11 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Turn role research into measurable milestones"
             },
             {
               "type": "steps",
-              "title": "Turn research into a decision",
+              "title": "Set a realistic career development goal",
               "items": [
                 {
                   "title": "Choose a role target",
@@ -159,8 +159,8 @@
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "Make claims about your skills and an employer only when you can support them with accurate, relevant evidence. Be clear about gaps and unresolved questions."
+              "title": "Plan for capacity",
+              "text": "A career plan must fit real hours, responsibilities and finances. Set review dates and adjust milestones when circumstances change; do not treat a missed target as proof the career direction is wrong."
             },
             {
               "type": "exercise",
@@ -231,11 +231,11 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Compare vacancies and extract role requirements"
             },
             {
               "type": "steps",
-              "title": "Turn research into a decision",
+              "title": "Analyse a role family across vacancies",
               "items": [
                 {
                   "title": "Collect comparable vacancies",
@@ -258,8 +258,8 @@
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "Make claims about your skills and an employer only when you can support them with accurate, relevant evidence. Be clear about gaps and unresolved questions."
+              "title": "Vacancy patterns are signals",
+              "text": "A requirement repeated across several recent vacancies is stronger evidence of a role-family pattern than a phrase appearing once. Still verify whether each employer treats it as essential or desirable."
             },
             {
               "type": "exercise",
@@ -318,11 +318,11 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Verify an employer and assess role fit"
             },
             {
               "type": "steps",
-              "title": "Turn research into a decision",
+              "title": "Research an employer and test role fit",
               "items": [
                 {
                   "title": "Establish the organisation's identity",
@@ -345,8 +345,8 @@
             {
               "type": "callout",
               "tone": "key",
-              "title": "Professional standard",
-              "text": "Make claims about your skills and an employer only when you can support them with accurate, relevant evidence. Be clear about gaps and unresolved questions."
+              "title": "Separate verified facts from impressions",
+              "text": "Employer websites and social posts describe an organisation's preferred image. Confirm important claims and working conditions through current, credible sources and direct recruitment questions."
             },
             {
               "type": "exercise",
@@ -417,11 +417,11 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Structure a CV around relevant evidence"
             },
             {
               "type": "steps",
-              "title": "Apply the method",
+              "title": "Prepare a clear, evidence-led CV",
               "items": [
                 {
                   "title": "Read the vacancy first",
@@ -504,11 +504,11 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Map vacancy criteria to truthful examples"
             },
             {
               "type": "steps",
-              "title": "Apply the method",
+              "title": "Tailor the CV without overstating evidence",
               "items": [
                 {
                   "title": "Extract the selection criteria",
@@ -603,11 +603,11 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Build an evidence-led application"
             },
             {
               "type": "steps",
-              "title": "Apply the method",
+              "title": "Prepare a focused application",
               "items": [
                 {
                   "title": "Decode the instructions",
@@ -690,11 +690,11 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Write clear and safe professional email"
             },
             {
               "type": "steps",
-              "title": "Apply the method",
+              "title": "Send a clear professional email",
               "items": [
                 {
                   "title": "Write a useful subject",
@@ -789,7 +789,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Select and document portfolio evidence"
             },
             {
               "type": "steps",
@@ -876,7 +876,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Review public profiles and protect privacy"
             },
             {
               "type": "steps",
@@ -975,7 +975,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Build and rehearse STAR examples"
             },
             {
               "type": "steps",
@@ -1062,7 +1062,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Listen, clarify and close the interview"
             },
             {
               "type": "steps",
@@ -1161,7 +1161,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Prepare, record and communicate meeting outcomes"
             },
             {
               "type": "steps",
@@ -1248,7 +1248,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Coordinate responsibilities and resolve friction"
             },
             {
               "type": "steps",
@@ -1347,7 +1347,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Apply accountability and ethical judgement"
             },
             {
               "type": "steps",
@@ -1434,7 +1434,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Check digital tools and AI outputs responsibly"
             },
             {
               "type": "steps",
@@ -1533,7 +1533,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Define the problem and test its causes"
             },
             {
               "type": "steps",
@@ -1620,7 +1620,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Compare options and measure improvement"
             },
             {
               "type": "steps",
@@ -1719,7 +1719,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Connect career goals, learning and networking"
             },
             {
               "type": "steps",
@@ -1806,7 +1806,7 @@
             },
             {
               "type": "h",
-              "text": "A practical workflow"
+              "text": "Plan learning and contribution across 90 days"
             },
             {
               "type": "steps",
