@@ -755,7 +755,7 @@ for (const slug of slugs) {
         assert.equal(questions.filter((q) => q.module === module.id).length, 6, `${module.id} must have six exam questions`);
       }
       const allText = norm(questions.map((q) => q.prompt + " " + q.options.join(" ") + " " + q.explain).join(" "));
-      for (const term of ["password manager", "passkey", "recovery codes", "phishing", "qr code", "ransomware", "three copies", "https", "popia", "sim swap", "guest network", "risk register", "forwarding rules"]) {
+      for (const term of ["password manager", "passkey", "recovery codes", "phishing", "qr code", "ransomware", "three copies", "https", "data protection", "sim swap", "guest network", "risk register", "forwarding rules"]) {
         assert.ok(allText.includes(norm(term)), `Cybersecurity exam must assess the course concept: ${term}`);
       }
     });
