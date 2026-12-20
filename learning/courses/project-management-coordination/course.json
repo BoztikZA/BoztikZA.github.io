@@ -2772,13 +2772,13 @@
             {
               "type": "exercise",
               "title": "Portfolio checkpoint: write your progress report",
-              "intro": "Create the progress report for a reporting date partway through your project. Use your baseline from the earlier modules and invent realistic progress figures that you can justify.",
+              "intro": "Create a progress report for a reporting date partway through your project. Use your baseline and invent realistic progress figures, clearly labelling them as simulated. Keep the figures consistent across the calculations and report.",
               "tasks": [
-                "Choose a reporting date, such as the end of week 5, and list what has been completed, what is planned next and any approved changes.",
-                "Make a stakeholder register of at least five stakeholders with power, interest and approach, and a communication plan for them.",
-                "Calculate PV, EV, AC, CV, SV, CPI, SPI and EAC for the whole project or for one major work package. Show the arithmetic.",
-                "Complete the one-page progress report template, with an overall RAG rating that follows definitions you write down.",
-                "List the top three risks with current status and one decision you need from the sponsor, with a date."
+                "Choose a reporting date, such as the end of week 5, and record completed work, planned next work and approved changes against the baseline.",
+                "Make a stakeholder register of at least five stakeholders with power, interest and engagement approach, plus a communication plan.",
+                "Choose a consistent reporting scope and calculate PV, EV, AC, CV, SV, CPI, SPI and EAC. Show each formula, input and result, and check that the cost and schedule variances agree with the figures used.",
+                "Complete a one-page progress report with an overall RAG rating, defining the thresholds before assigning the status.",
+                "List the top three risks with current status and one decision you need from the sponsor, including the date by which it is needed."
               ],
               "reflection": "If your CPI and SPI were both below 0.85 at this stage, what would you tell the sponsor first, and what options would you offer?"
             },
