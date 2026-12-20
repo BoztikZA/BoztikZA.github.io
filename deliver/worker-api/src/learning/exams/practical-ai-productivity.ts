@@ -673,7 +673,7 @@ export const questions: ExamQuestion[] = [
       "Relevant background and the task to complete",
       "The intended reader or audience",
       "The required format and constraints",
-      "A sample showing the style or structure wanted",
+      "A request to add unrelated details that do not affect the task",
       "A demand that the assistant never ask for clarification"
     ],
     "correct": [
@@ -698,7 +698,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "A traceable citation points readers to the source that actually supports the statistic. Record enough detail to find the relevant material and assess its date and context."
+    "explain": "A traceable citation points readers to the primary source that actually supports the statistic. Record enough detail to find the relevant material and assess its date and context."
   },
   {
     "id": "ai-44",
@@ -734,7 +734,7 @@ export const questions: ExamQuestion[] = [
     "id": "ai-46",
     "module": "m06",
     "kind": "single",
-    "prompt": "A meeting summary contains actions but no owners or deadlines. What is the most useful improvement?",
+    "prompt": "Meeting notes contain actions but no owners or deadlines. What is the most useful improvement?",
     "options": [
       "Add a named owner and a due date to each action that needs follow-up",
       "Turn every discussion point into an urgent task",
@@ -955,7 +955,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "Repeated corrections point to a gap in the workflow's inputs or checks. Improve the template, keep human review and compare actual time and error rates over several runs."
+    "explain": "Repeated corrections point to a gap in the workflow's inputs or checks. Improve the reusable prompt template, keep human review and compare actual time and error rates over several runs."
   },
   {
     "id": "ai-60",
