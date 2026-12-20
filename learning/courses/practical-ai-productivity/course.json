@@ -891,7 +891,7 @@
                 [
                   "Context",
                   "What is the situation?",
-                  "I run a small bakery in Gqeberha and we are launching a Saturday-only sourdough"
+                  "I run a small bakery in a mid-sized town and we are launching a Saturday-only sourdough."
                 ],
                 [
                   "Task",
@@ -1895,7 +1895,7 @@
             {
               "type": "code",
               "label": "Facts-and-voice sheet (example: a bakery)",
-              "text": "Business: Lekker Loaf, small home bakery in Bloemfontein.\nHours: Tue to Sat, 07:00 to 14:00. Closed Sunday and Monday.\nOrders: custom cakes need 5 days notice and a 50% deposit.\nDelivery: within 10 km, CU 60. Otherwise collection only.\nAllergens: we use wheat, eggs, milk and nuts in the same kitchen. Never state that anything is allergen-free.\nVoice: warm, brief, first names, no exclamation marks, English with the odd Afrikaans word."
+              "text": "Business: Northstar Bakes, a small home bakery in a mid-sized town.\nHours: Tuesday to Saturday, 07:00 to 14:00. Closed Sunday and Monday.\nOrders: custom cakes need 5 days notice and a 50% deposit.\nDelivery: within 10 km, CU 60. Otherwise collection only.\nAllergens: we use wheat, eggs, milk and nuts in the same kitchen. Never state that anything is allergen-free.\nVoice: warm, brief, use first names, no exclamation marks, and write in clear, plain English."
             },
             {
               "type": "p",
