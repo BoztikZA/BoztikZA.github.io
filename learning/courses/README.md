@@ -35,6 +35,15 @@ Knowledge checks inside lessons are formative, public, and deliberately differen
     }
   ],
   "furtherLearning": ["2–4 plain-text suggestions for what to learn next"],
+  "references": [
+    {
+      "title": "A specific resource title",
+      "provider": "The organisation responsible for the resource",
+      "url": "https://example.org/official-resource",
+      "description": "A short explanation of what the learner can use this resource to explore."
+    }
+  ], // 3–5 curated, relevant external sources; HTTPS only
+
   "finalProject": {
     "title": "A practical capstone title",
     "brief": "A realistic task the learner can complete in work, study or a small business.",
