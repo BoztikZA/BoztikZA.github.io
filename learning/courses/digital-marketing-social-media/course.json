@@ -348,7 +348,7 @@
               "correct": [
                 0
               ],
-              "explain": "A target only makes sense relative to where you start. Your own history is the most reliable starting point."
+              "explain": "A target only makes sense relative to a starting point. Use your own historical results where available, then document the source and any limitations before judging whether the target is realistic."
             },
             {
               "type": "check",
@@ -491,7 +491,7 @@
               "correct": [
                 2
               ],
-              "explain": "A small, self-selected sample can suggest ideas but cannot prove what the wider audience thinks."
+              "explain": "A small, self-selected sample can reveal useful questions and possible patterns, but it cannot represent the wider audience. Compare it with other evidence before changing the offer or campaign."
             },
             {
               "type": "check",
@@ -1269,7 +1269,7 @@
               "correct": [
                 1
               ],
-              "explain": "A cadence you can keep, with checked and useful posts, is more valuable than an ambitious rhythm that collapses."
+              "explain": "Choose a cadence the team can sustain while checking accuracy, usefulness and accessibility. An ambitious schedule that reduces quality or stops midway is less effective than a realistic rhythm."
             },
             {
               "type": "check",
@@ -1911,7 +1911,7 @@
               "correct": [
                 0
               ],
-              "explain": "If several elements change, you cannot tell which one produced the difference. Changing one thing keeps the comparison interpretable."
+              "explain": "If several elements change at once, the result cannot show which change caused the difference. Isolating one variable makes the comparison easier to interpret, while other conditions stay as consistent as possible."
             },
             {
               "type": "check",
@@ -2019,7 +2019,7 @@
               "correct": [
                 0
               ],
-              "explain": "Pre-agreed triggers, such as spend thresholds and capacity limits, prevent reactive changes made on a single bad day."
+              "explain": "Pre-agreed triggers, such as spend thresholds, conversion signals and capacity limits, reduce reactive decisions based on one unusually good or bad day. Review the agreed evidence before changing the campaign."
             },
             {
               "type": "check",
@@ -2289,7 +2289,7 @@
               "correct": [
                 1
               ],
-              "explain": "CPA is spend divided by orders: 1,500 CU divided by 10 equals CU 150 per order."
+              "explain": "Cost per acquisition is campaign spend divided by the number of paid orders. Dividing 1,500 CU by 10 orders gives 150 CU per order, so the correct answer is CU 150."
             },
             {
               "type": "check",
