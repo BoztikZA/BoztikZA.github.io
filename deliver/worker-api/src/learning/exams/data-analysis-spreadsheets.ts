@@ -543,7 +543,7 @@ export const questions: ExamQuestion[] = [
   {
     "id": "data-35",
     "module": "m02",
-    "kind": "scenario",
+    "kind": "single",
     "prompt": "A workbook shows #DIV/0! in a conversion-rate column. The formula divides completed orders by enquiries. What should you check first?",
     "options": [
       "Whether the enquiry count in that row is zero or blank",
