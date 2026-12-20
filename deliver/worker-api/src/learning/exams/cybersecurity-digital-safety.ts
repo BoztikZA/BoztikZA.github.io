@@ -483,4 +483,484 @@ export const questions: ExamQuestion[] = [
     ],
     "explain": "Evidence helps the people who can act, such as banks and investigators. Deleting it removes information that could help recover money or stop the criminal."
   },
+  {
+    "id": "sec-31",
+    "module": "m01",
+    "kind": "single",
+    "prompt": "A freelancer wants to decide which accounts deserve the strongest protection first. Which asset should usually be treated as a high-priority starting point?",
+    "options": [
+      "A public music playlist with no personal details",
+      "An old forum account that uses a unique password",
+      "The email account used to reset access to banking, work and cloud services",
+      "A weather app with no saved location or payment details"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "An email account often controls password resets and receives security alerts for other services. Protecting it reduces the chance that one compromise becomes a chain of account takeovers."
+  },
+  {
+    "id": "sec-32",
+    "module": "m01",
+    "kind": "single",
+    "prompt": "Which question is the most useful first step when identifying a threat to a small business?",
+    "options": [
+      "Which device is the newest and most expensive?",
+      "What information or service would cause the greatest harm if exposed, changed or unavailable?",
+      "Which security product has the most features?",
+      "How many warnings can the business display to staff?"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A useful threat assessment starts with assets and consequences. Identifying what matters and how it could be harmed helps a business choose proportionate safeguards instead of buying tools without a clear purpose."
+  },
+  {
+    "id": "sec-33",
+    "module": "m01",
+    "kind": "truefalse",
+    "prompt": "A security control is useful only when it prevents every possible attack.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "No single control stops every threat. Good security reduces likelihood or impact through several layers, and plans for detection, recovery and reporting when prevention fails."
+  },
+  {
+    "id": "sec-34",
+    "module": "m02",
+    "kind": "single",
+    "prompt": "What is the main security benefit of using a reputable password manager?",
+    "options": [
+      "It makes every account use the same memorable password",
+      "It lets you safely store one unique, strong password for each service",
+      "It removes the need to update devices or use multi-factor authentication",
+      "It guarantees that no online service can suffer a breach"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A password manager helps create and store unique passwords so one breached service does not expose other accounts. It is one layer, not a replacement for MFA, updates or careful recovery settings."
+  },
+  {
+    "id": "sec-35",
+    "module": "m02",
+    "kind": "single",
+    "prompt": "How does a passkey differ from a password typed into a website?",
+    "options": [
+      "They are passwords that must be emailed to the service whenever you sign in",
+      "They work only when a user has an SMS plan",
+      "They use a cryptographic credential tied to the service and are designed to resist ordinary phishing",
+      "They make account recovery unnecessary in every situation"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "A passkey uses public-key cryptography, with the private credential kept on the user's device or credential manager. It is scoped to the genuine service, making it much harder to hand over to a lookalike phishing site."
+  },
+  {
+    "id": "sec-36",
+    "module": "m02",
+    "kind": "multi",
+    "prompt": "Select all that apply: which steps make a password manager account safer?",
+    "options": [
+      "Protect its master sign-in with a long, unique credential",
+      "Enable a strong second factor or passkey where supported",
+      "Keep recovery information current and stored safely",
+      "Reuse the master password on ordinary shopping accounts"
+    ],
+    "correct": [
+      0,
+      1,
+      2
+    ],
+    "explain": "The password manager protects many other credentials, so its own sign-in and recovery deserve extra care. A unique master credential, strong MFA and secure recovery reduce the chance of losing the whole vault."
+  },
+  {
+    "id": "sec-37",
+    "module": "m03",
+    "kind": "single",
+    "prompt": "You are setting up MFA and the service offers recovery codes. What should you do with them?",
+    "options": [
+      "Post them in a private social media group for safekeeping",
+      "Store them securely somewhere separate from the device used to sign in",
+      "Send them to the service's support agent if they call",
+      "Use the same recovery code every time you sign in"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "Recovery codes can restore access if your normal second factor is unavailable. Treat them like spare keys: store them securely, separately from the device, and replace them if exposed or used."
+  },
+  {
+    "id": "sec-38",
+    "module": "m03",
+    "kind": "scenario",
+    "prompt": "Aisha loses the phone that contains her authenticator app while travelling. She still has access to her email on a trusted laptop and previously saved recovery codes. What is the safest next step?",
+    "options": [
+      "Ask a stranger to receive the sign-in code on their phone",
+      "Use the service's official recovery process and a saved recovery code, then revoke the lost device and set up a replacement factor",
+      "Turn off MFA permanently on every account",
+      "Search social media for someone offering account recovery"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "Use the service's official recovery route and the recovery material prepared in advance. Once access is restored, remove the lost device or factor, review account activity and enrol a new secure factor."
+  },
+  {
+    "id": "sec-39",
+    "module": "m03",
+    "kind": "truefalse",
+    "prompt": "If an authenticator app is protected by a phone screen lock, recovery planning is still unnecessary.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A screen lock protects the device, but a lost, damaged or replaced phone can still interrupt access. Recovery codes or another enrolled factor prevent a security measure from becoming a lockout."
+  },
+  {
+    "id": "sec-40",
+    "module": "m04",
+    "kind": "single",
+    "prompt": "A QR code on a parking notice opens a payment page. What should you check before entering card details?",
+    "options": [
+      "Whether the page uses the same colours as the parking operator",
+      "Whether the QR code was printed on glossy paper",
+      "Whether the destination domain matches the operator's official domain, verified independently",
+      "Whether the page displays a countdown timer"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "A QR code hides its destination until scanned, so it can direct users to a lookalike site. Check the actual domain and verify the payment request through the operator's official app or website."
+  },
+  {
+    "id": "sec-41",
+    "module": "m04",
+    "kind": "scenario",
+    "prompt": "A colleague receives an email that appears to come from the finance manager, asking for an urgent change to a supplier's bank details. The email address is almost—but not quite—the usual one. What should the colleague do?",
+    "options": [
+      "Make the change because the sender knows the supplier's name",
+      "Reply asking the sender to confirm the new account",
+      "Pause the payment change and verify it with the finance manager using a trusted contact method already on file",
+      "Forward the message to the supplier and follow whichever reply arrives first"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "A near-match address and urgency are common business-email-compromise warning signs. Bank-detail changes must be confirmed through a trusted, independently sourced channel before money is moved."
+  },
+  {
+    "id": "sec-42",
+    "module": "m04",
+    "kind": "multi",
+    "prompt": "Select all that apply: you entered your password on a page that now appears to be fake. Which immediate actions are sensible?",
+    "options": [
+      "Open the genuine service through its official app or a typed address and change the password",
+      "Change the same password anywhere else it was reused",
+      "Approve unexpected MFA prompts to prevent further warnings",
+      "Review active sessions and sign out devices you do not recognise"
+    ],
+    "correct": [
+      0,
+      1,
+      3
+    ],
+    "explain": "Assume the password may be exposed. Change it through the genuine service, replace it anywhere reused, review sessions and keep MFA prompts denied unless you initiated them. Contact the provider if recovery details were changed."
+  },
+  {
+    "id": "sec-43",
+    "module": "m05",
+    "kind": "single",
+    "prompt": "What does the 3-2-1 backup guideline recommend?",
+    "options": [
+      "Three passwords, two devices and one administrator",
+      "Three copies of important data, on two types of storage, with one copy kept off-site or otherwise separate",
+      "Three cloud accounts that all synchronise the same folder",
+      "Three antivirus scans, two updates and one restart"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "The 3-2-1 guideline reduces the chance that one event destroys every copy: keep three copies, use two kinds of storage and keep one copy separate from the main location. A backup should also be tested by restoring files."
+  },
+  {
+    "id": "sec-44",
+    "module": "m05",
+    "kind": "scenario",
+    "prompt": "A staff member reports a ransomware message on one office computer. The shared drive is still accessible from another computer. What should the business do first?",
+    "options": [
+      "Disconnect the affected computer from networks and alert the responsible IT or security contact, while avoiding actions that could destroy evidence",
+      "Open the ransom note on every computer to see whether it is genuine",
+      "Connect all backup drives so the files can be checked immediately",
+      "Pay the demand from the first available account"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "Isolate the suspected device promptly to limit spread, and escalate through the organisation's incident process. Preserve evidence and let the responsible responders assess backups and recovery; payment does not guarantee restoration."
+  },
+  {
+    "id": "sec-45",
+    "module": "m05",
+    "kind": "truefalse",
+    "prompt": "Installing software updates promptly can reduce exposure to vulnerabilities that attackers already know about.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "Updates often correct security weaknesses in operating systems, browsers and applications. Use official update mechanisms and prioritise supported software, while keeping tested backups and other protections in place."
+  },
+  {
+    "id": "sec-46",
+    "module": "m06",
+    "kind": "single",
+    "prompt": "What does HTTPS tell you about a website?",
+    "options": [
+      "The organisation is legitimate and its claims are accurate",
+      "The connection is encrypted to the domain shown, but the site itself could still be fraudulent",
+      "The site has been approved by your bank",
+      "Any file downloaded from the site is safe"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "HTTPS protects data in transit between your browser and the domain you reached. It does not prove that the domain belongs to the organisation you intended or that the site's content is trustworthy."
+  },
+  {
+    "id": "sec-47",
+    "module": "m06",
+    "kind": "scenario",
+    "prompt": "A pop-up says your browser is out of date and offers a download button. The browser itself has not shown an update notice. What should you do?",
+    "options": [
+      "Download the file because the message knows which browser you use",
+      "Call the phone number displayed in the pop-up",
+      "Close the page or tab without using its buttons, then check for updates through the browser's own settings or official source",
+      "Disable browser security warnings so the message stops"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "Web pages can imitate system warnings and push unwanted software. Do not use the pop-up's download or contact details; check updates through the browser's built-in update mechanism or official publisher."
+  },
+  {
+    "id": "sec-48",
+    "module": "m06",
+    "kind": "multi",
+    "prompt": "Select all that apply: which habits reduce risk when installing a new mobile app?",
+    "options": [
+      "Check the publisher and whether the app is the genuine one",
+      "Review the permissions and question access that is unrelated to the app's purpose",
+      "Install from a trusted official store where possible and keep the device updated",
+      "Install an APK sent by an unknown person because the file name looks familiar"
+    ],
+    "correct": [
+      0,
+      1,
+      2
+    ],
+    "explain": "Verify the publisher, use trusted distribution channels and consider whether requested permissions fit the app's function. A familiar name or icon can be copied, and sideloaded files from unknown sources add avoidable risk."
+  },
+  {
+    "id": "sec-49",
+    "module": "m07",
+    "kind": "single",
+    "prompt": "Under POPIA, what is the most appropriate approach when collecting a customer's personal information?",
+    "options": [
+      "Collect every detail that might be useful in the future",
+      "Collect information for a defined lawful purpose and limit it to what is necessary",
+      "Keep information indefinitely in case the customer returns",
+      "Share the information with partners unless the customer complains"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "POPIA promotes responsible processing, including purpose specification and minimality. A business should know why it needs information, collect only what is relevant and retain it only as permitted and necessary."
+  },
+  {
+    "id": "sec-50",
+    "module": "m07",
+    "kind": "scenario",
+    "prompt": "A freelancer needs to send a client spreadsheet containing personal details to an accountant. The file is too large for the approved secure portal. What should the freelancer do?",
+    "options": [
+      "Upload it to a personal public file-sharing link",
+      "Send it to a group chat and ask the accountant to delete it",
+      "Use an organisation-approved secure alternative, restrict access to the intended recipient and confirm the recipient before sharing",
+      "Remove the password from the spreadsheet so it opens more easily"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "Personal information should be shared only through an approved channel with access limited to the intended recipient. Confirm the destination and use the organisation's secure alternative rather than creating a public or uncontrolled copy."
+  },
+  {
+    "id": "sec-51",
+    "module": "m07",
+    "kind": "truefalse",
+    "prompt": "Deleting a customer record from your own laptop automatically deletes every copy held in email, cloud backups and shared folders.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "Copies may remain in email, shared drives, synchronised devices and backups. A retention or deletion process must account for the systems where information was stored and follow the organisation's lawful retention obligations."
+  },
+  {
+    "id": "sec-52",
+    "module": "m08",
+    "kind": "single",
+    "prompt": "Why is a separate guest Wi-Fi network useful at home or in a small office?",
+    "options": [
+      "It makes the internet connection anonymous to every website",
+      "It can keep visitors' devices separate from trusted devices and local resources",
+      "It removes the need to secure the router administrator account",
+      "It prevents every form of phishing and malware"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A guest network can limit what visitors' devices can reach on the local network. It does not replace a strong router admin password, current firmware or sensible security settings."
+  },
+  {
+    "id": "sec-53",
+    "module": "m08",
+    "kind": "scenario",
+    "prompt": "Your mobile phone suddenly loses cellular service, and shortly afterwards your email reports a password-reset attempt. What should you suspect and do?",
+    "options": [
+      "Assume the mobile tower is being upgraded and wait several days",
+      "Suspect a possible SIM swap, contact the mobile provider through a trusted channel and secure critical accounts from another trusted device",
+      "Post your phone number online to ask whether others have the same problem",
+      "Turn off email security alerts until the signal returns"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "Unexpected loss of service combined with account alerts can indicate a SIM swap or number takeover. Contact the provider using a trusted route and protect email and financial accounts, especially those that rely on SMS recovery."
+  },
+  {
+    "id": "sec-54",
+    "module": "m08",
+    "kind": "multi",
+    "prompt": "Select all that apply: which router maintenance practices improve home network security?",
+    "options": [
+      "Change the default administrator password",
+      "Install firmware updates from the router maker or trusted service provider",
+      "Use modern Wi-Fi security supported by the router and devices",
+      "Publish the router's administrator password beside the network name"
+    ],
+    "correct": [
+      0,
+      1,
+      2
+    ],
+    "explain": "A strong unique admin password, supported firmware updates and modern Wi-Fi security reduce common router risks. Keep administrator credentials private and replace unsupported equipment when practical."
+  },
+  {
+    "id": "sec-55",
+    "module": "m09",
+    "kind": "single",
+    "prompt": "A video call appears to show a family member asking for emergency money, but the request is unusual. What is the strongest verification step?",
+    "options": [
+      "Send a small amount first to test whether the request is genuine",
+      "Ask a question whose answer is visible on the person's social profile",
+      "End the call and contact the person through a known number or another trusted channel",
+      "Trust the video because a live image cannot be manipulated"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "AI-generated voice and video can imitate familiar people. Verify unusual requests through a separate trusted channel, such as a number already saved, and never let urgency replace independent confirmation."
+  },
+  {
+    "id": "sec-56",
+    "module": "m09",
+    "kind": "scenario",
+    "prompt": "A QR code on a poster promises a prize and asks you to install an app from a website. The promotion is not listed on the brand's official page. What is the safest response?",
+    "options": [
+      "Install the app but deny its camera permission",
+      "Check the promotion through the brand's official site or verified account and do not install software from the poster's link",
+      "Share the QR code with friends to see whether it works for them",
+      "Enter your email and password to reveal the prize details"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A QR code can lead to a fake promotion or malicious download. Verify the offer independently and use the official app store or publisher rather than installing an app from an unverified page."
+  },
+  {
+    "id": "sec-57",
+    "module": "m09",
+    "kind": "truefalse",
+    "prompt": "A caller knowing your name, workplace and recent purchase is sufficient proof that the caller represents the organisation they claim to represent.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "Personal details can be gathered from public posts, previous breaches or data brokers. Treat them as information a caller may know, not proof of identity; verify through contact details you already trust."
+  },
+  {
+    "id": "sec-58",
+    "module": "m10",
+    "kind": "single",
+    "prompt": "A simple risk register is most useful when it records which combination of information?",
+    "options": [
+      "The device brand, purchase date and colour",
+      "The threat, the asset affected, likelihood, impact, current controls and next action",
+      "Only the names of staff who use each account",
+      "The number of security products installed"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A practical risk register connects a threat to the asset and business consequence, then records likelihood, impact, existing safeguards and an owner or next action. This makes priorities reviewable rather than relying on memory."
+  },
+  {
+    "id": "sec-59",
+    "module": "m10",
+    "kind": "scenario",
+    "prompt": "You discover that a shared business mailbox may have been accessed by someone outside the organisation. What should happen after access is contained?",
+    "options": [
+      "Delete the mailbox so nobody can read the messages",
+      "Assume the issue is resolved once the password is changed",
+      "Follow the incident process: preserve relevant evidence, review forwarding rules and sessions, assess exposed information and notify the appropriate people",
+      "Send a warning to every contact using the possibly compromised mailbox"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "Changing a password alone may not remove attacker-created sessions or forwarding rules. A structured response checks persistence, preserves evidence, assesses what information was accessed and follows applicable reporting and notification duties."
+  },
+  {
+    "id": "sec-60",
+    "module": "m10",
+    "kind": "multi",
+    "prompt": "Select all that apply: which items belong in a realistic 30-day personal security action plan?",
+    "options": [
+      "A named action and target date for each priority",
+      "A clear owner, even when the owner is you",
+      "A way to confirm the change worked, such as a test restore or MFA sign-in check",
+      "A promise to fix every possible risk immediately, without ranking them"
+    ],
+    "correct": [
+      0,
+      1,
+      2
+    ],
+    "explain": "A useful plan turns priorities into owned, dated actions and includes evidence that each safeguard works. Ranking a manageable set of high-impact tasks is more likely to produce lasting improvement than an unachievable list."
+  }
 ];

@@ -9,7 +9,8 @@
     "passMark": 70,
     "practicalPassMark": null,
     "questionsPerAttempt": 25,
-    "minBankQuestions": 30
+    "minBankQuestions": 60,
+    "moduleCount": 10
   },
   "data-analysis-spreadsheets": {
     "passMark": 75,

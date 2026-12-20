@@ -431,6 +431,21 @@ for (const slug of slugs) {
     });
   }
 
+  if (slug === "cybersecurity-digital-safety") {
+    await test("exam: every Cybersecurity explanation is distinct and all ten modules have six assessment candidates", () => {
+      const explanations = questions.map((q) => norm(q.explain));
+      assert.equal(questions.length, 60, "Cybersecurity bank must contain 60 questions");
+      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
+      for (const module of course.modules) {
+        assert.equal(questions.filter((q) => q.module === module.id).length, 6, `${module.id} must have six exam questions`);
+      }
+      const allText = norm(questions.map((q) => q.prompt + " " + q.options.join(" ") + " " + q.explain).join(" "));
+      for (const term of ["password manager", "passkey", "recovery codes", "phishing", "qr code", "ransomware", "three copies", "https", "popia", "sim swap", "guest network", "risk register", "forwarding rules"]) {
+        assert.ok(allText.includes(norm(term)), `Cybersecurity exam must assess the course concept: ${term}`);
+      }
+    });
+  }
+
   if (slug === "data-analysis-spreadsheets") {
     await test("exam: every Data Analysis explanation is distinct and assessment covers all ten modules evenly", () => {
       const explanations = questions.map((q) => norm(q.explain));
