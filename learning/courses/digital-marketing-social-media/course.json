@@ -859,14 +859,14 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: Platform plan and brand voice",
-              "intro": "Complete the first half of your content strategy: where you will show up and how you will sound.",
+              "intro": "Complete the first half of your content strategy: choose the channels that support your objectives and define how the brand will communicate.",
               "tasks": [
-                "Fill in the platform decision matrix for at least four candidates and choose two or three, with a role for each.",
-                "Write down what you will not use for now, and when you will review that.",
-                "Write a three-adjective voice guide with one do and one don't each, plus sample wording for a greeting message.",
-                "Write your response standard: reply times, working hours, a service-disruption note, and a four-step complaint routine."
+                "Complete a channel decision matrix for at least four candidates. Score audience fit, content fit, effort, measurement and risk using a consistent scale, then choose two or three channels with a defined role for each.",
+                "Record which channels you will not use yet and set a date or evidence threshold for reviewing that decision.",
+                "Write a three-adjective voice guide with one do and one don't for each adjective, plus sample wording for a greeting message.",
+                "Write a response standard covering reply times, working hours, service interruptions, privacy boundaries and a four-step complaint routine."
               ],
-              "reflection": "Which platform could you stop using without hurting the objectives you set earlier, and what would you do with the time?"
+              "reflection": "Which channel could you stop using without hurting the objectives you set earlier, and what would you do with the time?"
             },
             {
               "type": "check",
@@ -1246,12 +1246,12 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: Social media content calendar",
-              "intro": "Create the calendar for your whole campaign, using the pillars and sample posts from this module.",
+              "intro": "Create the calendar for your whole campaign using the content pillars and sample posts developed in this course. Make the plan understandable to someone who did not attend your planning session.",
               "tasks": [
-                "Choose a cadence that fits your stated weekly hours, and justify it in one sentence.",
-                "Build a calendar covering the full campaign period with at least 12 entries, using the columns above.",
-                "Mark every post with its pillar, purpose and the action you want, and label two reserve posts.",
-                "Add a short contingency note for power cuts, illness or a late asset, and the date you will review the calendar."
+                "Choose a publishing cadence that fits your stated weekly hours and justify it in one sentence.",
+                "Build a calendar covering the full campaign period with at least 12 entries and these fields: date, channel, pillar, purpose, format, owner, asset status and call to action.",
+                "Mark every post with its pillar, purpose and intended action, and label two reserve posts that can be used if a planned asset is delayed.",
+                "Add a contingency note for an internet or platform outage, illness or late asset, and record the date when the calendar will be reviewed."
               ],
               "reflection": "If you could only publish half of the calendar, which entries would you keep and why?"
             },
@@ -1630,12 +1630,12 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: SEO recommendations",
-              "intro": "Write a short SEO plan for your fictional business, even if it has no website yet.",
+              "intro": "Write a short SEO plan for your fictional business, even if it has no website yet. Separate search evidence from assumptions about what customers may type.",
               "tasks": [
-                "List at least six real phrases customers might search, label the intent of each and note where each phrase came from.",
-                "Sketch a one-page site or landing page: page title, headings, sections and main call to action.",
-                "Write a local listing checklist covering details, photos, hours and a review-request routine.",
-                "Complete the SEO recommendations template, including what you will not do and how you will measure without promising a ranking."
+                "List at least six phrases customers might search, label the intent of each and record where the phrase came from.",
+                "Sketch a one-page site or landing page with a page title, headings, useful sections and one main call to action.",
+                "Where a relevant business-profile or directory service is available, create a checklist for accurate business details, images, hours and a fair review-request process. Mark unavailable services as not applicable.",
+                "Complete the SEO recommendations plan, including what you will not do and how you will measure progress without promising a ranking."
               ],
               "reflection": "Which recommendation could you implement in a single afternoon, and which needs weeks of steady effort?"
             },
@@ -1998,12 +1998,12 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: Launch checklist and decision rules",
-              "intro": "Prepare the operational side of your campaign.",
+              "intro": "Prepare the operational launch checklist and decision rules for your campaign. Make the checks specific enough that another person could use them.",
               "tasks": [
-                "Adapt the pre-launch checklist to your business and add two items specific to your risks.",
-                "Choose how you will tag or record where enquiries come from, and write the first auto-reply you would use.",
-                "Write three decision rules with numbers, such as when to pause, boost or change an ad.",
-                "Describe your 15-minute daily routine and who covers it if you are unavailable."
+                "Adapt a pre-launch checklist to your campaign and add two checks tied to its own risks, such as offer accuracy, permissions or destination-page testing.",
+                "Choose how you will tag or record where enquiries come from, and write the first response message with a clear next step.",
+                "Write three decision rules with measurable thresholds, such as when to pause, increase or change an advertisement; state the review period and minimum evidence for each.",
+                "Describe a 15-minute daily monitoring routine and name the backup owner or action if you are unavailable."
               ],
               "reflection": "Which rule would be hardest for you to follow in the middle of a busy week?"
             },
