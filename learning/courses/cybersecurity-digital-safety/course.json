@@ -3379,6 +3379,12 @@
       "provider": "National Institute of Standards and Technology (NIST)",
       "url": "https://www.nist.gov/itl/smallbusinesscyber/cybersecurity-basics",
       "description": "Practical small-business security actions covering strong passphrases, multi-factor authentication, backups, software updates and phishing awareness."
+    },
+    {
+      "title": "Have I Been Pwned",
+      "provider": "Have I Been Pwned",
+      "url": "https://haveibeenpwned.com/",
+      "description": "A public service for checking whether an email address appears in known data breaches; use it to understand exposure and never enter an account password."
     }
   ]
 }
