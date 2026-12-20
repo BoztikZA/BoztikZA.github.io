@@ -2592,10 +2592,10 @@
   ],
   "references": [
     {
-      "title": "Microsoft 365 training",
-      "provider": "Microsoft Support",
-      "url": "https://support.microsoft.com/en-us/training",
-      "description": "Official tutorials for Outlook, Word, Excel, Teams and other workplace tools."
+      "title": "Microsoft 365 training on Microsoft Learn",
+      "provider": "Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/training/m365/",
+      "description": "Microsoft's searchable catalogue of Microsoft 365 learning paths and modules. Learners can select focused training for workplace applications and collaboration rather than starting from a general support landing page."
     },
     {
       "title": "Google Workspace Learning Center",
