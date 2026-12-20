@@ -116,7 +116,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked example: a public-service records office",
-              "text": "Naledi works in a public-service records office. Her audit showed that of a 7.5 hour day she had 55 minutes of unbroken focused work, 2 hours of email, 1 hour 40 minutes of interruptions at the counter and about 45 minutes waiting for a shared drive to open. She had believed she was too slow. The data showed she had almost no uninterrupted time. Her fix was not working harder. It was moving her report work to the 08:00 to 09:30 slot, before the counter opened."
+              "text": "Maya works in a public-service records office. Her audit showed that of a 7.5 hour day she had 55 minutes of unbroken focused work, 2 hours of email, 1 hour 40 minutes of interruptions at the counter and about 45 minutes waiting for a shared drive to open. She had believed she was too slow. The data showed she had almost no uninterrupted time. Her fix was not working harder. It was moving her report work to the 08:00 to 09:30 slot, before the counter opened."
             },
             {
               "type": "h",
@@ -435,7 +435,7 @@
                 [
                   "Report",
                   "Send the draft monthly attendance summary to the principal for comment",
-                  "Zanele, Wednesday"
+                  "Taylor, Wednesday"
                 ]
               ]
             },
@@ -489,7 +489,7 @@
               "options": [
                 "Look at the budget",
                 "Reports and follow-ups",
-                "Email the revised Q3 budget to Mr Dlamini for sign-off by Wednesday noon",
+                "Email the revised Q3 budget to Mr Carter for sign-off by Wednesday noon",
                 "Finance things for the team"
               ],
               "correct": [
@@ -1317,7 +1317,7 @@
               "rows": [
                 [
                   "Subject: Question. Body: Hi, I was looking at the roster and wondering a few things about the April dates and the Easter weekend and whether we need cover...",
-                  "Subject: Decision needed by Thursday: April roster cover. Body: Please confirm whether we need weekend cover over Easter. I suggest Sipho and Lerato. If I do not hear by Thursday noon, I will assume you agree and publish the roster."
+                  "Subject: Decision needed by Thursday: April roster cover. Body: Please confirm whether we need weekend cover over Easter. I suggest Alex and Priya. If I do not hear by Thursday noon, I will assume you agree and publish the roster."
                 ],
                 [
                   "Subject: Invoice. Body: Hello, just checking on that thing from last week, let me know when you can.",
@@ -1465,7 +1465,7 @@
             {
               "type": "code",
               "label": "Meeting notes template",
-              "text": "Meeting: NAME | Date: DATE | Present: NAMES | Apologies: NAMES\nPurpose: one sentence\nDecisions:\n1. ...\nActions (owner, deadline):\n1. Sipho: send revised quote to client by Wednesday 12:00\nOpen questions: ...\nNext meeting: DATE (or none needed)"
+              "text": "Meeting: NAME | Date: DATE | Present: NAMES | Apologies: NAMES\nPurpose: one sentence\nDecisions:\n1. ...\nActions (owner, deadline):\n1. Alex: send revised quote to client by Wednesday 12:00\nOpen questions: ...\nNext meeting: DATE (or none needed)"
             },
             {
               "type": "callout",
@@ -1713,7 +1713,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked example: from vague to usable",
-              "text": "Vague: 'Write something about the meeting.' Better: 'Draft an email to the six staff members in our office summarising Tuesday's planning meeting. Include these three decisions: the stock count moves to Friday, Lerato will order paper, and the new rota starts on 1 March. Keep it under 120 words, friendly and direct, and do not add any decisions I have not listed.' The second prompt gives the assistant the facts, so the draft is mostly formatting your own content."
+              "text": "Vague: 'Write something about the meeting.' Better: 'Draft an email to the six staff members in our office summarising Tuesday's planning meeting. Include these three decisions: the stock count moves to Friday, Priya will order paper, and the new rota starts on 1 March. Keep it under 120 words, friendly and direct, and do not add any decisions I have not listed.' The second prompt gives the assistant the facts, so the draft is mostly formatting your own content."
             },
             {
               "type": "h",
@@ -2375,13 +2375,13 @@
             },
             {
               "type": "p",
-              "text": "Nomsa administers permit applications for a public-service office. Applications arrive by hand, email and from elected representatives' offices, and the status is tracked on a paper register and several private spreadsheets. Applicants phone daily to ask where their application is, which interrupts the three officials who process them. Deadlines for responses are set by internal procedure, and some applications have been lost between desks."
+              "text": "Morgan administers permit applications for a public-service office. Applications arrive by hand, email and from elected representatives' offices, and the status is tracked on a paper register and several private spreadsheets. Applicants phone daily to ask where their application is, which interrupts the three officials who process them. Deadlines for responses are set by internal procedure, and some applications have been lost between desks."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Suggested approach",
-              "text": "Nomsa runs a three-day time audit and finds that phone enquiries consume nearly two hours daily. She moves the register to one shared spreadsheet with a header row, a drop-down status and a due date for each application, adds a board with columns Received, Checking, With official, Waiting for applicant and Done, and sets a daily status slot for phone queries. She scores new applications by deadline and number of people waiting, and prepares a weekly one-page report with overdue counts for her supervisor. No personal data goes into unapproved tools, and the shared register is limited to the four officials."
+              "text": "Morgan runs a three-day time audit and finds that phone enquiries consume nearly two hours daily. She moves the register to one shared spreadsheet with a header row, a drop-down status and a due date for each application, adds a board with columns Received, Checking, With official, Waiting for applicant and Done, and sets a daily status slot for phone queries. She scores new applications by deadline and number of people waiting, and prepares a weekly one-page report with overdue counts for her supervisor. No personal data goes into unapproved tools, and the shared register is limited to the four officials."
             },
             {
               "type": "h",
@@ -2403,13 +2403,13 @@
             },
             {
               "type": "p",
-              "text": "Thabo manages a five-person marketing agency with eight active clients. Requests come through WhatsApp, email and calls, and each client has files in someone's personal storage. Two deliverables were late last month, and a client received an outdated quote because several versions circulated."
+              "text": "Jordan manages a five-person marketing agency with eight active clients. Requests come through WhatsApp, email and calls, and each client has files in someone's personal storage. Two deliverables were late last month, and a client received an outdated quote because several versions circulated."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Suggested approach",
-              "text": "Thabo creates a client folder structure on the team site with a naming convention, and moves current files from personal storage into it. He builds a board with a Waiting for client column and a limit of two cards per person in Doing. Quotes follow a draft, review, approve, final cycle and only PDFs are sent out. He reports weekly using completion rate and overdue count, and he notices that most late work is blocked waiting for client feedback, so he adds a feedback deadline to every client message."
+              "text": "Jordan creates a client folder structure on the team site with a naming convention, and moves current files from personal storage into it. He builds a board with a Waiting for client column and a limit of two cards per person in Doing. Quotes follow a draft, review, approve, final cycle and only PDFs are sent out. He reports weekly using completion rate and overdue count, and he notices that most late work is blocked waiting for client feedback, so he adds a feedback deadline to every client message."
             },
             {
               "type": "table",
@@ -2441,7 +2441,7 @@
               "type": "check",
               "id": "m08-l02-c1",
               "kind": "single",
-              "prompt": "In the agency case, why did Thabo add a feedback deadline to every client message?",
+              "prompt": "In the agency case, why did Jordan add a feedback deadline to every client message?",
               "options": [
                 "Most late work was waiting for client feedback, so the delay needed a date",
                 "It made the messages look more formal",
