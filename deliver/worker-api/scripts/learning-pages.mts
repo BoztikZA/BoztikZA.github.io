@@ -19,6 +19,11 @@ const lastmods = openLastmodLedger({ file: join(ROOT, "deliver/worker-api/script
 const V = "20261213b";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return [hours ? `${hours} hr${hours === 1 ? "" : "s"}` : "", remainder ? `${remainder} min` : ""].filter(Boolean).join(" ");
+}
 // A semantic breadcrumb trail: <nav aria-label="Breadcrumb"><ol>…</ol></nav>, current page marked with
 // aria-current="page" and not a link. Visual styling is unchanged (still the .lh-crumbs class).
 function crumbs(items: { label: string; href?: string }[]): string {
@@ -402,6 +407,7 @@ add({
 // ---------------------------------------------------------------------------- Course pages
 for (const c of catalogue) {
   const course = JSON.parse(readFileSync(join(ROOT, `learning/courses/${c.slug}/course.json`), "utf8"));
+  const guidedLessonTime = formatDuration(c.minutes);
   const estimate = String(c.estimatedHours).match(/(\d+(?:\.\d+)?)\s*(?:–|-|to)\s*(\d+(?:\.\d+)?)\s*hours?/i);
   const minimumHours = estimate ? Number(estimate[1]) : Math.ceil(c.minutes / 60);
   const isoMinutes = `PT${Math.floor(minimumHours)}H${Math.round((minimumHours % 1) * 60)}M`;
@@ -434,7 +440,8 @@ for (const c of catalogue) {
           ${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub", href: "/learning/" }, { label: CATEGORY_TEXT[c.category]!.name }])}
           <h1>${esc(c.title)}</h1>
           <p class="lh-lead" style="margin-top:14px">${esc(c.subtitle)}</p>
-          <div class="lh-meta" style="margin-top:18px"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip lh-chip--extensive">Extensive course</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)}</span><span class="lh-chip">${c.modules} modules · ${c.lessons} lessons</span></div>
+          <div class="lh-meta" style="margin-top:18px"><span class="lh-chip lh-chip--free">Free</span><span class="lh-chip lh-chip--extensive">Extensive course</span><span class="lh-chip">${esc(c.level)}</span><span class="lh-chip">${esc(c.estimatedHours)} total study time</span><span class="lh-chip">${c.modules} modules · ${c.lessons} lessons</span></div>
+          <p class="lh-muted" style="margin-top:10px">Guided lesson time: <strong>${esc(guidedLessonTime)}</strong>. The total study estimate includes lessons, independent practice, the final project and assessment. Your actual time will vary with your experience and pace.</p>
           <div class="lh-btnrow" style="margin-top:24px"><button class="lh-btn lh-btn--primary" type="button" id="start-btn" data-course="${c.slug}">Start this course — free</button><a class="lh-btn" href="#syllabus">See the syllabus</a>${course.finalProject ? `<a class="lh-btn" href="#final-project">View final challenge</a>` : ""}</div>
           <div id="progress-slot" style="margin-top:18px;max-width:420px"></div>
         </div>
