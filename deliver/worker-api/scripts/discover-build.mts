@@ -150,7 +150,7 @@ const checkedOn = new Date(data.checked + "T00:00:00Z").toLocaleDateString("en-G
 
 const itemLink = (slug: string, text: string) => data.picks.some((p: any) => p.slug === slug) ? `<a href="/discover/item/${slug}/">${text}</a>` : text;
 const aboutDiscover = `<section class="dc-prose dc-about-box" aria-labelledby="dc-about-title"><h2 id="dc-about-title">About Boztik Discover</h2>
-<p>Boztik Discover brings together curated summaries of technology and gaming coverage, verified free PC game giveaways on Steam and the Epic Games Store, and practical free or open-source software.</p>
+<p>Boztik Discover brings together daily technology and gaming reporting, verified free PC game giveaways on Steam and the Epic Games Store, and practical free or open-source software.</p>
 <p>Time-limited free games appear while their promotional windows are active and drop off once they end. Our long-term software guides cover trusted everyday tools including ${itemLink("gimp", "GIMP")}, ${itemLink("krita", "Krita")}, ${itemLink("inkscape", "Inkscape")}, ${itemLink("photopea", "Photopea")} and ${itemLink("bitwarden", "Bitwarden")}. Explore <a href="/discover/free-games/">Free Games</a>, <a href="/discover/useful-software/">Useful Software</a>, <a href="/discover/free-finds/">Free Finds</a>, <a href="/discover/tech-news/">Technology News</a> and <a href="/discover/gaming-news/">Gaming News</a>.</p>
 <p>Putting these tools to work? Pair them with our step-by-step guides on <a href="/guide-layers-and-masks.html">layers and masks</a>, <a href="/guide-jpeg-png-tiff.html">JPEG, PNG and TIFF formats</a> and <a href="/guide-image-resolution-dpi.html">image resolution and DPI</a>.</p></section>`;
 
