@@ -2308,6 +2308,12 @@
       "provider": "Atlassian",
       "url": "https://www.atlassian.com/team-playbook",
       "description": "Facilitation exercises and team practices for clearer collaboration and shared work."
+    },
+    {
+      "title": "Share files and folders in Microsoft OneDrive",
+      "provider": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/onedrive/share-files-and-folders-in-microsoft-onedrive",
+      "description": "Explains file-sharing options, recipient permissions and how owners can review, change or remove access when collaborating on workplace documents."
     }
   ]
 }
