@@ -182,6 +182,22 @@
                 0
               ],
               "explain": "Memory overlooks interruptions and small tasks. A short record gives you evidence of where time goes, which makes the redesigned schedule realistic."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c2",
+              "kind": "single",
+              "prompt": "Your three-day audit includes a public holiday and an unusually quiet day. What should you do before using it to redesign a normal week?",
+              "options": [
+                "Treat the three days as a perfect picture of every week",
+                "Add context to the unusual days and collect a more representative sample if needed",
+                "Remove every interruption from the record",
+                "Copy a colleague's time pattern instead"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A time audit is evidence, not a universal average. Record unusual conditions and gather more representative days before making a schedule that depends on the pattern."
             }
           ]
         },
@@ -348,6 +364,22 @@
                 1
               ],
               "explain": "Important but not urgent tasks, such as maintaining systems or training, are easy to postpone until they become crises. Booking them early is what prevents the crisis."
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c2",
+              "kind": "single",
+              "prompt": "A new urgent request arrives when your planned week is already full. What is the most responsible response?",
+              "options": [
+                "Accept it and quietly work later every day",
+                "Start it immediately and leave the existing deadlines unchanged",
+                "Explain the capacity conflict and agree which existing task or deadline should move",
+                "Reject it without checking its impact"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A full schedule has a real capacity limit. Making the trade-off visible lets the responsible people choose priorities instead of hiding the cost in missed work or unsustainable overtime."
             }
           ]
         }
@@ -464,6 +496,22 @@
                 2
               ],
               "explain": "A usable task starts with a verb, names a clear outcome and has a date. The other entries are topics that could mean many different pieces of work."
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c2",
+              "kind": "single",
+              "prompt": "A task card says 'Prepare report'. Which change makes it most actionable?",
+              "options": [
+                "Add a colour to show that it is important",
+                "Rewrite it with a specific output, one owner and a due date",
+                "Move it to the top of every team member's list",
+                "Add several unrelated subtasks without owners"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A usable task describes an observable result and makes responsibility and timing clear. Colour and position do not tell the team what completion means."
             }
           ]
         },
@@ -593,6 +641,22 @@
                 2
               ],
               "explain": "A board is trusted when it is current and when it is the place people look. Blank owners and private lists make it unreliable."
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c2",
+              "kind": "single",
+              "prompt": "A task has moved to 'Waiting for approval', but the board still shows 'In progress'. What should the owner do?",
+              "options": [
+                "Update the card's status and record who or what it is waiting for",
+                "Leave it unchanged until the whole project ends",
+                "Create a second card with a different title",
+                "Delete the card to keep the board tidy"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "The board must reflect the current state. Recording the dependency makes blocked work visible and helps the team follow up without treating it as active work."
             }
           ]
         }
@@ -713,6 +777,22 @@
                 1
               ],
               "explain": "Personal storage depends on its owner. A team library belongs to the team, so access and the files survive absences and staff changes."
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c2",
+              "kind": "single",
+              "prompt": "A colleague needs to review a document but should not change or share it. Which sharing choice best follows least-privilege access?",
+              "options": [
+                "Give the whole department edit access",
+                "Create a public link with no sign-in required",
+                "Grant the colleague view-only access to that document",
+                "Send the entire team folder with owner permissions"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Grant only the access needed for the task. View-only access to the specific document supports review without giving broader editing or sharing rights."
             }
           ]
         },
@@ -841,6 +921,22 @@
                 1
               ],
               "explain": "A channel post keeps the decision visible and searchable, and the email summary creates a clear record for people who do not follow the channel."
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c2",
+              "kind": "single",
+              "prompt": "A decision is made in a meeting while two team members are absent. What should happen next?",
+              "options": [
+                "Assume they will hear about it informally",
+                "Record the decision, owner and actions in the agreed shared channel or record",
+                "Repeat the meeting only when everyone is available",
+                "Keep the decision in the organiser's private notes"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A shared written record gives absent colleagues the same information and provides a traceable reference for later work."
             }
           ]
         }
@@ -975,6 +1071,22 @@
                 2
               ],
               "explain": "Heading styles carry structure, so one change updates all headings and tools can generate a contents list and a navigation pane from them."
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c2",
+              "kind": "single",
+              "prompt": "A colleague copies a report template and accidentally leaves last month's figures in it. What control would best reduce this risk?",
+              "options": [
+                "Use a controlled template with clearly marked fields and a pre-release review checklist",
+                "Make the old figures smaller so they are less noticeable",
+                "Remove headings so the document looks different",
+                "Ask readers to ignore figures that appear familiar"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A controlled template makes reusable structure distinct from content that must be replaced. A review checklist catches stale values before the document is issued."
             }
           ]
         },
@@ -1146,6 +1258,22 @@
                 0
               ],
               "explain": "Consistent rows and columns are what filters, sorting and formulas rely on. Merged cells, blocks and packed cells break those tools."
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c2",
+              "kind": "single",
+              "prompt": "A spreadsheet total looks plausible, but the source register contains duplicate records. What should you do first?",
+              "options": [
+                "Format the total in bold and publish it",
+                "Delete rows until the total looks reasonable",
+                "Check the source records, define the duplicate rule and reconcile the corrected total",
+                "Replace the formula with a typed number"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A plausible result can still be wrong when source data is duplicated. Establish which records are valid, document the treatment and reconcile the calculation before reporting."
             }
           ]
         }
@@ -1276,6 +1404,22 @@
                 3
               ],
               "explain": "A strong subject line names the topic and what is needed from the reader, including the deadline. The others give the reader nothing to act on."
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c2",
+              "kind": "single",
+              "prompt": "You need a colleague to approve a revised schedule. Which message is most likely to produce an actionable response?",
+              "options": [
+                "'Please see attached'",
+                "'Schedule'",
+                "'Can you look at this when you have time?'",
+                "'Please approve the attached revised rota by 14:00 Thursday; flag any coverage conflict in your reply.'"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "The fourth message identifies the requested action, the item to review, a deadline and how to raise a problem. The other messages leave the recipient to guess what is needed."
             }
           ]
         },
@@ -1402,6 +1546,22 @@
                 0
               ],
               "explain": "Written notes and asynchronous updates stop information being shared only to those who are physically present, which keeps remote colleagues in the loop."
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c2",
+              "kind": "single",
+              "prompt": "A meeting ends with several actions but no named owners. What is the most useful correction before closing?",
+              "options": [
+                "Assign an owner and due date to each action, then confirm the record with attendees",
+                "Add more discussion topics to the agenda",
+                "Wait for people to volunteer after the meeting",
+                "Record only the points people agreed with"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "An action without an owner or due date is difficult to follow up. Confirming responsibility and timing turns discussion into work that can be tracked."
             }
           ]
         }
@@ -1514,6 +1674,22 @@
                 2
               ],
               "explain": "Without confirmation that a tool is approved for that data, keep real details out of it. Placeholders and a quick question to the right person solve the problem without exposing anything."
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c2",
+              "kind": "single",
+              "prompt": "Your organisation approves one AI service for public information but not for confidential client records. You need help rewriting a client letter. What is the safest approach?",
+              "options": [
+                "Use the approved service with the full client record because the task is only writing",
+                "Use another public service and remove only the client's name",
+                "Use placeholders and non-sensitive context, or ask for an approved process before entering restricted information",
+                "Upload the record from a personal device instead"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Approval for one type of information does not imply approval for another. Keep restricted details out, use placeholders, and confirm the approved handling route before processing client records."
             }
           ]
         },
@@ -1625,6 +1801,22 @@
                 3
               ],
               "explain": "A strong prompt carries your facts, audience and format. Asking the tool to invent figures invites errors you then have to find."
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c2",
+              "kind": "single",
+              "prompt": "An AI assistant gives a confident policy summary but does not identify where a rule came from. What should you do before relying on it?",
+              "options": [
+                "Treat confident wording as evidence that the summary is correct",
+                "Check the relevant current policy or authoritative source and compare the exact requirement",
+                "Ask the assistant to repeat the same answer more firmly",
+                "Remove the uncertainty wording and send the summary"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Fluent wording is not verification. Check the current authoritative source, confirm that the summary matches the actual requirement and correct or discard unsupported claims."
             }
           ]
         },
@@ -1730,6 +1922,22 @@
                 1
               ],
               "explain": "The person who sends or signs the work is accountable for its accuracy, whatever tool helped draft it."
+            },
+            {
+              "type": "check",
+              "id": "m06-l03-c2",
+              "kind": "single",
+              "prompt": "An AI draft is accurate in a test but the workflow will later handle customer-facing messages. What should happen before routine use?",
+              "options": [
+                "Remove the human review step to save time",
+                "Allow the tool to send every message automatically",
+                "Test representative cases, define approval and escalation rules, and monitor errors before expanding use",
+                "Assume the successful test covers every future situation"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A small successful test does not prove that every future case is safe. Define boundaries, human approval and escalation, then monitor real outcomes before increasing automation."
             }
           ]
         }
@@ -1857,6 +2065,22 @@
                 1
               ],
               "explain": "Thirty-five minutes of work spread across 2 700 minutes of elapsed time shows that nearly all of the time is spent waiting, so the improvement should target the waits."
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c2",
+              "kind": "single",
+              "prompt": "A process map shows that most elapsed time is spent waiting for a manager's approval. Which improvement should be investigated first?",
+              "options": [
+                "Make every processing step faster without changing the approval queue",
+                "Add more status colours to the process map",
+                "Remove the approval without checking why it exists",
+                "Find out why approvals queue up and whether the review route or delegated authority can be improved safely"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "The map identifies waiting as the likely bottleneck. Investigate its cause and any required control before changing the route; speeding up unrelated steps will not remove the main delay."
             }
           ]
         },
@@ -1961,6 +2185,22 @@
                 1
               ],
               "explain": "Completion rate equals tasks done divided by tasks planned: 30 divided by 40 is 0.75, or 75 percent."
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c2",
+              "kind": "single",
+              "prompt": "A report says 18 of 24 planned tasks are complete. Which additional detail makes the figure more useful to a manager?",
+              "options": [
+                "The task completion percentage alone, with no context",
+                "The reporting period, what counts as complete, overdue or blocked work, and decisions needed",
+                "A longer description of every task regardless of status",
+                "A comparison with an unrelated team's task count"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A percentage needs a clear denominator and reporting period. Exceptions and decisions explain what the number means and where management action may be required."
             }
           ]
         }
@@ -2097,6 +2337,22 @@
                 1
               ],
               "explain": "Tracing one task across all components shows breaks in names, dates, owners and links that a review of each component alone would not reveal."
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c2",
+              "kind": "single",
+              "prompt": "During an end-to-end test, a board card links to an old document version while the report counts the task as complete. What is the best response?",
+              "options": [
+                "Correct the document link and status, then trace the task through the other components again",
+                "Leave it because each component works on its own",
+                "Create a second task so the report count stays unchanged",
+                "Remove the document link from every card"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "The system is only reliable when connected records agree. Correct the source mismatch and repeat the end-to-end trace to confirm the schedule, board, document and report remain consistent."
             }
           ]
         },
@@ -2192,6 +2448,22 @@
                 0
               ],
               "explain": "His own report showed that blocked items were mostly waiting on clients. A stated deadline for feedback addresses the actual source of delay."
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c2",
+              "kind": "single",
+              "prompt": "The school office in the case study receives repeated parent calls asking for application status. Which first change best addresses the underlying problem?",
+              "options": [
+                "Tell staff to answer calls faster",
+                "Add another private spreadsheet for each staff member",
+                "Create one controlled shared status register and a predictable update or enquiry routine",
+                "Stop recording application status"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "The repeated calls are a symptom of missing shared status information. A controlled register and a clear update routine address the cause while keeping access limited to authorised staff."
             }
           ]
         },
@@ -2286,6 +2558,22 @@
                 1
               ],
               "explain": "A system is working when work gets finished on time with less wasted effort. Features, colours and length do not show that."
+            },
+            {
+              "type": "check",
+              "id": "m08-l03-c2",
+              "kind": "single",
+              "prompt": "After a month, the team finds that its board is current but staff still cannot find approved documents. What should the review focus on?",
+              "options": [
+                "Adding more task statuses",
+                "Increasing the number of weekly meetings",
+                "Removing the document review process",
+                "Checking ownership, storage location, naming and links, then assigning a maintenance owner"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A current board does not guarantee that document controls work. Review the file structure and links, and assign responsibility for keeping the shared system usable."
             }
           ]
         }
