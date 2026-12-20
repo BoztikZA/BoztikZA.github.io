@@ -36,12 +36,20 @@ for (const slug of slugs) {
   if (!r || !(r.passMark > 0 && r.passMark <= 100)) throw new Error(`${slug}: missing/invalid rules.json entry`);
   const exam = (await import(pathToFileURL(join(here, "../src/learning/exams", `${slug}.ts`)).href)).questions as ExamQuestion[];
   const lessons = c.modules.flatMap((m: any) => m.lessons);
-  if (c.finalProject && (!c.finalProject.title || !(c.finalProject.brief || c.finalProject.summary) || !Array.isArray(c.finalProject.deliverables) || c.finalProject.deliverables.length < 3 || !Array.isArray(c.finalProject.criteria) || c.finalProject.criteria.length < 3)) throw new Error(`${slug}: finalProject must include a title, brief/summary, at least three deliverables and three assessment criteria`);
+  if (!c.finalProject || !c.finalProject.title || !(c.finalProject.brief || c.finalProject.summary) || !Array.isArray(c.finalProject.deliverables) || c.finalProject.deliverables.length < 3 || !Array.isArray(c.finalProject.criteria) || c.finalProject.criteria.length < 3) throw new Error(`${slug}: finalProject is required and must include a title, brief/summary, at least three deliverables and three assessment criteria`);
   const questionIds = new Set<string>();
+  const questionPrompts = new Set<string>();
   const questionsByModule = new Map<string, number>();
+  const questionKinds: Record<ExamQuestion["kind"], number> = { single: 0, scenario: 0, multi: 0, truefalse: 0 };
   for (const q of exam) {
     if (!q.id || questionIds.has(q.id)) throw new Error(`${slug}: exam question ids must be present and unique`);
     questionIds.add(q.id);
+    if (!q.prompt?.trim() || !q.explain?.trim()) throw new Error(`${slug}: exam question ${q.id} needs a prompt and answer explanation`);
+    const promptKey = q.prompt.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+    if (questionPrompts.has(promptKey)) throw new Error(`${slug}: duplicate exam prompt in ${q.id}`);
+    questionPrompts.add(promptKey);
+    if (!(q.kind in questionKinds)) throw new Error(`${slug}: exam question ${q.id} has an unsupported question kind`);
+    questionKinds[q.kind]++;
     if (!c.modules.some((m: any) => m.id === q.module)) throw new Error(`${slug}: exam question ${q.id} references unknown module ${q.module}`);
     if (!Array.isArray(q.options) || q.options.length < 2 || !Array.isArray(q.correct) || q.correct.length < 1 || q.correct.some((i) => !Number.isInteger(i) || i < 0 || i >= q.options.length)) throw new Error(`${slug}: exam question ${q.id} has invalid options or answer indexes`);
     if ((q.kind === "single" || q.kind === "scenario" || q.kind === "truefalse") && q.correct.length !== 1) throw new Error(`${slug}: exam question ${q.id} must have exactly one correct answer`);
@@ -49,6 +57,14 @@ for (const slug of slugs) {
     questionsByModule.set(q.module, (questionsByModule.get(q.module) ?? 0) + 1);
   }
   for (const m of c.modules) if ((questionsByModule.get(m.id) ?? 0) < 3) throw new Error(`${slug}: module ${m.id} needs at least three exam questions`);
+  // Keep every bank pedagogically balanced as it grows; broad ranges allow different bank sizes.
+  const kindRanges: Record<ExamQuestion["kind"], [number, number]> = {
+    single: [0.45, 0.65], scenario: [0.15, 0.25], multi: [0.05, 0.20], truefalse: [0.05, 0.20],
+  };
+  for (const [kind, [min, max]] of Object.entries(kindRanges) as [ExamQuestion["kind"], [number, number]][]) {
+    const share = questionKinds[kind] / exam.length;
+    if (share < min || share > max) throw new Error(`${slug}: ${kind} questions make up ${Math.round(share * 100)}% of the bank; expected ${Math.round(min * 100)}–${Math.round(max * 100)}%`);
+  }
   if (r.minBankQuestions != null && exam.length < r.minBankQuestions) throw new Error(`${slug}: question bank has ${exam.length}; requires at least ${r.minBankQuestions}`);
   if (r.moduleCount != null && r.moduleCount !== c.modules.length) throw new Error(`${slug}: rules.json says ${r.moduleCount} modules, course.json has ${c.modules.length}`);
   if (r.questionsPerAttempt != null && !(Number.isInteger(r.questionsPerAttempt) && r.questionsPerAttempt >= 10 && r.questionsPerAttempt <= exam.length)) throw new Error(`${slug}: questionsPerAttempt must be an integer between 10 and the bank size (${exam.length})`);

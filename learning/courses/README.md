@@ -44,7 +44,7 @@ Knowledge checks inside lessons are formative, public, and deliberately differen
 }
 ```
 
-Every course has **exactly 10 modules (m01–m10)**, **2–3 lessons per module**
+The module count is set per course in `rules.json` (currently 8 or 10); module ids run sequentially from `m01`. Every module has **2–3 lessons**
 (lesson ids `m01-l01`, `m01-l02`, …).
 
 
@@ -75,8 +75,7 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 * **Banned filler:** "In today's fast-paced world", "In the digital age", "delve", "dive in", "unlock the power",
   "game-changer", "it is important to note", "in conclusion", "navigate the landscape", "seamless", "leverage"
   (as a verb), "revolutionise". No sentence that could open any article on any topic.
-* Do not pad. Each lesson ≈ 300–550 words of prose across its blocks, with at least one example, and a
-  `check` block at the end (one per lesson). Each module has at least one `exercise`.
+* Do not pad. Each lesson targets **280–750 words** of teaching prose across its blocks, with at least one concrete example, and **1–2 `check` blocks** at the end. The automated content test enforces the word-count range and check structure. Each module has at least one `exercise`.
 * No walls of text: alternate paragraphs with a `callout`, `steps`, `table`, or `code` block.
 * Be accurate. Do not invent statistics, laws, product features, prices or quotes. Prefer principles and
   verifiable facts. Where a tool's interface changes often, teach the idea, not exact menu paths.
@@ -90,8 +89,7 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 `deliver/worker-api/src/learning/exams/<slug>.ts` exports `export const questions: ExamQuestion[]`
 (see `src/learning/types.ts`). Each bank must contain at least **3 questions per module** (`module: "m01"` …), with unique ids. A course may draw a smaller balanced set per attempt (`questionsPerAttempt` in `rules.json`); every new attempt uses a cryptographically random seed to select questions across modules, randomise question order and shuffle answer options. Resuming an in-progress attempt must preserve its original question and option order. Keep correct answer positions varied. Build validation checks unique ids, valid module references, option indexes and a minimum of three questions per module.
 
-Mix: ~18 `single`, ~6 `scenario` (single answer, prompt opens with a short realistic situation),
-~3 `multi` (prompt says "Select all that apply"; 2–3 correct of 4–5 options), ~3 `truefalse`.
+Maintain a balanced mix by share of the full bank: **45–65% `single`**, **15–25% `scenario`**, **5–20% `multi`**, and **5–20% `truefalse`**. Scenario questions open with a short realistic situation; multi-select prompts say "Select all that apply" and have 2–3 correct answers from 4–5 options. The build rejects duplicate prompts, missing explanations, unsupported kinds, and banks outside these mix ranges.
 Every question must be answerable from the course material, unambiguous (one defensible answer set),
 free of "all of the above" / "none of the above", with plausible distractors of similar length.
 Do not copy knowledge-check wording. Vary the position of correct options.
