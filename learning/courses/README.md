@@ -96,6 +96,7 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 * Graphic Design Fundamentals knowledge-check explanations must use at least 20 words and explain the design principle behind the correct choice, not merely restate the answer.
 * Career Launch & Professional Readiness has two distinct formative knowledge checks per lesson. Every explanation must use at least 20 words and explain the career or workplace reasoning behind the correct choice.
 * Small Business & Entrepreneurship has two distinct, applied business-decision formative knowledge checks per lesson. Every explanation must use at least 20 words, and the second-check answer positions are balanced across four options.
+* Data Analysis & Spreadsheet Skills has two distinct, applied spreadsheet-decision formative knowledge checks per lesson. Every explanation must use at least 20 words, and the second-check answer positions are balanced across four options.
 * Cybersecurity & Digital Safety Fundamentals has two distinct, scenario-based formative knowledge checks per lesson. Every explanation must use at least 20 words and explain the security reasoning behind the correct choice. Across the second checks, correct-answer positions must be balanced across four options.
 * Course 3 teaches with its public practice dataset `learning/assets/data/boztik-cafe-practice.csv`.
 
