@@ -3498,10 +3498,10 @@
       "description": "Step-by-step reference for summarising and exploring structured spreadsheet data."
     },
     {
-      "title": "Google Sheets training and help",
-      "provider": "Google Workspace Learning Center",
-      "url": "https://support.google.com/a/users/answer/9282959?hl=en",
-      "description": "Official tutorials for creating, organising, analysing and collaborating on spreadsheets."
+      "title": "Analyse Data in Google Sheets",
+      "provider": "Google Docs Editors Help",
+      "url": "https://support.google.com/docs/answer/9330962?hl=en",
+      "description": "A focused guide to analysing spreadsheet data with functions such as FILTER, SORTN and QUERY, plus pivot-table workflows. Use it to practise selecting, summarising and exploring data rather than relying only on manual calculations."
     },
     {
       "title": "About Power Query in Excel",
