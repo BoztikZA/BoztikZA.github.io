@@ -424,6 +424,13 @@ for (const slug of slugs) {
     assert.ok(questions.every((q) => moduleIds.includes(q.module)), "a question references an unknown module");
   });
 
+  if (slug === "career-launch-professional-readiness") {
+    await test("exam: every Career Launch explanation is distinct and question-specific", () => {
+      const explanations = questions.map((q) => norm(q.explain));
+      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
+    });
+  }
+
   await test("exam: each question is well-formed and unambiguous in shape", () => {
     for (const q of questions) {
       assert.ok(["single", "scenario", "multi", "truefalse"].includes(q.kind), `${q.id}: bad kind`);

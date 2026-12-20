@@ -99,6 +99,6 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 (see `src/learning/types.ts`). Each bank must contain at least **3 questions per module** (`module: "m01"` …), with unique ids. A course may draw a smaller balanced set per attempt (`questionsPerAttempt` in `rules.json`); every new attempt uses a cryptographically random seed to select questions across modules, randomise question order and shuffle answer options. Resuming an in-progress attempt must preserve its original question and option order. Keep correct answer positions varied. Build validation checks unique ids, valid module references, option indexes and a minimum of three questions per module.
 
 Maintain a balanced mix by share of the full bank: **45–65% `single`**, **15–25% `scenario`**, **5–20% `multi`**, and **5–20% `truefalse`**. Scenario questions open with a short realistic situation; multi-select prompts say "Select all that apply" and have 2–3 correct answers from 4–5 options. The build rejects duplicate prompts, missing explanations, unsupported kinds, and banks outside these mix ranges.
-Every question must be answerable from the course material, unambiguous (one defensible answer set),
-free of "all of the above" / "none of the above", with plausible distractors of similar length.
-Do not copy knowledge-check wording. Vary the position of correct options.
+Every question must be answerable from the specific module material and its objectives, unambiguous (one defensible answer set),
+free of "all of the above" / "none of the above", with plausible distractors of similar length. A scenario must test a realistic decision from that subject, not a generic project or writing workflow.
+Each explanation must teach why the correct answer is right and clarify the relevant subject-specific distinction; do not reuse generic explanations or template distractors across modules. Do not copy knowledge-check wording. Vary the position of correct options.
