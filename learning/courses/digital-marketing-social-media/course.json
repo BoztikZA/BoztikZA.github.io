@@ -1,16 +1,16 @@
 {
   "slug": "digital-marketing-social-media",
   "title": "Digital Marketing & Social Media Strategy",
-  "subtitle": "Plan, run and measure an honest digital marketing campaign for a business, organisation or personal brand.",
+  "subtitle": "Plan, run and measure an honest digital marketing campaign for a business, organisation or personal bcurrency units.",
   "category": "business-entrepreneurship",
   "level": "Intermediate",
   "summary": "Develop, run and evaluate digital marketing strategies: audience research, social media, content, SEO basics, campaigns, analytics and conversion improvement.",
-  "description": "This course teaches a practical, evidence-based approach to digital marketing for small businesses, organisations and personal brands. You will research an audience, choose platforms, plan content, apply search basics, run a campaign with a budget, measure results with clear formulas and improve what you find. You build a complete campaign pack for a fictional business as your final project.",
+  "description": "This course teaches a practical, evidence-based approach to digital marketing for small businesses, organisations and personal bcurrency unitss. You will research an audience, choose platforms, plan content, apply search basics, run a campaign with a budget, measure results with clear formulas and improve what you find. You build a complete campaign pack for a fictional business as your final project.",
   "estimatedHours": "6–8 hours",
   "outcomes": [
     "Write marketing objectives with a baseline, target, deadline and capacity check",
     "Research an audience from your own records and build an evidence-based customer persona",
-    "Choose social media platforms by audience, objective, format and capacity, and write a brand voice guide",
+    "Choose social media platforms by audience, objective, format and capacity, and write a bcurrency units voice guide",
     "Plan content pillars and build a realistic content calendar with accessible, honest posts",
     "Apply SEO basics and local visibility habits without promising rankings",
     "Plan a campaign brief, a small paid test and a launch routine that respects advertising, disclosure and consent rules",
@@ -46,7 +46,7 @@
       },
       {
         "title": "Content strategy",
-        "description": "Platform roles, brand voice guide, content pillars and response standards."
+        "description": "Platform roles, bcurrency units voice guide, content pillars and response standards."
       },
       {
         "title": "Social media content calendar",
@@ -76,7 +76,7 @@
     "criterionEvidence": [
       "Show the business goal and measurable objectives with baselines, targets, deadlines, budget and capacity assumptions.",
       "Provide audience evidence, distinguish observed facts from assumptions, and connect audience needs to the proposed customer journey.",
-      "Include sample posts with claim checks, permissions, accessible alt text, a clear next action and a record of the content strategy or brand voice they follow.",
+      "Include sample posts with claim checks, permissions, accessible alt text, a clear next action and a record of the content strategy or bcurrency units voice they follow.",
       "Show search intent, the page or content mapped to each phrase, local listing checks and measures without promising rankings.",
       "Provide calculations and source data for campaign metrics, a margin check, labelled fictional data where applicable, caveats and prioritised next actions.",
       "Provide a prioritised experiment with hypothesis, measure, owner and review date, and show how the result would change the next decision."
@@ -111,7 +111,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Our running example: Crumb & Coast Bakehouse",
-              "text": "Throughout this course you will build a campaign for a fictional home bakery. Naledi Mokoena bakes custom celebration cakes and boxes of 12 cupcakes from her kitchen in Durban North. Customers enquire on WhatsApp. She has about 1,200 Instagram followers, 650 Facebook page followers and receives roughly 15 enquiries a month, of which about 6 become paid orders. The business, the people and every number are invented for teaching."
+              "text": "Throughout this course you will build a campaign for a fictional home bakery. Naledi Mokoena bakes custom celebration cakes and boxes of 12 cupcakes from her kitchen in the local service area. Customers enquire on a messaging app. She has about 1,200 Instagram followers, 650 Facebook page followers and receives roughly 15 enquiries a month, of which about 6 become paid orders. The business, the people and every number are invented for teaching."
             },
             {
               "type": "h",
@@ -132,12 +132,12 @@
               "rows": [
                 [
                   "Who do we want to reach?",
-                  "Parents and office organisers in Durban North and Umhlanga",
+                  "Parents and office organisers in the surrounding service area",
                   "Cake gallery posts and local community group posts"
                 ],
                 [
                   "What should they do?",
-                  "Send a WhatsApp enquiry about a cake",
+                  "Send a a messaging app enquiry about a cake",
                   "A tap-to-chat button on every profile and ad"
                 ],
                 [
@@ -158,7 +158,7 @@
             },
             {
               "type": "p",
-              "text": "**Owned** channels are the ones you control: your website, your WhatsApp Business catalogue, your email list and your profile pages. **Earned** attention comes from other people: reviews, shares, tags and mentions. **Paid** reach is bought: ads, boosted posts and sponsored partnerships."
+              "text": "**Owned** channels are the ones you control: your website, your a messaging app Business catalogue, your email list and your profile pages. **Earned** attention comes from other people: reviews, shares, tags and mentions. **Paid** reach is bought: ads, boosted posts and sponsored partnerships."
             },
             {
               "type": "p",
@@ -186,7 +186,7 @@
                 },
                 {
                   "title": "Action",
-                  "text": "She sends a WhatsApp message asking about a design and a date."
+                  "text": "She sends a a messaging app message asking about a design and a date."
                 },
                 {
                   "title": "Loyalty and advocacy",
@@ -241,7 +241,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "An objective turns a hope into something you can check. \"Grow our social media\" is a wish. \"Raise WhatsApp enquiries from 22 to 40 in six weeks\" is an objective, because anyone can later say whether it happened."
+              "text": "An objective turns a hope into something you can check. \"Grow our social media\" is a wish. \"Raise messaging enquiries from 22 to 40 in six weeks\" is an objective, because anyone can later say whether it happened."
             },
             {
               "type": "p",
@@ -259,7 +259,7 @@
                 [
                   "Get more followers",
                   "No reason, no number, no deadline",
-                  "Collect 60 opted-in WhatsApp contacts for order reminders within six weeks"
+                  "Collect 60 opted-in a messaging app contacts for order reminders within six weeks"
                 ],
                 [
                   "Go viral",
@@ -291,7 +291,7 @@
                 },
                 {
                   "title": "Pick the behaviour",
-                  "text": "People start a WhatsApp enquiry."
+                  "text": "People start a a messaging app enquiry."
                 },
                 {
                   "title": "Choose the metric and baseline",
@@ -303,7 +303,7 @@
                 },
                 {
                   "title": "Check capacity and budget",
-                  "text": "Naledi can bake about 6 extra orders a week, and she has R2,400 for ads plus about 5 hours a week."
+                  "text": "Naledi can bake about 6 extra orders a week, and she has 2,400 CU for ads plus about 5 hours a week."
                 }
               ]
             },
@@ -330,7 +330,7 @@
                 "Write two or three sentences describing the business: what it sells, where, to whom, and how customers contact it.",
                 "Invent realistic baseline figures such as monthly enquiries, conversion to orders and follower counts. Label them as fictional.",
                 "Write a business goal and two or three SMART marketing objectives with baseline, target and deadline.",
-                "State a campaign budget in rand, weekly time available and a capacity limit, then complete the objectives sheet."
+                "State a campaign budget in currency units, weekly time available and a capacity limit, then complete the objectives sheet."
               ],
               "reflection": "Which objective would you drop first if the budget were cut in half, and why?"
             },
@@ -378,7 +378,7 @@
         "Gather audience evidence from your own records, platform summaries and short conversations",
         "Segment an audience by needs and behaviour rather than guesses",
         "Build an evidence-based persona with goals, triggers and objections",
-        "Handle customer information responsibly under POPIA principles"
+        "Handle customer information responsibly using privacy-by-design principles and applicable local requirements"
       ],
       "lessons": [
         {
@@ -388,7 +388,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Good marketing starts with a specific picture of who you are talking to. \"Everyone who likes cake\" cannot be reached with one message. \"Parents in Durban North planning a child's birthday in the next two weeks\" can. You do not need expensive research to get there, because a small business already holds a lot of evidence."
+              "text": "Good marketing starts with a specific picture of who you are talking to. \"Everyone who likes cake\" cannot be reached with one message. \"Parents in the local service area planning a child's birthday in the next two weeks\" can. You do not need expensive research to get there, because a small business already holds a lot of evidence."
             },
             {
               "type": "h",
@@ -404,7 +404,7 @@
               ],
               "rows": [
                 [
-                  "Your own records (orders, invoices, WhatsApp chats)",
+                  "Your own records (orders, invoices, a messaging app chats)",
                   "Who buys, what, when, for what occasion, and what they ask first",
                   "Only shows people who already contacted you"
                 ],
@@ -449,7 +449,7 @@
             },
             {
               "type": "p",
-              "text": "In South Africa, the Protection of Personal Information Act (POPIA) governs how organisations handle information about identifiable people. In plain terms: collect only what you need, tell people why, use it for that purpose, keep it secure and delete it when you no longer need it. Do not paste customer chats with names and numbers into public posts or shared documents, and ask before quoting someone. Laws differ elsewhere, so learners outside South Africa should check their own country's rules."
+              "text": "Privacy requirements differ by jurisdiction. As a sound baseline, collect only information needed for a defined purpose, explain how it will be used, restrict access, protect it, set a retention period and securely delete it when no longer needed. Do not paste identifiable customer messages or contact details into public posts or unapproved tools, and obtain permission before publishing a customer's words or image. Check the laws and platform rules that apply where the organisation and audience are located."
             },
             {
               "type": "steps",
@@ -528,7 +528,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Persona: Priya, the party planner",
-              "text": "Priya is a composite built from Naledi's order review. She is a parent of two children in Durban North who works full time. She plans a birthday about a week ahead, searches community groups for recommendations and messages on WhatsApp because it is quick. She worries about nut allergies, late delivery and a cake that looks different from the picture. She needs clear photos of finished work, a visible lead time and a price range before she messages."
+              "text": "Priya is a composite built from Naledi's order review. She is a parent of two children in the local service area who works full time. She plans a birthday about a week ahead, searches community groups for recommendations and messages on a messaging app because it is quick. She worries about nut allergies, late delivery and a cake that looks different from the picture. She needs clear photos of finished work, a visible lead time and a price range before she messages."
             },
             {
               "type": "code",
@@ -621,7 +621,7 @@
               "prompt": "A persona says customers value convenience, but interview notes show most abandon orders because prices are unclear. What should guide the journey map?",
               "options": [
                 "The unsupported persona statement",
-                "The owner's preferred brand personality",
+                "The owner's preferred bcurrency units personality",
                 "The observed pricing questions and abandonment evidence",
                 "A competitor's follower count"
               ],
@@ -641,7 +641,7 @@
       "objectives": [
         "Choose platforms by audience, objective, format and capacity rather than popularity",
         "Assign each channel a clear role in the customer journey",
-        "Write a short brand voice guide and response standards",
+        "Write a short bcurrency units voice guide and response standards",
         "Handle comments, complaints and reviews honestly"
       ],
       "lessons": [
@@ -696,7 +696,7 @@
                   "Parents and organisers ask for baker recommendations in community groups"
                 ],
                 [
-                  "WhatsApp Business",
+                  "a messaging app Business",
                   "Action",
                   "Customers already enquire here; catalogue, greeting message and quick replies save time"
                 ],
@@ -747,7 +747,7 @@
             {
               "type": "code",
               "label": "Template: platform decision matrix",
-              "text": "PLATFORM | AUDIENCE FIT (1-5) | OBJECTIVE FIT (1-5) | FORMAT FIT (1-5) | CAPACITY FIT (1-5) | TOTAL | ROLE | DECISION\nInstagram |  |  |  |  |  |  | \nFacebook page and groups |  |  |  |  |  |  | \nWhatsApp Business |  |  |  |  |  |  | \nBusiness listing |  |  |  |  |  |  | \nOther: |  |  |  |  |  |  | "
+              "text": "PLATFORM | AUDIENCE FIT (1-5) | OBJECTIVE FIT (1-5) | FORMAT FIT (1-5) | CAPACITY FIT (1-5) | TOTAL | ROLE | DECISION\nInstagram |  |  |  |  |  |  | \nFacebook page and groups |  |  |  |  |  |  | \na messaging app Business |  |  |  |  |  |  | \nBusiness listing |  |  |  |  |  |  | \nOther: |  |  |  |  |  |  | "
             },
             {
               "type": "check",
@@ -785,7 +785,7 @@
         },
         {
           "id": "m03-l02",
-          "title": "Profiles, brand voice and community management",
+          "title": "Profiles, bcurrency units voice and community management",
           "minutes": 10,
           "blocks": [
             {
@@ -801,7 +801,7 @@
               "ordered": false,
               "items": [
                 "A name and handle people can spell and recognise across channels.",
-                "A description that says what you sell, for whom and where, for example custom celebration cakes and cupcake boxes in Durban North.",
+                "A description that says what you sell, for whom and where, for example custom celebration cakes and cupcake boxes in the local service area.",
                 "One obvious action, such as a tap-to-chat button, with your hours and how fast you reply.",
                 "A consistent profile image and colours, with featured or pinned posts answering price, lead time and how to order."
               ]
@@ -812,13 +812,13 @@
             },
             {
               "type": "p",
-              "text": "Brand voice is how you sound. It keeps posts from different days, and from different helpers, recognisably yours. Choose three adjectives and write one do and one don't for each."
+              "text": "Bcurrency units voice is how you sound. It keeps posts from different days, and from different helpers, recognisably yours. Choose three adjectives and write one do and one don't for each."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Crumb & Coast voice (fictional)",
-              "text": "Warm, practical, local. Do say: \"Order 7 days ahead for custom designs; I will confirm your date on WhatsApp.\" Do not say: \"Hurry, last chance!\" when it is not true. Practical means naming real lead times and prices, and local means mentioning the suburbs she delivers to."
+              "text": "Warm, practical, local. Do say: \"Order 7 days ahead for custom designs; I will confirm your date on a messaging app.\" Do not say: \"Hurry, last chance!\" when it is not true. Practical means naming real lead times and prices, and local means mentioning the suburbs she delivers to."
             },
             {
               "type": "h",
@@ -858,7 +858,7 @@
             },
             {
               "type": "exercise",
-              "title": "Project checkpoint: Platform plan and brand voice",
+              "title": "Project checkpoint: Platform plan and bcurrency units voice",
               "intro": "Complete the first half of your content strategy: where you will show up and how you will sound.",
               "tasks": [
                 "Fill in the platform decision matrix for at least four candidates and choose two or three, with a role for each.",
@@ -946,7 +946,7 @@
                   "How ordering works",
                   "How far ahead must I order, and what does it cost?",
                   "Consideration and action",
-                  "A graphic showing lead times, a price range and the WhatsApp ordering steps"
+                  "A graphic showing lead times, a price range and the a messaging app ordering steps"
                 ],
                 [
                   "Behind the kitchen",
@@ -980,7 +980,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Mining the inbox for ideas",
-              "text": "Naledi tallies a month of WhatsApp enquiries. Eleven people asked whether a cake could be nut-free, nine asked how many a 20 cm cake serves, and seven asked how late they could order. That gives her three posts in one afternoon: an honest allergen explainer, a serving guide with photos of the same cake cut up, and a lead-time reminder before long weekends. The audience wrote the brief."
+              "text": "Naledi tallies a month of messaging enquiries. Eleven people asked whether a cake could be nut-free, nine asked how many a 20 cm cake serves, and seven asked how late they could order. That gives her three posts in one afternoon: an honest allergen explainer, a serving guide with photos of the same cake cut up, and a lead-time reminder before long weekends. The audience wrote the brief."
             },
             {
               "type": "steps",
@@ -1071,13 +1071,13 @@
               "items": [
                 "**Hook:** the first line or the first second. It names the situation or the benefit, for example \"Planning a party for next Saturday? Here is what we can still do.\"",
                 "**Substance:** the details that make it useful, such as size, flavour, price range, lead time or the real story behind the photo.",
-                "**Call to action:** one clear step, such as \"Tap to message us on WhatsApp with your date\".",
+                "**Call to action:** one clear step, such as \"Tap to message us on a messaging app with your date\".",
                 "**Proof or detail:** a real photo, a real review used with permission, or a specific number, rather than vague praise."
               ]
             },
             {
               "type": "p",
-              "text": "Write in your brand voice and in your audience's words. If customers say \"cupcake box\" and not \"assorted mini confectionery selection\", use their phrase."
+              "text": "Write in your bcurrency units voice and in your audience's words. If customers say \"cupcake box\" and not \"assorted mini confectionery selection\", use their phrase."
             },
             {
               "type": "h",
@@ -1097,7 +1097,7 @@
             {
               "type": "code",
               "label": "Sample posts for Crumb & Coast (fictional)",
-              "text": "POST 1 | Pillar: How ordering works | Purpose: teach | Platform: Instagram carousel and Facebook\nHook: Wondering how to order a custom cake?\nBody: Slide 1 - choose a size (serves 12, 20 or 30). Slide 2 - pick a flavour. Slide 3 - tell us your date. Custom designs need 7 days notice; simple cakes need 3. Prices start at R450 and we confirm the exact amount before you pay.\nAction: Message us on WhatsApp with your date and we will tell you if it is free.\nAlt text: Illustrated three-step ordering guide on a cream background.\n\nPOST 2 | Pillar: Finished work | Purpose: show | Platform: Instagram and community groups\nHook: A dinosaur cake for a very serious six-year-old.\nBody: Vanilla sponge, buttercream and handmade fondant. Serves 20. Made for a birthday in Durban North, shared with the family's permission.\nAction: Planning a birthday? Send us your date on WhatsApp."
+              "text": "POST 1 | Pillar: How ordering works | Purpose: teach | Platform: Instagram carousel and Facebook\nHook: Wondering how to order a custom cake?\nBody: Slide 1 - choose a size (serves 12, 20 or 30). Slide 2 - pick a flavour. Slide 3 - tell us your date. Custom designs need 7 days notice; simple cakes need 3. Prices start at 450 CU and we confirm the exact amount before you pay.\nAction: Message us on a messaging app with your date and we will tell you if it is free.\nAlt text: Illustrated three-step ordering guide on a cream background.\n\nPOST 2 | Pillar: Finished work | Purpose: show | Platform: Instagram and community groups\nHook: A dinosaur cake for a very serious six-year-old.\nBody: Vanilla sponge, buttercream and handmade fondant. Serves 20. Made for a birthday in the local service area, shared with the family's permission.\nAction: Planning a birthday? Send us your date on a messaging app."
             },
             {
               "type": "exercise",
@@ -1138,7 +1138,7 @@
                 "That the image has high resolution only",
                 "That the friend has many followers",
                 "That the business has appropriate permission and any required disclosure",
-                "That the image matches the brand colours"
+                "That the image matches the bcurrency units colours"
               ],
               "correct": [
                 2
@@ -1180,7 +1180,7 @@
                 ],
                 [
                   "Platform and format",
-                  "Instagram carousel, group post, WhatsApp status",
+                  "Instagram carousel, group post, a messaging app status",
                   "Each needs different assets"
                 ],
                 [
@@ -1200,7 +1200,7 @@
                 ],
                 [
                   "Action and tracking",
-                  "WhatsApp tap, tagged link, expected result",
+                  "a messaging app tap, tagged link, expected result",
                   "Lets you measure it later"
                 ]
               ]
@@ -1241,7 +1241,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A week for Crumb & Coast (fictional)",
-              "text": "Monday: teach, lead-time reminder as a graphic on Facebook and groups. Wednesday: show, finished-cake carousel on Instagram. Friday: prove, customer thank-you with permission, plus a WhatsApp status. One reserve slot on Saturday for a behind-the-kitchen clip if time allows. That is three planned posts and one optional extra, which fits about five hours of weekly work including replies."
+              "text": "Monday: teach, lead-time reminder as a graphic on Facebook and groups. Wednesday: show, finished-cake carousel on Instagram. Friday: prove, customer thank-you with permission, plus a a messaging app status. One reserve slot on Saturday for a behind-the-kitchen clip if time allows. That is three planned posts and one optional extra, which fits about five hours of weekly work including replies."
             },
             {
               "type": "exercise",
@@ -1346,19 +1346,19 @@
                 [
                   "Navigational",
                   "To reach a particular business or site",
-                  "Crumb and Coast Bakehouse Durban",
+                  "Crumb and Coast Bakehouse the local area",
                   "A clear profile, listing and website name"
                 ],
                 [
                   "Commercial investigation",
                   "To compare options",
-                  "best custom birthday cakes Durban North",
+                  "best custom birthday cakes the local service area",
                   "Gallery, reviews and price range"
                 ],
                 [
                   "Transactional",
                   "To act now",
-                  "order cupcakes Umhlanga Saturday",
+                  "order cupcakes the neighbouring area Saturday",
                   "Order information and a one-tap enquiry"
                 ]
               ]
@@ -1371,7 +1371,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Keyword ideas without paid tools",
-              "text": "Naledi types the beginning of a search into a search bar and writes down the suggestions that appear. She checks the related questions shown on a results page, reads the wording in community-group requests, and lists the exact phrases from her WhatsApp enquiries: nut-free birthday cake, cupcake boxes for office, cake delivery Durban North. She now has real phrases. She does not know their search volumes, and for a local bakery she does not need to."
+              "text": "Naledi types the beginning of a search into a search bar and writes down the suggestions that appear. She checks the related questions shown on a results page, reads the wording in community-group requests, and lists the exact phrases from her messaging enquiries: nut-free birthday cake, cupcake boxes for office, cake delivery the local service area. She now has real phrases. She does not know their search volumes, and for a local bakery she does not need to."
             },
             {
               "type": "steps",
@@ -1414,7 +1414,7 @@
                 "Navigational, because they want a particular website",
                 "Informational, because they want to learn something",
                 "Transactional, because they will buy immediately",
-                "Branded, because it mentions a bakery"
+                "Bcurrency unitsed, because it mentions a bakery"
               ],
               "correct": [
                 1
@@ -1468,7 +1468,7 @@
                 [
                   "Page title",
                   "Shown in search results and browser tabs",
-                  "Specific and readable, with the main phrase and place, for example Custom cakes and cupcake boxes in Durban North"
+                  "Specific and readable, with the main phrase and place, for example Custom cakes and cupcake boxes in the local service area"
                 ],
                 [
                   "Meta description",
@@ -1515,7 +1515,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Naledi's one-page site (fictional)",
-              "text": "She builds a single page with five sections: a gallery of finished cakes, a price range, lead times, delivery areas and a WhatsApp button. The page title is \"Custom birthday cakes and cupcake boxes, Durban North\". She adds alt text to every photo, a serving guide further down and a contact section with her business hours. It takes one weekend and costs her time, not a developer's fee."
+              "text": "She builds a single page with five sections: a gallery of finished cakes, a price range, lead times, delivery areas and a a messaging app button. The page title is \"Custom birthday cakes and cupcake boxes, the local service area\". She adds alt text to every photo, a serving guide further down and a contact section with her business hours. It takes one weekend and costs her time, not a developer's fee."
             },
             {
               "type": "p",
@@ -1525,7 +1525,7 @@
               "type": "callout",
               "tone": "tip",
               "title": "Measure what visitors do",
-              "text": "A visitor who lands on the page and leaves without tapping the WhatsApp button is a clue. Ask whether the page answered their question quickly, then fix the page before you chase more traffic."
+              "text": "A visitor who lands on the page and leaves without tapping the a messaging app button is a clue. Ask whether the page answered their question quickly, then fix the page before you chase more traffic."
             },
             {
               "type": "check",
@@ -1620,7 +1620,7 @@
             },
             {
               "type": "p",
-              "text": "SEO results build over weeks and months and depend on competition, your content and factors you cannot see. Measure sensible signals, such as visits from search, clicks on your phone number or directions, WhatsApp enquiries and your listing's activity summary, and treat changes as information, not proof."
+              "text": "SEO results build over weeks and months and depend on competition, your content and factors you cannot see. Measure sensible signals, such as visits from search, clicks on your phone number or directions, messaging enquiries and your listing's activity summary, and treat changes as information, not proof."
             },
             {
               "type": "code",
@@ -1680,7 +1680,7 @@
       "objectives": [
         "Write a campaign brief with one message, an offer, phases, roles and a budget",
         "Plan a small paid-advertising test with simple budget arithmetic",
-        "Apply honest-advertising, disclosure and consent rules, including POPIA for contact lists",
+        "Apply honest-advertising, disclosure and consent rules, and applicable privacy and electronic-marketing requirements for contact lists",
         "Run a launch checklist and a short daily routine with pre-agreed decision rules"
       ],
       "lessons": [
@@ -1699,13 +1699,13 @@
             },
             {
               "type": "p",
-              "text": "A useful brief also makes execution measurable. Decide how enquiries will be recorded, what counts as a qualified enquiry and who updates the tracking sheet. Assign an owner and approval point to each deliverable so a helper knows who can confirm prices, claims, images and offer terms. Split the budget by phase and channel, but keep a contingency rather than spending every rand on reach. Set a pause rule for a stock shortage, service disruption or demand above capacity. These controls turn the brief into an operating agreement, not just a creative summary."
+              "text": "A useful brief also makes execution measurable. Decide how enquiries will be recorded, what counts as a qualified enquiry and who updates the tracking sheet. Assign an owner and approval point to each deliverable so a helper knows who can confirm prices, claims, images and offer terms. Split the budget by phase and channel, but keep a contingency rather than spending every currency units on reach. Set a pause rule for a stock shortage, service disruption or demand above capacity. These controls turn the brief into an operating agreement, not just a creative summary."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Crumb & Coast: the Spring Celebrations campaign (fictional)",
-              "text": "Objective: 40 WhatsApp enquiries in six weeks (baseline about 22), with at least 40 percent becoming paid orders. Audience: Priya the party planner and Sipho the office organiser, in Durban North and Umhlanga. Message: \"Your celebration, baked to order. Message us your date.\" Offer: a free box of 6 mini cupcakes with any custom cake ordered in the campaign period, with terms stated. Channels: Instagram, Facebook and community groups, WhatsApp Business, a small paid test. Budget: R2,400 and about 5 hours a week."
+              "text": "Objective: 40 messaging enquiries in six weeks (baseline about 22), with at least 40 percent becoming paid orders. Audience: Priya the party planner and Sipho the office organiser, in the surrounding service area. Message: \"Your celebration, baked to order. Message us your date.\" Offer: a free box of 6 mini cupcakes with any custom cake ordered in the campaign period, with terms stated. Channels: Instagram, Facebook and community groups, a messaging app Business, a small paid test. Budget: 2,400 CU and about 5 hours a week."
             },
             {
               "type": "h",
@@ -1747,7 +1747,7 @@
                   "Launch",
                   "2",
                   "Announce the offer clearly",
-                  "Offer graphic, finished work, a pinned post and WhatsApp status"
+                  "Offer graphic, finished work, a pinned post and a messaging app status"
                 ],
                 [
                   "Sustain",
@@ -1843,13 +1843,13 @@
             },
             {
               "type": "p",
-              "text": "A small budget teaches you more when you test one thing at a time. Run two versions of an ad that differ in one respect, such as the photo or the headline, give each the same budget and compare results after a pre-agreed time. Results from a few days and a few hundred rand are suggestive rather than certain."
+              "text": "A small budget teaches you more when you test one thing at a time. Run two versions of an ad that differ in one respect, such as the photo or the headline, give each the same budget and compare results after a pre-agreed time. Results from a few days and a few hundred currency units are suggestive rather than certain."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Budget arithmetic for the campaign (fictional)",
-              "text": "Total R2,400. Weeks 1 and 2: test two ad versions at R300 each, so R600. Weeks 3 to 6: put the remaining R1,800 behind the better one, which is R450 a week or about R64 a day. If an enquiry-focused ad costs about R100 per enquiry, R2,400 would buy roughly 24 enquiries. That is an estimate, not a promise, and it shows why the objective must be checked against the budget before you start."
+              "text": "Total 2,400 CU. Weeks 1 and 2: test two ad versions at 300 CU each, so CU 600. Weeks 3 to 6: put the remaining CU 1,800 behind the better one, which is 450 CU a week or about CU 64 a day. If an enquiry-focused ad costs about 100 CU per enquiry, 2,400 CU would buy roughly 24 enquiries. That is an estimate, not a promise, and it shows why the objective must be checked against the budget before you start."
             },
             {
               "type": "steps",
@@ -1861,7 +1861,7 @@
                 },
                 {
                   "title": "Define the audience",
-                  "text": "Location around Durban North and Umhlanga, and a description of Priya."
+                  "text": "Location around the surrounding service area, and a description of Priya."
                 },
                 {
                   "title": "Create two versions",
@@ -1885,9 +1885,9 @@
               "type": "list",
               "ordered": false,
               "items": [
-                "**Honest claims:** you must be able to back up what an ad says, whether about price, ingredients, speed or results. Offers need clear terms. South Africa's advertising self-regulator, the Advertising Regulatory Board, publishes a code of practice, and consumer-protection law also applies to marketing. If you are unsure, check the current rules or ask for advice.",
+                "**Honest claims:** you must be able to back up what an ad says, whether about price, ingredients, speed or results. Offers need clear terms. Advertising standards and consumer-protection requirements vary by jurisdiction. Check the current rules that apply where the business operates, and seek qualified advice when a claim or offer is legally uncertain.",
                 "**Disclosure:** if you pay an influencer or give free products for a post, both of you must make the relationship clear, using the platform's paid-partnership tools and plain words where available.",
-                "**Consent for messages:** under POPIA, unsolicited electronic marketing to individuals generally needs prior consent, with limited exceptions for existing customers who were offered a chance to opt out. Keep a record of who agreed, what they agreed to and when, and give people an easy way to stop. WhatsApp and other platforms add their own opt-in rules, so check them.",
+                "**Consent for messages:** privacy and electronic-marketing rules vary by jurisdiction and channel. Identify the lawful basis or permission required before sending marketing, record the source, scope and date of each permission where applicable, and provide a clear way to opt out. Do not assume an existing customer relationship automatically permits every type of promotion. a messaging app and other platforms add their own opt-in rules, so check them.",
                 "**Contact lists:** do not buy lists, scrape numbers or add people to groups without asking. Ask customers at the point of order if they want occasional updates, and store the answer."
               ]
             },
@@ -1917,7 +1917,7 @@
               "type": "check",
               "id": "m06-l02-c2",
               "kind": "single",
-              "prompt": "An ad test spends R600 but produces no qualified enquiries. The owner wants to double the budget tomorrow. What is the soundest decision?",
+              "prompt": "An ad test spends CU 600 but produces no qualified enquiries. The owner wants to double the budget tomorrow. What is the soundest decision?",
               "options": [
                 "Check tracking, audience fit, offer and test threshold before deciding whether to revise or stop",
                 "Double the budget to force results",
@@ -1947,7 +1947,7 @@
             {
               "type": "code",
               "label": "Pre-launch checklist",
-              "text": "[ ] Profiles updated: description, link, hours, pinned post showing the offer\n[ ] WhatsApp Business greeting, away message and quick replies set up and tested\n[ ] Offer terms written and checked against capacity and margin\n[ ] All posts and ads proofread: prices, dates, spelling, allergen wording\n[ ] Permissions confirmed for every photo, quote and customer story\n[ ] Links and buttons tested on a phone; tracking tags added where used\n[ ] Consent noted for any contacts being messaged\n[ ] Tracking sheet ready with baseline and daily or weekly columns\n[ ] Backup plan: spare device, mobile data, reserve posts\n[ ] Review dates in the calendar"
+              "text": "[ ] Profiles updated: description, link, hours, pinned post showing the offer\n[ ] a messaging app Business greeting, away message and quick replies set up and tested\n[ ] Offer terms written and checked against capacity and margin\n[ ] All posts and ads proofread: prices, dates, spelling, allergen wording\n[ ] Permissions confirmed for every photo, quote and customer story\n[ ] Links and buttons tested on a phone; tracking tags added where used\n[ ] Consent noted for any contacts being messaged\n[ ] Tracking sheet ready with baseline and daily or weekly columns\n[ ] Backup plan: spare device, mobile data, reserve posts\n[ ] Review dates in the calendar"
             },
             {
               "type": "h",
@@ -1955,7 +1955,7 @@
             },
             {
               "type": "p",
-              "text": "To know which activity brought an enquiry, add a simple tag to the links you control. Many analytics tools read **UTM parameters**, small labels added to a link such as the source (instagram), the medium (social) and the campaign name. Tag each link differently. Where tags cannot be used, such as a WhatsApp chat started from a tap, add a first auto-reply that asks how the person found you, and record the answer. Neither method is perfect, and some customers arrive through paths you cannot see, so treat the data as a good estimate."
+              "text": "To know which activity brought an enquiry, add a simple tag to the links you control. Many analytics tools read **UTM parameters**, small labels added to a link such as the source (instagram), the medium (social) and the campaign name. Tag each link differently. Where tags cannot be used, such as a a messaging app chat started from a tap, add a first auto-reply that asks how the person found you, and record the answer. Neither method is perfect, and some customers arrive through paths you cannot see, so treat the data as a good estimate."
             },
             {
               "type": "steps",
@@ -1987,13 +1987,13 @@
               "type": "callout",
               "tone": "key",
               "title": "Decide your rules before you launch",
-              "text": "Write rules such as: if one ad has spent R300 and produced no enquiries while the other produced three, pause it and move its budget. If enquiries exceed 12 in a week, pause new ads and update lead times. Pre-agreed rules stop panic changes and let you adjust on evidence."
+              "text": "Write rules such as: if one ad has spent 300 CU and produced no enquiries while the other produced three, pause it and move its budget. If enquiries exceed 12 in a week, pause new ads and update lead times. Pre-agreed rules stop panic changes and let you adjust on evidence."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Mid-campaign adjustment (fictional)",
-              "text": "After two weeks, Naledi's test shows the photo of the finished dinosaur cake costing about R80 per enquiry and the process-video version costing about R130. She has spent R600 as planned. She moves the remaining budget behind the cake photo, keeps the video as organic content and notes that a two-week test of this size suggests, but does not prove, which creative is better."
+              "text": "After two weeks, Naledi's test shows the photo of the finished dinosaur cake costing about 80 CU per enquiry and the process-video version costing about CU 130. She has spent CU 600 as planned. She moves the remaining budget behind the cake photo, keeps the video as organic content and notes that a two-week test of this size suggests, but does not prove, which creative is better."
             },
             {
               "type": "exercise",
@@ -2173,7 +2173,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Conversion metrics connect attention to an action that matters, such as a completed enquiry, booking or paid order. Define the event before launch. If one report counts WhatsApp enquiries and another counts paid orders, their conversion rates do not measure the same thing. Record each rate's numerator, denominator, date range and source.\n\nA funnel shows movement through stages: impressions to clicks, clicks to enquiries and enquiries to orders. Calculate each stage's conversion as the number advancing divided by the number entering that stage. The largest drop-off identifies where to investigate, not the reason. Possible causes include unclear information, slow replies, price, availability, audience mismatch or a tracking gap.\n\nCost per enquiry is spend divided by valid enquiries. Cost per acquisition (CPA) is spend divided by completed acquisitions under your stated definition. Exclude duplicate or irrelevant enquiries and explain the rule. Return on ad spend (ROAS) is attributed revenue divided by advertising spend. It measures revenue, not profit: product costs, labour, delivery, payment fees, refunds and overheads still matter.\n\nContribution margin is revenue left after variable costs. If a product sells for R650 and variable costs are R260, contribution per sale is R390 before fixed costs and advertising. Ten sales contribute R3,900 before those expenses. Subtract campaign spend and consider operating costs before claiming profitability. Revenue, gross margin, cash received and profit are not interchangeable.\n\nAttribution is imperfect. Someone may see an advert, ask a friend, search later and order through another channel. Platforms use different attribution windows, and some conversions are estimated. Describe attributed revenue as the result under a stated method, not a complete account of every influence. Combine platform reports with consent-respecting enquiry questions and sales records where practical.\n\nSmall samples fluctuate. An increase from 12 to 15 orders is a signal to investigate, not proof that a new creative caused it. Consider seasonality, audience, spend, fulfilment capacity and margin. A sound decision weighs customer value and operational capacity alongside CPA and ROAS. All rand examples here are fictional, not universal return targets."
+              "text": "Conversion metrics connect attention to an action that matters, such as a completed enquiry, booking or paid order. Define the event before launch. If one report counts messaging enquiries and another counts paid orders, their conversion rates do not measure the same thing. Record each rate's numerator, denominator, date range and source.\n\nA funnel shows movement through stages: impressions to clicks, clicks to enquiries and enquiries to orders. Calculate each stage's conversion as the number advancing divided by the number entering that stage. The largest drop-off identifies where to investigate, not the reason. Possible causes include unclear information, slow replies, price, availability, audience mismatch or a tracking gap.\n\nCost per enquiry is spend divided by valid enquiries. Cost per acquisition (CPA) is spend divided by completed acquisitions under your stated definition. Exclude duplicate or irrelevant enquiries and explain the rule. Return on ad spend (ROAS) is attributed revenue divided by advertising spend. It measures revenue, not profit: product costs, labour, delivery, payment fees, refunds and overheads still matter.\n\nContribution margin is revenue left after variable costs. If a product sells for 650 CU and variable costs are CU 260, contribution per sale is CU 390 before fixed costs and advertising. Ten sales contribute CU 3,900 before those expenses. Subtract campaign spend and consider operating costs before claiming profitability. Revenue, gross margin, cash received and profit are not interchangeable.\n\nAttribution is imperfect. Someone may see an advert, ask a friend, search later and order through another channel. Platforms use different attribution windows, and some conversions are estimated. Describe attributed revenue as the result under a stated method, not a complete account of every influence. Combine platform reports with consent-respecting enquiry questions and sales records where practical.\n\nSmall samples fluctuate. An increase from 12 to 15 orders is a signal to investigate, not proof that a new creative caused it. Consider seasonality, audience, spend, fulfilment capacity and margin. A sound decision weighs customer value and operational capacity alongside CPA and ROAS. All currency units examples here are fictional, not universal return targets."
             },
             {
               "type": "table",
@@ -2187,7 +2187,7 @@
                 [
                   "Conversion",
                   "A person completing the action you wanted",
-                  "Defined per objective, such as a WhatsApp enquiry or a paid order"
+                  "Defined per objective, such as a a messaging app enquiry or a paid order"
                 ],
                 [
                   "Conversion rate",
@@ -2206,7 +2206,7 @@
                 ],
                 [
                   "Return on ad spend (ROAS)",
-                  "Revenue earned for each rand of ad spend",
+                  "Revenue earned for each currency units of ad spend",
                   "Revenue divided by ad spend"
                 ]
               ]
@@ -2214,8 +2214,8 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "Worked arithmetic: from clicks to rand (fictional numbers)",
-              "text": "Of 360 clicks, 24 became WhatsApp enquiries: 6.67 percent. Twelve of those enquiries became paid orders: 50 percent. With R2,400 spend, cost per enquiry is R100 and CPA is R200. At an average order value of R650, revenue is R7,800. ROAS is 3.25, or R3.25 revenue per R1 spent."
+              "title": "Worked arithmetic: from clicks to currency units (fictional numbers)",
+              "text": "Of 360 clicks, 24 became messaging enquiries: 6.67 percent. Twelve of those enquiries became paid orders: 50 percent. With 2,400 CU spend, cost per enquiry is 100 CU and CPA is CU 200. At an average order value of 650 CU, revenue is CU 7,800. ROAS is 3.25, or CU 3.25 revenue per CU 1 spent."
             },
             {
               "type": "h",
@@ -2223,7 +2223,7 @@
             },
             {
               "type": "p",
-              "text": "ROAS uses revenue, not profit. If ingredients, packaging, delivery and Naledi's time take 40 percent of the price, gross profit on the R7,800 is 60 percent, or R4,680. Subtract R2,400 of ad spend and R2,280 is left. A ROAS that looks healthy can still lose money when margins are thin, and a lower ROAS can be acceptable when customers reorder. Always pair a return metric with your real margin."
+              "text": "ROAS uses revenue, not profit. If ingredients, packaging, delivery and Naledi's time take 40 percent of the price, gross profit on the CU 7,800 is 60 percent, or CU 4,680. Subtract 2,400 CU of ad spend and CU 2,280 is left. A ROAS that looks healthy can still lose money when margins are thin, and a lower ROAS can be acceptable when customers reorder. Always pair a return metric with your real margin."
             },
             {
               "type": "h",
@@ -2279,23 +2279,23 @@
               "type": "check",
               "id": "m07-l02-c1",
               "kind": "single",
-              "prompt": "Spend is R1,500 and the campaign produces 10 paid orders. What is the CPA?",
+              "prompt": "Spend is 1,500 CU and the campaign produces 10 paid orders. What is the CPA?",
               "options": [
-                "R15",
-                "R150",
-                "R1,500",
-                "R15,000"
+                "CU 15",
+                "CU 150",
+                "1,500 CU",
+                "CU 15,000"
               ],
               "correct": [
                 1
               ],
-              "explain": "CPA is spend divided by orders: R1,500 divided by 10 equals R150 per order."
+              "explain": "CPA is spend divided by orders: 1,500 CU divided by 10 equals CU 150 per order."
             },
             {
               "type": "check",
               "id": "m07-l02-c2",
               "kind": "single",
-              "prompt": "A campaign costs R2,000 and generates R5,000 in attributed revenue, but the goods cost R3,800 to fulfil. What should the owner examine before calling it profitable?",
+              "prompt": "A campaign costs 2,000 CU and generates CU 5,000 in attributed revenue, but the goods cost CU 3,800 to fulfil. What should the owner examine before calling it profitable?",
               "options": [
                 "Revenue divided by impressions",
                 "Follower growth",
@@ -2480,7 +2480,7 @@
             {
               "type": "code",
               "label": "Template: campaign pack contents",
-              "text": "1. ONE-PAGE SUMMARY (business, dates, objectives, audience, budget)\n2. MARKETING OBJECTIVES (baseline, target, deadline, capacity limit)\n3. TARGET AUDIENCE PROFILE (evidence notes, personas, journey table)\n4. CONTENT STRATEGY (platform roles, brand voice, pillars, response standards)\n5. SOCIAL MEDIA CONTENT CALENDAR (full campaign period)\n6. SAMPLE MARKETING POSTS (hook, body, action, alt text)\n7. SEO RECOMMENDATIONS (phrases, page plan, local listing, what we will not do)\n8. CAMPAIGN BRIEF, LAUNCH CHECKLIST AND DECISION RULES\n9. CAMPAIGN PERFORMANCE REPORT (labelled fictional if invented)\n10. FACTS LIST (prices, lead times, areas, offer terms, contact details)"
+              "text": "1. ONE-PAGE SUMMARY (business, dates, objectives, audience, budget)\n2. MARKETING OBJECTIVES (baseline, target, deadline, capacity limit)\n3. TARGET AUDIENCE PROFILE (evidence notes, personas, journey table)\n4. CONTENT STRATEGY (platform roles, bcurrency units voice, pillars, response standards)\n5. SOCIAL MEDIA CONTENT CALENDAR (full campaign period)\n6. SAMPLE MARKETING POSTS (hook, body, action, alt text)\n7. SEO RECOMMENDATIONS (phrases, page plan, local listing, what we will not do)\n8. CAMPAIGN BRIEF, LAUNCH CHECKLIST AND DECISION RULES\n9. CAMPAIGN PERFORMANCE REPORT (labelled fictional if invented)\n10. FACTS LIST (prices, lead times, areas, offer terms, contact details)"
             },
             {
               "type": "h",
@@ -2493,7 +2493,7 @@
             {
               "type": "code",
               "label": "Checklist: campaign quality review",
-              "text": "CONSISTENCY\n[ ] Prices, lead times, areas and offer terms match the facts list everywhere\n[ ] The brand voice is the same in posts, replies and the page text\n[ ] Every objective has content and a metric tied to it\nACCURACY AND HONESTY\n[ ] No claim you cannot back up; allergen, ingredient and result claims verified\n[ ] Offer terms and closing dates are real and stated in plain words\n[ ] No promises of rankings, virality or sales\nACCESSIBILITY\n[ ] Alt text or caption note for every visual; readable text on graphics\n[ ] Multi-word hashtags capitalised\nPERMISSION AND CONSENT\n[ ] Customer photos, quotes and stories used with permission\n[ ] Paid partnerships disclosed; contact lists built with recorded consent\nMEASUREMENT\n[ ] Every metric has a formula and a baseline; invented numbers labelled fictional\n[ ] Review dates and owners are written down"
+              "text": "CONSISTENCY\n[ ] Prices, lead times, areas and offer terms match the facts list everywhere\n[ ] The bcurrency units voice is the same in posts, replies and the page text\n[ ] Every objective has content and a metric tied to it\nACCURACY AND HONESTY\n[ ] No claim you cannot back up; allergen, ingredient and result claims verified\n[ ] Offer terms and closing dates are real and stated in plain words\n[ ] No promises of rankings, virality or sales\nACCESSIBILITY\n[ ] Alt text or caption note for every visual; readable text on graphics\n[ ] Multi-word hashtags capitalised\nPERMISSION AND CONSENT\n[ ] Customer photos, quotes and stories used with permission\n[ ] Paid partnerships disclosed; contact lists built with recorded consent\nMEASUREMENT\n[ ] Every metric has a formula and a baseline; invented numbers labelled fictional\n[ ] Review dates and owners are written down"
             },
             {
               "type": "check",
@@ -2501,7 +2501,7 @@
               "kind": "single",
               "prompt": "While assembling a pack you find the price range differs between the sample post and the SEO page. What is the best fix?",
               "options": [
-                "Leave both, because customers will ask on WhatsApp anyway",
+                "Leave both, because customers will ask on a messaging app anyway",
                 "Decide the correct figure, record it in the facts list and correct every mention",
                 "Remove prices from every component so they cannot conflict",
                 "Keep the lower figure to attract more enquiries"
@@ -2666,13 +2666,13 @@
               "type": "callout",
               "tone": "example",
               "title": "Case 1: lots of reach, few enquiries",
-              "text": "Thandi's tutoring post reaches 6,000 people but brings only four messages. It omits price, grades, service area and a booking route. She adds those details and one WhatsApp action. A comparable post reaches fewer people but brings 11 enquiries. Two posts are a small sample, so she continues testing. The likely issue was message clarity, not necessarily audience size."
+              "text": "Thandi's tutoring post reaches 6,000 people but brings only four messages. It omits price, grades, service area and a booking route. She adds those details and one a messaging app action. A comparable post reaches fewer people but brings 11 enquiries. Two posts are a small sample, so she continues testing. The likely issue was message clarity, not necessarily audience size."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Case 2: the list that nobody agreed to join",
-              "text": "A garden group collects cellphone numbers for volunteer reminders, then uses them to promote a paid workshop. People complain. Organisers apologise, stop the broadcast and separate reminder consent from promotion consent. They contact only people who opted into promotions and record when they agreed. Consent is purpose-specific; trust takes time to rebuild."
+              "text": "A garden group collects mobile numbers for volunteer reminders, then uses them to promote a paid workshop. People complain. Organisers apologise, stop the broadcast and separate reminder consent from promotion consent. They contact only people who opted into promotions and record when they agreed. Consent is purpose-specific; trust takes time to rebuild."
             },
             {
               "type": "callout",
@@ -2779,7 +2779,7 @@
       "title": "Meta Blueprint free online courses",
       "provider": "Meta",
       "url": "https://www.facebookblueprint.com/student/catalog?locale=en",
-      "description": "Meta's course catalogue offers self-paced learning on campaign objectives, audience strategy, creative development and measuring results across Facebook, Instagram, Messenger and WhatsApp."
+      "description": "Meta's course catalogue offers self-paced learning on campaign objectives, audience strategy, creative development and measuring results across Facebook, Instagram, Messenger and a messaging app."
     },
     {
       "title": "Get started with attribution in Google Analytics",
@@ -2788,10 +2788,10 @@
       "description": "Explains how Analytics assigns credit to marketing touchpoints, helping learners compare channel contributions instead of judging campaigns only by their last click."
     },
     {
-      "title": "Guidance Note on Direct Marketing under POPIA",
-      "provider": "Information Regulator South Africa",
-      "url": "https://inforegulator.org.za/wp-content/uploads/2020/07/GUIDANCE-NOTE-ON-DIRECT-MARKETING-IN-TERMS-OF-THE-PROTECTION-OF-PERSONAL-INFORMATION-ACT-4-OF-2013-POPIA.pdf",
-      "description": "South African regulatory guidance on personal information and direct marketing, including the rules relevant to unsolicited electronic communications."
+      "title": "OECD Privacy Guidelines",
+      "provider": "Organisation for Economic Co-operation and Development (OECD)",
+      "url": "https://www.oecd.org/en/topics/sub-issues/privacy-and-data-protection.html",
+      "description": "An international overview of privacy and data-protection principles. Use it as a starting point, then check the laws and direct-marketing rules that apply in each relevant jurisdiction."
     }
   ]
 }
