@@ -18,7 +18,7 @@ html.js .homepage .showcase .showcase__slide.is-active{opacity:1;visibility:visi
 .homepage .showcase__visual{margin:0;min-width:0}
 .homepage .showcase__visual picture{display:block;aspect-ratio:3/2;overflow:hidden;border:1px solid rgba(142,255,61,.25);border-radius:14px;background:#0a100c;box-shadow:0 30px 70px rgba(0,0,0,.4)}
 .homepage .showcase__visual--wide{overflow:hidden;border:1px solid rgba(142,255,61,.25);border-radius:14px;background:#0a100c;box-shadow:0 30px 70px rgba(0,0,0,.4)}
-.homepage .showcase__visual--wide img{aspect-ratio:5/2}
+.homepage .showcase__visual--wide img{height:auto;aspect-ratio:1200/760;object-fit:contain}
 .homepage .showcase__visual img{display:block;width:100%;height:100%;object-fit:contain}
 .homepage .showcase__visual figcaption{margin-top:10px;color:#8b9c8f;font-size:.74rem}
 .homepage .showcase__controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px}
