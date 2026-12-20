@@ -133,6 +133,22 @@
                 0
               ],
               "explain": "Today's tools learn patterns from examples. They are useful for specific jobs but they do not understand like a person and they do not guarantee accuracy."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c2",
+              "kind": "single",
+              "prompt": "A chat assistant gives a confident explanation of a workplace policy, but the policy document says something different. What should you rely on?",
+              "options": [
+                "The assistant because its explanation is clearer",
+                "The policy document, after checking that it is current and applies to the situation",
+                "Whichever answer is more convenient",
+                "A second answer from the same assistant"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A fluent explanation is not evidence of authority. Check the current policy itself, confirm its scope and date, and ask the responsible person if the wording remains unclear."
             }
           ]
         },
@@ -216,6 +232,22 @@
                 0
               ],
               "explain": "The shift is practical: flexible language tools are easy to access, so routine writing and summarising work can be sped up. People still need to check and decide."
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c2",
+              "kind": "single",
+              "prompt": "Your team needs to calculate an exact total from a large set of invoices. Which first choice is most appropriate?",
+              "options": [
+                "Ask a chat assistant to estimate the total from a description",
+                "Generate an image of the invoices and infer the amount",
+                "Use a spreadsheet or accounting system with the source figures, then verify the result",
+                "Ask the assistant to choose a likely total"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Exact financial calculations need traceable source data and repeatable arithmetic. A spreadsheet or accounting system is more suitable than a language model guessing from a description."
             }
           ]
         }
@@ -341,6 +373,22 @@
                 0
               ],
               "explain": "Machine learning systems extract patterns from many examples. Traditional software follows instructions someone wrote, and learning systems do not understand why a pattern holds."
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c2",
+              "kind": "single",
+              "prompt": "A model performs poorly on examples from a new customer group. What is the most useful explanation to investigate first?",
+              "options": [
+                "The examples used to train or evaluate it may not represent this group well",
+                "The model has decided not to help that group",
+                "The new examples must be incorrect",
+                "Adding a more confident prompt will fix the training data"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Machine-learning performance depends on the examples and conditions represented in its data. Investigate coverage, quality and evaluation before assuming the users are at fault."
             }
           ]
         },
@@ -419,6 +467,22 @@
                 0
               ],
               "explain": "A language model generates text by repeatedly predicting what is likely to come next. It is not retrieving a checked answer from a library unless it has been connected to a search tool."
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c2",
+              "kind": "single",
+              "prompt": "An assistant produces a paragraph that sounds polished. What does that tell you about the factual accuracy of its claims?",
+              "options": [
+                "The claims have been checked because the writing is fluent",
+                "The claims are accurate if there are no spelling errors",
+                "The claims are probably correct if the paragraph is detailed",
+                "Fluency describes presentation, not whether the claims are true"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Language models can produce convincing wording without verifying the underlying claims. Assess accuracy separately by checking important statements against reliable evidence."
             }
           ]
         },
@@ -527,7 +591,23 @@
               "correct": [
                 0
               ],
-              "explain": "A model generates likely-sounding text. Fluency is not evidence of truth, so a confident tone says nothing about accuracy."
+              "explain": "A model generates likely-sounding text. Fluency is not evidence of truth, so a confident tone says nothing about accuracy. The learner should use this principle to assess the actual task, verify the evidence and remain responsible for the final decision."
+            },
+            {
+              "type": "check",
+              "id": "m02-l03-c2",
+              "kind": "single",
+              "prompt": "An AI answer includes a precise statistic but gives no source. You need the figure for a report. What is the best next step?",
+              "options": [
+                "Use it with a note that AI supplied it",
+                "Ask the same assistant whether it is certain",
+                "Find the original dataset or authoritative publication and verify the figure before using it",
+                "Round it until it looks plausible"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A precise number can still be fabricated or outdated. Trace it to an original or authoritative source, confirm its date and definition, and omit it if it cannot be verified."
             }
           ]
         }
@@ -632,6 +712,22 @@
                 0
               ],
               "explain": "Drafting varied text is a pattern-rich task where many outputs are acceptable. Exact citations, precise counts and current prices are areas where errors are common and need checking."
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c2",
+              "kind": "single",
+              "prompt": "You need three alternative headline ideas for a community newsletter. Which tool use is proportionate?",
+              "options": [
+                "Use a generative text tool for draft options, then select and edit one yourself",
+                "Use a predictive model to make a binding decision about the newsletter budget",
+                "Ask an image generator to calculate the newsletter circulation",
+                "Use AI output as a substitute for checking names and dates"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Generating alternative wording is a low-risk creative task with many acceptable answers. A person can quickly judge tone, accuracy and suitability before publication."
             }
           ]
         },
@@ -742,6 +838,22 @@
                 0
               ],
               "explain": "A personal apology should reflect your voice and sincerity. The other tasks are low-risk drafting or organising jobs where AI help is reasonable."
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c2",
+              "kind": "single",
+              "prompt": "A colleague wants to paste confidential employee performance notes into a public AI chat to summarise them. What should you recommend?",
+              "options": [
+                "Paste the notes but remove the employee's first name",
+                "Use a public tool because summaries are not sensitive",
+                "Ask the assistant to promise not to retain the information",
+                "Do not paste them; use an approved protected process or an appropriately anonymised summary"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Employment records are sensitive even when one obvious identifier is removed. Use an approved protected process and minimise information before any permitted AI use."
             }
           ]
         }
@@ -852,6 +964,22 @@
                 0
               ],
               "explain": "Audience, task details and format give the assistant what it would otherwise have to guess. Politeness, repetition and vague requests for creativity do not add information."
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c2",
+              "kind": "single",
+              "prompt": "You ask an assistant to draft a customer notice but do not provide the confirmed service date. What should your prompt instruct it to do?",
+              "options": [
+                "Choose a likely date based on context",
+                "Mark the date as not supplied and leave a placeholder for you to complete",
+                "Use the current date automatically",
+                "Invent a date that makes the notice read naturally"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A missing operational fact must remain visible rather than being guessed. A placeholder lets the responsible person insert the confirmed date before sending."
             }
           ]
         },
@@ -943,6 +1071,22 @@
                 0
               ],
               "explain": "A better prompt carries the real situation, your decisions and the constraints. The assistant should polish wording, not invent facts or make promises on your behalf."
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c2",
+              "kind": "single",
+              "prompt": "An AI draft adds a refund promise that your business has not approved. How should you improve the prompt and draft?",
+              "options": [
+                "Keep the promise because it sounds helpful",
+                "Ask the assistant to make the promise more persuasive",
+                "Remove the unsupported promise and state the actual approved policy as a constraint",
+                "Ask for a longer version without changing the facts"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "The prompt must distinguish approved policy from wording suggestions. Remove invented commitments and supply only terms the business has authorised and can honour."
             }
           ]
         },
@@ -1032,7 +1176,23 @@
               "correct": [
                 0
               ],
-              "explain": "Specific feedback keeps the useful parts and corrects the problem. Vague retries leave the assistant guessing again."
+              "explain": "Specific feedback keeps the useful parts and corrects the problem. Vague retries leave the assistant guessing again. The learner should use this principle to assess the actual task, verify the evidence and remain responsible for the final decision."
+            },
+            {
+              "type": "check",
+              "id": "m04-l03-c2",
+              "kind": "single",
+              "prompt": "A generated image has the right subject and composition but the background colour is wrong. How should you iterate?",
+              "options": [
+                "Change the background instruction while keeping the successful elements fixed",
+                "Change the subject, lighting, composition and style together",
+                "Repeat the identical prompt several times",
+                "Add unrelated details to make the prompt longer"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Changing one relevant variable makes the effect easier to assess. Preserve successful constraints so the next result can be compared meaningfully with the first."
             }
           ]
         }
@@ -1154,6 +1314,22 @@
                 0
               ],
               "explain": "AI is good at explaining and organising. The facts you rely on should come from sources you have opened and verified."
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c2",
+              "kind": "single",
+              "prompt": "You are researching current tax guidance for a small business. Which evidence should support the final explanation?",
+              "options": [
+                "An AI summary with no links",
+                "A forum comment repeating the summary",
+                "A source list generated by the assistant without opening it",
+                "Current official guidance that you open, read and check against the business situation"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Current tax guidance should be grounded in the responsible authority's published material. Open the source, check its date and scope, and avoid treating an AI summary as authority."
             }
           ]
         },
@@ -1251,6 +1427,22 @@
                 0
               ],
               "explain": "An unverifiable reference may be invented. Only cite what you have opened and read, and never rely on the assistant to confirm its own output."
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c2",
+              "kind": "single",
+              "prompt": "A reference suggested by an assistant leads to a page with a different title and author. What should you do?",
+              "options": [
+                "Cite it anyway because the link opens",
+                "Check whether it is genuinely the source described; otherwise remove or replace the reference",
+                "Change the title to match the assistant's answer",
+                "Assume the page has been renamed and cite it without checking"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A working link does not prove that it supports the claim. Compare the actual author, title and content, and cite only material that you have verified."
             }
           ]
         },
@@ -1325,7 +1517,23 @@
               "correct": [
                 0
               ],
-              "explain": "Starting from your own draft keeps your ideas and voice. The assistant then improves clarity rather than replacing you."
+              "explain": "Starting from your own draft keeps your ideas and voice. The assistant then improves clarity rather than replacing you. The learner should use this principle to assess the actual task, verify the evidence and remain responsible for the final decision."
+            },
+            {
+              "type": "check",
+              "id": "m05-l03-c2",
+              "kind": "single",
+              "prompt": "You ask AI to edit a personal statement and it changes your experience to sound more impressive. What is the right response?",
+              "options": [
+                "Keep the changes because they sound professional",
+                "Submit it unchanged because AI improved the wording",
+                "Restore accurate details and your own meaning, then use only edits you can honestly stand behind",
+                "Ask it to invent a stronger example"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Editing may improve clarity but must not alter your history or invent achievements. Keep your meaning, verify every claim and retain a voice you can explain."
             }
           ]
         }
@@ -1434,6 +1642,22 @@
                 0
               ],
               "explain": "You supply the decisions and facts. The assistant helps with wording, and you review the result because you are accountable for what you send."
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c2",
+              "kind": "single",
+              "prompt": "An assistant drafts an email reply and refers to an attachment that is not included. What should you do before sending?",
+              "options": [
+                "Check the recipient, facts, commitments and actual attachments, then correct the draft",
+                "Send it because the assistant probably attached the file",
+                "Ask the customer to find the missing attachment",
+                "Forward the draft without reading it"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "The sender remains accountable for the message and its attachments. Check the recipient, factual details, promises and files in the actual email before sending."
             }
           ]
         },
@@ -1532,6 +1756,22 @@
                 0
               ],
               "explain": "Without that instruction a model may fill gaps with plausible guesses. A clear 'not stated' makes missing information visible so a person can resolve it."
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c2",
+              "kind": "single",
+              "prompt": "Meeting notes say that a task was agreed but do not identify an owner or deadline. How should an AI-generated action list represent it?",
+              "options": [
+                "Assign it to the most senior attendee",
+                "Choose a deadline one week from the meeting",
+                "Leave it out because incomplete tasks do not matter",
+                "Show the owner and deadline as not recorded, for the team to confirm"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "An action list should preserve what the notes actually establish. Marking missing ownership and timing prevents plausible guesses becoming false commitments."
             }
           ]
         },
@@ -1603,6 +1843,22 @@
                 0
               ],
               "explain": "You know your real capacity. Assistants tend to be optimistic, so correct the plan with specific feedback, and keep the final say yourself."
+            },
+            {
+              "type": "check",
+              "id": "m06-l03-c2",
+              "kind": "single",
+              "prompt": "An AI-generated weekly plan conflicts with two fixed appointments you already have. What is the best action?",
+              "options": [
+                "Cancel the appointments to follow the plan",
+                "Treat your confirmed commitments as constraints and ask for a realistic revised plan with buffers",
+                "Assume the assistant has calculated your capacity correctly",
+                "Add more tasks to compensate for the conflict"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A useful plan must fit real availability, not an imagined calendar. Preserve fixed commitments, include transition time and review the revised workload yourself."
             }
           ]
         }
@@ -1715,6 +1971,22 @@
                 0
               ],
               "explain": "The sheet supplies facts the assistant cannot know. This keeps replies accurate and in your voice, but you still review them."
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c2",
+              "kind": "single",
+              "prompt": "A customer asks whether a product qualifies for a refund, but the policy is not in the information you gave the assistant. What should its draft say?",
+              "options": [
+                "Promise a refund to keep the customer happy",
+                "State that all products are refundable",
+                "Use a neutral holding reply and ask a staff member to confirm the policy",
+                "Invent a policy that is common in the industry"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "The assistant cannot establish an unknown business policy. A holding reply acknowledges the question without making a promise, while a responsible person checks the actual terms."
             }
           ]
         },
@@ -1815,7 +2087,23 @@
               "correct": [
                 0
               ],
-              "explain": "Marketing claims must be true. Remove anything you cannot back up, however good it sounds."
+              "explain": "Marketing claims must be true. Remove anything you cannot back up, however good it sounds. The learner should use this principle to assess the actual task, verify the evidence and remain responsible for the final decision."
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c2",
+              "kind": "single",
+              "prompt": "An AI-written social post claims a product is certified, but you have no certificate or supporting record. What should happen before publication?",
+              "options": [
+                "Remove the certification claim unless evidence supports it",
+                "Publish it because the wording came from a tool",
+                "Add more promotional language around the claim",
+                "Ask the assistant to create a certificate number"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Certification is a factual claim that needs evidence. Do not publish it unless the relevant, current documentation supports the exact wording."
             }
           ]
         },
@@ -1913,6 +2201,22 @@
                 0
               ],
               "explain": "Settling a complaint involves judgement, empathy and promises made in your name. Formatting and suggestion tasks are suitable for AI support."
+            },
+            {
+              "type": "check",
+              "id": "m07-l03-c2",
+              "kind": "single",
+              "prompt": "An assistant prepares a customer quote using your price list, but the quantities and delivery fee may have changed. What should you do?",
+              "options": [
+                "Send it because the format looks correct",
+                "Ask the customer to correct any errors",
+                "Use the total from an older quote",
+                "Recalculate from current approved prices and confirm quantities, fees and terms before issuing it"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A quote creates commercial expectations. Recheck every input against current approved information and confirm the calculation and conditions before it leaves the business."
             }
           ]
         }
@@ -2025,6 +2329,22 @@
                 0
               ],
               "explain": "Changing one element at a time shows you what influenced the result. Rewriting everything makes it hard to know what worked."
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c2",
+              "kind": "single",
+              "prompt": "You need a product image in the same visual style as an approved campaign, but with a different background. What is the most controlled approach?",
+              "options": [
+                "Change every prompt detail so the tool starts fresh",
+                "Keep the subject, framing and style instructions, and change only the background requirement",
+                "Remove the reference to the approved campaign",
+                "Ask for a completely unrelated visual and crop it later"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Preserving approved elements makes the new image more consistent with the campaign. A focused change reduces unwanted variation and makes review easier."
             }
           ]
         },
@@ -2122,6 +2442,22 @@
                 0
               ],
               "explain": "An AI-made face is not a real customer, and presenting it as one misleads viewers. A real photo with consent keeps the claim true."
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c2",
+              "kind": "single",
+              "prompt": "A client asks you to create an AI portrait that closely imitates a living photographer's distinctive style and a real person's likeness. What should you do first?",
+              "options": [
+                "Proceed because the client requested it",
+                "Use the person's social profile photo as an unrestricted reference",
+                "Clarify permissions and applicable rights, and offer an original direction that avoids unauthorised imitation",
+                "Present the result as an authentic photograph"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A client request does not automatically grant rights to a person's likeness or another creator's protected work. Clarify permissions and choose a defensible creative approach."
             }
           ]
         },
@@ -2218,6 +2554,22 @@
                 0
               ],
               "explain": "When detail is missing from the file, enhancement tools predict what is probably there. The result can look convincing and still show features that were never in the photograph."
+            },
+            {
+              "type": "check",
+              "id": "m08-l03-c2",
+              "kind": "single",
+              "prompt": "You use AI to repair a damaged family photograph. Which practice best protects the historical record?",
+              "options": [
+                "Keep an untouched original, work on a copy and disclose that reconstructed details are estimates",
+                "Replace the original with the enhanced version",
+                "Describe every generated facial detail as recovered fact",
+                "Remove evidence that AI was used"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Generative restoration may invent plausible detail rather than recover lost pixels. Preserve the original, label the edited copy and avoid presenting guesses as historical evidence."
             }
           ]
         }
@@ -2355,7 +2707,23 @@
               "correct": [
                 0
               ],
-              "explain": "Placeholders give the assistant what it needs for wording while keeping personal and financial details out of the tool."
+              "explain": "Placeholders give the assistant what it needs for wording while keeping personal and financial details out of the tool. The learner should use this principle to assess the actual task, verify the evidence and remain responsible for the final decision."
+            },
+            {
+              "type": "check",
+              "id": "m09-l01-c2",
+              "kind": "single",
+              "prompt": "You want help rewriting a customer complaint that contains a name, phone number and account number. What is the safest preparation?",
+              "options": [
+                "Paste everything because the assistant needs context",
+                "Replace only the phone number",
+                "Upload a screenshot instead of text",
+                "Remove or replace identifying details and include only the minimum context needed"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Names, contact details and account identifiers are not needed for general wording help. Minimise or anonymise the information before using any permitted tool."
             }
           ]
         },
@@ -2438,6 +2806,22 @@
                 0
               ],
               "explain": "Voices can be cloned. Verifying through a separate, trusted channel protects you, while replying in the same thread leaves you talking to the sender."
+            },
+            {
+              "type": "check",
+              "id": "m09-l02-c2",
+              "kind": "single",
+              "prompt": "A voice message from a supplier requests an urgent change to bank details. The voice sounds familiar. What should you do?",
+              "options": [
+                "Reply to the same message for confirmation",
+                "Verify the request through a separate, previously trusted contact channel before changing payment details",
+                "Make a small test payment to the new account",
+                "Ask an AI voice tool whether the recording is genuine"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Familiar voices can be impersonated and audio analysis is not proof of identity. Confirm sensitive payment changes independently using contact details already on record."
             }
           ]
         },
@@ -2517,6 +2901,22 @@
                 0
               ],
               "explain": "Responsible use means following the rules, checking what you submit, and disclosing as required. Responsibility for the final work stays with you."
+            },
+            {
+              "type": "check",
+              "id": "m09-l03-c2",
+              "kind": "single",
+              "prompt": "Your employer's policy allows AI drafting but requires disclosure for certain external reports. What should you do?",
+              "options": [
+                "Avoid disclosure if the wording is your own",
+                "Assume disclosure is optional whenever AI only edits",
+                "Follow the policy, record the assistance where required and personally verify the report",
+                "Let the assistant decide whether disclosure is necessary"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Responsible use follows the rules of the institution or client. Disclose when required, retain accountability for the content and verify every statement before submission."
             }
           ]
         }
@@ -2637,6 +3037,22 @@
                 0
               ],
               "explain": "Drafting and sorting suit AI help. A person should approve and send, because accountability for what reaches other people stays with them."
+            },
+            {
+              "type": "check",
+              "id": "m10-l01-c2",
+              "kind": "single",
+              "prompt": "You are automating routine customer acknowledgements with AI. Which control should remain before a message is sent?",
+              "options": [
+                "A human review or an explicitly approved rule that checks the message against safe, defined conditions",
+                "Allow the model to invent missing order details",
+                "Send every output immediately without monitoring",
+                "Remove the option to correct an inaccurate reply"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Customer-facing automation needs defined boundaries, monitoring and a way to intervene. Human approval is especially important when details are uncertain or consequences are material."
             }
           ]
         },
@@ -2745,6 +3161,22 @@
                 0
               ],
               "explain": "The workflow includes checking and correcting. If you leave those out, the figures flatter the process and hide whether it is actually helping."
+            },
+            {
+              "type": "check",
+              "id": "m10-l02-c2",
+              "kind": "single",
+              "prompt": "A new AI workflow takes 8 minutes to draft a report and 12 minutes to check and correct it. The old process took 25 minutes. What is the honest time saving?",
+              "options": [
+                "17 minutes, because only drafting time counts",
+                "12 minutes, because checking is not part of the workflow",
+                "8 minutes, because that is the AI contribution",
+                "5 minutes, because the full new workflow takes 20 minutes"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Measure the whole process, including review and correction. Comparing 20 minutes with the original 25 minutes shows a net saving of five minutes."
             }
           ]
         },
@@ -2812,6 +3244,22 @@
                 0
               ],
               "explain": "Repeated, language-based and low-risk jobs offer clear gains and limit the cost of mistakes. Legal, personnel and financial-data tasks need qualified people or strict protection."
+            },
+            {
+              "type": "check",
+              "id": "m10-l03-c2",
+              "kind": "single",
+              "prompt": "You want to test an AI workflow before using it across your business. Which pilot gives the clearest evidence?",
+              "options": [
+                "Use it for every customer task immediately",
+                "Choose a repeated low-risk task, record the current baseline, review sample outputs and compare total time and errors",
+                "Measure only how quickly the first draft appears",
+                "Skip the review because a small pilot cannot cause harm"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A limited pilot reduces exposure while producing comparable evidence. Record the baseline, inspect output quality and include checking time before deciding whether to expand."
             }
           ]
         }
