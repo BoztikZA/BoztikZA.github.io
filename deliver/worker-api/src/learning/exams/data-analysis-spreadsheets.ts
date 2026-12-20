@@ -567,9 +567,7 @@ export const questions: ExamQuestion[] = [
       "Keep input values separate from calculated outputs where practical",
       "Use a formula pattern consistently and document unusual assumptions"
     ],
-    "correct": [
-      0
-    ],
+    "correct": [0,2,3],
     "explain": "Clear headings, separated inputs and outputs, and consistent documented formulas make a workbook easier to review. Replacing formulas with unexplained hard-coded results removes traceability."
   },
   {
@@ -661,9 +659,7 @@ export const questions: ExamQuestion[] = [
       "Check distinct values and sample records after standardisation",
       "Delete the cleaning log once the final totals look plausible"
     ],
-    "correct": [
-      0
-    ],
+    "correct": [0,1,2],
     "explain": "Counts, an untouched source and spot checks provide evidence that each transformation did what was intended. Deleting the log removes the audit trail precisely when it may be needed."
   },
   {
@@ -709,9 +705,7 @@ export const questions: ExamQuestion[] = [
       "A mixed reference such as A$1 locks the row but allows the column to change",
       "Every reference becomes absolute automatically when copied"
     ],
-    "correct": [
-      0
-    ],
+    "correct": [0,1,2],
     "explain": "Relative references adjust with the copied formula. Absolute references lock both dimensions, while mixed references lock only the marked row or column."
   },
   {
@@ -803,9 +797,7 @@ export const questions: ExamQuestion[] = [
       "Label axes and units clearly",
       "Use sufficient contrast and add direct labels or patterns where useful"
     ],
-    "correct": [
-      0
-    ],
+    "correct": [0,2,3],
     "explain": "A descriptive title, clear units, adequate contrast and labels help readers interpret the chart. Colour alone can exclude readers and makes series harder to distinguish."
   },
   {
@@ -851,9 +843,7 @@ export const questions: ExamQuestion[] = [
       "Present an association as proof of cause whenever the chart looks clear",
       "Identify missing data or other limitations that could change interpretation"
     ],
-    "correct": [
-      0
-    ],
+    "correct": [0,1,3],
     "explain": "A sound report distinguishes observation from explanation, documents scope and flags limitations. A chart alone does not establish causation."
   },
   {
@@ -945,9 +935,7 @@ export const questions: ExamQuestion[] = [
       "Remove labels and definitions so the dashboard looks cleaner",
       "Record the reporting period, source and material limitations"
     ],
-    "correct": [
-      0
-    ],
+    "correct": [0,1,3],
     "explain": "A reliable handover confirms coverage, checks interactive filters and documents the period, source and caveats. Removing definitions makes the dashboard less interpretable."
   }
 ];
