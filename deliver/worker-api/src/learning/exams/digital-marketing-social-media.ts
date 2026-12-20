@@ -180,7 +180,7 @@ export const questions: ExamQuestion[] = [
     "id": "dm-12",
     "module": "m02",
     "kind": "single",
-    "prompt": "Which practice matches the POPIA principles described in the course for a customer contact list?",
+    "prompt": "Which practice follows responsible data-protection principles for a customer contact list?",
     "options": [
       "Keep every detail forever in case it is useful someday",
       "Share the list with other local businesses for free",
@@ -537,7 +537,7 @@ export const questions: ExamQuestion[] = [
       "how many does a 20 cm cake serve",
       "history of birthday cakes",
       "Crumb and Coast Bakehouse website",
-      "order cupcakes Umhlanga Saturday"
+      "order cupcakes near me Saturday"
     ],
     "correct": [
       3
@@ -718,7 +718,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "Unsolicited electronic marketing to individuals generally needs prior consent under POPIA, with limited exceptions. Bought lists do not provide the consent you can show."
+    "explain": "Direct-marketing rules vary by jurisdiction. Use a contact list only where you have a valid lawful basis and can demonstrate any consent required by applicable law. A bought list does not establish permission."
   },
   {
     "id": "dm-46",
