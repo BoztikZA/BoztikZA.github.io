@@ -93,6 +93,7 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 * Cybersecurity: defensive recognition and protection only. No intrusion, exploitation, credential-attack,
   malware-building or evasion instructions.
 * Knowledge-check ids: `<lessonId>-c1` (and `-c2`).
+* Graphic Design Fundamentals knowledge-check explanations must use at least 20 words and explain the design principle behind the correct choice, not merely restate the answer.
 * Course 3 teaches with its public practice dataset `learning/assets/data/boztik-cafe-practice.csv`.
 
 ## Exam banks (Worker only)
