@@ -3486,10 +3486,10 @@
   },
   "references": [
     {
-      "title": "Excel training on Microsoft Learn",
+      "title": "Get Started with Data Analytics",
       "provider": "Microsoft Learn",
-      "url": "https://learn.microsoft.com/en-us/training/browse/?products=office-excel",
-      "description": "A filtered catalogue of Excel learning modules and paths, including data analytics and spreadsheet concepts. Use it to extend practice beyond individual feature-support articles."
+      "url": "https://learn.microsoft.com/en-us/training/modules/get-started-data-analytics/",
+      "description": "A beginner-level 36-minute module covering data aggregation, grouping and visualisation, with a practical analysis exercise. It extends the course's spreadsheet work into the reasoning behind summarising and presenting data."
     },
     {
       "title": "Create a PivotTable to analyse worksheet data",
