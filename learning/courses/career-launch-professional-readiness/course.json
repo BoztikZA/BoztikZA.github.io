@@ -1566,8 +1566,9 @@
     }
   ],
   "furtherLearning": [
-    "Continue with related Boztik courses and free learning resources.",
-    "Develop the final project with feedback, further practice and a portfolio review."
+    "Compare several real vacancies for one role and update your skills-gap analysis as requirements change.",
+    "Practise describing achievements with evidence, then ask a trusted reviewer to check whether each claim is accurate.",
+    "Use the official South African employment-services portal to understand available job-seeker support and registration requirements."
   ],
   "finalProject": {
     "title": "Your job-ready application and first-90-days portfolio",
@@ -1588,5 +1589,25 @@
       "Confidential information and professional boundaries are respected.",
       "The development plan is specific, realistic and reviewable."
     ]
-  }
+  },
+  "references": [
+    {
+      "title": "Create a strong resume",
+      "provider": "Harvard FAS Career Services",
+      "url": "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
+      "description": "Guidance on presenting experience, skills and achievements clearly and accurately."
+    },
+    {
+      "title": "Employment Services of South Africa",
+      "provider": "South African Department of Employment and Labour",
+      "url": "https://essa.labour.gov.za/EssaOnline/WebBeans/",
+      "description": "The official employment-services portal for job seekers and employers in South Africa."
+    },
+    {
+      "title": "Career development resources",
+      "provider": "LinkedIn",
+      "url": "https://www.linkedin.com/pulse/topics/career-development-s686/",
+      "description": "Articles and practical perspectives on career planning, job searching and professional growth."
+    }
+  ]
 }
