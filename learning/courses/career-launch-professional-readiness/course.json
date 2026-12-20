@@ -537,12 +537,12 @@
             {
               "type": "exercise",
               "title": "Applied task: Tailor one CV to two vacancies",
-              "intro": "Compare two related vacancies and produce a truthful version of your CV for one of them.",
+              "intro": "Compare two related vacancies and produce a truthful, targeted CV for one of them. Keep the comparison and final CV as separate files so the reasoning can be reviewed.",
               "tasks": [
-                "Create a requirement-to-evidence matrix for both vacancies.",
-                "Identify three strong examples, two partial matches and any mandatory requirement you do not meet.",
-                "Revise the profile and reorder relevant skills or achievements for the selected vacancy.",
-                "Highlight any wording that could overstate your responsibility or competence and correct it."
+                "Create a requirement-to-evidence matrix for both vacancies, recording the source and date of each vacancy.",
+                "Identify three strong examples, two partial matches and any mandatory requirement you do not meet; do not present a gap as a skill.",
+                "Revise the profile and reorder relevant skills or achievements for the selected vacancy, keeping every claim supported by your experience.",
+                "Save the targeted CV and matrix with clear filenames, then check that dates, role titles and examples agree across both documents."
               ],
               "reflection": "What did you change to improve relevance, and how did you ensure that the revised CV remained factually accurate?"
             },
@@ -723,14 +723,14 @@
             {
               "type": "exercise",
               "title": "Applied task: Improve a professional email",
-              "intro": "Rewrite a poorly structured workplace message as a clear, courteous email with a specific action request.",
+              "intro": "Rewrite a poorly structured or fictional workplace message as a clear, courteous email with a specific action request. Use fictional or redacted details rather than confidential information.",
               "tasks": [
-                "Create a subject line that identifies the topic and reference.",
-                "Write a greeting and opening sentence that states the purpose.",
-                "Organise the facts, request and deadline into short paragraphs or bullets.",
-                "Check recipient roles, tone, privacy, attachment names and whether a secure channel is required."
+                "Create a subject line that identifies the topic and any non-sensitive reference needed by the recipient.",
+                "Write a greeting and opening sentence that states the purpose and the action required.",
+                "Organise the verified facts, request and deadline into short paragraphs or bullets; distinguish a confirmed deadline from a proposed one.",
+                "Save the finished email as a draft and complete a pre-send check covering recipient, tone, privacy, attachment names and whether a secure channel is required."
               ],
-              "reflection": "What did you change to make the message easier to understand and safer to send?"
+              "reflection": "What did you change to make the message easier to understand, and which pre-send check prevents the greatest risk?"
             },
             {
               "type": "check",
@@ -1839,12 +1839,12 @@
             {
               "type": "exercise",
               "title": "Applied task: Prepare a first-90-days plan",
-              "intro": "Create a practical onboarding plan that balances learning, delivery and relationships.",
+              "intro": "Create a first-90-days onboarding plan that balances learning, delivery and relationships. Use a real target role or a clearly labelled fictional role.",
               "tasks": [
-                "Write three questions you would ask your manager to clarify success measures and decision authority.",
-                "Set two learning objectives for days 1–30 and name the people or resources that can help.",
-                "Choose one deliverable for days 31–60 and define its quality standard, dependency and update rhythm.",
-                "Set a days 61–90 review with evidence of progress, a capability gap and one proposed next-quarter priority."
+                "Write three questions you would ask your manager to clarify success measures, decision authority and immediate priorities.",
+                "Set two learning objectives for days 1–30 and name the people or resources that can help; define evidence that will show each objective is complete.",
+                "Choose one deliverable for days 31–60 and define its quality standard, dependency, owner and update rhythm.",
+                "Set a days 61–90 review with evidence of progress, a capability gap and one proposed next-quarter priority; present the plan as a dated table."
               ],
               "reflection": "Which commitment would you confirm with your manager before treating it as a formal target?"
             },
