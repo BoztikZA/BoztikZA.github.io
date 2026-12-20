@@ -1844,8 +1844,9 @@
     }
   ],
   "furtherLearning": [
-    "Continue with related Boztik courses and free learning resources.",
-    "Develop the final project with feedback, further practice and a portfolio review."
+    "Build a small portfolio with three pieces designed for different audiences and formats, then document the decisions behind each.",
+    "Practise checking text contrast, reading order and image alternatives before exporting digital designs.",
+    "Study typography in more depth, including type pairing, spacing, kerning and how type choices affect tone and readability."
   ],
   "finalProject": {
     "title": "Client-ready visual identity challenge",
@@ -1865,5 +1866,25 @@
       "The work is technically prepared for its intended digital or print use.",
       "The presentation links decisions to the brief and acknowledges limitations."
     ]
-  }
+  },
+  "references": [
+    {
+      "title": "Discover graphic design",
+      "provider": "Adobe",
+      "url": "https://www.adobe.com/creativecloud/design/discover.html",
+      "description": "Guides to typography, logo design, kerning, typesetting and other design fundamentals."
+    },
+    {
+      "title": "Understanding WCAG 2.2",
+      "provider": "World Wide Web Consortium (W3C)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/",
+      "description": "Detailed explanations of accessibility criteria, including contrast, text alternatives and readable presentation."
+    },
+    {
+      "title": "Google Fonts Knowledge",
+      "provider": "Google Fonts",
+      "url": "https://fonts.google.com/knowledge",
+      "description": "Educational articles about typography, type selection and the practical use of fonts."
+    }
+  ]
 }

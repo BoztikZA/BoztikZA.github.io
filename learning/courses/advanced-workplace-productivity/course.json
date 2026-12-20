@@ -2289,5 +2289,25 @@
     "Study project coordination, including planning, risk and stakeholder communication, to scale your board into full projects",
     "Read your employer's policies on data protection, approved tools and AI use, and ask which training they offer",
     "Practise facilitation and writing skills to run better meetings and produce clearer reports"
+  ],
+  "references": [
+    {
+      "title": "Microsoft 365 training",
+      "provider": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/training",
+      "description": "Official tutorials for Outlook, Word, Excel, Teams and other workplace tools."
+    },
+    {
+      "title": "Google Workspace Learning Center",
+      "provider": "Google",
+      "url": "https://support.google.com/a/users/?hl=en",
+      "description": "Practical guidance for collaborating with Gmail, Drive, Docs, Sheets, Meet and Calendar."
+    },
+    {
+      "title": "Atlassian Team Playbook",
+      "provider": "Atlassian",
+      "url": "https://www.atlassian.com/team-playbook",
+      "description": "Facilitation exercises and team practices for clearer collaboration and shared work."
+    }
   ]
 }
