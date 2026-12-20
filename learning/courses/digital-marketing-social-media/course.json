@@ -2776,16 +2776,16 @@
       "description": "Google's guidance on creating useful, discoverable content and helping search engines understand a website."
     },
     {
-      "title": "Meta Blueprint",
+      "title": "Meta Blueprint free online courses",
       "provider": "Meta",
-      "url": "https://www.facebook.com/business/learn",
-      "description": "Official learning paths for Facebook, Instagram, Messenger and WhatsApp marketing."
+      "url": "https://www.facebookblueprint.com/student/catalog?locale=en",
+      "description": "Meta's course catalogue offers self-paced learning on campaign objectives, audience strategy, creative development and measuring results across Facebook, Instagram, Messenger and WhatsApp."
     },
     {
-      "title": "Google Analytics Help",
+      "title": "Get started with attribution in Google Analytics",
       "provider": "Google Analytics",
-      "url": "https://support.google.com/analytics/?hl=en",
-      "description": "Documentation for understanding website and campaign measurement in Google Analytics."
+      "url": "https://support.google.com/analytics/answer/10596866?hl=en",
+      "description": "Explains how Analytics assigns credit to marketing touchpoints, helping learners compare channel contributions instead of judging campaigns only by their last click."
     },
     {
       "title": "Guidance Note on Direct Marketing under POPIA",
@@ -2794,4 +2794,4 @@
       "description": "South African regulatory guidance on personal information and direct marketing, including the rules relevant to unsolicited electronic communications."
     }
   ]
-}
+}\n
