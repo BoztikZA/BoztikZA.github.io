@@ -264,15 +264,17 @@
               "type": "check",
               "id": "m01-l02-c2",
               "kind": "truefalse",
-              "prompt": "True or false: in a well-structured table, each row is one record and each column is one field.",
+              "prompt": "A sports club is building a payment register. Which layout makes the records easiest to filter and total later?",
               "options": [
-                "True",
-                "False"
+                "Put each learner's name, sport and payment in one long text cell",
+                "Use a separate worksheet for every learner",
+                "Put payment amounts in the column headings and names in the rows",
+                "Use one row per learner and separate fields for name, sport, term and amount paid"
               ],
               "correct": [
-                0
+                3
               ],
-              "explain": "That is the basic structure of a tidy dataset: each row represents one record and each column represents one field. Sorting, filtering and PivotTables rely on this consistent layout."
+              "explain": "One row per learner creates a consistent record, while separate columns keep each field usable for filtering, grouping and calculations. Mixing facts in one cell makes later analysis harder."
             }
           ]
         },
@@ -647,15 +649,17 @@
               "type": "check",
               "id": "m02-l02-c2",
               "kind": "truefalse",
-              "prompt": "True or false: formatting a cell to show two decimal places rounds the stored value to two decimals.",
+              "prompt": "A cell stores 77.654545 but is formatted to display 77.65. A later formula adds that cell to other values. Which value does the formula use?",
               "options": [
-                "True",
-                "False"
+                "77.65, because formatting permanently rounds the stored value",
+                "78, because all displayed decimals are rounded to whole numbers",
+                "0, because formatted values cannot be calculated",
+                "77.654545, because formatting changes display rather than the stored value"
               ],
               "correct": [
-                1
+                3
               ],
-              "explain": "Formatting changes only the display. The cell keeps its full value, and formulas use that full value. To round the value itself you use a function such as ROUND."
+              "explain": "Number formatting changes how a value appears, not the value stored in the cell. Formulas continue using the full stored precision unless a rounding function changes the calculation."
             }
           ]
         }
