@@ -192,8 +192,8 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "A plumber in Pretoria",
-              "text": "Thandi runs a small plumbing business. Each evening she types quotes into a template and answers WhatsApp questions about availability. With an assistant she pastes in her rough job notes, asks for a clear quote in friendly language, checks the numbers herself, and sends it. Twenty minutes becomes five. The prices, the promises and the final send are still hers."
+              "title": "A plumber managing customer enquiries",
+              "text": "Thandi runs a small plumbing business. Each evening she prepares quotes and answers customer messages about availability. With an assistant, she turns rough job notes into a clear quote, checks every figure and promise herself, then sends it. The draft takes less time, but the prices, commitments and final message remain her responsibility."
             },
             {
               "type": "p",
@@ -1004,7 +1004,7 @@
             {
               "type": "code",
               "label": "After",
-              "text": "I run a small electrical business in Midrand. A customer says our electrician arrived two hours late and did not call. Write a reply on WhatsApp. Apologise once, explain that traffic and an earlier job overran (do not invent other reasons), offer a R150 discount on the next visit, and ask if they would like to rebook. Keep it under 80 words, warm but not grovelling."
+              "text": "I run a small electrical business. A customer says our electrician arrived two hours late and did not call. Write a reply for a messaging app. Apologise once, explain that traffic and an earlier job overran (do not invent other reasons), offer an authorised discount only if one is available, and never invent an amount. Ask whether they would like to rebook. Keep it under 80 words, warm but not grovelling."
             },
             {
               "type": "p",
@@ -1905,7 +1905,7 @@
               "type": "callout",
               "tone": "example",
               "title": "An electrician's reply",
-              "text": "Pieter, an electrician, gets a WhatsApp asking whether he can fix a tripping DB board today. His facts sheet says he is booked until Thursday for non-emergencies. The draft politely offers Thursday morning, asks for a photo of the board, and says nothing about the cause. He added one line himself: if there is a burning smell, switch off the main supply and call him. He did not want the assistant making that safety call for him."
+              "text": "An electrician receives a message asking whether they can fix a tripping circuit breaker today. Their availability notes say they are booked until Thursday for non-emergency work. The draft politely offers Thursday morning, asks for a safe description of the issue, and does not guess at the cause. The electrician adds the appropriate safety advice themselves rather than asking the assistant to make that judgement."
             },
             {
               "type": "h",
@@ -2669,7 +2669,7 @@
             },
             {
               "type": "p",
-              "text": "Many countries regulate how personal information may be handled. In South Africa, that includes the Protection of Personal Information Act, usually called POPIA. You do not need to know the detail to use a good rule: if the information is about identifiable people who did not agree to it being shared with a tool like this, think twice."
+              "text": "Privacy and data-protection laws vary by country, sector and type of information. Before entering personal information about an identifiable person, check your organisation's approved-tool rules, the tool's data settings and the laws that apply to your work. Consent is not the only possible legal basis, and a public chat tool is not automatically approved for confidential information. When in doubt, leave identifying details out and ask the responsible privacy or security contact."
             },
             {
               "type": "p",
@@ -3076,7 +3076,7 @@
             {
               "type": "code",
               "label": "Template: weekly parent update",
-              "text": "I am a maths tutor. Write a WhatsApp message to the parent of [learner name], Grade [grade]. Use only the notes below.\nNotes: [3 bullet points about this week]\nHomework: [what and by when]\nTone: warm, honest and brief. Under 70 words. No promises about marks. If anything is missing, write [missing] instead of guessing."
+              "text": "I am a maths tutor. Write a message for the parent or guardian of [learner name], [school year or level]. Use only the notes below.\nNotes: [3 bullet points about this week]\nHomework: [what and by when]\nTone: warm, honest and brief. Under 70 words. No promises about marks. If anything is missing, write [missing] instead of guessing."
             },
             {
               "type": "p",
