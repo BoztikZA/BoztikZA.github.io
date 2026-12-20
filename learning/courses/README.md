@@ -116,3 +116,8 @@ Each explanation must teach why the correct answer is right and clarify the rele
 ### Digital Marketing & Social Media Strategy formative assessments
 
 Each of the 21 lessons contains two distinct formative knowledge checks. The second check is an applied, four-option single-choice decision with one correct answer and at least 20 words of explanatory feedback. Correct-answer positions are balanced across the course; the checks reinforce practical campaign planning, audience research, platform selection, accessible content, SEO, advertising decisions, measurement and conversion improvement.
+
+
+### Project Management & Professional Coordination formative assessments
+
+Each of the 24 lessons contains two distinct formative knowledge checks. The second check is an applied, four-option single-choice decision with one correct answer and at least 20 words of explanatory feedback. Correct-answer positions are evenly balanced across the four options. Scenarios reinforce project governance, objectives, scope control, estimating, dependencies, resources, risk, coordination, stakeholder communication, performance reporting and closure.

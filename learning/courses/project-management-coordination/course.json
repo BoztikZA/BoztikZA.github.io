@@ -208,6 +208,22 @@
                 1
               ],
               "explain": "Repeating the same routine each cycle is operations. A deadline or a team alone does not make work a project; a temporary effort that creates something unique does."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c2",
+              "kind": "single",
+              "prompt": "A clinic plans a one-off move to a new records system while continuing daily patient services. Which feature makes this work a project?",
+              "options": [
+                "It has a defined temporary effort and a specific change to deliver",
+                "It repeats the same daily service indefinitely",
+                "It has no agreed outcome",
+                "It requires no coordination"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A project is temporary and creates a defined outcome. Routine patient services continue as operations, while the one-off system transition needs coordinated project management."
             }
           ]
         },
@@ -308,6 +324,22 @@
                 1
               ],
               "explain": "Uncertain requirements and willingness to change favour short increments with feedback. A locked specification suits work where requirements are well understood."
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c2",
+              "kind": "single",
+              "prompt": "A project has fixed regulatory milestones, but the user interface needs repeated feedback from staff. Which delivery approach is most suitable?",
+              "options": [
+                "Hybrid, with controlled milestones and iterative interface feedback",
+                "Pure predictive with no review",
+                "Pure agile with no governance",
+                "No plan until every requirement is final"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A hybrid approach can preserve fixed governance and regulatory controls while using short feedback cycles for parts of the solution where learning is expected."
             }
           ]
         },
@@ -390,6 +422,22 @@
                 3
               ],
               "explain": "A charter is a short authorising document covering purpose, objectives, scope, budget, risks and authority. Daily task lists belong in the detailed plan, not the charter."
+            },
+            {
+              "type": "check",
+              "id": "m01-l03-c2",
+              "kind": "single",
+              "prompt": "A sponsor asks the team to begin work before anyone agrees who can approve scope or spend. What should the project manager do first?",
+              "options": [
+                "Clarify governance, decision rights and charter approval before authorising delivery",
+                "Start tasks and resolve authority later",
+                "Ask each team member to approve their own costs",
+                "Remove the sponsor from the project"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "The charter and governance arrangements establish authority, accountability and boundaries. Confirming them before delivery prevents unauthorised commitments and conflicting decisions."
             }
           ]
         }
@@ -511,6 +559,22 @@
                 2
               ],
               "explain": "An outcome is a change in the world that the outputs are meant to cause, here faster service to residents. The list, the contract and the training are outputs the project produces."
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c2",
+              "kind": "single",
+              "prompt": "A project brief says, \"Improve staff onboarding.\" Which objective is most useful for managing the project?",
+              "options": [
+                "Reduce the median time for new staff to complete required onboarding steps from ten working days to seven by the end of the quarter",
+                "Make onboarding better",
+                "Publish a new welcome pack",
+                "Ask staff whether they like the project"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A measurable objective identifies an outcome, baseline, target and timeframe. This makes progress assessable and helps distinguish delivered outputs from actual benefits."
             }
           ]
         },
@@ -593,6 +657,22 @@
                 1
               ],
               "explain": "A good criterion can be checked by two people with the same result: it has a count, a place, a condition and a named person. The others are open to opinion."
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c2",
+              "kind": "single",
+              "prompt": "A supplier delivers a reporting dashboard. Which acceptance criterion is strongest?",
+              "options": [
+                "The dashboard must display the five agreed measures, reconcile to the approved source totals and pass the documented user test",
+                "The dashboard looks modern",
+                "The dashboard is complete when the sponsor is happy",
+                "The dashboard should be easy to use"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Acceptance criteria should be observable and testable. Specific measures, reconciliation requirements and a documented user test reduce subjective disputes at handover."
             }
           ]
         },
@@ -675,6 +755,22 @@
                 2
               ],
               "explain": "Small changes still need to be visible and assessed. Some will be worth doing, but the decision should be explicit and the plan updated if it is approved."
+            },
+            {
+              "type": "check",
+              "id": "m02-l03-c2",
+              "kind": "single",
+              "prompt": "A stakeholder requests an additional report after scope approval. It may affect cost and schedule. What is the correct response?",
+              "options": [
+                "Record the request, assess impacts and obtain the required change decision before updating the baseline",
+                "Add it immediately to maintain goodwill",
+                "Tell the stakeholder it is impossible",
+                "Ask the developer to work overtime without approval"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A controlled change process evaluates scope, schedule, cost, risk and benefits before authorisation. The approved baseline changes only after the proper decision."
             }
           ]
         }
@@ -779,6 +875,22 @@
                 1
               ],
               "explain": "Expected = (2 + 4 x 5 + 14) / 6 = 36 / 6 = 6 days. The simple average of the three numbers would be 7, and the most likely value alone would be 5, so both ignore the weighting."
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c2",
+              "kind": "single",
+              "prompt": "A work package contains \"prepare training\" as one task, but the team cannot estimate it reliably. What is the best next step?",
+              "options": [
+                "Add a large arbitrary duration",
+                "Break it into manageable, estimable activities with clear outputs",
+                "Assign it to everyone",
+                "Remove it from the schedule"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Work decomposition makes complex deliverables easier to estimate, assign and monitor. Each activity should be small enough to have a clear owner and completion evidence."
             }
           ]
         },
@@ -985,6 +1097,22 @@
                 2
               ],
               "explain": "B can slip by up to 14 days without delaying anything. An 8-day slip uses part of its float, so the end date holds, but the float remaining falls to 6 days."
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c2",
+              "kind": "single",
+              "prompt": "A task on the critical path is forecast to finish four days late. What should the project manager investigate first?",
+              "options": [
+                "Whether unrelated tasks can be renamed",
+                "Whether the delay affects the completion date and what feasible schedule responses exist",
+                "Whether the status report can omit the task",
+                "Whether to shorten every task estimate"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A critical-path delay can move the project finish date because there is no available float on that path. Assess dependencies and realistic recovery options."
             }
           ]
         },
@@ -1074,6 +1202,22 @@
                 3
               ],
               "explain": "Hidden padding is usually consumed by the task it was added to. A visible buffer is controlled by the PM and its consumption is a clear early warning."
+            },
+            {
+              "type": "check",
+              "id": "m03-l03-c2",
+              "kind": "single",
+              "prompt": "A project schedule has no contingency despite uncertain supplier lead times. What is the most responsible planning action?",
+              "options": [
+                "Hide uncertainty by shortening estimates",
+                "Assess uncertainty and place proportionate, visible schedule contingency where it can be governed",
+                "Add the same buffer to every activity without analysis",
+                "Promise the original date regardless"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Schedule contingency should reflect identified uncertainty and be visible to decision-makers. Arbitrary padding obscures risk and makes it harder to manage schedule performance."
             }
           ]
         }
@@ -1214,6 +1358,22 @@
                 3
               ],
               "explain": "A milestone is a verifiable event. 'All 12 staff trained and attendance register signed' can be checked. The other entries are tasks, phase names or loose descriptions of effort."
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c2",
+              "kind": "single",
+              "prompt": "A project milestone is described as \"team works on testing for two weeks\". How should it be improved?",
+              "options": [
+                "Use a date only",
+                "Describe a verifiable event such as user acceptance testing approved",
+                "Rename it \"testing activity\"",
+                "Remove its owner"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A milestone marks a significant, verifiable event rather than a duration-based task. Approval of user acceptance testing provides clear evidence that the point has been reached."
             }
           ]
         },
@@ -1346,6 +1506,22 @@
                 0
               ],
               "explain": "One accountable person owns the result and signs it off. More than one blurs ownership. Receiving information is the Informed role, and the PM is not accountable for everything."
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c2",
+              "kind": "single",
+              "prompt": "A RACI chart lists three people as Accountable for the same deliverable. What should the project manager do?",
+              "options": [
+                "Keep all three to share responsibility",
+                "Clarify one accountable decision owner while retaining appropriate contributors and consultation",
+                "Remove the Responsible role",
+                "Make every stakeholder Accountable"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A clear RACI assignment avoids diluted accountability. One accountable owner for each activity or deliverable makes escalation and final decision ownership understandable."
             }
           ]
         },
@@ -1496,6 +1672,22 @@
                 1
               ],
               "explain": "An overload should be resolved with a visible decision: shift work using float, add capacity or change the plan. Shrinking estimates on paper does not change how long the work takes."
+            },
+            {
+              "type": "check",
+              "id": "m04-l03-c2",
+              "kind": "single",
+              "prompt": "A project forecast shows a specialist is allocated to two critical tasks at the same time. What is the best response?",
+              "options": [
+                "Ignore the conflict until the tasks slip",
+                "Re-sequence work, secure capacity or revise the plan through the appropriate control process",
+                "Record the specialist as two people",
+                "Reduce quality checks"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Resource levelling requires realistic capacity assumptions. Resolve the conflict by adjusting sequence, obtaining capacity or seeking an approved change rather than relying on impossible allocations."
             }
           ]
         }
@@ -1635,6 +1827,22 @@
                 2
               ],
               "explain": "A risk is uncertain and in the future. The other statements describe things that have already happened, so they are issues that need action now."
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c2",
+              "kind": "single",
+              "prompt": "A project risk register lists \"the supplier missed yesterday's delivery\" as a risk. How should it be classified?",
+              "options": [
+                "It is an opportunity",
+                "It is a milestone",
+                "It is an issue because it has already happened",
+                "It is a risk only if the team ignores it"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A risk is an uncertain future event; a missed delivery is now an actual issue. Record the impact, owner and corrective action in the issue process."
             }
           ]
         },
@@ -1730,6 +1938,22 @@
                 3
               ],
               "explain": "Changing the plan so the risk cannot occur is avoidance. Mitigation only reduces the probability or impact, and transfer shifts the financial consequence to someone else."
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c2",
+              "kind": "single",
+              "prompt": "A project depends on one specialist supplier. The team qualifies a second supplier to reduce disruption if the first cannot deliver. Which response is this?",
+              "options": [
+                "Avoid",
+                "Transfer",
+                "Mitigate",
+                "Exploit"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Qualifying an alternative supplier reduces the probability or impact of disruption without eliminating the dependency entirely. This is a mitigation response."
             }
           ]
         },
@@ -1825,6 +2049,22 @@
                 1
               ],
               "explain": "Once a risk occurs it is an issue. It moves to the issues log, the contingency plan is carried out, and the schedule, budget and reporting are updated."
+            },
+            {
+              "type": "check",
+              "id": "m05-l03-c2",
+              "kind": "single",
+              "prompt": "A risk owner reports that a previously low-rated risk has become more likely after new evidence. What should happen?",
+              "options": [
+                "Leave the register unchanged until the next project",
+                "Delete the risk to avoid concern",
+                "Reassess probability and impact, agree a response and escalate according to thresholds",
+                "Change the rating without recording why"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Risk management is continuous. New evidence should update the assessment, response, ownership and escalation so decisions reflect the current exposure."
             }
           ]
         }
@@ -1932,6 +2172,22 @@
                 0
               ],
               "explain": "Informal chat is useful for logistics but is a poor record. Decisions that change scope, budget or dates belong in a log and in email, where they can be found and audited later."
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c2",
+              "kind": "single",
+              "prompt": "A team is choosing a project tool. The project includes confidential staff data and external suppliers. What should guide the selection?",
+              "options": [
+                "Choose the tool with the most features",
+                "Use a public tool because it is free",
+                "Assess access controls, data handling, auditability, collaboration needs and organisational approval",
+                "Let each supplier choose a separate system"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Tool selection must account for security, governance and working needs. Confirm organisational approval and appropriate access controls before placing confidential project information in a system."
             }
           ]
         },
@@ -2030,6 +2286,22 @@
                 2
               ],
               "explain": "A WIP limit encourages finishing before starting. When a column is full, the team must clear it, which reveals where work is getting stuck."
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c2",
+              "kind": "single",
+              "prompt": "A task board shows 18 items in progress and very few completed tasks. What is the most useful coordination response?",
+              "options": [
+                "Start more tasks to keep everyone busy",
+                "Remove completion columns",
+                "Review blockers and reduce work in progress so the team can finish priority items",
+                "Increase the number of meetings without an agenda"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Excessive work in progress creates context switching and hides bottlenecks. Review blockers, finish priority work and limit new starts to improve flow."
             }
           ]
         },
@@ -2142,6 +2414,22 @@
                 1
               ],
               "explain": "A pattern that includes the project code, document name, version number and date makes the latest valid copy obvious and avoids duplicates with vague names."
+            },
+            {
+              "type": "check",
+              "id": "m06-l03-c2",
+              "kind": "single",
+              "prompt": "A team replaces an approved project plan but keeps the same filename, making earlier decisions difficult to trace. What practice would help?",
+              "options": [
+                "Save copies in personal downloads folders",
+                "Delete all earlier versions",
+                "Use controlled version numbers, dates, change summaries and an authoritative repository",
+                "Send screenshots instead of maintaining records"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Version control preserves traceability and helps users identify the authoritative record. Meaningful version metadata and controlled storage support audit and reliable collaboration."
             }
           ]
         }
@@ -2282,6 +2570,22 @@
                 1
               ],
               "explain": "High power with lower interest means keep satisfied: brief at milestones and consult before relevant decisions, without flooding her with detail she has not asked for."
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c2",
+              "kind": "single",
+              "prompt": "A stakeholder has high influence but limited day-to-day interest in a project. What communication approach is usually appropriate?",
+              "options": [
+                "Send every operational detail daily",
+                "Exclude them from all communication",
+                "Contact them only after project closure",
+                "Keep them satisfied with concise, relevant updates and timely escalation of material decisions"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A high-power stakeholder needs confidence that important concerns are managed. Concise updates and early escalation support oversight without overwhelming them with operational detail."
             }
           ]
         },
@@ -2360,6 +2664,22 @@
                 2
               ],
               "explain": "A RAG rating is useful when the colours have agreed written meanings tied to the baseline and to who must act. Feelings and unexplained colours give the reader nothing to act on."
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c2",
+              "kind": "single",
+              "prompt": "A status report shows a milestone as green, but its key supplier has warned of a likely delay. What should the report do?",
+              "options": [
+                "Keep green because the date has not yet passed",
+                "Change every project status to red",
+                "Wait until the supplier misses the date",
+                "Show the current position and disclose the emerging risk, impact and planned response"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Status reporting should communicate forecast as well as current performance. Disclosing an emerging threat gives sponsors time to make decisions before a milestone is missed."
             }
           ]
         },
@@ -2477,6 +2797,22 @@
                 0
               ],
               "explain": "SPI = EV / PV = 80 000 / 100 000 = 0.80, which means progress is about 80% of the plan. 1.25 inverts the ratio, and 1.00 would mean exactly on schedule."
+            },
+            {
+              "type": "check",
+              "id": "m07-l03-c2",
+              "kind": "single",
+              "prompt": "A project has earned value (EV) of R90,000 and actual cost (AC) of R100,000. What does a cost performance index below one indicate?",
+              "options": [
+                "The project is ahead of schedule",
+                "The project has no remaining scope",
+                "The project has completed all deliverables",
+                "The project is earning less value per rand spent than planned"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Cost performance index is earned value divided by actual cost. A result below one indicates cost inefficiency because the value earned is lower than the cost incurred."
             }
           ]
         }
@@ -2623,6 +2959,22 @@
                 0
               ],
               "explain": "The completion report compares the result with the baseline and explains variances. It is a record of the project, not a list of opinions or contact lists."
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c2",
+              "kind": "single",
+              "prompt": "The project deliverable is complete, but outstanding supplier invoices and access handover remain unresolved. What should happen before closure?",
+              "options": [
+                "Close immediately because build work is finished",
+                "Delete the project records",
+                "Transfer all open actions without owners",
+                "Complete agreed administrative, financial, access and acceptance handover activities"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Project closure includes formal acceptance and responsible handover, not only completion of build work. Resolve financial and access obligations and assign any approved residual actions."
             }
           ]
         },
@@ -2729,6 +3081,22 @@
                 1
               ],
               "explain": "Recovery began when the PM stopped the drift, restored a trusted baseline and let the sponsor make informed choices. Extra effort without a plan, or hiding the numbers, would not have fixed the cause."
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c2",
+              "kind": "single",
+              "prompt": "A lessons-learned workshop identifies repeated late approvals. What makes the finding useful?",
+              "options": [
+                "Blame the person who approved last",
+                "Record a general statement that communication was poor",
+                "Keep the notes private and take no action",
+                "Identify the approval bottleneck, evidence, contributing causes and a specific improvement owner"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Lessons become actionable when supported by evidence, linked to causes and assigned to an owner. A specific improvement can then be adopted and reviewed in future work."
             }
           ]
         },
@@ -2822,6 +3190,22 @@
                 2
               ],
               "explain": "Numbers must agree across documents. Find which figure is right, fix it at its source, and record the change with new version numbers rather than hiding the mismatch."
+            },
+            {
+              "type": "check",
+              "id": "m08-l03-c2",
+              "kind": "single",
+              "prompt": "Your project portfolio contains a risk register with no review dates or named owners. What is the strongest improvement?",
+              "options": [
+                "Add more decorative charts",
+                "Remove low-rated risks without assessment",
+                "Replace the register with a paragraph",
+                "Add owners, review dates, triggers and response actions for each material risk"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A usable risk register supports ongoing control. Named owners, review dates, triggers and responses make risks actionable and provide evidence of active management."
             }
           ]
         }
