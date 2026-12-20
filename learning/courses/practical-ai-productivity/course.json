@@ -2843,5 +2843,25 @@
       "A human review point remains before any external action or commitment.",
       "The evaluation considers quality and risk as well as speed."
     ]
-  }
+  },
+  "references": [
+    {
+      "title": "AI Risk Management Framework",
+      "provider": "National Institute of Standards and Technology (NIST)",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "description": "A framework for thinking about trustworthy AI, risks and responsible use in organisations."
+    },
+    {
+      "title": "DigComp 3.0: European Digital Competence Framework",
+      "provider": "European Commission Joint Research Centre",
+      "url": "https://joint-research-centre.ec.europa.eu/scientific-activities/key-competences-lifelong-learning/digital-competence-framework-digcomp/digcomp-30_en",
+      "description": "A research-informed framework that includes AI competence, cybersecurity, digital rights and critical evaluation."
+    },
+    {
+      "title": "Google Applied Digital Skills",
+      "provider": "Google for Education",
+      "url": "https://applieddigitalskills.withgoogle.com/",
+      "description": "Practical project-based lessons that help learners apply digital tools to everyday tasks."
+    }
+  ]
 }
