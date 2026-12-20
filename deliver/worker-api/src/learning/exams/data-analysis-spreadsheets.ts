@@ -477,5 +477,465 @@ export const questions: ExamQuestion[] = [
       1
     ],
     "explain": "Orders are counted as rows, and both conditions apply: the category and the month. On the practice file the answer is 12. The other methods count units or revenue, or ignore a condition."
+  },
+  {
+    "id": "data-31",
+    "module": "m01",
+    "kind": "single",
+    "prompt": "A manager asks for a spreadsheet showing whether a new delivery service is improving. Which question is the best starting point?",
+    "options": [
+      "Which delivery service has the most colourful logo?",
+      "How many deliveries were completed on time each week before and after launch?",
+      "Which staff member likes the service most?",
+      "How many rows can Excel hold? "
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A useful analysis question names an observable outcome and a comparison period. On-time deliveries per week can be measured before and after launch; the other options do not answer whether service improved. Data quality also depends on using a consistent definition of on-time delivery."
+  },
+  {
+    "id": "data-32",
+    "module": "m01",
+    "kind": "single",
+    "prompt": "A clinic administrator is asked to report the average waiting time, but the file contains patient names, phone numbers, appointment dates and waiting minutes. What should she do before sharing the analysis?",
+    "options": [
+      "Send the full file to everyone who requested the average",
+      "Copy the names into the chart so the figures can be checked",
+      "Remove or exclude direct identifiers and share only the minimum aggregated information needed",
+      "Upload the raw file to a public spreadsheet so colleagues can collaborate"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "The question can be answered with waiting-time measures, not patient identities. Minimising and aggregating the data reduces privacy exposure while retaining the information needed for the report."
+  },
+  {
+    "id": "data-33",
+    "module": "m01",
+    "kind": "truefalse",
+    "prompt": "True or false: a large dataset is automatically reliable, even when its source, definitions and collection method are unknown.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "Volume does not establish quality. Without a known source, consistent definitions and a credible collection method, a large dataset can still be incomplete, biased or inaccurate."
+  },
+  {
+    "id": "data-34",
+    "module": "m02",
+    "kind": "single",
+    "prompt": "Cell B1 contains a tax rate. You copy a formula in C2 down the column and need every row to keep using B1. Which reference should the formula use for the tax rate?",
+    "options": [
+      "B1",
+      "$B$1",
+      "B$2",
+      "$C$2"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "An absolute reference locks both the column and row. $B$1 continues to point to the tax-rate cell when the formula is filled down or across."
+  },
+  {
+    "id": "data-35",
+    "module": "m02",
+    "kind": "single",
+    "prompt": "A workbook shows #DIV/0! in a conversion-rate column. The formula divides completed orders by enquiries. What should you check first?",
+    "options": [
+      "Whether the enquiry count in that row is zero or blank",
+      "Whether the column is formatted as currency",
+      "Whether the worksheet tab is a different colour",
+      "Whether the file was saved as .xlsx"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "#DIV/0! indicates a division by zero. Check the denominator for a zero or missing enquiry count, then decide how the report should represent a rate that cannot be calculated."
+  },
+  {
+    "id": "data-36",
+    "module": "m02",
+    "kind": "multi",
+    "prompt": "Select all that apply. Which practices make spreadsheet formulas easier to maintain and audit?",
+    "options": [
+      "Use clear, consistent column headings",
+      "Replace formulas with typed results without recording the change",
+      "Keep input values separate from calculated outputs where practical",
+      "Use a formula pattern consistently and document unusual assumptions"
+    ],
+    "correct": [0,2,3],
+    "explain": "Clear headings, separated inputs and outputs, and consistent documented formulas make a workbook easier to review. Replacing formulas with unexplained hard-coded results removes traceability."
+  },
+  {
+    "id": "data-37",
+    "module": "m03",
+    "kind": "single",
+    "prompt": "A colleague must send a spreadsheet to a partner who only needs the final table values and not the formulas or formatting. Which export is most suitable?",
+    "options": [
+      "CSV",
+      "A macro-enabled workbook",
+      "A screenshot of the worksheet",
+      "A PDF containing every worksheet"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "CSV is a plain-text tabular export of values. It does not preserve formulas, formatting, multiple sheets or workbook features, which is appropriate when the recipient needs only the data."
+  },
+  {
+    "id": "data-38",
+    "module": "m03",
+    "kind": "scenario",
+    "prompt": "A team uses Excel, Google Sheets and LibreOffice Calc. A workbook contains a function that works in one program but returns an unsupported-function error in another. What is the most reliable response?",
+    "options": [
+      "Assume the other user's computer is broken",
+      "Check function and feature compatibility, then use a supported equivalent or agree on one application",
+      "Rename the worksheet tab",
+      "Convert every number to text"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "Spreadsheet programs overlap but do not support every function or feature identically. Check the target application and version, then test a compatible formula or standardise the tool."
+  },
+  {
+    "id": "data-39",
+    "module": "m03",
+    "kind": "truefalse",
+    "prompt": "True or false: changing a cell's number format from date to general necessarily changes the underlying stored value.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A number format changes how a value is displayed, not the stored value itself. A spreadsheet date is commonly stored as a serial number, so changing the format can reveal that underlying number."
+  },
+  {
+    "id": "data-40",
+    "module": "m04",
+    "kind": "single",
+    "prompt": "Two customer rows have the same name and phone number but different OrderIDs and purchase dates. What should you do before removing either row as a duplicate?",
+    "options": [
+      "Delete one because the customer details match",
+      "Sort the names and delete adjacent rows",
+      "Check the intended definition of a duplicate and compare the transaction identifiers and dates",
+      "Keep only the row with the larger purchase amount"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "A duplicate is defined by the record's business meaning, not by one repeated field. These may be two legitimate purchases by the same customer, so OrderID and transaction date must be considered."
+  },
+  {
+    "id": "data-41",
+    "module": "m04",
+    "kind": "scenario",
+    "prompt": "A list of imported place names still contains inconsistent spacing after TRIM is applied. Some values contain non-breaking spaces copied from a web page. What is the best next step?",
+    "options": [
+      "Use a controlled replacement or cleanup formula for the non-breaking-space character, then verify the results",
+      "Delete every place name containing a space",
+      "Convert the entire column to numbers",
+      "Sort the column and assume identical names will become equal"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "TRIM may not remove every character that looks like a space. Replace the non-breaking-space character explicitly, then inspect distinct values and compare counts before using the cleaned field."
+  },
+  {
+    "id": "data-42",
+    "module": "m04",
+    "kind": "multi",
+    "prompt": "Select all that apply. Which checks help confirm that a cleaning process has not silently damaged the dataset?",
+    "options": [
+      "Compare row counts before and after each documented step",
+      "Keep the original raw data unchanged",
+      "Check distinct values and sample records after standardisation",
+      "Delete the cleaning log once the final totals look plausible"
+    ],
+    "correct": [0,1,2],
+    "explain": "Counts, an untouched source and spot checks provide evidence that each transformation did what was intended. Deleting the log removes the audit trail precisely when it may be needed."
+  },
+  {
+    "id": "data-43",
+    "module": "m05",
+    "kind": "single",
+    "prompt": "A sales table has a Status column in D and an Amount column in E. Which formula totals Amount only for rows where Status is Paid?",
+    "options": [
+      "=COUNTIF(D2:D100,\"Paid\")",
+      "=SUMIF(D2:D100,\"Paid\",E2:E100)",
+      "=SUM(E2:E100,\"Paid\")",
+      "=IF(D2:D100=\"Paid\",E2:E100)"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "SUMIF tests the Status range against Paid and adds the corresponding Amount values. COUNTIF returns a count, while the other formulas do not perform the required conditional sum."
+  },
+  {
+    "id": "data-44",
+    "module": "m05",
+    "kind": "scenario",
+    "prompt": "A lookup formula returns #N/A for a product code that appears to be present in the reference table. What should you investigate first?",
+    "options": [
+      "Whether the cell font is bold",
+      "Whether the code contains leading or trailing spaces, different data types or a genuine spelling difference",
+      "Whether the workbook has more than one worksheet",
+      "Whether the column width is too narrow"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A lookup requires matching keys. Hidden spaces, a number stored as text, or a different code can make two values look alike while remaining unequal to the formula."
+  },
+  {
+    "id": "data-45",
+    "module": "m05",
+    "kind": "multi",
+    "prompt": "Select all that apply. Which statements about formula references are correct when copying a formula?",
+    "options": [
+      "A relative reference changes position as the formula is copied",
+      "An absolute reference such as $A$1 stays fixed",
+      "A mixed reference such as A$1 locks the row but allows the column to change",
+      "Every reference becomes absolute automatically when copied"
+    ],
+    "correct": [0,1,2],
+    "explain": "Relative references adjust with the copied formula. Absolute references lock both dimensions, while mixed references lock only the marked row or column."
+  },
+  {
+    "id": "data-46",
+    "module": "m06",
+    "kind": "single",
+    "prompt": "A manager wants to sort sales first by Region alphabetically and then by Revenue from highest to lowest within each region. Which method is appropriate?",
+    "options": [
+      "Sort the entire table by Region, then apply a second-level sort by Revenue",
+      "Sort only the Region column and leave the other columns untouched",
+      "Sort Revenue ascending and then manually move the rows",
+      "Use Find and Replace on the Region field"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "A multi-level sort applies ordered keys to complete records. Sorting only one column can detach values from their rows and corrupt the dataset."
+  },
+  {
+    "id": "data-47",
+    "module": "m06",
+    "kind": "scenario",
+    "prompt": "A PivotTable shows Count of OrderID as 1 for every product, even though some products have many orders. What is the likely issue?",
+    "options": [
+      "The PivotTable is counting a unique identifier in a way that does not match the intended measure, or the field placement/source needs checking",
+      "The chart colour palette is incorrect",
+      "The worksheet zoom is too high",
+      "The source file has been saved with a new name"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "A count of OrderID should count nonblank order records in each product group. If every result is one, inspect the row grouping, value field, source range and whether the data has been grouped at the wrong grain."
+  },
+  {
+    "id": "data-48",
+    "module": "m06",
+    "kind": "truefalse",
+    "prompt": "True or false: a PivotTable can summarise the same numeric field using different calculations, such as Sum, Count or Average, depending on the question.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "The Values area can summarise a field in different ways. The correct choice depends on the question: revenue may be summed, order IDs counted and unit prices averaged."
+  },
+  {
+    "id": "data-49",
+    "module": "m07",
+    "kind": "single",
+    "prompt": "A report compares monthly revenue across twelve months and needs to make the direction of change easy to see. Which chart is usually the clearest starting point?",
+    "options": [
+      "A line chart with months in chronological order",
+      "A pie chart with twelve slices",
+      "A 3D doughnut chart",
+      "A word cloud of month names"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "A line chart makes a time trend visible across ordered periods. Pie slices are poor for comparing many sequential values and do not show direction as clearly."
+  },
+  {
+    "id": "data-50",
+    "module": "m07",
+    "kind": "scenario",
+    "prompt": "A chart compares the number of complaints across branches, but one branch handled twice as many customers as another. What additional measure would make the comparison fairer?",
+    "options": [
+      "The total number of spreadsheet rows",
+      "Complaints per 1,000 customers or another suitable exposure-adjusted rate",
+      "The branch names in uppercase",
+      "The number of colours used in the chart"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "Raw counts ignore differences in customer volume. A rate with a clear denominator gives a more meaningful comparison, provided the underlying period and population are consistent."
+  },
+  {
+    "id": "data-51",
+    "module": "m07",
+    "kind": "multi",
+    "prompt": "Select all that apply. Which choices improve the accessibility and interpretability of a chart?",
+    "options": [
+      "Use a descriptive title that states the measure and period",
+      "Rely on colour alone to distinguish every series",
+      "Label axes and units clearly",
+      "Use sufficient contrast and add direct labels or patterns where useful"
+    ],
+    "correct": [0,2,3],
+    "explain": "A descriptive title, clear units, adequate contrast and labels help readers interpret the chart. Colour alone can exclude readers and makes series harder to distinguish."
+  },
+  {
+    "id": "data-52",
+    "module": "m08",
+    "kind": "single",
+    "prompt": "A report uses data from only 18 survey responses collected from volunteers. Which limitation should be stated?",
+    "options": [
+      "The results necessarily represent every customer",
+      "The sample is small and self-selected, so it may not represent the wider customer population",
+      "The data cannot be summarised in any way",
+      "The sample size proves that the survey questions were unbiased"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "A small volunteer sample can still provide useful feedback, but it is vulnerable to self-selection and sampling bias. The report should avoid generalising to all customers."
+  },
+  {
+    "id": "data-53",
+    "module": "m08",
+    "kind": "scenario",
+    "prompt": "A report total changes after a colleague corrects several source records. What should the analyst do before circulating the revised report?",
+    "options": [
+      "Overwrite the previous report without a note",
+      "Change the chart title only",
+      "Recalculate and reconcile affected outputs, update the version/date and explain the material change",
+      "Keep the old total because it was already approved"
+    ],
+    "correct": [
+      2
+    ],
+    "explain": "Corrected source data can affect formulas, charts and conclusions. Recheck dependent outputs, reconcile totals and identify the revised version so readers do not rely on stale figures."
+  },
+  {
+    "id": "data-54",
+    "module": "m08",
+    "kind": "multi",
+    "prompt": "Select all that apply. Which statements keep a report honest about what the data can support?",
+    "options": [
+      "Separate observed results from possible explanations",
+      "State the period, source and important exclusions",
+      "Present an association as proof of cause whenever the chart looks clear",
+      "Identify missing data or other limitations that could change interpretation"
+    ],
+    "correct": [0,1,3],
+    "explain": "A sound report distinguishes observation from explanation, documents scope and flags limitations. A chart alone does not establish causation."
+  },
+  {
+    "id": "data-55",
+    "module": "m09",
+    "kind": "single",
+    "prompt": "A dashboard's month selector changes the chart but not the revenue KPI. What should be checked?",
+    "options": [
+      "Whether the KPI formula also refers to the selector or its selected criteria",
+      "Whether the dashboard title is centred",
+      "Whether the chart has a legend",
+      "Whether the worksheet tab is coloured"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "Every dependent KPI must use the selected filter criteria. If the chart responds but the KPI does not, the KPI formula or named range is not connected to the selector."
+  },
+  {
+    "id": "data-56",
+    "module": "m09",
+    "kind": "scenario",
+    "prompt": "A dashboard's total revenue is correct immediately after refresh but becomes wrong when new rows are added next month. What is the most likely design weakness?",
+    "options": [
+      "The workbook uses a table or dynamic range",
+      "The formulas reference a fixed range that excludes newly added records",
+      "The report uses a descriptive title",
+      "The dashboard has too few colours"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "Fixed ranges can omit new records. An Excel table or another properly designed dynamic source expands with the data, and the dashboard should be refreshed and checked after additions."
+  },
+  {
+    "id": "data-57",
+    "module": "m09",
+    "kind": "truefalse",
+    "prompt": "True or false: a dashboard should make its audience, reporting period and key measures clear without requiring the viewer to inspect the source workbook first.",
+    "options": [
+      "True",
+      "False"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "A dashboard is a decision-support view. Clear audience, period, definitions and labels let readers interpret the measures without guessing how the workbook was built."
+  },
+  {
+    "id": "data-58",
+    "module": "m10",
+    "kind": "scenario",
+    "prompt": "You receive a monthly sales export with blank rows, repeated transaction IDs, inconsistent branch names and revenue stored as text. Which sequence is safest?",
+    "options": [
+      "Calculate totals first, delete the raw file, then fix the branch names",
+      "Preserve the raw file, inspect the fields, remove verified blanks and duplicates, standardise names, convert and validate numeric values, then analyse",
+      "Sort each column separately, then build a chart",
+      "Replace missing revenue with zero without checking why it is missing"
+    ],
+    "correct": [
+      1
+    ],
+    "explain": "The workflow protects the source, checks the record structure and cleans one issue at a time before calculation. Replacing missing values without investigation or sorting columns separately can damage the evidence."
+  },
+  {
+    "id": "data-59",
+    "module": "m10",
+    "kind": "single",
+    "prompt": "After building a dashboard, which independent check gives the strongest confidence that its headline revenue KPI is correct?",
+    "options": [
+      "Compare it with a separately calculated total from the cleaned source using a different method or summary",
+      "Make the KPI font larger",
+      "Copy the KPI into a second cell using the same formula",
+      "Hide the source data sheet"
+    ],
+    "correct": [
+      0
+    ],
+    "explain": "An independent reconciliation is stronger than repeating the same formula. Compare the KPI with a separately produced total and investigate any difference before publishing."
+  },
+  {
+    "id": "data-60",
+    "module": "m10",
+    "kind": "multi",
+    "prompt": "Select all that apply. Before handing a spreadsheet analysis to a manager, which final checks are appropriate?",
+    "options": [
+      "Confirm that formulas include the full current dataset",
+      "Check that filters and selectors produce consistent totals",
+      "Remove labels and definitions so the dashboard looks cleaner",
+      "Record the reporting period, source and material limitations"
+    ],
+    "correct": [0,1,3],
+    "explain": "A reliable handover confirms coverage, checks interactive filters and documents the period, source and caveats. Removing definitions makes the dashboard less interpretable."
   }
 ];
