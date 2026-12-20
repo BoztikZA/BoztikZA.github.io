@@ -30,10 +30,10 @@
       "title": "Understanding Cybersecurity",
       "summary": "What you are protecting, who really goes after ordinary people, and why layers beat any single trick.",
       "objectives": [
-        "Describe confidentiality, integrity and availability in your own words",
-        "Explain who attacks ordinary people and what they usually want",
-        "Challenge the belief that you have nothing worth stealing",
-        "Describe how layers of protection cover for each other"
+        "Explain confidentiality, integrity and availability using a practical example of information that must be protected.",
+        "Identify common motives behind attacks on individuals, including account theft, fraud, extortion and data misuse.",
+        "Assess why ordinary accounts, devices and personal information can have value to an attacker.",
+        "Explain how independent security controls reduce risk when one protective layer fails."
       ],
       "lessons": [
         {
@@ -366,10 +366,10 @@
       "title": "Password Security",
       "summary": "Why length beats cleverness, why every account needs its own password, and how to cope when a service is breached.",
       "objectives": [
-        "Build long passwords and passphrases that are hard to guess",
-        "Explain why each account needs its own unique password",
-        "Use a password manager to create and store passwords",
-        "Describe what passkeys are and respond properly to a breach notice"
+        "Construct long, unique passwords or passphrases that resist guessing and avoid predictable personal details.",
+        "Explain how password reuse allows a breach at one service to expose accounts on other services.",
+        "Configure a reputable password manager to generate, store and retrieve unique account credentials.",
+        "Distinguish passkeys from passwords and identify safe first actions after a service reports a credential breach."
       ],
       "lessons": [
         {
@@ -687,10 +687,10 @@
       "title": "Multi-Factor Authentication",
       "summary": "A second proof of identity that keeps a stolen password from being enough, and how to choose and set it up.",
       "objectives": [
-        "Explain the three kinds of proof: something you know, have and are",
-        "Compare SMS codes, authenticator apps and hardware keys honestly",
-        "Enable multi-factor authentication on the accounts that matter most",
-        "Prepare for a lost phone with recovery codes and a plan"
+        "Distinguish knowledge, possession and inherence factors when evaluating multi-factor authentication methods.",
+        "Compare SMS codes, authenticator apps and hardware security keys by phishing resistance, availability and recovery needs.",
+        "Prioritise important accounts and enable an appropriate multi-factor method on each supported service.",
+        "Create a recovery plan for a lost or replaced phone without exposing recovery codes or backup credentials."
       ],
       "lessons": [
         {
@@ -1001,10 +1001,10 @@
       "title": "Phishing and Online Scams",
       "summary": "How scam messages and calls work, the red flags that give them away, and what to do before and after you click.",
       "objectives": [
-        "Recognise phishing across email, SMS, WhatsApp, phone calls and QR codes",
-        "Spot the common red flags: urgency, mismatched senders and links, unexpected attachments and payment pressure",
-        "Verify a request through a second channel before acting",
-        "Respond calmly and correctly if you have already clicked or paid"
+        "Recognise phishing attempts across email, text messages, messaging apps, phone calls and QR-code prompts.",
+        "Identify pressure tactics and inconsistencies in sender details, destinations, attachments and payment requests.",
+        "Verify unusual requests through a separately obtained trusted contact channel before sharing information or taking action.",
+        "Choose safe containment and reporting steps after clicking a suspicious link, disclosing credentials or making a payment."
       ],
       "lessons": [
         {
@@ -1322,10 +1322,10 @@
       "title": "Malware and Ransomware",
       "summary": "What malicious software is, how it usually gets onto devices, and how updates and backups turn a disaster into an annoyance.",
       "objectives": [
-        "Describe the main kinds of malware in plain words",
-        "Recognise the usual ways malware reaches a device",
-        "Apply the 3-2-1 backup idea and keep devices updated",
-        "Respond sensibly to a suspected infection or ransomware note"
+        "Differentiate common malware types, including spyware, trojans, worms and ransomware, by their potential effects.",
+        "Identify risky delivery routes for malicious software, including deceptive attachments, downloads and compromised updates.",
+        "Design a 3-2-1 backup routine and schedule operating-system and application updates for devices you manage.",
+        "Select safe first responses to suspected malware or ransomware while preserving evidence and avoiding untrusted recovery advice."
       ],
       "lessons": [
         {
@@ -1561,10 +1561,10 @@
       "title": "Safe Browsing and Downloads",
       "summary": "How to read the address bar, spot fake download buttons and fake updates, and keep browser extensions, pop-ups and warnings under control.",
       "objectives": [
-        "Explain what the HTTPS padlock does and does not tell you",
-        "Check that a website address really belongs to the organisation you intend to visit",
-        "Download and install software and apps only from trustworthy sources",
-        "Respond calmly to pop-ups, fake virus warnings and unexpected update prompts"
+        "Interpret the HTTPS indicator accurately and explain why encryption does not prove that a website is legitimate.",
+        "Verify a website's domain and organisation identity before entering credentials, payment details or personal information.",
+        "Assess software sources and permissions before downloading or installing applications and browser extensions.",
+        "Distinguish legitimate browser or operating-system notices from deceptive pop-ups, fake alerts and unsolicited update prompts."
       ],
       "lessons": [
         {
@@ -1886,10 +1886,10 @@
       "title": "Protecting Personal and Business Information",
       "summary": "What counts as sensitive information, how to share and store it carefully, and the basic duties anyone holding other people's data takes on.",
       "objectives": [
-        "Identify which of your information is sensitive and why",
-        "Apply the habit of sharing and keeping the minimum",
-        "Share, store and delete information securely, including with device encryption",
-        "Describe, in plain terms, why businesses must protect other people's data and what a one-person business should do"
+        "Classify personal, financial, authentication and business information by sensitivity and potential harm if exposed.",
+        "Apply data minimisation by limiting collection, access, sharing and retention to a defined legitimate purpose.",
+        "Choose appropriate protections for storing, transferring and deleting information, including encryption and access controls.",
+        "Explain the practical responsibilities of an individual or small business when handling customer or other people's information."
       ],
       "lessons": [
         {
@@ -2214,10 +2214,10 @@
       "title": "Wi-Fi and Mobile Device Security",
       "summary": "Securing your home router, using public Wi-Fi and VPNs realistically, and locking down the phone that holds most of your life.",
       "objectives": [
-        "Secure a home router with the basic settings that matter",
-        "Describe the real risks of public Wi-Fi and the honest limits of a VPN",
-        "Configure screen locks, app permissions, updates and find-my-device on a phone",
-        "Recognise SIM swap fraud and know how to reduce its impact"
+        "Change default router credentials and configure appropriate encryption, firmware updates and a separate guest network.",
+        "Evaluate public Wi-Fi risks and explain what a VPN can protect without treating it as a guarantee of safety.",
+        "Configure mobile-device locks, app permissions, updates and device-finding or remote-wipe options where available.",
+        "Recognise indicators of SIM-swap fraud and reduce account exposure through stronger authentication and carrier safeguards."
       ],
       "lessons": [
         {
@@ -2549,10 +2549,10 @@
       "title": "Recognising Common Digital Threats",
       "summary": "How social engineering, cloned voices, reused passwords, fake apps, QR codes and oversharing work, so you can spot them and cut their effect.",
       "objectives": [
-        "Describe how social engineering and impersonation work, including AI voice and video cloning",
-        "Explain credential stuffing and why reused passwords make it succeed",
-        "Spot fake apps and malicious QR codes before acting on them",
-        "Reduce the information that oversharing and accidental leaks hand to others"
+        "Explain how impersonation and social engineering exploit trust, urgency and publicly available information, including AI-generated voices or video.",
+        "Describe credential stuffing and assess how unique passwords and multi-factor authentication limit its impact.",
+        "Check app publishers, permissions and QR-code destinations before installing software or opening linked content.",
+        "Reduce exposure from oversharing by reviewing public profiles, shared files and information disclosed in everyday interactions."
       ],
       "lessons": [
         {
@@ -2887,10 +2887,10 @@
       "title": "Conducting a Personal Security Assessment",
       "summary": "Bring the course together: inventory what you have, rate the risks, work through a checklist, follow a 30-day plan and know what to do after an incident.",
       "objectives": [
-        "Build an inventory of your accounts, devices and important information",
-        "Rate risks using likelihood and impact, and choose what to fix first",
-        "Complete a security checklist and a prioritised 30-day action plan",
-        "Respond calmly and in the right order after a security incident"
+        "Create an authorised inventory of important accounts, devices, information and available recovery methods without recording secrets.",
+        "Rank identified security risks using evidence-based likelihood and impact ratings, then justify the first priorities.",
+        "Complete a control review and produce a sequenced 30-day plan with measurable actions and review dates.",
+        "Set out safe incident-response steps for common account, device and information-security events, including when to seek trusted help."
       ],
       "lessons": [
         {
