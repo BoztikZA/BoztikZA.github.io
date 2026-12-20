@@ -3263,17 +3263,17 @@
             },
             {
               "type": "p",
-              "text": "Reporting routes and legal duties differ by country. If money, card details or banking access may be exposed, contact your bank or payment provider immediately using a trusted number from its official app, card or website. For suspected fraud, identity theft or other cybercrime, use the reporting channel provided by your local police or national cybercrime authority. Preserve messages, transaction records and other evidence, and keep any case or report reference so you can follow up."
+              "text": "Reporting routes and legal duties differ by country. If money, card details or banking access may be exposed, contact your bank or payment provider immediately using a trusted number from its official app, card or website. For suspected fraud, identity theft or cybercrime, use the channel provided by your local police or national cybercrime authority. Preserve evidence and keep any report reference."
             },
             {
               "type": "p",
-              "text": "If personal information held by an organisation has been compromised, notify the organisation through its established security or privacy contact. The organisation should involve its privacy lead or Data Protection Officer and follow the breach-notification requirements that apply in the jurisdictions where it operates. Depending on local law, the organisation may need to notify a data-protection regulator and affected individuals within a specified timeframe. An individual report to the police does not replace any separate notification duty the organisation may have."
+              "text": "If an organisation's personal information is compromised, notify its security or privacy contact. Its privacy lead or Data Protection Officer should assess the breach-notification rules in the jurisdictions where it operates. Local law may require notifying a regulator and affected individuals. A police report does not replace the organisation's separate notification duties."
             },
             {
               "type": "callout",
               "tone": "key",
               "title": "Use the route that matches the incident",
-              "text": "Banking or payment exposure: contact the bank or payment provider immediately. Suspected crime: report it through your local police or national cybercrime authority. Organisational data breach: alert the organisation's security or privacy contact so it can assess its legal notification duties. These routes can run in parallel; one does not replace the others."
+              "text": "Payment exposure: contact the bank or provider immediately. Suspected crime: report it to local police or the national cybercrime authority. Organisational breach: alert the security or privacy contact so notification duties can be assessed. These routes may run in parallel."
             },
             {
               "type": "exercise",
