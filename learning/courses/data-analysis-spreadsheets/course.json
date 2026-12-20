@@ -3476,10 +3476,10 @@
   },
   "references": [
     {
-      "title": "Excel help and learning",
-      "provider": "Microsoft Support",
-      "url": "https://support.microsoft.com/en-us/excel",
-      "description": "Official guidance for formulas, tables, charts, data cleaning and spreadsheet analysis."
+      "title": "Excel training on Microsoft Learn",
+      "provider": "Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/training/browse/?products=office-excel",
+      "description": "A filtered catalogue of Excel learning modules and paths, including data analytics and spreadsheet concepts. Use it to extend practice beyond individual feature-support articles."
     },
     {
       "title": "Create a PivotTable to analyse worksheet data",
