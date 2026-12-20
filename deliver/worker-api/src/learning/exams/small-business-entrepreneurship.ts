@@ -490,17 +490,17 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-31",
     "module": "m06",
     "kind": "single",
-    "prompt": "A product sells for R200 and has variable costs of R120 per unit. What is its contribution per unit before fixed costs?",
+    "prompt": "A product sells for CU 200 and has variable costs of CU 120 per unit. What is its contribution per unit before fixed costs?",
     "options": [
-      "R80",
-      "R120",
-      "R200",
-      "R320"
+      "CU 80",
+      "CU 120",
+      "CU 200",
+      "CU 320"
     ],
     "correct": [
       0
     ],
-    "explain": "Contribution per unit is selling price less variable cost: R200 minus R120 equals R80."
+    "explain": "Contribution per unit is selling price less variable cost: CU 200 minus CU 120 equals CU 80."
   },
   {
     "id": "sbe-32",
@@ -538,7 +538,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-34",
     "module": "m06",
     "kind": "scenario",
-    "prompt": "A service provider copies a competitor's R500 rate, but the provider needs four hours per job and incurs R180 in materials and travel. What should be calculated before confirming the price?",
+    "prompt": "A service provider copies a competitor's CU 500 rate, but the provider needs four hours per job and incurs CU 180 in materials and travel. What should be calculated before confirming the price?",
     "options": [
       "Only the competitor's advertised rate",
       "The number of likes on the service page",
