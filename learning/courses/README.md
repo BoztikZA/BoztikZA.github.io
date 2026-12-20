@@ -81,8 +81,11 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 ## Content rules
 
 * Teach like a knowledgeable human instructor. Plain, direct sentences. Concrete examples from everyday life,
-  work, and small business. South African context is welcome where natural (rand, SARS, POPIA, load-shedding,
-  WhatsApp, spaza/side-hustle/small-agency examples) but the learning must make sense anywhere.
+  work, and small business. Keep examples globally understandable: do not assume one country, legal system,
+  currency, language or public service. Where rules differ, direct learners to the requirements and official
+  authorities in their own jurisdiction. Do not use South African-specific names, locations, laws, agencies,
+  currencies or examples. If a concept varies by jurisdiction, explain the general principle and direct learners
+  to their own official authority.
 * **Banned filler:** "In today's fast-paced world", "In the digital age", "delve", "dive in", "unlock the power",
   "game-changer", "it is important to note", "in conclusion", "navigate the landscape", "seamless", "leverage"
   (as a verb), "revolutionise". No sentence that could open any article on any topic.
