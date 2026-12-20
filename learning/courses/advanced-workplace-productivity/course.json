@@ -295,7 +295,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked example: a school office",
-              "text": "A school secretary has five tasks on Monday: send the learner-absence report to the district (due Wednesday, high impact), reply to a parent about fees (two people waiting), reorder printer paper (low impact), update the emergency contact list (important, no date) and answer a teacher's request to move a meeting (urgent to the teacher, low impact). Her scores put the district report first and the parent reply second. The contact list gets a Thursday block, and the paper order goes into the Friday admin slot."
+              "text": "A school secretary has five tasks on Monday: send the student-absence report to the relevant authority (due Wednesday, high impact), reply to a parent about fees (two people waiting), reorder printer paper (low impact), update the emergency contact list (important, no date) and answer a teacher's request to move a meeting (urgent to the teacher, low impact). Her scores put the external reporting requirement first and the parent reply second. The contact list gets a Thursday block, and the paper order goes into the Friday admin slot."
             },
             {
               "type": "h",
@@ -2395,7 +2395,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Suggested approach",
-              "text": "She sorts requests with the four-lane grid, keeping the district report in Do now and moving printer paper to a Friday admin slot. A letter template with square-bracket placeholders cuts letter time sharply, and a shared board lets the assistant see who has what. Learner records remain in the approved school system, and she tests an approved assistant only for general letter wording, with placeholders for names and amounts. She checks every draft before sending."
+              "text": "She sorts requests with the four-lane grid, keeping the external reporting requirement in Do now and moving printer paper to a Friday admin slot. A letter template with square-bracket placeholders cuts letter time sharply, and a shared board lets the assistant see who has what. Learner records remain in the approved school system, and she tests an approved assistant only for general letter wording, with placeholders for names and amounts. She checks every draft before sending."
             },
             {
               "type": "h",
