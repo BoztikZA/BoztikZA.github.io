@@ -97,6 +97,17 @@ for (const slug of slugs) {
     assert.ok(!course.furtherLearning.some((item: string) => /continue with related boztik courses|develop the final project with feedback/i.test(item)), "furtherLearning must give course-specific next steps, not generic filler");
   });
 
+  await test("total study estimate covers the calculated guided lesson time", () => {
+    const estimate = course.estimatedHours.match(/^(\d+(?:\.\d+)?)\s*(?:–|-|to)\s*(\d+(?:\.\d+)?)\s*hours?$/i);
+    assert.ok(estimate, "estimatedHours must use a clear range such as 5–6 hours");
+    const minimumHours = Number(estimate[1]);
+    const maximumHours = Number(estimate[2]);
+    assert.ok(maximumHours >= minimumHours, "estimatedHours maximum must not be below its minimum");
+    const guidedLessonMinutes = course.modules.flatMap((module: any) => module.lessons).reduce((total: number, lesson: any) => total + lesson.minutes, 0);
+    assert.ok(guidedLessonMinutes > 0, "course must have a positive guided lesson duration");
+    assert.ok(minimumHours * 60 >= guidedLessonMinutes, `minimum total study estimate (${minimumHours} hours) must cover ${guidedLessonMinutes} minutes of guided lessons`);
+  });
+
   await test("final project has a usable submission brief, deliverables and review criteria", () => {
     const project = course.finalProject;
     assert.ok(project && typeof project.title === "string" && project.title.trim().length > 5, "finalProject needs a clear title");

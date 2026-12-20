@@ -19,7 +19,7 @@ Knowledge checks inside lessons are formative, public, and deliberately differen
   "level": "Beginner–Intermediate",
   "summary": "≤160 chars. Used for meta description and cards.",
   "description": "2–3 sentences for the course page.",
-  "estimatedHours": "5–6 hours",                 // string shown to learners
+  "estimatedHours": "5–6 hours",                 // total study time: lessons + independent practice + capstone + assessment
   "outcomes": ["6–8 course-level objectives, each starting with a verb"],
   "audience": ["3–4 short 'who this is for' lines"],
   "prerequisites": "One sentence.",
@@ -56,6 +56,8 @@ Knowledge checks inside lessons are formative, public, and deliberately differen
 The module count is set per course in `rules.json` (currently 8 or 10); module ids run sequentially from `m01`. Every module has **2–3 lessons**
 (lesson ids `m01-l01`, `m01-l02`, …).
 
+
+The `estimatedHours` range is the total expected study commitment, including guided lessons, independent practice, the final project and assessment. Its lower bound must be at least the sum of all lesson `minutes`. The course page displays that calculated guided lesson time separately so learners can distinguish lesson duration from the full study estimate.
 
 A final project is required for every course. It should combine skills from multiple modules into a realistic, reusable output. List concrete deliverables and observable quality criteria; avoid vague criteria such as “good quality”. The course page displays the brief, deliverables and review criteria before enrolment.
 
