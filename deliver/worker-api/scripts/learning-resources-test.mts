@@ -17,6 +17,13 @@ assert.ok(existsSync(sitemapPath), "sitemap.xml is missing");
 const hub = readFileSync(hubPath, "utf8");
 const home = readFileSync(homePath, "utf8");
 const sitemap = readFileSync(sitemapPath, "utf8");
+const relatedResources: Record<string, string[]> = {
+  "write-better-ai-prompts": ["spot-and-report-phishing"],
+  "spot-and-report-phishing": ["write-better-ai-prompts"],
+  "clean-spreadsheet-data": ["build-your-first-pivottable"],
+  "build-your-first-pivottable": ["clean-spreadsheet-data"],
+  "add-online-course-certificates-to-your-cv": ["clean-spreadsheet-data", "build-your-first-pivottable"],
+};
 const slugs = new Set<string>();
 assert.ok(LEARNING_RESOURCES.length >= 4, "publish a useful initial resource library");
 
@@ -45,6 +52,11 @@ for (const resource of LEARNING_RESOURCES) {
   assert.ok(page.includes(`<h1>${resource.title}</h1>`), `${resource.slug}: visible H1 is missing`);
   assert.ok(!/name="robots" content="noindex/i.test(page), `${resource.slug}: public article must be indexable`);
   assert.ok(hub.includes(`/learning/resources/${resource.slug}/`), `${resource.slug}: resource hub link is missing`);
+  for (const relatedSlug of relatedResources[resource.slug] ?? []) {
+    const relatedResource = LEARNING_RESOURCES.find((candidate) => candidate.slug === relatedSlug);
+    assert.ok(relatedResource, `${resource.slug}: related resource ${relatedSlug} is not defined`);
+    assert.ok(page.includes(`<a href="/learning/resources/${relatedSlug}/">${relatedResource.title}</a>`), `${resource.slug}: related resource link to ${relatedSlug} is missing`);
+  }
   if (LEARNING_RESOURCES.slice(0, 3).includes(resource)) assert.ok(home.includes(`/learning/resources/${resource.slug}/`), `${resource.slug}: homepage feature link is missing`);
   if (["practical-ai-productivity", "cybersecurity-digital-safety", "data-analysis-spreadsheets"].includes(resource.courseSlug)) {
     const coursePage = readFileSync(join(root, `learning/courses/${resource.courseSlug}/index.html`), "utf8");

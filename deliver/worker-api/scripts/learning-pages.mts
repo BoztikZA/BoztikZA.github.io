@@ -488,11 +488,23 @@ add({
   ],
   body: `<section class="lh-hero"><div class="lh-wrap">${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub", href: "/learning/" }, { label: "Resources" }])}<span class="lh-eyebrow">Learn something practical</span><h1>Free guides for skills you can use</h1><p class="lh-lead">Clear, practical explanations for everyday digital work. Start with a question, learn the fundamentals and explore a structured course when you want to go further.</p><div class="lh-btnrow" style="margin-top:22px"><a class="lh-btn lh-btn--primary" href="/learning/">Explore free courses</a></div></div></section><section class="lh-section"><div class="lh-wrap"><div class="lh-resource-grid">${resourceCards}</div><p class="lh-note" style="margin-top:28px">These guides are educational resources, not a substitute for professional advice. Check official documentation for current product instructions and security recommendations.</p></div></section>`,
 });
+const RELATED_RESOURCES: Record<string, string[]> = {
+  "write-better-ai-prompts": ["spot-and-report-phishing"],
+  "spot-and-report-phishing": ["write-better-ai-prompts"],
+  "clean-spreadsheet-data": ["build-your-first-pivottable"],
+  "build-your-first-pivottable": ["clean-spreadsheet-data"],
+  "add-online-course-certificates-to-your-cv": ["clean-spreadsheet-data", "build-your-first-pivottable"],
+};
+
 for (const r of LEARNING_RESOURCES) {
   const url = `${ORIGIN}/learning/resources/${r.slug}/`;
   const course = catalogue.find((c) => c.slug === r.courseSlug);
   const sections = r.sections.map((section) => `<section class="lh-article-section"><h2>${esc(section.heading)}</h2>${section.html}</section>`).join("\n");
   const sources = r.sources.map((source) => `<li><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.name)}</a><span>${esc(source.note)}</span></li>`).join("\n");
+  const related = (RELATED_RESOURCES[r.slug] ?? []).map((slug) => {
+    const item = LEARNING_RESOURCES.find((candidate) => candidate.slug === slug);
+    return item ? `<li><a href="/learning/resources/${item.slug}/">${esc(item.title)}</a></li>` : "";
+  }).filter(Boolean).join("\n");
   add({
     path: `/learning/resources/${r.slug}/`,
     analytics: true,
@@ -509,7 +521,7 @@ for (const r of LEARNING_RESOURCES) {
         { "@type": "ListItem", position: 3, name: "Resources", item: `${ORIGIN}/learning/resources/` },
         { "@type": "ListItem", position: 4, name: r.title, item: url } ] },
     ],
-    body: `<article class="lh-article"><header class="lh-article-head">${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub", href: "/learning/" }, { label: "Resources", href: "/learning/resources/" }, { label: r.title }])}<span class="lh-eyebrow">${esc(r.category)}</span><h1>${esc(r.title)}</h1><p class="lh-lead">${esc(r.excerpt)}</p><p class="lh-resource-meta">${esc(r.readTime)} · Published ${esc(r.publishedAt)} · Boztik Learning</p></header><div class="lh-article-content">${sections}<section class="lh-article-section lh-sources"><h2>Trusted further reading</h2><ul>${sources}</ul></section><aside class="lh-article-cta"><h2>Put the knowledge into practice</h2><p>Continue with a structured course, short lessons, practical exercises and an independently assessed certificate of achievement.</p>${course ? `<a class="lh-btn lh-btn--primary" href="/learning/courses/${course.slug}/">Explore ${esc(course.title)}</a>` : `<a class="lh-btn lh-btn--primary" href="/learning/">Explore the Learning Hub</a>`}</aside><p class="lh-article-disclaimer">Boztik Learning courses are independently developed and not formally accredited. Certificates are certificates of completion or achievement, not academic qualifications or professional certifications.</p></div></article>`,
+    body: `<article class="lh-article"><header class="lh-article-head">${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub", href: "/learning/" }, { label: "Resources", href: "/learning/resources/" }, { label: r.title }])}<span class="lh-eyebrow">${esc(r.category)}</span><h1>${esc(r.title)}</h1><p class="lh-lead">${esc(r.excerpt)}</p><p class="lh-resource-meta">${esc(r.readTime)} · Published ${esc(r.publishedAt)} · Boztik Learning</p></header><div class="lh-article-content">${sections}<section class="lh-article-section lh-related"><h2>Related learning resources</h2><p>Explore a connected topic to build on what you have learned:</p><ul>${related}</ul></section><section class="lh-article-section lh-sources"><h2>Trusted further reading</h2><ul>${sources}</ul></section><aside class="lh-article-cta"><h2>Put the knowledge into practice</h2><p>Continue with a structured course, short lessons, practical exercises and an independently assessed certificate of achievement.</p>${course ? `<a class="lh-btn lh-btn--primary" href="/learning/courses/${course.slug}/">Explore ${esc(course.title)}</a>` : `<a class="lh-btn lh-btn--primary" href="/learning/">Explore the Learning Hub</a>`}</aside><p class="lh-article-disclaimer">Boztik Learning courses are independently developed and not formally accredited. Certificates are certificates of completion or achievement, not academic qualifications or professional certifications.</p></div></article>`,
   });
 }
 
