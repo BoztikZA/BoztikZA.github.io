@@ -1079,7 +1079,7 @@ await test("published software guides explain the limits of official-source veri
 });
 
 await test("Discover software cards use the accurate verified-guide label, not an editorial-pick label", () => {
-  for (const f of ["discover/index.html", "discover/useful-software/index.html", "discover/free-finds/index.html"]) {
+  for (const f of ["discover/index.html", "discover/useful-software/index.html", "discover/free-finds/index.html", "discover/item/gimp/index.html", "discover/item/krita/index.html", "discover/item/inkscape/index.html", "discover/item/bitwarden/index.html", "discover/item/photopea/index.html"]) {
     const html = readSite(f);
     assert.ok(!html.includes("Verified pick"), "avoid implying an editorial selection in " + f);
     if (html.includes("dc-card--static dc-card--software")) {
