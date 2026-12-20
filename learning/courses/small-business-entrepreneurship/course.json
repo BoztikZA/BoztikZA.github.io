@@ -664,7 +664,7 @@
               "correct": [
                 2
               ],
-              "explain": "A useful value proposition is customer-centred, specific and credible; it connects an important outcome to a deliverable benefit."
+              "explain": "A useful value proposition is customer-centred, specific and credible; it connects an important outcome to a benefit the business can reliably deliver and support with evidence."
             },
             {
               "type": "check",
@@ -1039,7 +1039,7 @@
               "correct": [
                 1
               ],
-              "explain": "Contribution is selling price minus variable cost: R900 − R360 = R540. This amount contributes toward fixed costs and then profit."
+              "explain": "Contribution is selling price minus variable cost: R900 − R360 = R540. This amount first covers fixed costs; only the remainder after those costs contributes to profit."
             },
             {
               "type": "check",
@@ -1126,7 +1126,7 @@
               "correct": [
                 2
               ],
-              "explain": "Break-even units equal fixed costs divided by contribution per unit: R10,800 ÷ R540 = 20 sales."
+              "explain": "Break-even units equal fixed costs divided by contribution per unit: R10,800 ÷ R540 = 20 sales. At that volume, revenue covers costs but does not yet create profit."
             },
             {
               "type": "check",
@@ -1702,7 +1702,7 @@
               "correct": [
                 1
               ],
-              "explain": "Repeated complaints point to a process weakness. Clear standard exclusions and a confirmation step reduce misunderstanding at its source."
+              "explain": "Repeated complaints point to a process weakness. Clear standard exclusions and a confirmation step reduce misunderstanding at its source and help prevent the same issue recurring."
             },
             {
               "type": "check",
@@ -1890,7 +1890,7 @@
               "correct": [
                 1
               ],
-              "explain": "A credible business case translates broad market context into a reachable customer segment, measurable acquisition assumptions and operational capacity."
+              "explain": "A credible business case translates broad market context into a reachable customer segment, measurable acquisition assumptions and operational capacity, rather than treating market size as guaranteed sales."
             },
             {
               "type": "check",
