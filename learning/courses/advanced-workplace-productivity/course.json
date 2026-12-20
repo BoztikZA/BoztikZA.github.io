@@ -1536,16 +1536,18 @@
             {
               "type": "check",
               "id": "m05-l02-c1",
-              "kind": "truefalse",
-              "prompt": "True or false: in a hybrid team, writing down decisions and updates helps colleagues who are not in the office to stay equally informed.",
+              "kind": "single",
+              "prompt": "A hybrid-team meeting ends with a decision that changes the handover process. Two staff members were absent. What should the meeting organiser do?",
               "options": [
-                "True",
-                "False"
+                "Record the decision, rationale, owner and actions in the agreed shared location, then notify absent colleagues",
+                "Assume the attendees will explain it informally when they next see them",
+                "Repeat the decision only in a private chat with the manager",
+                "Wait until the next monthly meeting before sharing any notes"
               ],
               "correct": [
                 0
               ],
-              "explain": "Written notes and asynchronous updates stop information being shared only to those who are physically present, which keeps remote colleagues in the loop."
+              "explain": "A shared, accessible decision record gives absent colleagues the same information, preserves the reason for the change and makes follow-up responsibilities clear. Check that access is appropriate."
             },
             {
               "type": "check",
@@ -1912,16 +1914,18 @@
             {
               "type": "check",
               "id": "m06-l03-c1",
-              "kind": "truefalse",
-              "prompt": "True or false: if an AI-assisted report contains an invented figure, the responsibility lies with the tool and not with the person who sent the report.",
+              "kind": "single",
+              "prompt": "An AI-assisted monthly report contains a figure that cannot be reconciled to the approved source register. The manager asks you to send it immediately. What is the responsible action?",
               "options": [
-                "True",
-                "False"
+                "Send it because the AI produced the draft and the manager requested it",
+                "Replace the figure with an estimate and remove the source note",
+                "Hold the report, verify the figure against the authoritative record, correct it and explain the discrepancy before release",
+                "Send it and correct the number in the next month's report"
               ],
               "correct": [
-                1
+                2
               ],
-              "explain": "The person who sends or signs the work remains accountable for checking its accuracy, context and consequences; using an AI assistant does not transfer that professional responsibility."
+              "explain": "The person preparing or releasing a report remains responsible for its accuracy. Verify the figure against the authoritative source, retain a traceable correction and escalate unresolved discrepancies before publication."
             },
             {
               "type": "check",
