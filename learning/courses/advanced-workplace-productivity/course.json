@@ -115,8 +115,8 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "Worked example: a municipal records office",
-              "text": "Naledi works in a municipal records office. Her audit showed that of a 7.5 hour day she had 55 minutes of unbroken focused work, 2 hours of email, 1 hour 40 minutes of interruptions at the counter and about 45 minutes waiting for a shared drive to open. She had believed she was too slow. The data showed she had almost no uninterrupted time. Her fix was not working harder. It was moving her report work to the 08:00 to 09:30 slot, before the counter opened."
+              "title": "Worked example: a public-service records office",
+              "text": "Maya works in a public-service records office. Her audit showed that of a 7.5 hour day she had 55 minutes of unbroken focused work, 2 hours of email, 1 hour 40 minutes of interruptions at the counter and about 45 minutes waiting for a shared drive to open. She had believed she was too slow. The data showed she had almost no uninterrupted time. Her fix was not working harder. It was moving her report work to the 08:00 to 09:30 slot, before the counter opened."
             },
             {
               "type": "h",
@@ -232,7 +232,7 @@
                   "Deadline pressure",
                   "No date, or weeks away",
                   "This week",
-                  "Today, or a fixed external date such as a SARS submission"
+                  "Today, or a fixed external date such as a tax filing or client contract"
                 ],
                 [
                   "Impact if missed",
@@ -295,7 +295,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked example: a school office",
-              "text": "A school secretary has five tasks on Monday: send the learner-absence report to the district (due Wednesday, high impact), reply to a parent about fees (two people waiting), reorder printer paper (low impact), update the emergency contact list (important, no date) and answer a teacher's request to move a meeting (urgent to the teacher, low impact). Her scores put the district report first and the parent reply second. The contact list gets a Thursday block, and the paper order goes into the Friday admin slot."
+              "text": "A school secretary has five tasks on Monday: send the student-absence report to the relevant authority (due Wednesday, high impact), reply to a parent about fees (two people waiting), reorder printer paper (low impact), update the emergency contact list (important, no date) and answer a teacher's request to move a meeting (urgent to the teacher, low impact). Her scores put the external reporting requirement first and the parent reply second. The contact list gets a Thursday block, and the paper order goes into the Friday admin slot."
             },
             {
               "type": "h",
@@ -329,12 +329,12 @@
             },
             {
               "type": "p",
-              "text": "Buffer is the part most people skip, then wonder why the plan collapses on Tuesday. If your area has scheduled power cuts, treat the schedule as a fixed item and put offline work, such as reading, calls or drafting on paper, into those hours."
+              "text": "If power or network disruption is predictable, treat it as a fixed constraint and schedule offline work, such as reading, calls or paper drafting, during those periods."
             },
             {
               "type": "code",
               "label": "Priority rules to share with your manager",
-              "text": "1. Anything with an external deadline (SARS, funders, district, client contract) goes first.\n2. If two tasks tie, do the one blocking the most people.\n3. New requests are added to the board and scored, not started at once.\n4. If my plan is full, I will name what moves back before I accept something new."
+              "text": "1. Anything with an external deadline (regulator, funder, client contract or agreed service deadline) goes first.\n2. If two tasks tie, do the one blocking the most people.\n3. New requests are added to the board and scored, not started at once.\n4. If my plan is full, I will name what moves back before I accept something new."
             },
             {
               "type": "exercise",
@@ -435,7 +435,7 @@
                 [
                   "Report",
                   "Send the draft monthly attendance summary to the principal for comment",
-                  "Zanele, Wednesday"
+                  "Taylor, Wednesday"
                 ]
               ]
             },
@@ -489,7 +489,7 @@
               "options": [
                 "Look at the budget",
                 "Reports and follow-ups",
-                "Email the revised Q3 budget to Mr Dlamini for sign-off by Wednesday noon",
+                "Email the revised Q3 budget to Mr Carter for sign-off by Wednesday noon",
                 "Finance things for the team"
               ],
               "correct": [
@@ -732,7 +732,7 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "Worked example: a municipal housing office",
+              "title": "Worked example: a public-service housing office",
               "text": "A housing administrator used to email an applicant register to four officials every Friday. Each official edited their own copy, and reconciling them took half a day. The team moved the register to a shared library, with one owner for the master file and edit access for the four officials. Reconciliation disappeared, and the version history showed who changed a status when a query arose."
             },
             {
@@ -759,8 +759,8 @@
             {
               "type": "callout",
               "tone": "warning",
-              "title": "Personal information and POPIA",
-              "text": "Files containing personal information, such as ID numbers, salaries or learner records, should be stored only in approved locations and shared with named individuals who need them. South Africa's Protection of Personal Information Act (POPIA) expects organisations to protect this information. Follow your employer's policy, and never share such files through open links."
+              "title": "Personal information and privacy obligations",
+              "text": "Files containing personal information, such as ID numbers, salaries or learner records, should be stored only in approved locations and shared with named individuals who need them. Privacy and data-protection laws vary by jurisdiction, but organisations should protect personal information and follow the requirements that apply where they operate. Follow your employer's policy, and never share such files through open links."
             },
             {
               "type": "check",
@@ -1179,7 +1179,7 @@
                 [
                   "Total items meeting a rule",
                   "SUMIF",
-                  "Total rand amount for one supplier"
+                  "Total amount payable to one supplier"
                 ],
                 [
                   "Decide between two outcomes",
@@ -1201,7 +1201,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked example: catching an error before it costs money",
-              "text": "A small agency's owner totals monthly expenses with a formula, but the total looks R9 000 lower than the bank statement. A quick check shows that three new rows were added below the formula's range, so they were not included. She fixes the range and adds a check cell that compares the total with the sum of the bank statement. From then on, a mismatch turns red immediately."
+              "text": "A small agency's owner totals monthly expenses with a formula, but the total looks 9,000 CU lower than the bank statement. A quick check shows that three new rows were added below the formula's range, so they were not included. She fixes the range and adds a check cell that compares the total with the sum of the bank statement. From then on, a mismatch turns red immediately."
             },
             {
               "type": "steps",
@@ -1287,7 +1287,7 @@
         "Choose the best channel for a message and write it so that the reader can act on it",
         "Write emails and chat messages with a clear purpose, request and deadline",
         "Plan and run short meetings that end with recorded decisions and owners",
-        "Agree team communication rules for hybrid and remote work, including load-shedding or network disruption"
+        "Agree team communication rules for hybrid and remote work, including power or network disruption"
       ],
       "lessons": [
         {
@@ -1317,11 +1317,11 @@
               "rows": [
                 [
                   "Subject: Question. Body: Hi, I was looking at the roster and wondering a few things about the April dates and the Easter weekend and whether we need cover...",
-                  "Subject: Decision needed by Thursday: April roster cover. Body: Please confirm whether we need weekend cover over Easter. I suggest Sipho and Lerato. If I do not hear by Thursday noon, I will assume you agree and publish the roster."
+                  "Subject: Decision needed by Thursday: April roster cover. Body: Please confirm whether we need weekend cover over Easter. I suggest Alex and Priya. If I do not hear by Thursday noon, I will assume you agree and publish the roster."
                 ],
                 [
                   "Subject: Invoice. Body: Hello, just checking on that thing from last week, let me know when you can.",
-                  "Subject: Payment status needed by Friday: invoice 8841 for R12 450. Body: Please confirm whether invoice 8841 has been paid. If it is scheduled, send me the payment date so I can update our records."
+                  "Subject: Payment status needed by Friday: invoice 8841 for 12,450 CU. Body: Please confirm whether invoice 8841 has been paid. If it is scheduled, send me the payment date so I can update our records."
                 ]
               ]
             },
@@ -1372,17 +1372,17 @@
             },
             {
               "type": "h",
-              "text": "Professional use of WhatsApp groups"
+              "text": "Professional use of workplace messaging groups"
             },
             {
               "type": "p",
-              "text": "In many South African workplaces, WhatsApp is the real office channel. It is quick and familiar, but it also mixes personal and work messages, has no task tracking and may be outside your employer's approved tools. If your workplace uses it, agree on a few rules: one group per purpose, work topics only, no confidential or personal data about clients or colleagues unless the employer permits it, and a convention for urgent messages. Anything that becomes a decision or a task should be copied to the proper record, such as the board or a short email."
+              "text": "In many workplaces, a messaging app becomes the informal office channel. It is quick and familiar, but it also mixes personal and work messages, has no task tracking and may be outside your employer's approved tools. If your workplace uses it, agree on a few rules: one group per purpose, work topics only, no confidential or personal data about clients or colleagues unless the employer permits it, and a convention for urgent messages. Anything that becomes a decision or a task should be copied to the proper record, such as the board or a short email."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Worked example: a clinic admin team",
-              "text": "A clinic's admin team ran bookings through a WhatsApp group with 40 messages a day. A patient's appointment change was lost under a thread about lunch orders. The team created two groups, one for urgent same-day changes and one for general chat, and agreed that every change is also entered in the booking sheet by the person who received it. Lost changes stopped."
+              "text": "A clinic's admin team ran bookings through a workplace messaging group with 40 messages a day. A patient's appointment change was lost under a thread about lunch orders. The team created two groups, one for urgent same-day changes and one for general chat, and agreed that every change is also entered in the booking sheet by the person who received it. Lost changes stopped."
             },
             {
               "type": "code",
@@ -1465,7 +1465,7 @@
             {
               "type": "code",
               "label": "Meeting notes template",
-              "text": "Meeting: NAME | Date: DATE | Present: NAMES | Apologies: NAMES\nPurpose: one sentence\nDecisions:\n1. ...\nActions (owner, deadline):\n1. Sipho: send revised quote to client by Wednesday 12:00\nOpen questions: ...\nNext meeting: DATE (or none needed)"
+              "text": "Meeting: NAME | Date: DATE | Present: NAMES | Apologies: NAMES\nPurpose: one sentence\nDecisions:\n1. ...\nActions (owner, deadline):\n1. Alex: send revised quote to client by Wednesday 12:00\nOpen questions: ...\nNext meeting: DATE (or none needed)"
             },
             {
               "type": "callout",
@@ -1513,7 +1513,7 @@
             {
               "type": "callout",
               "tone": "example",
-              "title": "Worked example: a hybrid team on load-shedding schedules",
+              "title": "Worked example: a hybrid team on power-outage schedules",
               "text": "A six-person finance team has two people working from home. They agree on core overlap hours of 10:00 to 14:00, a status line in the team chat that people update when a power cut starts ('Offline 16:00 to 18:30, back after'), a rule that anyone can phone for urgent items, and a habit of posting meeting notes within two hours so that anyone who dropped off can catch up. They plan offline tasks such as reading and drafting for the known outage periods."
             },
             {
@@ -1641,17 +1641,17 @@
               "type": "callout",
               "tone": "warning",
               "title": "Do not paste confidential or personal data into tools your employer has not approved",
-              "text": "Many assistants process what you type on the provider's servers, and terms differ between products and between personal and business accounts. Unless your employer has approved a tool for that kind of information, do not enter client details, ID numbers, salaries, health or learner records, contracts, passwords or unpublished financial results. Ask your manager or IT contact which tools are approved and what they may be used for. POPIA expects personal information to be handled carefully, and a convenient shortcut does not remove that duty."
+              "text": "Many assistants process what you type on the provider's servers, and terms differ between products and between personal and business accounts. Unless your employer has approved a tool for that kind of information, do not enter client details, ID numbers, salaries, health or learner records, contracts, passwords or unpublished financial results. Ask your manager or IT contact which tools are approved and what they may be used for. Applicable privacy and data-protection requirements still apply when using digital tools; convenience does not remove that responsibility."
             },
             {
               "type": "p",
-              "text": "Often you can still get help without exposing anything. Describe the situation in general terms, replace names and figures with placeholders such as CLIENT A and R000, and put the real details in yourself afterwards."
+              "text": "Often you can still get help without exposing anything. Describe the situation in general terms, replace names and figures with placeholders such as CLIENT A and 1,000 CU, and put the real details in yourself afterwards."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Worked example: removing the sensitive parts",
-              "text": "A municipal administrator wants help replying to a resident's complaint about a missed refuse collection. The original email holds the resident's name, address and account number. She asks the approved assistant instead: 'Draft a polite reply to a resident whose refuse was not collected on Tuesday. Apologise, explain that a truck breakdown caused it, and say collection will happen on Thursday.' She then adds the name and details herself after reading the draft. No personal data left her control, and the reply still saved time."
+              "text": "A public-service administrator wants help replying to a resident's complaint about a missed waste collection. The original email holds the resident's name, address and account number. She asks the approved assistant instead: 'Draft a polite reply to a resident whose refuse was not collected on Tuesday. Apologise, explain that a truck breakdown caused it, and say collection will happen on Thursday.' She then adds the name and details herself after reading the draft. No personal data left her control, and the reply still saved time."
             },
             {
               "type": "h",
@@ -1713,7 +1713,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked example: from vague to usable",
-              "text": "Vague: 'Write something about the meeting.' Better: 'Draft an email to the six staff members in our office summarising Tuesday's planning meeting. Include these three decisions: the stock count moves to Friday, Lerato will order paper, and the new rota starts on 1 March. Keep it under 120 words, friendly and direct, and do not add any decisions I have not listed.' The second prompt gives the assistant the facts, so the draft is mostly formatting your own content."
+              "text": "Vague: 'Write something about the meeting.' Better: 'Draft an email to the six staff members in our office summarising Tuesday's planning meeting. Include these three decisions: the stock count moves to Friday, Priya will order paper, and the new rota starts on 1 March. Keep it under 120 words, friendly and direct, and do not add any decisions I have not listed.' The second prompt gives the assistant the facts, so the draft is mostly formatting your own content."
             },
             {
               "type": "h",
@@ -2371,17 +2371,17 @@
             },
             {
               "type": "h",
-              "text": "Case 1: a municipal office administrator"
+              "text": "Case 1: a public-service office administrator"
             },
             {
               "type": "p",
-              "text": "Nomsa administers building plan applications for a municipal office. Applications arrive by hand, email and from councillors' offices, and the status is tracked on a paper register and several private spreadsheets. Applicants phone daily to ask where their application is, which interrupts the three officials who process them. Deadlines for responses are set by internal procedure, and some applications have been lost between desks."
+              "text": "Morgan administers permit applications for a public-service office. Applications arrive by hand, email and from elected representatives' offices, and the status is tracked on a paper register and several private spreadsheets. Applicants phone daily to ask where their application is, which interrupts the three officials who process them. Deadlines for responses are set by internal procedure, and some applications have been lost between desks."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Suggested approach",
-              "text": "Nomsa runs a three-day time audit and finds that phone enquiries consume nearly two hours daily. She moves the register to one shared spreadsheet with a header row, a drop-down status and a due date for each application, adds a board with columns Received, Checking, With official, Waiting for applicant and Done, and sets a daily status slot for phone queries. She scores new applications by deadline and number of people waiting, and prepares a weekly one-page report with overdue counts for her supervisor. No personal data goes into unapproved tools, and the shared register is limited to the four officials."
+              "text": "Morgan runs a three-day time audit and finds that phone enquiries consume nearly two hours daily. She moves the register to one shared spreadsheet with a header row, a drop-down status and a due date for each application, adds a board with columns Received, Checking, With official, Waiting for applicant and Done, and sets a daily status slot for phone queries. She scores new applications by deadline and number of people waiting, and prepares a weekly one-page report with overdue counts for her supervisor. No personal data goes into unapproved tools, and the shared register is limited to the four officials."
             },
             {
               "type": "h",
@@ -2389,13 +2389,13 @@
             },
             {
               "type": "p",
-              "text": "The school secretary manages fee reminders, learner absence reports, circulars to parents and staff meeting minutes, with a part-time assistant. Tasks arrive from the principal, teachers and parents through WhatsApp, paper notes and email. Letters are written from scratch each time. Deadlines for the district report are fixed, while teachers' requests feel urgent but vary in importance."
+              "text": "The school administrator manages fee reminders, student absence reports, family notices and staff meeting minutes, with a part-time assistant. Tasks arrive from the principal, teachers and parents through WhatsApp, paper notes and email. Letters are written from scratch each time. Deadlines for the external reporting requirement are fixed, while teachers' requests feel urgent but vary in importance."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Suggested approach",
-              "text": "She sorts requests with the four-lane grid, keeping the district report in Do now and moving printer paper to a Friday admin slot. A letter template with square-bracket placeholders cuts letter time sharply, and a shared board lets the assistant see who has what. Learner records remain in the approved school system, and she tests an approved assistant only for general letter wording, with placeholders for names and amounts. She checks every draft before sending."
+              "text": "She sorts requests with the four-lane grid, keeping the external reporting requirement in Do now and moving printer paper to a Friday admin slot. A letter template with square-bracket placeholders cuts letter time sharply, and a shared board lets the assistant see who has what. Learner records remain in the approved school system, and she tests an approved assistant only for general letter wording, with placeholders for names and amounts. She checks every draft before sending."
             },
             {
               "type": "h",
@@ -2403,13 +2403,13 @@
             },
             {
               "type": "p",
-              "text": "Thabo owns a five-person marketing agency with eight active clients. Requests come through WhatsApp, email and calls, and each client has files in someone's personal storage. Two deliverables were late last month, and a client received an outdated quote because several versions circulated."
+              "text": "Jordan manages a five-person marketing agency with eight active clients. Requests come through WhatsApp, email and calls, and each client has files in someone's personal storage. Two deliverables were late last month, and a client received an outdated quote because several versions circulated."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Suggested approach",
-              "text": "Thabo creates a client folder structure on the team site with a naming convention, and moves current files from personal storage into it. He builds a board with a Waiting for client column and a limit of two cards per person in Doing. Quotes follow a draft, review, approve, final cycle and only PDFs are sent out. He reports weekly using completion rate and overdue count, and he notices that most late work is blocked waiting for client feedback, so he adds a feedback deadline to every client message."
+              "text": "Jordan creates a client folder structure on the team site with a naming convention, and moves current files from personal storage into it. He builds a board with a Waiting for client column and a limit of two cards per person in Doing. Quotes follow a draft, review, approve, final cycle and only PDFs are sent out. He reports weekly using completion rate and overdue count, and he notices that most late work is blocked waiting for client feedback, so he adds a feedback deadline to every client message."
             },
             {
               "type": "table",
@@ -2421,7 +2421,7 @@
               ],
               "rows": [
                 [
-                  "Municipal office",
+                  "Public-service office",
                   "Hidden status and phone interruptions",
                   "Shared register and a daily status slot"
                 ],
@@ -2441,7 +2441,7 @@
               "type": "check",
               "id": "m08-l02-c1",
               "kind": "single",
-              "prompt": "In the agency case, why did Thabo add a feedback deadline to every client message?",
+              "prompt": "In the agency case, why did Jordan add a feedback deadline to every client message?",
               "options": [
                 "Most late work was waiting for client feedback, so the delay needed a date",
                 "It made the messages look more formal",
@@ -2478,7 +2478,7 @@
           "blocks": [
             {
               "type": "h",
-              "text": "Case 4: a hybrid team working around load-shedding"
+              "text": "Case 4: a hybrid team working around power and network outages"
             },
             {
               "type": "p",
@@ -2607,7 +2607,7 @@
       "title": "Atlassian Team Playbook",
       "provider": "Atlassian",
       "url": "https://www.atlassian.com/team-playbook",
-      "description": "Facilitation exercises and team practices for clearer collaboration and shared work."
+      "description": "Facilitation exercises and team practices for clearer collaboration and shared work. The practices can be adapted to different organisational and cultural contexts."
     },
     {
       "title": "Share files and folders in Microsoft OneDrive",

@@ -212,11 +212,11 @@ export const questions: ExamQuestion[] = [
     "id": "wp-14",
     "module": "m02",
     "kind": "scenario",
-    "prompt": "Sipho goes on leave and posts in the team chat, 'Please take over the Mokoena job.' The card has an empty description and no files linked. What should have happened before the handover?",
+    "prompt": "Alex goes on leave and posts in the team chat, 'Please take over the client project.' The card has an empty description and no files linked. What should have happened before the handover?",
     "options": [
       "Update the card with the steps left, link the files, state who to ask and change the owner on the card",
       "Nothing more, because a chat message is enough of a handover",
-      "Email Sipho's personal files to the colleague",
+      "Email Alex's personal files to the colleague",
       "Close the card and ask the client to restart the request"
     ],
     "correct": [
@@ -974,7 +974,7 @@ export const questions: ExamQuestion[] = [
     "id": "wp-61",
     "module": "m08",
     "kind": "scenario",
-    "prompt": "A municipal administrator is interrupted by applicants phoning about their application status, and status is held on a paper register and private spreadsheets. Which combination best addresses the problem?",
+    "prompt": "A regional service-office administrator is interrupted by applicants phoning about their application status, and status is held on a paper register and private spreadsheets. Which combination best addresses the problem?",
     "options": [
       "Switch off the office phone for the week",
       "Ask applicants to email so that nobody has to reply",
