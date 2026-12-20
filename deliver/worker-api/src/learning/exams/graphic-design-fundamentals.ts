@@ -8,12 +8,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A community clinic needs a poster explaining how to book an appointment. Which brief detail most affects the information hierarchy?",
     "options": [
       "The designer's preferred colour",
-      "The audience's familiarity with the booking process and the action they must take",
+      "The software used to create the poster",
       "The number of decorative shapes available",
-      "The software used to create the poster"
+      "The audience's familiarity with the booking process and the action they must take"
     ],
     "correct": [
-      1
+      3
     ],
     "explain": "Audience knowledge and the required action determine what must be understood first; decoration and software do not define the communication priority."
   },
@@ -40,12 +40,12 @@ export const questions: ExamQuestion[] = [
     "prompt": "A poster contains a headline, date, venue, price and booking link. Which sequence is most likely to support a quick decision?",
     "options": [
       "Sponsor logos, decorative pattern, venue, headline",
-      "Headline, essential event details, price and booking action",
+      "Every element at equal size and contrast",
       "Fine-print terms, designer credit, headline, date",
-      "Every element at equal size and contrast"
+      "Headline, essential event details, price and booking action"
     ],
     "correct": [
-      1
+      3
     ],
     "explain": "A useful reading path prioritises the event, then the information needed to decide and act. Equal emphasis makes the viewer do the hierarchy work."
   },
@@ -290,7 +290,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "Asymmetrical balance can distribute visual weight effectively without mirroring the composition."
+    "explain": "Asymmetrical balance distributes visual weight through contrast, scale and placement, without requiring mirrored elements on both sides."
   },
   {
     "id": "gd-19",
@@ -492,13 +492,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A magazine layout must support long-form reading across several pages. What is the main benefit of a consistent column grid?",
     "options": [
-      "It creates repeatable alignment and predictable placement while allowing controlled variation",
+      "It automatically fixes poor typography",
       "It forces every page to look identical",
       "It removes the need for margins",
-      "It automatically fixes poor typography"
+      "It creates repeatable alignment and predictable placement while allowing controlled variation"
     ],
     "correct": [
-      0
+      3
     ],
     "explain": "A grid provides a structural system for alignment and consistency. Designers can vary layouts within it without losing the overall visual logic."
   },
@@ -524,13 +524,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A page's margins and gutters vary unpredictably between sections. Which system would most directly improve consistency?",
     "options": [
-      "A documented grid and spacing scale",
+      "A different typeface for every section",
       "A larger colour palette",
       "More decorative illustrations",
-      "A different typeface for every section"
+      "A documented grid and spacing scale"
     ],
     "correct": [
-      0
+      3
     ],
     "explain": "A grid and spacing scale establish repeatable relationships among page elements and reduce arbitrary layout decisions."
   },
@@ -589,13 +589,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A campaign needs a photograph that communicates a specific customer experience. What should guide image selection?",
     "options": [
-      "Relevance to the message, audience and intended context",
+      "Whether the image matches the designer's personal interests",
       "Whether the image has the most dramatic filter",
       "The largest file size available",
-      "Whether the image matches the designer's personal interests"
+      "Relevance to the message, audience and intended context"
     ],
     "correct": [
-      0
+      3
     ],
     "explain": "An image should support the communication objective and be appropriate for the audience and context, not merely look dramatic."
   },
@@ -686,13 +686,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A new identity includes a logo, typefaces, colours and templates. What makes it a usable design system rather than a collection of assets?",
     "options": [
-      "Documented rules showing how the elements work together across applications",
+      "A folder containing only flattened preview images",
       "A large number of unrelated logo variations",
       "A different visual style for every channel",
-      "A folder containing only flattened preview images"
+      "Documented rules showing how the elements work together across applications"
     ],
     "correct": [
-      0
+      3
     ],
     "explain": "A design system explains relationships and usage rules so others can apply the identity consistently."
   },
@@ -783,13 +783,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A printer requests a PDF with bleed and crop marks. What should the designer confirm before export?",
     "options": [
-      "The supplier's specifications, document size, bleed, safe area and colour requirements",
+      "Whether the screen preview looks attractive",
       "Only the file name",
       "The number of pages in the source folder",
-      "Whether the screen preview looks attractive"
+      "The supplier's specifications, document size, bleed, safe area and colour requirements"
     ],
     "correct": [
-      0
+      3
     ],
     "explain": "Print production must follow the receiving supplier's specifications. Document setup and export settings affect trim, colour and output quality."
   },
@@ -799,13 +799,13 @@ export const questions: ExamQuestion[] = [
     "kind": "single",
     "prompt": "A small logo is being prepared for a website and for a large-format banner. Which file strategy is most suitable?",
     "options": [
-      "Use a vector master where appropriate and export suitable versions for each destination",
+      "Increase the pixel dimensions of a low-resolution raster file and assume it becomes vector",
       "Use a tiny compressed JPEG for both",
       "Use a screenshot from the design application",
-      "Increase the pixel dimensions of a low-resolution raster file and assume it becomes vector"
+      "Use a vector master where appropriate and export suitable versions for each destination"
     ],
     "correct": [
-      0
+      3
     ],
     "explain": "Vector artwork scales cleanly for many logo applications. Destination-specific exports should still be checked for compatibility and quality."
   },
