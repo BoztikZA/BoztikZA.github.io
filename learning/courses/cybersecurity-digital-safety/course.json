@@ -2982,5 +2982,25 @@
       "The incident card gives safe first steps and relies on trusted contact channels.",
       "The plan includes dates and evidence that improvements were completed."
     ]
-  }
+  },
+  "references": [
+    {
+      "title": "Cybersecurity Framework 2.0: Small Business Quick-Start Guide",
+      "provider": "National Institute of Standards and Technology (NIST)",
+      "url": "https://csrc.nist.gov/pubs/sp/1300/final",
+      "description": "A practical starting point for small organisations building a cybersecurity risk-management approach."
+    },
+    {
+      "title": "Secure Our World",
+      "provider": "Cybersecurity and Infrastructure Security Agency (CISA)",
+      "url": "https://www.cisa.gov/secure-our-world",
+      "description": "Plain-language guidance on passwords, multifactor authentication, software updates and phishing."
+    },
+    {
+      "title": "Protection of Personal Information Act (POPIA)",
+      "provider": "Information Regulator South Africa",
+      "url": "https://inforegulator.org.za/popia/",
+      "description": "South Africa's official information and guidance on personal-information protection and POPIA."
+    }
+  ]
 }
