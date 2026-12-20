@@ -106,7 +106,7 @@ export const questions: ExamQuestion[] =
     "kind": "single",
     "prompt": "A vacancy lists a required driver's licence under 'essential criteria' and a second language under 'desirable'. How should an applicant interpret this?",
     "options": [
-      "Both are optional preferences",
+      "Neither item should be assessed without reading the employer\u0027s stated criteria",
       "The language is mandatory but the licence is not",
       "The licence is a stated requirement; the language may strengthen an application but is not presented as essential",
       "The headings can be ignored if the job title matches"
