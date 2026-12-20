@@ -66,9 +66,9 @@
       "The system includes a simple review rhythm so it can be maintained after launch."
     ],
     "criterionEvidence": [
+      "Provide concise usage notes and worked examples for the schedule, prioritisation framework, task board, document workflow and report so a colleague can understand the purpose, follow the process and use each deliverable without undocumented explanation.",
+      "Show at least twelve actionable tasks with owners, dates, stages, priorities and explicit definitions of done; include the board rules needed for another colleague to update it consistently.",
       "Show a complete week with fixed commitments, focus blocks, admin time, realistic buffers and a documented outage or interruption adjustment.",
-      "Provide the scoring factors, priority rules and worked examples so a colleague can reproduce and explain the ranking.",
-      "Show at least twelve actionable tasks with owners, dates, stages, priorities and explicit definitions of done.",
       "Include the document template, naming convention, version history or review process, and access settings appropriate to the information.",
       "Show the source of each reported measure, its calculation, current status, risks and the decision or support required.",
       "Provide the review schedule, responsible owner and a sample update showing how overdue work, changed priorities or lessons are handled."
