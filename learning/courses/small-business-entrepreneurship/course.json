@@ -1636,6 +1636,12 @@
       "provider": "South African Government",
       "url": "https://www.cipc.co.za/?page_id=10462",
       "description": "CIPC explains which business types need company registration and why formal registration may or may not be appropriate."
+    },
+    {
+      "title": "How to Start a Small Business: Plan Your Business",
+      "provider": "U.S. Small Business Administration",
+      "url": "https://www.sba.gov/counseling/plan-your-business/",
+      "description": "A practical framework for market research, customer interviews, competitor analysis and business planning; use it for methods, not South African legal or tax rules."
     }
   ]
 }
