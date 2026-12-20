@@ -193,7 +193,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A plumber managing customer enquiries",
-              "text": "Thandi runs a small plumbing business. Each evening she prepares quotes and answers customer messages about availability. With an assistant, she turns rough job notes into a clear quote, checks every figure and promise herself, then sends it. The draft takes less time, but the prices, commitments and final message remain her responsibility."
+              "text": "Jordan runs a small plumbing business. Each evening she prepares quotes and answers customer messages about availability. With an assistant, she turns rough job notes into a clear quote, checks every figure and promise herself, then sends it. The draft takes less time, but the prices, commitments and final message remain her responsibility."
             },
             {
               "type": "p",
@@ -1703,12 +1703,12 @@
             {
               "type": "code",
               "label": "Before: raw notes",
-              "text": "mon mtg w/ Pieter + Aisha. stock count fri? Aisha says supplier late again. Pieter wants new supplier quotes, maybe 3. website banner needs changing b4 month end. who does invoices?? decided: no new hires till Jan."
+              "text": "mon mtg w/ Morgan + Aisha. stock count fri? Aisha says supplier late again. Morgan wants new supplier quotes, maybe 3. website banner needs changing b4 month end. who does invoices?? decided: no new hires till Jan."
             },
             {
               "type": "code",
               "label": "After: structured",
-              "text": "Decisions\n- No new hires until January.\n\nActions\n- Get quotes from up to three new suppliers: Pieter, due date not stated\n- Update website banner: owner not stated, before month end\n- Stock count: Friday (confirm who)\n\nOpen questions\n- Who handles invoices?\n- Does Aisha's supplier delay change the stock count date?"
+              "text": "Decisions\n- No new hires until January.\n\nActions\n- Get quotes from up to three new suppliers: Morgan, due date not stated\n- Update website banner: owner not stated, before month end\n- Stock count: Friday (confirm who)\n\nOpen questions\n- Who handles invoices?\n- Does Aisha's supplier delay change the stock count date?"
             },
             {
               "type": "callout",
