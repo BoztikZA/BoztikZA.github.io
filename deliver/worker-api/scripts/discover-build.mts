@@ -370,7 +370,7 @@ for (const p of data.picks) {
     url: SITE + path,
     applicationCategory: p.category === "free-finds" || ["gimp", "krita", "inkscape"].includes(p.slug) ? "MultimediaApplication" : "UtilitiesApplication",
     publisher: { "@type": "Organization", name: p.publisher },
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    ...(p.type === "freemium" ? {} : { offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }),
   };
   files.set(`discover/item/${p.slug}/index.html`, page({
     path,
