@@ -942,18 +942,18 @@ export const questions: ExamQuestion[] = [
   {
     "id": "ai-59",
     "module": "m10",
-    "kind": "scenario",
-    "prompt": "A weekly workflow saves time on drafting, but staff repeatedly correct the same missing details. What is the most useful next improvement?",
+    "kind": "single",
+    "prompt": "Which measure best shows whether a repeatable AI-assisted workflow is improving over time?",
     "options": [
-      "Remove the review step so the workflow finishes faster",
-      "Update the input template and checklist to capture those details, then measure the next few runs",
-      "Ask the assistant to guess the missing details",
-      "Count every generated word as time saved"
+      "The number of words generated in each run",
+      "Actual time saved and the frequency of errors or corrections across several runs",
+      "How confident the assistant sounds about its output",
+      "The number of prompts saved, regardless of whether they are useful"
     ],
     "correct": [
       1
     ],
-    "explain": "Repeated corrections point to a gap in the workflow's inputs or checks. Improve the reusable prompt template, keep human review and compare actual time and error rates over several runs."
+    "explain": "Measure the workflow using real time saved and recurring errors or corrections. These indicators show whether the process is becoming more efficient without sacrificing output quality."
   },
   {
     "id": "ai-60",
