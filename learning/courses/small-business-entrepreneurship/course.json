@@ -101,6 +101,22 @@
                 1
               ],
               "explain": "A viable first step must fit the founder's actual resources. A narrow, reversible test creates evidence without exposing essential finances to unnecessary risk."
+            },
+            {
+              "type": "check",
+              "id": "m01-l01-c2",
+              "kind": "single",
+              "prompt": "A founder can deliver the service but lacks the bookkeeping skills needed to track invoices and expenses. What is the most responsible next step?",
+              "options": [
+                "Ignore the gap until the business becomes profitable",
+                "Add bookkeeping to the offer without changing the process",
+                "Identify a suitable training or support option and include its time and cost in the readiness plan",
+                "Assume a friend will handle the records without confirming"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A capability gap should be addressed before it creates unreliable records or customer problems. Include a realistic support plan and its cost in the founder's capacity assessment."
             }
           ]
         },
@@ -171,6 +187,22 @@
                 2
               ],
               "explain": "A paid trial demonstrates behaviour and willingness to exchange money, making it stronger demand evidence than praise, likes or founder confidence."
+            },
+            {
+              "type": "check",
+              "id": "m01-l02-c2",
+              "kind": "single",
+              "prompt": "A pilot produces fewer paid bookings than the success threshold set before the test. What should the founder do with the result?",
+              "options": [
+                "Lower the threshold so the pilot can be called successful",
+                "Record the result honestly and choose to revise or stop according to the pre-agreed decision rule",
+                "Ignore the result because some people praised the idea",
+                "Immediately spend more on advertising without examining the evidence"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Keeping the original threshold protects the experiment from confirmation bias. The founder should examine why the result fell short before deciding whether a revised test is justified."
             }
           ]
         }
@@ -253,6 +285,22 @@
                 2
               ],
               "explain": "A recent-behaviour question invites a concrete account of the problem, context and existing response without leading the customer toward approval."
+            },
+            {
+              "type": "check",
+              "id": "m02-l01-c2",
+              "kind": "single",
+              "prompt": "A founder finds no business selling the exact same product, but customers currently solve the problem by borrowing equipment and doing the work themselves. What does this reveal?",
+              "options": [
+                "There is no alternative and demand is guaranteed",
+                "The founder should copy a distant competitor",
+                "The market is automatically uncontested",
+                "The do-it-yourself workaround is an existing substitute that must be compared with the proposed offer"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A substitute can meet the same customer need without resembling the proposed product. Its cost, convenience and results belong in the opportunity analysis."
             }
           ]
         },
@@ -323,6 +371,22 @@
                 2
               ],
               "explain": "Strong demand does not override legal or safety requirements. The founder must establish the required competence and eligibility before offering the work."
+            },
+            {
+              "type": "check",
+              "id": "m02-l02-c2",
+              "kind": "single",
+              "prompt": "An opportunity has strong demand evidence and good margins, but the required service needs a permit that has not yet been obtained. How should the founder score it?",
+              "options": [
+                "Treat the permit as a non-negotiable launch gate and verify the requirement before proceeding",
+                "Average the permit issue into the other scores and launch if the total remains high",
+                "Assume the permit can be arranged after customers have paid",
+                "Remove compliance from the assessment because demand is proven"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A high weighted score cannot cancel a legal or safety requirement. Treat mandatory eligibility as a gate and confirm it before accepting work or taking customer money."
             }
           ]
         }
@@ -409,6 +473,22 @@
                 1
               ],
               "explain": "A recent-behaviour question invites a concrete account of what the person actually did, rather than a polite prediction about a hypothetical offer."
+            },
+            {
+              "type": "check",
+              "id": "m03-l01-c2",
+              "kind": "single",
+              "prompt": "A customer agrees to an interview, and the founder wants to record the conversation for later analysis. What should happen first?",
+              "options": [
+                "Record secretly so the answers remain natural",
+                "Ask permission, explain the purpose and offer note-taking as an alternative",
+                "Upload the recording to a public folder for convenience",
+                "Collect identity documents to prove the interview took place"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Interview participation does not automatically authorise recording. Explain the purpose, obtain informed permission, protect the file and collect only information needed for the research."
             }
           ]
         },
@@ -483,6 +563,22 @@
                 2
               ],
               "explain": "A genuine paid trial records meaningful customer behaviour and a real exchange, while still requiring careful interpretation of sample size and delivery economics."
+            },
+            {
+              "type": "check",
+              "id": "m03-l02-c2",
+              "kind": "single",
+              "prompt": "A landing page receives many enquiries, but most come from outside the intended customer group. What is the best interpretation?",
+              "options": [
+                "The business has validated demand across the whole market",
+                "Increase the advertising budget immediately",
+                "Separate qualified from unqualified responses and adjust targeting before judging the pilot",
+                "Count every enquiry as a likely sale"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Total response volume can hide poor audience fit. Measure qualified interest against the defined segment and refine the test before treating the result as demand evidence."
             }
           ]
         }
@@ -568,7 +664,23 @@
               "correct": [
                 2
               ],
-              "explain": "A useful value proposition is customer-centred, specific and credible; it connects an important outcome to a deliverable benefit."
+              "explain": "A useful value proposition is customer-centred, specific and credible; it connects an important outcome to a benefit the business can reliably deliver and support with evidence."
+            },
+            {
+              "type": "check",
+              "id": "m04-l01-c2",
+              "kind": "single",
+              "prompt": "A founder wants to advertise that their service will cut customers' costs by 30%, but no reliable test supports that figure. What should the offer say?",
+              "options": [
+                "Use the figure because competitors make similar claims",
+                "Present the saving as guaranteed but add a disclaimer",
+                "Avoid all measurable benefits in marketing",
+                "Describe the intended benefit accurately and use a quantified claim only when evidence supports it"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A value proposition must be credible and supportable. Unsupported performance figures can mislead customers and damage trust, even when the underlying service is useful."
             }
           ]
         },
@@ -643,6 +755,22 @@
                 2
               ],
               "explain": "Clear boundaries reduce misunderstandings and allow the business to price and schedule work responsibly while showing customers what they can expect."
+            },
+            {
+              "type": "check",
+              "id": "m04-l02-c2",
+              "kind": "single",
+              "prompt": "A customer requests an extra deliverable that is outside the agreed package. What should the business do before starting the additional work?",
+              "options": [
+                "Document the change, confirm its price and effect on timing, and obtain customer approval",
+                "Complete it for free to avoid an awkward conversation",
+                "Invoice an unexpected amount after delivery",
+                "Remove an unrelated deliverable without discussing it"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A documented variation makes scope, cost and timing visible to both parties. Obtain approval before doing extra work to prevent disputes and protect the agreed margin."
             }
           ]
         }
@@ -726,6 +854,22 @@
                 1
               ],
               "explain": "Scope and capacity must support the positioning promise. Clear revision limits and realistic pricing protect delivery quality and the economics of the model."
+            },
+            {
+              "type": "check",
+              "id": "m05-l01-c2",
+              "kind": "single",
+              "prompt": "A subscription service gains customers quickly, but each new account requires more support time than the monthly fee can cover. Which model issue should be examined first?",
+              "options": [
+                "Add more subscription tiers without analysing service effort",
+                "Review the cost to serve, support capacity and price or scope of each account",
+                "Assume recurring revenue guarantees profitability",
+                "Stop recording support time because it is not a direct expense"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Recurring revenue is not automatically sustainable. Compare each customer's contribution with the support effort and delivery costs, then adjust pricing, scope or processes."
             }
           ]
         },
@@ -797,6 +941,22 @@
                 2
               ],
               "explain": "Customers choose among many ways to solve a problem. Competitor mapping must include substitutes and non-purchase, not only identical products."
+            },
+            {
+              "type": "check",
+              "id": "m05-l02-c2",
+              "kind": "single",
+              "prompt": "A competitor's website lists a price from two years ago, and a founder plans to use it as the main pricing benchmark. What is the strongest next step?",
+              "options": [
+                "Assume the listed price is still current",
+                "Copy the price to avoid further research",
+                "Verify current offers and prices directly, noting what each package includes before comparing",
+                "Ignore competitors and price solely from personal preference"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A price without a date or scope can mislead the comparison. Verify current terms and compare equivalent deliverables, exclusions and service levels before positioning."
             }
           ]
         }
@@ -879,7 +1039,23 @@
               "correct": [
                 1
               ],
-              "explain": "Contribution is selling price minus variable cost: R900 − R360 = R540. This amount contributes toward fixed costs and then profit."
+              "explain": "Contribution is selling price minus variable cost: R900 − R360 = R540. This amount first covers fixed costs; only the remainder after those costs contributes to profit."
+            },
+            {
+              "type": "check",
+              "id": "m06-l01-c2",
+              "kind": "single",
+              "prompt": "A freelancer calculates material and software costs but does not include the hours spent producing each job. What is the main risk?",
+              "options": [
+                "The price may appear profitable while failing to pay for the owner's labour and delivery time",
+                "Labour is always a fixed cost that customers should ignore",
+                "The omission automatically increases contribution",
+                "The business can recover the time cost through more social-media posts"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "Owner time is a real resource consumed by delivery. Include a reasonable labour allowance when assessing job cost so the price can support sustainable work."
             }
           ]
         },
@@ -950,7 +1126,23 @@
               "correct": [
                 2
               ],
-              "explain": "Break-even units equal fixed costs divided by contribution per unit: R10,800 ÷ R540 = 20 sales."
+              "explain": "Break-even units equal fixed costs divided by contribution per unit: R10,800 ÷ R540 = 20 sales. At that volume, revenue covers costs but does not yet create profit."
+            },
+            {
+              "type": "check",
+              "id": "m06-l02-c2",
+              "kind": "single",
+              "prompt": "A business reduces its selling price while fixed costs and variable costs per sale stay the same. What should it recalculate before approving the discount?",
+              "options": [
+                "Only the number of social followers needed",
+                "The original break-even figure, because fixed costs did not change",
+                "Only the competitor's advertised price",
+                "The new contribution per sale and resulting break-even sales volume"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "A lower selling price usually reduces contribution when variable cost is unchanged. Recalculate break-even volume to see whether the higher sales requirement is realistic."
             }
           ]
         }
@@ -1038,6 +1230,22 @@
                 1
               ],
               "explain": "Profit recognition does not make an unpaid invoice available cash. The founder needs to model timing and act on the working-capital gap before payments fall due."
+            },
+            {
+              "type": "check",
+              "id": "m07-l01-c2",
+              "kind": "single",
+              "prompt": "A cash-flow forecast assumes a large customer payment will arrive on Friday, but the customer has not confirmed the payment date. How should the forecast treat it?",
+              "options": [
+                "Record it as cash already received",
+                "Remove all customer receipts from the forecast",
+                "Show it as uncertain, use a realistic receipt date and model the effect of a delay",
+                "Pay suppliers using the expected amount before it arrives"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "A forecast should distinguish confirmed cash from uncertain receipts. Modelling a delay reveals whether the business can meet obligations without relying on money it does not yet have."
             }
           ]
         },
@@ -1113,6 +1321,22 @@
                 2
               ],
               "explain": "A bank deposit is not automatically revenue. Correct classification and supporting evidence are essential for reliable accounts and tax reporting."
+            },
+            {
+              "type": "check",
+              "id": "m07-l02-c2",
+              "kind": "single",
+              "prompt": "The bookkeeping records show a different bank balance from the bank statement at month-end. What is the appropriate control?",
+              "options": [
+                "Change the statement figure in the bookkeeping system",
+                "Delete transactions until the balances match",
+                "Record the difference as sales income",
+                "Reconcile transactions, identify timing items or errors, and retain evidence of corrections"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Reconciliation checks whether recorded transactions agree with the bank. Investigate differences and document corrections rather than forcing balances to match without evidence."
             }
           ]
         }
@@ -1200,6 +1424,22 @@
                 1
               ],
               "explain": "Supplier value depends on total operating and customer impact, not unit price alone. Reliability and lead time can be critical service requirements."
+            },
+            {
+              "type": "check",
+              "id": "m08-l01-c2",
+              "kind": "single",
+              "prompt": "A repair business has repeated rework because completed jobs are not checked before customers collect them. What is the most useful process improvement?",
+              "options": [
+                "Add a documented quality check and sign-off before the customer handover",
+                "Reduce the time allowed for every repair",
+                "Stop recording rework so the process appears efficient",
+                "Ask customers to identify all defects after leaving"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A defined pre-handover check catches defects while the work is still under the business's control. Record results so recurring causes can be corrected."
             }
           ]
         },
@@ -1275,6 +1515,22 @@
                 1
               ],
               "explain": "Responsible data handling requires purpose limitation, data minimisation and access restricted to people who need the information. Small businesses still have privacy responsibilities."
+            },
+            {
+              "type": "check",
+              "id": "m08-l02-c2",
+              "kind": "single",
+              "prompt": "A staff member loses a phone that may contain customer contact details and business email access. What should the owner do first?",
+              "options": [
+                "Wait to see whether anyone contacts the customers",
+                "Use available account controls to revoke access, secure accounts and assess what information may be exposed",
+                "Post the customer list publicly to warn people",
+                "Assume a small business has no incident response responsibilities"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "Containment reduces further access while the owner establishes what data and accounts may be affected. Preserve facts and follow applicable notification and response obligations."
             }
           ]
         }
@@ -1359,6 +1615,22 @@
                 1
               ],
               "explain": "Qualified enquiries and customer conversations reveal whether a channel reaches the right segment and whether the offer addresses a real need."
+            },
+            {
+              "type": "check",
+              "id": "m09-l01-c2",
+              "kind": "single",
+              "prompt": "A paid campaign generates ten enquiries at a low cost, but none match the service's target customer or buying requirements. Which metric should guide the next decision?",
+              "options": [
+                "Total impressions alone",
+                "The number of likes per post",
+                "Cost and conversion rate for qualified enquiries, alongside the reasons leads were unsuitable",
+                "The campaign's total reach regardless of audience"
+              ],
+              "correct": [
+                2
+              ],
+              "explain": "Low-cost enquiries have little commercial value if they cannot become suitable customers. Track qualified lead cost and conversion to assess channel quality and targeting."
             }
           ]
         },
@@ -1430,7 +1702,23 @@
               "correct": [
                 1
               ],
-              "explain": "Repeated complaints point to a process weakness. Clear standard exclusions and a confirmation step reduce misunderstanding at its source."
+              "explain": "Repeated complaints point to a process weakness. Clear standard exclusions and a confirmation step reduce misunderstanding at its source and help prevent the same issue recurring."
+            },
+            {
+              "type": "check",
+              "id": "m09-l02-c2",
+              "kind": "single",
+              "prompt": "A business resolves an individual complaint, but similar complaints continue each month. What should management do next?",
+              "options": [
+                "Treat each complaint as unrelated and close the records",
+                "Offer discounts without reviewing delivery",
+                "Stop asking customers for feedback",
+                "Analyse complaint patterns, identify the recurring cause and change the process or customer communication"
+              ],
+              "correct": [
+                3
+              ],
+              "explain": "Repeated complaints indicate a possible systemic issue. Reviewing patterns helps identify the process failure and prevents the business from repeatedly treating only the symptoms."
             }
           ]
         }
@@ -1515,6 +1803,22 @@
                 1
               ],
               "explain": "Milestones are evidence-based decision points. Review results against the threshold and adjust the plan rather than treating dates as proof of demand."
+            },
+            {
+              "type": "check",
+              "id": "m10-l01-c2",
+              "kind": "single",
+              "prompt": "A launch date is approaching, but a required permit or essential supplier arrangement is still unresolved. What is the soundest decision?",
+              "options": [
+                "Delay the affected launch activity until the requirement is verified and a workable contingency exists",
+                "Launch anyway because the date has already been advertised",
+                "Hide the uncertainty from early customers",
+                "Accept payment and hope the issue is resolved later"
+              ],
+              "correct": [
+                0
+              ],
+              "explain": "A calendar milestone does not override a legal requirement or critical delivery dependency. Resolve the condition and communicate any schedule change before accepting commitments."
             }
           ]
         },
@@ -1586,7 +1890,23 @@
               "correct": [
                 1
               ],
-              "explain": "A credible business case translates broad market context into a reachable customer segment, measurable acquisition assumptions and operational capacity."
+              "explain": "A credible business case translates broad market context into a reachable customer segment, measurable acquisition assumptions and operational capacity, rather than treating market size as guaranteed sales."
+            },
+            {
+              "type": "check",
+              "id": "m10-l02-c2",
+              "kind": "single",
+              "prompt": "A business case depends on selling 100 units each month, but the founder has only tested demand with a small pilot. What would make the forecast more credible?",
+              "options": [
+                "Present the 100-unit target as guaranteed",
+                "Show the assumptions, evidence, capacity limits and a downside case with lower sales or higher costs",
+                "Remove the forecast so reviewers cannot question it",
+                "Use the largest market-size estimate as proof of monthly sales"
+              ],
+              "correct": [
+                1
+              ],
+              "explain": "A credible forecast separates observed results from assumptions and tests how the plan performs under weaker conditions. This exposes funding and capacity risks before commitment."
             }
           ]
         }
