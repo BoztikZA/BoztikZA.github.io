@@ -112,7 +112,7 @@ export const COURSE_RULES: CourseRules[] = [
     "category": "data-analytics",
     "passMark": 75,
     "practicalPassMark": 75,
-    "questionCount": 30,
+    "questionCount": 60,
     "questionsPerAttempt": 25,
     "moduleIds": [
       "m01",
