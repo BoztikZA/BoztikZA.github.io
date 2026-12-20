@@ -5,7 +5,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 export const GLOBAL_DISCLAIMER = [
   "Boztik courses are independently developed educational and skills-development programmes designed to provide practical knowledge and learning opportunities.",
   "These courses are not formally accredited by any recognised educational, professional or regulatory accreditation body.",
-  "Certificates issued by Boztik record completion or achievement in Boztik's own courses. They are not formally accredited or awarded by an external institution. They do not represent formally recognised academic qualifications, professional certifications, academic credits or licences.",
+  "Boztik issues these certificates for its own courses after successful assessment. They are not awarded by an external institution. They do not represent formally recognised academic qualifications, professional certifications, academic credits or licences.",
   "Completion of a Boztik course does not guarantee employment, professional recognition or acceptance by educational institutions or employers.",
   "Our mission is to make practical, accessible and valuable learning opportunities available to everyone, everywhere.",
 ];
