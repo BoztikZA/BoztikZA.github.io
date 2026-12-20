@@ -308,6 +308,37 @@ for (const slug of slugs) {
     assert.deepEqual(positions, [5, 5, 5, 6], "second-check correct answers must be evenly balanced across four positions");
   });
 
+  await test("project-management lessons have two distinct applied formative checks with clear feedback", () => {
+    if (slug !== "project-management-coordination") return;
+    const lessons = course.modules.flatMap((m: any) => m.lessons);
+    assert.equal(lessons.length, 24, "project management course must retain 24 lessons");
+    const prompts: string[] = [];
+    const positions = [0, 0, 0, 0];
+    const ids = new Set<string>();
+    for (const lesson of lessons) {
+      const checks = lesson.blocks.filter((b: any) => b.type === "check");
+      assert.equal(checks.length, 2, `${lesson.id} must have exactly two formative checks`);
+      assert.equal(checks[0].id, `${lesson.id}-c1`);
+      assert.equal(checks[1].id, `${lesson.id}-c2`);
+      for (const check of checks) {
+        assert.ok(!ids.has(check.id), `duplicate project management check id: ${check.id}`);
+        ids.add(check.id);
+        prompts.push(norm(check.prompt));
+      }
+      assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct decisions`);
+      const second = checks[1];
+      assert.equal(second.kind, "single", `${lesson.id}-c2 must be applied single-choice`);
+      assert.equal(second.options.length, 4, `${lesson.id}-c2 must have four options`);
+      assert.equal(new Set(second.options.map((x: string) => norm(x))).size, 4, `${lesson.id}-c2 options must be unique`);
+      assert.equal(second.correct.length, 1, `${lesson.id}-c2 must have one correct answer`);
+      assert.ok(Number.isInteger(second.correct[0]) && second.correct[0] >= 0 && second.correct[0] < 4, `${lesson.id}-c2 answer index must be valid`);
+      assert.ok(words(second.explain) >= 20, `${lesson.id}-c2 needs at least 20 words of explanatory feedback`);
+      positions[second.correct[0]]++;
+    }
+    assert.equal(new Set(prompts).size, prompts.length, "project management check prompts must be globally unique");
+    assert.deepEqual(positions, [6, 6, 6, 6], "second-check correct answers must be evenly balanced across four positions");
+  });
+
   await test("the reviewed digital-marketing lessons teach distinct, measurable campaign concepts", () => {
     if (slug !== "digital-marketing-social-media") return;
     const ids = ["m07-l01","m07-l02","m07-l03","m08-l03"];
