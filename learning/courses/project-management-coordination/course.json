@@ -364,7 +364,7 @@
             },
             {
               "type": "p",
-              "text": "**Governance** means the rules for decisions: who approves changes, who may spend what, how problems are escalated, and how often a steering group meets. For a small project it can be as simple as one line: the PM decides anything under R10 000 and within the plan; the sponsor decides everything else."
+              "text": "**Governance** means the rules for decisions: who approves changes, who may spend what, how problems are escalated, and how often a steering group meets. For a small project it can be as simple as one line: the PM decides anything under CU 10 000 and within the plan; the sponsor decides everything else."
             },
             {
               "type": "h",
@@ -383,7 +383,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Charter extract for the Records Office relocation",
-              "text": "Purpose: the annex has a failing roof and limited space, and public service must continue. Objective: reopen the Records Office at the library building by the end of week 9, with all 640 boxes and 38 cabinets located and indexed, and no more than 3 working days of closed counter service. Budget: CU 1,850,000 including R150 000 contingency. Authority: the PM may move money between budget lines up to R20 000; larger changes go to the Director of Corporate Services."
+              "text": "Purpose: the annex has a failing roof and limited space, and public service must continue. Objective: reopen the Records Office at the library building by the end of week 9, with all 640 boxes and 38 cabinets located and indexed, and no more than 3 working days of closed counter service. Budget: CU 1,850,000 including CU 150 000 contingency. Authority: the PM may move money between budget lines up to CU 20 000; larger changes go to the Executive Sponsor."
             },
             {
               "type": "callout",
@@ -724,7 +724,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A ramp request, handled",
-              "text": "In week 4 the Mayoral Committee asks for a ramp at the new public counter. Impact: R38 000, plus 3 working days because the joinery order can only be placed after the design is changed. Cost exceeds the PM's R20 000 authority, so the sponsor decides. She approves it, drawing R38 000 from the contingency reserve and moving the shelving installation start by 3 days, which the PM checks against the critical path before agreeing. The scope statement becomes version 1.1."
+              "text": "In week 4 the project steering committee asks for a ramp at the new public counter. Impact: CU 38 000, plus 3 working days because the joinery order can only be placed after the design is changed. Cost exceeds the PM's CU 20 000 authority, so the sponsor decides. She approves it, drawing CU 38 000 from the contingency reserve and moving the shelving installation start by 3 days, which the PM checks against the critical path before agreeing. The scope statement becomes version 1.1."
             },
             {
               "type": "h",
@@ -1151,7 +1151,7 @@
             },
             {
               "type": "p",
-              "text": "Money works the same way: keep the **contingency reserve** (R150 000 in the running project) as an explicit line that the PM controls, not hidden inside each budget line."
+              "text": "Money works the same way: keep the **contingency reserve** (CU 150 000 in the running project) as an explicit line that the PM controls, not hidden inside each budget line."
             },
             {
               "type": "callout",
@@ -1280,7 +1280,7 @@
                   "M1",
                   "Charter and budget approved",
                   "3",
-                  "Charter signed by the Director of Corporate Services",
+                  "Charter signed by the Executive Sponsor",
                   "Yes"
                 ],
                 [
@@ -1564,7 +1564,7 @@
               "type": "callout",
               "tone": "example",
               "title": "The records audit",
-              "text": "The audit needs 28 person-days of effort, and the Records Manager can give about 20 hours a week, which is 2.5 days. Alone, she would need over 11 weeks, far beyond the 14 working days planned and the 12 days of float. With two temporary clerks working full time (10 days a week between them) plus her 2.5 days, the team delivers 12.5 days a week and finishes in a little over two weeks. The R120 000 for temps is already a budget line, so the plan is realistic."
+              "text": "The audit needs 28 person-days of effort, and the Records Manager can give about 20 hours a week, which is 2.5 days. Alone, she would need over 11 weeks, far beyond the 14 working days planned and the 12 days of float. With two temporary clerks working full time (10 days a week between them) plus her 2.5 days, the team delivers 12.5 days a week and finishes in a little over two weeks. The CU 120 000 for temps is already a budget line, so the plan is realistic."
             },
             {
               "type": "p",
@@ -1636,7 +1636,7 @@
               "type": "callout",
               "tone": "key",
               "title": "Who controls the contingency",
-              "text": "The contingency reserve is for identified risks and unexpected needs, and it is released by a stated rule, such as the PM up to R20 000 and the sponsor above that. Track what has been drawn and what remains. In week 4 the approved ramp took R38 000, and the PM updated the balance in the budget the same day."
+              "text": "The contingency reserve is for identified risks and unexpected needs, and it is released by a stated rule, such as the PM up to CU 20 000 and the sponsor above that. Track what has been drawn and what remains. In week 4 the approved ramp took CU 38 000, and the PM updated the balance in the budget the same day."
             },
             {
               "type": "callout",
@@ -1752,7 +1752,7 @@
             },
             {
               "type": "p",
-              "text": "Rate each risk on **probability** and **impact**, each from 1 (very low) to 5 (very high), and multiply. The **score** ranks the risks so attention goes where it matters. Define the scale before you start, for example: impact 1 is under R10 000 or under one day, impact 5 is over R200 000 or more than two weeks. Without defined scales, people rate by mood."
+              "text": "Rate each risk on **probability** and **impact**, each from 1 (very low) to 5 (very high), and multiply. The **score** ranks the risks so attention goes where it matters. Define the scale before you start, for example: impact 1 is under CU 10 000 or under one day, impact 5 is over CU 200 000 or more than two weeks. Without defined scales, people rate by mood."
             },
             {
               "type": "table",
@@ -1810,7 +1810,7 @@
               "type": "callout",
               "tone": "tip",
               "title": "A rough money value",
-              "text": "For major risks you can estimate **expected monetary value**: probability multiplied by cost. A 30% chance of R40 000 in overtime is R12 000. Treat it as an input for sizing contingency, not as a forecast. The probabilities are judgement, so be wary of false precision."
+              "text": "For major risks you can estimate **expected monetary value**: probability multiplied by cost. A 30% chance of CU 40 000 in overtime is CU 12 000. Treat it as an input for sizing contingency, not as a forecast. The probabilities are judgement, so be wary of false precision."
             },
             {
               "type": "check",
@@ -1996,7 +1996,7 @@
               "type": "callout",
               "tone": "example",
               "title": "A trigger fires",
-              "text": "On day 12 the supplier has not confirmed dispatch. The Facilities Coordinator, who owns R1, calls the supplier and learns that a component has run short. She tells the PM the same day. The contingency plan is to confirm the second quote, and the PM asks the sponsor to approve a part payment for air freight of the missing item, CU 22,000, from contingency, since it is above the PM's R20 000 limit. Because the trigger fired early, the PM could choose between options instead of apologising to the sponsor."
+              "text": "On day 12 the supplier has not confirmed dispatch. The Facilities Coordinator, who owns R1, calls the supplier and learns that a component has run short. She tells the PM the same day. The contingency plan is to confirm the second quote, and the PM asks the sponsor to approve a part payment for air freight of the missing item, CU 22,000, from contingency, since it is above the PM's CU 20 000 limit. Because the trigger fired early, the PM could choose between options instead of apologising to the sponsor."
             },
             {
               "type": "h",
@@ -2357,7 +2357,7 @@
             {
               "type": "code",
               "label": "Template: decision log",
-              "text": "DECISION LOG\nNo.   Date   Decision                                Made by       Reason / options considered                 Effect on plan\nD-01  d12    Part payment for air freight, CU 22,000   Sponsor       Avoid 2 week delay; above PM limit of R20 000   Contingency now R128 000\nD-02  d18    Ramp added at public counter (CR-001)   Sponsor       Accessibility; R38 000 from contingency     Shelving start +3 days; contingency now R90 000"
+              "text": "DECISION LOG\nNo.   Date   Decision                                Made by       Reason / options considered                 Effect on plan\nD-01  d12    Part payment for air freight, CU 22,000   Sponsor       Avoid 2 week delay; above PM limit of CU 20 000   Contingency now CU 128 000\nD-02  d18    Ramp added at public counter (CR-001)   Sponsor       Accessibility; CU 38 000 from contingency     Shelving start +3 days; contingency now CU 90 000"
             },
             {
               "type": "h",
@@ -2408,7 +2408,7 @@
                 "Schedule final FINAL new",
                 "RO-RELOC_Schedule_v1.2_2026-03-14.xlsx",
                 "Schedule (2)",
-                "latest schedule from Thabo"
+                "latest schedule from Jordan"
               ],
               "correct": [
                 1
@@ -2500,7 +2500,7 @@
               ],
               "rows": [
                 [
-                  "Director of Corporate Services (sponsor)",
+                  "Executive Sponsor (sponsor)",
                   "High",
                   "High",
                   "Progress, decisions, early warning",
@@ -2709,7 +2709,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked example: the shelving contract",
-              "text": "The shelving work package has a BAC of R620 000. Halfway through the contract period, the baseline says 60% of the work should be done, so PV = 0.60 x 620 000 = R372 000. Inspection shows 50% is finished, so EV = 0.50 x 620 000 = R310 000. The supplier has invoiced R341 000, so AC = R341 000."
+              "text": "The shelving work package has a BAC of CU 620 000. Halfway through the contract period, the baseline says 60% of the work should be done, so PV = 0.60 x 620 000 = CU 372 000. Inspection shows 50% is finished, so EV = 0.50 x 620 000 = CU 310 000. The supplier has invoiced CU 341 000, so AC = CU 341 000."
             },
             {
               "type": "table",
@@ -2724,13 +2724,13 @@
                 [
                   "Cost variance",
                   "310 000 - 341 000",
-                  "-R31 000",
+                  "-CU 31 000",
                   "Over budget for the work done"
                 ],
                 [
                   "Schedule variance",
                   "310 000 - 372 000",
-                  "-R62 000",
+                  "-CU 62 000",
                   "Behind schedule, in value terms"
                 ],
                 [
@@ -2748,20 +2748,20 @@
                 [
                   "EAC",
                   "620 000 / 0.909",
-                  "R682 000",
+                  "CU 682 000",
                   "Forecast final cost if the trend continues"
                 ],
                 [
                   "Variance at completion",
                   "620 000 - 682 000",
-                  "-R62 000",
+                  "-CU 62 000",
                   "Expected overrun on this package"
                 ]
               ]
             },
             {
               "type": "p",
-              "text": "The EAC check: BAC x AC / EV = 620 000 x 341 000 / 310 000 = R682 000, since 620 000 / 310 000 = 2. The expected overrun is R62 000, which is just over two thirds of the R90 000 contingency left after the air freight and the ramp, so this deserves attention in the progress report."
+              "text": "The EAC check: BAC x AC / EV = 620 000 x 341 000 / 310 000 = CU 682 000, since 620 000 / 310 000 = 2. The expected overrun is CU 62 000, which is just over two thirds of the CU 90 000 contingency left after the air freight and the ramp, so this deserves attention in the progress report."
             },
             {
               "type": "callout",
@@ -2786,7 +2786,7 @@
               "type": "check",
               "id": "m07-l03-c1",
               "kind": "single",
-              "prompt": "A work package has BAC R200 000. At a review, PV is R100 000, EV is R80 000 and AC is R100 000. What is the SPI?",
+              "prompt": "A work package has BAC CU 200 000. At a review, PV is CU 100 000, EV is CU 80 000 and AC is CU 100 000. What is the SPI?",
               "options": [
                 "0.80",
                 "1.25",
@@ -2802,7 +2802,7 @@
               "type": "check",
               "id": "m07-l03-c2",
               "kind": "single",
-              "prompt": "A project has earned value (EV) of R90,000 and actual cost (AC) of R100,000. What does a cost performance index below one indicate?",
+              "prompt": "A project has earned value (EV) of CU 90,000 and actual cost (AC) of CU 100,000. What does a cost performance index below one indicate?",
               "options": [
                 "The project is ahead of schedule",
                 "The project has no remaining scope",
@@ -2914,8 +2914,8 @@
                 [
                   "Total cost",
                   "CU 1,850,000",
-                  "R1 791 000",
-                  "R59 000 under; contingency R150 000, R91 000 used"
+                  "CU 1 791 000",
+                  "CU 59 000 under; contingency CU 150 000, CU 91 000 used"
                 ]
               ]
             },
@@ -2923,7 +2923,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Explaining the variances",
-              "text": "Shelving finished at R682 000 against R620 000, including CU 22,000 for air freight, matching the earned value forecast made mid-project. The ramp added R38 000 by approved change request. Other lines netted out at R9 000 under budget. The report states these causes plainly and notes that the early warning from the earned value calculation allowed the sponsor to agree the overrun before it happened."
+              "text": "Shelving finished at CU 682 000 against CU 620 000, including CU 22,000 for air freight, matching the earned value forecast made mid-project. The ramp added CU 38 000 by approved change request. Other lines netted out at CU 9 000 under budget. The report states these causes plainly and notes that the early warning from the earned value calculation allowed the sponsor to agree the overrun before it happened."
             },
             {
               "type": "callout",
@@ -3034,7 +3034,7 @@
             },
             {
               "type": "p",
-              "text": "Hillview Primary School, a fictional school, refurbishes its hall for R2 400 000 over 16 weeks, to be ready before the first event of the new term. The project starts from a supplier quote and a verbal brief. By week 7 the schedule is a spreadsheet nobody trusts, the principal has verbally added stage lighting, a kitchenette and a new sound system, the electrician cannot book the electrical certificate of compliance inspection, and an earned value check shows an SPI of about 0.70."
+              "text": "Hillview Primary School, a fictional school, refurbishes its hall for CU 2 400 000 over 16 weeks, to be ready before the first event of the new term. The project starts from a supplier quote and a verbal brief. By week 7 the schedule is a spreadsheet nobody trusts, the principal has verbally added stage lighting, a kitchenette and a new sound system, the electrician cannot book the electrical certificate of compliance inspection, and an earned value check shows an SPI of about 0.70."
             },
             {
               "type": "table",
@@ -3064,7 +3064,7 @@
             },
             {
               "type": "p",
-              "text": "The governing body chose to defer the kitchenette and the sound system to a second phase, keep the stage lighting, and add a second crew for painting and flooring in parallel, funded from contingency and a R96 000 top-up. The hall reopened six days after the original date but before the first event, at R2 496 000 in total. The recovery worked because the PM stopped, told the truth, gave the sponsor options and re-baselined through approved change control, instead of working harder inside a plan nobody believed."
+              "text": "The governing body chose to defer the kitchenette and the sound system to a second phase, keep the stage lighting, and add a second crew for painting and flooring in parallel, funded from contingency and a CU 96 000 top-up. The hall reopened six days after the original date but before the first event, at CU 2 496 000 in total. The recovery worked because the PM stopped, told the truth, gave the sponsor options and re-baselined through approved change control, instead of working harder inside a plan nobody believed."
             },
             {
               "type": "check",
@@ -3148,7 +3148,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Case 2: Kopano Digital and the unlimited website",
-              "text": "A fictional small agency agrees to build a website for R85 000, with a one-page agreement. The client adds a booking page, a members area and three languages through WhatsApp messages. No change requests are written. Seven weeks later the agency has spent R104 000 of effort and the client believes everything was included. A scope statement with exclusions, a change process and a decision log would have turned each request into a priced choice."
+              "text": "A fictional small agency agrees to build a website for CU 85 000, with a one-page agreement. The client adds a booking page, a members area and three languages through WhatsApp messages. No change requests are written. Seven weeks later the agency has spent CU 104 000 of effort and the client believes everything was included. A scope statement with exclusions, a change process and a decision log would have turned each request into a priced choice."
             },
             {
               "type": "callout",
@@ -3179,10 +3179,10 @@
               "type": "check",
               "id": "m08-l03-c1",
               "kind": "single",
-              "prompt": "While reviewing your portfolio you find that the charter says the budget is CU 1,850,000, but the budget baseline totals R1 790 000 with no contingency line. What should you do?",
+              "prompt": "While reviewing your portfolio you find that the charter says the budget is CU 1,850,000, but the budget baseline totals CU 1 790 000 with no contingency line. What should you do?",
               "options": [
                 "Leave it, since the difference is small",
-                "Change the charter to R1 790 000 without telling anyone",
+                "Change the charter to CU 1 790 000 without telling anyone",
                 "Reconcile the two at the source, add the contingency line or correct the amount, and update the version numbers",
                 "Delete the budget from one of the documents"
               ],
