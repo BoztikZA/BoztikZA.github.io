@@ -2862,6 +2862,12 @@
       "provider": "Google for Education",
       "url": "https://applieddigitalskills.withgoogle.com/",
       "description": "Practical project-based lessons that help learners apply digital tools to everyday tasks."
+    },
+    {
+      "title": "Guidance for generative AI in education and research",
+      "provider": "UNESCO",
+      "url": "https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research",
+      "description": "A human-centred guide to privacy, age-appropriate use, ethical validation and responsible adoption of generative AI in learning and research."
     }
   ]
 }
