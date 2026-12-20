@@ -438,6 +438,24 @@ for (const slug of slugs) {
     });
   }
 
+  if (slug === "small-business-entrepreneurship") {
+    await test("exam: every Small Business Entrepreneurship explanation is distinct and teaches a business-specific decision", () => {
+      const explanations = questions.map((q) => norm(q.explain));
+      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
+      const allText = norm(questions.map((q) => q.prompt + " " + q.options.join(" ") + " " + q.explain).join(" "));
+      for (const term of ["cash flow", "contribution", "supplier", "customer", "business model", "break-even", "working capital", "value proposition", "launch"]) {
+        assert.ok(allText.includes(norm(term)), `Small Business exam must assess the course's business concepts: ${term}`);
+      }
+      const generic = [
+        "define the intended outcome and test decisions against evidence",
+        "the problem, audience, constraints and evidence still needed",
+        "compare the output with the original objective and relevant evidence",
+        "return to the brief, define acceptance criteria"
+      ];
+      for (const phrase of generic) assert.ok(!allText.includes(norm(phrase)), `generic assessment template remains: ${phrase}`);
+    });
+  }
+
   await test("exam: each question is well-formed and unambiguous in shape", () => {
     for (const q of questions) {
       assert.ok(["single", "scenario", "multi", "truefalse"].includes(q.kind), `${q.id}: bad kind`);
