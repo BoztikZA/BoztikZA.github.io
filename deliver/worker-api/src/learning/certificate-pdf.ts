@@ -167,7 +167,7 @@ export async function renderCertificatePdf(c: CertificateData): Promise<Uint8Arr
   });
 
   // Identity row: ID + verification (left), seal (centre), issuer (right)
-  const idY = rowTop - 70;
+  const idY = rowTop - 50; // reclaim vertical space while keeping a clear gap below the score row
   const leftX = 70;
   drawSpacedLeft(page, "CERTIFICATE ID", leftX, idY, sansBold, 6.4, 1.6, MUTED);
   page.drawText(c.certificateId, { x: leftX, y: idY - 14, size: 12.5, font: sansBold, color: INK });
@@ -183,14 +183,14 @@ export async function renderCertificatePdf(c: CertificateData): Promise<Uint8Arr
   page.drawText("www.boztik.com/learning", { x: rightX - sans.widthOfTextAtSize("www.boztik.com/learning", 8.6), y: idY - 32, size: 8.6, font: sans, color: MUTED });
 
   // Disclaimer (verbatim global text)
-  const dTop = idY - 78;
+  const dTop = idY - 64; // keep the disclaimer below the verification URL
   page.drawLine({ start: { x: 70, y: dTop + 10 }, end: { x: W - 70, y: dTop + 10 }, thickness: 0.4, color: NEON_DEEP });
   let y = dTop;
-  const dSize = 7.2, dLead = 9.2, dWidth = W - 140;
+  const dSize = 6.5, dLead = 7.6, dWidth = W - 140;
   GLOBAL_DISCLAIMER.forEach((para, i) => {
     const font = i === GLOBAL_DISCLAIMER.length - 1 ? serifItalic : serif;
     for (const line of wrap(para, font, dSize, dWidth)) { page.drawText(line, { x: 70, y, size: dSize, font, color: MUTED }); y -= dLead; }
-    y -= 2.2;
+    y -= 1.2;
   });
   if (y < 30) throw new Error("certificate layout overflow"); // guards against future copy/layout drift
 
