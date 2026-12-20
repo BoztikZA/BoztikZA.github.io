@@ -692,17 +692,17 @@ export const questions: ExamQuestion[] = [
     "id": "dm-44",
     "module": "m06",
     "kind": "single",
-    "prompt": "R1,800 is spread evenly across the last four weeks (28 days) of a campaign. About how much is that per day?",
+    "prompt": "CU 1,800 is spread evenly across the last four weeks (28 days) of a campaign. About how much is that per day?",
     "options": [
-      "About R450",
-      "About R129",
-      "About R45",
-      "About R64"
+      "About CU 450",
+      "About CU 129",
+      "About CU 45",
+      "About CU 64"
     ],
     "correct": [
       3
     ],
-    "explain": "R1,800 divided by 28 days is about R64.29 per day. R450 is the weekly amount, which is R1,800 divided by 4."
+    "explain": "CU 1,800 divided by 28 days is about CU 64.29 per day. CU 450 is the weekly amount, which is CU 1,800 divided by 4."
   },
   {
     "id": "dm-45",
@@ -804,23 +804,23 @@ export const questions: ExamQuestion[] = [
     "id": "dm-51",
     "module": "m07",
     "kind": "single",
-    "prompt": "A campaign spent R3,600 and produced 18 paid orders. What is the cost per acquisition?",
+    "prompt": "A campaign spent CU 3,600 and produced 18 paid orders. What is the cost per acquisition?",
     "options": [
-      "R200",
-      "R20",
-      "R2,000",
-      "R64,800"
+      "CU 200",
+      "CU 20",
+      "CU 2,000",
+      "CU 64,800"
     ],
     "correct": [
       0
     ],
-    "explain": "CPA is spend divided by orders: R3,600 divided by 18 equals R200 per order."
+    "explain": "CPA is spend divided by orders: CU 3,600 divided by 18 equals CU 200 per order."
   },
   {
     "id": "dm-52",
     "module": "m07",
     "kind": "single",
-    "prompt": "A campaign earned R9,000 in revenue from R2,000 of ad spend. What is the ROAS?",
+    "prompt": "A campaign earned CU 9,000 in revenue from CU 2,000 of ad spend. What is the ROAS?",
     "options": [
       "0.22",
       "7,000",
@@ -830,7 +830,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       2
     ],
-    "explain": "ROAS is revenue divided by ad spend: R9,000 divided by R2,000 equals 4.5, or R4.50 of revenue per R1 spent."
+    "explain": "ROAS is revenue divided by ad spend: CU 9,000 divided by CU 2,000 equals 4.5, or R4.50 of revenue per CU 1 spent."
   },
   {
     "id": "dm-53",
@@ -868,17 +868,17 @@ export const questions: ExamQuestion[] = [
     "id": "dm-55",
     "module": "m07",
     "kind": "scenario",
-    "prompt": "A campaign spends R1,000 and earns R3,000 in revenue. Costs of ingredients, packaging and delivery take 70 percent of revenue, leaving 30 percent as gross profit. What is the position after ad spend?",
+    "prompt": "A campaign spends CU 1,000 and earns CU 3,000 in revenue. Costs of ingredients, packaging and delivery take 70 percent of revenue, leaving 30 percent as gross profit. What is the position after ad spend?",
     "options": [
-      "A profit of R2,000",
-      "A profit of R900",
-      "A loss of R100",
+      "A profit of CU 2,000",
+      "A profit of CU 900",
+      "A loss of CU 100",
       "Exactly break-even"
     ],
     "correct": [
       2
     ],
-    "explain": "ROAS is 3.0, but gross profit is 30 percent of R3,000, which is R900. Subtracting R1,000 of ad spend leaves a loss of R100. ROAS alone hides this."
+    "explain": "ROAS is 3.0, but gross profit is 30 percent of CU 3,000, which is CU 900. Subtracting CU 1,000 of ad spend leaves a loss of CU 100. ROAS alone hides this."
   },
   {
     "id": "dm-56",
