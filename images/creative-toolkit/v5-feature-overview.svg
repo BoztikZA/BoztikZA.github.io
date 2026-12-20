@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">Boztik Creative Toolkit V5.0.0 feature overview</title>
+<desc id="desc">A hand-designed dark and neon-green product illustration showing image comparison, image quality indicators, website design analysis, colour contrast and page inspection tools.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111713"/><stop offset="1" stop-color="#070a08"/></linearGradient>
+  <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b5ff79"/><stop offset="1" stop-color="#8eff3d"/></linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b241e"/><stop offset="1" stop-color="#121914"/></linearGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#8eff3d" stroke-opacity=".055" stroke-width="1"/></pattern>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+  <style>
+    .eyebrow{font:700 15px Inter,Arial,sans-serif;letter-spacing:3px;fill:#a8f47c}
+    .headline{font:800 49px 'Plus Jakarta Sans',Inter,Arial,sans-serif;fill:#f5f8f4}
+    .sub{font:400 20px Inter,Arial,sans-serif;fill:#b4c0b6}
+    .label{font:700 17px Inter,Arial,sans-serif;fill:#f1f5ef}
+    .small{font:500 13px Inter,Arial,sans-serif;fill:#aebbb0}
+    .micro{font:700 10px Inter,Arial,sans-serif;letter-spacing:1.3px;fill:#9ca99e}
+  </style>
+</defs>
+<rect width="1200" height="760" rx="34" fill="url(#bg)"/>
+<rect width="1200" height="760" rx="34" fill="url(#grid)"/>
+<circle cx="1030" cy="95" r="190" fill="#8eff3d" opacity=".09" filter="url(#glow)"/>
+<circle cx="70" cy="670" r="180" fill="#8eff3d" opacity=".05" filter="url(#glow)"/>
+<image xlink:href="../boztik-mark.png" x="72" y="62" width="58" height="58" preserveAspectRatio="xMidYMid meet"/>
+<text x="148" y="86" class="eyebrow">BOZTIK ORIGINAL</text>
+<text x="148" y="112" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#f5f8f4">CREATIVE TOOLKIT · V5.0.0</text>
+<text x="72" y="207" class="headline">Make visual decisions</text>
+<text x="72" y="264" class="headline">with more confidence.</text>
+<text x="74" y="310" class="sub">A free browser toolkit for images, colour and website design.</text>
+<g transform="translate(72 365)">
+  <rect width="320" height="292" rx="22" fill="url(#panel)" stroke="#344238"/>
+  <text x="24" y="38" class="micro">01 / IMAGE COMPARISON</text>
+  <rect x="24" y="60" width="130" height="112" rx="12" fill="#24372a" stroke="#536b53"/>
+  <rect x="166" y="60" width="130" height="112" rx="12" fill="#24372a" stroke="#536b53"/>
+  <path d="M35 150L70 112L94 132L116 96L144 150Z" fill="#789b70"/>
+  <path d="M177 150L210 105L235 128L263 88L286 150Z" fill="#8eff3d" opacity=".75"/>
+  <path d="M160 70V162" stroke="#8eff3d" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="160" cy="116" r="11" fill="#8eff3d"/><path d="M157 110L163 116L157 122" fill="none" stroke="#142014" stroke-width="2"/>
+  <text x="24" y="211" class="label">Compare two versions</text>
+  <text x="24" y="238" class="small">Side-by-side · slider · pixel differences</text>
+  <text x="24" y="263" class="small">Check edits and exports in context.</text>
+</g>
+<g transform="translate(418 365)">
+  <rect width="320" height="292" rx="22" fill="url(#panel)" stroke="#344238"/>
+  <text x="24" y="38" class="micro">02 / IMAGE QUALITY</text>
+  <rect x="24" y="60" width="272" height="112" rx="12" fill="#0c120e" stroke="#314436"/>
+  <path d="M42 132C62 130 65 90 84 100S108 150 126 122S150 76 169 99S193 144 212 112S239 91 278 105" fill="none" stroke="url(#lime)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M42 151H278" stroke="#425247" stroke-width="1"/>
+  <rect x="42" y="160" width="58" height="5" rx="2.5" fill="#8eff3d"/>
+  <rect x="108" y="160" width="84" height="5" rx="2.5" fill="#526353"/>
+  <rect x="200" y="160" width="78" height="5" rx="2.5" fill="#526353"/>
+  <text x="24" y="211" class="label">Review quality signals</text>
+  <text x="24" y="238" class="small">Sharpness and compression indicators</text>
+  <text x="24" y="263" class="small">Heuristics to guide closer inspection.</text>
+</g>
+<g transform="translate(764 365)">
+  <rect width="364" height="292" rx="22" fill="url(#panel)" stroke="#344238"/>
+  <text x="24" y="38" class="micro">03 / WEBSITE DESIGN ANALYSIS</text>
+  <rect x="24" y="60" width="142" height="112" rx="12" fill="#101712" stroke="#3d5141"/>
+  <rect x="37" y="74" width="116" height="15" rx="4" fill="#8eff3d" opacity=".9"/>
+  <rect x="37" y="98" width="70" height="7" rx="3.5" fill="#9caa9d"/>
+  <rect x="37" y="111" width="101" height="6" rx="3" fill="#506052"/>
+  <rect x="37" y="128" width="48" height="28" rx="5" fill="#2d4931"/>
+  <rect x="92" y="128" width="61" height="28" rx="5" fill="#24362a"/>
+  <g transform="translate(188 70)">
+    <circle cx="43" cy="43" r="37" fill="none" stroke="#35463a" stroke-width="9"/>
+    <path d="M43 6A37 37 0 0 1 78 54" fill="none" stroke="#8eff3d" stroke-width="9" stroke-linecap="round"/>
+    <text x="43" y="48" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="800" fill="#f4f8f3">AA</text>
+    <rect x="99" y="15" width="46" height="7" rx="3.5" fill="#8eff3d"/>
+    <rect x="99" y="31" width="64" height="6" rx="3" fill="#68766a"/>
+    <rect x="99" y="45" width="54" height="6" rx="3" fill="#68766a"/>
+    <rect x="99" y="59" width="38" height="6" rx="3" fill="#68766a"/>
+  </g>
+  <text x="24" y="211" class="label">Inspect the page's visual system</text>
+  <text x="24" y="238" class="small">Colour · contrast · type · spacing</text>
+  <text x="24" y="263" class="small">Understand elements and layout details.</text>
+</g>
+<text x="72" y="710" class="small">Free to use · No Boztik account required · Chrome, Edge and Brave</text>
+<text x="1128" y="710" text-anchor="end" class="eyebrow">BOZTIK.COM</text>
+</svg>
