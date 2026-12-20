@@ -134,6 +134,11 @@ for (const slug of slugs) {
       assert.match(project.criterionEvidence[1], /pricing worksheet.*variable-cost.*contribution.*break-even/i, "pricing criterion evidence must directly inspect the pricing and break-even deliverable");
       assert.match(project.criterionEvidence[2], /cash-flow forecast.*receipts and payments.*low-sales scenario.*operational/i, "cash-flow criterion evidence must inspect timing and operating constraints");
     }
+    if (slug === "project-management-coordination") {
+      assert.match(project.criterionEvidence[1], /work breakdown structure.*three-point.*dependency.*critical-path calculation.*float.*buffer/i, "schedule evidence must inspect estimates, dependency logic and the calculated critical path");
+      assert.match(project.criterionEvidence[4], /planned value \(PV\).*earned value \(EV\).*actual cost \(AC\).*cost variance \(CV\).*schedule variance \(SV\).*CPI.*SPI.*EAC/i, "progress evidence must inspect earned-value calculations and source reconciliation");
+      assert.match(project.criterionEvidence[5], /baseline and actual dates, costs and scope.*schedule and budget variances.*approved changes/i, "closure evidence must compare actual outcomes with the approved baselines");
+    }
     if (slug === "graphic-design-fundamentals") {
       assert.match(project.criterionEvidence[0], /final visual system.*message.*audience needs.*hierarchy/i, "communication evidence must inspect the final design against its message and audience");
       assert.match(project.criterionEvidence[1], /typography, colour, hierarchy and layout specifications.*legibility checks/i, "readability evidence must inspect the actual visual specifications and legibility");
