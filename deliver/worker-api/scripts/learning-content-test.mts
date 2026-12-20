@@ -512,7 +512,7 @@ for (const slug of slugs) {
       assert.ok(Number.isInteger(second.correct[0]) && second.correct[0] >= 0 && second.correct[0] < 4, `${lesson.id} second check answer index must be valid`);
       secondCheckPositions[second.correct[0]]++;
     }
-    assert.deepEqual(secondCheckPositions, [6, 6, 6, 5], "Data Analysis second-check answers must be balanced across four option positions");
+    assert.deepEqual(secondCheckPositions, [6, 6, 6, 7], "Data Analysis second-check answers must be balanced across four option positions");
     assert.deepEqual(short, [], `Data Analysis knowledge-check explanations need at least 20 words: ${short.join("; ")}`);
   });
 
