@@ -461,7 +461,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Worked example: a small design agency",
-              "text": "Thandi runs a four-person agency. Previously, client requests arrived on WhatsApp and email and lived in people's heads. Twice in one month a logo revision was missed. She created a board with the columns Requests, This week, Doing, Waiting for client, Review and Done. Every request is turned into a card with an owner, a date and the client name. The Waiting for client column made a hidden problem visible: six cards were sitting there for more than a week. Her fix was a weekly Friday message to clients with pending items."
+              "text": "Jordan runs a four-person agency. Previously, client requests arrived on WhatsApp and email and lived in people's heads. Twice in one month a logo revision was missed. She created a board with the columns Requests, This week, Doing, Waiting for client, Review and Done. Every request is turned into a card with an owner, a date and the client name. The Waiting for client column made a hidden problem visible: six cards were sitting there for more than a week. Her fix was a weekly Friday message to clients with pending items."
             },
             {
               "type": "h",
@@ -1122,7 +1122,7 @@
                 [
                   "T-014",
                   "Submit VAT return",
-                  "Pieter",
+                  "Morgan",
                   "2026-03-25",
                   "Doing",
                   "0"
@@ -1138,7 +1138,7 @@
                 [
                   "T-016",
                   "Renew vehicle licences",
-                  "Pieter",
+                  "Morgan",
                   "2026-04-10",
                   "Waiting",
                   "4 180"
