@@ -1223,7 +1223,7 @@ await test("Discover source mix: gaming, AI, mobile and OS feeds are categorised
   }
   assert.match(sourceById("mobile-apple")!.publisher, /^Mobile ·/);
   assert.match(sourceById("os-android")!.publisher, /^OS ·/);
-  const imageFeed = '<rss><channel><item><title>iOS update</title><link>https://www.apple.com/newsroom/example/</link><pubDate>${new Date(now).toUTCString()}</pubDate><media:content url="https://www.apple.com/newsroom/images/example.jpg" medium="image"/></item></channel></rss>';
+  const imageFeed = `<rss><channel><item><title>iOS update</title><link>https://www.apple.com/newsroom/example/</link><pubDate>${new Date(now).toUTCString()}</pubDate><media:content url="https://www.apple.com/newsroom/images/example.jpg" medium="image"/></item></channel></rss>`;
   const imageCandidate = parseFeed(imageFeed, sourceById("mobile-apple")!, now)[0]!;
   assert.equal(imageCandidate.imageUrl, "https://www.apple.com/newsroom/images/example.jpg");
   const unsafeImageFeed = imageFeed.replace("https://www.apple.com/newsroom/images/example.jpg", "https://untrusted.example/image.jpg");
