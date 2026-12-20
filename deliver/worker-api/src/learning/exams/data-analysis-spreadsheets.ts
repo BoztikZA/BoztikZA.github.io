@@ -164,7 +164,7 @@ export const questions: ExamQuestion[] = [
     "id": "data-11",
     "module": "m04",
     "kind": "single",
-    "prompt": "Cell C2 contains \" johannesburg \" with a space at each end. Which formula returns the clean text Johannesburg?",
+    "prompt": "Cell C2 contains \" north region \" with a space at each end. Which formula returns the clean text North region?",
     "options": [
       "=TRIM(C2)",
       "=UPPER(C2)",
@@ -223,7 +223,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       2
     ],
-    "explain": "SUMIF takes the range to test, the criterion, then the range to add. Swapping the ranges tests revenue for the word Tea, and COUNTIF counts orders instead of adding revenue. On the clean café data this returns R1,360."
+    "explain": "SUMIF takes the range to test, the criterion, then the range to add. Swapping the ranges tests revenue for the word Tea, and COUNTIF counts orders instead of adding revenue. On the clean café data this returns CU 1,360."
   },
   {
     "id": "data-15",
@@ -245,7 +245,7 @@ export const questions: ExamQuestion[] = [
     "id": "data-16",
     "module": "m06",
     "kind": "single",
-    "prompt": "A PivotTable is built from the cleaned café data with Region in Rows and Count of OrderID in Values. What does the Johannesburg row show?",
+    "prompt": "A PivotTable is built from the cleaned café data with Region in Rows and Count of OrderID in Values. What does the North region row show?",
     "options": [
       "32",
       "2,712",
@@ -255,13 +255,13 @@ export const questions: ExamQuestion[] = [
     "correct": [
       2
     ],
-    "explain": "Count of OrderID gives the number of orders: 35 for Johannesburg. R2,712 is its revenue, and 32 is what an untrimmed COUNTIF returns when stray spaces remain."
+    "explain": "Count of OrderID gives the number of orders: 35 for North region. CU 2,712 is its revenue, and 32 is what an untrimmed COUNTIF returns when stray spaces remain."
   },
   {
     "id": "data-17",
     "module": "m06",
     "kind": "scenario",
-    "prompt": "A manager filters the clean café data to show only Durban. The plain `=SUM(I2:I111)` under the data still shows 8542. Which formula gives the total of the visible rows, and what does it return?",
+    "prompt": "A manager filters the clean café data to show only East region. The plain `=SUM(I2:I111)` under the data still shows 8542. Which formula gives the total of the visible rows, and what does it return?",
     "options": [
       "=SUM(I2:I111), which returns 2555 once the filter is applied",
       "=SUBTOTAL(9,I2:I111), which still returns 8542 because it counts hidden rows",
@@ -271,7 +271,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       3
     ],
-    "explain": "SUM includes hidden rows, whereas SUBTOTAL with the summing option ignores rows hidden by a filter. Durban's revenue is R2,555. COUNT would give a number of orders, not a total."
+    "explain": "SUM includes hidden rows, whereas SUBTOTAL with the summing option ignores rows hidden by a filter. East region's revenue is CU 2,555. COUNT would give a number of orders, not a total."
   },
   {
     "id": "data-18",
@@ -309,7 +309,7 @@ export const questions: ExamQuestion[] = [
     "id": "data-20",
     "module": "m07",
     "kind": "scenario",
-    "prompt": "A manager's column chart of revenue by region starts its value axis at R2,500, so Johannesburg (R2,712) looks nearly three times as tall as Cape Town (R2,579). What is the best fix?",
+    "prompt": "A manager's column chart of revenue by region starts its value axis at CU 2,500, so North region (CU 2,712) looks nearly three times as tall as South region (CU 2,579). What is the best fix?",
     "options": [
       "Make the chart 3D so the difference looks more natural",
       "Replace the columns with a pie of four slices",
@@ -343,7 +343,7 @@ export const questions: ExamQuestion[] = [
     "options": [
       "This report describes how the raw data was received and cleaned.",
       "The café has four branches, and sales were recorded from January to March.",
-      "Gqeberha earned R696 from 12 orders, far below each of the other three branches, which each earned over R2,500.",
+      "West region earned CU 696 from 12 orders, far below each of the other three branches, which each earned over CU 2,500.",
       "Many interesting patterns appear in the data, as the charts below show."
     ],
     "correct": [
@@ -355,7 +355,7 @@ export const questions: ExamQuestion[] = [
     "id": "data-23",
     "module": "m08",
     "kind": "single",
-    "prompt": "An analyst's four region totals add up to R8,542, but her four category totals add up to R8,610. What is the most sensible conclusion?",
+    "prompt": "An analyst's four region totals add up to CU 8,542, but her four category totals add up to CU 8,610. What is the most sensible conclusion?",
     "options": [
       "Different breakdowns often total different amounts, so nothing is wrong",
       "The difference is rounding and can be ignored",
@@ -371,11 +371,11 @@ export const questions: ExamQuestion[] = [
     "id": "data-24",
     "module": "m08",
     "kind": "multi",
-    "prompt": "Select all that apply. Monthly revenue in the cleaned café data was R2,344, R2,904 and R3,294 for January to March, and Cappuccino sold the most units (55). Which statements are fully supported by the data?",
+    "prompt": "Select all that apply. Monthly revenue in the cleaned café data was CU 2,344, CU 2,904 and CU 3,294 for January to March, and Cappuccino sold the most units (55). Which statements are fully supported by the data?",
     "options": [
       "Revenue was higher in each month than in the month before",
       "A promotion in February caused the rise in revenue",
-      "April revenue will exceed R3,294",
+      "April revenue will exceed CU 3,294",
       "Cappuccino sold more units than any other product"
     ],
     "correct": [
@@ -404,17 +404,17 @@ export const questions: ExamQuestion[] = [
     "id": "data-26",
     "module": "m09",
     "kind": "single",
-    "prompt": "A dashboard built on the clean café data has its region selector set to Durban. Which KPI figures should it show for revenue and number of orders?",
+    "prompt": "A dashboard built on the clean café data has its region selector set to East region. Which KPI figures should it show for revenue and number of orders?",
     "options": [
-      "R2,555 and 110",
-      "R2,579 and 33",
-      "R8,542 and 30",
-      "R2,555 and 30"
+      "CU 2,555 and 110",
+      "CU 2,579 and 33",
+      "CU 8,542 and 30",
+      "CU 2,555 and 30"
     ],
     "correct": [
       3
     ],
-    "explain": "Durban's revenue is R2,555 from 30 orders. R2,579 and 33 belong to Cape Town, and mixing Durban's figures with the all-region totals means the selector is not applied to every KPI."
+    "explain": "East region's revenue is CU 2,555 from 30 orders. CU 2,579 and 33 belong to South region, and mixing East region's figures with the all-region totals means the selector is not applied to every KPI."
   },
   {
     "id": "data-27",
@@ -450,9 +450,9 @@ export const questions: ExamQuestion[] = [
     "id": "data-29",
     "module": "m10",
     "kind": "single",
-    "prompt": "On the cleaned practice file, Bakery revenue is R1,338 and total revenue is R8,542. Which gives Bakery's share of total revenue?",
+    "prompt": "On the cleaned practice file, Bakery revenue is CU 1,338 and total revenue is CU 8,542. Which gives Bakery's share of total revenue?",
     "options": [
-      "1,338 / 110, about R12.16",
+      "1,338 / 110, about CU 12.16",
       "1,338 / 9,152, about 14.6%",
       "1,338 / 8,542, about 15.7%",
       "23 / 110, about 20.9%"
@@ -460,7 +460,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       2
     ],
-    "explain": "A revenue share divides the category's revenue by total revenue from the cleaned data. Using the inflated total of R9,152 or an order count answers a different question."
+    "explain": "A revenue share divides the category's revenue by total revenue from the cleaned data. Using the inflated total of CU 9,152 or an order count answers a different question."
   },
   {
     "id": "data-30",
