@@ -208,14 +208,14 @@
             {
               "type": "exercise",
               "title": "Spot the AI in your day",
-              "intro": "You do not need an AI tool for this one. You are training your eye.",
+              "intro": "You do not need an AI tool for this exercise. You are learning to recognise where software predicts, sorts, recommends or generates information.",
               "tasks": [
-                "List five places in a normal day where software predicts, sorts, recommends or generates something for you. Use the examples above as a starting point.",
-                "For each, write one line on what it learned from (for example, past spam reports or your own viewing history).",
-                "Pick one task from your own work or study that is mostly language, such as emails, reports or notes. Write down roughly how long it takes you each week.",
-                "If you have a free chat assistant, ask it: 'Explain in three sentences what you can and cannot do.' Read the answer critically."
+                "List five examples from everyday software, such as spam filtering, route suggestions, product recommendations, speech-to-text or generated summaries.",
+                "For each example, write one line about the information it may use, such as past user choices, labelled examples or the current input. Mark anything you are unsure about.",
+                "Pick one language-heavy task from your work or study, such as email, reports or notes, and estimate how long it takes each week.",
+                "If you have access to an AI chat assistant, ask it to explain in three sentences what it can and cannot do. Check the answer against the tool's own documentation; if you do not have access, write three questions you would ask before relying on one."
               ],
-              "reflection": "Which of your five examples would you be uncomfortable seeing get things wrong, and why? That discomfort tells you where checking matters most."
+              "reflection": "Which example would be easiest to mistake for human understanding, and what limitation should a user keep in mind?"
             },
             {
               "type": "check",
@@ -568,14 +568,14 @@
             {
               "type": "exercise",
               "title": "Catch it out, safely",
-              "intro": "Practise checking on something low-stakes where you already know the truth.",
+              "intro": "Practise checking an AI answer on a low-stakes topic where you already know enough to assess the claims. Do not use personal, confidential or safety-critical information.",
               "tasks": [
-                "Ask a chat assistant a question about a local topic you know well, such as the history of your suburb, a school, or a nearby business.",
-                "Mark each claim as correct, wrong, or unverifiable. Note whether the tone changed between correct and wrong claims.",
-                "Now paste in a short paragraph of true facts and ask it to answer from only that text. Compare the accuracy.",
-                "No AI tool? Take any answer you have previously received from an assistant and fact-check three claims in it using official websites or a library book."
+                "Ask a chat assistant a question about a familiar topic, such as a hobby, a well-known place, a public service or a subject you have studied.",
+                "Break the answer into individual claims and mark each as correct, wrong or unverifiable; record the source used for each check.",
+                "Paste a short paragraph of verified facts and ask the assistant to answer using only that text. Compare its answer with the source paragraph and note any additions or omissions.",
+                "If you do not have an AI tool, fact-check three claims from a previously received AI answer or a public online summary using reliable sources."
               ],
-              "reflection": "Did the confident tone ever drop when it was wrong? What does that tell you about using tone as a guide to truth?"
+              "reflection": "Which type of claim was hardest to verify, and what does that tell you about where to be most careful?"
             },
             {
               "type": "check",
@@ -814,14 +814,14 @@
             {
               "type": "exercise",
               "title": "Green, amber or red?",
-              "intro": "This works on paper, and also with an assistant if you want a second opinion.",
+              "intro": "Classify common tasks by the level of AI risk. Work on paper if you prefer; the exercise does not require an AI tool.",
               "tasks": [
-                "Sort these into green (fine to use AI), amber (use AI but check carefully) or red (do not use, or only with removal of private details): a draft thank-you note to a client; a summary of a public news article; a reply that includes a customer's ID number; an answer to your own assessed assignment; a spreadsheet formula; a performance review for a staff member; the exact VAT on an invoice.",
-                "Write one sentence of reasoning next to each choice.",
-                "Add two tasks from your own week and sort them as well.",
-                "If you used an assistant, compare its suggestions with yours. Where did you disagree, and who had the better argument?"
+                "Sort these tasks into green (generally suitable), amber (use only with safeguards and careful review) or red (do not use, or only after removing sensitive information): drafting a thank-you note; summarising a public article; processing a customer identifier; completing an assessed assignment; suggesting a spreadsheet formula; drafting a staff performance review; calculating a percentage-based tax or fee when the applicable rate has been supplied.",
+                "Write one sentence of reasoning beside each choice, naming the main risk or safeguard.",
+                "Add two tasks from your own week and classify them using the same criteria.",
+                "If you used an assistant for a second opinion, compare its suggestions with yours and record one disagreement and the evidence that resolved it."
               ],
-              "reflection": "What question from the four above did you find yourself asking most often?"
+              "reflection": "Which task changed category when you considered the data involved or the consequences of an error?"
             },
             {
               "type": "check",
@@ -1403,14 +1403,14 @@
             {
               "type": "exercise",
               "title": "Audit an AI paragraph",
-              "intro": "Practise checking without needing to trust anything.",
+              "intro": "Practise verifying an AI-generated or online paragraph without assuming that confident wording means it is accurate. Use a low-stakes topic.",
               "tasks": [
-                "Ask a chat assistant for a 150-word paragraph on a topic you are interested in, including at least five specific facts or figures. If you have no AI tool, take a paragraph from any online summary or a social media post instead.",
-                "Underline every checkable claim. Number them.",
-                "Find a trustworthy source for each claim and write beside it: confirmed, wrong, or could not find.",
-                "Rewrite the paragraph keeping only what you confirmed. Add the sources you used."
+                "Ask an AI assistant for a paragraph of about 150 words containing at least five specific facts or figures. If you have no AI tool, use a paragraph from a public online summary instead.",
+                "Break the paragraph into checkable claims and list each claim in a verification table.",
+                "Find a reliable source for each claim and record the source title, date where available, and whether the claim is confirmed, incorrect or not verified.",
+                "Rewrite the paragraph using only confirmed claims, add source notes and retain a copy of the original so the changes can be reviewed."
               ],
-              "reflection": "How many claims survived? Which kind of claim was hardest to verify, and what does that tell you about where to be most careful?"
+              "reflection": "How many claims survived verification, and which source was most useful for resolving uncertainty?"
             },
             {
               "type": "check",
@@ -1732,14 +1732,14 @@
             {
               "type": "exercise",
               "title": "Tidy a real mess",
-              "intro": "Use your own notes, or the sample above if you want a safe example.",
+              "intro": "Turn rough notes into a reliable record of decisions and follow-up actions. Use notes you own or the fictional sample from this course; remove names and confidential details.",
               "tasks": [
-                "Take a page of rough notes from a recent meeting, class or phone call. Remove names, numbers and anything private.",
-                "Write a prompt that asks for decisions, actions with owner and due date, and open questions, and tells the assistant to write 'not stated' for gaps.",
-                "Run it, then compare the result with your original line by line. Mark anything the assistant changed or invented.",
-                "No AI tool? Do the restructuring by hand using the three headings above, and time yourself."
+                "Select a page of rough meeting, class or call notes and remove names, contact details, account numbers and anything private.",
+                "Write a prompt that requests three sections: Decisions; Actions (with owner and due date); and Open questions. Instruct the assistant to write 'not stated' when the source does not provide a detail.",
+                "Run the prompt, then compare the result with the original line by line. Mark every changed fact, missing action or invented detail.",
+                "If you do not have an AI tool, restructure the notes by hand under the same three headings and record how long the task takes."
               ],
-              "reflection": "Which part of the structured version would you have missed if you had only skimmed it?"
+              "reflection": "Which decision or action would have been missed if you had only skimmed the structured version?"
             },
             {
               "type": "check",
@@ -2177,14 +2177,14 @@
             {
               "type": "exercise",
               "title": "Your business starter kit",
-              "intro": "Use your own business, a side-hustle, or one you would like to start.",
+              "intro": "Build a starter kit for a real or fictional small business. Use fictional or public information only; do not enter customer records or confidential business data into an unapproved tool.",
               "tasks": [
-                "Write a facts-and-voice sheet of about 100 words: what you sell, prices, hours, policies, and three rules about what must never be claimed.",
-                "Pick one customer message you often receive. Write a prompt that uses your sheet and asks for a reply, then check the draft against your facts.",
-                "Choose one routine job and write it as a procedure draft, using the four steps above.",
-                "No AI tool? Write the sheet and the procedure by hand, and write the reply yourself in two versions, one short and one warmer."
+                "Write a facts-and-voice sheet of about 100 words covering the offer, prices or price range, service hours, policies and three claims that must never be made without evidence.",
+                "Choose a common customer question and draft a prompt that uses the facts sheet to produce a reply. Check every statement against the sheet and mark anything that needs human confirmation.",
+                "Choose one routine task and write a procedure with its trigger, required inputs, numbered steps, exception path and expected output.",
+                "If you do not have an AI tool, write the reply yourself in two versions—brief and warmer—and prepare the same procedure without automation."
               ],
-              "reflection": "Which line in your facts sheet prevented the most potential mistakes?"
+              "reflection": "Which rule in your facts sheet prevented the greatest risk of an inaccurate or misleading response?"
             },
             {
               "type": "check",
@@ -2876,15 +2876,15 @@
             {
               "type": "exercise",
               "title": "Write your policy",
-              "intro": "Fill in the template for your own situation. Keep it to one page.",
+              "intro": "Write a one-page AI-use policy for your own work or study. It should be practical enough to consult before starting a task.",
               "tasks": [
-                "Complete all five lines using real examples from your own work or study.",
-                "Find your school's or employer's rule on AI, or write down who you could ask.",
-                "Add one line about image or voice content if you create it.",
-                "Put the finished policy somewhere you will see it, such as the first page of your notes app or a card on your desk.",
-                "Offline option: write it by hand and stick it above your workspace."
+                "Write a permitted-use rule with two examples of low-risk tasks.",
+                "Write a prohibited-data rule naming the types of personal, confidential or restricted information that must not be entered into unapproved tools.",
+                "Write a verification rule explaining how facts, calculations, sources and generated media will be checked before use.",
+                "Write a disclosure and attribution rule for situations where a school, employer, client or publisher requires it.",
+                "Write an escalation rule naming who you would ask when the policy, permission or risk is unclear; then save the policy where you can find it."
               ],
-              "reflection": "Which line in your policy will be hardest to keep when you are tired and under deadline, and what small habit would support it?"
+              "reflection": "Which rule will be hardest to follow under time pressure, and what reminder or workflow step would help?"
             },
             {
               "type": "check",

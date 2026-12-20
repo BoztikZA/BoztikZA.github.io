@@ -339,13 +339,13 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: weekly work schedule and prioritisation framework",
-              "intro": "This is your first component of the final project. You will produce two items: a one-week schedule and a short set of priority rules.",
+              "intro": "Build a one-week schedule and priority rules for your final project.",
               "tasks": [
-                "List 10 to 15 real tasks you expect in the coming week, with deadlines where they exist.",
-                "Score each task for deadline, impact and people waiting, and sort the list.",
-                "Draw a Monday to Friday schedule with fixed items, two focus blocks, daily admin slots and a quarter of the time left as buffer.",
-                "Write four to five priority rules in your own words, in the style of the template above, and note one outage plan.",
-                "Save both as one document called Weekly schedule and priority rules."
+                "List 10 to 15 tasks expected next week, with deadlines and estimated effort.",
+                "Score each task for deadline, impact and people waiting; write the scoring scale and sort the list by priority.",
+                "Draw a Monday-to-Friday schedule with fixed commitments, two focus blocks, admin time and a realistic buffer. State your working hours.",
+                "Write four or five priority rules in your own words, and add a fallback plan for an interruption such as an internet outage or an urgent request.",
+                "Save both items in one clearly named document and check that every high-priority task appears in the schedule or has a recorded reason for exclusion."
               ],
               "reflection": "Which task did the scoring move in a direction you did not expect, and what does that tell you about how you normally decide?"
             },
@@ -615,15 +615,15 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: build your project task board",
-              "intro": "Create the board that will run your final project. Use any tool you can access, or a table on paper with five columns.",
+              "intro": "Create the task board that will run your final project. Use any tool you can access, or a table on paper with five columns.",
               "tasks": [
-                "Write a one-sentence goal for your project, with a finish date.",
+                "Write a one-sentence project goal with a target finish date.",
                 "Create columns for To do, Doing, Waiting, Review and Done.",
-                "Add at least 12 tasks covering the deliverables of this course, each with a verb, an owner (use yourself or roles) and a date.",
-                "Add the card template above to your three most important tasks.",
-                "Set two rules for the board, such as a limit on Doing and a weekly review time, and write them at the top."
+                "Add at least 12 tasks covering the project deliverables. Each card must contain an action verb, one owner or responsible role, a due date and a definition of done.",
+                "Apply the same card fields to the three highest-priority tasks and make any dependency or blocker visible.",
+                "Set two operating rules, such as a limit on work in progress and a weekly review time, and write them at the top of the board."
               ],
-              "reflection": "After building the board, which of your tasks turned out to be too vague to write as a card, and how did you split it?"
+              "reflection": "After building the board, which task was too vague to become an actionable card, and how did you split it?"
             },
             {
               "type": "check",
@@ -1524,14 +1524,15 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: team communication agreement and meeting template",
-              "intro": "Write the communication rules for the team that will run your final project, even if the team is just you and your supervisor.",
+              "intro": "Write the communication rules for the team that will run your final project, even if the team is just you and a supervisor. Produce a one-page agreement and a reusable meeting-notes template.",
               "tasks": [
-                "Adapt the team communication agreement above to your workplace, including response times and an outage plan.",
-                "Write your own meeting notes template, with a field for owners and deadlines.",
-                "Rewrite one real email you have sent recently so that the request and deadline appear in the first two lines.",
-                "Add three communication-related tasks to your project board."
+                "Define the channels used for routine updates, urgent issues and formal decisions; state what information must not be shared in an open channel.",
+                "Set realistic response-time expectations, working-hour boundaries and a fallback process for an internet or service outage.",
+                "Write a meeting-notes template with purpose, attendees, decisions, actions, owners, due dates and open questions.",
+                "Rewrite one fictional or redacted workplace email so that the request and deadline appear in the first two lines.",
+                "Add three communication-related tasks to your project board and identify who owns each."
               ],
-              "reflection": "Which of your present communication habits creates the most rework for others, and which rule in your agreement would change it?"
+              "reflection": "Which communication habit creates the most rework for others, and which rule in your agreement would change it?"
             },
             {
               "type": "check",
@@ -2164,13 +2165,13 @@
             {
               "type": "exercise",
               "title": "Project checkpoint: progress tracking report",
-              "intro": "Produce a progress report for your project using the template above and the figures from your own board.",
+              "intro": "Produce a progress report for your project using the current task board. If no shared workspace is available, use a local document or spreadsheet and label it as a working copy.",
               "tasks": [
-                "Count tasks planned, done, in progress, overdue and blocked on your project board as it stands today.",
-                "Calculate completion rate and average cycle time, showing the arithmetic in your notes.",
-                "Choose an overall status and write the one-sentence reason.",
-                "Complete the one-page template, ending with the decision or help you need.",
-                "Save it in the shared location using your file naming convention."
+                "Count tasks planned, done, in progress, overdue and blocked on your board as of a stated reporting date.",
+                "Calculate completion rate and average cycle time; show the formula, date range and task population used.",
+                "Choose an overall status and write a one-sentence reason tied to the thresholds you defined.",
+                "Complete a one-page report with reporting date, summary, key measures, blockers, risks, decisions needed and next actions.",
+                "Save the report with a version and date, then reconcile its task counts with the board."
               ],
               "reflection": "Which number in your report would a manager most likely question, and how could you show where it came from?"
             },
@@ -2538,14 +2539,14 @@
             {
               "type": "exercise",
               "title": "Final review: present and refine your system",
-              "intro": "Prepare to explain your system to a supervisor or colleague as if asking for their approval.",
+              "intro": "Prepare to explain your completed productivity system to a supervisor, colleague or independent reviewer as if asking for approval.",
               "tasks": [
-                "Write a five-minute walk-through that covers each of the five deliverables and how they connect.",
-                "Choose one of the four case studies and list which three methods from the course you would apply first, with reasons.",
-                "Write a maintenance plan using the rhythm above, adapted to your own workload.",
-                "Ask a colleague or supervisor to open one component without your help and tell you what confused them, then fix that part."
+                "Write a five-minute walk-through covering all eight components: weekly schedule, priority rules, task board, workspace map, shared-document workflow, communication agreement, AI-use register and progress report.",
+                "Choose one of the course case studies and list three methods you would apply first, with a reason and expected result for each.",
+                "Write a maintenance plan that states the review frequency, owner, checks and action to take when the system falls out of date.",
+                "Ask another person to open one component without your help, record what confused them and revise that component."
               ],
-              "reflection": "What is the first sign that tells you your system is decaying, and which habit will catch it?"
+              "reflection": "What is the first sign that tells you your system is decaying, and which repeatable check will catch it?"
             },
             {
               "type": "check",
