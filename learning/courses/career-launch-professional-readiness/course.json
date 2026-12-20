@@ -109,13 +109,13 @@
               "kind": "single",
               "prompt": "A learner enjoys helping people but has only general statements to support this interest. What is the strongest next step?",
               "options": [
-                "Choose a job title based only on the interest",
                 "Collect examples of helping, identify the actions and outcomes, then compare those capabilities with real role requirements",
+                "Choose a job title based only on the interest",
                 "Take several personality quizzes until they agree",
                 "Remove technical skills from the inventory"
               ],
               "correct": [
-                1
+                0
               ],
               "explain": "Examples of actual tasks test whether an interest is supported by transferable capabilities. Comparing them with role requirements turns a preference into a researchable career hypothesis."
             }
@@ -197,12 +197,12 @@
               "prompt": "A learner's weekly study time is cut in half because of a new work shift. What should they do with the career plan?",
               "options": [
                 "Keep every deadline and study late regardless of capacity",
-                "Abandon the target role permanently",
                 "Review the highest-priority gap, reduce or resequence milestones and set a realistic new review date",
+                "Abandon the target role permanently",
                 "Count watching career videos as proof that every milestone is complete"
               ],
               "correct": [
-                2
+                1
               ],
               "explain": "A plan should respond to real constraints without losing its purpose. Reprioritising evidence-producing milestones is more useful than keeping an unrealistic schedule or abandoning the goal."
             }
@@ -383,12 +383,12 @@
               "prompt": "An employer's social page describes a positive culture, but its vacancy gives no detail about supervision or training. What should you do?",
               "options": [
                 "Assume the social posts prove the working conditions",
-                "Treat the missing details as unknown and ask focused questions through a verified recruitment contact",
                 "Reject the role because every detail is not published",
-                "Ask an unrelated employee to share confidential staff records"
+                "Ask an unrelated employee to share confidential staff records",
+                "Treat the missing details as unknown and ask focused questions through a verified recruitment contact"
               ],
               "correct": [
-                1
+                3
               ],
               "explain": "Promotional material is not proof of specific employment conditions. Identify the unanswered points and verify them through an appropriate contact before making a decision."
             }
@@ -481,13 +481,13 @@
               "kind": "single",
               "prompt": "You have no paid work history but completed a substantial college project. How should it appear on an entry-level CV?",
               "options": [
+                "Include it in a projects or education section, describing the brief, your contribution, tools and finished evidence",
                 "Omit it because only paid work counts",
                 "Present it as employment at a company",
-                "Include it in a projects or education section, describing the brief, your contribution, tools and finished evidence",
                 "Claim that a lecturer was your employer"
               ],
               "correct": [
-                2
+                0
               ],
               "explain": "Relevant project work can demonstrate capability when it is clearly labelled. Accurate context, personal contribution and inspectable outputs help employers assess evidence without confusing study with employment."
             }
@@ -756,11 +756,11 @@
               "options": [
                 "Send every document you can find",
                 "Ignore the message until a reminder arrives",
-                "Ask which document is needed, its intended use and the required date before sharing anything sensitive",
-                "Forward the request to the entire organisation"
+                "Forward the request to the entire organisation",
+                "Ask which document is needed, its intended use and the required date before sharing anything sensitive"
               ],
               "correct": [
-                2
+                3
               ],
               "explain": "Clarifying the request reduces rework and helps determine whether the recipient is authorised. The sender's purpose and deadline guide a proportionate, secure response."
             }
@@ -853,13 +853,13 @@
               "kind": "single",
               "prompt": "A portfolio includes a team presentation that you helped design. Which caption best represents your contribution?",
               "options": [
+                "I designed the data visualisation slides and checked their source figures; colleagues developed the remaining sections",
                 "I created the entire presentation",
                 "The team completed this presentation",
-                "I designed the data visualisation slides and checked their source figures; colleagues developed the remaining sections",
                 "This confidential client presentation is shown without permission"
               ],
               "correct": [
-                2
+                0
               ],
               "explain": "A precise contribution statement lets an employer assess your work fairly. It distinguishes individual responsibility from team output and avoids disclosing material without permission."
             }
@@ -1127,12 +1127,12 @@
               "prompt": "At the end of an interview, you have two questions about the role. What is the best approach?",
               "options": [
                 "Ask about information already stated clearly in the advert",
-                "Ask concise questions about priorities, success measures or the next recruitment step",
                 "Ask the interviewer to guarantee that you will be hired",
-                "Ask for confidential details about other candidates"
+                "Ask for confidential details about other candidates",
+                "Ask concise questions about priorities, success measures or the next recruitment step"
               ],
               "correct": [
-                1
+                3
               ],
               "explain": "Relevant questions help clarify expectations and show preparation. Asking about priorities or the next step is professional without requesting promises or private information."
             }
@@ -1225,13 +1225,13 @@
               "kind": "single",
               "prompt": "A task is overdue because another team has not supplied required information. What should your progress update include?",
               "options": [
-                "Say the task is nearly finished",
                 "Name the dependency, its effect on the date, the person responsible for follow-up and the next review point",
+                "Say the task is nearly finished",
                 "Wait until the manager discovers the delay",
                 "Change the completion date without telling anyone"
               ],
               "correct": [
-                1
+                0
               ],
               "explain": "A useful update makes the dependency visible and actionable. Naming the impact, owner and review point helps the team coordinate a response before the delay grows."
             }
@@ -1313,12 +1313,12 @@
               "prompt": "A colleague repeatedly interrupts you during a shared task discussion. What is the most constructive first response?",
               "options": [
                 "Complain about them publicly in the team chat",
-                "Stop sharing information with the colleague",
                 "State the impact calmly, agree a practical discussion rule and involve a manager if the issue continues or affects work",
+                "Stop sharing information with the colleague",
                 "Send an angry message after the meeting"
               ],
               "correct": [
-                2
+                1
               ],
               "explain": "A specific, respectful conversation addresses the behaviour and its work impact. Agreeing a practical rule may resolve the issue; escalation is appropriate if it persists or causes harm."
             }
@@ -1500,11 +1500,11 @@
               "options": [
                 "Use the statement because it sounds professional",
                 "Ask the AI tool to repeat the answer more confidently",
-                "Do not publish the claim; verify it with the current authorised policy owner or source and correct the draft",
-                "Attribute the statement to the organisation without checking"
+                "Attribute the statement to the organisation without checking",
+                "Do not publish the claim; verify it with the current authorised policy owner or source and correct the draft"
               ],
               "correct": [
-                2
+                3
               ],
               "explain": "AI-generated wording is not evidence that a policy exists. Verify claims against an authoritative current source and leave unsupported statements out of professional communication."
             }
@@ -1597,13 +1597,13 @@
               "kind": "single",
               "prompt": "A team reports that applications take too long, but no one has defined when the process starts or ends. What is the best first step?",
               "options": [
-                "Purchase workflow software immediately",
                 "Agree a measurable start point, end point and baseline, then map the current process",
+                "Purchase workflow software immediately",
                 "Set a shorter target without collecting data",
                 "Ask staff to work faster and compare opinions"
               ],
               "correct": [
-                1
+                0
               ],
               "explain": "A consistent process definition is necessary before measuring delay. A baseline and process map make it possible to locate bottlenecks and test whether later changes improve performance."
             }
@@ -1685,12 +1685,12 @@
               "prompt": "A proposed improvement saves staff time but creates extra work for customers. How should the team assess it?",
               "options": [
                 "Approve it because internal time is the only relevant measure",
-                "Reject every change that affects a customer",
                 "Compare the intended benefit with customer impact, quality and workload measures before deciding whether to adapt the change",
+                "Reject every change that affects a customer",
                 "Report only the staff-time saving"
               ],
               "correct": [
-                2
+                1
               ],
               "explain": "Improvement should consider the whole service, not one metric. Balancing customer impact and quality against internal efficiency reveals whether the change creates a genuine net benefit."
             }
@@ -1872,11 +1872,11 @@
               "options": [
                 "Ignore the written procedure and copy the informal method",
                 "Change the procedure yourself without approval",
-                "Ask why the practice differs, check the current authorised process and raise the discrepancy with the responsible person",
-                "Tell customers that the organisation has no consistent process"
+                "Tell customers that the organisation has no consistent process",
+                "Ask why the practice differs, check the current authorised process and raise the discrepancy with the responsible person"
               ],
               "correct": [
-                2
+                3
               ],
               "explain": "A discrepancy may reflect an approved update, an informal workaround or a control failure. Verify the authorised process and raise the issue before changing work or records."
             }
