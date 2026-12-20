@@ -13,30 +13,28 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Boztik Creative Toolkit — Image Inspector &amp; Photo Editing Tools</title>
-  <meta name="description" content="Free browser extension for inspecting images, checking print quality, extracting colour palettes, identifying fonts, capturing webpages and editing photos.">
+  <title>Boztik Creative Toolkit V5.0.0 — Image, Colour &amp; Website Analysis Tools</title>
+  <meta name="description" content="Explore Boztik Creative Toolkit V5.0.0, a free browser extension for image comparison, image quality checks, website design analysis, WCAG contrast and CSS inspection.">
   
   <meta name="author" content="Boztik">
   <meta name="theme-color" content="#8eff3d">
-  <meta property="og:title" content="Boztik Creative Toolkit — Image Inspector &amp; Photo Editing Tools">
-  <meta property="og:description" content="Inspect images, check print quality, extract colours, identify fonts, capture pages and edit photos in your browser.">
+  <meta property="og:title" content="Boztik Creative Toolkit V5.0.0 — Image, Colour &amp; Website Analysis Tools">
+  <meta property="og:description" content="Explore practical V5 tools for comparing images, reviewing quality indicators, checking colour contrast and inspecting website design in your browser.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.boztik.com/creative-toolkit.html">
-  <meta property="og:image" content="https://www.boztik.com/images/creative-toolkit/boztik-v4-website-promo-1200x630.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Boztik Creative Toolkit Version 4 promotional image for a free browser image editing extension">
+  <meta property="og:image" content="https://www.boztik.com/images/boztik-og.png">
+  <meta property="og:image:alt" content="Boztik brand graphic for the Creative Toolkit V5.0.0 page">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Boztik Creative Toolkit — Image Inspector &amp; Photo Editing Tools">
-  <meta name="twitter:description" content="Free browser tools for image inspection, colour palettes, font detection, capture, print checks and photo editing.">
-  <meta name="twitter:image" content="https://www.boztik.com/images/creative-toolkit/boztik-v4-website-promo-1200x630.png">
+  <meta name="twitter:title" content="Boztik Creative Toolkit V5.0.0">
+  <meta name="twitter:description" content="Free browser tools for image comparison, quality indicators, contrast checks and website design inspection.">
+  <meta name="twitter:image" content="https://www.boztik.com/images/boztik-og.png">
   <link rel="canonical" href="https://www.boztik.com/creative-toolkit.html">
   <link rel="icon" type="image/png" href="images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles-premium.css?v=20261128a">
-  <link rel="stylesheet" href="creative-toolkit.css?v=20261126b">
+  <link rel="stylesheet" href="creative-toolkit.css?v=20261220-v5-guides">
   <script>
     document.documentElement.className += ' js';
     setTimeout(function () {
@@ -51,6 +49,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Boztik Creative Toolkit",
+    "softwareVersion": "5.0.0",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": ["Chrome", "Microsoft Edge", "Brave"],
     "offers": {
@@ -58,9 +57,15 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Free browser extension for inspecting images, checking print quality, extracting colour palettes, identifying fonts, capturing webpages and editing photos in a browser-based workspace.",
-    "image": "https://www.boztik.com/images/creative-toolkit/boztik-v4-website-promo-1200x630.png",
+    "description": "A free browser extension for comparing images, reviewing sharpness and compression indicators, analysing visible website design patterns, checking colour contrast and inspecting page elements and spacing.",
+    "image": "https://www.boztik.com/images/boztik-logo.png",
     "featureList": [
+      "Image comparison with side-by-side, slider and pixel-difference views",
+      "Image quality indicators for sharpness and compression artefacts",
+      "Visible website design analysis covering sampled colour, contrast, typography, spacing and whitespace",
+      "Foreground and background contrast checking with WCAG AA and AAA results",
+      "CSS colour inspection, selected-element details and spacing inspection",
+      "Saved palettes and image history",
       "Image inspection: dimensions, resolution, aspect ratio, file size, format and metadata",
       "Reverse image search and source discovery",
       "Print-resolution and screen-size checks",
@@ -70,7 +75,7 @@
       "Image Lab resizing, compression and format conversion",
       "Browser-based photo editing with selections, layers, brushwork, retouching and object/background removal",
       "Optional AI assistance using a user-supplied provider API key",
-      "Opt-in website permissions and local processing where supported"
+      "User-controlled website access and feature-specific data handling"
     ],
     "url": "https://chromewebstore.google.com/detail/boztik-creative-toolkit/maaebbajegilfcpmljlpcclebdpngign"
   }
@@ -159,7 +164,7 @@
         "name": "Where do my images go when I use the Toolkit?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Image inspection and capture tools process images locally in your browser and do not upload them to Boztik's servers. Some features use outside services by design: reverse image search relies on a search service, and AI features send requests to the provider you connect."
+          "text": "Data handling depends on the feature you use. Reverse image search relies on an outside search service, and provider-powered AI sends requests to the provider you connect. Check the feature information and relevant provider terms before submitting confidential material."
         }
       },
       {
@@ -225,9 +230,9 @@
             <img src="images/logo.png" alt="" width="44" height="44">
             <span class="tk-brand__name">Boztik Creative Toolkit<small>Chrome, Edge &amp; Brave extension</small></span>
           </div>
-          <span class="tk-pill">Version 4 · Free creative browser toolkit</span>
-          <h1 id="tk-hero-title">Free image editing tools for <em class="bz-signature-accent">real creative work</em>.</h1>
-          <p class="tk-lede">Boztik Creative Toolkit brings image inspection, reverse image search, colour tools, font detection, capture, print checks and browser-based photo editing together in one free browser extension.</p>
+          <span class="tk-pill">V5.0.0 · Free creative browser toolkit</span>
+          <h1 id="tk-hero-title">See the decisions behind <em class="bz-signature-accent">better visual work</em>.</h1>
+          <p class="tk-lede">Boztik Creative Toolkit V5.0.0 brings image comparison, image quality indicators, website design analysis, contrast checks and practical colour inspection into one focused browser extension.</p>
           <div class="tk-cta">
             <a class="support-button cta-green" href="https://chromewebstore.google.com/detail/boztik-creative-toolkit/maaebbajegilfcpmljlpcclebdpngign" target="_blank" rel="noopener noreferrer" aria-label="Install Boztik Creative Toolkit for Chrome from the Chrome Web Store (opens in a new tab)" data-toolkit-store="chrome_web_store" data-toolkit-placement="creative_toolkit"><img src="images/chrome.png" alt="" width="22" height="22" loading="lazy" decoding="async">Add to Chrome</a>
             <a class="secondary-link" href="https://microsoftedge.microsoft.com/addons/detail/ajpnibmfjlajpgijgaionelkdjgiemfi" target="_blank" rel="noopener noreferrer" aria-label="Install Boztik Creative Toolkit for Microsoft Edge from Edge Add-ons (opens in a new tab)" data-toolkit-store="edge_addons" data-toolkit-placement="creative_toolkit"><img src="images/edge.png" alt="" width="22" height="22" loading="lazy" decoding="async">Add to Edge</a>
@@ -236,22 +241,40 @@
           <p class="tk-note"><strong>Free to use.</strong> Compatible with Chrome, Microsoft Edge and Brave. No Boztik account needed.</p>
           <nav class="tk-jump" aria-label="On this page">
             <a href="#supported-browsers">Supported browsers</a>
-            <a href="#feature-showcase">Feature showcase</a>
-            <a href="#hub">Editor workflow</a>
-            <a href="#features">More tools</a>
+            <a href="#v5-tools">V5 tools</a>
+            <a href="#guides">Practical guides</a>
+            <a href="#how-it-works">Getting started</a>
             <a href="#privacy">Privacy</a>
             <a href="#faq">FAQs</a>
           </nav>
         </div>
-        <figure class="tk-hero__visual">
-          <div class="tk-frame">
-            <picture style="display:contents"><source srcset="images/creative-toolkit/boztik-v4-website-promo-1200x630.webp" type="image/webp"><img src="images/creative-toolkit/boztik-v4-website-promo-1200x630.png"
-                 alt="Boztik Creative Toolkit Version 4 promotional image showing the browser-based editor workflow for free image editing tools."
-                 width="1200" height="630" fetchpriority="high" decoding="async"></picture>
-          </div>
-          <figcaption>Boztik Creative Toolkit · Version 4</figcaption>
-        </figure>
+        <aside class="tk-v5-panel" aria-label="Creative Toolkit V5.0.0 capabilities">
+          <img class="tk-v5-overview-image" src="images/creative-toolkit/v5-feature-overview.svg" alt="Illustrative overview of Creative Toolkit V5 tools for image comparison, image quality indicators and website design analysis; this is a feature illustration, not a product screenshot." width="1200" height="760" fetchpriority="high" decoding="async">
+          <p class="tk-eyebrow">V5.0.0 release</p>
+          <h2>Inspect the image. Read the page. Make an informed next move.</h2>
+          <ul><li>Compare two images, including a difference heatmap</li><li>Review sharpness and compression indicators</li><li>Inspect contrast, colours, elements and spacing</li></ul>
+          <p class="tk-v5-panel__note">Illustrative feature overview, not a screenshot of the extension. Quality and website-analysis results are indicators to review in context, not automatic certification.</p>
+        </aside>
       </div>
+    </section>
+
+    <section class="tk-section tk-v5-tools" aria-labelledby="v5-tools-title" id="v5-tools">
+      <div class="tk-wrap">
+        <div class="tk-head tk-head--center tk-reveal">
+          <span class="tk-eyebrow">What is new in V5.0.0</span>
+          <h2 id="v5-tools-title">Practical checks for images and the pages that hold them.</h2>
+          <p>Use these tools to investigate a visual decision, not to replace professional judgement. Quality and website analysis return useful indicators and assessments; they are not a guarantee of image quality or an automated accessibility certification.</p>
+        </div>
+        <div class="tk-v5-grid">
+          <article class="tk-card tk-reveal"><span class="tk-tag">Image comparison</span><h3>Put two versions under the same lens.</h3><p>Compare images side by side, drag through an interactive slider, or inspect a pixel-difference heatmap. It is useful for checking an export, edit or restoration against its source.</p><p><strong>Read it carefully:</strong> a highlighted difference means pixels changed; it does not by itself say whether the change is good.</p></article>
+          <article class="tk-card tk-reveal"><span class="tk-tag">Image quality checker</span><h3>Spot sharpness and compression concerns.</h3><p>Review indicators that can help you notice softness or compression artefacts before delivery, upload or print. Check the image at its intended size as well as its reported result.</p><p><strong>Limit:</strong> lighting, subject movement and intentional blur can affect the assessment.</p></article>
+          <article class="tk-card tk-reveal"><span class="tk-tag">Website design analysis</span><h3>Read the visual system of a page.</h3><p>Assess visible colour, contrast, typography, spacing and whitespace to make a design review more concrete. It gives you evidence for a conversation, whether you are refining your own page or studying a reference.</p><p><strong>Limit:</strong> it cannot understand a brand brief, content priority or every state of an interface.</p></article>
+          <article class="tk-card tk-reveal"><span class="tk-tag">Contrast checker</span><h3>Test foreground and background combinations.</h3><p>Try a pair of colours and see WCAG AA and AAA contrast results. Use it while choosing text, buttons and graphic labels, then check the result in the real interface.</p><p><strong>Limit:</strong> a passing pair is one part of accessible design, not a full accessibility audit.</p></article>
+          <article class="tk-card tk-reveal"><span class="tk-tag">CSS colour inspector</span><h3>Find the colours a page actually uses.</h3><p>Inspect CSS colours rather than guessing from a screenshot. This is handy when documenting a palette, matching an existing component or locating a stubborn off-brand value.</p></article>
+          <article class="tk-card tk-reveal"><span class="tk-tag">Page inspection</span><h3>Examine elements, spacing and layout.</h3><p>Use Element Inspector to identify an element, then use Spacing Inspector to understand the distances around it. Together they make a vague “it feels crowded” observation testable.</p></article>
+          <article class="tk-card tk-reveal"><span class="tk-tag">Your working record</span><h3>Return to palettes and image checks.</h3><p>Saved Palettes and Image History keep useful colour selections and previous image work close at hand, so you can continue a review without rebuilding the same reference set.</p></article>
+        </div>
+   </div>
     </section>
 
     <section class="tk-section" aria-labelledby="tk-browsers-title" id="supported-browsers">
@@ -311,10 +334,10 @@
       <div class="tk-wrap tk-what">
         <div class="tk-what__copy tk-reveal">
           <span class="tk-eyebrow">What is it?</span>
-          <h2 id="tk-what-title">A practical image toolkit, built for everyday creative work.</h2>
-          <p>Boztik Creative Toolkit is a <strong>free browser extension for Chrome, Microsoft Edge and Brave</strong> that gives you the tools you need to review, adjust and improve images in one place.</p>
-          <p>Whether you are cleaning up a detail, checking image quality, selecting an area, painting with a brush or applying a look, the workflow stays straightforward and browser-based.</p>
-          <p>It is free to use and does not require a Boztik account.</p>
+          <h2 id="tk-what-title">A browser-based workspace for visual checks and creative tasks.</h2>
+          <p>Boztik Creative Toolkit V5.0.0 is a <strong>free browser extension for Chrome, Microsoft Edge and Brave</strong>. It brings new image-comparison, image-quality and website-inspection tools alongside the Toolkit's established image and creative utilities.</p>
+          <p>Use V5 when you need to compare an edit, investigate possible compression, review a colour combination or understand the visible styling around a webpage element. Existing image tools remain available for inspection, palette work, capture and editing tasks.</p>
+          <p>The extension does not require a Boztik account or subscription. Some optional AI features require a key from the provider you choose and may incur that provider's charges.</p>
         </div>
         <div class="tk-who" role="list" aria-label="Who the Creative Toolkit helps">
           <div class="tk-who__item tk-reveal" style="--i:0">
@@ -345,64 +368,14 @@
       </div>
     </section>
 
-    <section class="tk-section" aria-labelledby="feature-showcase-title" id="feature-showcase">
-      <div class="tk-wrap">
-        <div class="tk-head tk-head--center tk-reveal">
-          <span class="tk-eyebrow">Feature showcase</span>
-          <h2 class="bz-section-title" id="feature-showcase-title">Built-in photo editing for focused image work.</h2>
-        <p>The editor screenshots in this section show the original Version 4 interface. The current release includes additional tools, so some controls may look different.</p>
-        </div>
-        <div class="tk-hub__grid tk-showcase-grid">
-          <article class="tk-card tk-reveal" style="--i:0">
-            <span class="tk-tag">Editor</span>
-            <picture style="display:contents"><source srcset="images/creative-toolkit/screenshot-1-editor.webp" type="image/webp"><img src="images/creative-toolkit/screenshot-1-editor.png" alt="Main image editor interface for Boztik Creative Toolkit Version 4" width="1280" height="800" loading="lazy" decoding="async" class="tk-showcase-card__image"></picture>
-            <h3>Image editing workspace</h3>
-            <p>Open an image and work through a clean editing flow with focused controls for everyday image adjustments.</p>
-          </article>
-          <article class="tk-card tk-reveal" style="--i:1">
-            <span class="tk-tag">Object removal</span>
-            <picture style="display:contents"><source srcset="images/creative-toolkit/screenshot-2-object-removal.webp" type="image/webp"><img src="images/creative-toolkit/screenshot-2-object-removal.png" alt="Object removal workflow in Boztik Creative Toolkit Version 4" width="1280" height="800" loading="lazy" decoding="async" class="tk-showcase-card__image"></picture>
-            <h3>Remove distracting details</h3>
-            <p>Clean up unwanted elements and refine the surrounding area so the result feels natural and uncluttered.</p>
-          </article>
-          <article class="tk-card tk-reveal" style="--i:2">
-            <span class="tk-tag">Selections</span>
-            <picture style="display:contents"><source srcset="images/creative-toolkit/screenshot-3-selections.webp" type="image/webp"><img src="images/creative-toolkit/screenshot-3-selections.png" alt="Selection tools in Boztik Creative Toolkit Version 4" width="1280" height="800" loading="lazy" decoding="async" class="tk-showcase-card__image"></picture>
-            <h3>Precise selections</h3>
-            <p>Work with image selections to isolate elements, adjust focus and make controlled edits without affecting the rest of the frame.</p>
-          </article>
-          <article class="tk-card tk-reveal" style="--i:3">
-            <span class="tk-tag">Brushes</span>
-            <picture style="display:contents"><source srcset="images/creative-toolkit/screenshot-4-brushes.webp" type="image/webp"><img src="images/creative-toolkit/screenshot-4-brushes.png" alt="Brush tool interface in Boztik Creative Toolkit Version 4" width="1280" height="800" loading="lazy" decoding="async" class="tk-showcase-card__image"></picture>
-            <h3>Brush tools</h3>
-            <p>Use brush-based edits for controlled repairs, marking and local refinement wherever extra attention is needed.</p>
-          </article>
-          <article class="tk-card tk-reveal" style="--i:4">
-            <span class="tk-tag">Looks</span>
-            <picture style="display:contents"><source srcset="images/creative-toolkit/screenshot-5-looks.webp" type="image/webp"><img src="images/creative-toolkit/screenshot-5-looks.png" alt="Creative looks and adjustments in Boztik Creative Toolkit Version 4" width="1280" height="800" loading="lazy" decoding="async" class="tk-showcase-card__image"></picture>
-            <h3>Looks and adjustments</h3>
-            <p>Apply quick creative treatments and refine the mood of your image without having to move through a complex workflow.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- C. Image Inspector hub -->
     <section class="tk-section" aria-labelledby="tk-hub-title" id="hub">
       <div class="tk-wrap">
         <div class="tk-head tk-head--center tk-reveal">
           <span class="tk-eyebrow">The editor workflow</span>
-          <h2 id="tk-hub-title">A simple workflow for quick image edits.</h2>
-          <p>Photo Studio keeps the editing flow clear: open an image, refine the selection or repair, apply brushwork or adjustments, then export the result when it is ready.</p>
+          <h2 id="tk-hub-title">Move from image inspection to the right creative tool.</h2>
+          <p>The Hub groups existing image utilities and editing tools with the V5 analysis features. Start by inspecting an image or webpage, choose the tool that answers your question, then use the result to guide your next step. The analysis tools support judgement; they do not replace it.</p>
         </div>
-        <figure class="tk-hub__shot tk-reveal">
-          <div class="tk-frame">
-            <picture style="display:contents"><source srcset="images/creative-toolkit/screenshot-1-editor.webp" type="image/webp"><img src="images/creative-toolkit/screenshot-1-editor.png"
-                 alt="The editor view in Boztik Creative Toolkit Version 4, showing the browser-based image editing workspace."
-                 width="1280" height="800" loading="lazy" decoding="async"></picture>
-          </div>
-          <figcaption>Clean image edits in one browser-based workspace.</figcaption>
-        </figure>
         <div class="tk-hub__grid">
           <article class="tk-card tk-reveal" style="--i:0">
             <span class="tk-tag">Inspect &amp; analyse</span>
@@ -541,7 +514,7 @@
           <span class="tk-tag">Privacy</span>
           <h3>Enhanced Privacy</h3>
           <dl class="tk-facts">
-            <div><dt>What it does</dt><dd>Website permissions are opt-in, so you choose where the Toolkit works. Many tools process images locally where supported. No Boztik account is needed.</dd></div>
+            <div><dt>What it does</dt><dd>Website permissions are opt-in, so you choose where the Toolkit works. Processing and data handling depend on the feature you use. No Boztik account is needed.</dd></div>
             <div><dt>Why use it</dt><dd>You stay in control of site access.</dd></div>
             <div><dt>For example</dt><dd>You allow the Toolkit on the sites you work with and leave everything else alone.</dd></div>
           </dl>
@@ -557,7 +530,7 @@
       <div class="tk-wrap">
         <div class="tk-head tk-head--center tk-reveal">
           <span class="tk-eyebrow">How it works</span>
-          <h2 id="tk-how-title">From install to your first inspection in minutes.</h2>
+          <h2 id="tk-how-title">From install to your first V5 check in minutes.</h2>
         </div>
         <ol class="tk-steps tk-reveal">
         <li class="tk-step tk-reveal" style="--i:0">
@@ -565,22 +538,84 @@
           <p>Add it free from the Chrome Web Store (for Chrome and Brave) or Microsoft Edge Add-ons.</p>
         </li>
         <li class="tk-step tk-reveal" style="--i:1">
-          <h3>Open a page with an image</h3>
-          <p>Browse as normal. Any webpage that shows images works.</p>
+          <h3>Choose a real question</h3>
+          <p>For example: has an export introduced compression, does a text colour have enough contrast, or is a card's spacing consistent?</p>
         </li>
         <li class="tk-step tk-reveal" style="--i:2">
-          <h3>Inspect the image</h3>
-          <p>Hover the floating Boztik Button for quick details, or open Image Inspector.</p>
+          <h3>Open the matching tool</h3>
+          <p>Use Image Comparison or Image Quality Checker for images; use Website Design Analysis, Contrast Checker or page inspection for a webpage.</p>
         </li>
         <li class="tk-step tk-reveal" style="--i:3">
-          <h3>Explore the tools</h3>
-          <p>Switch between image, colour and page tools from the hub.</p>
+          <h3>Interpret the indicator in context</h3>
+          <p>Compare it with the intended output, the surrounding design and your own visual judgement. Do not treat a single result as a certification.</p>
         </li>
         <li class="tk-step tk-reveal" style="--i:4">
-          <h3>Create when you need to</h3>
-          <p>Use Image Lab, font detection, capture or the optional AI assistant.</p>
+          <h3>Save the useful reference</h3>
+          <p>Keep a palette or return through Image History when the review becomes part of an ongoing project.</p>
         </li>
         </ol>
+      </div>
+    </section>
+
+    <section class="tk-section tk-guides" aria-labelledby="guides-title" id="guides">
+      <div class="tk-wrap">
+        <div class="tk-head tk-head--center tk-reveal"><span class="tk-eyebrow">Practical V5 guides</span><h2 id="guides-title">Use the result to make a better next decision.</h2><p>Short, task-focused workflows for the released V5 tools. Results are starting points for review, not automatic approval.</p></div>
+        <div class="tk-guide-grid">
+          <article class="tk-guide">
+            <h3>1. Getting started with V5</h3>
+            <p>Begin with the question you need to answer: compare two exports, inspect a page's visual system or check a colour pair. V5 is most useful when you choose a specific task instead of running tools without a purpose.</p>
+            <ol><li>Install the extension from the official store for your browser.</li><li>Pin it if you want faster access, then open the Toolkit Hub.</li><li>Choose an image tool or a page-inspection tool based on your task.</li><li>Allow website access only on the pages where you intend to use page tools.</li><li>Review the result and verify it in the actual design or output context.</li></ol>
+            <p><strong>Expected result:</strong> a focused assessment and a clear next action, not an automatic approval. <strong>Common mistake:</strong> treating a tool's indicator as a final creative decision.</p>
+          </article>
+          <article class="tk-guide">
+            <h3>2. Check image quality</h3>
+            <p>Use Image Quality Checker as an early warning tool when reviewing a received image, export or web upload. It evaluates sharpness and compression-related signals; the result is a heuristic, not a universal quality grade.</p>
+            <ol><li>Open the image in the Toolkit's image workflow.</li><li>Run Image Quality Checker and note the sharpness and compression indicators.</li><li>Inspect the image at 100% and at the size it will actually be displayed or printed.</li><li>Compare with the original file if one is available.</li><li>Decide whether the concern is a real defect or an intentional visual treatment.</li></ol>
+            <p><strong>Example:</strong> compare an email attachment with the supplied original before requesting a replacement. <strong>Watch for:</strong> noise, film grain, motion blur and soft-focus styles can influence automated sharpness assessments.</p>
+          </article>
+          <article class="tk-guide">
+            <h3>3. Compare two images</h3>
+            <p>Image Comparison helps you locate changes between two versions. Side-by-side view is useful for an overall review, the slider helps inspect a specific area, and the pixel-difference heatmap highlights where pixels differ.</p>
+            <ol><li>Choose the original and edited versions of the same image.</li><li>Start with side-by-side view to check the overall composition.</li><li>Move the comparison slider across important edges, faces, text or retouched areas.</li><li>Use the heatmap to locate changed regions, then zoom in and inspect them visually.</li><li>Save or export the version that meets the project's requirements.</li></ol>
+            <p><strong>Important:</strong> meaningful pixel comparison requires matching image dimensions and alignment. Different dimensions, crops or harmless encoding changes can produce extensive differences; a highlighted pixel is not automatically a mistake.</p>
+          </article>
+          <article class="tk-guide">
+            <h3>4. Create and use colour palettes</h3>
+            <p>A saved palette is a practical reference for keeping related assets visually consistent. Extract colours from an approved image or inspect colours already used on a webpage, then keep only the values that serve the design.</p>
+            <ol><li>Open the image or webpage that contains the colours you want to reference.</li><li>Use the relevant palette or colour-inspection tool to collect values.</li><li>Remove near-duplicates that do not add a useful distinction.</li><li>Save the palette with a project-specific name.</li><li>Reuse the saved values when preparing related graphics or checking a design.</li></ol>
+            <p><strong>Example:</strong> create a palette from approved packaging before producing social graphics. A palette records colour values; it does not decide visual hierarchy, brand suitability or readable contrast.</p>
+          </article>
+          <article class="tk-guide">
+            <h3>5. Check colour contrast</h3>
+            <p>Contrast Checker evaluates a foreground and background colour combination and reports WCAG contrast results. It is especially useful when choosing text, button labels, icons and other meaningful interface elements.</p>
+            <ol><li>Enter or select the foreground colour.</li><li>Enter or select the background colour.</li><li>Review the reported contrast ratio and AA/AAA result.</li><li>Adjust one colour and compare the new result.</li><li>Check the final combination in the real interface, including different interaction states.</li></ol>
+            <p><strong>Remember:</strong> contrast is affected by the actual colours and text size/weight. A passing pair does not certify the whole page; keyboard access, focus visibility, labels and non-text content need separate checks.</p>
+          </article>
+          <article class="tk-guide">
+            <h3>6. Analyse website design</h3>
+            <p>Website Design Analysis gives a structured view of visible design patterns such as sampled colours, contrast, typography, spacing and whitespace. Use it to support a design review or identify areas worth inspecting more closely.</p>
+            <ol><li>Open the webpage you are authorised to review.</li><li>Run Analyse This Website from the Toolkit.</li><li>Review the findings by category rather than treating the page as one score.</li><li>Choose one specific issue, such as inconsistent spacing or a weak text/background combination.</li><li>Check the issue against the page's purpose, content and responsive layouts before changing anything.</li></ol>
+            <p><strong>Limitations:</strong> the analysis samples visible page content and may not represent every state, embedded frame or complex component. It is not a complete WCAG audit or a substitute for manual accessibility testing.</p>
+          </article>
+          <article class="tk-guide">
+            <h3>7. Inspect website elements</h3>
+            <p>Element Inspector helps identify the properties of a selected page component. It can make a vague observation more specific by showing information such as the element type, classes, dimensions, typography, colours and box-model details.</p>
+            <ol><li>Open the page and activate Element Inspector.</li><li>Select the heading, button, image or card you want to understand.</li><li>Review its tag, identifiers, dimensions and visible style properties.</li><li>Record the relevant values before changing the source design.</li><li>Repeat for a comparable component to see whether the difference is intentional.</li></ol>
+            <p><strong>Example:</strong> compare two buttons that look similar but behave or render differently. A selected element reflects its current state; it may not reveal every responsive, hover or focus state.</p>
+          </article>
+          <article class="tk-guide">
+            <h3>8. Understand spacing and layout</h3>
+            <p>Spacing Inspector helps investigate the distances and box-model properties around a selected element. It is useful when repeated cards, sections or controls feel inconsistent and you need to find the measurable cause.</p>
+            <ol><li>Activate Spacing Inspector on the page you are reviewing.</li><li>Select the element whose layout you want to understand.</li><li>Review its dimensions, margin, padding, border and related layout properties.</li><li>Compare it with a neighbouring element that follows the same design pattern.</li><li>Change one spacing rule at a time in your source and recheck desktop and mobile layouts.</li></ol>
+            <p><strong>Common mistake:</strong> assuming the smallest gap is always best. Spacing should support grouping, hierarchy, readability and the amount of content in each component.</p>
+          </article>
+          <article class="tk-guide">
+            <h3>9. Use CSS Colour Inspector</h3>
+            <p>CSS Colour Inspector helps you identify colour values defined in a webpage's styles rather than estimating them from a screenshot. This is useful when documenting a design system or tracking down a colour that appears slightly different from the approved palette.</p>
+            <ol><li>Open the webpage and activate the colour inspection tool.</li><li>Inspect the element or area whose colour you need to identify.</li><li>Read the reported CSS colour value and record it in your design notes.</li><li>Compare the value with the project's saved palette.</li><li>Check the colour in context, including transparency, overlays and inherited styles.</li></ol>
+            <p><strong>Example:</strong> trace a border green that looks different from the rest of a site. A screenshot pixel may be altered by antialiasing, opacity or image content, so do not assume it represents the underlying CSS value.</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -602,8 +637,8 @@
             <p>There is no Boztik account or subscription. Optional AI keys are stored in your browser and can be disconnected or removed at any time.</p>
           </article>
           <article class="tk-card tk-reveal" style="--i:2">
-            <h3>Local processing where supported</h3>
-            <p>Image inspection and capture tools process images in your browser and don't upload them to Boztik's servers. Image Lab processes locally where the tool supports it. Not every feature is local, as shown below.</p>
+            <h3>Feature-specific data handling</h3>
+            <p>Different tools can use different data paths. Reverse image search and provider-powered AI connect to outside services. Check the relevant feature information and provider terms before using the Toolkit with confidential material.</p>
           </article>
           <article class="tk-card tk-reveal" style="--i:3">
             <h3>Optional third-party AI</h3>
@@ -612,13 +647,8 @@
         </div>
         <div class="tk-where">
           <article class="tk-card tk-reveal">
-            <span class="tk-tag">Stays in your browser</span>
-            <ul>
-              <li>Image inspection and capture</li>
-              <li>Palette and colour work</li>
-              <li>Image Lab, where the tool supports local processing</li>
-              <li>The built-in AI quick-reference guidance</li>
-            </ul>
+            <span class="tk-tag">Feature-dependent processing</span>
+            <p>Processing depends on the tool and the action you choose. The Toolkit does not make a blanket offline or no-data-transfer promise for every feature.</p>
           </article>
           <article class="tk-card tk-reveal" style="--i:1">
             <span class="tk-tag tk-tag--muted">Uses an outside service</span>
@@ -718,7 +748,7 @@
             <span class="accordion-icon" aria-hidden="true">+</span>
           </button>
           <div class="accordion-panel">
-            <p>Image inspection and capture tools process images locally in your browser and do not upload them to Boztik&#x27;s servers. Some features use outside services by design: reverse image search relies on a search service, and AI features send requests to the provider you connect.</p>
+            <p>Data handling depends on the feature you use. Reverse image search relies on an outside search service, and provider-powered AI sends requests to the provider you connect. Check the feature information and relevant provider terms before submitting confidential material.</p>
           </div>
         </div>
         <div class="accordion-item" data-open="false">
