@@ -953,7 +953,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "Measure the workflow using real time saved and recurring errors or corrections. These indicators show whether the process is becoming more efficient without sacrificing output quality."
+    "explain": "Use a reusable prompt template and measure actual time saved alongside recurring errors or corrections. These indicators show whether the process is becoming more efficient without sacrificing output quality."
   },
   {
     "id": "ai-60",
