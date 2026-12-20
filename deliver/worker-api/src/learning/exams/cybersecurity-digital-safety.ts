@@ -549,7 +549,7 @@ export const questions: ExamQuestion[] = [
     "id": "sec-35",
     "module": "m02",
     "kind": "single",
-    "prompt": "Which statement about passkeys is accurate?",
+    "prompt": "How does a passkey differ from a password typed into a website?",
     "options": [
       "They are passwords that must be emailed to the service whenever you sign in",
       "They work only when a user has an SMS plan",
