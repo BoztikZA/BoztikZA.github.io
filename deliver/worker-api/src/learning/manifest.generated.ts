@@ -60,7 +60,7 @@ export const COURSE_RULES: CourseRules[] = [
     "category": "cybersecurity-digital-safety",
     "passMark": 70,
     "practicalPassMark": null,
-    "questionCount": 30,
+    "questionCount": 60,
     "questionsPerAttempt": 25,
     "moduleIds": [
       "m01",
