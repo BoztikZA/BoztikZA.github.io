@@ -284,7 +284,7 @@ for (const slug of slugs) {
         const prompt = norm(check.prompt);
         assert.ok(!prompts.has(prompt), `duplicate formative prompt: ${check.id}`);
         prompts.add(prompt);
-        assert.equal(new Set(check.options.map((option: string) => option.toLowerCase().replace(/\\s+/g, " ").trim())).size, check.options.length, `${check.id} options must be distinct`);
+        assert.equal(new Set(check.options.map((option: string) => option.toLowerCase().replace(/\s+/g, " ").trim())).size, check.options.length, `${check.id} options must be distinct`);
         assert.ok(words(check.explain) >= 20, `${check.id} needs at least 20 words of explanatory feedback`);
       }
     }
