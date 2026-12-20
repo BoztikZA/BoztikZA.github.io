@@ -339,7 +339,7 @@ export const questions: ExamQuestion[] = [
     "id": "data-22",
     "module": "m08",
     "kind": "single",
-    "prompt": "Your finding is that one branch earns far less than the others. Which opening sentence best suits a busy reader?",
+    "prompt": "Your finding is that one region earns far less than the others. Which opening sentence best suits a busy reader?",
     "options": [
       "This report describes how the raw data was received and cleaned.",
       "The café has four branches, and sales were recorded from January to March.",

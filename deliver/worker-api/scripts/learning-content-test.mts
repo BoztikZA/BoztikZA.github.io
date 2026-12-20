@@ -808,8 +808,10 @@ for (const slug of slugs) {
     for (const q of questions) {
       assert.ok(["single", "scenario", "multi", "truefalse"].includes(q.kind), `${q.id}: bad kind`);
       assert.ok(q.prompt.trim().length >= 15, `${q.id}: prompt too short`);
-      assert.ok(q.explain.trim().length >= 20, `${q.id}: explain too short`);
+      assert.ok(words(q.explain) >= 12, `${q.id}: explanation must contain at least 12 words`);
+      assert.ok(q.options.every((option) => typeof option === "string" && option.trim().length > 0), `${q.id}: options must be non-empty`);
       assert.ok(new Set(q.options.map(norm)).size === q.options.length, `${q.id}: duplicate options`);
+      assert.ok(Array.isArray(q.correct) && q.correct.length > 0, `${q.id}: at least one correct answer is required`);
       assert.ok(q.correct.every((c) => Number.isInteger(c) && c >= 0 && c < q.options.length), `${q.id}: correct index out of range`);
       assert.equal(new Set(q.correct).size, q.correct.length, `${q.id}: duplicate correct index`);
       if (q.kind === "truefalse") { assert.deepEqual(q.options, ["True", "False"], `${q.id}: truefalse options`); assert.equal(q.correct.length, 1, `${q.id}: one correct`); }
@@ -833,8 +835,12 @@ for (const slug of slugs) {
     for (const q of singles) byPos[q.correct[0] as number] = (byPos[q.correct[0] as number] ?? 0) + 1;
     const worst = Math.max(...Object.values(byPos));
     assert.ok(worst / singles.length <= 0.4, `correct answer sits in the same position too often (${JSON.stringify(byPos)})`);
+    for (let position = 0; position < 4; position++) {
+      assert.ok((byPos[position] ?? 0) > 0, `correct answers must use option position ${position} in the source bank`);
+    }
     const tf = questions.filter((q) => q.kind === "truefalse");
-    assert.ok(!tf.every((q) => q.correct[0] === tf[0]?.correct[0]), "true/false answers should not all be the same");
+    const trueShare = tf.filter((q) => q.correct[0] === 0).length / Math.max(1, tf.length);
+    assert.ok(trueShare >= 0.25 && trueShare <= 0.75, `true/false keys should not favour one response excessively (True share: ${Math.round(trueShare * 100)}%)`);
   });
 
   await test("exam: no banned phrases, and questions are distinct from the public knowledge checks", () => {

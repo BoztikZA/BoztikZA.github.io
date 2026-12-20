@@ -47,7 +47,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       2
     ],
-    "explain": "High-impact assumptions with weak evidence deserve attention before low-impact details."
+    "explain": "High-impact assumptions with weak evidence deserve attention first because being wrong could undermine the business model."
   },
   {
     "id": "sbe-04",
@@ -179,7 +179,7 @@ export const questions: ExamQuestion[] = [
       1,
       2
     ],
-    "explain": "A useful comparison uses observable customer-relevant evidence and includes non-purchase alternatives."
+    "explain": "A useful comparison uses observable customer-relevant evidence and includes substitutes, workarounds and the option of not buying."
   },
   {
     "id": "sbe-12",
@@ -767,15 +767,15 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-48",
     "module": "m08",
     "kind": "truefalse",
-    "prompt": "A low supplier price always makes that supplier the lowest-risk choice.",
+    "prompt": "Supplier selection should consider reliability, quality, capacity and dependency, not purchase price alone.",
     "options": [
       "True",
       "False"
     ],
     "correct": [
-      1
+      0
     ],
-    "explain": "Reliability, quality, capacity and dependency can outweigh a lower purchase price."
+    "explain": "Reliability, quality, capacity and supplier dependency can outweigh a lower purchase price when assessing total operational risk."
   },
   {
     "id": "sbe-49",
