@@ -95,6 +95,7 @@ Inline formatting inside any `text`/`items`: `**bold**` and `` `code` `` only. *
 * Knowledge-check ids: `<lessonId>-c1` (and `-c2`).
 * Graphic Design Fundamentals knowledge-check explanations must use at least 20 words and explain the design principle behind the correct choice, not merely restate the answer.
 * Career Launch & Professional Readiness has two distinct formative knowledge checks per lesson. Every explanation must use at least 20 words and explain the career or workplace reasoning behind the correct choice.
+* Cybersecurity & Digital Safety Fundamentals has two distinct, scenario-based formative knowledge checks per lesson. Every explanation must use at least 20 words and explain the security reasoning behind the correct choice. Across the second checks, correct-answer positions must be balanced across four options.
 * Course 3 teaches with its public practice dataset `learning/assets/data/boztik-cafe-practice.csv`.
 
 ## Exam banks (Worker only)
