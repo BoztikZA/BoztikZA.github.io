@@ -404,6 +404,27 @@ for (const slug of slugs) {
     });
   });
 
+  await test("Workplace Productivity replaces binary checks on hybrid communication and AI accountability with applied decisions", () => {
+    if (slug !== "advanced-workplace-productivity") return;
+    const lessons = course.modules.flatMap((m: any) => m.lessons);
+    for (const id of ["m05-l02", "m06-l03"]) {
+      const lesson = lessons.find((l: any) => l.id === id);
+      assert.ok(lesson, `${id} must exist`);
+      const check = lesson.blocks.find((b: any) => b.type === "check" && b.id === `${id}-c1`);
+      assert.ok(check, `${id}-c1 must exist`);
+      assert.equal(check.kind, "single", `${id}-c1 must use an applied single-choice scenario`);
+      assert.equal(check.options.length, 4, `${id}-c1 must have four options`);
+      assert.equal(check.correct.length, 1, `${id}-c1 must have one correct answer`);
+      assert.ok(words(check.explain) >= 20, `${id}-c1 needs at least 20 words of explanatory feedback`);
+    }
+    const hybrid = lessons.find((l: any) => l.id === "m05-l02");
+    assert.ok(norm(hybrid.blocks.find((b: any) => b.type === "check" && b.id.endsWith("-c1")).prompt).includes("absent"),
+      "hybrid communication scenario must test keeping absent colleagues informed");
+    const ai = lessons.find((l: any) => l.id === "m06-l03");
+    assert.ok(norm(ai.blocks.find((b: any) => b.type === "check" && b.id.endsWith("-c1")).prompt).includes("source register"),
+      "AI accountability scenario must test source verification before report release");
+  });
+
   await test("the workplace prioritisation lesson distinguishes scored factors from its effort tie-breaker", () => {
     if (slug !== "advanced-workplace-productivity") return;
     const lesson = course.modules.flatMap((m: any) => m.lessons).find((l: any) => l.id === "m01-l02");
