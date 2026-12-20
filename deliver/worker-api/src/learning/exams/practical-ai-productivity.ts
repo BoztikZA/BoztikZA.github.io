@@ -681,7 +681,7 @@ export const questions: ExamQuestion[] = [
       1,
       2
     ],
-    "explain": "Context, task, audience and output requirements reduce guesswork. A blanket ban on clarification can hide missing information rather than solve it. A blanket ban on clarification can hide missing information rather than solve it."
+    "explain": "Context, task, audience and output requirements reduce guesswork. A blanket ban on clarification can hide missing information rather than solve it."
   },
   {
     "id": "ai-43",
