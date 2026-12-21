@@ -207,17 +207,16 @@ window.addEventListener("boztik:overview-data", (e) => {
   void alertNew();
 });
 navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.type === "cc-open" && /^[a-z]{3,20}$/.test(e.data.view)) openSection(e.data.view); });
-onAuthChange((session) => {
-  // Invalidate any background poll started under the previous session.
+onAuthChange(() => {
+  // Counts and notification history are session-scoped. Never show a previous
+  // session's snapshot while the new session's first refresh is in progress.
   authGeneration += 1;
-  if (!session) {
-    spotlight = overview = null;
-    for (const key of Object.keys(sourceErrors)) delete sourceErrors[key];
-    lastPendingCount = null;
-    apiWasUnavailable = false;
-    dialog?.close();
-    render();
-  }
+  spotlight = overview = null;
+  for (const key of Object.keys(sourceErrors)) delete sourceErrors[key];
+  lastPendingCount = null;
+  apiWasUnavailable = false;
+  dialog?.close();
+  render();
 });
 
 // Best-effort background-tab polling. Browsers throttle background timers, so this is not a
