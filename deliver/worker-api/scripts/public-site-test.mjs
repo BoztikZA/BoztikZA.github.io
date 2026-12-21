@@ -275,6 +275,17 @@ test("homepage editorial copy explains practical value, source checks and qualif
   assert.ok(homepage.includes("where its limits matter"));
 });
 
+test("homepage photo-editing copy explains the brief, feasibility review and pay-what-you-want process", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("Send the highest-quality original, describe what should change and what must stay."));
+  assert.ok(homepage.includes("review what the file can support"));
+  assert.ok(homepage.includes("agree the scope with you before editing"));
+  assert.ok(homepage.includes("before deciding what to pay"));
+  assert.ok(homepage.includes("The result depends on the detail preserved in the original file"));
+  assert.ok(homepage.includes("explain what is realistic before work begins"));
+  assert.equal(homepage.includes("have it done properly."), false, "homepage should avoid an unqualified quality promise");
+});
+
 test("homepage preloads the actual first showcase WebP image", () => {
   const homepage = read("index.html");
   const hero = homepage.match(/<article class="showcase__slide is-active"[\s\S]*?<picture>[\s\S]*?<source srcset="([^"]+)" type="image\/webp"/);
