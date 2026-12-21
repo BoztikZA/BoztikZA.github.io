@@ -13,6 +13,7 @@ let spotlight = null, overview = null;
 const sourceErrors = {};
 let lastPendingCount = null;
 let pendingAlertInFlight = false;
+let pendingAlertToken = 0;
 let pollInFlight = false;
 let apiWasUnavailable = false;
 let authGeneration = 0;
@@ -39,8 +40,11 @@ function openProfile(id) {
 
 async function markRead(id, button) {
   button.disabled = true;
+  const requestGeneration = authGeneration;
   try {
     await ccApi(`spotlight/profile/${encodeURIComponent(id)}/review`, { method: "PATCH", body: { action: "mark_read" } });
+    // A response from the previous account must never mutate the new account's snapshot.
+    if (requestGeneration !== authGeneration) return;
     const profile = spotlight?.profiles?.find((p) => p.id === id);
     if (profile?.application_status === "new" && profile.review_unread) {
       profile.review_unread = false;
@@ -54,6 +58,7 @@ async function markRead(id, button) {
     render();
     window.dispatchEvent(new CustomEvent("boztik:refresh-spotlight"));
   } catch (e) {
+    if (requestGeneration !== authGeneration) return;
     button.disabled = false;
     button.textContent = e.message;
   }
@@ -140,9 +145,11 @@ function renderAlertControl() {
 /** At most one alert per application and review due date across tabs on this device. */
 async function alertNew(extra = []) {
   if (!supported || Notification.permission !== "granted") return false;
+  const requestGeneration = authGeneration;
 
   const deliver = async () => {
     // Read shared state only after acquiring the cross-tab lock.
+    if (requestGeneration !== authGeneration) return false;
     const seen = readSeen();
     const schedule = reviewSchedule();
     const candidates = [
@@ -157,6 +164,7 @@ async function alertNew(extra = []) {
       const sw = await register();
       await navigator.serviceWorker.ready;
       for (const n of fresh) {
+        if (requestGeneration !== authGeneration) break;
         try {
           await sw.showNotification(n.title, {
             body: n.body, tag: n.key, icon: "../images/boztik-favicon.png",
@@ -214,6 +222,8 @@ onAuthChange(() => {
   spotlight = overview = null;
   for (const key of Object.keys(sourceErrors)) delete sourceErrors[key];
   lastPendingCount = null;
+  pendingAlertToken += 1;
+  pendingAlertInFlight = false;
   apiWasUnavailable = false;
   dialog?.close();
   render();
@@ -245,6 +255,8 @@ function observePendingCount(value) {
   if (pendingAlertInFlight) return;
 
   pendingAlertInFlight = true;
+  const requestGeneration = authGeneration;
+  const requestToken = ++pendingAlertToken;
   const candidate = {
     key: `discover:pending:${pending}`,
     title: "Discover items need review",
@@ -252,11 +264,10 @@ function observePendingCount(value) {
     view: "discover",
   };
   void alertNew([candidate]).then((shown) => {
-    // Keep the previous baseline if the browser could not display the alert.
-    // A later foreground update or background poll will retry the same increase.
-    if (shown) lastPendingCount = pending;
+    // Ignore a notification attempt that belongs to an account that has since changed.
+    if (requestGeneration === authGeneration && requestToken === pendingAlertToken && shown) lastPendingCount = pending;
   }).finally(() => {
-    pendingAlertInFlight = false;
+    if (requestToken === pendingAlertToken) pendingAlertInFlight = false;
   });
 }
 

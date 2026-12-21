@@ -12,8 +12,11 @@ let loading = false;
 let refreshQueued = false;
 let authGeneration = 0;
 
-const nf = (n) => Number(n || 0).toLocaleString();
-const day = (sec) => new Date(sec * 1000).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
+const nf = (n) => n == null || n === "" || !Number.isFinite(Number(n)) ? "—" : Number(n).toLocaleString("en-ZA");
+const validTimestamp = (value) => value != null && value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+const day = (sec) => validTimestamp(sec)
+  ? new Date(Number(sec) * 1000).toLocaleDateString("en-ZA", { day: "numeric", month: "short" })
+  : "date unavailable";
 const inDays = (sec) => {
   const delta = Number(sec) * 1000 - Date.now();
   if (!Number.isFinite(delta)) return "date unavailable";
@@ -57,10 +60,11 @@ function renderTiles() {
   list.push(tile({ label: "Website views · 7 days", value: site ? nf(site.total_views) : "—", note: site ? change : d.summary?.error ?? "Loading…", onClick: () => openSection("analytics") }));
 
   const schedule = d.reviews?.value?.schedule;
+  const nextDueValid = validTimestamp(schedule?.next_due_at);
   list.push(tile({
     label: "15-day review",
-    value: schedule ? (schedule.due ? "Due" : `${Math.max(1, Math.ceil((schedule.next_due_at - Date.now() / 1000) / 86400))} d`) : "—",
-    note: schedule ? (schedule.due ? "Open reports to generate it" : `next ${day(schedule.next_due_at)}`) : d.reviews?.error ?? "Loading…",
+    value: !schedule ? "—" : schedule.due ? "Due" : nextDueValid ? `${Math.max(1, Math.ceil((Number(schedule.next_due_at) - Date.now() / 1000) / 86400))} d` : "—",
+    note: !schedule ? d.reviews?.error ?? "Loading…" : schedule.due ? "Open reports to generate it" : nextDueValid ? `next ${day(schedule.next_due_at)}` : "Next review date unavailable · check Reports",
     alert: schedule?.due, onClick: () => openSection("reports"),
   }));
 
@@ -92,15 +96,18 @@ function renderUpcoming() {
   const schedule = data.reviews?.value?.schedule;
   if (schedule) {
     const dueAt = Number(schedule.next_due_at);
-    const meta = schedule.next_due_at == null
-      ? "Due · no review completed yet"
-      : schedule.due
-        ? `Overdue · due ${day(dueAt)}`
-        : `Due ${day(dueAt)} · ${inDays(dueAt)}`;
-    rows.push({ at: Number.isFinite(dueAt) ? dueAt : now, title: "15-day performance review", meta, go: () => openSection("reports") });
+    if (schedule.due || validTimestamp(dueAt)) {
+      const meta = schedule.next_due_at == null
+        ? "Due · no review completed yet"
+        : schedule.due
+          ? `Overdue · due ${day(dueAt)}`
+          : `Due ${day(dueAt)} · ${inDays(dueAt)}`;
+      rows.push({ at: validTimestamp(dueAt) ? dueAt : now, title: "15-day performance review", meta, go: () => openSection("reports") });
+    }
   }
   for (const p of spotlight?.profiles ?? []) {
-    if (["new", "under_review"].includes(p.application_status) && p.review_expires_at > now) rows.push({ at: p.review_expires_at, title: `Spotlight decision: ${p.display_name}`, go: () => window.dispatchEvent(new CustomEvent("boztik:open-spotlight", { detail: { id: p.id } })) });
+    const expiresAt = Number(p.review_expires_at);
+    if (["new", "under_review"].includes(p.application_status) && validTimestamp(expiresAt) && expiresAt > now) rows.push({ at: expiresAt, title: `Spotlight decision: ${p.display_name || "Unnamed application"}`, go: () => window.dispatchEvent(new CustomEvent("boztik:open-spotlight", { detail: { id: p.id } })) });
   }
   for (const i of data.discoverItems?.value?.expiring ?? []) {
     const endsAt = Number(i.ends_at);
@@ -122,7 +129,7 @@ function renderActivity() {
   const items = data.activity?.value?.items;
   if (!items) { host.replaceChildren(emptyRow(data.activity?.needsUpdate ? "Starts recording after the Worker update." : data.activity?.error ?? "Loading…")); return; }
   host.replaceChildren(...(items.length ? items.map((i) => h("li", { class: "cco-log" },
-    h("strong", { text: `${i.area} · ${i.action}` }), h("small", { text: new Date(i.at * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" }) }))) : [emptyRow("No changes recorded yet.")]));
+    h("strong", { text: `${i.area || "Activity"} · ${i.action || "Update"}` }), h("small", { text: validTimestamp(i.at) ? new Date(Number(i.at) * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" }) : "Date unavailable" }))) : [emptyRow("No changes recorded yet.")]));
 }
 
 const render = () => { renderTiles(); renderPublications(); renderUpcoming(); renderActivity(); };
