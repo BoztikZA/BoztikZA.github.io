@@ -79,7 +79,9 @@
           return b.toString(16).padStart(2, "0");
         }).join("");
       }
-      return (Date.now().toString(16) + Math.random().toString(16).slice(2) + "0000000000000000").slice(0, 32);
+      // Without a cryptographically secure random source, do not invent visitor identity.
+      // Aggregate page views can still be counted without a session cookie.
+      return "";
     }
     /**
      * Transport. The body is strict JSON but is sent as text/plain, which is a CORS-safelisted content type:
@@ -167,16 +169,18 @@
     var sessionId = readCookie(COOKIE_NAME);
     if (!sessionId) {
       var candidateSessionId = makeSessionId();
-      writeCookie(COOKIE_NAME, candidateSessionId, SESSION_TTL_DAYS);
-      // Keep aggregate page-view counting when cookies are blocked, but do not
-      // invent a new visitor identity on every page load or pollute journey data.
-      sessionId = readCookie(COOKIE_NAME) === candidateSessionId ? candidateSessionId : "";
+      if (candidateSessionId) {
+        writeCookie(COOKIE_NAME, candidateSessionId, SESSION_TTL_DAYS);
+        // Keep aggregate page-view counting when cookies are blocked, but do not
+        // invent a new visitor identity on every page load or pollute journey data.
+        sessionId = readCookie(COOKIE_NAME) === candidateSessionId ? candidateSessionId : "";
+      }
     }
 
     var host = location.hostname;
     var apiBaseUrl = (host === "localhost" || host === "127.0.0.1") ? "http://localhost:8787" : "https://deliver-api.boztik.com";
     // event_id makes a re-sent event harmless: the Worker ignores an event it has already stored.
-    var body = JSON.stringify({ page: page, session_id: sessionId || undefined, event_id: makeEventId() });
+    var body = JSON.stringify({ page: page, session_id: sessionId || undefined, event_id: makeEventId() || undefined });
     var url = apiBaseUrl + "/api/public/pageview";
 
     var send = function () { post(url, body); };
