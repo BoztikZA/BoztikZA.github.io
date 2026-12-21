@@ -318,17 +318,23 @@ function init() {
   const tab = document.getElementById("tab-reports");
   tab?.addEventListener("click", () => { signedIn = !!authHeaders().Authorization; if (signedIn) renderSchedule(); });
   onAuthChange((session) => {
+    // A report is a snapshot produced during one authenticated session. Never
+    // leave it visible or saveable after switching accounts, even when the
+    // replacement session is also signed in.
     authGeneration += 1;
+    generation += 1; // discard any report request started by the previous session
+    scheduleGeneration += 1; // discard any schedule/history response from it
     signedIn = !!session;
-    if (!signedIn) {
-      generation += 1;
-      scheduleGeneration += 1;
-      currentData = null;
-      reportBox.replaceChildren();
-      say("Your session ended. Sign in again to generate or save reports.", true);
-      scheduleBox.replaceChildren(h("p", { class: "cc-muted", text: "Sign in to load reviews." }));
-      return;
-    }
-    void renderSchedule();
+    currentData = null;
+    saveInFlight = false;
+    reportBox.replaceChildren();
+    scheduleBox.replaceChildren(h("p", {
+      class: "cc-muted",
+      text: signedIn ? "Refreshing review history for the current session…" : "Sign in to load reviews.",
+    }));
+    say(signedIn
+      ? "Session changed. Generate a fresh report before saving or exporting."
+      : "Your session ended. Sign in again to generate or save reports.", !signedIn);
+    if (signedIn) void renderSchedule();
   });
 }
