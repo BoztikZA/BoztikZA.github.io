@@ -502,7 +502,7 @@ console.log("CORS, validation and authentication");
 console.log("browser tracker contract (real beacon path)");
 {
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
-  const run = (file: string, { path = "/", dnt = "0", gpc = false, beacon = true } = {}) => {
+  const run = (file: string, { path = "/", dnt = "0", gpc = false, beacon = true, blockCookies = false } = {}) => {
     const sent: Array<{ kind: string; url: string; type: string; body: string }> = [];
     const listeners = new Map<string, (e?: any) => void>();
     class FakeBlob { parts: string[]; opts: { type: string }; constructor(parts: string[], opts: { type: string }) { this.parts = parts; this.opts = opts; } }
@@ -518,7 +518,7 @@ console.log("browser tracker contract (real beacon path)");
       set cookie(value: string) {
         const pair = value.split(";")[0];
         const separator = pair.indexOf("=");
-        if (separator > 0) cookieStore.set(pair.slice(0, separator), decodeURIComponent(pair.slice(separator + 1)));
+        if (separator > 0 && !blockCookies) cookieStore.set(pair.slice(0, separator), decodeURIComponent(pair.slice(separator + 1)));
       },
     };
     const ctx: any = {
@@ -538,6 +538,16 @@ console.log("browser tracker contract (real beacon path)");
     for (const s of sent) { assert.equal(s.kind, "beacon"); assert.match(s.type, /^text\/plain/); JSON.parse(s.body); }
     const pv = JSON.parse(sent.find(s => s.url.endsWith("/pageview"))!.body);
     assert.equal(pv.page, "homepage"); assert.match(pv.event_id, /^[a-f0-9]{24}$/); assert.match(pv.session_id, /^[a-f0-9]{32}$/);
+  });
+  await check("blocked session cookies preserve aggregate page views without inventing visitor journeys", () => {
+    const { sent } = run("../../../js/pageview.js", { blockCookies: true });
+    const pageViews = sent.filter(s => s.url.endsWith("/pageview"));
+    assert.equal(pageViews.length, 1, "the page load must still be counted");
+    const pv = JSON.parse(pageViews[0].body);
+    assert.equal(pv.page, "homepage");
+    assert.equal(pv.session_id, undefined, "no synthetic per-load visitor ID should be sent");
+    assert.match(pv.event_id, /^[a-f0-9]{24}$/);
+    assert.equal(sent.some(s => s.url.endsWith("/traffic-source")), false, "attribution also requires persistent cookies");
   });
   await check("new guide articles and Spotlight applications use current page keys", () => {
     for (const [path, key] of [["/guide-faded-photo-colour-correction.html", "guides"], ["/guide-natural-portrait-retouching.html", "guides"], ["/spotlight/submit/", "spotlight_submit"]] as const) {
