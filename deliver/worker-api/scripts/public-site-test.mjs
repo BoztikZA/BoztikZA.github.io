@@ -262,6 +262,19 @@ test("homepage Discover picks time out stalled requests and render from whicheve
   assert.match(source, /window\.clearTimeout\(timeoutId\)/);
 });
 
+test("homepage editorial copy explains practical value, source checks and qualification limits", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("Follow source links to check current availability and terms."));
+  assert.ok(homepage.includes("approved profiles from independent businesses, makers and creators"));
+  assert.ok(homepage.includes("Compare images, review sharpness and compression indicators"));
+  assert.ok(homepage.includes("Nine free, self-paced courses"));
+  assert.ok(homepage.includes("Certificates are Boztik-issued and non-accredited."));
+  assert.ok(homepage.includes("check the linked source before downloading, signing up or making a purchase."));
+  assert.ok(homepage.includes("check the provider page for current availability, eligibility and any costs"));
+  assert.ok(homepage.includes("profiles after review"));
+  assert.ok(homepage.includes("where its limits matter"));
+});
+
 test("homepage preloads the actual first showcase WebP image", () => {
   const homepage = read("index.html");
   const hero = homepage.match(/<article class="showcase__slide is-active"[\s\S]*?<picture>[\s\S]*?<source srcset="([^"]+)" type="image\/webp"/);
