@@ -161,8 +161,18 @@ $("dash-refresh")?.addEventListener("click", () => { void refreshOverview(); });
 $("tab-overview")?.addEventListener("click", () => { void refreshOverview(); });
 window.addEventListener("boztik:reviews-changed", () => { void refreshOverview(); });
 onAuthChange((session) => {
+  // Every session change invalidates the previous session's overview snapshot.
+  // If the dashboard is already visible (for example, a sign-in in another tab),
+  // refresh now; an in-flight old-session refresh will queue this new one.
   authGeneration += 1;
   refreshQueued = false;
-  if (!session) { data = {}; spotlight = null; spotlightError = ""; render(); }
+  data = {};
+  spotlight = null;
+  spotlightError = "";
+  render();
+  if (session && dashboardVisible()) {
+    if (loading) refreshQueued = true;
+    else void refreshOverview();
+  }
 });
 onDashboardShown(() => { void refreshOverview(); });
