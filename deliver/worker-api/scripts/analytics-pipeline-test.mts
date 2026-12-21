@@ -400,6 +400,20 @@ console.log("visitor-flow statuses distinguish quiet traffic from broken instrum
     assert.equal((await dbm.getVisitorFlow(env, "7d")).visits, 0);
     assert.equal((await dbm.getVisitorFlow(env, "90d")).visits, 1);
   });
+  await check("legacy page paths exclude future events and cap the sample at the newest 50,000", async () => {
+    const { db, env } = mk();
+    const insert = db.prepare("INSERT INTO page_session_events (session_id, seen_at, page) VALUES (?, ?, ?)");
+    insert.run(S("f"), NOW + 3600, "contact");
+    for (let n = 0; n < 50002; n++) {
+      insert.run(n.toString(16).padStart(32, "0"), NOW - 50002 + n, n < 2 ? "homepage" : "services");
+    }
+    const r = await dbm.getPageFlow(env, 90, 8);
+    assert.equal(r.events_capped, true);
+    assert.equal(r.events_used, 50000);
+    assert.equal(r.paths.find((x: any) => x.path === "homepage"), undefined, "the two oldest events must be outside the capped sample");
+    assert.equal(r.paths.find((x: any) => x.path === "services")?.sessions, 50000);
+    assert.equal(r.paths.some((x: any) => x.path === "contact"), false, "future-dated events must be excluded");
+  });
 }
 
 console.log("data health");
