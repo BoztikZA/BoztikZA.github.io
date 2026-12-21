@@ -70,10 +70,10 @@ function renderPublications() {
   const host = $("cco-publications");
   if (!host) return;
   const items = [
-    ...(data.published?.value?.items ?? []).map((i) => ({ at: i.published_at, title: i.title, kind: "Discover", go: () => goDiscover("published") })),
+    ...(data.discoverItems?.value?.published ?? []).map((i) => ({ at: i.published_at, title: i.title, kind: "Discover", go: () => goDiscover("published") })),
     ...(spotlight?.profiles ?? []).filter((p) => p.status === "published" && p.published_at).map((p) => ({ at: p.published_at, title: p.display_name, kind: "Spotlight", go: () => openSection("spotlight") })),
   ].filter((i) => i.at).sort((a, b) => b.at - a.at).slice(0, 5);
-  host.replaceChildren(...(items.length ? items.map((i) => rowButton(i.title, `${i.kind} · ${day(i.at)}`, i.go)) : [emptyRow(data.published?.error ?? "Nothing published yet.")]));
+  host.replaceChildren(...(items.length ? items.map((i) => rowButton(i.title, `${i.kind} · ${day(i.at)}`, i.go)) : [emptyRow(data.discoverItems?.error ?? "Nothing published yet.")]));
 }
 
 function renderUpcoming() {
@@ -93,12 +93,12 @@ function renderUpcoming() {
   for (const p of spotlight?.profiles ?? []) {
     if (["new", "under_review"].includes(p.application_status) && p.review_expires_at > now) rows.push({ at: p.review_expires_at, title: `Spotlight decision: ${p.display_name}`, go: () => window.dispatchEvent(new CustomEvent("boztik:open-spotlight", { detail: { id: p.id } })) });
   }
-  for (const i of data.expiring?.value?.items ?? []) {
+  for (const i of data.discoverItems?.value?.expiring ?? []) {
     const endsAt = Number(i.ends_at);
     if (Number.isFinite(endsAt) && endsAt > now) rows.push({ at: endsAt, title: `Offer ends: ${i.title}`, go: () => goDiscover("expiring") });
   }
   rows.sort((a, b) => a.at - b.at);
-  const unavailable = [data.reviews?.error, data.expiring?.error].filter(Boolean);
+  const unavailable = [data.reviews?.error, data.discoverItems?.error].filter(Boolean);
   const emptyMessage = unavailable.length
     ? "Some schedule information could not be loaded. Check the Reports and Discover sections for details."
     : "Nothing scheduled.";
@@ -123,7 +123,7 @@ export async function refreshOverview() {
   const sources = {
     discover: "discover/overview", analytics: "analytics/overview", summary: "analytics/summary?period=7d",
     reviews: "reviews",
-    learning: "learning/summary", published: "discover/items?status=published", expiring: "discover/items?status=expiring",
+    learning: "learning/summary", discoverItems: "discover/dashboard-items",
     activity: "activity?limit=8",
   };
   try {
