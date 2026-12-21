@@ -502,7 +502,7 @@ console.log("CORS, validation and authentication");
 console.log("browser tracker contract (real beacon path)");
 {
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
-  const run = (file: string, { path = "/", dnt = "0", gpc = false, beacon = true, blockCookies = false } = {}) => {
+  const run = (file: string, { path = "/", dnt = "0", gpc = false, beacon = true, blockCookies = false, cryptoUnavailable = false } = {}) => {
     const sent: Array<{ kind: string; url: string; type: string; body: string }> = [];
     const listeners = new Map<string, (e?: any) => void>();
     class FakeBlob { parts: string[]; opts: { type: string }; constructor(parts: string[], opts: { type: string }) { this.parts = parts; this.opts = opts; } }
@@ -523,7 +523,7 @@ console.log("browser tracker contract (real beacon path)");
     };
     const ctx: any = {
       navigator: nav, Blob: FakeBlob, URL, URLSearchParams, Uint8Array, Math, Date, Object, JSON,
-      window: { crypto: webcrypto, doNotTrack: dnt, addEventListener: (n: string, l: any) => listeners.set(n, l) },
+      window: { crypto: cryptoUnavailable ? undefined : webcrypto, doNotTrack: dnt, addEventListener: (n: string, l: any) => listeners.set(n, l) },
       document,
       sessionStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) },
       location: { pathname: path, hostname: "www.boztik.com", protocol: "https:", search: "" },
@@ -548,6 +548,16 @@ console.log("browser tracker contract (real beacon path)");
     assert.equal(pv.session_id, undefined, "no synthetic per-load visitor ID should be sent");
     assert.match(pv.event_id, /^[a-f0-9]{24}$/);
     assert.equal(sent.some(s => s.url.endsWith("/traffic-source")), false, "attribution also requires persistent cookies");
+  });
+  await check("browsers without Web Crypto count aggregate page views without inventing visitor or event IDs", () => {
+    const { sent } = run("../../../js/pageview.js", { cryptoUnavailable: true });
+    const pageViews = sent.filter(s => s.url.endsWith("/pageview"));
+    assert.equal(pageViews.length, 1);
+    const pv = JSON.parse(pageViews[0].body);
+    assert.equal(pv.page, "homepage");
+    assert.equal(pv.session_id, undefined);
+    assert.equal(pv.event_id, undefined);
+    assert.equal(sent.some(s => s.url.endsWith("/traffic-source")), false);
   });
   await check("new guide articles and Spotlight applications use current page keys", () => {
     for (const [path, key] of [["/guide-faded-photo-colour-correction.html", "guides"], ["/guide-natural-portrait-retouching.html", "guides"], ["/spotlight/submit/", "spotlight_submit"]] as const) {
