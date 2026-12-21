@@ -121,37 +121,52 @@ function renderAlertControl() {
   } }));
 }
 
-/** At most one alert per application and per review due date, on this device. */
+/** At most one alert per application and review due date across tabs on this device. */
 async function alertNew(extra = []) {
   if (!supported || Notification.permission !== "granted") return false;
-  const seen = readSeen();
-  const schedule = reviewSchedule();
-  const candidates = [
-    ...unreadProfiles().map((p) => ({ key: `sp:${p.id}`, title: "New Spotlight application", body: p.display_name, view: "spotlight" })),
-    ...(schedule?.due ? [{ key: `review:${schedule.next_due_at ?? "first"}`, title: "15-day review due", body: "Open reports to generate it.", view: "reports" }] : []),
-    ...extra,
-  ];
-  const fresh = candidates.filter((n) => n?.key && !seen.has(n.key)).slice(0, 3);
-  if (!fresh.length) return extra.some((n) => n?.key && seen.has(n.key));
-  const displayed = new Set();
-  try {
-    const sw = await register();
-    await navigator.serviceWorker.ready;
-    for (const n of fresh) {
-      try {
-        await sw.showNotification(n.title, {
-          body: n.body, tag: n.key, icon: "../images/boztik-favicon.png",
-          data: { view: n.view || "overview" }, renotify: false,
-        });
-        seen.add(n.key);
-        displayed.add(n.key);
-        writeSeen(seen);
-      } catch (error) {
-        console.warn("[Command Centre] notification could not be displayed", error);
+
+  const deliver = async () => {
+    // Read shared state only after acquiring the cross-tab lock.
+    const seen = readSeen();
+    const schedule = reviewSchedule();
+    const candidates = [
+      ...unreadProfiles().map((p) => ({ key: `sp:${p.id}`, title: "New Spotlight application", body: p.display_name, view: "spotlight" })),
+      ...(schedule?.due ? [{ key: `review:${schedule.next_due_at ?? "first"}`, title: "15-day review due", body: "Open reports to generate it.", view: "reports" }] : []),
+      ...extra,
+    ];
+    const fresh = candidates.filter((n) => n?.key && !seen.has(n.key)).slice(0, 3);
+    if (!fresh.length) return extra.some((n) => n?.key && seen.has(n.key));
+    const displayed = new Set();
+    try {
+      const sw = await register();
+      await navigator.serviceWorker.ready;
+      for (const n of fresh) {
+        try {
+          await sw.showNotification(n.title, {
+            body: n.body, tag: n.key, icon: "../images/boztik-favicon.png",
+            data: { view: n.view || "overview" }, renotify: false,
+          });
+          seen.add(n.key);
+          displayed.add(n.key);
+          writeSeen(seen);
+        } catch (error) {
+          console.warn("[Command Centre] notification could not be displayed", error);
+        }
       }
+    } catch (e) { console.warn("[Command Centre] device alert failed", e); }
+    return extra.some((n) => n?.key && (displayed.has(n.key) || seen.has(n.key)));
+  };
+
+  // Web Locks serializes notification delivery between multiple open dashboard tabs.
+  // Stable notification tags still prevent duplicate visible cards where Web Locks is unavailable.
+  if (navigator.locks?.request) {
+    try {
+      return await navigator.locks.request("boztik-cc-notification-delivery", deliver);
+    } catch (error) {
+      console.warn("[Command Centre] cross-tab notification lock unavailable", error);
     }
-  } catch (e) { console.warn("[Command Centre] device alert failed", e); }
-  return extra.some((n) => n?.key && (displayed.has(n.key) || seen.has(n.key)));
+  }
+  return deliver();
 }
 
 // Existing browser permission may survive a reload. Ensure the worker is registered
@@ -191,10 +206,17 @@ onAuthChange((session) => {
 function observePendingCount(value) {
   const pending = Number(value);
   if (!Number.isFinite(pending)) return;
-  if (lastPendingCount === null || pending <= lastPendingCount) {
+  if (lastPendingCount === null) {
     lastPendingCount = pending;
     return;
   }
+  if (pending < lastPendingCount) {
+    // Allow a later increase back to the same queue size to alert again.
+    clearSeen(`discover:pending:${lastPendingCount}`);
+    lastPendingCount = pending;
+    return;
+  }
+  if (pending === lastPendingCount) return;
   // Without permission there is no device alert to retry; still advance the
   // baseline so enabling notifications later does not announce an old queue.
   if (!supported || Notification.permission !== "granted") {
@@ -205,7 +227,7 @@ function observePendingCount(value) {
 
   pendingAlertInFlight = true;
   const candidate = {
-    key: `discover:pending:${pending}:${Date.now()}`,
+    key: `discover:pending:${pending}`,
     title: "Discover items need review",
     body: `${pending} item(s) are waiting in the Discover queue.`,
     view: "discover",
@@ -295,4 +317,13 @@ async function pollWhileUnfocused() {
 setInterval(() => { void pollWhileUnfocused(); }, 5 * 60 * 1000);
 window.addEventListener("blur", () => { window.setTimeout(() => { void pollWhileUnfocused(); }, 1500); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) void pollWhileUnfocused(); });
-window.addEventListener("focus", () => { /* polling resumes on the next unfocused interval */ });
+function refreshDeviceAlertStatus() {
+  renderAlertControl();
+  if (supported && Notification.permission === "granted" && !registrationReady && !registrationError) {
+    void register().catch(() => { /* the settings panel displays the registration error */ });
+  }
+}
+window.addEventListener("focus", refreshDeviceAlertStatus);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshDeviceAlertStatus();
+});
