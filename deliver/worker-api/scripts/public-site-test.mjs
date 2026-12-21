@@ -492,7 +492,6 @@ test("site privacy and terms describe the dedicated Learning Hub privacy notice 
   assert.ok(read("terms.html").includes("commissioned edits paid through PayPal or Ko-fi"), "Terms should identify the current commissioned-work payment options");
 });
 
-console.log(`\n${passed} passed, 0 failed`);
 
 test("about page explains the four Boztik platform destinations and separates photo-editing services", () => {
   const about = read("about.html");
@@ -527,3 +526,5 @@ test("about page search and social metadata describe Boztik consistently", () =>
   assert.ok(description.includes("free self-paced learning"));
   assert.ok(about.includes("human-led photo editing, practical browser tools, digital discovery, independent creator profiles, free learning and practical guides"));
 });
+
+console.log(`\n${passed} passed, 0 failed`);
