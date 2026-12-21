@@ -157,8 +157,29 @@ function init() {
 
   let csvFile = null; // optional Search Console export the user uploads (browser-only parse, never guessed)
   function parseSearchConsoleCSV(text) {
-    const lines = text.split(/\r?\n/).filter(Boolean);
-    return { rows: Math.max(0, lines.length - 1) };
+    // Count logical CSV records, not physical lines: quoted Search Console values
+    // can contain line breaks. Reject malformed quoted fields instead of reporting
+    // a misleading row count.
+    let records = 0, inQuotes = false, hasContent = false;
+    const source = String(text).replace(/^\\uFEFF/, "");
+    for (let i = 0; i < source.length; i += 1) {
+      const char = source[i];
+      if (inQuotes) {
+        if (char === '"') {
+          if (source[i + 1] === '"') i += 1;
+          else inQuotes = false;
+        }
+        continue;
+      }
+      if (char === '"') inQuotes = true;
+      else if (char === "\\n") {
+        if (hasContent) records += 1;
+        hasContent = false;
+      } else if (char !== "\\r") hasContent = true;
+    }
+    if (inQuotes) throw new Error("The CSV contains an unfinished quoted field.");
+    if (hasContent) records += 1;
+    return { rows: Math.max(0, records - 1) };
   }
 
   let currentData = null, generation = 0;
@@ -248,9 +269,22 @@ function init() {
   const csvUpload = h("input", { type: "file", accept: ".csv", "aria-label": "Upload a Search Console CSV export (optional)" });
   csvUpload.addEventListener("change", async () => {
     const file = csvUpload.files?.[0];
-    if (!file) { csvFile = null; return; }
-    csvFile = { ...parseSearchConsoleCSV(await file.text()), fileName: file.name };
-    say(`Selected ${csvFile.rows} Search Console data row(s). This version records the file selection only; it does not yet import or analyse the Search Console metrics.`);
+    csvFile = null;
+    if (!file) return;
+    const maxBytes = 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      csvUpload.value = "";
+      say("The Search Console CSV is too large. Choose a file no larger than 10 MB.", true);
+      return;
+    }
+    try {
+      const parsed = parseSearchConsoleCSV(await file.text());
+      csvFile = { ...parsed, fileName: file.name };
+      say(`Selected ${csvFile.rows} Search Console data row(s). This version records the file selection only; it does not yet import or analyse the Search Console metrics.`);
+    } catch (error) {
+      csvUpload.value = "";
+      say(`Could not read the Search Console CSV: ${error.message}`, true);
+    }
   });
 
   controls.append(
