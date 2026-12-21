@@ -24,7 +24,7 @@ export const SOURCE_HELP = Object.freeze({
   organic_search: "Referrer is a known search engine AND the browser reported a search referral.",
   social: "Referrer is a known social platform (Facebook, Instagram, X, LinkedIn, YouTube, TikTok…).",
   referral: "Referred by any other website.",
-  direct_unknown: "No referrer, a referrer from Boztik's own domains, or a referrer the browser hid. This is not proof the visit was typed in.",
+  direct_unknown: "No external referrer was available, the referrer was one of Boztik's own domains, or the browser hid it. This is not proof the visit was typed in; UTM-tagged campaign details are shown separately below.",
 });
 export const METRICS = Object.freeze({
   website_views: { label: "Page views", unit: "page views", scope: "website" },
