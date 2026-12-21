@@ -24,7 +24,10 @@ const reviewSchedule = () => overview?.reviews?.value?.schedule;
 const when = (sec) => new Date(sec * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
 
 function total() {
-  return unreadProfiles().length + (Number(overview?.discover?.value?.counts?.pending) || 0) + (reviewSchedule()?.due ? 1 : 0);
+  // The Worker count covers every application; the profile payload is capped at 300.
+  const reportedUnread = Number(spotlight?.moderation?.unread_count);
+  const unread = Number.isFinite(reportedUnread) ? reportedUnread : unreadProfiles().length;
+  return unread + (Number(overview?.discover?.value?.counts?.pending) || 0) + (reviewSchedule()?.due ? 1 : 0);
 }
 
 function openProfile(id) {
