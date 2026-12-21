@@ -133,16 +133,7 @@ window.addEventListener("boztik:overview-data", (e) => {
   overview = e.detail;
   render();
   observePendingCount(overview?.discover?.value?.counts?.pending);
-  const storage = overview?.analytics?.value?.storage;
-  if (storage?.upload_locked || Number(storage?.used_percent) >= 90) {
-    const locked = Boolean(storage.upload_locked);
-    void alertNew([{
-      key: locked ? "storage:uploads-locked" : "storage:90-percent",
-      title: locked ? "Boztik storage is locked" : "Boztik storage is nearly full",
-      body: locked ? "Uploads are paused. Open the Command Centre to review storage." : `Storage is ${storage.used_percent}% full.`,
-      view: "deliveries",
-    }]);
-  }
+  observeStorageState(overview?.analytics?.value?.storage);
   void alertNew();
 });
 navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.type === "cc-open" && /^[a-z]{3,20}$/.test(e.data.view)) openSection(e.data.view); });
@@ -173,6 +164,34 @@ function observePendingCount(value) {
   lastPendingCount = pending;
 }
 
+/** Keep storage alerts tied to the current state, so recovery allows a later alert. */
+function observeStorageState(storage) {
+  if (!storage || typeof storage !== "object") return;
+  const locked = Boolean(storage.upload_locked);
+  const percent = Number(storage.used_percent);
+  const nearCapacity = Number.isFinite(percent) && percent >= 90;
+
+  if (locked) {
+    clearSeen("storage:90-percent");
+    void alertNew([{
+      key: "storage:uploads-locked",
+      title: "Boztik storage is locked",
+      body: "Uploads are paused. Open the Command Centre to review storage.",
+      view: "deliveries",
+    }]);
+  } else if (nearCapacity) {
+    clearSeen("storage:uploads-locked");
+    void alertNew([{
+      key: "storage:90-percent",
+      title: "Boztik storage is nearly full",
+      body: `Storage is ${percent}% full.`,
+      view: "deliveries",
+    }]);
+  } else {
+    clearSeen("storage:uploads-locked", "storage:90-percent");
+  }
+}
+
 async function pollWhileUnfocused() {
   if (pollInFlight || document.hasFocus() || !dashboardVisible() || !supported || Notification.permission !== "granted") return;
   pollInFlight = true;
@@ -197,20 +216,7 @@ async function pollWhileUnfocused() {
     if (values[2]) overview = { ...overview, analytics: { value: { storage: values[2].storage } } };
     if (values[3]) overview = { ...overview, reviews: { value: values[3] } };
     if (values[1]) observePendingCount(values[1].counts?.pending);
-    if (values[2]) {
-      const storage = values[2].storage;
-      if (storage?.upload_locked || Number(storage?.used_percent) >= 90) {
-        const locked = Boolean(storage.upload_locked);
-        await alertNew([{
-          key: locked ? "storage:uploads-locked" : "storage:90-percent",
-          title: locked ? "Boztik storage is locked" : "Boztik storage is nearly full",
-          body: locked ? "Uploads are paused. Open the Command Centre to review storage." : `Storage is ${storage.used_percent}% full.`,
-          view: "deliveries",
-        }]);
-      } else {
-        clearSeen("storage:uploads-locked", "storage:90-percent");
-      }
-    }
+    if (values[2]) observeStorageState(values[2].storage);
     render();
     await alertNew();
   } catch (error) {
