@@ -41,10 +41,18 @@ function renderTiles() {
   list.push(tile({ label: "Active deliveries", value: active ? nf(active.active) : "—", note: active ? `${nf(active.expiring_soon)} expiring soon` : d.analytics?.error ?? "Loading…", alert: active?.expiring_soon > 0, onClick: () => openSection("deliveries") }));
 
   const site = d.summary?.value?.website;
-  let change = "no earlier week to compare";
-  if (site && site.prev_total_views > 0) {
-    const pct = Math.round(((site.total_views - site.prev_total_views) / site.prev_total_views) * 100);
-    change = `${pct > 0 ? "▲" : pct < 0 ? "▼" : "▬"} ${Math.abs(pct)}% vs previous 7 days`;
+  let change = "previous 7-day comparison unavailable";
+  const currentViews = Number(site?.total_views);
+  const previousViews = site?.prev_total_views == null ? null : Number(site.prev_total_views);
+  if (Number.isFinite(currentViews) && previousViews !== null && Number.isFinite(previousViews)) {
+    if (previousViews === 0) {
+      change = currentViews > 0
+        ? "New activity · previous 7 days had 0 views"
+        : "0 views in both 7-day periods";
+    } else {
+      const pct = Math.round(((currentViews - previousViews) / previousViews) * 100);
+      change = `${pct > 0 ? "▲" : pct < 0 ? "▼" : "▬"} ${Math.abs(pct)}% vs previous 7 days`;
+    }
   }
   list.push(tile({ label: "Website views · 7 days", value: site ? nf(site.total_views) : "—", note: site ? change : d.summary?.error ?? "Loading…", onClick: () => openSection("analytics") }));
 
