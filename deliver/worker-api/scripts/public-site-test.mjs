@@ -121,6 +121,15 @@ test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
   for (const p of ["/learning/exam/", "/learning/dashboard/", "/deliver-v3/dashboard.html"]) assert.equal(countedAs(p), null, p);
 });
+test("Sitemap excludes client delivery guidance and private delivery routes", () => {
+  const urls = [...read("sitemap.xml").matchAll(/<loc>(https:\/\/www\.boztik\.com[^<]*)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
+  for (const path of urls) {
+    assert.notEqual(path, "/deliver.html", "client delivery guidance should not be promoted through the public sitemap");
+    assert.equal(/^\/deliver(?:-v3)?\//.test(path), false, path + " is a private delivery route");
+  }
+  assert.equal(urls.some((path) => /delivery|deliver/i.test(path)), false, "sitemap should not contain client delivery URLs");
+});
+
 test("Spotlight of the Week stays accessible but is noindex while its feature and archive are empty", () => {
   const page = read("spotlight/weekly/index.html");
   assert.match(page, /<meta name="robots" content="noindex,follow">/);
