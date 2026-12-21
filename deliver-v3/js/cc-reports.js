@@ -12,8 +12,9 @@ const root = document.getElementById("cc-reports-root");
 if (root) init();
 
 function init() {
-  const day = (d) => d.toISOString().slice(0, 10);
-  const addDays = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return day(d); };
+  // Match the Worker analytics calendar (SAST), even if the browser uses another timezone.
+  const day = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg" }).format(d);
+  const addDays = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const today = day(new Date());
   let from = addDays(today, -14), to = today; // last 15 complete-ish days by default
   let lastReport = null, signedIn = false;
@@ -90,8 +91,8 @@ function init() {
       lines.push("## Spotlight", `- Profiles with activity: ${rows.length}`, `- Total views: ${rows.reduce((t, p) => t + Number(p.views || 0), 0)}`, "");
     }
     if (data.deliver) {
-      lines.push("## Deliver", "| Type | Views | Downloads | Shares |", "|---|---|---|---|");
-      for (const t of data.deliver.types) lines.push(`| ${t.type} | ${t.views} | ${t.downloads} | ${t.shares} |`);
+      lines.push("## Deliver activity (private delivery analytics — separate from public website page views)", "| Type | Views | Previous views | Downloads | Previous downloads | Shares | Previous shares |", "|---|---:|---:|---:|---:|---:|---:|");
+      for (const t of data.deliver.types) lines.push(`| ${t.type} | ${t.views} | ${t.prev_views ?? "—"} | ${t.downloads} | ${t.prev_downloads ?? "—"} | ${t.shares} | ${t.prev_shares ?? "—"} |`);
       lines.push("");
     }
     lines.push("## Outstanding / unavailable", ...data.unavailable.map((u) => `- ${u}`), "");
@@ -105,7 +106,11 @@ function init() {
     rows.push(["website", "total_views", data.summary?.website.total_views ?? "", data.summary?.website.prev_total_views ?? ""]);
     for (const p of data.summary?.website.pages ?? []) rows.push(["website_page", p.page, p.views, p.prev_views ?? ""]);
     for (const r of data.sources?.sources ?? []) rows.push(["traffic_source", r.source, r.visits, ""]);
-    for (const t of data.deliver?.types ?? []) rows.push(["deliver", t.type, t.views, t.prev_views ?? ""]);
+    for (const t of data.deliver?.types ?? []) {
+      rows.push(["deliver", `${t.type}:views`, t.views, t.prev_views ?? ""]);
+      rows.push(["deliver", `${t.type}:downloads`, t.downloads, t.prev_downloads ?? ""]);
+      rows.push(["deliver", `${t.type}:shares`, t.shares, t.prev_shares ?? ""]);
+    }
     return rows.map((r) => r.map(csvEscape).join(",")).join("\r\n");
   }
 
@@ -126,7 +131,11 @@ function init() {
   let currentData = null, generation = 0;
 
   async function generate() {
+    if (!fromInput.value || !toInput.value) return say("Choose both a start date and an end date.", true);
     if (toInput.value < fromInput.value) return say("The end date must not be before the start date.", true);
+    if (toInput.value > today) return say("The end date cannot be in the future (South African time).", true);
+    const spanDays = Math.round((Date.parse(`${toInput.value}T00:00:00Z`) - Date.parse(`${fromInput.value}T00:00:00Z`)) / 86400000) + 1;
+    if (!Number.isFinite(spanDays) || spanDays > 366) return say("Choose a report period of 366 days or fewer.", true);
     from = fromInput.value; to = toInput.value;
     const mine = ++generation;
     reportBox.replaceChildren(h("p", { class: "cc-muted", text: "Generating report…" }));
@@ -154,9 +163,15 @@ function init() {
     };
     const s = currentData.summary;
     reportBox.replaceChildren(
-      section("Website traffic", s ? h("div", { class: "cc-report-stats" },
-        stat("Total page views", s.website.total_views, s.website.prev_total_views),
-        stat("Deliver views", s.deliver.types.reduce((t, x) => t + x.views, 0), s.deliver.types.reduce((t, x) => t + (x.prev_views ?? 0), 0))) : missing("Website traffic")),
+      section("Public website page views", s ? h("div", { class: "cc-report-stats" },
+        stat("Total page views", s.website.total_views, s.website.prev_total_views)) : missing("Website traffic")),
+      section("Private Deliver activity", s ? table(
+        ["Delivery type", "Views", "Previous views", "Downloads", "Previous downloads", "Shares", "Previous shares"],
+        (s.deliver?.types ?? []).map((t) => h("tr", {},
+          h("td", { text: t.type }), h("td", { text: t.views }), h("td", { text: t.prev_views ?? "—" }),
+          h("td", { text: t.downloads }), h("td", { text: t.prev_downloads ?? "—" }),
+          h("td", { text: t.shares }), h("td", { text: t.prev_shares ?? "—" })))
+      ) : missing("Deliver activity")),
       s ? section("Top pages", table(["Page", "Views", "Previous"], s.website.pages.slice(0, 12).map((p) => h("tr", {}, h("td", { text: p.page }), h("td", { text: p.views }), h("td", { text: p.prev_views ?? "—" }))))) : null,
       currentData.sources ? section("Traffic sources", table(["Source", "Visits"], currentData.sources.sources.map((r) => h("tr", {}, h("td", { text: r.source }), h("td", { text: r.visits }))))) : section("Traffic sources", missing("Traffic sources")),
       currentData.discover ? section("Discover (fixed 30-day window)", h("p", { text: `Active ${currentData.discover.counts.active} · Pending ${currentData.discover.counts.pending} · New (24h) ${currentData.discover.counts.new_candidates} · Expiring soon ${currentData.discover.counts.expiring_soon}` })) : section("Discover", missing("Discover")),
