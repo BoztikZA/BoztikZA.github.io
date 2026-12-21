@@ -119,6 +119,21 @@ test("Guide library reading times match the corresponding article metadata", () 
   }
 });
 
+test("Logo Development guides provide multiple relevant further-reading sources", () => {
+  const logoGuides = [
+    "guide-logo-design-brief.html",
+    "guide-logo-typography.html",
+    "guide-logo-variations.html",
+  ];
+  for (const guide of logoGuides) {
+    const article = read(guide);
+    const sources = article.split('<aside class="gd-sources"')[1]?.split("</aside>")[0] || "";
+    const links = [...sources.matchAll(/<a[^>]+href="https:/g)];
+    assert.ok(links.length >= 2, guide + ": further reading should include at least two relevant external sources");
+  }
+});
+
+
 
 test("weekly Spotlight is counted; private learning pages are not", () => {
   assert.equal(countedAs("/spotlight/weekly/"), "spotlight");
