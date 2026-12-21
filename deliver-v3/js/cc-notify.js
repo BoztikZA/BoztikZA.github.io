@@ -13,6 +13,7 @@ let spotlight = null, overview = null;
 let lastPendingCount = null;
 let pollInFlight = false;
 let apiWasUnavailable = false;
+let authGeneration = 0;
 
 const readSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]")); } catch { return new Set(); } };
 const writeSeen = (set) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...set].slice(-300))); } catch { /* private mode */ } };
@@ -138,6 +139,8 @@ window.addEventListener("boztik:overview-data", (e) => {
 });
 navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.type === "cc-open" && /^[a-z]{3,20}$/.test(e.data.view)) openSection(e.data.view); });
 onAuthChange((session) => {
+  // Invalidate any background poll started under the previous session.
+  authGeneration += 1;
   if (!session) {
     spotlight = overview = null;
     lastPendingCount = null;
@@ -195,11 +198,15 @@ function observeStorageState(storage) {
 async function pollWhileUnfocused() {
   if (pollInFlight || document.hasFocus() || !dashboardVisible() || !supported || Notification.permission !== "granted") return;
   pollInFlight = true;
+  const pollAuthGeneration = authGeneration;
   try {
     // Storage has its own lightweight endpoint. Avoid analytics/overview here:
     // that endpoint also runs delivery activity aggregates that notifications never use.
     const paths = ["spotlight", "discover/overview", "storage", "reviews"];
     const results = await Promise.allSettled(paths.map((path) => ccApi(path)));
+    // A 401 can clear the session while these requests are in flight. Discard every
+    // result from that old session before it can update the UI or raise device alerts.
+    if (pollAuthGeneration !== authGeneration) return;
     const failed = results.filter((result) => result.status === "rejected");
     const hardFailure = failed.find((result) => !result.reason?.status || result.reason.status >= 500);
     if (hardFailure && !apiWasUnavailable) {
