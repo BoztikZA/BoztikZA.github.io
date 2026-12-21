@@ -1212,7 +1212,8 @@ export async function getAnalyticsTrend(env: Env, input: WindowInput | PeriodWin
 
   const fmt = hourly ? "%Y-%m-%dT%H" : "%Y-%m-%d";
   const spanStart = (ls: string[]) => (hourly ? dayStartTs(env, ls[0]!.slice(0, 10)) : dayStartTs(env, ls[0]!));
-  const spanEnd = (ls: string[]) => (hourly ? dayStartTs(env, addDays(ls[0]!.slice(0, 10), 1)) - 1 : dayStartTs(env, addDays(ls[ls.length - 1]!, 1)) - 1);
+  // Hourly buckets represent elapsed time only; exclude future-dated records even within the current hour.
+  const spanEnd = (ls: string[]) => (hourly ? Math.min(dayStartTs(env, addDays(ls[0]!.slice(0, 10), 1)) - 1, now) : dayStartTs(env, addDays(ls[ls.length - 1]!, 1)) - 1);
 
   const fill = async (ls: string[]): Promise<{ buckets: TrendBucket[]; pageViewsByDay: Map<string, number> }> => {
     const [a, b] = [ls[0]!.slice(0, 10), ls[ls.length - 1]!.slice(0, 10)];

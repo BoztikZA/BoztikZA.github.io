@@ -310,6 +310,18 @@ console.log("custom ranges, the today window and trend buckets");
     assert.equal(r.totals.current.website_views, null);                // nothing measured => null, not 0
     assert.equal(r.period.includes_today, false);
   });
+  await check("hourly trend excludes future-dated events inside the current hour", async () => {
+    const { env, db } = seed();
+    db.prepare("INSERT INTO page_session_events (session_id, seen_at, page, event_id) VALUES (?, ?, ?, ?)")
+      .run(S("future-hour"), NOW + 60, "homepage", "futurehour001");
+    db.prepare("INSERT INTO deliveries (id, created_at, expires_at, source) VALUES (?, ?, ?, 'private')")
+      .run("BZ-FUTURE001", NOW + 60, NOW + 86400);
+    const r = await dbm.getAnalyticsTrend(env, "today");
+    const current = r.buckets.find((b: any) => b.partial);
+    assert.ok(current);
+    assert.equal(current.website_views, 0);
+    assert.equal(current.new_deliveries, 0);
+  });
   await check("hourly 'today' view: 24 buckets, current hour partial, later hours future, website from session events only", async () => {
     const { env } = seed();
     const r = await dbm.getAnalyticsTrend(env, "today");
