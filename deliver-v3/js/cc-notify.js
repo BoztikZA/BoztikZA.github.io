@@ -10,6 +10,7 @@ const bell = $("cc-bell"), badge = $("cc-bell-badge"), dialog = $("cc-notify"), 
 const SEEN_KEY = "boztik_cc_alerted";
 const HISTORY_DAYS = 30;
 let spotlight = null, overview = null;
+const sourceErrors = {};
 let lastPendingCount = null;
 let pendingAlertInFlight = false;
 let pollInFlight = false;
@@ -61,7 +62,8 @@ async function markRead(id, button) {
 function render() {
   const count = total();
   if (badge) { badge.textContent = count > 99 ? "99+" : String(count); badge.hidden = !count; }
-  bell?.setAttribute("aria-label", count ? `Notifications, ${count} unread` : "Notifications");
+  const hasSourceErrors = Object.keys(sourceErrors).length > 0;
+  bell?.setAttribute("aria-label", `${count ? `Notifications, ${count} unread` : "Notifications"}${hasSourceErrors ? ", some data may be out of date" : ""}`);
   if (!body || !dialog?.open) return;
 
   const rows = [];
@@ -83,7 +85,10 @@ function render() {
         unread ? h("button", { type: "button", class: "cc-btn", text: "Mark read", onclick: (e) => markRead(p.id, e.currentTarget) }) : null,
         h("button", { type: "button", class: "cc-btn", text: "Open", onclick: () => openProfile(p.id) }))));
   }
-  body.replaceChildren(rows.length ? h("ul", { class: "cc-note-list" }, rows) : h("p", { class: "cc-muted", text: spotlight ? "No notifications in the last 30 days." : "Loading…" }));
+  const warning = Object.keys(sourceErrors).length
+    ? h("p", { class: "cc-muted", role: "status", "aria-live": "polite", text: `Some notification data could not be refreshed: ${Object.keys(sourceErrors).join(", ")}. Any displayed counts or history may be out of date.` })
+    : null;
+  body.replaceChildren(warning, rows.length ? h("ul", { class: "cc-note-list" }, rows) : h("p", { class: "cc-muted", text: spotlight ? "No notifications in the last 30 days." : "Loading…" }));
 }
 
 /* ------------------------------------------------------- device alerts */
@@ -190,9 +195,12 @@ if (supported && Notification.permission === "granted") {
 bell?.addEventListener("click", () => { renderAlertControl(); dialog?.showModal(); render(); });
 $("cc-notify-close")?.addEventListener("click", () => dialog.close());
 dialog?.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-window.addEventListener("boztik:spotlight-data", (e) => { spotlight = e.detail; render(); void alertNew(); });
+window.addEventListener("boztik:spotlight-data", (e) => { spotlight = e.detail; delete sourceErrors.Spotlight; render(); void alertNew(); });
+window.addEventListener("boztik:spotlight-error", () => { sourceErrors.Spotlight = true; render(); });
 window.addEventListener("boztik:overview-data", (e) => {
   overview = e.detail;
+  if (overview?.discover?.error) sourceErrors.Discover = true; else delete sourceErrors.Discover;
+  if (overview?.reviews?.error) sourceErrors.Reviews = true; else delete sourceErrors.Reviews;
   render();
   observePendingCount(overview?.discover?.value?.counts?.pending);
   observeStorageState(overview?.analytics?.value?.storage);
@@ -204,6 +212,7 @@ onAuthChange((session) => {
   authGeneration += 1;
   if (!session) {
     spotlight = overview = null;
+    for (const key of Object.keys(sourceErrors)) delete sourceErrors[key];
     lastPendingCount = null;
     apiWasUnavailable = false;
     dialog?.close();
@@ -292,6 +301,11 @@ async function pollWhileUnfocused() {
     // A 401 can clear the session while these requests are in flight. Discard every
     // result from that old session before it can update the UI or raise device alerts.
     if (pollAuthGeneration !== authGeneration) return;
+    const labels = ["Spotlight", "Discover", "Storage", "Reviews"];
+    results.forEach((result, index) => {
+      if (result.status === "rejected") sourceErrors[labels[index]] = true;
+      else delete sourceErrors[labels[index]];
+    });
     const failed = results.filter((result) => result.status === "rejected");
     const hardFailure = failed.find((result) => !result.reason?.status || result.reason.status >= 500);
     if (hardFailure && !apiWasUnavailable) {
