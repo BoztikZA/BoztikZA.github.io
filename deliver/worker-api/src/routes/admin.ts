@@ -490,7 +490,7 @@ async function routeAnalytics(request: Request, seg: string[], env: Env): Promis
   }
   if (section === "paths") {
     const days = Math.max(7, Math.min(90, Number(new URL(request.url).searchParams.get("days") ?? 30) || 30));
-    return json({ ok: true, paths: await getPageFlow(env, days, 8) });
+    return json({ ok: true, ...(await getPageFlow(env, days, 8)) });
   }
   if (section === "visitor-flow") return json({ ok: true, ...(await getVisitorFlow(env, windowOf(request, env))) });
   if (section === "trend") return json({ ok: true, ...(await getAnalyticsTrend(env, windowOf(request, env))) });
