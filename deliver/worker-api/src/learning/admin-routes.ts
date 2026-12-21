@@ -54,7 +54,7 @@ async function learnerSummary(env: Env) {
 
 async function overview(env: Env) {
   const now = nowSec();
-  const d7 = now - 7 * 86400, d30 = now - 30 * 86400;
+  const d30 = now - 30 * 86400;
   const learners = await learnerSummary(env);
   const enrol = await one<{ total: number; passed: number }>(env, "SELECT COUNT(*) AS total, SUM(CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END) AS passed FROM learning_enrolments");
   const started = await one<{ n: number }>(env, "SELECT COUNT(*) AS n FROM (SELECT 1 FROM learning_progress GROUP BY learner_id, course_slug)");
