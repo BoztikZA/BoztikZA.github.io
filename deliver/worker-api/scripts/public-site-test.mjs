@@ -367,9 +367,9 @@ test("premium discovery notifications are site-wide, campaign-aware and protect 
     "featured-today", "TODAY'S FEATURED SPOTLIGHT", "spotlight-weekly",
     "spotlight-join", "Support Boztik", "MAX_PER_WEEK = 5",
     "DISMISS_DAYS = 7", "CLICK_DAYS = 30", "prefers-reduced-motion",
-    "google_ads_iframe", "globalPrivacyControl", "aria-modal", "fc-consent-root", "\\learning\\/learn",
-    "\\learning\\/exam", "\\learning\\/dashboard", "\\learning\\/resume",
-    "\\spotlight\\/submit"
+    "google_ads_iframe", "globalPrivacyControl", "aria-modal", "fc-consent-root", "\\/learning\\/learn",
+    "\\/learning\\/exam", "\\/learning\\/dashboard", "\\/learning\\/resume",
+    "\\/spotlight\\/submit"
   ]) assert.ok(popup.includes(token), "notification system should include " + token);
   assert.ok(site.includes("__boztikDiscoveryNotificationLoader"), "shared site loader should initialise promotions");
   assert.equal(read("index.html").includes("initSpotlightInvitation(null"), false, "homepage must not initialise a duplicate popup");
