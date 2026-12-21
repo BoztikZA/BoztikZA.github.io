@@ -178,7 +178,7 @@ await check("admin aggregation endpoint returns only aggregates to a valid sessi
 
 console.log("public tracking integration");
 const script = readFileSync(new URL("../../../js/pageview.js", import.meta.url), "utf8");
-function runTracker({ dnt = "0", gpc = false, path = "/", clock = { now: Date.now() }, values = new Map(), cookies = new Map() } = {}) {
+function runTracker({ dnt = "0", gpc = false, path = "/", clock = { now: Date.now() }, values = new Map(), cookies = new Map(), blockCookies = false } = {}) {
   const requests: Array<{ url: string; body: string }> = [];
   const listeners = new Map<string, () => void>();
   const fixedDate = class extends Date { static now() { return clock.now; } };
@@ -193,7 +193,7 @@ function runTracker({ dnt = "0", gpc = false, path = "/", clock = { now: Date.no
     set cookie(value: string) {
       const pair = value.split(";")[0];
       const separator = pair.indexOf("=");
-      if (separator > 0) cookies.set(pair.slice(0, separator), decodeURIComponent(pair.slice(separator + 1)));
+      if (separator > 0 && !blockCookies) cookies.set(pair.slice(0, separator), decodeURIComponent(pair.slice(separator + 1)));
     },
   };
   const navigator = { doNotTrack: dnt, globalPrivacyControl: gpc };
@@ -243,6 +243,11 @@ await check("existing page-view payload remains intact and attribution sends onl
   assert.notEqual(trafficBody.session_id, pageBody.session_id);
   assert.equal(trafficBody.referrer_url, undefined);
   assert.equal(trafficBody.page, undefined);
+});
+await check("blocked cookies do not generate misleading per-page source visits", () => {
+  const result = runTracker({ blockCookies: true });
+  assert.ok(result.requests.some(item => item.url.endsWith("/api/public/pageview")));
+  assert.equal(result.requests.some(item => item.url.endsWith("/api/public/traffic-source")), false);
 });
 await check("traffic identifier is shared across tabs and rotates after 30 minutes of inactivity", () => {
   const clock = { now: Date.now() };
