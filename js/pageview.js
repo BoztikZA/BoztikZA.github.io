@@ -98,25 +98,20 @@
       return makeSessionId().slice(0, 24);
     }
     function trafficSessionId() {
+      // Cookies are shared by tabs on this host; sessionStorage would count each tab as a separate visit.
       var idKey = "boztik_traffic_session";
       var activityKey = "boztik_traffic_last_activity";
       var now = Date.now();
-      var id = "";
-      var lastActivity = 0;
-      try {
-        id = sessionStorage.getItem(idKey) || "";
-        lastActivity = Number(sessionStorage.getItem(activityKey)) || 0;
-        if (!/^[a-f0-9]{32}$/.test(id) || now - lastActivity >= 30 * 60 * 1000 || now < lastActivity) {
-          if (!window.crypto || typeof window.crypto.getRandomValues !== "function") return "";
-          var bytes = new Uint8Array(16);
-          window.crypto.getRandomValues(bytes);
-          id = Array.prototype.map.call(bytes, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-          sessionStorage.setItem(idKey, id);
-        }
-        sessionStorage.setItem(activityKey, String(now));
-      } catch (e) {
-        return "";
+      var id = readCookie(idKey);
+      var lastActivity = Number(readCookie(activityKey)) || 0;
+      if (!/^[a-f0-9]{32}$/.test(id) || now - lastActivity >= 30 * 60 * 1000 || now < lastActivity) {
+        if (!window.crypto || typeof window.crypto.getRandomValues !== "function") return "";
+        var bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        id = Array.prototype.map.call(bytes, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
       }
+      writeCookie(idKey, id, SESSION_TTL_DAYS);
+      writeCookie(activityKey, String(now), SESSION_TTL_DAYS);
       return id;
     }
     function watchTrafficActivity() {
@@ -125,12 +120,8 @@
       var mark = function () {
         var now = Date.now();
         if (now - lastWrite < 10000) return;
-        try {
-          sessionStorage.setItem(activityKey, String(now));
-          lastWrite = now;
-        } catch (e) {
-          /* storage restrictions must not affect page behaviour */
-        }
+        writeCookie(activityKey, String(now), SESSION_TTL_DAYS);
+        lastWrite = now;
       };
       ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (eventName) {
         window.addEventListener(eventName, mark, { passive: true });
