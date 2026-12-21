@@ -10,6 +10,9 @@ const bell = $("cc-bell"), badge = $("cc-bell-badge"), dialog = $("cc-notify"), 
 const SEEN_KEY = "boztik_cc_alerted";
 const HISTORY_DAYS = 30;
 let spotlight = null, overview = null;
+let lastPendingCount = null;
+let pollInFlight = false;
+let apiWasUnavailable = false;
 
 const readSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]")); } catch { return new Set(); } };
 const writeSeen = (set) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...set].slice(-300))); } catch { /* private mode */ } };
@@ -72,13 +75,18 @@ function render() {
 /* ------------------------------------------------------- device alerts */
 const supported = "Notification" in window && "serviceWorker" in navigator;
 let registration = null;
-const register = async () => (registration ??= await navigator.serviceWorker.register("cc-sw.js", { scope: "./dashboard.html" }));
+const register = async () => {
+  if (registration) return registration;
+  registration = navigator.serviceWorker.register("cc-sw.js", { scope: "./dashboard.html" })
+    .catch((error) => { registration = null; throw error; });
+  return registration;
+};
 
 function renderAlertControl() {
   const host = $("cc-notify-alerts");
   if (!host) return;
   if (!supported) host.replaceChildren(h("small", { text: "This browser cannot show device alerts." }));
-  else if (Notification.permission === "granted") host.replaceChildren(h("small", { text: "Device alerts are on. They arrive while the Command Centre is open in a tab." }));
+  else if (Notification.permission === "granted") host.replaceChildren(h("small", { text: "Device alerts are enabled. Keep the Command Centre open in a browser tab; alerts can appear while you use another tab or web app. They are not delivered when the browser is fully closed." }));
   else if (Notification.permission === "denied") host.replaceChildren(h("small", { text: "Device alerts are blocked in this browser's site settings." }));
   else host.replaceChildren(h("button", { type: "button", class: "cc-btn", text: "Turn on device alerts", onclick: async () => {
     try { if ((await Notification.requestPermission()) === "granted") { await register(); void alertNew(); } } catch { /* shown below */ }
@@ -87,22 +95,32 @@ function renderAlertControl() {
 }
 
 /** At most one alert per application and per review due date, on this device. */
-async function alertNew() {
+async function alertNew(extra = []) {
   if (!supported || Notification.permission !== "granted") return;
   const seen = readSeen();
-  const due = reviewSchedule()?.due;
-  const fresh = [
+  const schedule = reviewSchedule();
+  const candidates = [
     ...unreadProfiles().map((p) => ({ key: `sp:${p.id}`, title: "New Spotlight application", body: p.display_name, view: "spotlight" })),
-    ...(due ? [{ key: `review:${reviewSchedule().next_due_at ?? "first"}`, title: "15-day review due", body: "Open reports to generate it.", view: "reports" }] : []),
-  ].filter((n) => !seen.has(n.key));
+    ...(schedule?.due ? [{ key: `review:${schedule.next_due_at ?? "first"}`, title: "15-day review due", body: "Open reports to generate it.", view: "reports" }] : []),
+    ...extra,
+  ];
+  const fresh = candidates.filter((n) => n?.key && !seen.has(n.key)).slice(0, 3);
   if (!fresh.length) return;
-  // Claimed before showing, so two open tabs or two quick refreshes cannot alert twice.
-  fresh.forEach((n) => seen.add(n.key));
-  writeSeen(seen);
   try {
     const sw = await register();
-    await navigator.serviceWorker.ready.catch(() => {});
-    for (const n of fresh.slice(0, 3)) await sw.showNotification(n.title, { body: n.body, tag: n.key, icon: "../images/boztik-favicon.png", data: { view: n.view } });
+    await navigator.serviceWorker.ready;
+    for (const n of fresh) {
+      try {
+        await sw.showNotification(n.title, {
+          body: n.body, tag: n.key, icon: "../images/boztik-favicon.png",
+          data: { view: n.view || "overview" }, renotify: false,
+        });
+        seen.add(n.key);
+        writeSeen(seen);
+      } catch (error) {
+        console.warn("[Command Centre] notification could not be displayed", error);
+      }
+    }
   } catch (e) { console.warn("[Command Centre] device alert failed", e); }
 }
 
@@ -110,13 +128,92 @@ bell?.addEventListener("click", () => { renderAlertControl(); dialog?.showModal(
 $("cc-notify-close")?.addEventListener("click", () => dialog.close());
 dialog?.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
 window.addEventListener("boztik:spotlight-data", (e) => { spotlight = e.detail; render(); void alertNew(); });
-window.addEventListener("boztik:overview-data", (e) => { overview = e.detail; render(); void alertNew(); });
+window.addEventListener("boztik:overview-data", (e) => {
+  overview = e.detail;
+  render();
+  const pending = Number(overview?.discover?.value?.counts?.pending);
+  if (Number.isFinite(pending)) {
+    if (lastPendingCount !== null && pending > lastPendingCount) {
+      void alertNew([{ key: `discover:pending:${pending}`, title: "Discover items need review", body: `${pending} item(s) are waiting in the Discover queue.`, view: "discover" }]);
+    }
+    lastPendingCount = pending;
+  }
+  const storage = overview?.analytics?.value?.storage;
+  if (storage?.upload_locked || Number(storage?.used_percent) >= 90) {
+    const locked = Boolean(storage.upload_locked);
+    void alertNew([{
+      key: locked ? "storage:uploads-locked" : "storage:90-percent",
+      title: locked ? "Boztik storage is locked" : "Boztik storage is nearly full",
+      body: locked ? "Uploads are paused. Open the Command Centre to review storage." : `Storage is ${storage.used_percent}% full.`,
+      view: "deliveries",
+    }]);
+  }
+  void alertNew();
+});
 navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.type === "cc-open" && /^[a-z]{3,20}$/.test(e.data.view)) openSection(e.data.view); });
-onAuthChange((session) => { if (!session) { spotlight = overview = null; dialog?.close(); render(); } });
+onAuthChange((session) => {
+  if (!session) {
+    spotlight = overview = null;
+    lastPendingCount = null;
+    apiWasUnavailable = false;
+    dialog?.close();
+    render();
+  }
+});
 
-// spotlight-manager.js stops polling in background tabs; keep alerts alive there, only for people who opted in.
-setInterval(async () => {
-  if (!document.hidden || !dashboardVisible() || !supported || Notification.permission !== "granted") return;
-  try { const r = await ccApi("spotlight"); spotlight = { profiles: r.profiles ?? [], moderation: r }; render(); await alertNew(); }
-  catch { /* the visible-tab refresh will report problems */ }
-}, 5 * 60 * 1000);
+// Best-effort background-tab polling. Browsers throttle background timers, so this is not a
+// guaranteed push service; it does keep checks running when another tab or web app has focus.
+async function pollWhileUnfocused() {
+  if (pollInFlight || document.hasFocus() || !dashboardVisible() || !supported || Notification.permission !== "granted") return;
+  pollInFlight = true;
+  try {
+    const paths = ["spotlight", "discover/overview", "analytics/overview", "reviews"];
+    const results = await Promise.allSettled(paths.map((path) => ccApi(path)));
+    const failed = results.filter((result) => result.status === "rejected");
+    const hardFailure = failed.find((result) => !result.reason?.status || result.reason.status >= 500);
+    if (hardFailure && !apiWasUnavailable) {
+      apiWasUnavailable = true;
+      await alertNew([{ key: "api:unavailable", title: "Boztik Command Centre API unavailable", body: "The admin API could not be reached. Check the connection and Worker health.", view: "overview" }]);
+    } else if (!hardFailure && apiWasUnavailable) {
+      apiWasUnavailable = false;
+      await alertNew([{ key: `api:restored:${Math.floor(Date.now() / 300000)}`, title: "Boztik Command Centre API restored", body: "The admin API is responding again.", view: "overview" }]);
+    }
+    const values = results.map((result) => result.status === "fulfilled" ? result.value : null);
+    if (values[0]) { spotlight = { profiles: values[0].profiles ?? [], moderation: values[0] }; render(); }
+    if (values[1]) overview = { ...overview, discover: { value: values[1] } };
+    if (values[2]) overview = { ...overview, analytics: { value: values[2] } };
+    if (values[3]) overview = { ...overview, reviews: { value: values[3] } };
+    if (values[1]) {
+      const pending = Number(values[1].counts?.pending);
+      if (Number.isFinite(pending)) {
+        if (lastPendingCount !== null && pending > lastPendingCount) {
+          await alertNew([{ key: `discover:pending:${pending}`, title: "Discover items need review", body: `${pending} item(s) are waiting in the Discover queue.`, view: "discover" }]);
+        }
+        lastPendingCount = pending;
+      }
+    }
+    if (values[2]) {
+      const storage = values[2].storage;
+      if (storage?.upload_locked || Number(storage?.used_percent) >= 90) {
+        const locked = Boolean(storage.upload_locked);
+        await alertNew([{
+          key: locked ? "storage:uploads-locked" : "storage:90-percent",
+          title: locked ? "Boztik storage is locked" : "Boztik storage is nearly full",
+          body: locked ? "Uploads are paused. Open the Command Centre to review storage." : `Storage is ${storage.used_percent}% full.`,
+          view: "deliveries",
+        }]);
+      }
+    }
+    render();
+    await alertNew();
+  } catch (error) {
+    console.warn("[Command Centre] background notification check failed", error);
+  } finally {
+    pollInFlight = false;
+  }
+}
+
+setInterval(() => { void pollWhileUnfocused(); }, 5 * 60 * 1000);
+window.addEventListener("blur", () => { window.setTimeout(() => { void pollWhileUnfocused(); }, 1500); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) void pollWhileUnfocused(); });
+window.addEventListener("focus", () => { /* polling resumes on the next unfocused interval */ });
