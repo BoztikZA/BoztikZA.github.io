@@ -270,7 +270,7 @@ test("homepage editorial copy explains practical value, source checks and qualif
   assert.ok(homepage.includes("Nine free, self-paced courses"));
   assert.ok(homepage.includes("Certificates are Boztik-issued and non-accredited."));
   assert.ok(homepage.includes("check the linked source before downloading, signing up or making a purchase."));
-  assert.ok(homepage.includes("check the provider page for current availability, eligibility and any costs"));
+  assert.ok(homepage.includes("Follow source links to check current availability and terms."));
   assert.ok(homepage.includes("profiles after review"));
   assert.ok(homepage.includes("where its limits matter"));
 });
@@ -300,14 +300,46 @@ test("homepage search and social metadata describe the full Boztik offer without
   assert.ok(organization?.description.includes("independent creators"));
 });
 
+test("homepage guide discovery gives visitors specific photo and brand-design paths", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("Make better photo and brand-design decisions."));
+  assert.ok(homepage.includes("scan and restore old photographs"));
+  assert.ok(homepage.includes("retouch portraits naturally"));
+  assert.ok(homepage.includes("prepare photos for print"));
+  assert.ok(homepage.includes('href="guides.html?category=logo-development"'));
+  assert.ok(homepage.includes("Build a more consistent identity"));
+  assert.ok(homepage.includes("flexible logo variations"));
+  assert.equal(homepage.includes("Good things are easier to find."), false);
+  assert.ok(homepage.includes("<h3>Digital finds</h3>"));
+  assert.ok(homepage.includes("<h3>Ideas &amp; know-how</h3>"));
+  assert.ok(homepage.includes("Browse photo editing guides"));
+  assert.ok(homepage.includes("Build a more consistent identity"));
+});
+
+test("homepage service overview distinguishes common photo-editing needs", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("Photo restoration addresses damage, fading and colour shifts."));
+  assert.ok(homepage.includes("Portrait retouching refines distractions"));
+  assert.ok(homepage.includes("object removal rebuilds areas around unwanted elements"));
+  assert.ok(homepage.includes("image enhancement improves tone, colour and detail"));
+  assert.ok(homepage.includes("how much information it still holds"));
+});
+
+test("homepage Creative Toolkit descriptions stay useful beyond a specific release version", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("Creative Toolkit brings image comparison, image quality indicators and website design analysis"));
+  assert.ok(homepage.includes("Explore Creative Toolkit</a>"));
+  assert.equal(homepage.includes("Creative Toolkit V5.0.0"), false);
+});
+
 test("homepage photo-editing copy explains the brief, feasibility review and pay-what-you-want process", () => {
   const homepage = read("index.html");
   assert.ok(homepage.includes("Send the highest-quality original, describe what should change and what must stay."));
   assert.ok(homepage.includes("review what the file can support"));
   assert.ok(homepage.includes("agree the scope with you before editing"));
   assert.ok(homepage.includes("before deciding what to pay"));
-  assert.ok(homepage.includes("The result depends on the detail preserved in the original file"));
-  assert.ok(homepage.includes("explain what is realistic before work begins"));
+  assert.ok(homepage.includes("The right approach depends on the original file"));
+  assert.ok(homepage.includes("how much information it still holds"));
   assert.equal(homepage.includes("have it done properly."), false, "homepage should avoid an unqualified quality promise");
 });
 
