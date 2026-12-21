@@ -229,7 +229,14 @@ async function pollWhileUnfocused() {
   } catch (error) {
     console.warn("[Command Centre] background notification check failed", error);
   } finally {
+    const sessionChanged = pollAuthGeneration !== authGeneration;
     pollInFlight = false;
+    // If a new session became active while this poll was in flight, the old
+    // poll was correctly discarded. Give the new session an immediate check
+    // rather than making it wait for the next five-minute timer.
+    if (sessionChanged) {
+      window.setTimeout(() => { void pollWhileUnfocused(); }, 0);
+    }
   }
 }
 
