@@ -502,7 +502,7 @@ console.log("CORS, validation and authentication");
 console.log("browser tracker contract (real beacon path)");
 {
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
-  const run = (file: string, { path = "/", dnt = "0", gpc = false, beacon = true, blockCookies = false, cryptoUnavailable = false } = {}) => {
+  const run = (file: string, { path = "/", dnt = "0", gpc = false, beacon = true, blockCookies = false, cryptoUnavailable = false, malformedCookie = false } = {}) => {
     const sent: Array<{ kind: string; url: string; type: string; body: string }> = [];
     const listeners = new Map<string, (e?: any) => void>();
     class FakeBlob { parts: string[]; opts: { type: string }; constructor(parts: string[], opts: { type: string }) { this.parts = parts; this.opts = opts; } }
@@ -514,7 +514,11 @@ console.log("browser tracker contract (real beacon path)");
       readyState: "complete",
       referrer: "",
       addEventListener: (n: string, l: any) => listeners.set(`doc:${n}`, l),
-      get cookie() { return Array.from(cookieStore.entries()).map(([key, value]) => key + "=" + encodeURIComponent(value)).join("; "); },
+      get cookie() {
+        const stored = Array.from(cookieStore.entries()).map(([key, value]) => key + "=" + encodeURIComponent(value));
+        if (malformedCookie) stored.push("boztik_anon_session=%E0%A4%A");
+        return stored.join("; ");
+      },
       set cookie(value: string) {
         const pair = value.split(";")[0];
         const separator = pair.indexOf("=");
@@ -548,6 +552,12 @@ console.log("browser tracker contract (real beacon path)");
     assert.equal(pv.session_id, undefined, "no synthetic per-load visitor ID should be sent");
     assert.match(pv.event_id, /^[a-f0-9]{24}$/);
     assert.equal(sent.some(s => s.url.endsWith("/traffic-source")), false, "attribution also requires persistent cookies");
+  });
+  await check("malformed percent-encoded analytics cookies do not stop page-view collection", () => {
+    const { sent } = run("../../../js/pageview.js", { malformedCookie: true });
+    const pageView = sent.find(s => s.url.endsWith("/pageview"));
+    assert.ok(pageView);
+    assert.match(JSON.parse(pageView.body).session_id, /^[a-f0-9]{32}$/);
   });
   await check("browsers without Web Crypto count aggregate page views without inventing visitor or event IDs", () => {
     const { sent } = run("../../../js/pageview.js", { cryptoUnavailable: true });
