@@ -47,6 +47,25 @@ await test("review and activity routes reject anonymous and forged sessions", as
     for (const token of [null, "forged"]) assert.equal((await call(env, method, path, method === "GET" ? undefined : report(), token)).status, 401, `${method} ${path}`);
   }
 });
+await test("Learning dashboard summary is authenticated and returns only lightweight learner metrics", async () => {
+  const { env, db } = await makeEnv();
+  assert.equal((await call(env, "GET", "learning/summary", undefined, null)).status, 401);
+  const empty = await call(env, "GET", "learning/summary");
+  assert.equal(empty.status, 200);
+  assert.deepEqual(empty.body.learners, { total: 0, new7d: 0, new30d: 0, activeNow: 0, active7d: 0, revokedSessions: 0 });
+  const rows = [
+    ["ln-a", "LN-AAAA0001", "hash-a", "recovery-a", "Active recent", now - 3600, now - 60, null],
+    ["ln-b", "LN-BBBB0002", "hash-b", "recovery-b", "Active week", now - 8 * 86400, now - 2 * 86400, null],
+    ["ln-c", "LN-CCCC0003", "hash-c", "recovery-c", "Revoked", now - 86400, now - 30, now - 20],
+    ["ln-d", "LN-DDDD0004", "hash-d", "recovery-d", "Inactive", now - 2 * 86400, now - 8 * 86400, null],
+  ];
+  const insert = db.raw.prepare("INSERT INTO learning_learners (id, public_ref, token_hash, recovery_hash, name, created_at, last_seen_at, revoked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+  for (const row of rows) insert.run(...row);
+  const result = await call(env, "GET", "learning/summary");
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.learners, { total: 3, new7d: 2, new30d: 3, activeNow: 1, active7d: 2, revokedSessions: 1 });
+  assert.deepEqual(Object.keys(result.body).sort(), ["learners", "ok"]);
+});
 
 await test("schedule: due when never completed, then 15 days after the last completion", () => {
   assert.equal(reviewSchedule(null, null, now).due, true);

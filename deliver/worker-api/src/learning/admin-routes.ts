@@ -35,10 +35,10 @@ async function one<T>(env: Env, sql: string, ...binds: unknown[]): Promise<T> {
   return (await env.DB.prepare(sql).bind(...binds).first<T>()) as T;
 }
 
-async function overview(env: Env) {
+async function learnerSummary(env: Env) {
   const now = nowSec();
   const d7 = now - 7 * 86400, d30 = now - 30 * 86400;
-  const learners = await one<{ total: number; new7: number; new30: number; active_now: number; active7: number; revoked: number }>(env,
+  const row = await one<{ total: number; new7: number; new30: number; active_now: number; active7: number; revoked: number }>(env,
     `SELECT SUM(CASE WHEN revoked_at IS NULL THEN 1 ELSE 0 END) AS total,
             SUM(CASE WHEN revoked_at IS NULL AND created_at >= ?1 THEN 1 ELSE 0 END) AS new7,
             SUM(CASE WHEN revoked_at IS NULL AND created_at >= ?2 THEN 1 ELSE 0 END) AS new30,
@@ -46,6 +46,16 @@ async function overview(env: Env) {
             SUM(CASE WHEN revoked_at IS NULL AND last_seen_at >= ?1 THEN 1 ELSE 0 END) AS active7,
             SUM(CASE WHEN revoked_at IS NOT NULL THEN 1 ELSE 0 END) AS revoked
        FROM learning_learners`, d7, d30, now - ACTIVE_SESSION_WINDOW_SEC);
+  return {
+    total: row.total ?? 0, new7d: row.new7 ?? 0, new30d: row.new30 ?? 0,
+    activeNow: row.active_now ?? 0, active7d: row.active7 ?? 0, revokedSessions: row.revoked ?? 0,
+  };
+}
+
+async function overview(env: Env) {
+  const now = nowSec();
+  const d30 = now - 30 * 86400;
+  const learners = await learnerSummary(env);
   const enrol = await one<{ total: number; passed: number }>(env, "SELECT COUNT(*) AS total, SUM(CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END) AS passed FROM learning_enrolments");
   const started = await one<{ n: number }>(env, "SELECT COUNT(*) AS n FROM (SELECT 1 FROM learning_progress GROUP BY learner_id, course_slug)");
   const attempts = await one<{ submitted: number; passed: number; in_progress: number }>(env,
@@ -76,7 +86,7 @@ async function overview(env: Env) {
   ).all<{ at: number; kind: string; course: string; detail: string | null }>();
   const submitted = attempts.submitted ?? 0;
   return {
-    learners: { total: learners.total ?? 0, new7d: learners.new7 ?? 0, new30d: learners.new30 ?? 0, activeNow: learners.active_now ?? 0, active7d: learners.active7 ?? 0, revokedSessions: learners.revoked ?? 0 },
+    learners,
     enrolments: { total: enrol.total ?? 0, started: started.n ?? 0, passed: enrol.passed ?? 0 },
     attempts: { submitted, passed: attempts.passed ?? 0, inProgress: attempts.in_progress ?? 0, passRatePercent: submitted ? Math.round(((attempts.passed ?? 0) / submitted) * 100) : null },
     certificates: { valid: certs.valid ?? 0, revoked: certs.revoked ?? 0, issuedLast30d: certs.last30 ?? 0 },
@@ -135,6 +145,7 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
     const feedbackResponse = await handleLearningFeedbackAdmin(request, path, env, admin);
     if (feedbackResponse) return feedbackResponse;
 
+    if (a === "summary" && method === "GET") return json({ ok: true, learners: await learnerSummary(env) });
     if (a === "overview" && method === "GET") return json({ ok: true, ...(await overview(env)) });
     if (a === "courses" && method === "GET") return json({ ok: true, courses: await coursesReport(env), definitions: DEFINITIONS });
     if (a === "usage" && method === "GET") return json({ ok: true, usage: await getUsage(env, url.searchParams.get("refresh") === "1") });

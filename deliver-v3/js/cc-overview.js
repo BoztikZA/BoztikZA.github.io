@@ -123,7 +123,7 @@ export async function refreshOverview() {
   const sources = {
     discover: "discover/overview", analytics: "analytics/overview", summary: "analytics/summary?period=7d",
     reviews: "reviews",
-    learning: "learning/overview", published: "discover/items?status=published", expiring: "discover/items?status=expiring",
+    learning: "learning/summary", published: "discover/items?status=published", expiring: "discover/items?status=expiring",
     activity: "activity?limit=8",
   };
   try {
