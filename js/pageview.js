@@ -64,7 +64,9 @@
     var SESSION_TTL_DAYS = 180;
     function readCookie(name) {
       var match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^;]*)"));
-      return match ? decodeURIComponent(match[1]) : "";
+      if (!match) return "";
+      try { return decodeURIComponent(match[1]); }
+      catch (e) { return ""; } // Ignore malformed cookie data and let the tracker issue a fresh identifier.
     }
     function writeCookie(name, value, days) {
       var expires = new Date(Date.now() + days * 86400000).toUTCString();
