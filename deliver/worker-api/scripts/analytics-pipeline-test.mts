@@ -713,3 +713,22 @@ await check("Creative Toolkit referral tracker honours opt-out, DNT and GPC", ()
 
 Date.now = realNow;
 console.log(`\nAll ${checks} analytics pipeline checks passed.`);
+
+console.log("all-time trend truncation reports the actual visible window");
+{
+  const db = freshDb(); const d1: any = new SqliteD1(db);
+  const env: any = { DB: { prepare: (sql: string) => d1.prepare(sql), batch: (s: any[]) => d1.batch(s.map((x: any) => ({ sql: x.sql, params: x.params }))) } };
+  db.prepare("INSERT INTO page_analytics (day, page, views) VALUES (?, ?, ?)").run("2025-10-01", "homepage", 7);
+  db.prepare("INSERT INTO page_analytics (day, page, views) VALUES (?, ?, ?)").run("2026-10-25", "homepage", 3);
+  const trend = await dbm.getAnalyticsTrend(env, "all");
+  await check("all-time period start matches the oldest displayed bucket after the 366-day cap", () => {
+    assert.equal(trend.truncated, true);
+    assert.equal(trend.buckets.length, 366);
+    assert.equal(trend.period.since, trend.buckets[0].start);
+    assert.equal(trend.period.since, "2025-10-25");
+    assert.equal(trend.totals.current.website_views, 3);
+    assert.equal(trend.coverage.website_views.since, "2025-10-01");
+  });
+  db.close();
+}
+
