@@ -81,7 +81,7 @@ let registration = null;
 let registrationError = "";
 const register = async () => {
   if (registration) return registration;
-  registration = navigator.serviceWorker.register("cc-sw.js", { scope: "./dashboard.html" })
+  registration = navigator.serviceWorker.register("cc-sw.js", { scope: "./" })
     .then((value) => {
       registrationError = "";
       registration = value;
