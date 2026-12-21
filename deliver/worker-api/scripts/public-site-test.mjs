@@ -128,7 +128,7 @@ test("Logo Development guides provide multiple relevant further-reading sources"
   for (const guide of logoGuides) {
     const article = read(guide);
     const sources = article.split('<aside class="gd-sources"')[1]?.split("</aside>")[0] || "";
-    const links = [...sources.matchAll(/<a\\b[^>]*href="https:\\/\\/[^"]+"/g)];
+    const links = [...sources.matchAll(/<a[^>]+href="https:/g)];
     assert.ok(links.length >= 2, guide + ": further reading should include at least two relevant external sources");
   }
 });
