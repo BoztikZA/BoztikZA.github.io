@@ -1038,6 +1038,15 @@ export interface AnalyticsHealth {
  *  collector look identical, so it is never reported as healthy OR as failed. */
 const collectorStatus = (last: number | null, now: number): CollectorStatus => (last === null ? "no_data_yet" : now - last <= 7 * 86400 ? "receiving" : "quiet");
 
+/** Page-view rows contain a calendar day, not an event timestamp. Compare local-day age
+ *  rather than pretending the last view happened at 23:59:59 on that day. */
+const collectorDayStatus = (lastDay: string | null, now: number, env: Env): CollectorStatus => {
+  if (!lastDay) return "no_data_yet";
+  const today = localDay(env, now);
+  const ageDays = Math.floor((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${lastDay}T00:00:00Z`)) / 86400000);
+  return ageDays >= 0 && ageDays < 7 ? "receiving" : "quiet";
+};
+
 export async function getAnalyticsHealth(env: Env): Promise<AnalyticsHealth> {
   const now = nowSec();
   const [pv, se, ts] = await Promise.all([
@@ -1045,7 +1054,6 @@ export async function getAnalyticsHealth(env: Env): Promise<AnalyticsHealth> {
     env.DB.prepare("SELECT MIN(seen_at) AS first_at, MAX(seen_at) AS last_at FROM page_session_events").first<{ first_at: number | null; last_at: number | null }>(),
     env.DB.prepare("SELECT MIN(seen_at) AS first_at, MAX(seen_at) AS last_at FROM traffic_source_visits").first<{ first_at: number | null; last_at: number | null }>(),
   ]);
-  const lastDayTs = pv?.last_day ? Math.floor(Date.parse(`${pv.last_day}T23:59:59Z`) / 1000) - utcOffsetSeconds(env) : null;
   const before = se?.first_at != null
     ? (await env.DB.prepare("SELECT COALESCE(SUM(views), 0) AS v FROM page_analytics WHERE day < ?1").bind(localDay(env, se.first_at)).first<{ v: number }>())?.v ?? 0
     : (await env.DB.prepare("SELECT COALESCE(SUM(views), 0) AS v FROM page_analytics").first<{ v: number }>())?.v ?? 0;
@@ -1066,7 +1074,7 @@ export async function getAnalyticsHealth(env: Env): Promise<AnalyticsHealth> {
     timezone: { offset_minutes: utcOffsetSeconds(env) / 60, label: `UTC${utcOffsetSeconds(env) >= 0 ? "+" : "-"}${Math.abs(utcOffsetSeconds(env) / 3600)}`, boundary: "Reporting days run local midnight to local midnight in this timezone; today is a partial day." },
     last_event_at: iso0(lastEvent),
     collectors: {
-      page_views: { status: collectorStatus(lastDayTs, now), first_day: pv?.first_day ?? null, last_day: pv?.last_day ?? null },
+      page_views: { status: collectorDayStatus(pv?.last_day ?? null, now, env), first_day: pv?.first_day ?? null, last_day: pv?.last_day ?? null },
       sessions: { status: collectorStatus(se?.last_at ?? null, now), first_at: iso0(se?.first_at), last_at: iso0(se?.last_at) },
       attribution: { status: collectorStatus(ts?.last_at ?? null, now), first_at: iso0(ts?.first_at), last_at: iso0(ts?.last_at) },
     },

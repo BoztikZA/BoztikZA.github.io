@@ -412,14 +412,23 @@ console.log("data health");
     assert.ok(h.known_gaps.some((g: string) => /No visitor-path/.test(g)));
     assert.ok(h.privacy_exclusions.some((g: string) => /Do Not Track/.test(g)));
   });
-  await check("recent rows => receiving; 8-day-old rows => quiet; historic views are reported as lacking path data", async () => {
-    db.prepare("INSERT INTO page_analytics VALUES ('2026-10-01','homepage',9)").run();
+  await check("daily page-view health uses local calendar-day age; timestamped collectors keep a 7-day time window", async () => {
+    db.prepare("INSERT INTO page_analytics VALUES ('2026-10-18','homepage',9)").run();
     db.prepare("INSERT INTO page_session_events (session_id, seen_at, page) VALUES (?,?,'homepage')").run(S("a"), NOW - 3600);
     db.prepare("INSERT INTO traffic_source_visits (session_id, seen_at, source) VALUES (?,?,'direct_unknown')").run(S("a"), NOW - 8 * 86400);
     const h = await dbm.getAnalyticsHealth(env);
-    assert.equal(h.collectors.sessions.status, "receiving"); assert.equal(h.collectors.attribution.status, "quiet");
+    assert.equal(h.collectors.page_views.status, "quiet", "a last page-view day exactly 7 SAST calendar days ago is quiet");
+    assert.equal(h.collectors.sessions.status, "receiving");
+    assert.equal(h.collectors.attribution.status, "quiet");
     assert.equal(h.page_views_before_session_tracking, 9);
     assert.equal(h.timezone.label, "UTC+2");
+  });
+  await check("page-view health remains receiving through the current SAST calendar day", async () => {
+    const db2 = freshDb(); const d12: any = new SqliteD1(db2);
+    const env2: any = { DB: { prepare: (s: string) => d12.prepare(s) } };
+    db2.prepare("INSERT INTO page_analytics VALUES ('2026-10-25','homepage',1)").run();
+    const h = await dbm.getAnalyticsHealth(env2);
+    assert.equal(h.collectors.page_views.status, "receiving");
   });
 }
 
