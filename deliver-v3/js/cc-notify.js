@@ -132,13 +132,7 @@ window.addEventListener("boztik:spotlight-data", (e) => { spotlight = e.detail; 
 window.addEventListener("boztik:overview-data", (e) => {
   overview = e.detail;
   render();
-  const pending = Number(overview?.discover?.value?.counts?.pending);
-  if (Number.isFinite(pending)) {
-    if (lastPendingCount !== null && pending > lastPendingCount) {
-      void alertNew([{ key: `discover:pending:${pending}`, title: "Discover items need review", body: `${pending} item(s) are waiting in the Discover queue.`, view: "discover" }]);
-    }
-    lastPendingCount = pending;
-  }
+  observePendingCount(overview?.discover?.value?.counts?.pending);
   const storage = overview?.analytics?.value?.storage;
   if (storage?.upload_locked || Number(storage?.used_percent) >= 90) {
     const locked = Boolean(storage.upload_locked);
@@ -164,6 +158,21 @@ onAuthChange((session) => {
 
 // Best-effort background-tab polling. Browsers throttle background timers, so this is not a
 // guaranteed push service; it does keep checks running when another tab or web app has focus.
+/** Alert once for each newly observed increase, even if the queue later returns to a previous count. */
+function observePendingCount(value) {
+  const pending = Number(value);
+  if (!Number.isFinite(pending)) return;
+  if (lastPendingCount !== null && pending > lastPendingCount) {
+    void alertNew([{
+      key: `discover:pending:${pending}:${Date.now()}`,
+      title: "Discover items need review",
+      body: `${pending} item(s) are waiting in the Discover queue.`,
+      view: "discover",
+    }]);
+  }
+  lastPendingCount = pending;
+}
+
 async function pollWhileUnfocused() {
   if (pollInFlight || document.hasFocus() || !dashboardVisible() || !supported || Notification.permission !== "granted") return;
   pollInFlight = true;
@@ -187,15 +196,7 @@ async function pollWhileUnfocused() {
     if (values[1]) overview = { ...overview, discover: { value: values[1] } };
     if (values[2]) overview = { ...overview, analytics: { value: { storage: values[2].storage } } };
     if (values[3]) overview = { ...overview, reviews: { value: values[3] } };
-    if (values[1]) {
-      const pending = Number(values[1].counts?.pending);
-      if (Number.isFinite(pending)) {
-        if (lastPendingCount !== null && pending > lastPendingCount) {
-          await alertNew([{ key: `discover:pending:${pending}`, title: "Discover items need review", body: `${pending} item(s) are waiting in the Discover queue.`, view: "discover" }]);
-        }
-        lastPendingCount = pending;
-      }
-    }
+    if (values[1]) observePendingCount(values[1].counts?.pending);
     if (values[2]) {
       const storage = values[2].storage;
       if (storage?.upload_locked || Number(storage?.used_percent) >= 90) {
