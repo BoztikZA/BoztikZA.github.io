@@ -293,7 +293,7 @@ test("homepage search and social metadata describe the full Boztik offer without
   assert.equal(ogDescription, description);
   assert.equal(twitterDescription, description);
   assert.doesNotMatch(description, /V5\.0\.0|version 5/i);
-  const blocks = [...homepage.matchAll(/<script type="application\/ld\\+json">([\\s\\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+  const blocks = [...homepage.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
   const graph = blocks.find((data) => Array.isArray(data["@graph"]));
   const organization = graph?.["@graph"].find((item) => item["@type"] === "Organization");
   assert.ok(organization?.description.includes("photo editing"));
