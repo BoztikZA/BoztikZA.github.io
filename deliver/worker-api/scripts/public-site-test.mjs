@@ -251,6 +251,17 @@ test("Free Finds includes a practical browser-editing workflow and file-safety g
 test("Deliver page stylesheet markup contains no literal escaped newline", () => {
   assert.equal(read("deliver.html").includes(String.fromCharCode(92) + "n"), false);
 });
+test("homepage Discover picks time out stalled requests and render from whichever source responds", () => {
+  const source = read("js/home-discover-picks.js");
+  assert.match(source, /var FETCH_TIMEOUT_MS = 8000/);
+  assert.match(source, /Promise\.race\(\[request, timeout\]\)/);
+  assert.match(source, /controller\.abort\(\)/);
+  assert.match(source, /fetchJson\(API\)\.catch\(function \(\) \{ return null; \}\)/);
+  assert.match(source, /fetchJson\(LIBRARY_URL\)\.catch\(function \(\) \{ return null; \}\)/);
+  assert.match(source, /if \(!apiData && !libItems\.length\)/);
+  assert.match(source, /window\.clearTimeout\(timeoutId\)/);
+});
+
 test("homepage preloads the actual first showcase WebP image", () => {
   const homepage = read("index.html");
   const hero = homepage.match(/<article class="showcase__slide is-active"[\s\S]*?<picture>[\s\S]*?<source srcset="([^"]+)" type="image\/webp"/);

@@ -510,12 +510,32 @@
   });
   reducedMotion.addEventListener("change", startTimer);
 
+  var FETCH_TIMEOUT_MS = 8000;
+
   function fetchJson(url) {
-    return fetch(url, { headers: { "Accept": "application/json" }, cache: "default" })
-      .then(function (response) {
-        if (!response.ok) throw new Error("Unavailable");
-        return response.json();
-      });
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var options = { headers: { "Accept": "application/json" }, cache: "default" };
+    if (controller) options.signal = controller.signal;
+
+    var request = fetch(url, options).then(function (response) {
+      if (!response.ok) throw new Error("Unavailable");
+      return response.json();
+    });
+    var timeoutId;
+    var timeout = new Promise(function (resolve, reject) {
+      timeoutId = window.setTimeout(function () {
+        if (controller) controller.abort();
+        reject(new Error("Discover request timed out"));
+      }, FETCH_TIMEOUT_MS);
+    });
+
+    return Promise.race([request, timeout]).then(function (data) {
+      window.clearTimeout(timeoutId);
+      return data;
+    }, function (error) {
+      window.clearTimeout(timeoutId);
+      throw error;
+    });
   }
 
   Promise.all([
