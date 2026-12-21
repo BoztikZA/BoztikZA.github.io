@@ -78,10 +78,22 @@ function render() {
 /* ------------------------------------------------------- device alerts */
 const supported = "Notification" in window && "serviceWorker" in navigator;
 let registration = null;
+let registrationError = "";
 const register = async () => {
   if (registration) return registration;
   registration = navigator.serviceWorker.register("cc-sw.js", { scope: "./dashboard.html" })
-    .catch((error) => { registration = null; throw error; });
+    .then((value) => {
+      registrationError = "";
+      registration = value;
+      renderAlertControl();
+      return value;
+    })
+    .catch((error) => {
+      registration = null;
+      registrationError = error?.message || "The browser could not register the notification service.";
+      renderAlertControl();
+      throw error;
+    });
   return registration;
 };
 
@@ -89,10 +101,16 @@ function renderAlertControl() {
   const host = $("cc-notify-alerts");
   if (!host) return;
   if (!supported) host.replaceChildren(h("small", { text: "This browser cannot show device alerts." }));
+  else if (Notification.permission === "granted" && registrationError) host.replaceChildren(
+    h("small", { text: "Browser permission is granted, but Command Centre could not set up its notification service. Keep this page open and retry." }),
+    h("button", { type: "button", class: "cc-btn", text: "Retry device alerts", onclick: async () => {
+      try { await register(); void alertNew(); } catch { /* the registration error is shown below */ }
+    } })
+  );
   else if (Notification.permission === "granted") host.replaceChildren(h("small", { text: "Device alerts are enabled. Keep the Command Centre open in a browser tab; alerts can appear while you use another tab or web app. They are not delivered when the browser is fully closed." }));
   else if (Notification.permission === "denied") host.replaceChildren(h("small", { text: "Device alerts are blocked in this browser's site settings." }));
   else host.replaceChildren(h("button", { type: "button", class: "cc-btn", text: "Turn on device alerts", onclick: async () => {
-    try { if ((await Notification.requestPermission()) === "granted") { await register(); void alertNew(); } } catch { /* shown below */ }
+    try { if ((await Notification.requestPermission()) === "granted") { await register(); void alertNew(); } } catch { /* registration error is shown below */ }
     renderAlertControl();
   } }));
 }
