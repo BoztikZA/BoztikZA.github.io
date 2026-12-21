@@ -132,7 +132,7 @@ export function sourcesView(model) {
     <details class="an-data-details"><summary>Detailed source counts and tagged campaigns</summary>
     <div class="an-table-wrap"><table class="an-table an-table-twin"><caption class="cc-sr">Visits by source, ${periodNote(model)}</caption><thead><tr><th scope="col">Source</th><th scope="col" class="num">Visits</th><th scope="col" class="num">Share</th></tr></thead>
     <tbody>${s.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th><td class="num">${fmtInt(r.visits)}</td><td class="num">${r.share === null ? "—" : `${r.share}%`}</td></tr>`).join("")}<tr class="an-total"><th scope="row">All sources</th><td class="num">${fmtInt(s.total)}</td><td class="num">100%</td></tr></tbody></table></div>
-    ${camp}</details><p class="an-fine">${basisBadge("estimated")} One count per anonymous browser session, taken from the referrer the browser reports. Referrers can be hidden or stripped, so “Direct / unknown” is not proof anyone typed the address. A referring site shows where a visit started, not the whole journey.${prev}${s.dataSince ? ` Recording began ${esc(s.dataSince)}.` : ""}</p>`;
+    ${camp}</details><p class="an-fine">${basisBadge("estimated")} One count per anonymous browser session, taken from the referrer the browser reports. Referrers can be hidden or stripped, so “Direct / unknown” is not proof anyone typed the address. UTM-tagged visits are also listed separately under Tagged campaigns; a campaign tag does not by itself prove which website referred the visit. A referring site shows where a visit started, not the whole journey.${prev}${s.dataSince ? ` Recording began ${esc(s.dataSince)}.` : ""}</p>`;
 }
 
 /* ------------------------------------------------------- visitor flow */
