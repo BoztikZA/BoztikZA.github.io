@@ -217,11 +217,13 @@ await check("GPC opt-out suppresses both tracking requests", () => {
   const result = runTracker({ gpc: true });
   assert.equal(result.requests.length, 0);
   assert.equal(result.values.size, 0);
+  assert.equal(result.cookies.size, 0);
 });
 await check("unlisted pages remain excluded from both counters", () => {
   const result = runTracker({ path: "/privacy.html" });
   assert.equal(result.requests.length, 0);
   assert.equal(result.values.size, 0);
+  assert.equal(result.cookies.size, 0);
 });
 await check("existing page-view payload remains intact and attribution sends only hostname/signal/UTMs", () => {
   const result = runTracker();
@@ -237,7 +239,7 @@ await check("existing page-view payload remains intact and attribution sends onl
   assert.equal(trafficBody.search_referrer, true);
   assert.equal(trafficBody.utm_source, "mail");
   assert.equal(trafficBody.utm_campaign, "autumn");
-  assert.equal(trafficBody.session_id, result.values.get("boztik_traffic_session"));
+  assert.equal(trafficBody.session_id, result.cookies.get("boztik_traffic_session"));
   assert.notEqual(trafficBody.session_id, pageBody.session_id);
   assert.equal(trafficBody.referrer_url, undefined);
   assert.equal(trafficBody.page, undefined);
