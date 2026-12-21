@@ -493,3 +493,37 @@ test("site privacy and terms describe the dedicated Learning Hub privacy notice 
 });
 
 console.log(`\n${passed} passed, 0 failed`);
+
+test("about page explains the four Boztik platform destinations and separates photo-editing services", () => {
+  const about = read("about.html");
+  const ecosystem = about.split('<section class="about-ecosystem')[1]?.split("</section>")[0] || "";
+  for (const [href, label] of [
+    ["/discover/", "Discover"],
+    ["/spotlight/", "Spotlight"],
+    ["creative-toolkit.html", "Creative Toolkit"],
+    ["/learning/", "Learning Hub"]
+  ]) {
+    assert.ok(ecosystem.includes('href="' + href + '"'), label + " should be included as a platform destination");
+    assert.ok(ecosystem.includes("<h3>" + label + "</h3>"), label + " should have a clear destination heading");
+  }
+  assert.equal(ecosystem.includes('href="deliver.html"'), false, "client delivery should not be presented as a public platform destination");
+  assert.ok(ecosystem.includes('href="guides.html"'), "practical guides should remain discoverable as supporting resources");
+  assert.ok(ecosystem.includes('href="services.html"'), "photo-editing services should have a separate pathway");
+  assert.ok(ecosystem.includes("four platform destinations"));
+  assert.ok(ecosystem.includes("Boztik-issued, non-accredited certificates"));
+});
+
+test("about page search and social metadata describe Boztik consistently", () => {
+  const about = read("about.html");
+  const title = about.split("<title>")[1]?.split("</title>")[0] || "";
+  const description = about.split('<meta name="description" content="')[1]?.split('"')[0] || "";
+  assert.ok(title.includes("About Boztik"));
+  assert.ok(about.includes('<meta property="og:title" content="' + title + '">'));
+  assert.ok(about.includes('<meta name="twitter:title" content="' + title + '">'));
+  assert.ok(about.includes('<meta property="og:description" content="' + description + '">'));
+  assert.ok(about.includes('<meta name="twitter:description" content="' + description + '">'));
+  assert.ok(description.includes("photo editing"));
+  assert.ok(description.includes("browser tools"));
+  assert.ok(description.includes("free self-paced learning"));
+  assert.ok(about.includes("human-led photo editing, practical browser tools, digital discovery, independent creator profiles, free learning and practical guides"));
+});
