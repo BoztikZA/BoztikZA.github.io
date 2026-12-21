@@ -107,6 +107,9 @@ function renderAlertControl() {
       try { await register(); void alertNew(); } catch { /* the registration error is shown below */ }
     } })
   );
+  else if (Notification.permission === "granted" && !registration) host.replaceChildren(
+    h("small", { text: "Setting up device alerts…" })
+  );
   else if (Notification.permission === "granted") host.replaceChildren(h("small", { text: "Device alerts are enabled. Keep the Command Centre open in a browser tab; alerts can appear while you use another tab or web app. They are not delivered when the browser is fully closed." }));
   else if (Notification.permission === "denied") host.replaceChildren(h("small", { text: "Device alerts are blocked in this browser's site settings." }));
   else host.replaceChildren(h("button", { type: "button", class: "cc-btn", text: "Turn on device alerts", onclick: async () => {
@@ -146,6 +149,13 @@ async function alertNew(extra = []) {
     }
   } catch (e) { console.warn("[Command Centre] device alert failed", e); }
   return extra.some((n) => n?.key && (displayed.has(n.key) || seen.has(n.key)));
+}
+
+// Existing browser permission may survive a reload. Ensure the worker is registered
+// before reporting device alerts as ready, even when there are no new alerts to display.
+if (supported && Notification.permission === "granted") {
+  renderAlertControl();
+  void register().catch(() => { /* the settings panel displays the registration error */ });
 }
 
 bell?.addEventListener("click", () => { renderAlertControl(); dialog?.showModal(); render(); });
