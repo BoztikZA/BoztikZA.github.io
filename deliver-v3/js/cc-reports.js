@@ -20,8 +20,16 @@ function init() {
 
   const fmtWhen = (sec) => new Date(sec * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
   const fmtDay = (sec) => new Date(sec * 1000).toLocaleDateString("en-ZA", { dateStyle: "medium" });
-  const pctChange = (cur, prev) => (prev == null || prev === 0 ? null : Math.round(((cur - prev) / prev) * 1000) / 10);
+  const pctChange = (cur, prev) => (prev == null || Number(prev) === 0 ? null : Math.round(((Number(cur) - Number(prev)) / Number(prev)) * 1000) / 10);
   const arrow = (p) => (p == null ? "" : p > 0 ? `▲ ${p}%` : p < 0 ? `▼ ${Math.abs(p)}%` : "No change");
+  const comparison = (cur, prev) => {
+    if (prev == null) return "no earlier period";
+    const current = Number(cur), previous = Number(prev);
+    if (!Number.isFinite(current) || !Number.isFinite(previous)) return "comparison unavailable";
+    if (previous === 0) return current === 0 ? "0 in both periods" : "new activity from zero";
+    return arrow(pctChange(current, previous));
+  };
+  const formatMetric = (value) => value == null || value === "" ? "—" : Number.isFinite(Number(value)) ? Number(value).toLocaleString() : "—";
 
   const status = h("p", { class: "cc-muted", role: "status", "aria-live": "polite" });
   const scheduleBox = h("div", { class: "cco-schedule" });
@@ -70,7 +78,7 @@ function init() {
   }
 
   function section(title, body) { return h("section", { class: "cc-report-section" }, h("h3", { text: title }), body); }
-  const stat = (label, cur, prev) => h("div", { class: "cc-report-stat" }, h("span", { text: label }), h("strong", { text: cur.toLocaleString() }), prev !== undefined ? h("small", { text: prev == null ? "no earlier period" : arrow(pctChange(cur, prev)) }) : null);
+  const stat = (label, cur, prev) => h("div", { class: "cc-report-stat" }, h("span", { text: label }), h("strong", { text: formatMetric(cur) }), prev !== undefined ? h("small", { text: comparison(cur, prev) }) : null);
   const missing = (label) => h("p", { class: "cc-muted", text: `${label}: not available.` });
   const table = (head, rows) => h("table", { class: "dm-table" }, h("thead", {}, h("tr", {}, head.map((t) => h("th", { text: t })))), h("tbody", {}, rows));
 
@@ -253,11 +261,12 @@ function init() {
     w.print();
   }
 
-  let saveInFlight = false;
+  let saveInFlight = false, saveGeneration = 0;
   async function save() {
     if (!currentData || saveInFlight) return;
     if (!authHeaders().Authorization) return say("Sign in again before saving this review.", true);
     saveInFlight = true;
+    const saveRequest = ++saveGeneration;
     const report = currentData;
     const session = authGeneration;
     const saveButton = [...reportBox.querySelectorAll("button")].find((button) => button.textContent === "Save as review");
@@ -273,8 +282,11 @@ function init() {
         say(e.needsWorkerUpdate ? "Saving review history needs the Worker update. The report above can still be downloaded." : `Could not save: ${e.message}`, true);
       }
     } finally {
-      saveInFlight = false;
-      if (saveButton?.isConnected) { saveButton.disabled = false; saveButton.textContent = "Save as review"; }
+      // A previous session's save must not release the lock for a newer save.
+      if (saveRequest === saveGeneration) {
+        saveInFlight = false;
+        if (saveButton?.isConnected) { saveButton.disabled = false; saveButton.textContent = "Save as review"; }
+      }
     }
   }
 
@@ -318,17 +330,24 @@ function init() {
   const tab = document.getElementById("tab-reports");
   tab?.addEventListener("click", () => { signedIn = !!authHeaders().Authorization; if (signedIn) renderSchedule(); });
   onAuthChange((session) => {
+    // A report is a snapshot produced during one authenticated session. Never
+    // leave it visible or saveable after switching accounts, even when the
+    // replacement session is also signed in.
     authGeneration += 1;
+    generation += 1; // discard any report request started by the previous session
+    scheduleGeneration += 1; // discard any schedule/history response from it
     signedIn = !!session;
-    if (!signedIn) {
-      generation += 1;
-      scheduleGeneration += 1;
-      currentData = null;
-      reportBox.replaceChildren();
-      say("Your session ended. Sign in again to generate or save reports.", true);
-      scheduleBox.replaceChildren(h("p", { class: "cc-muted", text: "Sign in to load reviews." }));
-      return;
-    }
-    void renderSchedule();
+    currentData = null;
+    saveGeneration += 1; // prevent an older save's finally block unlocking a newer session's save
+    saveInFlight = false;
+    reportBox.replaceChildren();
+    scheduleBox.replaceChildren(h("p", {
+      class: "cc-muted",
+      text: signedIn ? "Refreshing review history for the current session…" : "Sign in to load reviews.",
+    }));
+    say(signedIn
+      ? "Session changed. Generate a fresh report before saving or exporting."
+      : "Your session ended. Sign in again to generate or save reports.", !signedIn);
+    if (signedIn) void renderSchedule();
   });
 }
