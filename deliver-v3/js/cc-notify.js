@@ -78,11 +78,13 @@ function render() {
 /* ------------------------------------------------------- device alerts */
 const supported = "Notification" in window && "serviceWorker" in navigator;
 let registration = null;
+let registrationReady = false;
 let registrationError = "";
 const register = async () => {
   if (registration) return registration;
   registration = navigator.serviceWorker.register("cc-sw.js", { scope: "./" })
     .then((value) => {
+      registrationReady = true;
       registrationError = "";
       registration = value;
       renderAlertControl();
@@ -90,6 +92,7 @@ const register = async () => {
     })
     .catch((error) => {
       registration = null;
+      registrationReady = false;
       registrationError = error?.message || "The browser could not register the notification service.";
       renderAlertControl();
       throw error;
@@ -107,7 +110,7 @@ function renderAlertControl() {
       try { await register(); void alertNew(); } catch { /* the registration error is shown below */ }
     } })
   );
-  else if (Notification.permission === "granted" && !registration) host.replaceChildren(
+  else if (Notification.permission === "granted" && !registrationReady) host.replaceChildren(
     h("small", { text: "Setting up device alerts…" })
   );
   else if (Notification.permission === "granted") host.replaceChildren(h("small", { text: "Device alerts are enabled. Keep the Command Centre open in a browser tab; alerts can appear while you use another tab or web app. They are not delivered when the browser is fully closed." }));
