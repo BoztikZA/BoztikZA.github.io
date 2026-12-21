@@ -168,7 +168,9 @@ async function pollWhileUnfocused() {
   if (pollInFlight || document.hasFocus() || !dashboardVisible() || !supported || Notification.permission !== "granted") return;
   pollInFlight = true;
   try {
-    const paths = ["spotlight", "discover/overview", "analytics/overview", "reviews"];
+    // Storage has its own lightweight endpoint. Avoid analytics/overview here:
+    // that endpoint also runs delivery activity aggregates that notifications never use.
+    const paths = ["spotlight", "discover/overview", "storage", "reviews"];
     const results = await Promise.allSettled(paths.map((path) => ccApi(path)));
     const failed = results.filter((result) => result.status === "rejected");
     const hardFailure = failed.find((result) => !result.reason?.status || result.reason.status >= 500);
@@ -183,7 +185,7 @@ async function pollWhileUnfocused() {
     const values = results.map((result) => result.status === "fulfilled" ? result.value : null);
     if (values[0]) { spotlight = { profiles: values[0].profiles ?? [], moderation: values[0] }; render(); }
     if (values[1]) overview = { ...overview, discover: { value: values[1] } };
-    if (values[2]) overview = { ...overview, analytics: { value: values[2] } };
+    if (values[2]) overview = { ...overview, analytics: { value: { storage: values[2].storage } } };
     if (values[3]) overview = { ...overview, reviews: { value: values[3] } };
     if (values[1]) {
       const pending = Number(values[1].counts?.pending);
