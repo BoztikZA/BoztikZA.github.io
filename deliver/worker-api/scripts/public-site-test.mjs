@@ -113,6 +113,9 @@ test("Guide library reading times match the corresponding article metadata", () 
     const articleTime = readTime(meta);
     assert.ok(articleTime, guide + ": article reading time should exist");
     assert.equal(cardTime, articleTime, guide + ": library card and article reading times should match");
+    const glance = article.split('<aside class="gd-glance"')[1]?.split("</aside>")[0] || "";
+    const glanceTime = glance.match(/<dt>Reading time<\/dt>\s*<dd>About (\d+) minutes?<\/dd>/)?.[1] + " min read";
+    assert.equal(glanceTime, articleTime, guide + ": at-a-glance and article reading times should match");
   }
 });
 
