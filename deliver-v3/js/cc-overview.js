@@ -74,7 +74,7 @@ function renderPublications() {
     ...(data.discoverItems?.value?.published ?? []).map((i) => ({ at: i.published_at, title: i.title, kind: "Discover", go: () => goDiscover("published") })),
     ...(spotlight?.profiles ?? []).filter((p) => p.status === "published" && p.published_at).map((p) => ({ at: p.published_at, title: p.display_name, kind: "Spotlight", go: () => openSection("spotlight") })),
   ].filter((i) => i.at).sort((a, b) => b.at - a.at).slice(0, 5);
-  host.replaceChildren(...(items.length ? items.map((i) => rowButton(i.title, `${i.kind} · ${day(i.at)}`, i.go)) : [emptyRow(spotlightError || data.discoverItems?.error || "Nothing published yet.")]));
+  host.replaceChildren(...(items.length ? items.map((i) => rowButton(i.title, `${i.kind} · ${day(i.at)}`, i.go)) : [emptyRow(spotlightError || (spotlight === null ? "Loading Spotlight publication data…" : data.discoverItems?.error || "Nothing published yet."))]));
 }
 
 function renderUpcoming() {
@@ -100,9 +100,11 @@ function renderUpcoming() {
   }
   rows.sort((a, b) => a.at - b.at);
   const unavailable = [data.reviews?.error, data.discoverItems?.error, spotlightError].filter(Boolean);
-  const emptyMessage = unavailable.length
-    ? "Some schedule information could not be loaded. Check the Reports and Discover sections for details."
-    : "Nothing scheduled.";
+  const emptyMessage = spotlight === null && !spotlightError
+    ? "Loading Spotlight schedule information…"
+    : unavailable.length
+      ? "Some schedule information could not be loaded. Check the Reports and Discover sections for details."
+      : "Nothing scheduled.";
   host.replaceChildren(...(rows.length ? rows.slice(0, 6).map((r) => rowButton(r.title, r.meta ?? `${day(r.at)} · ${inDays(r.at)}`, r.go)) : [emptyRow(emptyMessage)]));
 }
 
