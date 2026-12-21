@@ -452,6 +452,25 @@ await test("editorial rules: news synthesizes original copy from source; publish
   assert.equal((await pub(env, "item/" + (db.raw.prepare("SELECT slug FROM discover_items").get() as any).slug)).status, 404);
 });
 
+await test("Discover dashboard projection returns small published and expiring lists without duplicate-count work", async () => {
+  const { env, db } = await makeEnv();
+  const published = [];
+  for (let i = 0; i < 8; i++) published.push(insertItem(db, { title: `Published ${i}`, published_at: now - i * 60 }));
+  const expiring = [];
+  for (let i = 0; i < 8; i++) expiring.push(insertItem(db, { title: `Expiring ${i}`, ends_at: now + (i + 1) * 3600 }));
+  const response = await admin(env, "GET", "dashboard-items", undefined, null);
+  assert.equal(response.status, 401);
+  const result = await admin(env, "GET", "dashboard-items");
+  assert.equal(result.status, 200);
+  const body = await result.json() as any;
+  assert.equal(body.published.length, 5);
+  assert.deepEqual(body.published.map((item: any) => item.id), published.slice(0, 5).map((item: any) => item.id));
+  assert.equal(body.expiring.length, 6);
+  assert.deepEqual(body.expiring.map((item: any) => item.id), expiring.slice(0, 6).map((item: any) => item.id));
+  assert.ok(body.published.every((item: any) => !("duplicates" in item)));
+  assert.ok(body.expiring.every((item: any) => !("duplicates" in item)));
+});
+
 await test("admin routes reject anonymous and wrong tokens; manual items are validated; refresh has a cooldown", async () => {
   const { env } = await makeEnv();
   for (const [m, p, b] of [["GET", "overview"], ["GET", "items"], ["POST", "items", {}], ["POST", "refresh", { source: "epic-free" }], ["PATCH", "sources/epic-free", { enabled: false }], ["DELETE", "items/dc-00000000000000000000"]] as const) {
