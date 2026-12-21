@@ -300,6 +300,35 @@ test("homepage search and social metadata describe the full Boztik offer without
   assert.ok(organization?.description.includes("independent creators"));
 });
 
+test("homepage guide discovery gives visitors specific photo and brand-design paths", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("Make better photo and brand-design decisions."));
+  assert.ok(homepage.includes("scan and restore old photographs"));
+  assert.ok(homepage.includes("retouch portraits naturally"));
+  assert.ok(homepage.includes("prepare photos for print"));
+  assert.ok(homepage.includes('href="guides.html?category=logo-development"'));
+  assert.ok(homepage.includes("Build a more consistent identity"));
+  assert.ok(homepage.includes("flexible logo variations"));
+  assert.equal(homepage.includes("Good things are easier to find."), false);
+  assert.equal(homepage.includes("Digital finds"), false);
+});
+
+test("homepage service overview distinguishes common photo-editing needs", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("Photo restoration addresses damage, fading and colour shifts."));
+  assert.ok(homepage.includes("Portrait retouching refines distractions"));
+  assert.ok(homepage.includes("object removal rebuilds areas around unwanted elements"));
+  assert.ok(homepage.includes("image enhancement improves tone, colour and detail"));
+  assert.ok(homepage.includes("how much information it still holds"));
+});
+
+test("homepage Creative Toolkit descriptions stay useful beyond a specific release version", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("Creative Toolkit brings image comparison, image quality indicators and website design analysis"));
+  assert.ok(homepage.includes("Explore Creative Toolkit</a>"));
+  assert.equal(homepage.includes("Creative Toolkit V5.0.0"), false);
+});
+
 test("homepage photo-editing copy explains the brief, feasibility review and pay-what-you-want process", () => {
   const homepage = read("index.html");
   assert.ok(homepage.includes("Send the highest-quality original, describe what should change and what must stay."));
