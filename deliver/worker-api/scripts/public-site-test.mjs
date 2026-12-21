@@ -323,6 +323,21 @@ test("homepage search and social metadata describe the full Boztik offer without
   assert.ok(organization?.description.includes("reviewed creator profiles"));
 });
 
+test("homepage distinguishes its four platform destinations from the separate photo-editing service", () => {
+  const homepage = read("index.html");
+  const paths = homepage.split('<section class="home-paths"')[1]?.split("</section>")[0] || "";
+  assert.ok(paths.includes('href="/discover/"'), "Discover should be one of the four platform destinations");
+  assert.ok(paths.includes('href="/spotlight/"'), "Spotlight should be one of the four platform destinations");
+  assert.ok(paths.includes('href="creative-toolkit.html"'), "Creative Toolkit should be one of the four platform destinations");
+  assert.ok(paths.includes('href="/learning/"'), "Learning Hub should be one of the four platform destinations");
+  assert.ok(paths.includes('href="services.html"'), "human-led photo editing should have a separate service route");
+  assert.ok(paths.includes("four parts of the Boztik platform"));
+  assert.equal(paths.includes("four practical ways"), false, "the introduction must not mix the service with the four platform destinations");
+  const about = homepage.split('<section class="home-about')[1]?.split("</section>")[0] || "";
+  assert.ok(about.includes("four main destinations"));
+  assert.ok(about.includes("offered separately through the creative services page"));
+});
+
 test("homepage explains the distinct roles of Discover, practical guides and reviewed profiles", () => {
   const homepage = read("index.html");
   assert.ok(homepage.includes("four practical ways to explore, create and learn"));
