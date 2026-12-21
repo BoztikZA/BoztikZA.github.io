@@ -509,10 +509,22 @@ console.log("browser tracker contract (real beacon path)");
     const nav: any = { doNotTrack: dnt, globalPrivacyControl: gpc };
     if (beacon) nav.sendBeacon = (url: string, blob: FakeBlob) => { sent.push({ kind: "beacon", url, type: blob.opts.type, body: blob.parts.join("") }); return true; };
     const store = new Map<string, string>();
+    const cookieStore = new Map<string, string>();
+    const document: any = {
+      readyState: "complete",
+      referrer: "",
+      addEventListener: (n: string, l: any) => listeners.set(`doc:${n}`, l),
+      get cookie() { return Array.from(cookieStore.entries()).map(([key, value]) => key + "=" + encodeURIComponent(value)).join("; "); },
+      set cookie(value: string) {
+        const pair = value.split(";")[0];
+        const separator = pair.indexOf("=");
+        if (separator > 0) cookieStore.set(pair.slice(0, separator), decodeURIComponent(pair.slice(separator + 1)));
+      },
+    };
     const ctx: any = {
       navigator: nav, Blob: FakeBlob, URL, URLSearchParams, Uint8Array, Math, Date, Object, JSON,
       window: { crypto: webcrypto, doNotTrack: dnt, addEventListener: (n: string, l: any) => listeners.set(n, l) },
-      document: { cookie: "", readyState: "complete", referrer: "", addEventListener: (n: string, l: any) => listeners.set(`doc:${n}`, l) },
+      document,
       sessionStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) },
       location: { pathname: path, hostname: "www.boztik.com", protocol: "https:", search: "" },
       fetch: (url: string, o: any) => { sent.push({ kind: "fetch", url, type: o.headers["Content-Type"], body: o.body }); return Promise.resolve({ ok: true }); },
