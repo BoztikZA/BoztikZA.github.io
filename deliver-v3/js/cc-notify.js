@@ -40,8 +40,16 @@ async function markRead(id, button) {
   button.disabled = true;
   try {
     await ccApi(`spotlight/profile/${encodeURIComponent(id)}/review`, { method: "PATCH", body: { action: "mark_read" } });
-    const profile = spotlight.profiles.find((p) => p.id === id);
-    if (profile) profile.review_unread = false;
+    const profile = spotlight?.profiles?.find((p) => p.id === id);
+    if (profile?.application_status === "new" && profile.review_unread) {
+      profile.review_unread = false;
+      // Keep the bell accurate immediately; the Spotlight manager will follow
+      // with a fresh authoritative count after the refresh event below.
+      const unreadCount = Number(spotlight?.moderation?.unread_count);
+      if (Number.isFinite(unreadCount)) {
+        spotlight.moderation.unread_count = Math.max(0, unreadCount - 1);
+      }
+    }
     render();
     window.dispatchEvent(new CustomEvent("boztik:refresh-spotlight"));
   } catch (e) {
