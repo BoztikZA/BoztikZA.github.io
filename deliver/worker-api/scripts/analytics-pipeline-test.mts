@@ -716,6 +716,8 @@ console.log(`\nAll ${checks} analytics pipeline checks passed.`);
 
 console.log("all-time trend truncation reports the actual visible window");
 {
+  const savedNow = Date.now;
+  Date.now = () => NOW * 1000;
   const db = freshDb(); const d1: any = new SqliteD1(db);
   const env: any = { DB: { prepare: (sql: string) => d1.prepare(sql), batch: (s: any[]) => d1.batch(s.map((x: any) => ({ sql: x.sql, params: x.params }))) } };
   db.prepare("INSERT INTO page_analytics (day, page, views) VALUES (?, ?, ?)").run("2025-10-01", "homepage", 7);
@@ -730,5 +732,6 @@ console.log("all-time trend truncation reports the actual visible window");
     assert.equal(trend.coverage.website_views.since, "2025-10-01");
   });
   db.close();
+  Date.now = savedNow;
 }
 
