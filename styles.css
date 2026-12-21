@@ -5,7 +5,7 @@
 
 :root{
 
-    --bg:#050806;
+    --bg:#070b09;
     --surface:#0d140f;
     --surface-light:#121a15;
 
@@ -48,10 +48,7 @@ body{
 
     font-family:var(--font-body);
 
-    background:
-        radial-gradient(circle at top left, rgba(95,227,194,.16), transparent 32%),
-        radial-gradient(circle at 90% 10%, rgba(142,255,61,.14), transparent 24%),
-        var(--bg);
+    background:var(--bg);
 
     color:var(--text);
 

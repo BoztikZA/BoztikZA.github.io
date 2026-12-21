@@ -1,5 +1,5 @@
 :root {
-  --bg: #050806;
+  --bg: #070b09;
   --surface: #0d140f;
   --surface-2: #121a15;
   --primary: #8eff3d;
@@ -29,10 +29,7 @@ body {
   font-family: var(--font-body);
   color: var(--text);
   line-height: 1.7;
-  background:
-    radial-gradient(circle at top left, rgba(95, 227, 194, 0.16), transparent 30%),
-    radial-gradient(circle at 90% 8%, rgba(142, 255, 61, 0.14), transparent 25%),
-    var(--bg);
+  background: var(--bg);
   overflow-x: hidden;
 }
 
