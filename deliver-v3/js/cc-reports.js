@@ -20,8 +20,16 @@ function init() {
 
   const fmtWhen = (sec) => new Date(sec * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
   const fmtDay = (sec) => new Date(sec * 1000).toLocaleDateString("en-ZA", { dateStyle: "medium" });
-  const pctChange = (cur, prev) => (prev == null || prev === 0 ? null : Math.round(((cur - prev) / prev) * 1000) / 10);
+  const pctChange = (cur, prev) => (prev == null || Number(prev) === 0 ? null : Math.round(((Number(cur) - Number(prev)) / Number(prev)) * 1000) / 10);
   const arrow = (p) => (p == null ? "" : p > 0 ? `▲ ${p}%` : p < 0 ? `▼ ${Math.abs(p)}%` : "No change");
+  const comparison = (cur, prev) => {
+    if (prev == null) return "no earlier period";
+    const current = Number(cur), previous = Number(prev);
+    if (!Number.isFinite(current) || !Number.isFinite(previous)) return "comparison unavailable";
+    if (previous === 0) return current === 0 ? "0 in both periods" : "new activity from zero";
+    return arrow(pctChange(current, previous));
+  };
+  const formatMetric = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString() : "—";
 
   const status = h("p", { class: "cc-muted", role: "status", "aria-live": "polite" });
   const scheduleBox = h("div", { class: "cco-schedule" });
@@ -70,7 +78,7 @@ function init() {
   }
 
   function section(title, body) { return h("section", { class: "cc-report-section" }, h("h3", { text: title }), body); }
-  const stat = (label, cur, prev) => h("div", { class: "cc-report-stat" }, h("span", { text: label }), h("strong", { text: cur.toLocaleString() }), prev !== undefined ? h("small", { text: prev == null ? "no earlier period" : arrow(pctChange(cur, prev)) }) : null);
+  const stat = (label, cur, prev) => h("div", { class: "cc-report-stat" }, h("span", { text: label }), h("strong", { text: formatMetric(cur) }), prev !== undefined ? h("small", { text: comparison(cur, prev) }) : null);
   const missing = (label) => h("p", { class: "cc-muted", text: `${label}: not available.` });
   const table = (head, rows) => h("table", { class: "dm-table" }, h("thead", {}, h("tr", {}, head.map((t) => h("th", { text: t })))), h("tbody", {}, rows));
 
