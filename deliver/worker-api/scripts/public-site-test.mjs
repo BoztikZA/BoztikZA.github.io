@@ -297,21 +297,31 @@ test("homepage search and social metadata describe the full Boztik offer without
   const ogDescription = homepage.match(/<meta property="og:description" content="([^"]+)">/)?.[1] || "";
   const twitterTitle = homepage.match(/<meta name="twitter:title" content="([^"]+)">/)?.[1] || "";
   const twitterDescription = homepage.match(/<meta name="twitter:description" content="([^"]+)">/)?.[1] || "";
-  assert.equal(title, "Photo Editing, Creative Tools &amp; Learning | Boztik");
+  assert.equal(title, "Photo Restoration, Creative Tools &amp; Free Learning | Boztik");
   assert.equal(ogTitle, title);
   assert.equal(twitterTitle, title);
-  assert.ok(/photo restoration and editing/i.test(description));
+  assert.ok(/human-led photo restoration and editing/i.test(description));
   assert.ok(/free creative browser extension/i.test(description));
-  assert.ok(/practical guides/i.test(description));
-  assert.ok(/free self-paced courses/i.test(description));
+  assert.ok(/photo and brand-design guides/i.test(description));
+  assert.ok(/nine free self-paced courses/i.test(description));
   assert.equal(ogDescription, description);
   assert.equal(twitterDescription, description);
   assert.doesNotMatch(description, /V5\.0\.0|version 5/i);
   const blocks = [...homepage.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
   const graph = blocks.find((data) => Array.isArray(data["@graph"]));
   const organization = graph?.["@graph"].find((item) => item["@type"] === "Organization");
-  assert.ok(organization?.description.includes("photo editing"));
-  assert.ok(organization?.description.includes("independent creators"));
+  assert.ok(organization?.description.includes("human-led photo restoration and editing"));
+  assert.ok(organization?.description.includes("reviewed creator profiles"));
+});
+
+test("homepage explains the distinct roles of Discover, practical guides and reviewed profiles", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("four practical ways to explore, create and learn"));
+  assert.ok(homepage.includes("links back to original sources for current details"));
+  assert.ok(homepage.includes("step-by-step articles"));
+  assert.ok(homepage.includes("Spotlight profiles are reviewed before publication"));
+  assert.ok(homepage.includes("Boztik-issued, non-accredited certificates"));
+  assert.equal(homepage.includes("Discover highlights resources with source links"), false);
 });
 
 test("homepage guide discovery gives visitors specific photo and brand-design paths", () => {
