@@ -340,7 +340,7 @@ test("homepage distinguishes its four platform destinations from the separate ph
 
 test("homepage explains the distinct roles of Discover, practical guides and reviewed profiles", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("four practical ways to explore, create and learn"));
+  assert.ok(homepage.includes("four parts of the Boztik platform"));
   assert.ok(homepage.includes("links back to original sources for current details"));
   assert.ok(homepage.includes("step-by-step articles"));
   assert.ok(homepage.includes("Spotlight profiles are reviewed before publication"));
