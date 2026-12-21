@@ -277,7 +277,7 @@ test("homepage editorial copy explains practical value, source checks and qualif
 
 test("homepage search and social metadata describe the full Boztik offer without version-bound keywords", () => {
   const homepage = read("index.html");
-  const title = homepage.match(/<title>(.*?)<\\/title>/)?.[1] || "";
+  const title = homepage.match(/<title>(.*?)<\/title>/)?.[1] || "";
   const description = homepage.match(/<meta name="description" content="([^"]+)">/)?.[1] || "";
   const ogTitle = homepage.match(/<meta property="og:title" content="([^"]+)">/)?.[1] || "";
   const ogDescription = homepage.match(/<meta property="og:description" content="([^"]+)">/)?.[1] || "";
@@ -292,8 +292,8 @@ test("homepage search and social metadata describe the full Boztik offer without
   assert.ok(/free self-paced courses/i.test(description));
   assert.equal(ogDescription, description);
   assert.equal(twitterDescription, description);
-  assert.doesNotMatch(description, /V5\\.0\\.0|version 5/i);
-  const blocks = [...homepage.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)].map(([, json]) => JSON.parse(json));
+  assert.doesNotMatch(description, /V5\.0\.0|version 5/i);
+  const blocks = [...homepage.matchAll(/<script type="application\/ld\\+json">([\\s\\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
   const graph = blocks.find((data) => Array.isArray(data["@graph"]));
   const organization = graph?.["@graph"].find((item) => item["@type"] === "Organization");
   assert.ok(organization?.description.includes("photo editing"));
@@ -367,9 +367,9 @@ test("premium discovery notifications are site-wide, campaign-aware and protect 
     "featured-today", "TODAY'S FEATURED SPOTLIGHT", "spotlight-weekly",
     "spotlight-join", "Support Boztik", "MAX_PER_WEEK = 5",
     "DISMISS_DAYS = 7", "CLICK_DAYS = 30", "prefers-reduced-motion",
-    "google_ads_iframe", "globalPrivacyControl", "aria-modal", "fc-consent-root", "\\/learning\\/learn",
-    "\\/learning\\/exam", "\\/learning\\/dashboard", "\\/learning\\/resume",
-    "\\/spotlight\\/submit"
+    "google_ads_iframe", "globalPrivacyControl", "aria-modal", "fc-consent-root", "\/learning\/learn",
+    "\/learning\/exam", "\/learning\/dashboard", "\/learning\/resume",
+    "\/spotlight\/submit"
   ]) assert.ok(popup.includes(token), "notification system should include " + token);
   assert.ok(site.includes("__boztikDiscoveryNotificationLoader"), "shared site loader should initialise promotions");
   assert.equal(read("index.html").includes("initSpotlightInvitation(null"), false, "homepage must not initialise a duplicate popup");
