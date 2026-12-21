@@ -335,8 +335,8 @@ test("homepage photo-editing copy explains the brief, feasibility review and pay
   assert.ok(homepage.includes("review what the file can support"));
   assert.ok(homepage.includes("agree the scope with you before editing"));
   assert.ok(homepage.includes("before deciding what to pay"));
-  assert.ok(homepage.includes("The result depends on the detail preserved in the original file"));
-  assert.ok(homepage.includes("explain what is realistic before work begins"));
+  assert.ok(homepage.includes("The right approach depends on the original file"));
+  assert.ok(homepage.includes("how much information it still holds"));
   assert.equal(homepage.includes("have it done properly."), false, "homepage should avoid an unqualified quality promise");
 });
 
