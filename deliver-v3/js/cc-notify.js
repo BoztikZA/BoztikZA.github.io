@@ -11,6 +11,7 @@ const SEEN_KEY = "boztik_cc_alerted";
 const HISTORY_DAYS = 30;
 let spotlight = null, overview = null;
 let lastPendingCount = null;
+let pendingAlertInFlight = false;
 let pollInFlight = false;
 let apiWasUnavailable = false;
 let authGeneration = 0;
@@ -98,7 +99,7 @@ function renderAlertControl() {
 
 /** At most one alert per application and per review due date, on this device. */
 async function alertNew(extra = []) {
-  if (!supported || Notification.permission !== "granted") return;
+  if (!supported || Notification.permission !== "granted") return false;
   const seen = readSeen();
   const schedule = reviewSchedule();
   const candidates = [
@@ -107,7 +108,8 @@ async function alertNew(extra = []) {
     ...extra,
   ];
   const fresh = candidates.filter((n) => n?.key && !seen.has(n.key)).slice(0, 3);
-  if (!fresh.length) return;
+  if (!fresh.length) return extra.some((n) => n?.key && seen.has(n.key));
+  const displayed = new Set();
   try {
     const sw = await register();
     await navigator.serviceWorker.ready;
@@ -118,12 +120,14 @@ async function alertNew(extra = []) {
           data: { view: n.view || "overview" }, renotify: false,
         });
         seen.add(n.key);
+        displayed.add(n.key);
         writeSeen(seen);
       } catch (error) {
         console.warn("[Command Centre] notification could not be displayed", error);
       }
     }
   } catch (e) { console.warn("[Command Centre] device alert failed", e); }
+  return extra.some((n) => n?.key && (displayed.has(n.key) || seen.has(n.key)));
 }
 
 bell?.addEventListener("click", () => { renderAlertControl(); dialog?.showModal(); render(); });
@@ -156,15 +160,32 @@ onAuthChange((session) => {
 function observePendingCount(value) {
   const pending = Number(value);
   if (!Number.isFinite(pending)) return;
-  if (lastPendingCount !== null && pending > lastPendingCount) {
-    void alertNew([{
-      key: `discover:pending:${pending}:${Date.now()}`,
-      title: "Discover items need review",
-      body: `${pending} item(s) are waiting in the Discover queue.`,
-      view: "discover",
-    }]);
+  if (lastPendingCount === null || pending <= lastPendingCount) {
+    lastPendingCount = pending;
+    return;
   }
-  lastPendingCount = pending;
+  // Without permission there is no device alert to retry; still advance the
+  // baseline so enabling notifications later does not announce an old queue.
+  if (!supported || Notification.permission !== "granted") {
+    lastPendingCount = pending;
+    return;
+  }
+  if (pendingAlertInFlight) return;
+
+  pendingAlertInFlight = true;
+  const candidate = {
+    key: `discover:pending:${pending}:${Date.now()}`,
+    title: "Discover items need review",
+    body: `${pending} item(s) are waiting in the Discover queue.`,
+    view: "discover",
+  };
+  void alertNew([candidate]).then((shown) => {
+    // Keep the previous baseline if the browser could not display the alert.
+    // A later foreground update or background poll will retry the same increase.
+    if (shown) lastPendingCount = pending;
+  }).finally(() => {
+    pendingAlertInFlight = false;
+  });
 }
 
 /** Keep storage alerts tied to the current state, so recovery allows a later alert. */
