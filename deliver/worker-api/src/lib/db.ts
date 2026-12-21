@@ -1036,7 +1036,9 @@ export interface AnalyticsHealth {
 
 /** A collector with rows but nothing for 7 days is "quiet": from the database alone, low traffic and a broken
  *  collector look identical, so it is never reported as healthy OR as failed. */
-const collectorStatus = (last: number | null, now: number): CollectorStatus => (last === null ? "no_data_yet" : now - last <= 7 * 86400 ? "receiving" : "quiet");
+const collectorStatus = (last: number | null, now: number): CollectorStatus => (
+  last === null ? "no_data_yet" : last <= now && now - last <= 7 * 86400 ? "receiving" : "quiet"
+);
 
 /** Page-view rows contain a calendar day, not an event timestamp. Compare local-day age
  *  rather than pretending the last view happened at 23:59:59 on that day. */

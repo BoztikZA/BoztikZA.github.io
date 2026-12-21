@@ -430,6 +430,15 @@ console.log("data health");
     const h = await dbm.getAnalyticsHealth(env2);
     assert.equal(h.collectors.page_views.status, "receiving");
   });
+  await check("future-dated session and attribution rows are not reported as receiving", async () => {
+    const db2 = freshDb(); const d12: any = new SqliteD1(db2);
+    const env2: any = { DB: { prepare: (s: string) => d12.prepare(s) } };
+    db2.prepare("INSERT INTO page_session_events (session_id, seen_at, page) VALUES (?,?,'homepage')").run(S("f"), NOW + 86400);
+    db2.prepare("INSERT INTO traffic_source_visits (session_id, seen_at, source) VALUES (?,?,'direct_unknown')").run(S("f"), NOW + 86400);
+    const h = await dbm.getAnalyticsHealth(env2);
+    assert.equal(h.collectors.sessions.status, "quiet");
+    assert.equal(h.collectors.attribution.status, "quiet");
+  });
 }
 
 console.log("CORS, validation and authentication");
