@@ -107,9 +107,16 @@ function init() {
     return lines.join("\n");
   }
 
-  function csvEscape(v) { const s = String(v ?? ""); return /^[=+\-@]/.test(s) ? `'${s}` : /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+  function csvEscape(v) {
+    const s = String(v ?? "");
+    // Spreadsheet applications may evaluate formulas even when whitespace precedes the operator.
+    const safe = /^[\\s\\u0000-\\u001f]*[=+\\-@]/.test(s) ? `'${s}` : s;
+    return /[",\\r\\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  }
   function toCSV(data) {
     const rows = [["section", "metric", "value", "previous"]];
+    rows.push(["report", "period_from", data.from, ""]);
+    rows.push(["report", "period_to", data.to, ""]);
     rows.push(["website", "total_views", data.summary?.website.total_views ?? "", data.summary?.website.prev_total_views ?? ""]);
     for (const p of data.summary?.website.pages ?? []) rows.push(["website_page", p.page, p.views, p.prev_views ?? ""]);
     for (const r of data.sources?.sources ?? []) rows.push(["traffic_source", r.source, r.visits, ""]);
@@ -118,6 +125,21 @@ function init() {
       rows.push(["deliver", `${t.type}:downloads`, t.downloads, t.prev_downloads ?? ""]);
       rows.push(["deliver", `${t.type}:shares`, t.shares, t.prev_shares ?? ""]);
     }
+    const discover = data.discover?.counts;
+    if (discover) {
+      rows.push(["discover_30_day_snapshot", "active", discover.active, ""]);
+      rows.push(["discover_30_day_snapshot", "pending", discover.pending, ""]);
+      rows.push(["discover_30_day_snapshot", "new_candidates_24h", discover.new_candidates, ""]);
+      rows.push(["discover_30_day_snapshot", "expiring_soon", discover.expiring_soon, ""]);
+    }
+    const profiles = data.spotlight?.profiles ?? [];
+    if (data.spotlight) {
+      rows.push(["spotlight_period", "profiles_with_activity", profiles.length, ""]);
+      rows.push(["spotlight_period", "profile_views", profiles.reduce((sum, p) => sum + Number(p.views || 0), 0), ""]);
+    }
+    for (const item of data.unavailable ?? []) rows.push(["limitation", item, "not available", ""]);
+    if (data.searchConsole) rows.push(["search_console", "csv_selection_only", `${data.searchConsole.fileName || "uploaded file"}: ${data.searchConsole.rows} data row(s) detected; metrics are not imported or analysed`, ""]);
+    else rows.push(["search_console", "connection", "not connected; no Search Console data included", ""]);
     return rows.map((r) => r.map(csvEscape).join(",")).join("\r\n");
   }
 
