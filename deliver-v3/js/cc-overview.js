@@ -143,7 +143,10 @@ export async function refreshOverview() {
     }
   } finally {
     loading = false;
-    const shouldRefreshAgain = refreshQueued && requestGeneration === authGeneration;
+    // A refresh may have been queued by the new session while this older
+    // session's requests were still settling. Do not discard that request just
+    // because the generation that started this run is now stale.
+    const shouldRefreshAgain = refreshQueued;
     refreshQueued = false;
     if (shouldRefreshAgain) void refreshOverview();
   }
