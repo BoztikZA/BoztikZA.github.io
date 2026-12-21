@@ -262,6 +262,20 @@ test("homepage Discover picks time out stalled requests and render from whicheve
   assert.match(source, /window\.clearTimeout\(timeoutId\)/);
 });
 
+test("homepage Discover highlights keep useful directory links available without live data", () => {
+  const homepage = read("index.html");
+  const fallback = homepage.split('<div class="home-discover-picks__fallback">')[1]?.split("</div>")[0] || "";
+  for (const path of ["/discover/free-games/", "/discover/useful-software/", "/discover/free-finds/"]) {
+    assert.ok(fallback.includes('href="' + path + '"'), "server-rendered fallback should link to " + path);
+  }
+  assert.ok(fallback.includes("Live highlights are loading"));
+  const source = read("js/home-discover-picks.js");
+  const states = source.split("function fallbackState()")[1]?.split("function imageFor(item)")[0] || "";
+  assert.ok(states.includes("temporarily unavailable"));
+  assert.ok(states.includes("No active live highlights"));
+  assert.equal(states.includes("grid.replaceChildren"), false, "unavailable live data must not erase the useful server-rendered fallback");
+});
+
 test("homepage editorial copy explains practical value, source checks and qualification limits", () => {
   const homepage = read("index.html");
   assert.ok(homepage.includes("Follow source links to check current availability and terms."));
