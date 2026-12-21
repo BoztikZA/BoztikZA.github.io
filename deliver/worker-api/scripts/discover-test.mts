@@ -457,7 +457,7 @@ await test("Discover dashboard projection returns small published and expiring l
   const published = [];
   for (let i = 0; i < 8; i++) published.push(insertItem(db, { title: `Published ${i}`, published_at: now - i * 60 }));
   const expiring = [];
-  for (let i = 0; i < 8; i++) expiring.push(insertItem(db, { title: `Expiring ${i}`, ends_at: now + (i + 1) * 3600 }));
+  for (let i = 0; i < 8; i++) expiring.push(insertItem(db, { title: `Expiring ${i}`, published_at: now - 10000 - i, ends_at: now + (i + 1) * 3600 }));
   const response = await admin(env, "GET", "dashboard-items", undefined, null);
   assert.equal(response.status, 401);
   const result = await admin(env, "GET", "dashboard-items");
