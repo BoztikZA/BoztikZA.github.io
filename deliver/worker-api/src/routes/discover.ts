@@ -173,6 +173,7 @@ export function handleDiscoverAdmin(request: Request, path: string, env: Env): P
     await requireSession(request, env);
     const method = request.method;
     if (path === "overview" && method === "GET") return overview(env);
+    if (path === "dashboard-items" && method === "GET") return dashboardItems(env);
     if (path === "items" && method === "GET") return listItems(request, env);
     if (path === "items" && method === "POST") return createItem(request, env);
     if (path === "refresh" && method === "POST") return refresh(request, env);
@@ -299,6 +300,35 @@ async function overview(env: Env): Promise<Response> {
     sources: sourceList,
     last_success_at: Math.max(0, ...sourceList.map((s) => s.last_success_at ?? 0), ...pipelineList.map((p) => p.last_success_at ?? 0)) || null,
   });
+}
+
+
+/** Small dashboard-only projection: avoids loading 100-row admin lists and correlated duplicate counts. */
+async function dashboardItems(env: Env): Promise<Response> {
+  const now = nowSec();
+  const rows = await env.DB.prepare(
+    `WITH published AS (
+       SELECT d.*, 'published' AS dashboard_group
+         FROM discover_items d
+        WHERE d.status='published' AND d.published_at IS NOT NULL
+        ORDER BY d.published_at DESC LIMIT 5
+     ), expiring AS (
+       SELECT d.*, 'expiring' AS dashboard_group
+         FROM discover_items d
+        WHERE ${LIVE} AND d.ends_at>?6 AND d.ends_at<=?6+259200
+        ORDER BY d.ends_at ASC LIMIT 6
+     )
+     SELECT * FROM published
+     UNION ALL
+     SELECT * FROM expiring`,
+  ).bind(...liveArgs(now), now).all<Row>();
+  const published: Row[] = [], expiring: Row[] = [];
+  for (const item of rows.results ?? []) {
+    const group = item.dashboard_group;
+    const { dashboard_group: _group, ...record } = item;
+    (group === "published" ? published : expiring).push(record);
+  }
+  return json({ ok: true, published, expiring });
 }
 
 async function listItems(request: Request, env: Env): Promise<Response> {
