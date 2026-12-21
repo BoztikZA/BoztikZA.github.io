@@ -110,8 +110,8 @@ function init() {
   function csvEscape(v) {
     const s = String(v ?? "");
     // Spreadsheet applications may evaluate formulas even when whitespace precedes the operator.
-    const safe = /^[\\s\\u0000-\\u001f]*[=+\\-@]/.test(s) ? `'${s}` : s;
-    return /[",\\r\\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+    const safe = /^[\s\u0000-\u001f]*[=+\-@]/.test(s) ? `'${s}` : s;
+    return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   }
   function toCSV(data) {
     const rows = [["section", "metric", "value", "previous"]];
