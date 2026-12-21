@@ -455,14 +455,16 @@ export async function getPageFlow(env: Env, days = 30, limit = 8): Promise<PageF
   const now = nowSec();
   const cutoff = now - days * 86400;
   const result = await env.DB.prepare(
-    `SELECT session_id, page, seen_at FROM page_session_events
+    `SELECT rowid AS event_rowid, session_id, page, seen_at FROM page_session_events
       WHERE seen_at >= ?1 AND seen_at <= ?2
       ORDER BY seen_at DESC, rowid DESC LIMIT ${FLOW_EVENT_CAP + 1}`
-  ).bind(cutoff, now).all<{ session_id: string; page: string; seen_at: number }>();
+  ).bind(cutoff, now).all<{ event_rowid: number; session_id: string; page: string; seen_at: number }>();
 
   const capped = result.results.length > FLOW_EVENT_CAP;
+  // Restore chronological order without losing the original insertion order for events
+  // recorded in the same second. Page-name sorting can reverse real navigation sequences.
   const rows = (capped ? result.results.slice(0, FLOW_EVENT_CAP) : result.results)
-    .sort((a, b) => a.seen_at - b.seen_at || a.session_id.localeCompare(b.session_id) || a.page.localeCompare(b.page));
+    .sort((a, b) => a.seen_at - b.seen_at || a.event_rowid - b.event_rowid);
 
   const bySession = new Map<string, { page: string; seen_at: number }[]>();
   for (const row of rows) {
