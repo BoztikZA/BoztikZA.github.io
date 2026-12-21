@@ -275,6 +275,31 @@ test("homepage editorial copy explains practical value, source checks and qualif
   assert.ok(homepage.includes("where its limits matter"));
 });
 
+test("homepage search and social metadata describe the full Boztik offer without version-bound keywords", () => {
+  const homepage = read("index.html");
+  const title = homepage.match(/<title>(.*?)<\\/title>/)?.[1] || "";
+  const description = homepage.match(/<meta name="description" content="([^"]+)">/)?.[1] || "";
+  const ogTitle = homepage.match(/<meta property="og:title" content="([^"]+)">/)?.[1] || "";
+  const ogDescription = homepage.match(/<meta property="og:description" content="([^"]+)">/)?.[1] || "";
+  const twitterTitle = homepage.match(/<meta name="twitter:title" content="([^"]+)">/)?.[1] || "";
+  const twitterDescription = homepage.match(/<meta name="twitter:description" content="([^"]+)">/)?.[1] || "";
+  assert.equal(title, "Photo Editing, Creative Tools &amp; Learning | Boztik");
+  assert.equal(ogTitle, title);
+  assert.equal(twitterTitle, title);
+  assert.ok(/photo restoration and editing/i.test(description));
+  assert.ok(/free creative browser extension/i.test(description));
+  assert.ok(/practical guides/i.test(description));
+  assert.ok(/free self-paced courses/i.test(description));
+  assert.equal(ogDescription, description);
+  assert.equal(twitterDescription, description);
+  assert.doesNotMatch(description, /V5\\.0\\.0|version 5/i);
+  const blocks = [...homepage.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)].map(([, json]) => JSON.parse(json));
+  const graph = blocks.find((data) => Array.isArray(data["@graph"]));
+  const organization = graph?.["@graph"].find((item) => item["@type"] === "Organization");
+  assert.ok(organization?.description.includes("photo editing"));
+  assert.ok(organization?.description.includes("independent creators"));
+});
+
 test("homepage photo-editing copy explains the brief, feasibility review and pay-what-you-want process", () => {
   const homepage = read("index.html");
   assert.ok(homepage.includes("Send the highest-quality original, describe what should change and what must stay."));
