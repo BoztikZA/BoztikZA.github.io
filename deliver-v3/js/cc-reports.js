@@ -155,7 +155,7 @@ function init() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  let csvFile = null; // optional Search Console export the user uploads (browser-only parse, never guessed)
+  let csvFile = null, csvUploadGeneration = 0; // optional Search Console export; reads are browser-only and race-guarded
   function parseSearchConsoleCSV(text) {
     // Count logical CSV records, not physical lines: quoted Search Console values
     // can contain line breaks. Reject malformed quoted fields instead of reporting
@@ -194,6 +194,7 @@ function init() {
     if (!authHeaders().Authorization) return say("Sign in to generate a report.", true);
     const mine = ++generation;
     const session = authGeneration;
+    const selectedSearchConsole = csvFile ? { ...csvFile } : null;
     reportBox.replaceChildren(h("p", { class: "cc-muted", text: "Generating report…" }));
     say("");
     const [summary, sources, discover, spotlight] = await Promise.all([
@@ -215,7 +216,7 @@ function init() {
       summary: summary.__error ? null : summary, sources: sources.__error ? null : sources,
       discover: discover.__error ? null : discover, spotlight: spotlight.__error ? null : spotlight,
       deliver: summary.__error ? null : summary.deliver, unavailable,
-      searchConsole: csvFile,
+      searchConsole: selectedSearchConsole,
     };
     const s = currentData.summary;
     reportBox.replaceChildren(
@@ -252,36 +253,50 @@ function init() {
     w.print();
   }
 
+  let saveInFlight = false;
   async function save() {
-    if (!currentData) return;
+    if (!currentData || saveInFlight) return;
+    if (!authHeaders().Authorization) return say("Sign in again before saving this review.", true);
+    saveInFlight = true;
+    const report = currentData;
+    const session = authGeneration;
+    const saveButton = [...reportBox.querySelectorAll("button")].find((button) => button.textContent === "Save as review");
+    if (saveButton) { saveButton.disabled = true; saveButton.textContent = "Saving…"; }
     say("Saving…");
     try {
-      if (!authHeaders().Authorization) return say("Sign in again before saving this review.", true);
-      const session = authGeneration;
-      const report = currentData;
       await ccApi("reviews", { method: "POST", body: { period_from: report.from, period_to: report.to, report_md: toMarkdown(report), data: report, notes: report.notes } });
       if (session !== authGeneration || !authHeaders().Authorization) return;
       say("Saved to review history.");
       await renderSchedule();
-    } catch (e) { say(e.needsWorkerUpdate ? "Saving review history needs the Worker update. The report above can still be downloaded." : `Could not save: ${e.message}`, true); }
+    } catch (e) {
+      if (session === authGeneration && authHeaders().Authorization) {
+        say(e.needsWorkerUpdate ? "Saving review history needs the Worker update. The report above can still be downloaded." : `Could not save: ${e.message}`, true);
+      }
+    } finally {
+      saveInFlight = false;
+      if (saveButton?.isConnected) { saveButton.disabled = false; saveButton.textContent = "Save as review"; }
+    }
   }
 
   const csvUpload = h("input", { type: "file", accept: ".csv", "aria-label": "Upload a Search Console CSV export (optional)" });
   csvUpload.addEventListener("change", async () => {
+    const request = ++csvUploadGeneration;
     const file = csvUpload.files?.[0];
     csvFile = null;
     if (!file) return;
     const maxBytes = 10 * 1024 * 1024;
     if (file.size > maxBytes) {
-      csvUpload.value = "";
+      if (request === csvUploadGeneration) csvUpload.value = "";
       say("The Search Console CSV is too large. Choose a file no larger than 10 MB.", true);
       return;
     }
     try {
       const parsed = parseSearchConsoleCSV(await file.text());
+      if (request !== csvUploadGeneration) return;
       csvFile = { ...parsed, fileName: file.name };
       say(`Selected ${csvFile.rows} Search Console data row(s). This version records the file selection only; it does not yet import or analyse the Search Console metrics.`);
     } catch (error) {
+      if (request !== csvUploadGeneration) return;
       csvUpload.value = "";
       say(`Could not read the Search Console CSV: ${error.message}`, true);
     }
