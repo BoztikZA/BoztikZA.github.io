@@ -527,4 +527,24 @@ test("about page search and social metadata describe Boztik consistently", () =>
   assert.ok(about.includes("human-led photo editing, practical browser tools, digital discovery, independent creator profiles, free learning and practical guides"));
 });
 
+
+test("support page explains voluntary tips, agreed commissioned payments and payment checks", () => {
+  const support = read("support.html");
+  assert.ok(support.includes("Tips are voluntary"));
+  assert.ok(support.includes("scope and price have already been agreed"));
+  assert.ok(support.includes("Check the details first"));
+  assert.ok(support.includes("Know what is included"));
+  assert.ok(support.includes("Confirm the amount"));
+  assert.ok(support.includes('href="terms.html">Terms of Service</a>'));
+  assert.ok(support.includes("Delivery is not automatic"));
+  assert.ok(support.includes("What if my payment cannot be matched?"));
+  const description = support.match(/<meta name="description" content="([^"]+)">/)?.[1] || "";
+  assert.ok(description.includes("optional tips"));
+  assert.ok(support.includes('<meta property="og:description" content="' + description + '">'));
+  assert.ok(support.includes('<meta name="twitter:description" content="' + description + '">'));
+  assert.ok(support.includes('<meta name="twitter:title" content="Support &amp; Payment | Boztik">'));
+  assert.doesNotMatch(support, /Found my work through Reddit/);
+  assert.doesNotMatch(support, /Looking for something beyond a tip/);
+});
+
 console.log(`\n${passed} passed, 0 failed`);
