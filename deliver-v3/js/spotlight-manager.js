@@ -311,6 +311,8 @@ async function load({ silent = false } = {}) {
     return true;
   } catch (error) {
     feedback.textContent = error.message;
+    // Let the Overview distinguish a failed refresh from a genuinely empty Spotlight list.
+    window.dispatchEvent(new CustomEvent("boztik:spotlight-error", { detail: { message: error.message } }));
     return false;
   } finally {
     spotlightLoadInProgress = false;

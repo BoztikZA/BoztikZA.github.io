@@ -6,6 +6,7 @@ import { onAuthChange } from "./auth.js";
 const $ = (id) => document.getElementById(id);
 const tiles = $("cco-tiles");
 let spotlight = null; // published by spotlight-manager.js, which already polls it
+let spotlightError = "";
 let data = {};
 let loading = false;
 let refreshQueued = false;
@@ -34,7 +35,7 @@ function renderTiles() {
   list.push(tile({ label: "Discover to review", value: counts ? nf(counts.pending) : "—", note: counts ? `${nf(counts.new_candidates)} found in 24 h` : d.discover?.error ?? "Loading…", alert: counts?.pending > 0, onClick: () => goDiscover("pending") }));
 
   const unread = spotlight?.moderation?.unread_count, pending = spotlight?.moderation?.pending_decision_count;
-  list.push(tile({ label: "Spotlight new", value: spotlight ? nf(unread) : "—", note: spotlight ? `${nf(pending)} awaiting a decision` : "Loading…", alert: unread > 0, onClick: () => openSection("spotlight") }));
+  list.push(tile({ label: "Spotlight new", value: spotlight ? nf(unread) : "—", note: spotlight ? (spotlightError ? "Refresh failed; showing last loaded data" : `${nf(pending)} awaiting a decision`) : (spotlightError || "Loading…"), alert: unread > 0, onClick: () => openSection("spotlight") }));
 
   const active = d.analytics?.value?.deliveries;
   list.push(tile({ label: "Active deliveries", value: active ? nf(active.active) : "—", note: active ? `${nf(active.expiring_soon)} expiring soon` : d.analytics?.error ?? "Loading…", alert: active?.expiring_soon > 0, onClick: () => openSection("deliveries") }));
@@ -73,7 +74,7 @@ function renderPublications() {
     ...(data.discoverItems?.value?.published ?? []).map((i) => ({ at: i.published_at, title: i.title, kind: "Discover", go: () => goDiscover("published") })),
     ...(spotlight?.profiles ?? []).filter((p) => p.status === "published" && p.published_at).map((p) => ({ at: p.published_at, title: p.display_name, kind: "Spotlight", go: () => openSection("spotlight") })),
   ].filter((i) => i.at).sort((a, b) => b.at - a.at).slice(0, 5);
-  host.replaceChildren(...(items.length ? items.map((i) => rowButton(i.title, `${i.kind} · ${day(i.at)}`, i.go)) : [emptyRow(data.discoverItems?.error ?? "Nothing published yet.")]));
+  host.replaceChildren(...(items.length ? items.map((i) => rowButton(i.title, `${i.kind} · ${day(i.at)}`, i.go)) : [emptyRow(spotlightError || data.discoverItems?.error || "Nothing published yet.")]));
 }
 
 function renderUpcoming() {
@@ -98,7 +99,7 @@ function renderUpcoming() {
     if (Number.isFinite(endsAt) && endsAt > now) rows.push({ at: endsAt, title: `Offer ends: ${i.title}`, go: () => goDiscover("expiring") });
   }
   rows.sort((a, b) => a.at - b.at);
-  const unavailable = [data.reviews?.error, data.discoverItems?.error].filter(Boolean);
+  const unavailable = [data.reviews?.error, data.discoverItems?.error, spotlightError].filter(Boolean);
   const emptyMessage = unavailable.length
     ? "Some schedule information could not be loaded. Check the Reports and Discover sections for details."
     : "Nothing scheduled.";
@@ -152,13 +153,14 @@ export async function refreshOverview() {
   }
 }
 
-window.addEventListener("boztik:spotlight-data", (e) => { spotlight = e.detail; render(); });
+window.addEventListener("boztik:spotlight-data", (e) => { spotlight = e.detail; spotlightError = ""; render(); });
+window.addEventListener("boztik:spotlight-error", (e) => { spotlightError = e.detail?.message || "Spotlight could not be refreshed."; render(); });
 $("dash-refresh")?.addEventListener("click", () => { void refreshOverview(); });
 $("tab-overview")?.addEventListener("click", () => { void refreshOverview(); });
 window.addEventListener("boztik:reviews-changed", () => { void refreshOverview(); });
 onAuthChange((session) => {
   authGeneration += 1;
   refreshQueued = false;
-  if (!session) { data = {}; spotlight = null; render(); }
+  if (!session) { data = {}; spotlight = null; spotlightError = ""; render(); }
 });
 onDashboardShown(() => { void refreshOverview(); });
