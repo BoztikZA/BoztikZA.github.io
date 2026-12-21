@@ -312,7 +312,7 @@ test("homepage guide discovery gives visitors specific photo and brand-design pa
   assert.equal(homepage.includes("Good things are easier to find."), false);
   assert.ok(homepage.includes("<h3>Digital finds</h3>"));
   assert.ok(homepage.includes("<h3>Ideas &amp; know-how</h3>"));
-  assert.ok(homepage.includes("Explore photo editing guides") === false);
+  assert.ok(homepage.includes("Browse photo editing guides"));
   assert.ok(homepage.includes("Build a more consistent identity"));
 });
 
