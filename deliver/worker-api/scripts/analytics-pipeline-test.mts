@@ -414,6 +414,15 @@ console.log("visitor-flow statuses distinguish quiet traffic from broken instrum
     assert.equal(r.paths.find((x: any) => x.path === "services")?.sessions, 50000);
     assert.equal(r.paths.some((x: any) => x.path === "contact"), false, "future-dated events must be excluded");
   });
+  await check("legacy page paths preserve insertion order when events share the same second", async () => {
+    const { db, env } = mk();
+    const session = S("same-second");
+    const timestamp = NOW - 120;
+    db.prepare("INSERT INTO page_session_events (session_id, seen_at, page) VALUES (?, ?, ?)").run(session, timestamp, "services");
+    db.prepare("INSERT INTO page_session_events (session_id, seen_at, page) VALUES (?, ?, ?)").run(session, timestamp, "homepage");
+    const r = await dbm.getPageFlow(env, 90, 8);
+    assert.deepEqual(r.paths, [{ path: "services → homepage", sessions: 1 }]);
+  });
 }
 
 console.log("data health");
