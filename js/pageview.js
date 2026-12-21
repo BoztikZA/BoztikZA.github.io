@@ -166,14 +166,17 @@
 
     var sessionId = readCookie(COOKIE_NAME);
     if (!sessionId) {
-      sessionId = makeSessionId();
-      writeCookie(COOKIE_NAME, sessionId, SESSION_TTL_DAYS);
+      var candidateSessionId = makeSessionId();
+      writeCookie(COOKIE_NAME, candidateSessionId, SESSION_TTL_DAYS);
+      // Keep aggregate page-view counting when cookies are blocked, but do not
+      // invent a new visitor identity on every page load or pollute journey data.
+      sessionId = readCookie(COOKIE_NAME) === candidateSessionId ? candidateSessionId : "";
     }
 
     var host = location.hostname;
     var apiBaseUrl = (host === "localhost" || host === "127.0.0.1") ? "http://localhost:8787" : "https://deliver-api.boztik.com";
     // event_id makes a re-sent event harmless: the Worker ignores an event it has already stored.
-    var body = JSON.stringify({ page: page, session_id: sessionId, event_id: makeEventId() });
+    var body = JSON.stringify({ page: page, session_id: sessionId || undefined, event_id: makeEventId() });
     var url = apiBaseUrl + "/api/public/pageview";
 
     var send = function () { post(url, body); };
