@@ -161,7 +161,7 @@ function init() {
     // can contain line breaks. Reject malformed quoted fields instead of reporting
     // a misleading row count.
     let records = 0, inQuotes = false, hasContent = false;
-    const source = String(text).replace(/^\\uFEFF/, "");
+    const source = String(text).replace(/^\uFEFF/, "");
     for (let i = 0; i < source.length; i += 1) {
       const char = source[i];
       if (inQuotes) {
@@ -172,10 +172,10 @@ function init() {
         continue;
       }
       if (char === '"') inQuotes = true;
-      else if (char === "\\n") {
+      else if (char === "\n") {
         if (hasContent) records += 1;
         hasContent = false;
-      } else if (char !== "\\r") hasContent = true;
+      } else if (char !== "\r") hasContent = true;
     }
     if (inQuotes) throw new Error("The CSV contains an unfinished quoted field.");
     if (hasContent) records += 1;
