@@ -1288,7 +1288,7 @@ export async function getAnalyticsTrend(env: Env, input: WindowInput | PeriodWin
 
   const label = `UTC${offset >= 0 ? "+" : "-"}${Math.abs(offset / 3600)}`;
   return {
-    period: { key: w.key, days: w.days, since, until: w.until, previous: w.previous ? { since: w.previous.since, until: w.previous.until } : null, includes_today: w.includesToday },
+    period: { key: w.key, days: w.days, since: labels[0] ?? since, until: w.until, previous: w.previous ? { since: w.previous.since, until: w.previous.until } : null, includes_today: w.includesToday },
     granularity: hourly ? "hour" : "day",
     timezone: { offset_minutes: offset / 60, label },
     generated_at: iso(now),
