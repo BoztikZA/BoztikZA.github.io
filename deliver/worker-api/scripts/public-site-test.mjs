@@ -370,6 +370,21 @@ test("homepage guide discovery gives visitors specific photo and brand-design pa
   assert.ok(homepage.includes("Build a more consistent identity"));
 });
 
+test("homepage Learning Hub course summaries match the authoritative course catalogue", () => {
+  const homepage = read("index.html");
+  const catalogue = JSON.parse(read("learning/data/courses.json"));
+  assert.equal(catalogue.courses.length, 9, "homepage course count should match the published catalogue");
+  for (const course of catalogue.courses) {
+    const card = homepage.match(new RegExp('<a class="home-learning__course"[^>]*data-learning-course="' + course.slug + '"[\\s\\S]*?<em>([^<]+)</em>'));
+    assert.ok(card, course.slug + ": homepage should include a course card");
+    assert.equal(
+      card[1],
+      course.modules + " modules · " + course.lessons + " lessons · about " + course.estimatedHours,
+      course.slug + ": homepage workload details should match the Learning Hub catalogue"
+    );
+  }
+});
+
 test("homepage service overview distinguishes common photo-editing needs", () => {
   const homepage = read("index.html");
   assert.ok(homepage.includes("Photo restoration addresses damage, fading and colour shifts."));
