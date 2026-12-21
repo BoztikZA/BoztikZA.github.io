@@ -13,14 +13,14 @@
  *    not store it in either analytics dataset
  *  - the existing page-view counter keeps its first-party session cookie to
  *    understand page flow; traffic-source attribution uses a separate,
- *    sessionStorage-only identifier
+ *    first-party cookie shared across tabs and rotated after 30 minutes of inactivity
  *  - no third-party request of any kind
  *  - nothing is sent if the browser has Do Not Track or Global Privacy
  *    Control enabled, or if this is a Command Centre / admin page
  *
  * Session policy: boztik_anon_session is a random first-party cookie (180 days). The Worker splits it into
- * visits after 30 minutes without a page view; traffic-source attribution uses its own sessionStorage id that
- * also rotates after 30 minutes of inactivity.
+ * visits after 30 minutes without a page view; traffic-source attribution uses its own cookie identifier shared across tabs
+ * and also rotates after 30 minutes of inactivity.
  *
  * Failure is always silent: analytics must never be able to break a page.
  */
