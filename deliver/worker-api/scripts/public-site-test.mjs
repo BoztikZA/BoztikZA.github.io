@@ -285,8 +285,8 @@ test("homepage editorial copy explains practical value, source checks and qualif
   assert.ok(homepage.includes("Certificates are Boztik-issued and non-accredited."));
   assert.ok(homepage.includes("check the linked source before downloading, signing up or making a purchase."));
   assert.ok(homepage.includes("Follow source links to check current availability and terms."));
-  assert.ok(homepage.includes("profiles after review"));
-  assert.ok(homepage.includes("where its limits matter"));
+  assert.ok(homepage.includes("Spotlight profiles are reviewed before publication"));
+  assert.ok(homepage.includes("make relevant limitations clear"));
 });
 
 test("homepage search and social metadata describe the full Boztik offer without version-bound keywords", () => {
