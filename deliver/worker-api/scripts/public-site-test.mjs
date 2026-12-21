@@ -305,7 +305,7 @@ test("homepage guide discovery gives visitors specific photo and brand-design pa
   assert.ok(homepage.includes("Explore useful digital finds and practical creative guides."));
   assert.ok(homepage.includes("DIGITAL FINDS &amp; PRACTICAL GUIDES"));
   assert.ok(homepage.includes("scan and restore old photographs"));
-  assert.ok(homepage.includes("retouch portraits naturally"));
+  assert.ok(homepage.includes("remove objects carefully and keep portrait retouching natural"));
   assert.ok(homepage.includes("prepare photos for print"));
   assert.ok(homepage.includes('href="guides.html?category=logo-development"'));
   assert.ok(homepage.includes("Build a more consistent identity"));
