@@ -8,12 +8,17 @@ const tiles = $("cco-tiles");
 let spotlight = null; // published by spotlight-manager.js, which already polls it
 let data = {};
 let loading = false;
+let refreshQueued = false;
+let authGeneration = 0;
 
 const nf = (n) => Number(n || 0).toLocaleString();
 const day = (sec) => new Date(sec * 1000).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
 const inDays = (sec) => {
-  const days = Math.ceil((sec * 1000 - Date.now()) / 86400000);
-  return days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+  const delta = Number(sec) * 1000 - Date.now();
+  if (!Number.isFinite(delta)) return "date unavailable";
+  if (delta < 0) return "overdue";
+  const days = Math.ceil(delta / 86400000);
+  return days <= 1 ? (days === 0 ? "today" : "tomorrow") : `in ${days} days`;
 };
 const goDiscover = (filter) => { openSection("discover"); window.dispatchEvent(new CustomEvent("boztik:open-discover", { detail: { filter } })); };
 
@@ -76,13 +81,28 @@ function renderUpcoming() {
   if (!host) return;
   const now = Date.now() / 1000, rows = [];
   const schedule = data.reviews?.value?.schedule;
-  if (schedule) rows.push({ at: schedule.next_due_at ?? now, title: "15-day performance review", go: () => openSection("reports") });
+  if (schedule) {
+    const dueAt = Number(schedule.next_due_at);
+    const meta = schedule.next_due_at == null
+      ? "Due · no review completed yet"
+      : schedule.due
+        ? `Overdue · due ${day(dueAt)}`
+        : `Due ${day(dueAt)} · ${inDays(dueAt)}`;
+    rows.push({ at: Number.isFinite(dueAt) ? dueAt : now, title: "15-day performance review", meta, go: () => openSection("reports") });
+  }
   for (const p of spotlight?.profiles ?? []) {
     if (["new", "under_review"].includes(p.application_status) && p.review_expires_at > now) rows.push({ at: p.review_expires_at, title: `Spotlight decision: ${p.display_name}`, go: () => window.dispatchEvent(new CustomEvent("boztik:open-spotlight", { detail: { id: p.id } })) });
   }
-  for (const i of data.expiring?.value?.items ?? []) rows.push({ at: i.ends_at, title: `Offer ends: ${i.title}`, go: () => goDiscover("expiring") });
+  for (const i of data.expiring?.value?.items ?? []) {
+    const endsAt = Number(i.ends_at);
+    if (Number.isFinite(endsAt) && endsAt > now) rows.push({ at: endsAt, title: `Offer ends: ${i.title}`, go: () => goDiscover("expiring") });
+  }
   rows.sort((a, b) => a.at - b.at);
-  host.replaceChildren(...(rows.length ? rows.slice(0, 6).map((r) => rowButton(r.title, `${day(r.at)} · ${inDays(r.at)}`, r.go)) : [emptyRow("Nothing scheduled.")]));
+  const unavailable = [data.reviews?.error, data.expiring?.error].filter(Boolean);
+  const emptyMessage = unavailable.length
+    ? "Some schedule information could not be loaded. Check the Reports and Discover sections for details."
+    : "Nothing scheduled.";
+  host.replaceChildren(...(rows.length ? rows.slice(0, 6).map((r) => rowButton(r.title, r.meta ?? `${day(r.at)} · ${inDays(r.at)}`, r.go)) : [emptyRow(emptyMessage)]));
 }
 
 function renderActivity() {
@@ -97,26 +117,45 @@ function renderActivity() {
 const render = () => { renderTiles(); renderPublications(); renderUpcoming(); renderActivity(); };
 
 export async function refreshOverview() {
-  if (loading) return;
+  if (loading) { refreshQueued = true; return; }
   loading = true;
+  const requestGeneration = authGeneration;
   const sources = {
     discover: "discover/overview", analytics: "analytics/overview", summary: "analytics/summary?period=7d",
     reviews: "reviews",
     learning: "learning/overview", published: "discover/items?status=published", expiring: "discover/items?status=expiring",
     activity: "activity?limit=8",
   };
-  await Promise.all(Object.entries(sources).map(async ([key, path]) => {
-    try { data[key] = { value: await ccApi(path) }; }
-    catch (e) { data[key] = { error: e.needsWorkerUpdate ? "Needs the Worker update" : e.message, needsUpdate: e.needsWorkerUpdate }; }
-    render(); // show each number as soon as it arrives
-  }));
-  loading = false;
-  window.dispatchEvent(new CustomEvent("boztik:overview-data", { detail: data }));
+  try {
+    await Promise.all(Object.entries(sources).map(async ([key, path]) => {
+      try {
+        const value = await ccApi(path);
+        if (requestGeneration !== authGeneration) return;
+        data[key] = { value };
+      } catch (e) {
+        if (requestGeneration !== authGeneration) return;
+        data[key] = { error: e.needsWorkerUpdate ? "Needs the Worker update" : e.message, needsUpdate: e.needsWorkerUpdate };
+      }
+      if (requestGeneration === authGeneration) render(); // show each current-session result as it arrives
+    }));
+    if (requestGeneration === authGeneration) {
+      window.dispatchEvent(new CustomEvent("boztik:overview-data", { detail: data }));
+    }
+  } finally {
+    loading = false;
+    const shouldRefreshAgain = refreshQueued && requestGeneration === authGeneration;
+    refreshQueued = false;
+    if (shouldRefreshAgain) void refreshOverview();
+  }
 }
 
 window.addEventListener("boztik:spotlight-data", (e) => { spotlight = e.detail; render(); });
 $("dash-refresh")?.addEventListener("click", () => { void refreshOverview(); });
 $("tab-overview")?.addEventListener("click", () => { void refreshOverview(); });
 window.addEventListener("boztik:reviews-changed", () => { void refreshOverview(); });
-onAuthChange((session) => { if (!session) { data = {}; spotlight = null; render(); } });
+onAuthChange((session) => {
+  authGeneration += 1;
+  refreshQueued = false;
+  if (!session) { data = {}; spotlight = null; render(); }
+});
 onDashboardShown(() => { void refreshOverview(); });
