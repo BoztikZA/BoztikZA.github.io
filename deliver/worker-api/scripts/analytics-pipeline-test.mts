@@ -711,9 +711,6 @@ await check("Creative Toolkit referral tracker honours opt-out, DNT and GPC", ()
   }
 });
 
-Date.now = realNow;
-console.log(`\nAll ${checks} analytics pipeline checks passed.`);
-
 console.log("all-time trend truncation reports the actual visible window");
 {
   const savedNow = Date.now;
@@ -734,4 +731,7 @@ console.log("all-time trend truncation reports the actual visible window");
   db.close();
   Date.now = savedNow;
 }
+
+Date.now = realNow;
+console.log(`\nAll ${checks} analytics pipeline checks passed.`);
 
