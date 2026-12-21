@@ -16,12 +16,13 @@ let apiWasUnavailable = false;
 
 const readSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]")); } catch { return new Set(); } };
 const writeSeen = (set) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...set].slice(-300))); } catch { /* private mode */ } };
+const clearSeen = (...keys) => { const seen = readSeen(); keys.forEach((key) => seen.delete(key)); writeSeen(seen); };
 const unreadProfiles = () => (spotlight?.profiles ?? []).filter((p) => p.application_status === "new" && p.review_unread);
 const reviewSchedule = () => overview?.reviews?.value?.schedule;
 const when = (sec) => new Date(sec * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
 
 function total() {
-  return unreadProfiles().length + (reviewSchedule()?.due ? 1 : 0);
+  return unreadProfiles().length + (Number(overview?.discover?.value?.counts?.pending) || 0) + (reviewSchedule()?.due ? 1 : 0);
 }
 
 function openProfile(id) {
@@ -177,6 +178,7 @@ async function pollWhileUnfocused() {
     } else if (!hardFailure && apiWasUnavailable) {
       apiWasUnavailable = false;
       await alertNew([{ key: `api:restored:${Math.floor(Date.now() / 300000)}`, title: "Boztik Command Centre API restored", body: "The admin API is responding again.", view: "overview" }]);
+      clearSeen("api:unavailable");
     }
     const values = results.map((result) => result.status === "fulfilled" ? result.value : null);
     if (values[0]) { spotlight = { profiles: values[0].profiles ?? [], moderation: values[0] }; render(); }
@@ -202,6 +204,8 @@ async function pollWhileUnfocused() {
           body: locked ? "Uploads are paused. Open the Command Centre to review storage." : `Storage is ${storage.used_percent}% full.`,
           view: "deliveries",
         }]);
+      } else {
+        clearSeen("storage:uploads-locked", "storage:90-percent");
       }
     }
     render();
