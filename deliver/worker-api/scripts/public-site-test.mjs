@@ -538,6 +538,11 @@ test("support page explains voluntary tips, agreed commissioned payments and pay
   assert.ok(support.includes('href="terms.html">Terms of Service</a>'));
   assert.ok(support.includes("Delivery is not automatic"));
   assert.ok(support.includes("What if my payment cannot be matched?"));
+  const description = support.match(/<meta name="description" content="([^"]+)">/)?.[1] || "";
+  assert.ok(description.includes("optional tips"));
+  assert.ok(support.includes('<meta property="og:description" content="' + description + '">'));
+  assert.ok(support.includes('<meta name="twitter:description" content="' + description + '">'));
+  assert.ok(support.includes('<meta name="twitter:title" content="Support &amp; Payment | Boztik">'));
   assert.doesNotMatch(support, /Found my work through Reddit/);
   assert.doesNotMatch(support, /Looking for something beyond a tip/);
 });
