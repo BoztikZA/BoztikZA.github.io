@@ -270,7 +270,7 @@ test("homepage editorial copy explains practical value, source checks and qualif
   assert.ok(homepage.includes("Nine free, self-paced courses"));
   assert.ok(homepage.includes("Certificates are Boztik-issued and non-accredited."));
   assert.ok(homepage.includes("check the linked source before downloading, signing up or making a purchase."));
-  assert.ok(homepage.includes("check the provider page for current availability, eligibility and any costs"));
+  assert.ok(homepage.includes("Follow source links to check current availability and terms."));
   assert.ok(homepage.includes("profiles after review"));
   assert.ok(homepage.includes("where its limits matter"));
 });
