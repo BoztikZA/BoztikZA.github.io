@@ -302,15 +302,21 @@ test("homepage search and social metadata describe the full Boztik offer without
 
 test("homepage guide discovery gives visitors specific photo and brand-design paths", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("Make better photo and brand-design decisions."));
+  assert.ok(homepage.includes("Explore useful digital finds and practical creative guides."));
+  assert.ok(homepage.includes("DIGITAL FINDS &amp; PRACTICAL GUIDES"));
   assert.ok(homepage.includes("scan and restore old photographs"));
   assert.ok(homepage.includes("retouch portraits naturally"));
   assert.ok(homepage.includes("prepare photos for print"));
   assert.ok(homepage.includes('href="guides.html?category=logo-development"'));
   assert.ok(homepage.includes("Build a more consistent identity"));
+  const platformCss = read("homepage-platform.css");
+  assert.ok(platformCss.includes(".homepage .home-discover-card--featured {"));
+  assert.equal(platformCss.includes("home-discover-card--soon"), false);
   assert.ok(homepage.includes("flexible logo variations"));
   assert.equal(homepage.includes("Good things are easier to find."), false);
   assert.ok(homepage.includes("<h3>Digital finds</h3>"));
+  assert.ok(homepage.includes("home-discover-card--featured"));
+  assert.equal(homepage.includes("home-discover-card--soon"), false);
   assert.ok(homepage.includes("<h3>Ideas &amp; know-how</h3>"));
   assert.ok(homepage.includes("Browse photo editing guides"));
   assert.ok(homepage.includes("Build a more consistent identity"));
