@@ -173,10 +173,13 @@ try {
   assert.equal(Number(db.prepare("SELECT COUNT(*) AS count FROM page_session_events WHERE seen_at = ?").get(cutoff + 1).count), 1);
   log("strict cutoff deletes only events older than 90 days");
   assert.equal(Number(db.prepare("SELECT views FROM page_analytics WHERE page = ?").get("homepage").views), 42);
-  assert.deepEqual(await getPageFlow({ DB: d1 }, 90, 8), [
+  const retainedPaths = await getPageFlow({ DB: d1 }, 90, 8);
+  assert.deepEqual(retainedPaths.paths, [
     { path: "homepage", sessions: 1 },
     { path: "portfolio", sessions: 1 },
   ]);
+  assert.equal(retainedPaths.events_used, 2);
+  assert.equal(retainedPaths.events_capped, false);
   const aggregateRows = await getPageAnalytics({ DB: d1 }, 30);
   assert.deepEqual(aggregateRows.map((row) => ({ ...row })), [{ page: "homepage", views: 42 }]);
   log("existing page-flow and aggregate analytics queries still return retained data");
