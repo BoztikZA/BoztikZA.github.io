@@ -285,8 +285,8 @@ test("homepage editorial copy explains practical value, source checks and qualif
   assert.ok(homepage.includes("Certificates are Boztik-issued and non-accredited."));
   assert.ok(homepage.includes("check the linked source before downloading, signing up or making a purchase."));
   assert.ok(homepage.includes("Follow source links to check current availability and terms."));
-  assert.ok(homepage.includes("profiles after review"));
-  assert.ok(homepage.includes("where its limits matter"));
+  assert.ok(homepage.includes("Spotlight profiles are reviewed before publication"));
+  assert.ok(homepage.includes("make relevant limitations clear"));
 });
 
 test("homepage search and social metadata describe the full Boztik offer without version-bound keywords", () => {
@@ -297,26 +297,36 @@ test("homepage search and social metadata describe the full Boztik offer without
   const ogDescription = homepage.match(/<meta property="og:description" content="([^"]+)">/)?.[1] || "";
   const twitterTitle = homepage.match(/<meta name="twitter:title" content="([^"]+)">/)?.[1] || "";
   const twitterDescription = homepage.match(/<meta name="twitter:description" content="([^"]+)">/)?.[1] || "";
-  assert.equal(title, "Photo Editing, Creative Tools &amp; Learning | Boztik");
+  assert.equal(title, "Photo Restoration, Creative Tools &amp; Free Learning | Boztik");
   assert.equal(ogTitle, title);
   assert.equal(twitterTitle, title);
-  assert.ok(/photo restoration and editing/i.test(description));
+  assert.ok(/human-led photo restoration and editing/i.test(description));
   assert.ok(/free creative browser extension/i.test(description));
-  assert.ok(/practical guides/i.test(description));
-  assert.ok(/free self-paced courses/i.test(description));
+  assert.ok(/photo and brand-design guides/i.test(description));
+  assert.ok(/nine free self-paced courses/i.test(description));
   assert.equal(ogDescription, description);
   assert.equal(twitterDescription, description);
   assert.doesNotMatch(description, /V5\.0\.0|version 5/i);
   const blocks = [...homepage.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
   const graph = blocks.find((data) => Array.isArray(data["@graph"]));
   const organization = graph?.["@graph"].find((item) => item["@type"] === "Organization");
-  assert.ok(organization?.description.includes("photo editing"));
-  assert.ok(organization?.description.includes("independent creators"));
+  assert.ok(organization?.description.includes("human-led photo restoration and editing"));
+  assert.ok(organization?.description.includes("reviewed creator profiles"));
+});
+
+test("homepage explains the distinct roles of Discover, practical guides and reviewed profiles", () => {
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("four practical ways to explore, create and learn"));
+  assert.ok(homepage.includes("links back to original sources for current details"));
+  assert.ok(homepage.includes("step-by-step articles"));
+  assert.ok(homepage.includes("Spotlight profiles are reviewed before publication"));
+  assert.ok(homepage.includes("Boztik-issued, non-accredited certificates"));
+  assert.equal(homepage.includes("Discover highlights resources with source links"), false);
 });
 
 test("homepage guide discovery gives visitors specific photo and brand-design paths", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("Explore useful digital finds and practical creative guides."));
+  assert.ok(homepage.includes("Find useful digital resources. Build practical creative skills."));
   assert.ok(homepage.includes("DIGITAL FINDS &amp; PRACTICAL GUIDES"));
   assert.ok(homepage.includes("scan and restore old photographs"));
   assert.ok(homepage.includes("remove objects carefully and keep portrait retouching natural"));
