@@ -444,14 +444,28 @@ export interface PageFlowSummary {
  *  hours or days apart but happen to share the same anonymous session id. */
 const SESSION_GAP_SECONDS = 30 * 60;
 
-export async function getPageFlow(env: Env, days = 30, limit = 8): Promise<PageFlowSummary[]> {
-  const cutoff = nowSec() - days * 86400;
-  const rows = await env.DB.prepare("SELECT session_id, page, seen_at FROM page_session_events WHERE seen_at >= ?1 ORDER BY seen_at ASC, session_id ASC, page ASC")
-    .bind(cutoff)
-    .all<{ session_id: string; page: string; seen_at: number }>();
+export interface PageFlowResponse {
+  paths: PageFlowSummary[];
+  events_used: number;
+  events_capped: boolean;
+}
+
+/** Legacy path summary: keep the read bounded and exclude future-dated events. */
+export async function getPageFlow(env: Env, days = 30, limit = 8): Promise<PageFlowResponse> {
+  const now = nowSec();
+  const cutoff = now - days * 86400;
+  const result = await env.DB.prepare(
+    `SELECT session_id, page, seen_at FROM page_session_events
+      WHERE seen_at >= ?1 AND seen_at <= ?2
+      ORDER BY seen_at DESC, rowid DESC LIMIT ${FLOW_EVENT_CAP + 1}`
+  ).bind(cutoff, now).all<{ session_id: string; page: string; seen_at: number }>();
+
+  const capped = result.results.length > FLOW_EVENT_CAP;
+  const rows = (capped ? result.results.slice(0, FLOW_EVENT_CAP) : result.results)
+    .sort((a, b) => a.seen_at - b.seen_at || a.session_id.localeCompare(b.session_id) || a.page.localeCompare(b.page));
 
   const bySession = new Map<string, { page: string; seen_at: number }[]>();
-  for (const row of rows.results) {
+  for (const row of rows) {
     const list = bySession.get(row.session_id) ?? [];
     list.push({ page: row.page, seen_at: row.seen_at });
     bySession.set(row.session_id, list);
@@ -480,10 +494,14 @@ export async function getPageFlow(env: Env, days = 30, limit = 8): Promise<PageF
     flush(subSession);
   }
 
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, limit)
-    .map(([path, sessions]) => ({ path, sessions }));
+  return {
+    paths: [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, limit)
+      .map(([path, sessions]) => ({ path, sessions })),
+    events_used: rows.length,
+    events_capped: capped,
+  };
 }
 
 /* -----------------------------------------------------------------------------

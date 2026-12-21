@@ -40,13 +40,15 @@ const realNow = Date.now;
 Date.now = () => 10_000_000;
 try {
   const actual = await dbm.getPageFlow({ DB: d1 }, 30, 8);
-  assert.deepEqual(actual, [
+  assert.deepEqual(actual.paths, [
     { path: "guides", sessions: 1 },
     { path: "homepage → services → contact", sessions: 1 },
     { path: "homepage → tools", sessions: 1 }
   ]);
+  assert.equal(actual.events_used, 6);
+  assert.equal(actual.events_capped, false);
 } finally {
   Date.now = realNow;
   db.close();
 }
-console.log("  ok page-flow analytics preserves journey output and seeks the covering timestamp index");
+console.log("  ok page-flow analytics preserves journey output and reports bounded-query metadata");
