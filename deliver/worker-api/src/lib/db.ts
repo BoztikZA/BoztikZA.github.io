@@ -993,7 +993,7 @@ export async function getVisitorFlow(env: Env, input: WindowInput | PeriodWindow
   const pages = [...pageKeys].map(page => {
     const v = viewsByPage.get(page) ?? 0;
     const e = eventsByPage.get(page) ?? 0;
-    return { page, views: v, session_events: e, entrances: ee[page]?.entrances ?? 0, exits: ee[page]?.exits ?? 0, coverage_pct: v > 0 ? Math.min(100, Math.round((e / v) * 1000) / 10) : null };
+    return { page, views: v, session_events: e, entrances: ee[page]?.entrances ?? 0, exits: ee[page]?.exits ?? 0, coverage_pct: !capped && v > 0 ? Math.min(100, Math.round((e / v) * 1000) / 10) : null };
   }).sort((a, b) => b.views - a.views || a.page.localeCompare(b.page));
 
   const totalViews = pages.reduce((t, p) => t + p.views, 0);
@@ -1010,7 +1010,7 @@ export async function getVisitorFlow(env: Env, input: WindowInput | PeriodWindow
     events_used: totalEvents,
     events_capped: capped,
     page_views_in_period: totalViews,
-    session_coverage_pct: totalViews > 0 ? Math.min(100, Math.round((totalEvents / totalViews) * 1000) / 10) : null,
+    session_coverage_pct: !capped && totalViews > 0 ? Math.min(100, Math.round((totalEvents / totalViews) * 1000) / 10) : null,
     session_data_since: firstEvent?.seen_at != null ? localDay(env, firstEvent.seen_at) : null,
     pages,
   };
