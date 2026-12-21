@@ -326,7 +326,7 @@ test("homepage explains the distinct roles of Discover, practical guides and rev
 
 test("homepage guide discovery gives visitors specific photo and brand-design paths", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("Explore useful digital finds and practical creative guides."));
+  assert.ok(homepage.includes("Find useful digital resources. Build practical creative skills."));
   assert.ok(homepage.includes("DIGITAL FINDS &amp; PRACTICAL GUIDES"));
   assert.ok(homepage.includes("scan and restore old photographs"));
   assert.ok(homepage.includes("remove objects carefully and keep portrait retouching natural"));
