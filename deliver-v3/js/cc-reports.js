@@ -29,7 +29,7 @@ function init() {
     if (previous === 0) return current === 0 ? "0 in both periods" : "new activity from zero";
     return arrow(pctChange(current, previous));
   };
-  const formatMetric = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString() : "—";
+  const formatMetric = (value) => value == null || value === "" ? "—" : Number.isFinite(Number(value)) ? Number(value).toLocaleString() : "—";
 
   const status = h("p", { class: "cc-muted", role: "status", "aria-live": "polite" });
   const scheduleBox = h("div", { class: "cco-schedule" });
@@ -261,11 +261,12 @@ function init() {
     w.print();
   }
 
-  let saveInFlight = false;
+  let saveInFlight = false, saveGeneration = 0;
   async function save() {
     if (!currentData || saveInFlight) return;
     if (!authHeaders().Authorization) return say("Sign in again before saving this review.", true);
     saveInFlight = true;
+    const saveRequest = ++saveGeneration;
     const report = currentData;
     const session = authGeneration;
     const saveButton = [...reportBox.querySelectorAll("button")].find((button) => button.textContent === "Save as review");
@@ -281,8 +282,11 @@ function init() {
         say(e.needsWorkerUpdate ? "Saving review history needs the Worker update. The report above can still be downloaded." : `Could not save: ${e.message}`, true);
       }
     } finally {
-      saveInFlight = false;
-      if (saveButton?.isConnected) { saveButton.disabled = false; saveButton.textContent = "Save as review"; }
+      // A previous session's save must not release the lock for a newer save.
+      if (saveRequest === saveGeneration) {
+        saveInFlight = false;
+        if (saveButton?.isConnected) { saveButton.disabled = false; saveButton.textContent = "Save as review"; }
+      }
     }
   }
 
@@ -334,6 +338,7 @@ function init() {
     scheduleGeneration += 1; // discard any schedule/history response from it
     signedIn = !!session;
     currentData = null;
+    saveGeneration += 1; // prevent an older save's finally block unlocking a newer session's save
     saveInFlight = false;
     reportBox.replaceChildren();
     scheduleBox.replaceChildren(h("p", {
