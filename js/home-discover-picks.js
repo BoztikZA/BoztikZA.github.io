@@ -248,22 +248,18 @@
 
   function fallbackState() {
     grid.setAttribute("aria-busy", "false");
-    var wrap = el("div", "home-discover-picks__fallback");
-    wrap.appendChild(el("p", "", "Discover highlights could not be loaded just now."));
-    var link = el("a", "", "Explore Boztik Discover");
-    link.href = "/discover/";
-    wrap.appendChild(link);
-    grid.replaceChildren(wrap);
+    if (status) {
+      status.setAttribute("aria-live", "polite");
+      status.textContent = "Live highlights are temporarily unavailable; browse the Discover directories below.";
+    }
   }
 
   function zeroState() {
     grid.setAttribute("aria-busy", "false");
-    var wrap = el("div", "home-discover-picks__fallback");
-    wrap.appendChild(el("p", "", "No active Discover highlights are listed right now."));
-    var link = el("a", "", "Explore Discover");
-    link.href = "/discover/";
-    wrap.appendChild(link);
-    grid.replaceChildren(wrap);
+    if (status) {
+      status.setAttribute("aria-live", "polite");
+      status.textContent = "No active live highlights right now; browse the evergreen Discover directories below.";
+    }
   }
 
   function imageFor(item) {
