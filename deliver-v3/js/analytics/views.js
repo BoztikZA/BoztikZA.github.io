@@ -163,7 +163,7 @@ export function flowView(model) {
   const sample = f.status === "limited" || (Number(f.visits) > 0 && Number(f.visits) < Number(f.min_visits || 20))
     ? `<p class="an-state an-state-missing" role="status"><span><strong>Small sample.</strong> These patterns are directional, not a reliable picture of all visitors.</span></p>`
     : "";
-  const cap = f.events_capped ? `<p class="an-fine">The event safety limit was reached; this view is based on a capped sample.</p>` : "";
+  const cap = f.events_capped ? `<p class="an-fine">The event safety limit was reached; journeys use the newest 50,000 events. Session coverage is unavailable because the sample does not include every event in the selected period.</p>` : "";
   return `<div class="an-stats"><span><b>${number(f.visits)}</b> recorded visits</span><span><b>${number(f.multi_page_visits)}</b> multi-page visits</span><span><b>${number(f.single_page_visits)}</b> single-page visits</span><span><b>${coverage == null ? "—" : `${coverage}%`}</b> session coverage</span></div>
     ${sample}
     <div class="an-two an-flow-columns">${ranked(f.entries, "Where recorded visits started")}${ranked(f.exits, "Last page observed")}</div>

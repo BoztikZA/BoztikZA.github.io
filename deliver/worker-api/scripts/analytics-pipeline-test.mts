@@ -390,6 +390,8 @@ console.log("visitor-flow statuses distinguish quiet traffic from broken instrum
     assert.equal(r.events_capped, true);
     assert.equal(r.events_used, 50000);
     assert.equal(r.visits, 50000);
+    assert.equal(r.session_coverage_pct, null, "coverage must be unavailable because the event sample is capped");
+    assert.ok(r.pages.every((p: any) => p.coverage_pct === null), "per-page coverage must also be unavailable for a capped sample");
     assert.equal(r.entries.some((x: any) => x.page === "homepage"), false, "the two oldest events must be outside the capped sample");
     assert.equal(r.entries.find((x: any) => x.page === "services")?.visits, 50000);
   });
