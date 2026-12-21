@@ -5,7 +5,6 @@
 // and saving are unavailable — that limitation is shown, not hidden.
 import { ccApi, h, onDashboardShown, openSection } from "./cc-api.js";
 import { onAuthChange } from "./auth.js";
-import { config } from "./config.js";
 import { authHeaders } from "./auth.js";
 
 const root = document.getElementById("cc-reports-root");
@@ -17,7 +16,7 @@ function init() {
   const addDays = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const today = day(new Date());
   let from = addDays(today, -14), to = today; // last 15 complete-ish days by default
-  let lastReport = null, signedIn = false;
+  let signedIn = false, authGeneration = 0, scheduleGeneration = 0;
 
   const fmtWhen = (sec) => new Date(sec * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
   const fmtDay = (sec) => new Date(sec * 1000).toLocaleDateString("en-ZA", { dateStyle: "medium" });
@@ -36,9 +35,16 @@ function init() {
   function say(msg, bad) { status.textContent = msg; status.classList.toggle("dm-error", !!bad); }
 
   async function renderSchedule() {
+    const request = ++scheduleGeneration;
+    const session = authGeneration;
+    if (!authHeaders().Authorization) {
+      scheduleBox.replaceChildren(h("p", { class: "cc-muted", text: "Sign in to load reviews." }));
+      return;
+    }
     scheduleBox.replaceChildren(h("p", { class: "cc-muted", text: "Checking schedule…" }));
     try {
       const { schedule, reviews } = await ccApi("reviews");
+      if (request !== scheduleGeneration || session !== authGeneration || !authHeaders().Authorization) return;
       const due = schedule.due;
       scheduleBox.replaceChildren(
         h("p", { class: due ? "dm-warn" : "cc-muted" },
@@ -46,6 +52,7 @@ function init() {
           schedule.last_completed_at ? ` Last completed ${fmtDay(schedule.last_completed_at)}.` : " No review has been completed yet."),
         renderHistory(reviews));
     } catch (e) {
+      if (request !== scheduleGeneration || session !== authGeneration || !authHeaders().Authorization) return;
       scheduleBox.replaceChildren(h("p", { class: "dm-warn", text: e.needsWorkerUpdate ? "Review history needs the Worker update (migration 0032). The report below can still be generated and exported." : `Could not load the schedule: ${e.message}` }));
     }
   }
@@ -96,7 +103,7 @@ function init() {
       lines.push("");
     }
     lines.push("## Outstanding / unavailable", ...data.unavailable.map((u) => `- ${u}`), "");
-    lines.push("## Search Console", data.searchConsole ? `${data.searchConsole.rows} row(s) imported from the uploaded CSV (manual upload; not automatically verified).` : "Not connected — no Search Console data in this report.", "");
+    lines.push("## Search Console", data.searchConsole ? `CSV selected: ${data.searchConsole.fileName || "uploaded file"} (${data.searchConsole.rows} data row(s) detected). The file's metric values are not imported or analysed in this report.` : "Not connected — no Search Console data in this report.", "");
     return lines.join("\n");
   }
 
@@ -118,8 +125,12 @@ function init() {
     const blob = new Blob([text], { type });
     const url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement("a"), { href: url, download: name });
+    a.hidden = true;
+    document.body.append(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    // Give the browser time to begin the download before releasing the object URL.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   let csvFile = null; // optional Search Console export the user uploads (browser-only parse, never guessed)
@@ -137,7 +148,9 @@ function init() {
     const spanDays = Math.round((Date.parse(`${toInput.value}T00:00:00Z`) - Date.parse(`${fromInput.value}T00:00:00Z`)) / 86400000) + 1;
     if (!Number.isFinite(spanDays) || spanDays > 366) return say("Choose a report period of 366 days or fewer.", true);
     from = fromInput.value; to = toInput.value;
+    if (!authHeaders().Authorization) return say("Sign in to generate a report.", true);
     const mine = ++generation;
+    const session = authGeneration;
     reportBox.replaceChildren(h("p", { class: "cc-muted", text: "Generating report…" }));
     say("");
     const [summary, sources, discover, spotlight] = await Promise.all([
@@ -146,7 +159,7 @@ function init() {
       fetchJSON("discover/overview"),
       fetchJSON(`spotlight/analytics?from=${from}&to=${to}`),
     ]);
-    if (mine !== generation) return;
+    if (mine !== generation || session !== authGeneration || !authHeaders().Authorization) return;
     const unavailable = [];
     if (summary.__error) unavailable.push(`Website summary: ${summary.__error}`);
     if (sources.__error) unavailable.push(`Traffic sources: ${sources.__error}`);
@@ -185,7 +198,9 @@ function init() {
   }
 
   function printReport(data) {
-    const w = window.open("", "_blank", "noopener");
+    // Do not use the "noopener" feature here: browsers return null for that
+    // window handle, which prevents writing and printing the generated report.
+    const w = window.open("", "_blank");
     if (!w) return say("Allow pop-ups to print the report.", true);
     const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     w.document.write(`<!doctype html><html><head><title>Boztik review ${esc(data.from)} to ${esc(data.to)}</title><meta charset="utf-8"><style>body{font:14px/1.5 system-ui;color:#111;max-width:800px;margin:32px auto;padding:0 16px}h1,h2{color:#111}pre{white-space:pre-wrap}</style></head><body><pre>${esc(toMarkdown(data))}</pre></body></html>`);
@@ -198,7 +213,11 @@ function init() {
     if (!currentData) return;
     say("Saving…");
     try {
-      await ccApi("reviews", { method: "POST", body: { period_from: from, period_to: to, report_md: toMarkdown(currentData), data: currentData, notes: currentData.notes } });
+      if (!authHeaders().Authorization) return say("Sign in again before saving this review.", true);
+      const session = authGeneration;
+      const report = currentData;
+      await ccApi("reviews", { method: "POST", body: { period_from: report.from, period_to: report.to, report_md: toMarkdown(report), data: report, notes: report.notes } });
+      if (session !== authGeneration || !authHeaders().Authorization) return;
       say("Saved to review history.");
       await renderSchedule();
     } catch (e) { say(e.needsWorkerUpdate ? "Saving review history needs the Worker update. The report above can still be downloaded." : `Could not save: ${e.message}`, true); }
@@ -208,8 +227,8 @@ function init() {
   csvUpload.addEventListener("change", async () => {
     const file = csvUpload.files?.[0];
     if (!file) { csvFile = null; return; }
-    csvFile = parseSearchConsoleCSV(await file.text());
-    say(`Imported ${csvFile.rows} Search Console row(s). Generate the report again to include them.`);
+    csvFile = { ...parseSearchConsoleCSV(await file.text()), fileName: file.name };
+    say(`Selected ${csvFile.rows} Search Console data row(s). This version records the file selection only; it does not yet import or analyse the Search Console metrics.`);
   });
 
   controls.append(
@@ -227,5 +246,18 @@ function init() {
 
   const tab = document.getElementById("tab-reports");
   tab?.addEventListener("click", () => { signedIn = !!authHeaders().Authorization; if (signedIn) renderSchedule(); });
-  onAuthChange((session) => { signedIn = !!session; if (!signedIn) scheduleBox.replaceChildren(h("p", { class: "cc-muted", text: "Sign in to load reviews." })); });
+  onAuthChange((session) => {
+    authGeneration += 1;
+    signedIn = !!session;
+    if (!signedIn) {
+      generation += 1;
+      scheduleGeneration += 1;
+      currentData = null;
+      reportBox.replaceChildren();
+      say("Your session ended. Sign in again to generate or save reports.", true);
+      scheduleBox.replaceChildren(h("p", { class: "cc-muted", text: "Sign in to load reviews." }));
+      return;
+    }
+    void renderSchedule();
+  });
 }
