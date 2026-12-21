@@ -971,7 +971,7 @@ export async function getVisitorFlow(env: Env, input: WindowInput | PeriodWindow
   const evBind = w.startTs === null ? [w.endTs] : [w.startTs, w.endTs];
 
   const [events, views, firstEvent] = await Promise.all([
-    env.DB.prepare(`SELECT session_id, page, seen_at FROM page_session_events WHERE ${evClause} ORDER BY seen_at ASC, rowid ASC LIMIT ${FLOW_EVENT_CAP + 1}`)
+    env.DB.prepare(`SELECT session_id, page, seen_at FROM page_session_events WHERE ${evClause} ORDER BY seen_at DESC, rowid DESC LIMIT ${FLOW_EVENT_CAP + 1}`)
       .bind(...evBind).all<FlowEvent>(),
     env.DB.prepare(`SELECT page, COALESCE(SUM(views), 0) AS views FROM page_analytics WHERE ${dayClause} GROUP BY page`)
       .bind(...dayBind).all<{ page: string; views: number }>(),
@@ -979,7 +979,9 @@ export async function getVisitorFlow(env: Env, input: WindowInput | PeriodWindow
   ]);
 
   const capped = events.results.length > FLOW_EVENT_CAP;
-  const rows = capped ? events.results.slice(0, FLOW_EVENT_CAP) : events.results;
+  // Keep the most recent capped sample, then restore chronological order (including rowid tie order).
+  // The previous ASC + LIMIT query silently sampled the oldest events in busy ranges, making current journeys stale.
+  const rows = (capped ? events.results.slice(0, FLOW_EVENT_CAP) : events.results).reverse();
   const visits = buildVisits(rows);
   const flow = computeFlow(visits);
   const ee = pageEntranceExit(visits);

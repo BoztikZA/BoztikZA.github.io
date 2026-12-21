@@ -379,6 +379,20 @@ console.log("visitor-flow statuses distinguish quiet traffic from broken instrum
     const r = await dbm.getVisitorFlow(env, "7d");
     assert.equal(r.status, "ok"); assert.equal(r.visits, 20); assert.equal(r.session_coverage_pct, 50);
   });
+  await check("when the 50,000-event safety cap is reached, the newest events are sampled in chronological order", async () => {
+    const { db, env } = mk();
+    const insert = db.prepare("INSERT INTO page_session_events (session_id, seen_at, page) VALUES (?, ?, ?)");
+    for (let n = 0; n < 50002; n++) {
+      insert.run(n.toString(16).padStart(32, "0"), NOW - 50002 + n, n < 2 ? "homepage" : "services");
+    }
+    db.prepare("INSERT INTO page_analytics VALUES (?, 'homepage', 50002)").run(dbm.localDay({}, NOW));
+    const r = await dbm.getVisitorFlow(env, "30d");
+    assert.equal(r.events_capped, true);
+    assert.equal(r.events_used, 50000);
+    assert.equal(r.visits, 50000);
+    assert.equal(r.entries.some((x: any) => x.page === "homepage"), false, "the two oldest events must be outside the capped sample");
+    assert.equal(r.entries.find((x: any) => x.page === "services")?.visits, 50000);
+  });
   await check("events outside the window are excluded (previous window / future)", async () => {
     const { db, env } = mk(); db.prepare("INSERT INTO page_session_events (session_id, seen_at, page) VALUES (?,?,'homepage')").run(S("z"), NOW - 40 * 86400);
     assert.equal((await dbm.getVisitorFlow(env, "7d")).visits, 0);
