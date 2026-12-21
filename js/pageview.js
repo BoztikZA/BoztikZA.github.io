@@ -112,6 +112,8 @@
       }
       writeCookie(idKey, id, SESSION_TTL_DAYS);
       writeCookie(activityKey, String(now), SESSION_TTL_DAYS);
+      // If browser policy blocks cookies, do not create a fresh source visit on every page load.
+      if (readCookie(idKey) !== id || readCookie(activityKey) !== String(now)) return "";
       return id;
     }
     function watchTrafficActivity() {
