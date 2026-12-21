@@ -178,7 +178,7 @@ await check("admin aggregation endpoint returns only aggregates to a valid sessi
 
 console.log("public tracking integration");
 const script = readFileSync(new URL("../../../js/pageview.js", import.meta.url), "utf8");
-function runTracker({ dnt = "0", gpc = false, path = "/", clock = { now: Date.now() }, values = new Map() } = {}) {
+function runTracker({ dnt = "0", gpc = false, path = "/", clock = { now: Date.now() }, values = new Map(), cookies = new Map(), blockCookies = false } = {}) {
   const requests: Array<{ url: string; body: string }> = [];
   const listeners = new Map<string, () => void>();
   const fixedDate = class extends Date { static now() { return clock.now; } };
@@ -186,7 +186,16 @@ function runTracker({ dnt = "0", gpc = false, path = "/", clock = { now: Date.no
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => { values.set(key, value); },
   };
-  const document = { cookie: "", readyState: "complete", referrer: "https://www.google.com/search?q=boztik" };
+  const document = {
+    readyState: "complete",
+    referrer: "https://www.google.com/search?q=boztik",
+    get cookie() { return Array.from(cookies.entries()).map(([key, value]) => key + "=" + encodeURIComponent(value)).join("; "); },
+    set cookie(value: string) {
+      const pair = value.split(";")[0];
+      const separator = pair.indexOf("=");
+      if (separator > 0 && !blockCookies) cookies.set(pair.slice(0, separator), decodeURIComponent(pair.slice(separator + 1)));
+    },
+  };
   const navigator = { doNotTrack: dnt, globalPrivacyControl: gpc };
   const window = { doNotTrack: dnt, crypto: webcrypto, addEventListener(eventName: string, listener: () => void) { listeners.set(eventName, listener); } };
   const context = {
@@ -196,22 +205,25 @@ function runTracker({ dnt = "0", gpc = false, path = "/", clock = { now: Date.no
     fetch: (url: string, options: { body: string }) => { requests.push({ url, body: options.body }); return Promise.resolve({ ok: true }); },
   };
   vm.runInNewContext(script, context);
-  return { requests, values, document, listeners };
+  return { requests, values, cookies, document, listeners };
 }
 await check("DNT opt-out suppresses both tracking requests", () => {
   const result = runTracker({ dnt: "1" });
   assert.equal(result.requests.length, 0);
   assert.equal(result.values.size, 0);
+  assert.equal(result.cookies.size, 0);
 });
 await check("GPC opt-out suppresses both tracking requests", () => {
   const result = runTracker({ gpc: true });
   assert.equal(result.requests.length, 0);
   assert.equal(result.values.size, 0);
+  assert.equal(result.cookies.size, 0);
 });
 await check("unlisted pages remain excluded from both counters", () => {
   const result = runTracker({ path: "/privacy.html" });
   assert.equal(result.requests.length, 0);
   assert.equal(result.values.size, 0);
+  assert.equal(result.cookies.size, 0);
 });
 await check("existing page-view payload remains intact and attribution sends only hostname/signal/UTMs", () => {
   const result = runTracker();
@@ -227,22 +239,33 @@ await check("existing page-view payload remains intact and attribution sends onl
   assert.equal(trafficBody.search_referrer, true);
   assert.equal(trafficBody.utm_source, "mail");
   assert.equal(trafficBody.utm_campaign, "autumn");
-  assert.equal(trafficBody.session_id, result.values.get("boztik_traffic_session"));
+  assert.equal(trafficBody.session_id, result.cookies.get("boztik_traffic_session"));
   assert.notEqual(trafficBody.session_id, pageBody.session_id);
   assert.equal(trafficBody.referrer_url, undefined);
   assert.equal(trafficBody.page, undefined);
 });
-await check("traffic identifier is reused before 30 minutes and rotates at inactivity timeout", () => {
+await check("blocked cookies do not generate misleading per-page source visits", () => {
+  const result = runTracker({ blockCookies: true });
+  assert.ok(result.requests.some(item => item.url.endsWith("/api/public/pageview")));
+  assert.equal(result.requests.some(item => item.url.endsWith("/api/public/traffic-source")), false);
+});
+await check("traffic identifier is shared across tabs and rotates after 30 minutes of inactivity", () => {
   const clock = { now: Date.now() };
-  const first = runTracker({ clock });
-  const firstId = first.values.get("boztik_traffic_session");
+  const cookies = new Map<string, string>();
+  const firstTab = runTracker({ clock, cookies });
+  const firstId = cookies.get("boztik_traffic_session");
+  const secondTab = runTracker({ clock, cookies, values: new Map() });
+  assert.equal(cookies.get("boztik_traffic_session"), firstId);
+  assert.equal(JSON.parse(firstTab.requests.find(item => item.url.endsWith("/api/public/traffic-source"))!.body).session_id, firstId);
+  assert.equal(JSON.parse(secondTab.requests.find(item => item.url.endsWith("/api/public/traffic-source"))!.body).session_id, firstId);
   clock.now += 29 * 60 * 1000;
-  first.listeners.get("pointerdown")?.();
-  const active = runTracker({ clock, values: first.values });
-  assert.equal(active.values.get("boztik_traffic_session"), firstId);
+  firstTab.listeners.get("pointerdown")?.();
+  const activeTab = runTracker({ clock, cookies });
+  assert.equal(cookies.get("boztik_traffic_session"), firstId);
   clock.now += 30 * 60 * 1000;
-  const expired = runTracker({ clock, values: active.values });
-  assert.notEqual(expired.values.get("boztik_traffic_session"), firstId);
+  runTracker({ clock, cookies });
+  assert.notEqual(cookies.get("boztik_traffic_session"), firstId);
+  assert.ok(activeTab.requests.some(item => item.url.endsWith("/api/public/traffic-source")));
 });
 
 console.log(`\nAll ${checks} traffic-source checks passed.`);

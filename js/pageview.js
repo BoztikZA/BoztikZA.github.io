@@ -13,14 +13,14 @@
  *    not store it in either analytics dataset
  *  - the existing page-view counter keeps its first-party session cookie to
  *    understand page flow; traffic-source attribution uses a separate,
- *    sessionStorage-only identifier
+ *    first-party cookie shared across tabs and rotated after 30 minutes of inactivity
  *  - no third-party request of any kind
  *  - nothing is sent if the browser has Do Not Track or Global Privacy
  *    Control enabled, or if this is a Command Centre / admin page
  *
  * Session policy: boztik_anon_session is a random first-party cookie (180 days). The Worker splits it into
- * visits after 30 minutes without a page view; traffic-source attribution uses its own sessionStorage id that
- * also rotates after 30 minutes of inactivity.
+ * visits after 30 minutes without a page view; traffic-source attribution uses its own cookie identifier shared across tabs
+ * and also rotates after 30 minutes of inactivity.
  *
  * Failure is always silent: analytics must never be able to break a page.
  */
@@ -98,25 +98,22 @@
       return makeSessionId().slice(0, 24);
     }
     function trafficSessionId() {
+      // Cookies are shared by tabs on this host; sessionStorage would count each tab as a separate visit.
       var idKey = "boztik_traffic_session";
       var activityKey = "boztik_traffic_last_activity";
       var now = Date.now();
-      var id = "";
-      var lastActivity = 0;
-      try {
-        id = sessionStorage.getItem(idKey) || "";
-        lastActivity = Number(sessionStorage.getItem(activityKey)) || 0;
-        if (!/^[a-f0-9]{32}$/.test(id) || now - lastActivity >= 30 * 60 * 1000 || now < lastActivity) {
-          if (!window.crypto || typeof window.crypto.getRandomValues !== "function") return "";
-          var bytes = new Uint8Array(16);
-          window.crypto.getRandomValues(bytes);
-          id = Array.prototype.map.call(bytes, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-          sessionStorage.setItem(idKey, id);
-        }
-        sessionStorage.setItem(activityKey, String(now));
-      } catch (e) {
-        return "";
+      var id = readCookie(idKey);
+      var lastActivity = Number(readCookie(activityKey)) || 0;
+      if (!/^[a-f0-9]{32}$/.test(id) || now - lastActivity >= 30 * 60 * 1000 || now < lastActivity) {
+        if (!window.crypto || typeof window.crypto.getRandomValues !== "function") return "";
+        var bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        id = Array.prototype.map.call(bytes, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
       }
+      writeCookie(idKey, id, SESSION_TTL_DAYS);
+      writeCookie(activityKey, String(now), SESSION_TTL_DAYS);
+      // If browser policy blocks cookies, do not create a fresh source visit on every page load.
+      if (readCookie(idKey) !== id || readCookie(activityKey) !== String(now)) return "";
       return id;
     }
     function watchTrafficActivity() {
@@ -125,12 +122,8 @@
       var mark = function () {
         var now = Date.now();
         if (now - lastWrite < 10000) return;
-        try {
-          sessionStorage.setItem(activityKey, String(now));
-          lastWrite = now;
-        } catch (e) {
-          /* storage restrictions must not affect page behaviour */
-        }
+        writeCookie(activityKey, String(now), SESSION_TTL_DAYS);
+        lastWrite = now;
       };
       ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (eventName) {
         window.addEventListener(eventName, mark, { passive: true });
