@@ -384,7 +384,7 @@ test("homepage guide discovery gives visitors specific photo and brand-design pa
   assert.equal(platformCss.includes("home-discover-card--soon"), false);
   assert.ok(homepage.includes("flexible logo variations"));
   assert.equal(homepage.includes("Good things are easier to find."), false);
-  assert.ok(homepage.includes("<h3>Digital finds</h3>"));
+  assert.ok(homepage.includes("<h3>Choose software with confidence</h3>"));
   assert.ok(homepage.includes("home-discover-card--featured"));
   assert.equal(homepage.includes("home-discover-card--soon"), false);
   assert.ok(homepage.includes("<h3>Ideas &amp; know-how</h3>"));
