@@ -603,3 +603,20 @@ test("homepage Discover cards preserve editorial context for selected evergreen 
 
 
 console.log(`\n${passed} passed, 0 failed`);
+
+test("homepage Creative Toolkit section explains practical workflows and tool limitations", () => {
+  const homepage = read("index.html");
+  const toolkit = homepage.split('<section id="downloads"')[1]?.split('<section class="home-learning"')[0] || "";
+  assert.ok(toolkit.includes("Four practical ways to use the Toolkit"));
+  for (const phrase of [
+    "Compare an edit before publishing",
+    "Investigate image quality",
+    "Review a page's visual consistency",
+    "Check text contrast early",
+    "not an automatic pass-or-fail quality score",
+    "not a complete accessibility audit",
+    "Website access is controlled through your browser's extension permissions"
+  ]) {
+    assert.ok(toolkit.includes(phrase), "homepage Toolkit guidance should include: " + phrase);
+  }
+});
