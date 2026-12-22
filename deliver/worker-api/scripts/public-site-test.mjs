@@ -565,4 +565,22 @@ test("support page explains voluntary tips, agreed commissioned payments and pay
   assert.doesNotMatch(support, /Looking for something beyond a tip/);
 });
 
+
+test("homepage trust section links to inspectable work, source information, review limits and privacy", () => {
+  const homepage = read("index.html");
+  const trust = homepage.split('<section class="home-paths home-trust"')[1]?.split("</section>")[0] || "";
+  assert.ok(trust.includes('href="portfolio.html"'), "trust section should link to inspectable portfolio examples");
+  assert.ok(trust.includes("source images, finished results and notes"), "portfolio evidence should be described accurately");
+  assert.ok(trust.includes('href="/discover/"'), "trust section should link to original-source-led Discover");
+  assert.ok(trust.includes("Where a link is an affiliate link, it is identified as such."));
+  assert.ok(trust.includes("reviewed before publication"));
+  assert.ok(trust.includes("not a certification or endorsement"));
+  assert.ok(trust.includes("cannot guarantee traffic, enquiries or sales"));
+  assert.ok(trust.includes('href="privacy.html"'), "trust section should link to the Privacy Policy");
+  assert.ok(trust.includes("certificates are issued by Boztik and are non-accredited"));
+  assert.ok(trust.includes('href="terms.html"'));
+  assert.ok(trust.includes('href="about.html"'));
+  assert.ok(trust.includes('href="contact.html"'));
+});
+
 console.log(`\n${passed} passed, 0 failed`);
