@@ -305,7 +305,7 @@ test("homepage Discover highlights keep useful directory links available without
 
 test("homepage editorial copy explains practical value, source checks and qualification limits", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("Find software and digital resources by the job they help you do"));
+  assert.ok(homepage.includes("Start with the task, then compare supported devices, essential features, learning curve, ongoing costs and privacy terms."));
   assert.ok(homepage.includes("approved profiles from independent businesses, makers and creators"));
   assert.ok(homepage.includes("Compare images, review sharpness and compression indicators"));
   assert.ok(homepage.includes("Nine free, self-paced courses"));
