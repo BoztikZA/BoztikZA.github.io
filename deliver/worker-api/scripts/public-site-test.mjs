@@ -583,6 +583,29 @@ test("homepage trust section links to inspectable work, source information, revi
   assert.ok(trust.includes('href="contact.html"'));
 });
 
+test("homepage Spotlight guidance helps applicants create useful profiles without promising outcomes", () => {
+  const homepage = read("index.html");
+  const section = homepage.split('<section class="home-spotlight-guidance"')[1]?.split("</section>")[0] || "";
+  assert.ok(section.includes("What makes a useful Spotlight profile?"));
+  for (const phrase of [
+    "Explain what you offer",
+    "Show genuine work",
+    "Give visitors a next step",
+    "own or have permission to share",
+    "links work and lead to the right place",
+    "Spotlight of the Week",
+    "selection is not guaranteed",
+    "approval before publication"
+  ]) assert.ok(section.includes(phrase), "homepage Spotlight guidance should include: " + phrase);
+  assert.ok(section.includes('href="spotlight/submit/"'), "guidance should link to the existing application");
+  assert.ok(section.includes("additional editorial answers and consent"));
+  assert.ok(homepage.includes("FREE 30-DAY LISTING"));
+  assert.ok(homepage.includes("cannot guarantee traffic, enquiries or sales"));
+  const css = read("homepage-platform.css");
+  assert.match(css, /home-spotlight-guidance__grid/);
+  assert.match(css, /@media \(max-width:760px\)/);
+});
+
 test("homepage Discover cards preserve editorial context for selected evergreen tools", () => {
   const source = read("js/home-discover-picks.js");
   const picks = JSON.parse(read("discover/data/picks.json"));
