@@ -583,9 +583,6 @@ test("homepage trust section links to inspectable work, source information, revi
   assert.ok(trust.includes('href="contact.html"'));
 });
 
-console.log(`\n${passed} passed, 0 failed`);
-
-
 test("homepage Discover cards preserve editorial context for selected evergreen tools", () => {
   const source = read("js/home-discover-picks.js");
   const picks = JSON.parse(read("discover/data/picks.json"));
@@ -603,3 +600,6 @@ test("homepage Discover cards preserve editorial context for selected evergreen 
   assert.match(source, /What to do next/);
   assert.match(source, /editorialByKey/);
 });
+
+
+console.log(`\n${passed} passed, 0 failed`);
