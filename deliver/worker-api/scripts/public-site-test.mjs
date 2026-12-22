@@ -327,10 +327,9 @@ test("homepage search and social metadata describe the full Boztik offer without
   assert.equal(title, "Boztik | Digital Tools, Creative Services &amp; Learning");
   assert.equal(ogTitle, title);
   assert.equal(twitterTitle, title);
-  assert.ok(/human-led photo restoration and editing/i.test(description));
-  assert.ok(/free creative browser extension/i.test(description));
-  assert.ok(/photo and brand-design guides/i.test(description));
-  assert.ok(/nine free self-paced courses/i.test(description));
+  assert.ok(/independent digital platform/i.test(description));
+  assert.ok(/useful software, creative tools, creator discovery and practical learning/i.test(description));
+  assert.ok(/human-led photo editing/i.test(description));
   assert.equal(ogDescription, description);
   assert.equal(twitterDescription, description);
   assert.doesNotMatch(description, /V5\.0\.0|version 5/i);
