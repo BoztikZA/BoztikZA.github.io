@@ -577,7 +577,7 @@ test("homepage trust section links to inspectable work, source information, revi
   assert.ok(trust.includes("not a certification or endorsement"));
   assert.ok(trust.includes("cannot guarantee traffic, enquiries or sales"));
   assert.ok(trust.includes('href="privacy.html"'), "trust section should link to the Privacy Policy");
-  assert.ok(trust.includes("Boztik-issued and are non-accredited"));
+  assert.ok(trust.includes("certificates are issued by Boztik and are non-accredited"));
   assert.ok(trust.includes('href="terms.html"'));
   assert.ok(trust.includes('href="about.html"'));
   assert.ok(trust.includes('href="contact.html"'));
