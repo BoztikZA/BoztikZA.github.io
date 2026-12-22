@@ -348,18 +348,19 @@ test("homepage distinguishes its four platform destinations from the separate ph
   assert.ok(paths.includes('href="creative-toolkit.html"'), "Creative Toolkit should be one of the four platform destinations");
   assert.ok(paths.includes('href="/learning/"'), "Learning Hub should be one of the four platform destinations");
   assert.ok(paths.includes('href="services.html"'), "human-led photo editing should have a separate service route");
-  assert.ok(paths.includes("four parts of the Boztik platform"));
+  assert.ok(paths.includes("four distinct destinations"));
   assert.equal(paths.includes("four practical ways"), false, "the introduction must not mix the service with the four platform destinations");
   const about = homepage.split('<section class="home-about')[1]?.split("</section>")[0] || "";
-  assert.ok(about.includes("four main destinations"));
-  assert.ok(about.includes("offered separately through the creative services page"));
+  assert.ok(about.includes("four distinct destinations"));
+  assert.ok(about.includes("offered separately through Creative Services"));
 });
 
 test("homepage explains the distinct roles of Discover, practical guides and reviewed profiles", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("four parts of the Boztik platform"));
-  assert.ok(homepage.includes("links back to original sources for current details"));
-  assert.ok(homepage.includes("step-by-step articles"));
+  assert.ok(homepage.includes("four distinct destinations"));
+  assert.ok(homepage.includes("Discover links to original sources"));
+  assert.ok(homepage.includes('href="guides.html"'), "the homepage should link to the practical Guides library");
+  assert.ok(homepage.includes("Browse photo editing guides"));
   assert.ok(homepage.includes("Spotlight profiles are reviewed before publication"));
   assert.ok(homepage.includes("Boztik-issued, non-accredited certificates"));
   assert.equal(homepage.includes("Discover highlights resources with source links"), false);
