@@ -584,3 +584,22 @@ test("homepage trust section links to inspectable work, source information, revi
 });
 
 console.log(`\n${passed} passed, 0 failed`);
+
+
+test("homepage Discover cards preserve editorial context for selected evergreen tools", () => {
+  const source = read("js/home-discover-picks.js");
+  const picks = JSON.parse(read("discover/data/picks.json"));
+  for (const slug of ["gimp", "krita", "inkscape", "bitwarden", "photopea"]) {
+    const item = picks.picks.find((pick) => pick.slug === slug);
+    assert.ok(item?.why, slug + " should explain why the discovery matters");
+    assert.ok(item?.who, slug + " should identify who benefits");
+    assert.ok(item?.perspective, slug + " should include an original Boztik perspective");
+    assert.ok(item?.next_step, slug + " should give visitors a useful next step");
+  }
+  assert.match(source, /Boztik's practical take/);
+  assert.match(source, /Why it matters/);
+  assert.match(source, /Who benefits/);
+  assert.match(source, /Boztik's perspective/);
+  assert.match(source, /What to do next/);
+  assert.match(source, /editorialByKey/);
+});
