@@ -620,3 +620,29 @@ test("homepage Creative Toolkit section explains practical workflows and tool li
     assert.ok(toolkit.includes(phrase), "homepage Toolkit guidance should include: " + phrase);
   }
 });
+
+test("homepage Learning Hub explains practical outputs for all nine courses", () => {
+  const homepage = read("index.html");
+  const learning = homepage.split('<section class="home-learning hm-section"')[1]?.split('<section class="home-services hm-section"')[0] || "";
+  const courseIds = [
+    "practical-ai-productivity",
+    "cybersecurity-digital-safety",
+    "data-analysis-spreadsheets",
+    "advanced-workplace-productivity",
+    "digital-marketing-social-media",
+    "project-management-coordination",
+    "graphic-design-fundamentals",
+    "small-business-entrepreneurship",
+    "career-launch-professional-readiness"
+  ];
+  for (const id of courseIds) {
+    const card = learning.match(new RegExp('<a class="home-learning__course"[^>]*data-learning-course="' + id + '"[\\s\\S]*?<\\/a>'))?.[0] || "";
+    assert.ok(card, id + " should remain linked from the homepage");
+    assert.ok(card.includes('class="home-learning__outcome"'), id + " should explain a practical course outcome");
+    assert.ok(card.includes("href="), id + " should retain its course destination");
+  }
+  assert.ok(learning.includes("practical exercises, knowledge checks and a final project"));
+  assert.ok(learning.includes("non-accredited certificate"));
+  const learningCss = read("homepage-learning.css");
+  assert.match(learningCss, /home-learning__outcome/);
+});
