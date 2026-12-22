@@ -305,13 +305,13 @@ test("homepage Discover highlights keep useful directory links available without
 
 test("homepage editorial copy explains practical value, source checks and qualification limits", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("Follow source links to check current availability and terms."));
+  assert.ok(homepage.includes("Find software and digital resources by the job they help you do"));
   assert.ok(homepage.includes("approved profiles from independent businesses, makers and creators"));
   assert.ok(homepage.includes("Compare images, review sharpness and compression indicators"));
   assert.ok(homepage.includes("Nine free, self-paced courses"));
   assert.ok(homepage.includes("Certificates are Boztik-issued and non-accredited."));
-  assert.ok(homepage.includes("check the linked source before downloading, signing up or making a purchase."));
-  assert.ok(homepage.includes("Follow source links to check current availability and terms."));
+  assert.ok(homepage.includes("check the details that matter before acting: cost, eligibility, region, expiry, privacy and system requirements."));
+  assert.ok(homepage.includes("A listing is a starting point for your own decision, not a blanket endorsement."));
   assert.ok(homepage.includes("Spotlight profiles are reviewed before publication"));
   assert.ok(homepage.includes("make relevant limitations clear"));
 });
