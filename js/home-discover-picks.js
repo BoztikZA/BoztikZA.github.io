@@ -222,6 +222,11 @@
         offer_type: p.type || "free_software",
         publisher: p.publisher || "Boztik Discover",
         image_url: p.image_url || "",
+        who: typeof p.who === "string" ? p.who : "",
+        why: typeof p.why === "string" ? p.why : "",
+        perspective: typeof p.perspective === "string" ? p.perspective : "",
+        next_step: typeof p.next_step === "string" ? p.next_step : "",
+        source_url: safeUrl(p.url),
         editors_pick: p.pick === true && approved.has(p.slug),
         featured: false,
         starts_at: null,
@@ -236,12 +241,21 @@
   function mergePools(apiItems, libraryItems, nowSec) {
     var seen = new Set();
     var merged = [];
+    var editorialByKey = new Map();
+    libraryItems.forEach(function (item) { editorialByKey.set(itemKey(item), item); });
     apiItems.concat(libraryItems).forEach(function (item) {
       if (!isEligible(item, nowSec)) return;
       var key = itemKey(item);
       if (seen.has(key)) return;
       seen.add(key);
-      merged.push(item);
+      var editorial = editorialByKey.get(key);
+      merged.push(editorial ? Object.assign({}, item, {
+        who: editorial.who,
+        why: editorial.why,
+        perspective: editorial.perspective,
+        next_step: editorial.next_step,
+        source_url: editorial.source_url
+      }) : item);
     });
     return merged;
   }
@@ -325,6 +339,37 @@
     copy.appendChild(el("h3", "", typeof item.title === "string" ? item.title : "Discover listing"));
     if (typeof item.summary === "string" && item.summary.trim()) {
       copy.appendChild(el("p", "home-discover-picks__summary", item.summary));
+    }
+
+    if (item.why || item.who || item.perspective || item.next_step) {
+      var insight = el("details", "home-discover-picks__insight");
+      insight.appendChild(el("summary", "", "Boztik's practical take"));
+      var insightBody = el("div", "home-discover-picks__insight-body");
+      if (item.why) {
+        insightBody.appendChild(el("strong", "", "Why it matters"));
+        insightBody.appendChild(el("p", "", item.why));
+      }
+      if (item.who) {
+        insightBody.appendChild(el("strong", "", "Who benefits"));
+        insightBody.appendChild(el("p", "", item.who));
+      }
+      if (item.perspective) {
+        insightBody.appendChild(el("strong", "", "Boztik's perspective"));
+        insightBody.appendChild(el("p", "", item.perspective));
+      }
+      if (item.next_step) {
+        insightBody.appendChild(el("strong", "", "What to do next"));
+        insightBody.appendChild(el("p", "", item.next_step));
+      }
+      if (item.source_url) {
+        var sourceLink = el("a", "", "Check the original provider");
+        sourceLink.href = item.source_url;
+        sourceLink.target = "_blank";
+        sourceLink.rel = "noopener noreferrer";
+        insightBody.appendChild(sourceLink);
+      }
+      insight.appendChild(insightBody);
+      copy.appendChild(insight);
     }
 
     var pubParts = [];
