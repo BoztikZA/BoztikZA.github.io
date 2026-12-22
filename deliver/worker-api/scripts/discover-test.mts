@@ -574,7 +574,7 @@ await test("homepage Editor's Picks consume the public editor marker and preserv
   const discoverIndex = homepage.indexOf('id="discover-more"');
   assert.ok(picksIndex >= 0 && picksIndex < spotlightIndex, "Discover highlights appear before Spotlight");
   assert.ok(spotlightIndex < discoverIndex, "Original Discover cards appear below Spotlight");
-  assert.match(homepage, /<h3>Digital finds<\/h3>/);
+  assert.match(homepage, /<h3>Choose software with confidence<\/h3>/);
   assert.match(homepage, /<h3>Ideas &amp; know-how<\/h3>/);
   assert.doesNotMatch(homepage, /<h3>Boztik Stores<\/h3>/, "retired Stores section stays absent");
   assert.match(homepage, /href="\/discover\/"/);

@@ -305,7 +305,7 @@ test("homepage Discover highlights keep useful directory links available without
 
 test("homepage editorial copy explains practical value, source checks and qualification limits", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("Find software and digital resources by the job they help you do"));
+  assert.ok(homepage.includes("Start with the task, then compare supported devices, essential features, learning curve, ongoing costs and privacy terms."));
   assert.ok(homepage.includes("approved profiles from independent businesses, makers and creators"));
   assert.ok(homepage.includes("Compare images, review sharpness and compression indicators"));
   assert.ok(homepage.includes("Nine free, self-paced courses"));
@@ -368,8 +368,12 @@ test("homepage explains the distinct roles of Discover, practical guides and rev
 
 test("homepage guide discovery gives visitors specific photo and brand-design paths", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("Find useful digital resources. Build practical creative skills."));
-  assert.ok(homepage.includes("DIGITAL FINDS &amp; PRACTICAL GUIDES"));
+  assert.ok(homepage.includes("Go beyond today's highlights: choose tools and build skills."));
+  assert.ok(homepage.includes("EVERGREEN DISCOVERY &amp; PRACTICAL GUIDES"));
+  assert.ok(homepage.includes("The daily highlights above surface timely finds."));
+  assert.ok(homepage.includes("Choose software with confidence"));
+  assert.ok(homepage.includes("supported devices, essential features, learning curve, ongoing costs and privacy terms"));
+  assert.equal(homepage.includes("<h3>Digital finds</h3>"), false, "the evergreen section should not repeat the daily Discover highlights card title");
   assert.ok(homepage.includes("scan and restore old photographs"));
   assert.ok(homepage.includes("remove objects carefully and keep portrait retouching natural"));
   assert.ok(homepage.includes("choose file formats and print resolution"));
@@ -380,7 +384,7 @@ test("homepage guide discovery gives visitors specific photo and brand-design pa
   assert.equal(platformCss.includes("home-discover-card--soon"), false);
   assert.ok(homepage.includes("flexible logo variations"));
   assert.equal(homepage.includes("Good things are easier to find."), false);
-  assert.ok(homepage.includes("<h3>Digital finds</h3>"));
+  assert.ok(homepage.includes("<h3>Choose software with confidence</h3>"));
   assert.ok(homepage.includes("home-discover-card--featured"));
   assert.equal(homepage.includes("home-discover-card--soon"), false);
   assert.ok(homepage.includes("<h3>Ideas &amp; know-how</h3>"));
