@@ -11,6 +11,7 @@
 .homepage .home-learning__course { position:relative; display:grid; grid-template-columns:minmax(0,1fr) 28px; gap:6px 16px; align-items:center; padding:18px 16px; border-radius:9px; color:inherit; text-decoration:none; transition:background-color .25s ease, transform .25s cubic-bezier(.2,.7,.2,1); }
 .homepage .home-learning__course::before { position:absolute; top:14px; bottom:14px; left:0; width:2px; border-radius:2px; content:""; background:var(--platform-green); opacity:0; transform:scaleY(.4); transition:opacity .25s ease, transform .25s ease; }
 .homepage .home-learning__course em { grid-column:1; color:#8fa394; font-size:.7rem; font-style:normal; line-height:1.4; }
+.homepage .home-learning__course .home-learning__outcome { grid-column:1; color:#c5d2c8; font-size:.76rem; line-height:1.5; }
 .homepage .home-learning__course i { display:grid; width:28px; height:28px; place-items:center; border:1px solid rgba(142,255,61,.3); border-radius:50%; font-size:.9rem; transition:transform .25s ease, background-color .25s ease, color .25s ease; }
 .homepage .home-learning__course:hover, .homepage .home-learning__course:focus-visible { background:rgba(142,255,61,.065); transform:translateX(3px); }
 .homepage .home-learning__course:hover::before, .homepage .home-learning__course:focus-visible::before { opacity:1; transform:scaleY(1); }
