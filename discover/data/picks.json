@@ -70,7 +70,10 @@
         "Save the editable project as an XCF file before exporting. Reopen the XCF once to confirm the project is intact.",
         "Export a separate delivery copy as JPEG, PNG or TIFF according to the job, then check its pixel dimensions, colour profile and appearance at full size."
       ],
-      "handOff": "XCF is GIMP's native project format and is the safest choice for preserving an editable GIMP document. GIMP can open PSD files, but Photoshop-specific features may not transfer exactly. GIMP's print workflow also has limitations around CMYK; ask the printer for its required colour profile, bleed and accepted file format before promising a print-ready hand-off."
+      "handOff": "XCF is GIMP's native project format and is the safest choice for preserving an editable GIMP document. GIMP can open PSD files, but Photoshop-specific features may not transfer exactly. GIMP's print workflow also has limitations around CMYK; ask the printer for its required colour profile, bleed and accepted file format before promising a print-ready hand-off.",
+      "why": "A no-subscription desktop editor can cover retouching and compositing, but the right fit depends on the files and hand-off requirements in your workflow.",
+      "perspective": "Boztik's view: GIMP is worth considering for layered pixel editing, not as a one-for-one replacement for every Photoshop workflow. Test important PSD files and print requirements before committing.",
+      "next_step": "Try a copy of a representative project, save an editable XCF master, then check the exported file in the application or print workflow that will receive it."
     },
     {
       "slug": "krita",
@@ -108,7 +111,10 @@
         "Save the working document in Krita's native KRA format so its layers and Krita-specific features remain editable.",
         "Export a separate PNG, JPEG, TIFF or PSD copy as required, then reopen the exported file in the target application to check that layers, transparency and colour look as expected."
       ],
-      "handOff": "KRA is Krita's native format and preserves the full Krita document. PSD is useful for interchange, but do not assume every Krita feature will translate perfectly to Photoshop or another editor. For print, confirm the receiving studio's colour profile, bit depth, resolution and preferred export format."
+      "handOff": "KRA is Krita's native format and preserves the full Krita document. PSD is useful for interchange, but do not assume every Krita feature will translate perfectly to Photoshop or another editor. For print, confirm the receiving studio's colour profile, bit depth, resolution and preferred export format.",
+      "why": "A dedicated painting application can be a better fit for illustration and brush-based artwork than a general photo editor.",
+      "perspective": "Boztik's view: choose Krita when drawing and painting are the main jobs. For logo artwork that must scale cleanly, a vector editor is usually the more suitable tool.",
+      "next_step": "Create a small test canvas, save the layered KRA project and export a sample at the dimensions required for your intended use."
     },
     {
       "slug": "inkscape",
@@ -147,7 +153,10 @@
         "Save the master as SVG. Before delivery, make a separate copy and convert text to paths only if the printer or recipient needs the artwork to be independent of installed fonts.",
         "Export a PDF for print or a PNG for a raster destination. Open the exported file and inspect page size, clipping, transparency and fine details before sending it."
       ],
-      "handOff": "SVG is Inkscape's native vector format and is the best editable master for scalable artwork. Text may reflow if the recipient does not have the same fonts, so preserve an editable SVG and make a separate outlined copy when requested. Embedded photographs remain raster images and can still pixelate when enlarged. Confirm PDF settings with the printer."
+      "handOff": "SVG is Inkscape's native vector format and is the best editable master for scalable artwork. Text may reflow if the recipient does not have the same fonts, so preserve an editable SVG and make a separate outlined copy when requested. Embedded photographs remain raster images and can still pixelate when enlarged. Confirm PDF settings with the printer.",
+      "why": "Vector artwork stays crisp when resized, which matters for logos, icons and illustrations used across different formats.",
+      "perspective": "Boztik's view: Inkscape is a practical starting point for SVG-based design, but font availability and print hand-off settings still need checking.",
+      "next_step": "Build a simple test logo, keep an editable SVG master and confirm the recipient's PDF, font and colour-profile requirements before delivery."
     },
     {
       "slug": "keepassxc",
@@ -217,7 +226,10 @@
         "Enable a two-step login method and immediately save the Bitwarden recovery code somewhere safe outside the vault. Losing both the second factor and its recovery code can lock you out.",
         "Review account recovery options and keep a protected backup of important vault data. Treat exported vault files as highly sensitive: store them securely and remove temporary unprotected copies."
       ],
-      "handOff": "The free personal plan includes core password management across unlimited passwords and devices. Premium is currently listed at US$19.80 per year when billed annually, before taxes; check the official pricing page for current regional terms. Bitwarden's zero-knowledge design means it cannot recover a forgotten personal master password. Organisation account recovery is a separate administrator-managed feature."
+      "handOff": "The free personal plan includes core password management across unlimited passwords and devices. Premium is currently listed at US$19.80 per year when billed annually, before taxes; check the official pricing page for current regional terms. Bitwarden's zero-knowledge design means it cannot recover a forgotten personal master password. Organisation account recovery is a separate administrator-managed feature.",
+      "why": "Using unique passwords across accounts is difficult to manage manually; a password manager can make that routine more practical across devices.",
+      "perspective": "Boztik's view: Bitwarden's free plan may be enough for core personal password management. Premium is a separate choice for extra features, not a prerequisite for using a password manager.",
+      "next_step": "Compare the current free and paid features on Bitwarden's official site, then enable two-step login and store recovery information safely."
     },
     {
       "slug": "squoosh",
@@ -288,7 +300,10 @@
         "Save the editable project as PSD before closing the browser. Photopea states that files are processed on your device and are not sent to its servers, but unsaved work can still be lost if the tab or browser closes.",
         "Export a separate JPEG or PNG for delivery. Reopen the export and compare it with the working document at full size, checking transparency, text, edges and dimensions."
       ],
-      "handOff": "PSD is useful for keeping a layered project that can be reopened in compatible editors, but complex Photoshop features may not render identically in every application. Photopea's privacy policy says opened files stay on the device; this does not protect files from risks on a shared or compromised computer, malicious browser extensions or an unsafe download. Avoid opening confidential client files on public devices."
+      "handOff": "PSD is useful for keeping a layered project that can be reopened in compatible editors, but complex Photoshop features may not render identically in every application. Photopea's privacy policy says opened files stay on the device; this does not protect files from risks on a shared or compromised computer, malicious browser extensions or an unsafe download. Avoid opening confidential client files on public devices.",
+      "why": "A browser-based editor can be useful when you need to inspect or make a layered-file change without installing desktop software.",
+      "perspective": "Boztik's view: Photopea is convenient for occasional PSD work, but complex effects and large documents should be checked on your own device before relying on it for client delivery.",
+      "next_step": "Open a duplicate of a non-sensitive PSD, check its layers and fonts, save a working copy and reopen the exported result to verify it."
     }
   ]
 }
