@@ -199,3 +199,24 @@ html { scroll-behavior:smooth; }
   .homepage .home-path-card,.homepage .home-discover-card,.homepage .home-path-card__link span,.homepage .hm-btn { transition:none!important; }
   .homepage .home-path-card:hover,.homepage .home-discover-card:hover { transform:none; }
 }
+
+
+/* Homepage Spotlight editorial guidance. */
+.homepage .home-spotlight-guidance { margin:0 0 clamp(42px,5vw,60px); padding:clamp(22px,3.5vw,34px); border:1px solid rgba(142,255,61,.16); border-radius:12px; background:linear-gradient(135deg,rgba(142,255,61,.055),rgba(255,255,255,.012) 62%); }
+.homepage .home-spotlight-guidance__intro { max-width:760px; }
+.homepage .home-spotlight-guidance__intro h3 { margin:8px 0 10px; color:var(--platform-text); font:800 clamp(1.45rem,2.6vw,2rem)/1.15 "Plus Jakarta Sans",Inter,sans-serif; letter-spacing:-.035em; }
+.homepage .home-spotlight-guidance__intro > p:last-child { max-width:70ch; margin:0; color:var(--platform-muted); font-size:.84rem; line-height:1.7; }
+.homepage .home-spotlight-guidance__grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:23px; }
+.homepage .home-spotlight-guidance__grid article { min-width:0; padding:17px; border:1px solid rgba(255,255,255,.09); border-radius:8px; background:rgba(3,8,5,.32); }
+.homepage .home-spotlight-guidance__number { color:#baff9a; font:800 .64rem Inter,sans-serif; letter-spacing:.13em; }
+.homepage .home-spotlight-guidance__grid h4 { margin:9px 0 7px; color:var(--platform-text); font:750 .94rem "Plus Jakarta Sans",Inter,sans-serif; }
+.homepage .home-spotlight-guidance__grid p { margin:0; color:var(--platform-muted); font-size:.77rem; line-height:1.65; }
+.homepage .home-spotlight-guidance__editorial { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:16px; padding-top:15px; border-top:1px solid rgba(255,255,255,.09); }
+.homepage .home-spotlight-guidance__editorial p { max-width:76ch; margin:0; color:var(--platform-muted); font-size:.75rem; line-height:1.65; }
+.homepage .home-spotlight-guidance__editorial strong { color:var(--platform-text); }
+.homepage .home-spotlight-guidance__editorial a { flex:0 0 auto; color:#baff9a; font-size:.74rem; font-weight:800; text-decoration:none; }
+.homepage .home-spotlight-guidance__editorial a:hover { text-decoration:underline; }
+@media (max-width:760px) {
+  .homepage .home-spotlight-guidance__grid { grid-template-columns:1fr; }
+  .homepage .home-spotlight-guidance__editorial { align-items:flex-start; flex-direction:column; gap:10px; }
+}
