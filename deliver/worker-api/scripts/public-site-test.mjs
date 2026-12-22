@@ -305,13 +305,13 @@ test("homepage Discover highlights keep useful directory links available without
 
 test("homepage editorial copy explains practical value, source checks and qualification limits", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("Follow source links to check current availability and terms."));
+  assert.ok(homepage.includes("Find software and digital resources by the job they help you do"));
   assert.ok(homepage.includes("approved profiles from independent businesses, makers and creators"));
   assert.ok(homepage.includes("Compare images, review sharpness and compression indicators"));
   assert.ok(homepage.includes("Nine free, self-paced courses"));
   assert.ok(homepage.includes("Certificates are Boztik-issued and non-accredited."));
-  assert.ok(homepage.includes("check the linked source before downloading, signing up or making a purchase."));
-  assert.ok(homepage.includes("Follow source links to check current availability and terms."));
+  assert.ok(homepage.includes("check the details that matter before acting: cost, eligibility, region, expiry, privacy and system requirements."));
+  assert.ok(homepage.includes("A listing is a starting point for your own decision, not a blanket endorsement."));
   assert.ok(homepage.includes("Spotlight profiles are reviewed before publication"));
   assert.ok(homepage.includes("make relevant limitations clear"));
 });
@@ -324,13 +324,12 @@ test("homepage search and social metadata describe the full Boztik offer without
   const ogDescription = homepage.match(/<meta property="og:description" content="([^"]+)">/)?.[1] || "";
   const twitterTitle = homepage.match(/<meta name="twitter:title" content="([^"]+)">/)?.[1] || "";
   const twitterDescription = homepage.match(/<meta name="twitter:description" content="([^"]+)">/)?.[1] || "";
-  assert.equal(title, "Photo Restoration, Creative Tools &amp; Free Learning | Boztik");
+  assert.equal(title, "Boztik | Digital Tools, Creative Services &amp; Learning");
   assert.equal(ogTitle, title);
   assert.equal(twitterTitle, title);
-  assert.ok(/human-led photo restoration and editing/i.test(description));
-  assert.ok(/free creative browser extension/i.test(description));
-  assert.ok(/photo and brand-design guides/i.test(description));
-  assert.ok(/nine free self-paced courses/i.test(description));
+  assert.ok(/independent digital platform/i.test(description));
+  assert.ok(/useful software, creative tools, creator discovery and practical learning/i.test(description));
+  assert.ok(/human-led photo editing/i.test(description));
   assert.equal(ogDescription, description);
   assert.equal(twitterDescription, description);
   assert.doesNotMatch(description, /V5\.0\.0|version 5/i);
@@ -338,7 +337,7 @@ test("homepage search and social metadata describe the full Boztik offer without
   const graph = blocks.find((data) => Array.isArray(data["@graph"]));
   const organization = graph?.["@graph"].find((item) => item["@type"] === "Organization");
   assert.ok(organization?.description.includes("human-led photo restoration and editing"));
-  assert.ok(organization?.description.includes("reviewed creator profiles"));
+  assert.ok(organization?.description.includes("reviewed creator and business profiles through Spotlight"));
 });
 
 test("homepage distinguishes its four platform destinations from the separate photo-editing service", () => {
@@ -349,18 +348,19 @@ test("homepage distinguishes its four platform destinations from the separate ph
   assert.ok(paths.includes('href="creative-toolkit.html"'), "Creative Toolkit should be one of the four platform destinations");
   assert.ok(paths.includes('href="/learning/"'), "Learning Hub should be one of the four platform destinations");
   assert.ok(paths.includes('href="services.html"'), "human-led photo editing should have a separate service route");
-  assert.ok(paths.includes("four parts of the Boztik platform"));
+  assert.ok(paths.includes("four distinct destinations"));
   assert.equal(paths.includes("four practical ways"), false, "the introduction must not mix the service with the four platform destinations");
   const about = homepage.split('<section class="home-about')[1]?.split("</section>")[0] || "";
-  assert.ok(about.includes("four main destinations"));
-  assert.ok(about.includes("offered separately through the creative services page"));
+  assert.ok(about.includes("four distinct destinations"));
+  assert.ok(about.includes("offered separately through Creative Services"));
 });
 
 test("homepage explains the distinct roles of Discover, practical guides and reviewed profiles", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("four parts of the Boztik platform"));
-  assert.ok(homepage.includes("links back to original sources for current details"));
-  assert.ok(homepage.includes("step-by-step articles"));
+  assert.ok(homepage.includes("four distinct destinations"));
+  assert.ok(homepage.includes("Discover links to original sources"));
+  assert.ok(homepage.includes('href="guides.html"'), "the homepage should link to the practical Guides library");
+  assert.ok(homepage.includes("Browse photo editing guides"));
   assert.ok(homepage.includes("Spotlight profiles are reviewed before publication"));
   assert.ok(homepage.includes("Boztik-issued, non-accredited certificates"));
   assert.equal(homepage.includes("Discover highlights resources with source links"), false);
