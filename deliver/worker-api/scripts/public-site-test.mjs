@@ -337,7 +337,7 @@ test("homepage search and social metadata describe the full Boztik offer without
   const graph = blocks.find((data) => Array.isArray(data["@graph"]));
   const organization = graph?.["@graph"].find((item) => item["@type"] === "Organization");
   assert.ok(organization?.description.includes("human-led photo restoration and editing"));
-  assert.ok(organization?.description.includes("reviewed creator profiles"));
+  assert.ok(organization?.description.includes("reviewed creator and business profiles through Spotlight"));
 });
 
 test("homepage distinguishes its four platform destinations from the separate photo-editing service", () => {
