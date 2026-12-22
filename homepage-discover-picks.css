@@ -339,3 +339,49 @@
     transform: none;
   }
 }
+
+
+.homepage .home-discover-picks__insight {
+  margin: 0 0 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #baff9a;
+  font-size: 0.76rem;
+}
+
+.homepage .home-discover-picks__insight summary {
+  padding: 10px 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.homepage .home-discover-picks__insight summary:focus-visible {
+  outline: 2px solid #8eff3d;
+  outline-offset: 3px;
+}
+
+.homepage .home-discover-picks__insight-body {
+  padding: 0 0 12px;
+  color: #aab7ad;
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.homepage .home-discover-picks__insight-body strong {
+  display: block;
+  margin-top: 9px;
+  color: #e1f2dc;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.homepage .home-discover-picks__insight-body p {
+  margin: 3px 0 7px;
+}
+
+.homepage .home-discover-picks__insight-body a {
+  display: inline-block;
+  margin-top: 5px;
+  color: #baff9a;
+  font-weight: 800;
+}
