@@ -276,7 +276,7 @@ export const questions: ExamQuestion[] = [
     "id": "dm-18",
     "module": "m03",
     "kind": "single",
-    "prompt": "In the Crumb & Coast plan, what role does business messaging app play in the customer journey?",
+    "prompt": "In the Crumb & Coast plan, what role does the business messaging app play in the customer journey?",
     "options": [
       "Awareness, because it is where strangers first discover the bakery",
       "Loyalty, because it replaces every other channel",
@@ -676,7 +676,7 @@ export const questions: ExamQuestion[] = [
     "id": "dm-43",
     "module": "m06",
     "kind": "single",
-    "prompt": "A campaign objective is to get business messaging app enquiries. Which ad objective does the course say fits it?",
+    "prompt": "A campaign objective is to get enquiries through a business messaging app. Which ad objective does the course say fits it?",
     "options": [
       "A messages or enquiry objective rather than a general awareness one",
       "An awareness objective so as many people as possible see it",
