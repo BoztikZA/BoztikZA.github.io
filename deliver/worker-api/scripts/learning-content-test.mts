@@ -947,6 +947,18 @@ for (const slug of slugs) {
       const breakEven = questions.find((q) => q.id === "sbe-35");
       assert.match(breakEven?.prompt ?? "", /directly in the break-even-units formula after contribution per unit has been calculated/i,
         "break-even question must distinguish direct formula inputs from inputs used to derive contribution");
+      const requiredCombinedConcepts = new Map([
+        ["sbe-29", /critical partner dependencies/i],
+        ["sbe-41", /personal and business transactions distinguishable/i],
+        ["sbe-47", /response plan for service disruption/i],
+        ["sbe-53", /support and cancellation terms/i],
+        ["sbe-59", /risk mitigations and fallback actions/i]
+      ]);
+      for (const [id, pattern] of requiredCombinedConcepts) {
+        const question = questions.find((q) => q.id === id);
+        assert.ok(question && question.options.some((option) => pattern.test(option)),
+          `${id}: valid business control must remain represented in the options`);
+      }
     });
   }
 
