@@ -210,6 +210,16 @@ for (const slug of slugs) {
     assert.match(evidence[5], /prioritised experiment.*hypothesis.*measure.*owner.*review date/i, "optimisation evidence must define a test and accountable review");
   });
 
+  await test("Digital Marketing course copy explains study time and distinguishes owned from platform-hosted channels", () => {
+    if (slug !== "digital-marketing-social-media") return;
+    assert.match(course.description, /21 guided lessons take about 4 hours.*remaining time for practical exercises.*final project/i, "study estimate must explain guided lesson time and independent work");
+    const ownedChannels = course.modules.find((m: any) => m.id === "m01").lessons.find((l: any) => l.id === "m01-l01").blocks.find((b: any) => b.type === "p" && /Owned channels/.test(b.text));
+    assert.match(ownedChannels.text, /permission-based email list.*platform-hosted channels/i, "owned assets must be distinguished from platform-hosted profiles and catalogues");
+    const copy = JSON.stringify(course);
+    assert.doesNotMatch(copy, /\b(?:your|the)\s+a messaging app\b|\ba messaging app Business\b|\bthe a messaging app\b/i, "messaging-app wording must not contain malformed replacement phrases");
+    assert.doesNotMatch(copy, /\bR\d+(?:[,.]\d{2})?\b|\bR____/i, "fictional currency examples and templates must not retain rand symbols");
+  });
+
   await test("Practical AI final-project evidence inspects workflow value, verification and human control", () => {
     if (slug !== "practical-ai-productivity") return;
     const evidence = course.finalProject.criterionEvidence;
@@ -812,6 +822,19 @@ for (const slug of slugs) {
   await test("an exam bank exists for the course", () => { assert.ok(existsSync(examPath), `missing ${examPath}`); });
   if (!existsSync(examPath)) continue;
   const questions: ExamQuestion[] = (await import(pathToFileURL(examPath).href)).questions;
+  await test("Digital Marketing exam examples use consistent fictional currency and platform-neutral channel wording", () => {
+    if (slug !== "digital-marketing-social-media") return;
+    const copy = JSON.stringify(questions);
+    assert.doesNotMatch(copy, /\bR\d+(?:[,.]\d{2})?\b|WhatsApp/i, "exam examples must not reintroduce rand amounts or a single-provider dependency");
+    const roas = questions.find((q) => q.id === "dm-52");
+    assert.ok(roas, "ROAS question dm-52 must exist");
+    assert.match(roas.explain, /CU 9,000 divided by CU 2,000 equals 4\.5.*CU 4\.50.*CU 1 spent/i, "ROAS feedback must use the correct fictional currency unit");
+    const owned = questions.find((q) => q.id === "dm-02");
+    assert.ok(owned && /website and a consented customer list/i.test(owned.explain) && !/catalogue/i.test(owned.explain), "owned-channel feedback must not classify platform-hosted catalogues as directly owned");
+    const channel = questions.find((q) => q.id === "dm-18");
+    assert.ok(channel && /business messaging app/i.test(channel.prompt), "channel question must use the course's neutral terminology");
+  });
+
 
   await test(drawn ? `exam: ≥${shape.minBankQuestions} questions, balanced across modules, unique ids with one prefix` : "exam: exactly 30 questions, 3 per module, unique ids with one prefix", () => {
     if (drawn) {

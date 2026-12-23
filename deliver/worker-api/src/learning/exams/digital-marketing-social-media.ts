@@ -31,7 +31,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       3
     ],
-    "explain": "Owned channels are ones you control, such as a consented customer list, a website or a catalogue. Reviews and mentions are earned, and boosted posts are paid."
+    "explain": "Owned assets are things the business can manage directly, such as its website and a consented customer list. Reviews and mentions are earned; boosted posts are paid."
   },
   {
     "id": "dm-03",
@@ -276,7 +276,7 @@ export const questions: ExamQuestion[] = [
     "id": "dm-18",
     "module": "m03",
     "kind": "single",
-    "prompt": "In the Crumb & Coast plan, what role does WhatsApp Business play in the customer journey?",
+    "prompt": "In the Crumb & Coast plan, what role does the business messaging app play in the customer journey?",
     "options": [
       "Awareness, because it is where strangers first discover the bakery",
       "Loyalty, because it replaces every other channel",
@@ -286,7 +286,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       3
     ],
-    "explain": "WhatsApp is where the enquiry happens, so it supports the action stage. Discovery happens mainly on Instagram, Facebook and community groups."
+    "explain": "The business messaging app is where the enquiry happens, so it supports the action stage. Discovery happens mainly on Instagram, Facebook and community groups."
   },
   {
     "id": "dm-19",
@@ -580,7 +580,7 @@ export const questions: ExamQuestion[] = [
     "id": "dm-37",
     "module": "m05",
     "kind": "scenario",
-    "prompt": "Visitors land on a bakery's page but very few tap the WhatsApp button. What should the owner do first, according to the course?",
+    "prompt": "Visitors land on a bakery's page but very few tap the business messaging app button. What should the owner do first, according to the course?",
     "options": [
       "Buy more advertising to bring in more visitors",
       "Hide the lead-time section so that the page looks shorter",
@@ -676,7 +676,7 @@ export const questions: ExamQuestion[] = [
     "id": "dm-43",
     "module": "m06",
     "kind": "single",
-    "prompt": "A campaign objective is to get WhatsApp enquiries. Which ad objective does the course say fits it?",
+    "prompt": "A campaign objective is to get enquiries through a business messaging app. Which ad objective does the course say fits it?",
     "options": [
       "A messages or enquiry objective rather than a general awareness one",
       "An awareness objective so as many people as possible see it",
@@ -708,7 +708,7 @@ export const questions: ExamQuestion[] = [
     "id": "dm-45",
     "module": "m06",
     "kind": "scenario",
-    "prompt": "An owner wants to send her promotion on WhatsApp to 300 numbers she bought from a list seller. What is the best advice?",
+    "prompt": "An owner wants to send her promotion through a business messaging app to 300 numbers she bought from a list seller. What is the best advice?",
     "options": [
       "Send it, since the sellers will have asked for permission",
       "Do not use the list; ask people to opt in and keep a record of their consent",
@@ -745,7 +745,7 @@ export const questions: ExamQuestion[] = [
       "Deleting all critical comments before launch",
       "Confirming permission for every customer photo or quote",
       "Testing links and buttons on a phone",
-      "Setting up and testing the WhatsApp greeting"
+      "Setting up and testing the business messaging app greeting"
     ],
     "correct": [
       1,
@@ -830,7 +830,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       2
     ],
-    "explain": "ROAS is revenue divided by ad spend: CU 9,000 divided by CU 2,000 equals 4.5, or R4.50 of revenue per CU 1 spent."
+    "explain": "ROAS is revenue divided by ad spend: CU 9,000 divided by CU 2,000 equals 4.5, or CU 4.50 in attributed revenue per CU 1 spent."
   },
   {
     "id": "dm-53",
