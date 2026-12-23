@@ -5,7 +5,7 @@
   "category": "design-creativity",
   "level": "Beginner–Intermediate",
   "summary": "A practical graphic design course covering visual principles, typography, colour, layout, branding and production, ending with a complete identity portfolio.",
-  "description": "Build a reliable design process from interpreting a brief to presenting a coherent visual identity. Learn to make purposeful decisions about typography, colour, hierarchy, layout, imagery and production, then apply them to a realistic client-style project.",
+  "description": "Build a reliable design process from interpreting a brief to presenting a coherent visual identity. Learn to make purposeful decisions about typography, colour, hierarchy, layout, imagery and production, then apply them to a realistic client-style project. Allow 8–10 hours in total: the lessons take 5 hours 44 minutes, with the remaining time for practice and the final project.",
   "estimatedHours": "8–10 hours",
   "outcomes": [
     "Interpret a design brief and translate it into a clear creative concept for a defined audience",
@@ -27,7 +27,7 @@
     {
       "id": "m01",
       "title": "Visual communication and design foundations",
-      "summary": "Apply audience, message and context and visual hierarchy and attention to a practical, evidence-led task.",
+      "summary": "Explain how audience, message and context shape visual hierarchy, then test whether a composition guides attention effectively.",
       "objectives": [
         "Explain how audience, purpose, message and context shape the way a design communicates.",
         "Establish a clear focal point by using scale, contrast, placement and spacing to guide attention.",
@@ -237,7 +237,7 @@
     {
       "id": "m02",
       "title": "Briefs, research and concept development",
-      "summary": "Apply turning a client request into a design problem and moodboards, references and idea selection to a practical, evidence-led task.",
+      "summary": "Translate a client request into a usable brief, research visual references and select a concept that meets the project constraints.",
       "objectives": [
         "Translate a client request into a brief that defines the audience, objective, message, deliverables, constraints and success criteria.",
         "Gather relevant visual references, record their sources and distinguish informed inspiration from copying.",
@@ -447,7 +447,7 @@
     {
       "id": "m03",
       "title": "Elements and principles of design",
-      "summary": "Apply shape, line, space, texture and scale and balance, contrast, rhythm and alignment to a practical, evidence-led task.",
+      "summary": "Use design elements and principles—including shape, line, space, texture, scale, balance and contrast—to create purposeful compositions.",
       "objectives": [
         "Use line, shape, texture, space and scale to organise visual elements and communicate relationships.",
         "Apply balance, contrast, rhythm and alignment to create a deliberate visual structure.",
@@ -658,7 +658,7 @@
     {
       "id": "m04",
       "title": "Typography and readable systems",
-      "summary": "Apply typeface anatomy, classification and pairing and hierarchy, spacing and text composition to a practical, evidence-led task.",
+      "summary": "Choose and pair typefaces, then use hierarchy, spacing and text composition to make information readable.",
       "objectives": [
         "Recognise typeface classifications and anatomical features that affect tone, legibility and suitability.",
         "Build a readable typographic hierarchy using size, weight, spacing, line length and alignment.",
@@ -868,7 +868,7 @@
     {
       "id": "m05",
       "title": "Colour theory and accessible palettes",
-      "summary": "Apply hue, value, saturation and relationships and colour meaning, contrast and palette systems to a practical, evidence-led task.",
+      "summary": "Build purposeful colour palettes using hue, value, saturation and colour relationships, then test meaning and contrast for accessibility.",
       "objectives": [
         "Explain hue, value, saturation and basic colour relationships when developing a visual palette.",
         "Build a limited palette with defined roles for primary, supporting, background and accent colours.",
@@ -1078,7 +1078,7 @@
     {
       "id": "m06",
       "title": "Composition, grids and layout",
-      "summary": "Apply margins, columns, modules and alignment and responsive hierarchy and information flow to a practical, evidence-led task.",
+      "summary": "Use margins, columns, grids and alignment to organise information and maintain responsive hierarchy across formats.",
       "objectives": [
         "Use margins, columns, grids and alignment to create consistent, repeatable page structures.",
         "Arrange content according to priority and adapt the hierarchy to different screen sizes and proportions.",
@@ -1288,7 +1288,7 @@
     {
       "id": "m07",
       "title": "Image-making and visual storytelling",
-      "summary": "Apply image selection, cropping and visual meaning and retouching, consistency and image rights to a practical, evidence-led task.",
+      "summary": "Select and crop imagery for meaning, apply consistent retouching and verify image rights before publication.",
       "objectives": [
         "Select images according to the brief, audience, message, composition and permitted use.",
         "Use cropping, sequencing and visual emphasis to support a clear narrative rather than decorate the layout.",
@@ -1508,7 +1508,7 @@
     {
       "id": "m08",
       "title": "Brand identity and design systems",
-      "summary": "Apply logo concepts, wordmarks and symbol logic and building a repeatable visual identity to a practical, evidence-led task.",
+      "summary": "Develop logo concepts and a repeatable identity system with documented rules for consistent use across applications.",
       "objectives": [
         "Develop logo, wordmark and symbol concepts from a defined brand brief and explain the reasoning behind each direction.",
         "Combine logo assets, typography, colour and spacing into a coherent identity system.",
@@ -2174,11 +2174,12 @@
   ],
   "finalProject": {
     "title": "Client-ready visual identity challenge",
-    "brief": "A fictional independent café is opening in a busy neighbourhood. It needs a recognisable identity that feels welcoming, works on a small phone screen and can be reproduced consistently on printed menus and promotional material. Create a system for a defined audience rather than designing only for personal taste.",
+    "brief": "A fictional independent café is opening in a busy neighbourhood. It needs a recognisable identity that feels welcoming, works on a small phone screen and can be reproduced consistently on a printed menu, poster and digital promotional material. Create a system for a defined audience rather than designing only for personal taste.",
     "deliverables": [
       "A one-page client brief defining audience, message, competitors, constraints and success criteria.",
-      "A research board with at least three visual directions and a short rationale for the selected concept.",
+      "A research board with at least three visual directions, source links or credits, and a short rationale for the selected concept. Record licence or permission status for any asset intended for final use.",
       "A logo concept, primary and supporting type choices, colour palette and basic spacing rules.",
+      "A one-page menu design prepared for print and adapted as a phone-readable digital layout.",
       "One promotional poster plus two social media layouts adapted to different content proportions.",
       "A one-page brand guide showing correct use, contrast checks, clear space and examples of misuse.",
       "A presentation explaining design decisions, feedback received and revisions made."
@@ -2193,9 +2194,9 @@
     "criterionEvidence": [
       "Present the approved brief and the final visual system together. Annotate the final work to show how its message, audience needs and success criteria are expressed through the selected concept, hierarchy and visual choices; include a short readability or audience-feedback check.",
       "Provide the typography, colour, hierarchy and layout specifications, including type roles, palette values, spacing rules and a representative layout. Include legibility checks at the intended viewing sizes and explain any accessibility limitations.",
-      "Show the logo and supporting assets applied across the required formats, with consistent shared design rules and documented adaptations. Explain how the system maintains recognition without forcing every asset into an identical layout.",
-      "Supply the final poster and two adapted social layouts at their intended proportions, with source files and exports. Record dimensions, colour mode, resolution, file formats and any print-production checks required by the chosen output.",
-      "Present a concise design rationale linking each major decision and revision to the brief and evidence from testing. Include source and licence notes, measured contrast results, correct-use and misuse examples, and disclose unresolved limitations."
+      "Show the logo and supporting assets applied across the menu, poster and social formats, with consistent shared design rules and documented adaptations. Explain how the system maintains recognition without forcing every asset into an identical layout.",
+      "Supply the final menu, poster and two adapted social layouts at their intended proportions, with source files and exports. Record dimensions, colour mode, resolution, file formats and any print-production checks required by the chosen output.",
+      "Present a concise design rationale linking each major decision and revision to the brief and evidence from testing. Include research-board source and licence notes, permissions for final-use assets, measured contrast results, correct-use and misuse examples, and disclose unresolved limitations."
     ]
   },
   "references": [
