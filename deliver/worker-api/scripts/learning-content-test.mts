@@ -829,6 +829,8 @@ for (const slug of slugs) {
     const roas = questions.find((q) => q.id === "dm-52");
     assert.ok(roas, "ROAS question dm-52 must exist");
     assert.match(roas.explain, /CU 9,000 divided by CU 2,000 equals 4\.5.*CU 4\.50.*CU 1 spent/i, "ROAS feedback must use the correct fictional currency unit");
+    const owned = questions.find((q) => q.id === "dm-02");
+    assert.ok(owned && /website and a consented customer list/i.test(owned.explain) && !/catalogue/i.test(owned.explain), "owned-channel feedback must not classify platform-hosted catalogues as directly owned");
     const channel = questions.find((q) => q.id === "dm-18");
     assert.ok(channel && /business messaging app/i.test(channel.prompt), "channel question must use the course's neutral terminology");
   });
