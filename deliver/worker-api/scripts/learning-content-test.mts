@@ -140,11 +140,17 @@ for (const slug of slugs) {
       assert.match(project.criterionEvidence[5], /baseline and actual dates, costs and scope.*schedule and budget variances.*approved changes/i, "closure evidence must compare actual outcomes with the approved baselines");
     }
     if (slug === "graphic-design-fundamentals") {
+      assert.match(project.brief, /printed menu.*poster.*digital promotional material/i, "the project brief must name the print and digital applications required");
+      assert.ok(project.deliverables.some((item: string) => /menu design.*print.*phone-readable digital/i.test(item)), "the deliverables must include a print menu and phone-readable version");
+      assert.ok(project.deliverables.some((item: string) => /research board.*source links or credits.*licence or permission/i.test(item)), "the research deliverable must require traceable sources and rights status");
+      assert.match(course.estimatedHours, /5 hours 44 minutes of lessons.*practice and the final project/i, "the time estimate must distinguish lesson time from practice and project work");
+      const formativeKinds = course.modules.flatMap((module: any) => module.lessons.flatMap((lesson: any) => lesson.blocks.filter((block: any) => block.type === "check").map((block: any) => block.kind)));
+      assert.ok(formativeKinds.includes("multi") && formativeKinds.includes("truefalse"), "formative practice must include more than single-answer checks");
       assert.match(project.criterionEvidence[0], /final visual system.*message.*audience needs.*hierarchy/i, "communication evidence must inspect the final design against its message and audience");
       assert.match(project.criterionEvidence[1], /typography, colour, hierarchy and layout specifications.*legibility checks/i, "readability evidence must inspect the actual visual specifications and legibility");
-      assert.match(project.criterionEvidence[2], /logo and supporting assets.*required formats.*recognition/i, "identity evidence must inspect related assets across formats");
-      assert.match(project.criterionEvidence[3], /final poster and two adapted social layouts.*dimensions.*colour mode.*resolution/i, "production evidence must inspect final assets and technical export details");
-      assert.match(project.criterionEvidence[4], /design rationale.*brief.*testing.*source and licence notes/i, "presentation evidence must connect design decisions to the brief and evidence");
+      assert.match(project.criterionEvidence[2], /logo and supporting assets.*menu, poster and social formats.*recognition/i, "identity evidence must inspect the logo and all required applications");
+      assert.match(project.criterionEvidence[3], /final menu, poster and two adapted social layouts.*dimensions.*colour mode.*resolution/i, "production evidence must inspect every required final asset and its technical export details");
+      assert.match(project.criterionEvidence[4], /design rationale.*brief.*testing.*research-board source and licence notes.*permissions/i, "presentation evidence must connect design decisions to the brief, research sources and permissions");
     }
     if (slug === "advanced-workplace-productivity") {
       assert.match(project.criterionEvidence[0], /schedule.*prioritisation framework.*task board.*document workflow.*report/i, "usability criterion evidence must cover every project deliverable");
