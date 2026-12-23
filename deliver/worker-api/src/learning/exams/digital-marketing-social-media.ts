@@ -31,7 +31,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       3
     ],
-    "explain": "Owned channels are ones you control, such as a consented customer list, a website or a catalogue. Reviews and mentions are earned, and boosted posts are paid."
+    "explain": "Owned assets are things the business can manage directly, such as its website and a consented customer list. Reviews and mentions are earned; boosted posts are paid."
   },
   {
     "id": "dm-03",
