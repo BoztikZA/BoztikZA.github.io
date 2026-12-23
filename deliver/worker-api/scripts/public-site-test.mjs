@@ -678,10 +678,15 @@ test("homepage Discover cards distinguish third-party summaries from Boztik edit
   const source = read("js/home-discover-picks.js");
   assert.match(source, /cleanSourceSummary/);
   assert.match(source, /sourceLabelFor/);
+  assert.match(source, /hasEditorialCommentary/);
   assert.match(source, /editorialNoteFor/);
+  assert.match(source, /verificationNoteFor/);
   assert.match(source, /home-discover-picks__editorial/);
-  assert.match(source, /Boztik context/);
+  assert.match(source, /home-discover-picks__reminder/);
+  assert.match(source, /Source & terms check/);
   assert.match(source, /Boztik editorial note/);
+  assert.doesNotMatch(source, /Free\/open-source desktop tool/);
+  assert.doesNotMatch(source, /optional in-game purchases/);
   const homepage = read("index.html");
   const toolkit = homepage.split('<section id="downloads"')[1]?.split('<section class="home-learning"')[0] || "";
   assert.ok(!toolkit.includes('class="hm-toolkit__highlights"'), "redundant Toolkit highlights list should be consolidated");

@@ -20,12 +20,14 @@ import {
   function selectHomepagePreview(profiles, nowSeconds) {
     return profiles
       .map((profile, index) => {
+        const descLen = cleanSpotlightText(profile.description).length;
+        const tagLen = cleanSpotlightText(profile.tagline).length;
         let score = 0;
         if (profile.featured === true && (!profile.featured_until || Number(profile.featured_until) > nowSeconds)) score += 4;
-        if (profileImageUrls(profile).length > 0) score += 2;
-        if (cleanSpotlightText(profile.description).length >= 60) score += 2;
-        if (cleanSpotlightText(profile.tagline).length >= 12) score += 1;
-        if (typeof profile.website_url === "string" && profile.website_url.startsWith("https://")) score += 1;
+        if (descLen >= 80) score += 4;
+        else if (descLen >= 36) score += 2;
+        if (tagLen >= 12) score += 2;
+        if (profileImageUrls(profile).length > 0) score += 1;
         return { profile, score, index };
       })
       .sort((a, b) => (b.score - a.score) || (a.index - b.index))

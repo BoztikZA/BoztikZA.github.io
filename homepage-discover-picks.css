@@ -243,6 +243,31 @@
   line-height: 1.5;
 }
 
+.homepage .home-discover-picks__reminder {
+  margin: 0 0 12px;
+  padding: 8px 11px;
+  border-left: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0 6px 6px 0;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.homepage .home-discover-picks__reminder strong {
+  display: block;
+  margin: 0 0 3px;
+  color: #b7c4ba;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.homepage .home-discover-picks__reminder p {
+  margin: 0;
+  color: #9fad9f;
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
 .homepage .home-discover-picks__publisher {
   overflow: hidden;
   margin: 0 0 13px;

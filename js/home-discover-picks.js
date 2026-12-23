@@ -351,6 +351,11 @@
     return "Listing summary · " + pub;
   }
 
+  function hasEditorialCommentary(item) {
+    return (typeof item.perspective === "string" && Boolean(item.perspective.trim())) ||
+      (typeof item.why === "string" && Boolean(item.why.trim()));
+  }
+
   function editorialNoteFor(item) {
     if (typeof item.perspective === "string" && item.perspective.trim()) {
       return item.perspective.replace(/^Boztik's view:\s*/i, "").trim();
@@ -358,25 +363,29 @@
     if (typeof item.why === "string" && item.why.trim()) {
       return item.why.trim();
     }
+    return "";
+  }
+
+  function verificationNoteFor(item) {
     if (item.offer_type === "free_to_keep") {
-      return "Time-limited giveaway: claim before the offer ends to keep it in your account library. Check platform and region terms on the store page.";
+      return "Check the store listing for offer end time, platform, region and account terms before claiming.";
     }
     if (item.offer_type === "free_to_play") {
-      return "Free-to-play model: free to start, with optional in-game purchases. Compare with free-to-keep offers if you want a complete game without microtransactions.";
+      return "Listed as free-to-play. Check the store page for platform requirements, account terms and any optional purchases.";
     }
     if (item.offer_type === "discount") {
-      return "Temporary price reduction: confirm the final checkout price, included edition and end date at the store, as regional pricing varies.";
+      return "Check the store page for the current price, included edition, regional availability and offer end date.";
     }
     if (item.offer_type === "free_software") {
-      return "Free/open-source desktop tool: verify supported operating systems, licence terms and package format (such as Flatpak on Linux) before installing.";
+      return "Check the official listing for supported operating systems, licence terms and distribution format before installing.";
     }
     if (item.offer_type === "freemium" || item.offer_type === "free_resource") {
-      return "Free or freemium resource: review free-tier limits, account requirements and privacy terms before relying on it for client or sensitive files.";
+      return "Check the provider's site for free-tier scope, account requirements and privacy terms.";
     }
     if (item.offer_type === "news") {
-      return "Third-party report surfaced for context. Open the Discover item page to inspect primary details, regional availability and dates at the original source.";
+      return "Third-party report. Open the Discover item page to read the source link and verify primary details.";
     }
-    return "Check the Discover item page and original provider link to confirm current terms, eligibility and system requirements.";
+    return "Open the Discover item page and original source link to confirm current terms and requirements.";
   }
 
   function card(item) {
@@ -397,10 +406,17 @@
       copy.appendChild(el("p", "home-discover-picks__summary", summaryText));
     }
 
-    var editorialBox = el("div", "home-discover-picks__editorial");
-    editorialBox.appendChild(el("strong", "", item.is_library ? "Boztik editorial note" : "Boztik context"));
-    editorialBox.appendChild(el("p", "", editorialNoteFor(item)));
-    copy.appendChild(editorialBox);
+    if (hasEditorialCommentary(item)) {
+      var editorialBox = el("div", "home-discover-picks__editorial");
+      editorialBox.appendChild(el("strong", "", "Boztik editorial note"));
+      editorialBox.appendChild(el("p", "", editorialNoteFor(item)));
+      copy.appendChild(editorialBox);
+    } else {
+      var reminderBox = el("div", "home-discover-picks__reminder");
+      reminderBox.appendChild(el("strong", "", "Source & terms check"));
+      reminderBox.appendChild(el("p", "", verificationNoteFor(item)));
+      copy.appendChild(reminderBox);
+    }
 
     if (item.why || item.who || item.perspective || item.next_step) {
       var insight = el("details", "home-discover-picks__insight");
