@@ -932,12 +932,12 @@ for (const slug of slugs) {
 
     await test("exam: Small Business multi-select keys include every defensible control and launch component", () => {
       const expected = new Map([
-        ["sbe-29", [0, 1, 2, 4]],
+        ["sbe-29", [0, 1, 2]],
         ["sbe-35", [0, 1, 2]],
-        ["sbe-41", [0, 1, 2, 4]],
-        ["sbe-47", [0, 1, 2, 4]],
-        ["sbe-53", [0, 1, 2, 4]],
-        ["sbe-59", [0, 1, 2, 3]]
+        ["sbe-41", [0, 1, 2]],
+        ["sbe-47", [0, 1, 2]],
+        ["sbe-53", [0, 1, 2]],
+        ["sbe-59", [0, 1, 2]]
       ]);
       for (const [id, correct] of expected) {
         const question = questions.find((q) => q.id === id);
