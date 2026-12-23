@@ -216,8 +216,8 @@ for (const slug of slugs) {
     const ownedChannels = course.modules.find((m: any) => m.id === "m01").lessons.find((l: any) => l.id === "m01-l01").blocks.find((b: any) => b.type === "p" && /Owned channels/.test(b.text));
     assert.match(ownedChannels.text, /permission-based email list.*platform-hosted channels/i, "owned assets must be distinguished from platform-hosted profiles and catalogues");
     const copy = JSON.stringify(course);
-    assert.doesNotMatch(copy, /\\b(?:your|the)\\s+a messaging app\\b|\\ba messaging app Business\\b|\\bthe a messaging app\\b/i, "messaging-app wording must not contain malformed replacement phrases");
-    assert.doesNotMatch(copy, /\\bR\\d+(?:[,.]\\d{2})?\\b|\\bR____/i, "fictional currency examples and templates must not retain rand symbols");
+    assert.doesNotMatch(copy, /\b(?:your|the)\s+a messaging app\b|\ba messaging app Business\b|\bthe a messaging app\b/i, "messaging-app wording must not contain malformed replacement phrases");
+    assert.doesNotMatch(copy, /\bR\d+(?:[,.]\d{2})?\b|\bR____/i, "fictional currency examples and templates must not retain rand symbols");
   });
 
   await test("Practical AI final-project evidence inspects workflow value, verification and human control", () => {
@@ -825,10 +825,10 @@ for (const slug of slugs) {
   await test("Digital Marketing exam examples use consistent fictional currency and platform-neutral channel wording", () => {
     if (slug !== "digital-marketing-social-media") return;
     const copy = JSON.stringify(questions);
-    assert.doesNotMatch(copy, /\\bR\\d+(?:[,.]\\d{2})?\\b|WhatsApp/i, "exam examples must not reintroduce rand amounts or a single-provider dependency");
+    assert.doesNotMatch(copy, /\bR\d+(?:[,.]\d{2})?\b|WhatsApp/i, "exam examples must not reintroduce rand amounts or a single-provider dependency");
     const roas = questions.find((q) => q.id === "dm-52");
     assert.ok(roas, "ROAS question dm-52 must exist");
-    assert.match(roas.explain, /CU 9,000 divided by CU 2,000 equals 4\\.5.*CU 4\\.50.*CU 1 spent/i, "ROAS feedback must use the correct fictional currency unit");
+    assert.match(roas.explain, /CU 9,000 divided by CU 2,000 equals 4\.5.*CU 4\.50.*CU 1 spent/i, "ROAS feedback must use the correct fictional currency unit");
     const channel = questions.find((q) => q.id === "dm-18");
     assert.ok(channel && /business messaging app/i.test(channel.prompt), "channel question must use the course's neutral terminology");
   });
