@@ -109,6 +109,9 @@ await test("feedback UI copy, accessibility attributes, consent defaults and non
   assert.match(feedbackSrc, /api\("GET",\s*"reviews\/mine"\)/);
   assert.match(feedbackSrc, /We could not confirm whether your feedback was saved/);
 
+  // Modal sits above sticky header (z-index: 999)
+  assert.match(cssSrc, /\.lh-modal\{[^}]*z-index:1050/);
+
   // CSS tokens & star rating classes present
   assert.match(cssSrc, /\.lh-stars/);
   assert.match(cssSrc, /\.lh-star\.is-filled/);
