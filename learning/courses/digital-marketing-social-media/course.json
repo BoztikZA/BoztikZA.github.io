@@ -5,7 +5,7 @@
   "category": "business-entrepreneurship",
   "level": "Intermediate",
   "summary": "Develop, run and evaluate digital marketing strategies: audience research, social media, content, SEO basics, campaigns, analytics and conversion improvement.",
-  "description": "This course teaches a practical, evidence-based approach to digital marketing for small businesses, organisations and personal brands. You will research an audience, choose platforms, plan content, apply search basics, run a campaign with a budget, measure results with clear formulas and improve what you find. You build a complete campaign pack for a fictional business as your final project.",
+  "description": "This course teaches a practical, evidence-based approach to digital marketing for small businesses, organisations and personal brands. You will research an audience, choose platforms, plan content, apply search basics, run a campaign with a budget, measure results with clear formulas and improve what you find. You build a complete campaign pack for a fictional business as your final project. Allow 6–8 hours in total: the 21 guided lessons take about 4 hours, with the remaining time for practical exercises, campaign planning and the final project.",
   "estimatedHours": "6–8 hours",
   "outcomes": [
     "Write marketing objectives with a baseline, target, deadline and capacity check",
@@ -111,7 +111,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Our running example: Crumb & Coast Bakehouse",
-              "text": "Throughout this course you will build a campaign for a fictional home bakery. Maya Reed bakes custom celebration cakes and boxes of 12 cupcakes from her kitchen in the local service area. Customers enquire on a messaging app. She has about 1,200 Instagram followers, 650 Facebook page followers and receives roughly 15 enquiries a month, of which about 6 become paid orders. The business, the people and every number are invented for teaching."
+              "text": "Throughout this course you will build a campaign for a fictional home bakery. Maya Reed bakes custom celebration cakes and boxes of 12 cupcakes from her kitchen in the local service area. Customers enquire through the business messaging app. She has about 1,200 Instagram followers, 650 Facebook page followers and receives roughly 15 enquiries a month, of which about 6 become paid orders. The business, the people and every number are invented for teaching."
             },
             {
               "type": "h",
@@ -158,7 +158,7 @@
             },
             {
               "type": "p",
-              "text": "**Owned** channels are the ones you control: your website, your a messaging app Business catalogue, your email list and your profile pages. **Earned** attention comes from other people: reviews, shares, tags and mentions. **Paid** reach is bought: ads, boosted posts and sponsored partnerships."
+              "text": "**Owned channels** are assets you can manage directly, such as your website and a permission-based email list. Social profiles, business messaging catalogues and directory listings are **platform-hosted channels**: useful, but subject to another organisation's rules, access controls and feature changes. **Earned attention** comes from other people: reviews, shares, tags and mentions. **Paid reach** is bought through ads, boosted posts and sponsored partnerships."
             },
             {
               "type": "p",
@@ -259,7 +259,7 @@
                 [
                   "Get more followers",
                   "No reason, no number, no deadline",
-                  "Collect 60 opted-in a messaging app contacts for order reminders within six weeks"
+                  "Collect 60 contacts who have opted in to receive order reminders through the business messaging app within six weeks"
                 ],
                 [
                   "Go viral",
@@ -320,7 +320,7 @@
             {
               "type": "code",
               "label": "Template: marketing objectives sheet",
-              "text": "BUSINESS GOAL:\nCAMPAIGN LENGTH AND DATES:\nOBJECTIVE 1 (behaviour):\n  Metric / baseline / target / deadline:\nOBJECTIVE 2:\n  Metric / baseline / target / deadline:\nOBJECTIVE 3:\n  Metric / baseline / target / deadline:\nBUDGET (money): R____   TIME PER WEEK: ____ hours\nCAPACITY LIMIT (orders or bookings per week):\nHOW AND WHEN WE WILL CHECK: (day of week, who, where recorded)"
+              "text": "BUSINESS GOAL:\nCAMPAIGN LENGTH AND DATES:\nOBJECTIVE 1 (behaviour):\n  Metric / baseline / target / deadline:\nOBJECTIVE 2:\n  Metric / baseline / target / deadline:\nOBJECTIVE 3:\n  Metric / baseline / target / deadline:\nBUDGET (money): CU ____   TIME PER WEEK: ____ hours\nCAPACITY LIMIT (orders or bookings per week):\nHOW AND WHEN WE WILL CHECK: (day of week, who, where recorded)"
             },
             {
               "type": "exercise",
@@ -404,7 +404,7 @@
               ],
               "rows": [
                 [
-                  "Your own records (orders, invoices, a messaging app chats)",
+                  "Your own records (orders, invoices, business messaging app conversations)",
                   "Who buys, what, when, for what occasion, and what they ask first",
                   "Only shows people who already contacted you"
                 ],
@@ -528,7 +528,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Persona: Priya, the party planner",
-              "text": "Priya is a composite built from Maya's order review. She is a parent of two children in the local service area who works full time. She plans a birthday about a week ahead, searches community groups for recommendations and messages on a messaging app because it is quick. She worries about nut allergies, late delivery and a cake that looks different from the picture. She needs clear photos of finished work, a visible lead time and a price range before she messages."
+              "text": "Priya is a composite built from Maya's order review. She is a parent of two children in the local service area who works full time. She plans a birthday about a week ahead, searches community groups for recommendations and messages through the business messaging app because it is quick. She worries about nut allergies, late delivery and a cake that looks different from the picture. She needs clear photos of finished work, a visible lead time and a price range before she messages."
             },
             {
               "type": "code",
@@ -696,7 +696,7 @@
                   "Parents and organisers ask for baker recommendations in community groups"
                 ],
                 [
-                  "a messaging app Business",
+                  "business messaging app",
                   "Action",
                   "Customers already enquire here; catalogue, greeting message and quick replies save time"
                 ],
@@ -747,7 +747,7 @@
             {
               "type": "code",
               "label": "Template: platform decision matrix",
-              "text": "PLATFORM | AUDIENCE FIT (1-5) | OBJECTIVE FIT (1-5) | FORMAT FIT (1-5) | CAPACITY FIT (1-5) | TOTAL | ROLE | DECISION\nInstagram |  |  |  |  |  |  | \nFacebook page and groups |  |  |  |  |  |  | \na messaging app Business |  |  |  |  |  |  | \nBusiness listing |  |  |  |  |  |  | \nOther: |  |  |  |  |  |  | "
+              "text": "PLATFORM | AUDIENCE FIT (1-5) | OBJECTIVE FIT (1-5) | FORMAT FIT (1-5) | CAPACITY FIT (1-5) | TOTAL | ROLE | DECISION\nInstagram |  |  |  |  |  |  | \nFacebook page and groups |  |  |  |  |  |  | \nbusiness messaging app |  |  |  |  |  |  | \nBusiness listing |  |  |  |  |  |  | \nOther: |  |  |  |  |  |  | "
             },
             {
               "type": "check",
@@ -818,7 +818,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Crumb & Coast voice (fictional)",
-              "text": "Warm, practical, local. Do say: \"Order 7 days ahead for custom designs; I will confirm your date on a messaging app.\" Do not say: \"Hurry, last chance!\" when it is not true. Practical means naming real lead times and prices, and local means mentioning the suburbs she delivers to."
+              "text": "Warm, practical, local. Do say: \"Order 7 days ahead for custom designs; I will confirm your date through the business messaging app.\" Do not say: \"Hurry, last chance!\" when it is not true. Practical means naming real lead times and prices, and local means mentioning the suburbs she delivers to."
             },
             {
               "type": "h",
@@ -946,7 +946,7 @@
                   "How ordering works",
                   "How far ahead must I order, and what does it cost?",
                   "Consideration and action",
-                  "A graphic showing lead times, a price range and the a messaging app ordering steps"
+                  "A graphic showing lead times, a price range and the steps for ordering through the business messaging app"
                 ],
                 [
                   "Behind the kitchen",
@@ -1071,7 +1071,7 @@
               "items": [
                 "**Hook:** the first line or the first second. It names the situation or the benefit, for example \"Planning a party for next Saturday? Here is what we can still do.\"",
                 "**Substance:** the details that make it useful, such as size, flavour, price range, lead time or the real story behind the photo.",
-                "**Call to action:** one clear step, such as \"Tap to message us on a messaging app with your date\".",
+                "**Call to action:** one clear step, such as \"Tap to message us through the business messaging app with your date\".",
                 "**Proof or detail:** a real photo, a real review used with permission, or a specific number, rather than vague praise."
               ]
             },
@@ -1097,7 +1097,7 @@
             {
               "type": "code",
               "label": "Sample posts for Crumb & Coast (fictional)",
-              "text": "POST 1 | Pillar: How ordering works | Purpose: teach | Platform: Instagram carousel and Facebook\nHook: Wondering how to order a custom cake?\nBody: Slide 1 - choose a size (serves 12, 20 or 30). Slide 2 - pick a flavour. Slide 3 - tell us your date. Custom designs need 7 days notice; simple cakes need 3. Prices start at 450 CU and we confirm the exact amount before you pay.\nAction: Message us on a messaging app with your date and we will tell you if it is free.\nAlt text: Illustrated three-step ordering guide on a cream background.\n\nPOST 2 | Pillar: Finished work | Purpose: show | Platform: Instagram and community groups\nHook: A dinosaur cake for a very serious six-year-old.\nBody: Vanilla sponge, buttercream and handmade fondant. Serves 20. Made for a birthday in the local service area, shared with the family's permission.\nAction: Planning a birthday? Send us your date on a messaging app."
+              "text": "POST 1 | Pillar: How ordering works | Purpose: teach | Platform: Instagram carousel and Facebook\nHook: Wondering how to order a custom cake?\nBody: Slide 1 - choose a size (serves 12, 20 or 30). Slide 2 - pick a flavour. Slide 3 - tell us your date. Custom designs need 7 days notice; simple cakes need 3. Prices start at 450 CU and we confirm the exact amount before you pay.\nAction: Message us through the business messaging app with your date and we will tell you if it is free.\nAlt text: Illustrated three-step ordering guide on a cream background.\n\nPOST 2 | Pillar: Finished work | Purpose: show | Platform: Instagram and community groups\nHook: A dinosaur cake for a very serious six-year-old.\nBody: Vanilla sponge, buttercream and handmade fondant. Serves 20. Made for a birthday in the local service area, shared with the family's permission.\nAction: Planning a birthday? Send us your date through the business messaging app."
             },
             {
               "type": "exercise",
@@ -1180,7 +1180,7 @@
                 ],
                 [
                   "Platform and format",
-                  "Instagram carousel, group post, a messaging app status",
+                  "Instagram carousel, group post, business messaging app status update",
                   "Each needs different assets"
                 ],
                 [
@@ -1200,7 +1200,7 @@
                 ],
                 [
                   "Action and tracking",
-                  "a messaging app tap, tagged link, expected result",
+                  "business messaging app tap, tagged link, expected result",
                   "Lets you measure it later"
                 ]
               ]
@@ -1525,7 +1525,7 @@
               "type": "callout",
               "tone": "tip",
               "title": "Measure what visitors do",
-              "text": "A visitor who lands on the page and leaves without tapping the a messaging app button is a clue. Ask whether the page answered their question quickly, then fix the page before you chase more traffic."
+              "text": "A visitor who lands on the page and leaves without tapping the business messaging app button is a clue. Ask whether the page answered their question quickly, then fix the page before you chase more traffic."
             },
             {
               "type": "check",
@@ -1705,7 +1705,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Crumb & Coast: the Spring Celebrations campaign (fictional)",
-              "text": "Objective: 40 messaging enquiries in six weeks (baseline about 22), with at least 40 percent becoming paid orders. Audience: Priya the party planner and Jordan the office organiser, in the surrounding service area. Message: \"Your celebration, baked to order. Message us your date.\" Offer: a free box of 6 mini cupcakes with any custom cake ordered in the campaign period, with terms stated. Channels: Instagram, Facebook and community groups, a messaging app Business, a small paid test. Budget: 2,400 CU and about 5 hours a week."
+              "text": "Objective: 40 messaging enquiries in six weeks (baseline about 22), with at least 40 percent becoming paid orders. Audience: Priya the party planner and Jordan the office organiser, in the surrounding service area. Message: \"Your celebration, baked to order. Message us your date.\" Offer: a free box of 6 mini cupcakes with any custom cake ordered in the campaign period, with terms stated. Channels: Instagram, Facebook and community groups, business messaging app, a small paid test. Budget: 2,400 CU and about 5 hours a week."
             },
             {
               "type": "h",
@@ -1747,7 +1747,7 @@
                   "Launch",
                   "2",
                   "Announce the offer clearly",
-                  "Offer graphic, finished work, a pinned post and a messaging app status"
+                  "Offer graphic, finished work, a pinned post and business messaging app status update"
                 ],
                 [
                   "Sustain",
@@ -1772,7 +1772,7 @@
             {
               "type": "code",
               "label": "Template: campaign brief",
-              "text": "CAMPAIGN NAME AND DATES:\nOBJECTIVE(S) WITH BASELINE AND TARGET:\nAUDIENCE (personas, area, key questions):\nSINGLE-MINDED MESSAGE (one sentence):\nOFFER AND TERMS (what, conditions, closing date, limits):\nCHANNELS AND ROLES:\nCONTENT: pillars used and the number of posts per phase:\nBUDGET: total R____ split by phase and channel; contingency R____\nTIME: hours per week and who does what:\nCAPACITY LIMIT AND WHAT WE DO IF DEMAND IS HIGHER:\nRISKS AND WHAT WE WILL DO (power cuts, illness, bad review):\nSUCCESS MEASURES AND REVIEW DATES:"
+              "text": "CAMPAIGN NAME AND DATES:\nOBJECTIVE(S) WITH BASELINE AND TARGET:\nAUDIENCE (personas, area, key questions):\nSINGLE-MINDED MESSAGE (one sentence):\nOFFER AND TERMS (what, conditions, closing date, limits):\nCHANNELS AND ROLES:\nCONTENT: pillars used and the number of posts per phase:\nBUDGET: total CU ____ split by phase and channel; contingency CU ____\nTIME: hours per week and who does what:\nCAPACITY LIMIT AND WHAT WE DO IF DEMAND IS HIGHER:\nRISKS AND WHAT WE WILL DO (power cuts, illness, bad review):\nSUCCESS MEASURES AND REVIEW DATES:"
             },
             {
               "type": "exercise",
@@ -1887,7 +1887,7 @@
               "items": [
                 "**Honest claims:** you must be able to back up what an ad says, whether about price, ingredients, speed or results. Offers need clear terms. Advertising standards and consumer-protection requirements vary by jurisdiction. Check the current rules that apply where the business operates, and seek qualified advice when a claim or offer is legally uncertain.",
                 "**Disclosure:** if you pay an influencer or give free products for a post, both of you must make the relationship clear, using the platform's paid-partnership tools and plain words where available.",
-                "**Consent for messages:** privacy and electronic-marketing rules vary by jurisdiction and channel. Identify the lawful basis or permission required before sending marketing, record the source, scope and date of each permission where applicable, and provide a clear way to opt out. Do not assume an existing customer relationship automatically permits every type of promotion. a messaging app and other platforms add their own opt-in rules, so check them.",
+                "**Consent for messages:** privacy and electronic-marketing rules vary by jurisdiction and channel. Identify the lawful basis or permission required before sending marketing, record the source, scope and date of each permission where applicable, and provide a clear way to opt out. Do not assume an existing customer relationship automatically permits every type of promotion. business messaging apps and other platforms add their own opt-in rules, so check them.",
                 "**Contact lists:** do not buy lists, scrape numbers or add people to groups without asking. Ask customers at the point of order if they want occasional updates, and store the answer."
               ]
             },
@@ -1947,7 +1947,7 @@
             {
               "type": "code",
               "label": "Pre-launch checklist",
-              "text": "[ ] Profiles updated: description, link, hours, pinned post showing the offer\n[ ] a messaging app Business greeting, away message and quick replies set up and tested\n[ ] Offer terms written and checked against capacity and margin\n[ ] All posts and ads proofread: prices, dates, spelling, allergen wording\n[ ] Permissions confirmed for every photo, quote and customer story\n[ ] Links and buttons tested on a phone; tracking tags added where used\n[ ] Consent noted for any contacts being messaged\n[ ] Tracking sheet ready with baseline and daily or weekly columns\n[ ] Backup plan: spare device, mobile data, reserve posts\n[ ] Review dates in the calendar"
+              "text": "[ ] Profiles updated: description, link, hours, pinned post showing the offer\n[ ] business messaging app greeting, away message and quick replies set up and tested\n[ ] Offer terms written and checked against capacity and margin\n[ ] All posts and ads proofread: prices, dates, spelling, allergen wording\n[ ] Permissions confirmed for every photo, quote and customer story\n[ ] Links and buttons tested on a phone; tracking tags added where used\n[ ] Consent noted for any contacts being messaged\n[ ] Tracking sheet ready with baseline and daily or weekly columns\n[ ] Backup plan: spare device, mobile data, reserve posts\n[ ] Review dates in the calendar"
             },
             {
               "type": "h",
@@ -2146,7 +2146,7 @@
               "correct": [
                 1
               ],
-              "explain": "Frequency is impressions divided by reach: 20,000 divided by 8,000 equals 2.5 views per person on average."
+              "explain": "Frequency is impressions divided by reach: 20,000 divided by 8,000 equals 2.5 impressions per reached person on average during the reporting period."
             },
             {
               "type": "check",
@@ -2223,7 +2223,7 @@
             },
             {
               "type": "p",
-              "text": "ROAS uses revenue, not profit. If ingredients, packaging, delivery and Maya's time take 40 percent of the price, gross profit on the CU 7,800 is 60 percent, or CU 4,680. Subtract 2,400 CU of ad spend and CU 2,280 is left. A ROAS that looks healthy can still lose money when margins are thin, and a lower ROAS can be acceptable when customers reorder. Always pair a return metric with your real margin."
+              "text": "ROAS uses revenue, not profit. If ingredients, packaging, delivery and Maya's time take 40 percent of the price, contribution after those variable costs on CU 7,800 is 60 percent, or CU 4,680. Subtract 2,400 CU of ad spend and CU 2,280 remains before fixed overheads, payment fees, refunds, taxes and other operating costs; it is not net profit. A ROAS that looks healthy can still lose money when margins are thin, and a lower ROAS can be acceptable when customers reorder. Always pair a return metric with your real margin."
             },
             {
               "type": "h",
@@ -2375,7 +2375,7 @@
             {
               "type": "code",
               "label": "Template: campaign performance report",
-              "text": "CAMPAIGN AND DATES:\nOBJECTIVES: objective / baseline / target / result / met?\nSPEND: R____ (split by channel)\nATTENTION: impressions ____  reach ____  frequency ____ (impressions / reach)\nACTION: link clicks ____  CTR ____% (clicks / impressions)\nRESULTS: enquiries ____  orders ____  conversion rate ____%  revenue R____\nCOST AND RETURN: cost per enquiry R____  CPA R____  ROAS ____ (revenue / spend)\nMARGIN CHECK: gross profit R____ minus ad spend R____ = R____\nWHAT WORKED / WHAT DID NOT:\nCAVEATS (attribution, season, small numbers):\nNEXT THREE ACTIONS (owner, date):"
+              "text": "CAMPAIGN AND DATES:\nOBJECTIVES: objective / baseline / target / result / met?\nSPEND: CU ____ (split by channel)\nATTENTION: impressions ____  reach ____  frequency ____ (impressions / reach)\nACTION: link clicks ____  CTR ____% (clicks / impressions)\nRESULTS: enquiries ____  orders ____  conversion rate ____%  revenue CU ____\nCOST AND RETURN: cost per enquiry CU ____  CPA CU ____  ROAS ____ (revenue / spend)\nMARGIN CHECK: gross profit CU ____ minus ad spend CU ____ = CU ____\nWHAT WORKED / WHAT DID NOT:\nCAVEATS (attribution, season, small numbers):\nNEXT THREE ACTIONS (owner, date):"
             },
             {
               "type": "exercise",
@@ -2501,7 +2501,7 @@
               "kind": "single",
               "prompt": "While assembling a pack you find the price range differs between the sample post and the SEO page. What is the best fix?",
               "options": [
-                "Leave both, because customers will ask on a messaging app anyway",
+                "Leave both, because customers will ask through the business messaging app anyway",
                 "Decide the correct figure, record it in the facts list and correct every mention",
                 "Remove prices from every component so they cannot conflict",
                 "Keep the lower figure to attract more enquiries"
@@ -2778,7 +2778,7 @@
     {
       "title": "Planning for Your Campaign Audience",
       "provider": "Meta Blueprint",
-      "url": "https://www.facebookblueprint.com/student/path/253166-advantage-plus-audiences",
+      "url": "https://bep.facebookblueprint.com/student/path/253166-advantage-plus-audiences",
       "description": "A 12-minute intermediate lesson on selecting ad audiences, using data sources and understanding Meta Advantage+ audience options. Use it to examine platform-specific targeting choices; apply the privacy, consent and targeting rules that govern your own campaigns."
     },
     {
@@ -2788,10 +2788,10 @@
       "description": "Explains how Analytics assigns credit to marketing touchpoints, helping learners compare channel contributions instead of judging campaigns only by their last click."
     },
     {
-      "title": "OECD Privacy Guidelines",
+      "title": "Personal data protection",
       "provider": "Organisation for Economic Co-operation and Development (OECD)",
-      "url": "https://www.oecd.org/en/topics/sub-issues/privacy-and-data-protection.html",
-      "description": "An international overview of privacy and data-protection principles. Use it as a starting point, then check the laws and direct-marketing rules that apply in each relevant jurisdiction."
+      "url": "https://www.oecd.org/en/about/data-protection.html",
+      "description": "An overview of the OECD's internationally agreed privacy principles, including the 2013 update to its Privacy Guidelines. Use it as an international starting point, then check the laws and direct-marketing rules that apply in each relevant jurisdiction."
     }
   ]
 }
