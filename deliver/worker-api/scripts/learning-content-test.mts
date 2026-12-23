@@ -929,6 +929,25 @@ for (const slug of slugs) {
       ];
       for (const phrase of generic) assert.ok(!allText.includes(norm(phrase)), `generic assessment template remains: ${phrase}`);
     });
+
+    await test("exam: Small Business multi-select keys include every defensible control and launch component", () => {
+      const expected = new Map([
+        ["sbe-29", [0, 1, 2, 4]],
+        ["sbe-35", [0, 1, 2]],
+        ["sbe-41", [0, 1, 2, 4]],
+        ["sbe-47", [0, 1, 2, 4]],
+        ["sbe-53", [0, 1, 2, 4]],
+        ["sbe-59", [0, 1, 2, 3]]
+      ]);
+      for (const [id, correct] of expected) {
+        const question = questions.find((q) => q.id === id);
+        assert.ok(question, `${id}: expected question exists`);
+        assert.deepEqual(question.correct, correct, `${id}: correct answer key must include all valid selections`);
+      }
+      const breakEven = questions.find((q) => q.id === "sbe-35");
+      assert.match(breakEven?.prompt ?? "", /directly in the break-even-units formula after contribution per unit has been calculated/i,
+        "break-even question must distinguish direct formula inputs from inputs used to derive contribution");
+    });
   }
 
   await test("exam: each question is well-formed and unambiguous in shape", () => {
