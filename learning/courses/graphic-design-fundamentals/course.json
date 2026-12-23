@@ -6,7 +6,7 @@
   "level": "Beginner–Intermediate",
   "summary": "A practical graphic design course covering visual principles, typography, colour, layout, branding and production, ending with a complete identity portfolio.",
   "description": "Build a reliable design process from interpreting a brief to presenting a coherent visual identity. Learn to make purposeful decisions about typography, colour, hierarchy, layout, imagery and production, then apply them to a realistic client-style project.",
-  "estimatedHours": "8–10 hours",
+  "estimatedHours": "8–10 hours total (5 hours 44 minutes of lessons, plus practice and the final project)",
   "outcomes": [
     "Interpret a design brief and translate it into a clear creative concept for a defined audience",
     "Apply the core elements and principles of design to build visual hierarchy and balance",
@@ -27,7 +27,7 @@
     {
       "id": "m01",
       "title": "Visual communication and design foundations",
-      "summary": "Apply audience, message and context and visual hierarchy and attention to a practical, evidence-led task.",
+      "summary": "Explain how audience, message and context shape visual hierarchy, then test whether a composition guides attention effectively.",
       "objectives": [
         "Explain how audience, purpose, message and context shape the way a design communicates.",
         "Establish a clear focal point by using scale, contrast, placement and spacing to guide attention.",
@@ -237,7 +237,7 @@
     {
       "id": "m02",
       "title": "Briefs, research and concept development",
-      "summary": "Apply turning a client request into a design problem and moodboards, references and idea selection to a practical, evidence-led task.",
+      "summary": "Translate a client request into a usable brief, research visual references and select a concept that meets the project constraints.",
       "objectives": [
         "Translate a client request into a brief that defines the audience, objective, message, deliverables, constraints and success criteria.",
         "Gather relevant visual references, record their sources and distinguish informed inspiration from copying.",
@@ -427,18 +427,21 @@
             {
               "type": "check",
               "id": "m02-l02-c2",
-              "kind": "single",
-              "prompt": "A moodboard contains several attractive competitor logos and a complete poster that closely matches one reference. What is the most professional next step?",
+              "kind": "multi",
+              "prompt": "Which actions make visual research traceable and ethically useful? Select all that apply.",
               "options": [
-                "Select the references that explain useful visual principles, record sources and develop original compositions",
-                "Trace the strongest poster and change its colours",
-                "Use the competitor logo as a temporary starting point",
-                "Remove source notes because the moodboard is internal"
+                "Record the source and creator where available",
+                "Explain what visual principle or idea the reference informs",
+                "Copy a distinctive layout and change its colours",
+                "Check licence or permission terms before using an asset in final work",
+                "Remove source details once a moodboard is complete"
               ],
               "correct": [
-                0
+                0,
+                1,
+                3
               ],
-              "explain": "References should inform reasoning, not become artwork to copy. Explain what each source contributes, retain attribution and create original solutions that fit the brief and avoid confusing similarity."
+              "explain": "Source records make references traceable, a rationale connects them to the brief, and licence checks establish whether assets may be used. Changing colours does not make copied work original."
             }
           ]
         }
@@ -447,7 +450,7 @@
     {
       "id": "m03",
       "title": "Elements and principles of design",
-      "summary": "Apply shape, line, space, texture and scale and balance, contrast, rhythm and alignment to a practical, evidence-led task.",
+      "summary": "Use design elements and principles—including shape, line, space, texture, scale, balance and contrast—to create purposeful compositions.",
       "objectives": [
         "Use line, shape, texture, space and scale to organise visual elements and communicate relationships.",
         "Apply balance, contrast, rhythm and alignment to create a deliberate visual structure.",
@@ -638,18 +641,16 @@
             {
               "type": "check",
               "id": "m03-l02-c2",
-              "kind": "single",
-              "prompt": "A flyer has inconsistent left edges, unrelated items grouped together and many competing accents. Which change should be made first?",
+              "kind": "truefalse",
+              "prompt": "Consistent alignment and proximity can clarify relationships between layout elements without adding decorative graphics.",
               "options": [
-                "Add another accent colour to separate every block",
-                "Apply a consistent alignment structure, group related items by proximity and reserve contrast for key information",
-                "Make every heading the same size as the main title",
-                "Rotate individual elements until the layout feels dynamic"
+                "True",
+                "False"
               ],
               "correct": [
-                1
+                0
               ],
-              "explain": "Alignment and proximity reveal relationships and reduce scanning effort. A controlled contrast system then directs attention, whereas more competing accents and arbitrary rotations add noise."
+              "explain": "Alignment creates predictable structure and proximity groups related information. Both can improve clarity without adding visual decoration."
             }
           ]
         }
@@ -658,7 +659,7 @@
     {
       "id": "m04",
       "title": "Typography and readable systems",
-      "summary": "Apply typeface anatomy, classification and pairing and hierarchy, spacing and text composition to a practical, evidence-led task.",
+      "summary": "Choose and pair typefaces, then use hierarchy, spacing and text composition to make information readable.",
       "objectives": [
         "Recognise typeface classifications and anatomical features that affect tone, legibility and suitability.",
         "Build a readable typographic hierarchy using size, weight, spacing, line length and alignment.",
@@ -848,18 +849,21 @@
             {
               "type": "check",
               "id": "m04-l02-c2",
-              "kind": "single",
-              "prompt": "A mobile information sheet has long centred paragraphs and inconsistent heading styles. What is the best typographic correction?",
+              "kind": "multi",
+              "prompt": "Which adjustments can improve the readability of a long information sheet? Select all that apply.",
               "options": [
-                "Centre every line and increase letter spacing",
-                "Use consistent heading roles and left-align body paragraphs with comfortable line length and leading",
-                "Use a different typeface for every section",
-                "Remove paragraph spacing to fit more text"
+                "Use consistent heading roles to show the information structure",
+                "Set every paragraph in uppercase for a uniform appearance",
+                "Use a comfortable line length and appropriate leading",
+                "Choose a readable body typeface and test it at the intended size",
+                "Remove paragraph spacing so more text fits"
               ],
               "correct": [
-                1
+                0,
+                2,
+                3
               ],
-              "explain": "Consistent typographic roles make structure predictable. Left-aligned paragraphs provide a stable starting edge, while suitable line length and leading support sustained reading on narrow screens."
+              "explain": "A clear heading hierarchy, readable typeface, comfortable line length and suitable leading support sustained reading. Uppercase paragraphs and removing all spacing make text harder to scan."
             }
           ]
         }
@@ -868,7 +872,7 @@
     {
       "id": "m05",
       "title": "Colour theory and accessible palettes",
-      "summary": "Apply hue, value, saturation and relationships and colour meaning, contrast and palette systems to a practical, evidence-led task.",
+      "summary": "Build purposeful colour palettes using hue, value, saturation and colour relationships, then test meaning and contrast for accessibility.",
       "objectives": [
         "Explain hue, value, saturation and basic colour relationships when developing a visual palette.",
         "Build a limited palette with defined roles for primary, supporting, background and accent colours.",
@@ -1058,18 +1062,16 @@
             {
               "type": "check",
               "id": "m05-l02-c2",
-              "kind": "single",
-              "prompt": "A client wants a dashboard status system using green, amber and red only. What should you recommend?",
+              "kind": "truefalse",
+              "prompt": "If a red-and-green status system has sufficient colour contrast, labels or symbols are no longer needed to distinguish the statuses.",
               "options": [
-                "Use brighter versions of the same three colours",
-                "Keep the colours but add labels, icons or patterns so each status has another identifiable cue",
-                "Remove all text labels to keep the interface clean",
-                "Use red for every status because it is easiest to notice"
+                "True",
+                "False"
               ],
               "correct": [
                 1
               ],
-              "explain": "Colour meanings vary and some users cannot distinguish particular hues. A redundant label, icon or pattern communicates status in more conditions and supports accessible interpretation."
+              "explain": "Contrast does not guarantee that everyone can distinguish colour differences. Add labels, symbols or patterns so status is not communicated by colour alone."
             }
           ]
         }
@@ -1078,7 +1080,7 @@
     {
       "id": "m06",
       "title": "Composition, grids and layout",
-      "summary": "Apply margins, columns, modules and alignment and responsive hierarchy and information flow to a practical, evidence-led task.",
+      "summary": "Use margins, columns, grids and alignment to organise information and maintain responsive hierarchy across formats.",
       "objectives": [
         "Use margins, columns, grids and alignment to create consistent, repeatable page structures.",
         "Arrange content according to priority and adapt the hierarchy to different screen sizes and proportions.",
@@ -1288,7 +1290,7 @@
     {
       "id": "m07",
       "title": "Image-making and visual storytelling",
-      "summary": "Apply image selection, cropping and visual meaning and retouching, consistency and image rights to a practical, evidence-led task.",
+      "summary": "Select and crop imagery for meaning, apply consistent retouching and verify image rights before publication.",
       "objectives": [
         "Select images according to the brief, audience, message, composition and permitted use.",
         "Use cropping, sequencing and visual emphasis to support a clear narrative rather than decorate the layout.",
@@ -1488,18 +1490,21 @@
             {
               "type": "check",
               "id": "m07-l02-c2",
-              "kind": "single",
-              "prompt": "A client supplies a portrait downloaded from a public website and requests a commercial campaign. No licence information is available. What should you do?",
+              "kind": "multi",
+              "prompt": "Before using a client-supplied portrait in a commercial campaign, which checks are appropriate? Select all that apply.",
               "options": [
-                "Assume publicly viewable means commercially reusable",
-                "Retouch the portrait first and ask about rights later",
-                "Request evidence of permission or a suitable licence before using it, and keep the source and usage terms on record",
-                "Remove the website watermark and proceed"
+                "Confirm the source and licence or written permission for the intended use",
+                "Check whether model, property or other releases are required",
+                "Keep a record of the permission and any usage restrictions",
+                "Assume the client owns every image they can download",
+                "Remove a watermark and treat that as proof of permission"
               ],
               "correct": [
+                0,
+                1,
                 2
               ],
-              "explain": "Public availability does not grant reuse rights. Confirm permission, licence scope and any model or property releases relevant to the intended commercial use before editing or publishing."
+              "explain": "Commercial use requires evidence of the relevant rights and permissions, including releases where applicable. A client supplying or downloading an image does not automatically establish ownership or permission."
             }
           ]
         }
@@ -1508,7 +1513,7 @@
     {
       "id": "m08",
       "title": "Brand identity and design systems",
-      "summary": "Apply logo concepts, wordmarks and symbol logic and building a repeatable visual identity to a practical, evidence-led task.",
+      "summary": "Develop logo concepts and a repeatable identity system with documented rules for consistent use across applications.",
       "objectives": [
         "Develop logo, wordmark and symbol concepts from a defined brand brief and explain the reasoning behind each direction.",
         "Combine logo assets, typography, colour and spacing into a coherent identity system.",
@@ -1824,18 +1829,16 @@
             {
               "type": "check",
               "id": "m09-l01-c2",
-              "kind": "single",
-              "prompt": "A printer requests a PDF/X file, bleed and a specific CMYK profile, but your current artwork is an RGB social graphic. What is the safest workflow?",
+              "kind": "truefalse",
+              "prompt": "A production PDF that opens successfully is automatically ready for every print supplier.",
               "options": [
-                "Send the RGB social image and ask the printer to fix it",
-                "Change the file extension to PDF/X",
-                "Convert the only source file repeatedly until the colours look right",
-                "Confirm the printer's specification, prepare a production copy, convert appropriately and inspect a proof while retaining the editable source"
+                "True",
+                "False"
               ],
               "correct": [
-                3
+                1
               ],
-              "explain": "Print requirements vary by supplier and process. Confirm the specification, prepare a separate output copy, use the requested profile and inspect the proof without destroying the editable source."
+              "explain": "Suppliers can specify different PDF standards, colour profiles, bleed, marks and other requirements. Confirm the receiving supplier's specification and inspect a proof."
             }
           ]
         },
@@ -2149,18 +2152,21 @@
             {
               "type": "check",
               "id": "m10-l02-c2",
-              "kind": "single",
-              "prompt": "A design system handover contains only flattened previews, with no approved source files, logo variants or change instructions. What is the most important correction?",
+              "kind": "multi",
+              "prompt": "Which items make a design-system handover maintainable? Select all that apply.",
               "options": [
-                "Add more mockup images to make the presentation impressive",
-                "Send every working draft without identifying the approved version",
-                "Convert all vector assets to low-resolution JPEG files",
-                "Provide approved editable and export assets, usage rules, file identification and a named owner for future changes"
+                "Approved editable source files and suitable export assets",
+                "Usage rules, file identification and version information",
+                "Every unlabelled draft mixed with final assets",
+                "A named owner or agreed process for future changes",
+                "Only flattened low-resolution previews"
               ],
               "correct": [
+                0,
+                1,
                 3
               ],
-              "explain": "A useful handover must support future production and controlled updates. Identify approved masters, provide suitable vector and raster formats, document usage rules and assign change ownership."
+              "explain": "Approved source and export files, clear usage and version information, and an agreed owner or change process help recipients maintain the identity. Unlabelled drafts and flattened previews do not provide a reliable handover."
             }
           ]
         }
@@ -2174,11 +2180,12 @@
   ],
   "finalProject": {
     "title": "Client-ready visual identity challenge",
-    "brief": "A fictional independent café is opening in a busy neighbourhood. It needs a recognisable identity that feels welcoming, works on a small phone screen and can be reproduced consistently on printed menus and promotional material. Create a system for a defined audience rather than designing only for personal taste.",
+    "brief": "A fictional independent café is opening in a busy neighbourhood. It needs a recognisable identity that feels welcoming, works on a small phone screen and can be reproduced consistently on a printed menu, poster and digital promotional material. Create a system for a defined audience rather than designing only for personal taste.",
     "deliverables": [
       "A one-page client brief defining audience, message, competitors, constraints and success criteria.",
-      "A research board with at least three visual directions and a short rationale for the selected concept.",
+      "A research board with at least three visual directions, source links or credits, and a short rationale for the selected concept. Record licence or permission status for any asset intended for final use.",
       "A logo concept, primary and supporting type choices, colour palette and basic spacing rules.",
+      "A one-page menu design prepared for print and adapted as a phone-readable digital layout.",
       "One promotional poster plus two social media layouts adapted to different content proportions.",
       "A one-page brand guide showing correct use, contrast checks, clear space and examples of misuse.",
       "A presentation explaining design decisions, feedback received and revisions made."
@@ -2193,9 +2200,9 @@
     "criterionEvidence": [
       "Present the approved brief and the final visual system together. Annotate the final work to show how its message, audience needs and success criteria are expressed through the selected concept, hierarchy and visual choices; include a short readability or audience-feedback check.",
       "Provide the typography, colour, hierarchy and layout specifications, including type roles, palette values, spacing rules and a representative layout. Include legibility checks at the intended viewing sizes and explain any accessibility limitations.",
-      "Show the logo and supporting assets applied across the required formats, with consistent shared design rules and documented adaptations. Explain how the system maintains recognition without forcing every asset into an identical layout.",
-      "Supply the final poster and two adapted social layouts at their intended proportions, with source files and exports. Record dimensions, colour mode, resolution, file formats and any print-production checks required by the chosen output.",
-      "Present a concise design rationale linking each major decision and revision to the brief and evidence from testing. Include source and licence notes, measured contrast results, correct-use and misuse examples, and disclose unresolved limitations."
+      "Show the logo and supporting assets applied across the menu, poster and social formats, with consistent shared design rules and documented adaptations. Explain how the system maintains recognition without forcing every asset into an identical layout.",
+      "Supply the final menu, poster and two adapted social layouts at their intended proportions, with source files and exports. Record dimensions, colour mode, resolution, file formats and any print-production checks required by the chosen output.",
+      "Present a concise design rationale linking each major decision and revision to the brief and evidence from testing. Include research-board source and licence notes, permissions for final-use assets, measured contrast results, correct-use and misuse examples, and disclose unresolved limitations."
     ]
   },
   "references": [
