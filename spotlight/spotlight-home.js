@@ -218,6 +218,42 @@ import {
       </div>`;
   }
 
+  function bindFeaturedVisuals(hero) {
+    if (!hero) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      hero.classList.add("is-revealed");
+    } else {
+      const revealObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          hero.classList.add("is-revealed");
+          revealObserver.disconnect();
+        }
+      }, { threshold: 0.15 });
+      revealObserver.observe(hero);
+    }
+
+    if (reducedMotion || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let rafId = 0;
+    hero.addEventListener("pointermove", event => {
+      if (event.pointerType === "touch") return;
+      const rect = hero.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        hero.style.setProperty("--spot-x", x + "px");
+        hero.style.setProperty("--spot-y", y + "px");
+        hero.classList.add("is-pointer-active");
+        rafId = 0;
+      });
+    });
+    hero.addEventListener("pointerleave", () => {
+      if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
+      hero.classList.remove("is-pointer-active");
+    });
+  }
+
   function renderProfiles(featured, others, mode) {
     const previousScroll = host.querySelector(".hm-discover-track")?.scrollLeft || 0;
     galleryIntervals.forEach(intervalId => window.clearInterval(intervalId));
@@ -230,7 +266,10 @@ import {
     host.innerHTML = heroCardMarkup(featured) + discoverSectionMarkup(others);
     host.classList.add("hm-spotlight-grid--stacked");
     const hero = host.querySelector('[data-featured="1"]');
-    if (hero) hero.dataset.featuredMode = mode;
+    if (hero) {
+      hero.dataset.featuredMode = mode;
+      bindFeaturedVisuals(hero);
+    }
 
     host.querySelectorAll(".hm-spotlight-image [data-layer='0']").forEach(image => {
       image.addEventListener("error", () => {
