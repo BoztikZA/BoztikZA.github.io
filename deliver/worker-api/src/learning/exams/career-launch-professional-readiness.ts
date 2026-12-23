@@ -71,7 +71,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-05",
     "module": "m01",
     "kind": "multi",
-    "prompt": "Which details belong in an evidence-based career development plan? Select all that apply. Select all that apply.",
+    "prompt": "Which details belong in an evidence-based career development plan? Select all that apply.",
     "options": [
       "A target role supported by vacancy research",
       "A capability gap linked to an essential requirement",
@@ -168,7 +168,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-11",
     "module": "m02",
     "kind": "multi",
-    "prompt": "Which actions make employer research more reliable? Select all that apply. Select all that apply.",
+    "prompt": "Which actions make employer research more reliable? Select all that apply.",
     "options": [
       "Record the source and date of important information",
       "Check the employer's official site and current vacancy details",
@@ -265,7 +265,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-17",
     "module": "m03",
     "kind": "multi",
-    "prompt": "Before sending a CV, which checks are important? Select all that apply. Select all that apply.",
+    "prompt": "Before sending a CV, which checks are important? Select all that apply.",
     "options": [
       "Dates, qualifications and contact details are accurate",
       "Claims can be explained with real examples",
@@ -362,7 +362,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-23",
     "module": "m04",
     "kind": "multi",
-    "prompt": "Which practices improve a professional application email? Select all that apply. Select all that apply.",
+    "prompt": "Which practices improve a professional application email? Select all that apply.",
     "options": [
       "Use a clear subject and concise purpose",
       "Check the recipient address before sending",
@@ -459,7 +459,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-29",
     "module": "m05",
     "kind": "multi",
-    "prompt": "Which steps support a responsible professional online presence? Select all that apply. Select all that apply.",
+    "prompt": "Which steps support a responsible professional online presence? Select all that apply.",
     "options": [
       "Review public profile details for accuracy",
       "Restrict unnecessary personal information",
@@ -556,7 +556,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-35",
     "module": "m06",
     "kind": "multi",
-    "prompt": "Which preparations support a professional interview? Select all that apply. Select all that apply.",
+    "prompt": "Which preparations support a professional interview? Select all that apply.",
     "options": [
       "Review the vacancy and map examples to its requirements",
       "Check the location, time or video-call arrangements",
@@ -653,7 +653,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-41",
     "module": "m07",
     "kind": "multi",
-    "prompt": "Which details belong in a useful handover note? Select all that apply. Select all that apply.",
+    "prompt": "Which details belong in a useful handover note? Select all that apply.",
     "options": [
       "Current status and work already completed",
       "Outstanding actions and their owners",
@@ -750,7 +750,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-47",
     "module": "m08",
     "kind": "multi",
-    "prompt": "Which actions demonstrate professional accountability? Select all that apply. Select all that apply.",
+    "prompt": "Which actions demonstrate professional accountability? Select all that apply.",
     "options": [
       "Raise a material error promptly through the correct channel",
       "Keep accurate records of decisions and approvals",
@@ -847,7 +847,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-53",
     "module": "m09",
     "kind": "multi",
-    "prompt": "Which practices strengthen a workplace problem-solving decision? Select all that apply. Select all that apply.",
+    "prompt": "Which practices strengthen a workplace problem-solving decision? Select all that apply.",
     "options": [
       "Separate observed facts from assumptions",
       "Compare more than one possible response, including no change",
@@ -944,7 +944,7 @@ export const questions: ExamQuestion[] =
     "id": "clpr-59",
     "module": "m10",
     "kind": "multi",
-    "prompt": "Which elements belong in a reviewable 30-60-90 day plan? Select all that apply. Select all that apply.",
+    "prompt": "Which elements belong in a reviewable 30-60-90 day plan? Select all that apply.",
     "options": [
       "Learning goals and key relationships for the first month",
       "A deliverable with a quality standard and dependencies for the second month",
