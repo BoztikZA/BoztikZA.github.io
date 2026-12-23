@@ -1311,7 +1311,7 @@
               "correct": [
                 0
               ],
-              "explain": "Change the exposed password immediately through the genuine service, replace any reused passwords, revoke suspicious sessions and enable MFA. Then report the incident if the account or work data may be affected."
+              "explain": "Never read out, forward or approve a one-time code at the request of an incoming caller. End the call and contact your bank using the number on your card or in its official app. If you already shared the code, tell the bank immediately so it can secure the affected account or payment."
             }
           ]
         }
