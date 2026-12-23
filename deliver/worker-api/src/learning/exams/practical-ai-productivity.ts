@@ -15,7 +15,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       2
     ],
-    "explain": "A next-word suggestion is a narrow, pattern-based tool built for one job. Machines with their own goals, feelings or universal expertise belong to science fiction, not to tools in use today."
+    "explain": "A next-word suggestion is a narrow, pattern-based tool built for one job. Other AI products can use tools or follow assigned objectives, but that does not make them universally expert or conscious."
   },
   {
     "id": "ai-02",
@@ -37,7 +37,7 @@ export const questions: ExamQuestion[] = [
     "id": "ai-03",
     "module": "m01",
     "kind": "truefalse",
-    "prompt": "True or false: the movie idea of a machine with its own goals and feelings describes the AI tools that ordinary people use at work today.",
+    "prompt": "True or false: If an AI agent can plan steps and use tools toward an assigned objective, that proves it has human-like feelings or general intelligence.",
     "options": [
       "True",
       "False"
@@ -45,7 +45,7 @@ export const questions: ExamQuestion[] = [
     "correct": [
       1
     ],
-    "explain": "Everything in real use today is narrow, pattern-based software. A machine with its own goals and feelings is science fiction."
+    "explain": "An agent can follow an assigned objective and take bounded actions without having human-like feelings or general intelligence. Tool use is a capability, not evidence of consciousness."
   },
   {
     "id": "ai-04",

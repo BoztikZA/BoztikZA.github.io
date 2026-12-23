@@ -47,13 +47,13 @@
             },
             {
               "type": "p",
-              "text": "That last sentence is the whole trick, and it explains most of what you will learn in this course. Today's AI is pattern-matching at huge scale, packaged so that ordinary people can use it by typing or talking."
+              "text": "Many widely used AI systems learn statistical patterns from data. Generative AI models use those learned patterns to produce text, images, audio or other outputs in response to a prompt. Some products combine models with search, software tools or multi-step workflows, so their behaviour is not just a single prediction."
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "Your phone keyboard already does this",
-              "text": "When you type a WhatsApp message and your phone offers the next word, it has not understood your message. It has learned which words tend to follow other words. A modern chat assistant is the same basic idea, scaled up enormously and trained on far more text."
+              "text": "A phone keyboard's next-word suggestions are one narrow form of predictive AI. A language model also predicts likely next tokens, but it is trained on different data and uses a much larger model and context. The shared prediction idea is useful, but the systems are not simply the same tool made bigger."
             },
             {
               "type": "h",
@@ -75,11 +75,11 @@
             },
             {
               "type": "p",
-              "text": "Everything in real use today is narrow AI. It is built for a type of task. A spam filter cannot plan your holiday. A chat assistant can write about almost any topic, yet it cannot tell you reliably whether what it wrote is true."
+              "text": "AI systems available today are designed and deployed for bounded tasks, even when their interfaces cover many subjects. Some AI assistants can plan steps, call tools or carry out multi-step tasks when a product gives them that ability. This does not make them generally intelligent or reliably factual: they can still misunderstand instructions, make errors or act on incomplete information. A spam filter cannot plan your holiday; an AI assistant with calendar and booking tools may help organise one, but its actions and claims still need human oversight."
             },
             {
               "type": "p",
-              "text": "The movie version, a machine with its own goals or a single system that is an expert at everything, is science fiction. Keeping that distinction in your head protects you from two opposite mistakes: fearing AI as a scheming mind, and trusting it as an all-knowing expert."
+              "text": "A fictional machine with human-like feelings or broad, human-level understanding is not a description of today's tools. Some agents can be given objectives and allowed to take bounded actions, but that is not evidence that they have feelings or independent human-like intentions. Keeping that distinction in your head protects you from two opposite mistakes: fearing AI as a scheming mind, and trusting it as an all-knowing expert."
             },
             {
               "type": "table",
@@ -116,7 +116,7 @@
               "type": "callout",
               "tone": "key",
               "title": "A working definition",
-              "text": "AI is software that has learned patterns from examples and uses them to make a prediction, attach a label or produce new content. It is useful, it is fallible, and it is not a mind."
+              "text": "AI is a broad family of techniques that enable software to perform tasks such as recognising patterns, making predictions, classifying information or generating content. Many modern systems learn from examples. They can be useful and fallible without being minds."
             },
             {
               "type": "check",
@@ -124,7 +124,7 @@
               "kind": "single",
               "prompt": "Which statement best describes the AI tools ordinary people use today?",
               "options": [
-                "Narrow, pattern-based software that is useful but can be wrong",
+                "AI systems designed for bounded tasks; some can use tools, but they can still be wrong",
                 "Thinking machines that understand questions the way people do",
                 "Databases that only store facts that have been verified",
                 "Programs that follow a complete list of rules written by hand"
@@ -132,7 +132,7 @@
               "correct": [
                 0
               ],
-              "explain": "Today's tools learn patterns from examples. They are useful for specific jobs but they do not understand like a person and they do not guarantee accuracy."
+              "explain": "Today's systems are built for particular classes of tasks. Some products add tool use and multi-step workflows, but this does not make their outputs universally reliable or human-like."
             },
             {
               "type": "check",
@@ -197,7 +197,7 @@
             },
             {
               "type": "p",
-              "text": "Three reasons the timing matters. The tools are free or cheap to try. You need no technical skills to start, only the ability to write clearly. And people who learn to use them well will finish certain tasks much faster than people who do not, which is already shaping what employers and clients expect."
+              "text": "Three reasons the timing matters. Many tools offer a free or low-cost way to begin, although useful features may require paid plans and terms can change. You do not need programming skills to try a chat assistant, but clear instructions and subject knowledge help. In some workflows, a well-used assistant can reduce first-draft or summarising time. Results vary by task, tool and user, and checking the output is part of the work. Employer expectations also differ, so treat AI fluency as one useful capability rather than a guarantee of advantage."
             },
             {
               "type": "callout",
