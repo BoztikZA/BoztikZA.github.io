@@ -463,13 +463,12 @@ export const questions: ExamQuestion[] = [
       "Which activities and resources are needed to deliver reliably?",
       "Do revenue and channel assumptions cover the costs of serving customers?",
       "Can the venture ignore fulfilment because sales are online?",
-      "Are key partners and dependencies replaceable if needed?"
+      "Can the venture ignore key partners once the first sale is made?"
     ],
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "A coherent model links customer value, delivery capability, revenue, cost and dependencies, including how critical partner failures could be handled."
   },
@@ -658,13 +657,12 @@ export const questions: ExamQuestion[] = [
       "Track invoice due dates and overdue balances",
       "Forecast cash receipts and payments by date",
       "Use sales revenue as a substitute for profit",
-      "Keep business and personal transactions distinguishable"
+      "Use one unlabelled account and reconstruct business spending from memory at year end"
     ],
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "Reconciliation, receivables tracking, dated forecasts and separation of business and personal transactions improve visibility and control."
   },
@@ -756,13 +754,12 @@ export const questions: ExamQuestion[] = [
       "Identify backup suppliers for critical inputs",
       "Restrict customer records to people who need access",
       "Keep customer information indefinitely without a purpose",
-      "Set a response plan for service disruption"
+      "Assume service disruption will not happen and prepare no fallback"
     ],
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "Documented processes, supplier alternatives, restricted access and a disruption response plan address distinct operational and data risks."
   },
@@ -854,13 +851,12 @@ export const questions: ExamQuestion[] = [
       "Follow up appropriately after delivery and invite specific feedback",
       "Use complaint patterns to improve the service",
       "Create false scarcity to pressure hesitant buyers",
-      "Make it easy for customers to understand support and cancellation terms"
+      "Disclose support and cancellation terms only after payment"
     ],
     "correct": [
       0,
       1,
-      2,
-      4
+      2
     ],
     "explain": "Transparent terms, useful follow-up, complaint learning and clear support and cancellation terms build trust without manipulative pressure."
   },
@@ -951,14 +947,13 @@ export const questions: ExamQuestion[] = [
       "Prioritised actions with accountable owners and dates",
       "Cash requirements and timing assumptions",
       "Measures that trigger proceed, revise or pause decisions",
-      "Risks with mitigations and fallback actions",
+      "Ignore identified risks unless they cause a loss",
       "Only a sales target, with no delivery plan"
     ],
     "correct": [
       0,
       1,
-      2,
-      3
+      2
     ],
     "explain": "A launch plan joins execution, cash, measurement and risk controls, including mitigations and fallback actions."
   },
