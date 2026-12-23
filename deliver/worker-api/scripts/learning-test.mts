@@ -556,6 +556,10 @@ await test("PayPal: amount rules, hosted checkout URL, webhook-only confirmation
     assert.equal(order.purchase_units[0].amount.currency_code, "USD");
     assert.ok(calls.every((x) => !x.url.includes("api-m.paypal.com/")), "sandbox by default, never live");
     const cid = c.data.contributionId;
+    assert.equal(order.purchase_units[0].custom_id, cid);
+    assert.equal(order.purchase_units[0].invoice_id, `BZL-LEARN-${cid.toUpperCase()}`);
+    assert.equal(order.purchase_units[0].description, "Boztik Learning — voluntary contribution");
+    assert.equal(order.payment_source.paypal.experience_context.brand_name, "Boztik Learning");
     // Redirect alone proves nothing
     assert.equal((await call("GET", `/api/learning/contributions/${cid}`, { token: l.token })).data.status, "created");
 
