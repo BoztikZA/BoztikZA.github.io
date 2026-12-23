@@ -269,6 +269,26 @@ export async function renderPostCompletionFeedback(slot, { courseSlug, onContinu
         skipStorage.set(courseSlug, false);
         renderThankYou(payload.publishConsent);
       } catch (ex) {
+        if (ex?.status === 409 || ex?.code === "review_exists") {
+          try {
+            const check = await api("GET", "reviews/mine");
+            const saved = (check?.reviews || []).find(
+              (r) => r.course_slug === courseSlug && !["rejected", "withdrawn"].includes(r.status),
+            );
+            if (saved) {
+              skipStorage.set(courseSlug, false);
+              renderThankYou(Boolean(saved.publish_consent));
+              return;
+            }
+          } catch { /* fall through to retry message */ }
+          submitting = false;
+          submitBtn.disabled = false;
+          skipBtn.disabled = false;
+          submitBtn.textContent = "Submit My Feedback";
+          err.textContent = "We could not confirm whether your feedback was saved. Your comments are still here — please try again.";
+          err.hidden = false;
+          return;
+        }
         submitting = false;
         submitBtn.disabled = false;
         skipBtn.disabled = false;

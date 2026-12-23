@@ -152,7 +152,7 @@ await test("certificate and result flow do not depend on the support panel", () 
 
 await test("panel copy states it is optional, free and non-gating; offers 'Maybe later'; no secrets in the browser", () => {
   const exam = read("learning/js/exam.js");
-  for (const needle of ["Help keep learning open to everyone.", "Maybe later", "All courses, assessments and certificates remain free", "entirely optional", "cannot see whether it was completed"]) {
+  for (const needle of ["Support free learning", "Maybe later", "All courses, assessments and certificates remain free", "entirely optional", "cannot see whether it was completed"]) {
     assert.ok(exam.includes(needle), needle);
   }
   const files = ["learning/js/exam.js", "learning/js/support.js", "learning/js/config.js", "learning/js/core.js"].map(read).join("\n");

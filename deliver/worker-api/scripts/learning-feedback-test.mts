@@ -104,6 +104,11 @@ await test("feedback UI copy, accessibility attributes, consent defaults and non
   assert.match(passBlock, /renderClaim\(claim,\s*r\)/);
   assert.match(passBlock, /renderPostCompletionFeedback\(/);
 
+  // 409 review_exists recovery logic
+  assert.match(feedbackSrc, /review_exists/);
+  assert.match(feedbackSrc, /api\("GET",\s*"reviews\/mine"\)/);
+  assert.match(feedbackSrc, /We could not confirm whether your feedback was saved/);
+
   // CSS tokens & star rating classes present
   assert.match(cssSrc, /\.lh-stars/);
   assert.match(cssSrc, /\.lh-star\.is-filled/);

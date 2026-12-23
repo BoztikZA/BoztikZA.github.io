@@ -386,7 +386,7 @@ async function contribution(parent, courseSlug) {
     api("GET", "config", undefined, { auth: false }).then((cfg) => { feedbackInvite.hidden = cfg.feedbackEnabled !== true; }).catch(() => {});
     clear(box).append(
       h("span", { class: "lh-eyebrow", text: "Optional · Always free" }),
-      h("h2", { id: "contrib-title", tabindex: "-1", style: "font-size:clamp(1.35rem,3vw,1.8rem);margin:9px 0 10px", text: "Help keep learning open to everyone." }),
+      h("h2", { id: "contrib-title", tabindex: "-1", style: "font-size:clamp(1.35rem,3vw,1.8rem);margin:9px 0 10px", text: "Support free learning" }),
       h("p", { class: "lh-contrib__lead", text: "You’ve completed your course! If you found the learning experience valuable, you can optionally support Boztik’s continued development. Your contribution helps maintain the platform, develop new courses and keep educational resources accessible to everyone." }),
       h("ul", { class: "lh-contrib__uses", "aria-label": "What contributions help fund" },
         h("li", { class: "lh-contrib__use" }, h("strong", { text: "Hosting & infrastructure" }), h("span", { text: "Keeping lessons, progress and certificates online." })),
