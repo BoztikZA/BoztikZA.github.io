@@ -13,7 +13,23 @@
 .hm-spotlight-grid--stacked > .hm-spotlight-card--hero { grid-column: auto; width: 100%; }
 
 /* Hero: editorial, with the creator's own artwork blurred into the backdrop. */
-.hm-spotlight-card--hero { position: relative; isolation: isolate; overflow: hidden; }
+.hm-spotlight-card--hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(142, 255, 61, 0.34);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28), 0 0 32px rgba(142, 255, 61, 0.07), inset 0 0 0 1px rgba(142, 255, 61, 0.08);
+}
+.hm-spotlight-card--hero:hover {
+  transform: none;
+  border-color: rgba(142, 255, 61, 0.42);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.32), 0 0 36px rgba(142, 255, 61, 0.09), inset 0 0 0 1px rgba(142, 255, 61, 0.1);
+}
+.hm-spotlight-card--hero .hm-spotlight-media,
+.hm-spotlight-card--hero .hm-spotlight-card-content {
+  position: relative;
+  z-index: 1;
+}
 .hm-spotlight-card--hero .hm-spotlight-media { overflow: hidden; }
 .hm-spotlight-card--hero .hm-spotlight-media::before {
   content: "";
@@ -38,8 +54,30 @@
 .hm-spotlight-card--hero .hm-spotlight-tagline { font-size: 1.04rem; color: #e9f2e6; }
 .hm-spotlight-card--hero .hm-spotlight-description { -webkit-line-clamp: 5; line-clamp: 5; }
 @media (prefers-reduced-motion: no-preference) {
-  .hm-spotlight-card--hero { animation: hm-hero-in .6s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes hm-hero-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .hm-spotlight-card--hero:not(.is-revealed) {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .hm-spotlight-card--hero.is-revealed {
+    opacity: 1;
+    transform: none;
+    transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hm-spotlight-card--hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(142, 255, 61, 0.085), transparent 70%);
+      transition: opacity 280ms ease;
+    }
+    .hm-spotlight-card--hero.is-pointer-active::after {
+      opacity: 1;
+    }
+  }
 }
 
 /* "No featured creator right now" placeholder keeps the hero's footprint calm. */
