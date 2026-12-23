@@ -468,9 +468,10 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2
+      2,
+      4
     ],
-    "explain": "A coherent model links customer value, delivery capability, revenue, cost and important dependencies."
+    "explain": "A coherent model links customer value, delivery capability, revenue, cost and dependencies, including how critical partner failures could be handled."
   },
   {
     "id": "sbe-30",
@@ -554,7 +555,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-35",
     "module": "m06",
     "kind": "multi",
-    "prompt": "Which inputs are needed for a basic break-even calculation? Select all that apply.",
+    "prompt": "Which values are used directly in the break-even-units formula after contribution per unit has been calculated? Select all that apply.",
     "options": [
       "Fixed costs for the relevant period",
       "Contribution per unit",
@@ -662,9 +663,10 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2
+      2,
+      4
     ],
-    "explain": "Reconciliation, receivables tracking, dated forecasts and separation of transactions improve visibility and control."
+    "explain": "Reconciliation, receivables tracking, dated forecasts and separation of business and personal transactions improve visibility and control."
   },
   {
     "id": "sbe-42",
@@ -759,9 +761,10 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2
+      2,
+      4
     ],
-    "explain": "Documented processes, supplier alternatives, limited access and a disruption plan address distinct operational risks."
+    "explain": "Documented processes, supplier alternatives, restricted access and a disruption response plan address distinct operational and data risks."
   },
   {
     "id": "sbe-48",
@@ -856,9 +859,10 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2
+      2,
+      4
     ],
-    "explain": "Transparent terms, useful follow-up, complaint learning and clear support build trust without manipulative pressure."
+    "explain": "Transparent terms, useful follow-up, complaint learning and clear support and cancellation terms build trust without manipulative pressure."
   },
   {
     "id": "sbe-54",
@@ -953,9 +957,10 @@ export const questions: ExamQuestion[] = [
     "correct": [
       0,
       1,
-      2
+      2,
+      3
     ],
-    "explain": "A launch plan joins execution, cash, measurement and risk rather than relying on a sales target alone."
+    "explain": "A launch plan joins execution, cash, measurement and risk controls, including mitigations and fallback actions."
   },
   {
     "id": "sbe-60",
