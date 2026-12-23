@@ -137,7 +137,7 @@
                 ],
                 [
                   "What should they do?",
-                  "Send a business messaging app enquiry about a cake",
+                  "Send an enquiry through the business messaging app about a cake",
                   "A tap-to-chat button on every profile and ad"
                 ],
                 [
@@ -186,7 +186,7 @@
                 },
                 {
                   "title": "Action",
-                  "text": "She sends a business messaging app message asking about a design and a date."
+                  "text": "She messages the bakery through its business messaging app to ask about a design and date."
                 },
                 {
                   "title": "Loyalty and advocacy",
@@ -291,7 +291,7 @@
                 },
                 {
                   "title": "Pick the behaviour",
-                  "text": "People start a business messaging app enquiry."
+                  "text": "People start an enquiry through the business messaging app."
                 },
                 {
                   "title": "Choose the metric and baseline",
@@ -1705,7 +1705,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Crumb & Coast: the Spring Celebrations campaign (fictional)",
-              "text": "Objective: 40 messaging enquiries in six weeks (baseline about 22), with at least 40 percent becoming paid orders. Audience: Priya the party planner and Jordan the office organiser, in the surrounding service area. Message: \"Your celebration, baked to order. Message us your date.\" Offer: a free box of 6 mini cupcakes with any custom cake ordered in the campaign period, with terms stated. Channels: Instagram, Facebook and community groups, business messaging app, a small paid test. Budget: 2,400 CU and about 5 hours a week."
+              "text": "Objective: 40 messaging enquiries in six weeks (baseline about 22), with at least 40 percent becoming paid orders. Audience: Priya the party planner and Jordan the office organiser, in the surrounding service area. Message: \"Your celebration, baked to order. Message us your date.\" Offer: a free box of 6 mini cupcakes with any custom cake ordered in the campaign period, with terms stated. Channels: Instagram, Facebook and community groups, a business messaging app and a small paid test. Budget: 2,400 CU and about 5 hours a week."
             },
             {
               "type": "h",
@@ -2187,7 +2187,7 @@
                 [
                   "Conversion",
                   "A person completing the action you wanted",
-                  "Defined per objective, such as a business messaging app enquiry or a paid order"
+                  "Defined per objective, such as an enquiry through the business messaging app or a paid order"
                 ],
                 [
                   "Conversion rate",
