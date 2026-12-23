@@ -673,3 +673,16 @@ test("homepage Learning Hub explains practical outputs for all nine courses", ()
   const learningCss = read("homepage-learning.css");
   assert.match(learningCss, /home-learning__outcome/);
 });
+
+test("homepage Discover cards distinguish third-party summaries from Boztik editorial context", () => {
+  const source = read("js/home-discover-picks.js");
+  assert.match(source, /cleanSourceSummary/);
+  assert.match(source, /sourceLabelFor/);
+  assert.match(source, /editorialNoteFor/);
+  assert.match(source, /home-discover-picks__editorial/);
+  assert.match(source, /Boztik context/);
+  assert.match(source, /Boztik editorial note/);
+  const homepage = read("index.html");
+  const toolkit = homepage.split('<section id="downloads"')[1]?.split('<section class="home-learning"')[0] || "";
+  assert.ok(!toolkit.includes('class="hm-toolkit__highlights"'), "redundant Toolkit highlights list should be consolidated");
+});

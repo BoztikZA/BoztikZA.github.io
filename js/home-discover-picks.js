@@ -120,6 +120,7 @@
       else recency = 0.06;
     }
     var relevance = 0;
+    if (item.is_library === true) relevance += 0.22;
     if (item.offer_type === "free_to_keep") relevance += 0.14;
     if (item.editors_pick === true) relevance += 0.08;
     if (item.featured === true) relevance += 0.06;
@@ -154,9 +155,12 @@
     var used = new Set();
 
     var mix = [];
+    mix = mix.concat(takeUnused(ranked, used, function (it) { return it.is_library === true; }, 1));
     mix = mix.concat(takeUnused(ranked, used, isGaming, 1));
     mix = mix.concat(takeUnused(ranked, used, isNews, 1));
-    mix = mix.concat(takeUnused(ranked, used, isTools, 1));
+    if (mix.length < 3) {
+      mix = mix.concat(takeUnused(ranked, used, isTools, 3 - mix.length));
+    }
     if (mix.length < 3) {
       mix = mix.concat(takeUnused(ranked, used, null, 3 - mix.length));
     }
@@ -325,6 +329,56 @@
     return "View discovery";
   }
 
+  function cleanSourceSummary(item) {
+    var text = typeof item.summary === "string" ? item.summary.trim() : "";
+    if (!text) return "";
+    if (item.is_library) return text;
+    text = text
+      .replace(/^[^.]{1,80}\s+has shared an update on\s+[^.]+\.\s*/i, "")
+      .replace(/^Key detail from [^:]+:\s*/i, "")
+      .replace(/^[\d,\s]+\)\s*,?\s*/, "")
+      .replace(/\s*Read the full original report via [^.]+\.\s*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!text) return typeof item.summary === "string" ? item.summary.trim() : "";
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function sourceLabelFor(item) {
+    if (item.is_library) return "Boztik overview";
+    var pub = typeof item.publisher === "string" && item.publisher.trim() ? item.publisher.trim() : "External source";
+    if (item.offer_type === "news") return "Source summary · " + pub;
+    return "Listing summary · " + pub;
+  }
+
+  function editorialNoteFor(item) {
+    if (typeof item.perspective === "string" && item.perspective.trim()) {
+      return item.perspective.replace(/^Boztik's view:\s*/i, "").trim();
+    }
+    if (typeof item.why === "string" && item.why.trim()) {
+      return item.why.trim();
+    }
+    if (item.offer_type === "free_to_keep") {
+      return "Time-limited giveaway: claim before the offer ends to keep it in your account library. Check platform and region terms on the store page.";
+    }
+    if (item.offer_type === "free_to_play") {
+      return "Free-to-play model: free to start, with optional in-game purchases. Compare with free-to-keep offers if you want a complete game without microtransactions.";
+    }
+    if (item.offer_type === "discount") {
+      return "Temporary price reduction: confirm the final checkout price, included edition and end date at the store, as regional pricing varies.";
+    }
+    if (item.offer_type === "free_software") {
+      return "Free/open-source desktop tool: verify supported operating systems, licence terms and package format (such as Flatpak on Linux) before installing.";
+    }
+    if (item.offer_type === "freemium" || item.offer_type === "free_resource") {
+      return "Free or freemium resource: review free-tier limits, account requirements and privacy terms before relying on it for client or sensitive files.";
+    }
+    if (item.offer_type === "news") {
+      return "Third-party report surfaced for context. Open the Discover item page to inspect primary details, regional availability and dates at the original source.";
+    }
+    return "Check the Discover item page and original provider link to confirm current terms, eligibility and system requirements.";
+  }
+
   function card(item) {
     var article = el("article", "home-discover-picks__card");
     article.appendChild(imageFor(item));
@@ -337,9 +391,16 @@
     copy.appendChild(meta);
 
     copy.appendChild(el("h3", "", typeof item.title === "string" ? item.title : "Discover listing"));
-    if (typeof item.summary === "string" && item.summary.trim()) {
-      copy.appendChild(el("p", "home-discover-picks__summary", item.summary));
+    var summaryText = cleanSourceSummary(item);
+    if (summaryText) {
+      copy.appendChild(el("p", "home-discover-picks__source-label", sourceLabelFor(item)));
+      copy.appendChild(el("p", "home-discover-picks__summary", summaryText));
     }
+
+    var editorialBox = el("div", "home-discover-picks__editorial");
+    editorialBox.appendChild(el("strong", "", item.is_library ? "Boztik editorial note" : "Boztik context"));
+    editorialBox.appendChild(el("p", "", editorialNoteFor(item)));
+    copy.appendChild(editorialBox);
 
     if (item.why || item.who || item.perspective || item.next_step) {
       var insight = el("details", "home-discover-picks__insight");

@@ -57,6 +57,48 @@ export function profileImageUrls(profile) {
 const profileHref = (profile, base, source) =>
   `${base}profile.html?slug=${encodeURIComponent(profile.slug)}${source ? "&src=" + source : ""}`;
 
+/** Strip raw pasted URLs, social-channel dumps and AI boilerplate from homepage preview text without inventing copy. */
+export function cleanSpotlightText(value) {
+  if (typeof value !== "string") return "";
+  let text = value
+    .replace(/\b(?:Official\s+[A-Za-z0-9\s]+channels|Follow us on|Find us on)\s*:[\s\S]*$/i, "")
+    .replace(/\b(?:Instagram|Facebook|X|Twitter|TikTok|Pinterest|Truth Social|Discord|Twitch|YouTube|LinkedIn)\s*:\s*https?:\/\/\S+/gi, "")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/\b(?:This profile was written by|Listing submitted by|The [^.]*marketing team submitted this profile)[^.]*\./gi, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .trim();
+  return text.replace(/[,:;-\s]+$/, "").trim();
+}
+
+export function truncateSpotlightText(text, maxLength = 220) {
+  if (!text || text.length <= maxLength) return text;
+  const slice = text.slice(0, maxLength);
+  const sentenceEnd = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("! "), slice.lastIndexOf("? "));
+  if (sentenceEnd >= Math.floor(maxLength * 0.55)) {
+    return slice.slice(0, sentenceEnd + 1).trim();
+  }
+  const wordEnd = slice.lastIndexOf(" ");
+  return (wordEnd > 40 ? slice.slice(0, wordEnd) : slice).trim() + "…";
+}
+
+export function conciseSpotlightDescription(profile) {
+  const cleaned = cleanSpotlightText(profile?.description);
+  if (cleaned.length >= 24) return truncateSpotlightText(cleaned, 220);
+  const tagline = cleanSpotlightText(profile?.tagline);
+  if (tagline.length >= 12) return truncateSpotlightText(tagline, 220);
+  const category = categoryLabel(profile?.category);
+  return category ? `Reviewed ${category.toLowerCase()} profile on Boztik Spotlight.` : "Reviewed profile on Boztik Spotlight.";
+}
+
+export function conciseSpotlightBlurb(profile) {
+  const tagline = cleanSpotlightText(profile?.tagline);
+  if (tagline.length >= 10) return truncateSpotlightText(tagline, 105);
+  const desc = cleanSpotlightText(profile?.description);
+  if (desc.length >= 16) return truncateSpotlightText(desc, 105);
+  return "";
+}
+
 /**
  * The premium placement. `profileBase` is where profile.html lives relative to the page showing the card
  * ("spotlight/" on the homepage, an absolute URL in the Command Centre preview).
@@ -67,10 +109,10 @@ export function heroCardMarkup(profile, { profileBase = "spotlight/" } = {}) {
   const category = categoryLabel(profile.category) || "Spotlight profile";
   const imageUrls = profileImageUrls(profile);
   const imageUrl = imageUrls[0] || "";
-  const websiteUrl = safeWebsiteUrl(profile.website_url);
   const shareUrl = API_BASE + "/share/" + encodeURIComponent(profile.slug);
-  const socialLinks = socialLinksMarkup(profile.social_links, name, "hm-spotlight-social-link");
   const downloads = downloadButtonsMarkup(profile.download_links, { variant: "hero", profileName: name });
+  const tagline = truncateSpotlightText(cleanSpotlightText(profile.tagline), 110);
+  const description = conciseSpotlightDescription(profile);
   const image = imageUrl
     ? `<img class="is-active" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(name)} logo or profile photograph" width="640" height="420" loading="lazy" decoding="async" data-layer="0"><img alt="" width="640" height="420" loading="lazy" decoding="async" data-layer="1" aria-hidden="true">`
     : `<span class="hm-spotlight-image-fallback" role="img" aria-label="Initials for ${escapeHtml(name)}">${escapeHtml(initials(name))}</span><span class="hm-spotlight-image-note">${escapeHtml(category)}</span>`;
@@ -96,13 +138,11 @@ export function heroCardMarkup(profile, { profileBase = "spotlight/" } = {}) {
           <span class="hm-spotlight-category">${escapeHtml(category)}</span>
           <h3><a href="${escapeHtml(href)}">${escapeHtml(name)}</a></h3>
           ${legacyCountdown}
-          ${profile.tagline ? `<p class="hm-spotlight-tagline">${escapeHtml(profile.tagline)}</p>` : ""}
-          <p class="hm-spotlight-description">${escapeHtml(profile.description)}</p>
+          ${tagline ? `<p class="hm-spotlight-tagline">${escapeHtml(tagline)}</p>` : ""}
+          <p class="hm-spotlight-description">${escapeHtml(description)}</p>
           ${downloads}
-          ${socialLinks ? `<div class="hm-spotlight-socials" aria-label="Social profiles">${socialLinks}</div>` : ""}
           <div class="hm-spotlight-actions">
-            <a class="hm-spotlight-profile-link" href="${escapeHtml(href)}">See what ${escapeHtml(name)} offers <span aria-hidden="true">↗</span></a>
-            ${websiteUrl ? `<a class="hm-spotlight-website-link" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer" data-outbound>Visit ${escapeHtml(name)} <span aria-hidden="true">↗</span></a>` : ""}
+            <a class="hm-spotlight-profile-link" href="${escapeHtml(href)}">View profile &amp; links <span aria-hidden="true">↗</span></a>
             <button class="hm-spotlight-share" type="button" data-share-url="${escapeHtml(shareUrl)}" data-share-title="${escapeHtml(name)}">Share profile</button>
           </div>
           <span class="hm-spotlight-share-status" role="status" aria-live="polite"></span>
@@ -116,7 +156,7 @@ export function compactCardMarkup(profile, { profileBase = "spotlight/" } = {}) 
   const href = profileHref(profile, profileBase, "directory");
   const category = categoryLabel(profile.category);
   const imageUrl = profileImageUrls(profile)[0] || "";
-  const blurb = String(profile.tagline || "").trim();
+  const blurb = conciseSpotlightBlurb(profile);
   const thumb = imageUrl
     ? `<img src="${escapeHtml(imageUrl)}" alt="" width="72" height="72" loading="lazy" decoding="async">`
     : `<span class="hm-discover-initials" aria-hidden="true">${escapeHtml(initials(name))}</span>`;
