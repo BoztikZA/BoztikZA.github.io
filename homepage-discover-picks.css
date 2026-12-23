@@ -209,6 +209,65 @@
   -webkit-line-clamp: 3;
 }
 
+.homepage .home-discover-picks__source-label {
+  margin: 0 0 4px;
+  color: #809184;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.homepage .home-discover-picks__editorial {
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border-left: 2px solid rgba(142, 255, 61, 0.55);
+  border-radius: 0 6px 6px 0;
+  background: rgba(142, 255, 61, 0.045);
+}
+
+.homepage .home-discover-picks__editorial strong {
+  display: block;
+  margin: 0 0 3px;
+  color: #baff9a;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.homepage .home-discover-picks__editorial p {
+  margin: 0;
+  color: #cfd9d1;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.homepage .home-discover-picks__reminder {
+  margin: 0 0 12px;
+  padding: 8px 11px;
+  border-left: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0 6px 6px 0;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.homepage .home-discover-picks__reminder strong {
+  display: block;
+  margin: 0 0 3px;
+  color: #b7c4ba;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.homepage .home-discover-picks__reminder p {
+  margin: 0;
+  color: #9fad9f;
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
 .homepage .home-discover-picks__publisher {
   overflow: hidden;
   margin: 0 0 13px;

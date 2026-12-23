@@ -120,6 +120,7 @@
       else recency = 0.06;
     }
     var relevance = 0;
+    if (item.is_library === true) relevance += 0.22;
     if (item.offer_type === "free_to_keep") relevance += 0.14;
     if (item.editors_pick === true) relevance += 0.08;
     if (item.featured === true) relevance += 0.06;
@@ -154,9 +155,12 @@
     var used = new Set();
 
     var mix = [];
+    mix = mix.concat(takeUnused(ranked, used, function (it) { return it.is_library === true; }, 1));
     mix = mix.concat(takeUnused(ranked, used, isGaming, 1));
     mix = mix.concat(takeUnused(ranked, used, isNews, 1));
-    mix = mix.concat(takeUnused(ranked, used, isTools, 1));
+    if (mix.length < 3) {
+      mix = mix.concat(takeUnused(ranked, used, isTools, 3 - mix.length));
+    }
     if (mix.length < 3) {
       mix = mix.concat(takeUnused(ranked, used, null, 3 - mix.length));
     }
@@ -325,6 +329,65 @@
     return "View discovery";
   }
 
+  function cleanSourceSummary(item) {
+    var text = typeof item.summary === "string" ? item.summary.trim() : "";
+    if (!text) return "";
+    if (item.is_library) return text;
+    text = text
+      .replace(/^[^.]{1,80}\s+has shared an update on\s+[^.]+\.\s*/i, "")
+      .replace(/^Key detail from [^:]+:\s*/i, "")
+      .replace(/^[\d,\s]+\)\s*,?\s*/, "")
+      .replace(/\s*Read the full original report via [^.]+\.\s*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!text) return typeof item.summary === "string" ? item.summary.trim() : "";
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function sourceLabelFor(item) {
+    if (item.is_library) return "Boztik overview";
+    var pub = typeof item.publisher === "string" && item.publisher.trim() ? item.publisher.trim() : "External source";
+    if (item.offer_type === "news") return "Source summary · " + pub;
+    return "Listing summary · " + pub;
+  }
+
+  function hasEditorialCommentary(item) {
+    return (typeof item.perspective === "string" && Boolean(item.perspective.trim())) ||
+      (typeof item.why === "string" && Boolean(item.why.trim()));
+  }
+
+  function editorialNoteFor(item) {
+    if (typeof item.perspective === "string" && item.perspective.trim()) {
+      return item.perspective.replace(/^Boztik's view:\s*/i, "").trim();
+    }
+    if (typeof item.why === "string" && item.why.trim()) {
+      return item.why.trim();
+    }
+    return "";
+  }
+
+  function verificationNoteFor(item) {
+    if (item.offer_type === "free_to_keep") {
+      return "Check the store listing for offer end time, platform, region and account terms before claiming.";
+    }
+    if (item.offer_type === "free_to_play") {
+      return "Listed as free-to-play. Check the store page for platform requirements, account terms and any optional purchases.";
+    }
+    if (item.offer_type === "discount") {
+      return "Check the store page for the current price, included edition, regional availability and offer end date.";
+    }
+    if (item.offer_type === "free_software") {
+      return "Check the official listing for supported operating systems, licence terms and distribution format before installing.";
+    }
+    if (item.offer_type === "freemium" || item.offer_type === "free_resource") {
+      return "Check the provider's site for free-tier scope, account requirements and privacy terms.";
+    }
+    if (item.offer_type === "news") {
+      return "Third-party report. Open the Discover item page to read the source link and verify primary details.";
+    }
+    return "Open the Discover item page and original source link to confirm current terms and requirements.";
+  }
+
   function card(item) {
     var article = el("article", "home-discover-picks__card");
     article.appendChild(imageFor(item));
@@ -337,8 +400,22 @@
     copy.appendChild(meta);
 
     copy.appendChild(el("h3", "", typeof item.title === "string" ? item.title : "Discover listing"));
-    if (typeof item.summary === "string" && item.summary.trim()) {
-      copy.appendChild(el("p", "home-discover-picks__summary", item.summary));
+    var summaryText = cleanSourceSummary(item);
+    if (summaryText) {
+      copy.appendChild(el("p", "home-discover-picks__source-label", sourceLabelFor(item)));
+      copy.appendChild(el("p", "home-discover-picks__summary", summaryText));
+    }
+
+    if (hasEditorialCommentary(item)) {
+      var editorialBox = el("div", "home-discover-picks__editorial");
+      editorialBox.appendChild(el("strong", "", "Boztik editorial note"));
+      editorialBox.appendChild(el("p", "", editorialNoteFor(item)));
+      copy.appendChild(editorialBox);
+    } else {
+      var reminderBox = el("div", "home-discover-picks__reminder");
+      reminderBox.appendChild(el("strong", "", "Source & terms check"));
+      reminderBox.appendChild(el("p", "", verificationNoteFor(item)));
+      copy.appendChild(reminderBox);
     }
 
     if (item.why || item.who || item.perspective || item.next_step) {

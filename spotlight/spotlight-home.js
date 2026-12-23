@@ -1,5 +1,5 @@
 import {
-  API_BASE as API, heroCardMarkup, discoverSectionMarkup, profileImageUrls, initials,
+  API_BASE as API, heroCardMarkup, discoverSectionMarkup, profileImageUrls, initials, cleanSpotlightText,
 } from "./home-cards.js";
 
 /**
@@ -15,6 +15,25 @@ import {
   let countdownInterval = null;
   let galleryIntervals = [];
   const DISCOVER_LIMIT = 50;
+  const HOMEPAGE_PREVIEW_LIMIT = 6;
+
+  function selectHomepagePreview(profiles, nowSeconds) {
+    return profiles
+      .map((profile, index) => {
+        const descLen = cleanSpotlightText(profile.description).length;
+        const tagLen = cleanSpotlightText(profile.tagline).length;
+        let score = 0;
+        if (profile.featured === true && (!profile.featured_until || Number(profile.featured_until) > nowSeconds)) score += 4;
+        if (descLen >= 80) score += 4;
+        else if (descLen >= 36) score += 2;
+        if (tagLen >= 12) score += 2;
+        if (profileImageUrls(profile).length > 0) score += 1;
+        return { profile, score, index };
+      })
+      .sort((a, b) => (b.score - a.score) || (a.index - b.index))
+      .slice(0, HOMEPAGE_PREVIEW_LIMIT)
+      .map(entry => entry.profile);
+  }
 
   // A signed-in administrator previewing the homepage is identified so the Worker does not count the impression.
   function adminHeaders() {
@@ -274,7 +293,8 @@ import {
 
       // The server owns the 24-hour rotation schedule. Do not rotate on a visitor-side timer:
       // that would make the featured profile change every few seconds and bypass Command Centre choices.
-      renderProfiles(featured, valid.filter(profile => profile !== featured), featured.featured ? "rotation" : "manual");
+      const previewProfiles = selectHomepagePreview(valid.filter(profile => profile !== featured), nowSeconds);
+      renderProfiles(featured, previewProfiles, featured.featured ? "rotation" : "manual");
     } catch (error) {
       console.error("[spotlight-home] Unable to load published profiles.", error);
       showUnavailableState();
