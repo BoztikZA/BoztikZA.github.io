@@ -84,7 +84,7 @@ await test("feedback UI copy, accessibility attributes, consent defaults and non
   assert.match(feedbackSrc, /Submit My Feedback/);
   assert.match(feedbackSrc, /Skip for now – Continue to Certificate/);
   assert.match(feedbackSrc, /Leave Course Feedback/);
-  assert.match(feedbackSrc, /I give Boztik permission to publish my written feedback as a student testimonial\./);
+  assert.match(feedbackSrc, /I give Boztik permission to publish my written feedback as a student testimonial in the Boztik Learning Hub, including its public 'What learners are saying' section\./);
 
   // Accessibility & keyboard controls
   assert.match(feedbackSrc, /role:\s*"radiogroup"/);

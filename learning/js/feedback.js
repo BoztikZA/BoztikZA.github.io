@@ -227,8 +227,8 @@ export async function renderPostCompletionFeedback(slot, { courseSlug, onContinu
       h("label", { class: "lh-check lh-feedback__consent" },
         consentCheckbox,
         h("span", {},
-          h("strong", { text: "I give Boztik permission to publish my written feedback as a student testimonial." }),
-          " Public testimonials may be displayed on Boztik after moderation without exposing private student information.")),
+          h("strong", { text: "I give Boztik permission to publish my written feedback as a student testimonial in the Boztik Learning Hub, including its public 'What learners are saying' section." }),
+          " My testimonial will only be published after moderation.")),
       err,
       h("div", { class: "lh-btnrow", style: "margin-top:16px" }, submitBtn, skipBtn));
 

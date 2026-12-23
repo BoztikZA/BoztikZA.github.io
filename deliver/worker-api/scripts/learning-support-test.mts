@@ -28,10 +28,10 @@ await test("destination is the confirmed PayPal.Me address, never paypal.me/bozt
   }
 });
 
-await test("preset tiers are $2 / $5 / $10 / $20 and each builds the exact amount-specific URL", () => {
-  assert.deepEqual(SUPPORT_TIERS.map((t: any) => t.cents), [200, 500, 1000, 2000]);
+await test("preset tiers are $5 / $10 / $15 / $20 and each builds the exact amount-specific URL", () => {
+  assert.deepEqual(SUPPORT_TIERS.map((t: any) => t.cents), [500, 1000, 1500, 2000]);
   assert.deepEqual(SUPPORT_TIERS.map((t: any) => t.label), ["Small contribution", "Supporter", "Learning advocate", "Generous supporter"]);
-  assert.deepEqual(SUPPORT_TIERS.map((t: any) => buildPayPalMeUrl(t.cents)), [`${CONFIRMED}/2USD`, `${CONFIRMED}/5USD`, `${CONFIRMED}/10USD`, `${CONFIRMED}/20USD`]);
+  assert.deepEqual(SUPPORT_TIERS.map((t: any) => buildPayPalMeUrl(t.cents)), [`${CONFIRMED}/5USD`, `${CONFIRMED}/10USD`, `${CONFIRMED}/15USD`, `${CONFIRMED}/20USD`]);
   assert.ok(SUPPORT_TIERS.every((t: any) => t.cents >= REDIRECT_LIMITS.minCents && t.cents <= REDIRECT_LIMITS.maxCents));
 });
 
