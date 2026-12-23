@@ -1583,7 +1583,7 @@
               "caption": "Budget baseline for the Records Office relocation",
               "headers": [
                 "Cost line",
-                "Amount (R)"
+                "Amount (CU)"
               ],
               "rows": [
                 [
@@ -2145,7 +2145,7 @@
               "type": "callout",
               "tone": "example",
               "title": "Tool choices for the Records Office relocation",
-              "text": "Schedule and budget: one spreadsheet with a tab per document, kept on the organisation's shared drive. Task board: a Kanban board in the planning tool the organisationity already licenses. Decisions and approvals: email. Day-of coordination on move days: a WhatsApp group with named participants, with a rule that anything agreed there is summarised by email the same day."
+              "text": "Schedule and budget: one spreadsheet with a tab per document, kept on the organisation's shared drive. Task board: a Kanban board in the planning tool the organisation already licenses. Decisions and approvals: email. Day-of coordination on move days: a WhatsApp group with named participants, with a rule that anything agreed there is summarised by email the same day."
             },
             {
               "type": "callout",
@@ -2621,13 +2621,13 @@
             {
               "type": "code",
               "label": "Template: one-page progress report",
-              "text": "PROGRESS REPORT   Project:                  Period ending:         Prepared by:\nOverall status: GREEN / AMBER / RED  - one sentence why\nCompleted this period:\n-\nPlanned next period:\n-\nMilestones:   No.  Milestone   Baseline date   Forecast date   Status\nBudget (R):   Approved ___  Spent ___  Forecast at completion ___  Contingency left ___\nTop risks and issues (with action and owner):\n-\nDecisions or support needed (what, from whom, by when):\n-\nChanges approved this period (change log refs):"
+              "text": "PROGRESS REPORT   Project:                  Period ending:         Prepared by:\nOverall status: GREEN / AMBER / RED  - one sentence why\nCompleted this period:\n-\nPlanned next period:\n-\nMilestones:   No.  Milestone   Baseline date   Forecast date   Status\nBudget (CU):   Approved ___  Spent ___  Forecast at completion ___  Contingency left ___\nTop risks and issues (with action and owner):\n-\nDecisions or support needed (what, from whom, by when):\n-\nChanges approved this period (change log refs):"
             },
             {
               "type": "callout",
               "tone": "example",
               "title": "An Amber report that earns its rating",
-              "text": "Overall status: AMBER. A component shortage put the shelving delivery at risk. The sponsor approved CU 22,000 for air freight of the missing part, so installation should still start on day 21, the date set when the ramp change was approved. Reopening stays on day 41, with 3 of the 5 buffer days already used by that change. Decision needed: none now. If the freight misses day 21, the PM will ask the sponsor on day 22 to approve overtime for the installers."
+              "text": "Overall status: AMBER. A component shortage put the shelving delivery at risk. The sponsor approved CU 22,000 for air freight of the missing part, so installation should still start on day 21, the date set when the ramp change was approved. The six-day shelving installation is now forecast for days 21–27, network and access-control work for days 27–32, and the move and verification sequence for days 32–39. These forecast dates replace the original baseline dates for those milestones; the baseline remains unchanged for comparison. The five-day project buffer absorbs the three-day shift, leaving two days, so reopening remains forecast for day 41. Decision needed: none now. If the freight misses day 21, the PM will ask the sponsor on day 22 to approve overtime for the installers."
             },
             {
               "type": "h",
