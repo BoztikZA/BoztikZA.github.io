@@ -144,7 +144,7 @@ for (const slug of slugs) {
       assert.ok(course.modules.slice(0, 8).every((module: any) => !/\band\b.*\band\b/i.test(module.summary)), "the first eight module summaries must not contain stacked conjunctions");
       assert.ok(project.deliverables.some((item: string) => /menu design.*print.*phone-readable digital/i.test(item)), "the deliverables must include a print menu and phone-readable version");
       assert.ok(project.deliverables.some((item: string) => /research board.*source links or credits.*licence or permission/i.test(item)), "the research deliverable must require traceable sources and rights status");
-      assert.match(course.estimatedHours, /5 hours 44 minutes of lessons.*practice and the final project/i, "the time estimate must distinguish lesson time from practice and project work");
+      assert.match(course.description, /8–10 hours in total.*5 hours 44 minutes.*practice and the final project/i, "the course description must explain how lesson time fits within the total study estimate");
       const formativeKinds = course.modules.flatMap((module: any) => module.lessons.flatMap((lesson: any) => lesson.blocks.filter((block: any) => block.type === "check").map((block: any) => block.kind)));
       assert.ok(formativeKinds.includes("multi") && formativeKinds.includes("truefalse"), "formative practice must include more than single-answer checks");
       assert.match(project.criterionEvidence[0], /final visual system.*message.*audience needs.*hierarchy/i, "communication evidence must inspect the final design against its message and audience");
