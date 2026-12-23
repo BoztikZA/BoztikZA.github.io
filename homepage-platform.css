@@ -91,9 +91,9 @@ html { scroll-behavior:smooth; }
 
 /* Flagship product. */
 .homepage .home-toolkit { border-block:1px solid rgba(142,255,61,.12); background:linear-gradient(115deg,#0b120d,#0e1811 55%,#09100b); }
-.homepage .hm-toolkit__grid { grid-template-columns:minmax(250px,.78fr) minmax(0,1.22fr); gap:clamp(34px,6vw,82px); }
-.homepage .hm-toolkit__shot { width:100%; max-width:440px; border-color:rgba(142,255,61,.28); border-radius:14px; box-shadow:0 28px 65px rgba(0,0,0,.35); }
-.homepage .hm-toolkit__shot img { aspect-ratio:11/7; object-fit:contain; }
+.homepage .hm-toolkit__grid { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); align-items:center; gap:clamp(32px,5vw,68px); }
+.homepage .hm-toolkit__shot { width:100%; max-width:680px; border-color:rgba(142,255,61,.28); border-radius:14px; box-shadow:0 24px 56px rgba(0,0,0,.35); }
+.homepage .hm-toolkit__shot img { width:100%; height:auto; aspect-ratio:1400/560; object-fit:contain; }
 .homepage .hm-toolkit__eyebrow { color:#b6ff8d; font-size:.67rem; font-weight:850; letter-spacing:.17em; }
 .homepage .hm-toolkit__copy h2 { max-width:720px; margin:10px 0 12px; color:var(--platform-text); font:800 clamp(2rem,3.8vw,3.1rem)/1.05 "Plus Jakarta Sans",Inter,sans-serif; letter-spacing:-.055em; }
 .homepage .hm-toolkit__copy p { max-width:65ch; font-size:.96rem; line-height:1.75; }
@@ -156,7 +156,8 @@ html { scroll-behavior:smooth; }
   .homepage .home-hero .hm-hero__grid { grid-template-columns:minmax(0,1fr); }
   .homepage .home-hero .hm-hero__copy { max-width:760px; }
   .homepage .home-hero-art { max-width:760px; }
-  .homepage .home-learning__grid,.homepage .home-services__grid { grid-template-columns:minmax(0,1fr); }
+  .homepage .home-learning__grid,.homepage .home-services__grid,.homepage .hm-toolkit__grid { grid-template-columns:minmax(0,1fr); }
+  .homepage .hm-toolkit__shot { width:100%; max-width:720px; justify-self:start; }
   .homepage .home-learning__copy { max-width:720px; }
   .homepage .home-learning__courses { max-width:780px; }
   .homepage .home-services__visual { max-width:720px; width:100%; }
@@ -165,7 +166,7 @@ html { scroll-behavior:smooth; }
   .homepage .home-section-heading--split { align-items:flex-start; flex-direction:column; }
   .homepage .home-discover-grid { grid-template-columns:minmax(0,1fr); }
   .homepage .hm-toolkit__grid { grid-template-columns:minmax(0,1fr); }
-  .homepage .hm-toolkit__shot { max-width:520px; }
+  .homepage .hm-toolkit__shot { width:100%; max-width:100%; }
   .homepage .hm-spotlight-promo__benefits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
   .homepage .hm-spotlight-promo__benefits li { min-width:0; }
 }
