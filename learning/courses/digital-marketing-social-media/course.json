@@ -2223,7 +2223,7 @@
             },
             {
               "type": "p",
-              "text": "ROAS uses revenue, not profit. If ingredients, packaging, delivery and Maya's time take 40 percent of the price, contribution after those variable costs on CU 7,800 is 60 percent, or CU 4,680. Subtract 2,400 CU of ad spend and CU 2,280 remains before fixed overheads, payment fees, refunds, taxes and other operating costs; it is not net profit. A ROAS that looks healthy can still lose money when margins are thin, and a lower ROAS can be acceptable when customers reorder. Always pair a return metric with your real margin."
+              "text": "ROAS measures revenue, not profit. If ingredients, packaging, delivery and Maya's time use 40 percent of sales, contribution on CU 7,800 is CU 4,680. After CU 2,400 ad spend, CU 2,280 remains before fixed overheads, fees, refunds, taxes and other costs; it is not net profit. A healthy ROAS can still lose money at thin margins. Pair return metrics with actual margins and repeat-purchase value."
             },
             {
               "type": "h",
