@@ -13,9 +13,9 @@ export const PAYPAL_ME_BASE = `https://paypal.me/${PAYPAL_ME_USER}`;
 export const REDIRECT_LIMITS = Object.freeze({ minCents: 100, maxCents: 50_000 });
 
 export const SUPPORT_TIERS = Object.freeze([
-  Object.freeze({ cents: 200, label: "Small contribution" }),
-  Object.freeze({ cents: 500, label: "Supporter" }),
-  Object.freeze({ cents: 1000, label: "Learning advocate" }),
+  Object.freeze({ cents: 500, label: "Small contribution" }),
+  Object.freeze({ cents: 1000, label: "Supporter" }),
+  Object.freeze({ cents: 1500, label: "Learning advocate" }),
   Object.freeze({ cents: 2000, label: "Generous supporter" }),
 ]);
 

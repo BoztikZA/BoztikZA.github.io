@@ -80,12 +80,13 @@ export async function createContribution(env: Env, learner: Learner | null, body
   const id = newRowId();
   const origin = siteOrigin(env);
   const token = await accessToken(env, cfg);
+  const invoiceRef = `BZL-LEARN-${id.toUpperCase()}`;
   const res = await paypalFetch(`${cfg.base}/v2/checkout/orders`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `bzl-create-${id}` },
     body: JSON.stringify({
       intent: "CAPTURE",
-      purchase_units: [{ custom_id: id, description: "Boztik Learning — voluntary contribution", amount: { currency_code: "USD", value: centsToValue(amount) } }],
+      purchase_units: [{ custom_id: id, invoice_id: invoiceRef, description: "Boztik Learning — voluntary contribution", amount: { currency_code: "USD", value: centsToValue(amount) } }],
       payment_source: {
         paypal: {
           experience_context: {

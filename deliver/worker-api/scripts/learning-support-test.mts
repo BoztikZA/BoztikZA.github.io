@@ -28,10 +28,10 @@ await test("destination is the confirmed PayPal.Me address, never paypal.me/bozt
   }
 });
 
-await test("preset tiers are $2 / $5 / $10 / $20 and each builds the exact amount-specific URL", () => {
-  assert.deepEqual(SUPPORT_TIERS.map((t: any) => t.cents), [200, 500, 1000, 2000]);
+await test("preset tiers are $5 / $10 / $15 / $20 and each builds the exact amount-specific URL", () => {
+  assert.deepEqual(SUPPORT_TIERS.map((t: any) => t.cents), [500, 1000, 1500, 2000]);
   assert.deepEqual(SUPPORT_TIERS.map((t: any) => t.label), ["Small contribution", "Supporter", "Learning advocate", "Generous supporter"]);
-  assert.deepEqual(SUPPORT_TIERS.map((t: any) => buildPayPalMeUrl(t.cents)), [`${CONFIRMED}/2USD`, `${CONFIRMED}/5USD`, `${CONFIRMED}/10USD`, `${CONFIRMED}/20USD`]);
+  assert.deepEqual(SUPPORT_TIERS.map((t: any) => buildPayPalMeUrl(t.cents)), [`${CONFIRMED}/5USD`, `${CONFIRMED}/10USD`, `${CONFIRMED}/15USD`, `${CONFIRMED}/20USD`]);
   assert.ok(SUPPORT_TIERS.every((t: any) => t.cents >= REDIRECT_LIMITS.minCents && t.cents <= REDIRECT_LIMITS.maxCents));
 });
 
@@ -152,7 +152,7 @@ await test("certificate and result flow do not depend on the support panel", () 
 
 await test("panel copy states it is optional, free and non-gating; offers 'Maybe later'; no secrets in the browser", () => {
   const exam = read("learning/js/exam.js");
-  for (const needle of ["Help keep learning open to everyone.", "Maybe later", "All courses, assessments and certificates remain free", "entirely optional", "cannot see whether it was completed"]) {
+  for (const needle of ["Support free learning", "Maybe later", "All courses, assessments and certificates remain free", "entirely optional", "cannot see whether it was completed"]) {
     assert.ok(exam.includes(needle), needle);
   }
   const files = ["learning/js/exam.js", "learning/js/support.js", "learning/js/config.js", "learning/js/core.js"].map(read).join("\n");

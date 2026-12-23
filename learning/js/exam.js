@@ -1,6 +1,7 @@
 // Assessment, result, certificate claim and the optional contribution screen.
 // Questions arrive from the server for ONE in-progress attempt. Marking happens on the server; the browser never holds an answer key.
 import { api, session, h, $, clear, inline, loadCourse, toast, copyText, fmtDate, catalogue, courseCard } from "./core.js";
+import { renderPostCompletionFeedback } from "./feedback.js";
 import { REDIRECT_LIMITS, SUPPORT_TIERS, buildPayPalMeUrl, dismissKey, formatUsd, isBoztikPayPalMeUrl, parseAmount } from "./support.js";
 
 const app = $("#app");
@@ -215,7 +216,17 @@ function result(r) {
       weak.length ? h("ul", { class: "lh-outcomes", style: "grid-template-columns:1fr" }, weak.map(([id]) => h("li", {}, "Review ", h("a", { href: `/learning/learn/?c=${slug}&l=${course.modules.find((m) => m.id === id).lessons[0].id}`, text: modName(id) })))) : h("p", { class: "lh-muted", text: "Your module scores are fairly even — a steady pass over the lessons will help." }),
       h("div", { class: "lh-btnrow", style: "margin-top:16px" }, h("a", { class: "lh-btn lh-btn--primary", href: `/learning/learn/?c=${slug}`, text: "Review the lessons" }), h("button", { class: "lh-btn", type: "button", text: "Retake the assessment", onclick: () => { history.replaceState(null, "", `?c=${slug}`); intro(); } }))));
   } else {
-    const claim = h("div", { id: "claim" }); box.append(claim); renderClaim(claim, r);
+    const feedbackSlot = h("div", { id: "feedback-slot" });
+    const claim = h("div", { id: "claim" });
+    box.append(feedbackSlot, claim);
+    renderClaim(claim, r);
+    renderPostCompletionFeedback(feedbackSlot, {
+      courseSlug: r.courseSlug || course?.slug || slug,
+      onContinueToCertificate: () => {
+        claim.scrollIntoView({ behavior: "smooth", block: "start" });
+        claim.querySelector("h2, input, button")?.focus?.({ preventScroll: true });
+      },
+    });
   }
   app.append(box);
 }
@@ -375,7 +386,7 @@ async function contribution(parent, courseSlug) {
     api("GET", "config", undefined, { auth: false }).then((cfg) => { feedbackInvite.hidden = cfg.feedbackEnabled !== true; }).catch(() => {});
     clear(box).append(
       h("span", { class: "lh-eyebrow", text: "Optional · Always free" }),
-      h("h2", { id: "contrib-title", tabindex: "-1", style: "font-size:clamp(1.35rem,3vw,1.8rem);margin:9px 0 10px", text: "Help keep learning open to everyone." }),
+      h("h2", { id: "contrib-title", tabindex: "-1", style: "font-size:clamp(1.35rem,3vw,1.8rem);margin:9px 0 10px", text: "Support free learning" }),
       h("p", { class: "lh-contrib__lead", text: "You’ve completed your course! If you found the learning experience valuable, you can optionally support Boztik’s continued development. Your contribution helps maintain the platform, develop new courses and keep educational resources accessible to everyone." }),
       h("ul", { class: "lh-contrib__uses", "aria-label": "What contributions help fund" },
         h("li", { class: "lh-contrib__use" }, h("strong", { text: "Hosting & infrastructure" }), h("span", { text: "Keeping lessons, progress and certificates online." })),
