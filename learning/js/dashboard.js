@@ -53,7 +53,7 @@ function reviewsSection(passedCourses, all, reviewByCourse, certificates) {
   const cards = passedCourses.map((progress) => {
     const course = all.find((x) => x.slug === progress.courseSlug);
     const existing = reviewByCourse.get(progress.courseSlug);
-    if (existing && !["rejected", "withdrawn"].includes(existing.status) && !(existing.status === "private" && !existing.publish_consent && !existing.achievement_consent)) {
+    if (existing && !["rejected", "withdrawn"].includes(existing.status)) {
       const statusText = existing.status === "approved" ? "Approved and published" :
         existing.status === "rejected" ? "Reviewed by Boztik" :
         existing.status === "withdrawn" ? "Publication withdrawn" :
@@ -96,7 +96,7 @@ function reviewsSection(passedCourses, all, reviewByCourse, certificates) {
       ...[
         ["rating", "Overall experience"], ["courseQuality", "Course quality"], ["learningExperience", "Learning experience"], ["practicalUsefulness", "Practical usefulness"]
       ].map(([name, label]) => h("div", { class: "lh-field" }, h("label", { for: `review-${name}-${progress.courseSlug}`, text: label }), h("select", { id: `review-${name}-${progress.courseSlug}`, name, required: true }, [5,4,3,2,1].map((v) => h("option", { value: v, selected: v === 5, text: `${v} — ${["","Poor","Fair","Good","Very good","Excellent"][v]}` }))))),
-      h("div", { class: "lh-field" }, h("label", { for: `review-text-${progress.courseSlug}`, text: "What worked well, and what could be improved?" }), h("textarea", { id: `review-text-${progress.courseSlug}`, name: "text", rows: 4, minlength: 40, maxlength: 1800, required: true, placeholder: "Share specific details that could help another learner decide whether this course is right for them." })),
+      h("div", { class: "lh-field" }, h("label", { for: `review-text-${progress.courseSlug}`, text: "What did you enjoy about this course? What did you learn? What could we improve? (Optional)" }), h("textarea", { id: `review-text-${progress.courseSlug}`, name: "text", rows: 4, maxlength: 1800, placeholder: "Share specific details that could help another learner decide whether this course is right for them." })),
       h("div", { class: "lh-field" }, h("label", { for: `review-display-${progress.courseSlug}`, text: "How should your name appear if your review is published?" }), h("select", { id: `review-display-${progress.courseSlug}`, name: "displayMode" },
         h("option", { value: "anonymous", text: "No name — Boztik learner" }), h("option", { value: "first_name", text: "First name only" }), h("option", { value: "display_name", text: "Use a display name" }))),
       h("div", { class: "lh-field", id: `review-display-name-wrap-${progress.courseSlug}`, hidden: true }, h("label", { for: `review-display-name-${progress.courseSlug}`, text: "Display name" }), h("input", { id: `review-display-name-${progress.courseSlug}`, name: "displayName", maxlength: 40, placeholder: "Your chosen display name" })),

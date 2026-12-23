@@ -1005,5 +1005,55 @@ await test("private learner feedback cannot be approved for public display", asy
   assert.equal((await call("GET", "/api/learning/reviews")).data.count, 0);
 });
 
+await test("post-completion rating-only feedback, validation, duplicate protection and certificate independence", async () => {
+  // 1-star rating-only submission with whitespace text and publishConsent: true stays private and non-public
+  const oneStar = await passCourse(AI);
+  const res1 = await call("POST", "/api/learning/reviews", {
+    token: oneStar.l.token,
+    body: { courseSlug: AI, rating: 1, text: "   \n\t  ", publishConsent: true },
+  });
+  assert.equal(res1.status, 201, JSON.stringify(res1.data));
+  assert.equal(res1.data.status, "private");
+  assert.equal(res1.data.publishConsent, false);
+  assert.equal((await call("GET", "/api/learning/reviews")).data.count, 0, "rating-only submission must not appear publicly");
+
+  // Duplicate submission is rejected with 409
+  const dup = await call("POST", "/api/learning/reviews", {
+    token: oneStar.l.token,
+    body: { courseSlug: AI, rating: 5, text: "Trying to submit twice." },
+  });
+  assert.equal(dup.status, 409);
+
+  // 5-star rating-only submission without text succeeds; certificate can be claimed & downloaded without submitting feedback first
+  const fiveStar = await passCourse(AI);
+  const cert = await call("POST", `/api/learning/attempts/${fiveStar.id}/certificate`, {
+    token: fiveStar.l.token,
+    body: { name: "Certificate First", publicDetails: false },
+  });
+  assert.equal(cert.status, 201, "certificate must be issued without prior feedback");
+  const pdf = await call("GET", `/api/learning/certificates/${cert.data.certificate.certificateId}/pdf`, { token: fiveStar.l.token });
+  assert.equal(pdf.status, 200, "certificate PDF must download without feedback");
+
+  // Invalid ratings and excessively long text are rejected server-side
+  assert.equal((await call("POST", "/api/learning/reviews", { token: fiveStar.l.token, body: { courseSlug: AI, rating: 0 } })).status, 400);
+  assert.equal((await call("POST", "/api/learning/reviews", { token: fiveStar.l.token, body: { courseSlug: AI, rating: 6 } })).status, 400);
+  assert.equal((await call("POST", "/api/learning/reviews", { token: fiveStar.l.token, body: { courseSlug: AI, rating: 4, text: "x".repeat(1801) } })).status, 400);
+
+  // Valid 5-star rating-only submission succeeds
+  const res5 = await call("POST", "/api/learning/reviews", {
+    token: fiveStar.l.token,
+    body: { courseSlug: AI, rating: 5 },
+  });
+  assert.equal(res5.status, 201);
+  assert.equal(res5.data.status, "private");
+  const mine5 = await call("GET", "/api/learning/reviews/mine", { token: fiveStar.l.token });
+  assert.equal(mine5.data.reviews.length, 1);
+  assert.equal(mine5.data.reviews[0].overall_rating, 5);
+
+  // Unauthenticated / non-admin requests cannot access private feedback
+  assert.equal((await call("GET", "/api/admin/learning/reviews?status=private")).status, 401);
+  assert.equal((await call("GET", "/api/admin/learning/reviews?status=private", { token: fiveStar.l.token })).status, 401);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

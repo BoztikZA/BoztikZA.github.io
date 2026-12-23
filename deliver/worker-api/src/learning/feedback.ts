@@ -27,10 +27,10 @@ export async function publicReviews(request: Request, env: Env): Promise<Respons
         `SELECT r.course_slug, r.overall_rating, r.course_quality_rating, r.learning_experience_rating,
                 r.practical_usefulness_rating, r.review_text, r.display_mode, r.display_name, r.created_at
            FROM learning_reviews r
-          WHERE r.status = 'approved' AND r.publish_consent = 1 AND (?1 = '' OR r.course_slug = ?1)
+          WHERE r.status = 'approved' AND r.publish_consent = 1 AND TRIM(r.review_text) <> '' AND (?1 = '' OR r.course_slug = ?1)
           ORDER BY r.created_at DESC LIMIT 30`,
       ).bind(slug).all<Record<string, unknown>>(),
-      env.DB.prepare("SELECT COUNT(*) AS count, ROUND(AVG(overall_rating), 1) AS average FROM learning_reviews WHERE status = 'approved' AND publish_consent = 1 AND (?1 = '' OR course_slug = ?1)").bind(slug).first<{ count: number; average: number | null }>(),
+      env.DB.prepare("SELECT COUNT(*) AS count, ROUND(AVG(overall_rating), 1) AS average FROM learning_reviews WHERE status = 'approved' AND publish_consent = 1 AND TRIM(review_text) <> '' AND (?1 = '' OR course_slug = ?1)").bind(slug).first<{ count: number; average: number | null }>(),
     ]);
     const reviews = (rows.results ?? []).map((r) => ({
       courseSlug: r.course_slug,
@@ -72,7 +72,7 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
     const method = request.method;
     if (a !== "reviews") return error("Not found", 404);
     if (b === "mine" && method === "GET") {
-      const rows = await env.DB.prepare("SELECT id, course_slug, status, publish_consent, achievement_consent, created_at FROM learning_reviews WHERE learner_id = ? ORDER BY created_at DESC")
+      const rows = await env.DB.prepare("SELECT id, course_slug, overall_rating, status, publish_consent, achievement_consent, created_at FROM learning_reviews WHERE learner_id = ? ORDER BY created_at DESC")
         .bind(learner.id).all();
       return json({ ok: true, feedbackEnabled: true, reviews: (rows.results ?? []).map((r: any) => ({ ...r, course_title: getCourse(r.course_slug).title })) });
     }
@@ -84,21 +84,24 @@ export async function handleLearnerFeedback(request: Request, path: string, env:
       const passed = await env.DB.prepare("SELECT completed_at FROM learning_enrolments WHERE learner_id = ? AND course_slug = ?")
         .bind(learner.id, course.slug).first<{ completed_at: number | null }>();
       if (!passed?.completed_at) throw new HttpError(403, "course_not_completed", "You can review a course after passing its assessment.");
-      const overall = rating(body.rating, "Choose an overall rating from 1 to 5 stars.");
-      const quality = rating(body.courseQuality, "Rate the course quality from 1 to 5.");
-      const experience = rating(body.learningExperience, "Rate the learning experience from 1 to 5.");
-      const usefulness = rating(body.practicalUsefulness, "Rate practical usefulness from 1 to 5.");
-      const reviewText = cleanText(body.text, 40, 1800, "Please write at least 40 characters (maximum 1,800).");
+      const overall = rating(body.rating, "Choose a rating from 1 to 5 stars.");
+      const quality = body.courseQuality == null ? overall : rating(body.courseQuality, "Rate the course quality from 1 to 5.");
+      const experience = body.learningExperience == null ? overall : rating(body.learningExperience, "Rate the learning experience from 1 to 5.");
+      const usefulness = body.practicalUsefulness == null ? overall : rating(body.practicalUsefulness, "Rate practical usefulness from 1 to 5.");
+      const reviewText = body.text == null || body.text === ""
+        ? ""
+        : cleanText(body.text, 0, 1800, "Written feedback must be 1,800 characters or fewer.");
       const requestedDisplayMode = typeof body.displayMode === "string" ? body.displayMode : "";
       const displayMode: "anonymous" | "first_name" | "display_name" = ["anonymous", "first_name", "display_name"].includes(requestedDisplayMode) ? requestedDisplayMode as "anonymous" | "first_name" | "display_name" : "anonymous";
       const firstName = (learner.name || "Boztik learner").trim().split(/\s+/)[0] || "Boztik learner";
       const displayName = displayMode === "first_name" ? firstName.slice(0, 40)
         : displayMode === "display_name" ? cleanText(body.displayName, 2, 40, "Enter a display name between 2 and 40 characters.") : null;
-      const publishConsent = body.publishConsent === true ? 1 : 0;
+      // Only written testimonials can be queued for public display; rating-only submissions stay private.
+      const publishConsent = body.publishConsent === true && reviewText.length > 0 ? 1 : 0;
       const achievementConsent = body.achievementConsent === true ? 1 : 0;
       const id = newRowId(), now = nowSec();
       const existing = await env.DB.prepare("SELECT id, status, publish_consent, achievement_consent FROM learning_reviews WHERE learner_id = ? AND course_slug = ?").bind(learner.id, course.slug).first<{ id: string; status: string; publish_consent: number; achievement_consent: number }>();
-      if (existing && !["rejected", "withdrawn"].includes(existing.status) && !(existing.status === "private" && !existing.publish_consent && !existing.achievement_consent)) throw new HttpError(409, "review_exists", "You have already submitted feedback for this course. You can withdraw publication permission from your dashboard.");
+      if (existing && !["rejected", "withdrawn"].includes(existing.status)) throw new HttpError(409, "review_exists", "You have already submitted feedback for this course.");
       if (existing) {
         await env.DB.prepare(
           `UPDATE learning_reviews SET overall_rating = ?, course_quality_rating = ?, learning_experience_rating = ?,

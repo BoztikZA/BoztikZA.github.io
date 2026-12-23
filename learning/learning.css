@@ -336,3 +336,24 @@
 #course-idea-form .lh-field{margin:0}
 #course-idea-form textarea{min-height:100px}
 #course-idea-form button:disabled{opacity:.65;cursor:wait}
+
+/* Post-completion student feedback & subtle reminder */
+.lh-feedback{display:grid;gap:14px}
+.lh-feedback .lh-field{margin:0}
+.lh-feedback textarea{width:100%;min-height:112px;resize:vertical}
+.lh-stars{display:inline-flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.lh-star{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:12px;border:1px solid var(--lh-line);background:var(--lh-panel-2);color:rgba(246,255,244,.32);font-size:1.55rem;line-height:1;cursor:pointer;transition:color .15s ease,border-color .15s ease,background-color .15s ease,transform .15s ease}
+.lh-star:hover{border-color:var(--lh-line-neon);transform:translateY(-1px)}
+.lh-star.is-filled{color:var(--lh-neon);border-color:rgba(142,255,61,.45);background:rgba(142,255,61,.1)}
+.lh-star.is-selected{border-color:var(--lh-neon);box-shadow:0 0 0 1px rgba(142,255,61,.35)}
+.lh-feedback__rating-status{margin:6px 0 0;font-size:.9rem;color:var(--text-muted);min-height:1.4em}
+.lh-feedback__counter{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:6px;font-size:.84rem}
+.lh-feedback__count{color:var(--text-muted);font-variant-numeric:tabular-nums}
+.lh-feedback__count.is-near{color:var(--lh-warn);font-weight:600}
+.lh-feedback__consent{align-items:flex-start;margin-top:2px;font-size:.94rem}
+.lh-feedback__consent input{margin-top:4px;flex:0 0 auto}
+.lh-feedback--done{border-color:var(--lh-line-neon);background:linear-gradient(145deg,rgba(142,255,61,.08),var(--lh-panel) 65%)}
+.lh-feedback-reminder{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;border-color:var(--lh-line-neon);background:var(--lh-panel)}
+.lh-feedback-reminder__body{flex:1 1 280px}
+@media(max-width:480px){.lh-feedback .lh-btnrow .lh-btn{width:100%}.lh-feedback-reminder .lh-btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.lh-star{transition:none}}
