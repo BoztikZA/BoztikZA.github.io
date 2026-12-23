@@ -141,6 +141,7 @@ for (const slug of slugs) {
     }
     if (slug === "graphic-design-fundamentals") {
       assert.match(project.brief, /printed menu.*poster.*digital promotional material/i, "the project brief must name the print and digital applications required");
+      assert.ok(course.modules.slice(0, 8).every((module: any) => !/\band\b.*\band\b/i.test(module.summary)), "the first eight module summaries must not contain stacked conjunctions");
       assert.ok(project.deliverables.some((item: string) => /menu design.*print.*phone-readable digital/i.test(item)), "the deliverables must include a print menu and phone-readable version");
       assert.ok(project.deliverables.some((item: string) => /research board.*source links or credits.*licence or permission/i.test(item)), "the research deliverable must require traceable sources and rights status");
       assert.match(course.estimatedHours, /5 hours 44 minutes of lessons.*practice and the final project/i, "the time estimate must distinguish lesson time from practice and project work");
