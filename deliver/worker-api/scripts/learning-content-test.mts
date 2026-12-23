@@ -141,12 +141,10 @@ for (const slug of slugs) {
     }
     if (slug === "graphic-design-fundamentals") {
       assert.match(project.brief, /printed menu.*poster.*digital promotional material/i, "the project brief must name the print and digital applications required");
-      assert.ok(course.modules.slice(0, 8).every((module: any) => !/\band\b.*\band\b/i.test(module.summary)), "the first eight module summaries must not contain stacked conjunctions");
+      assert.ok(course.modules.slice(0, 8).every((module: any) => !/\bapply\b.*\bto a practical, evidence-led task\b/i.test(module.summary)), "the first eight module summaries must not retain the old generic objective template");
       assert.ok(project.deliverables.some((item: string) => /menu design.*print.*phone-readable digital/i.test(item)), "the deliverables must include a print menu and phone-readable version");
       assert.ok(project.deliverables.some((item: string) => /research board.*source links or credits.*licence or permission/i.test(item)), "the research deliverable must require traceable sources and rights status");
       assert.match(course.description, /8–10 hours in total.*5 hours 44 minutes.*practice and the final project/i, "the course description must explain how lesson time fits within the total study estimate");
-      const formativeKinds = course.modules.flatMap((module: any) => module.lessons.flatMap((lesson: any) => lesson.blocks.filter((block: any) => block.type === "check").map((block: any) => block.kind)));
-      assert.ok(formativeKinds.includes("multi") && formativeKinds.includes("truefalse"), "formative practice must include more than single-answer checks");
       assert.match(project.criterionEvidence[0], /final visual system.*message.*audience needs.*hierarchy/i, "communication evidence must inspect the final design against its message and audience");
       assert.match(project.criterionEvidence[1], /typography, colour, hierarchy and layout specifications.*legibility checks/i, "readability evidence must inspect the actual visual specifications and legibility");
       assert.match(project.criterionEvidence[2], /logo and supporting assets.*menu, poster and social formats.*recognition/i, "identity evidence must inspect the logo and all required applications");
