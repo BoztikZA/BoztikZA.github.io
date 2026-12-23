@@ -460,17 +460,17 @@ export const questions: ExamQuestion[] = [
     "prompt": "Which questions help test whether a business model is coherent? Select all that apply.",
     "options": [
       "Who pays and what value do they receive?",
-      "Which activities and resources are needed to deliver reliably?",
+      "Which activities, resources and critical partner dependencies are needed to deliver reliably?",
       "Do revenue and channel assumptions cover the costs of serving customers?",
       "Can the venture ignore fulfilment because sales are online?",
-      "Are key partners and dependencies replaceable if needed?"
+      "Can the venture ignore key partners once the first sale is made?"
     ],
     "correct": [
       0,
       1,
       2
     ],
-    "explain": "A coherent model links customer value, delivery capability, revenue, cost and important dependencies."
+    "explain": "A coherent model links customer value, delivery capability, revenue, cost and dependencies, including how critical partner failures could be handled."
   },
   {
     "id": "sbe-30",
@@ -554,7 +554,7 @@ export const questions: ExamQuestion[] = [
     "id": "sbe-35",
     "module": "m06",
     "kind": "multi",
-    "prompt": "Which inputs are needed for a basic break-even calculation? Select all that apply.",
+    "prompt": "Which values are used directly in the break-even-units formula after contribution per unit has been calculated? Select all that apply.",
     "options": [
       "Fixed costs for the relevant period",
       "Contribution per unit",
@@ -653,18 +653,18 @@ export const questions: ExamQuestion[] = [
     "kind": "multi",
     "prompt": "Which practices strengthen basic financial control? Select all that apply.",
     "options": [
-      "Reconcile business bank activity to records regularly",
+      "Reconcile business bank activity to records regularly and keep personal and business transactions distinguishable",
       "Track invoice due dates and overdue balances",
       "Forecast cash receipts and payments by date",
       "Use sales revenue as a substitute for profit",
-      "Keep business and personal transactions distinguishable"
+      "Use one unlabelled account and reconstruct business spending from memory at year end"
     ],
     "correct": [
       0,
       1,
       2
     ],
-    "explain": "Reconciliation, receivables tracking, dated forecasts and separation of transactions improve visibility and control."
+    "explain": "Reconciliation, receivables tracking, dated forecasts and separation of business and personal transactions improve visibility and control."
   },
   {
     "id": "sbe-42",
@@ -750,18 +750,18 @@ export const questions: ExamQuestion[] = [
     "kind": "multi",
     "prompt": "Which controls can improve operational resilience and responsible data handling? Select all that apply.",
     "options": [
-      "Document critical procedures and service standards",
+      "Document critical procedures, service standards and a response plan for service disruption",
       "Identify backup suppliers for critical inputs",
       "Restrict customer records to people who need access",
       "Keep customer information indefinitely without a purpose",
-      "Set a response plan for service disruption"
+      "Assume service disruption will not happen and prepare no fallback"
     ],
     "correct": [
       0,
       1,
       2
     ],
-    "explain": "Documented processes, supplier alternatives, limited access and a disruption plan address distinct operational risks."
+    "explain": "Documented processes, supplier alternatives, restricted access and a disruption response plan address distinct operational and data risks."
   },
   {
     "id": "sbe-48",
@@ -847,18 +847,18 @@ export const questions: ExamQuestion[] = [
     "kind": "multi",
     "prompt": "Which actions support ethical selling and customer retention? Select all that apply.",
     "options": [
-      "Describe material terms and limitations before purchase",
+      "Describe material terms, including support and cancellation terms, before purchase",
       "Follow up appropriately after delivery and invite specific feedback",
       "Use complaint patterns to improve the service",
       "Create false scarcity to pressure hesitant buyers",
-      "Make it easy for customers to understand support and cancellation terms"
+      "Disclose support and cancellation terms only after payment"
     ],
     "correct": [
       0,
       1,
       2
     ],
-    "explain": "Transparent terms, useful follow-up, complaint learning and clear support build trust without manipulative pressure."
+    "explain": "Transparent terms, useful follow-up, complaint learning and clear support and cancellation terms build trust without manipulative pressure."
   },
   {
     "id": "sbe-54",
@@ -946,8 +946,8 @@ export const questions: ExamQuestion[] = [
     "options": [
       "Prioritised actions with accountable owners and dates",
       "Cash requirements and timing assumptions",
-      "Measures that trigger proceed, revise or pause decisions",
-      "Risks with mitigations and fallback actions",
+      "Measures that trigger proceed, revise or pause decisions, with risk mitigations and fallback actions",
+      "Ignore identified risks unless they cause a loss",
       "Only a sales target, with no delivery plan"
     ],
     "correct": [
@@ -955,7 +955,7 @@ export const questions: ExamQuestion[] = [
       1,
       2
     ],
-    "explain": "A launch plan joins execution, cash, measurement and risk rather than relying on a sales target alone."
+    "explain": "A launch plan joins execution, cash, measurement and risk controls, including mitigations and fallback actions."
   },
   {
     "id": "sbe-60",
