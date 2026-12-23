@@ -460,7 +460,7 @@ export const questions: ExamQuestion[] = [
     "prompt": "Which questions help test whether a business model is coherent? Select all that apply.",
     "options": [
       "Who pays and what value do they receive?",
-      "Which activities and resources are needed to deliver reliably?",
+      "Which activities, resources and critical partner dependencies are needed to deliver reliably?",
       "Do revenue and channel assumptions cover the costs of serving customers?",
       "Can the venture ignore fulfilment because sales are online?",
       "Can the venture ignore key partners once the first sale is made?"
@@ -653,7 +653,7 @@ export const questions: ExamQuestion[] = [
     "kind": "multi",
     "prompt": "Which practices strengthen basic financial control? Select all that apply.",
     "options": [
-      "Reconcile business bank activity to records regularly",
+      "Reconcile business bank activity to records regularly and keep personal and business transactions distinguishable",
       "Track invoice due dates and overdue balances",
       "Forecast cash receipts and payments by date",
       "Use sales revenue as a substitute for profit",
@@ -750,7 +750,7 @@ export const questions: ExamQuestion[] = [
     "kind": "multi",
     "prompt": "Which controls can improve operational resilience and responsible data handling? Select all that apply.",
     "options": [
-      "Document critical procedures and service standards",
+      "Document critical procedures, service standards and a response plan for service disruption",
       "Identify backup suppliers for critical inputs",
       "Restrict customer records to people who need access",
       "Keep customer information indefinitely without a purpose",
@@ -847,7 +847,7 @@ export const questions: ExamQuestion[] = [
     "kind": "multi",
     "prompt": "Which actions support ethical selling and customer retention? Select all that apply.",
     "options": [
-      "Describe material terms and limitations before purchase",
+      "Describe material terms, including support and cancellation terms, before purchase",
       "Follow up appropriately after delivery and invite specific feedback",
       "Use complaint patterns to improve the service",
       "Create false scarcity to pressure hesitant buyers",
@@ -946,7 +946,7 @@ export const questions: ExamQuestion[] = [
     "options": [
       "Prioritised actions with accountable owners and dates",
       "Cash requirements and timing assumptions",
-      "Measures that trigger proceed, revise or pause decisions",
+      "Measures that trigger proceed, revise or pause decisions, with risk mitigations and fallback actions",
       "Ignore identified risks unless they cause a loss",
       "Only a sales target, with no delivery plan"
     ],
