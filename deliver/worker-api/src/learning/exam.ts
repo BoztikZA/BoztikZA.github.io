@@ -220,7 +220,10 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
         "UPDATE learning_verified_emails SET last_used_at = ? WHERE email_hash = ? AND EXISTS (SELECT 1 FROM learning_exam_ledger WHERE attempt_id = ?)",
       ).bind(now, verifiedEmailHash, id),
     ]);
-    if ((writes[0]?.meta?.changes ?? 0) !== 1) {
+    // Batch order: [stale-attempt cleanup, attempt insert, ledger insert, last-used update].
+    // Cleanup can legitimately affect zero or many rows; only the guarded attempt insert
+    // determines whether this start succeeded.
+    if ((writes[1]?.meta?.changes ?? 0) !== 1) {
       // Re-check after the atomic insert guard: another private link may have won the race
       // between the earlier friendly pre-check and this transaction.
       const active = await env.DB.prepare(
@@ -235,7 +238,7 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
       }
       throw new HttpError(429, "attempt_limit", "You have used all " + course.attemptPolicy.maxAttempts + " assessment attempts allowed for this course with this verified email. Please contact Boztik if you believe this is an error.");
     }
-    if ((writes[1]?.meta?.changes ?? 0) !== 1) throw new HttpError(500, "attempt_ledger_failed", "We could not safely record this assessment attempt. Please try again.");
+    if ((writes[2]?.meta?.changes ?? 0) !== 1) throw new HttpError(500, "attempt_ledger_failed", "We could not safely record this assessment attempt. Please try again.");
   } else {
     // Guard the insert in the database, not only in the earlier read. Two tabs can
     // otherwise both observe "no open attempt" and create parallel assessments.
