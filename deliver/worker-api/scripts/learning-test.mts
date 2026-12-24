@@ -62,8 +62,6 @@ async function completeAll(token: string, slug: string) {
   for (const id of lessons) {
     assert.equal((await call("POST", `/api/learning/courses/${slug}/lessons/${id}/visit`, { token })).status, 200);
     // Simulate one minute of elapsed server time without slowing the integration suite.
-    env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = (SELECT id FROM learning_learners WHERE token_hash = ?) AND course_slug = ? AND lesson_id = ?")
-      .run(Math.floor(Date.now() / 1000) - 60, "not-used", slug, id);
     const learnerRow = env.DB.raw.prepare("SELECT id FROM learning_learners").get() as {id:string};
     env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
       .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, slug, id);
