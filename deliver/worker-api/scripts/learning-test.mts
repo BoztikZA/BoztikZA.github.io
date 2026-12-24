@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import worker from "../src/index.ts";
 import { createSession } from "../src/lib/auth.ts";
 import { bankFor } from "../src/learning/exam.ts";
-import { getCourse, hashLearningEmail, throttleCount } from "../src/learning/core.ts";
+import { getCourse, hashLearnerToken, hashLearningEmail, throttleCount } from "../src/learning/core.ts";
 import { buildPractical } from "../src/learning/practical-data.ts";
 import { computeUsage } from "../src/learning/usage.ts";
 import { cleanupLearningEmailRecords } from "../src/scheduled.ts";
@@ -62,7 +62,8 @@ async function completeAll(token: string, slug: string) {
   for (const id of lessons) {
     assert.equal((await call("POST", `/api/learning/courses/${slug}/lessons/${id}/visit`, { token })).status, 200);
     // Simulate one minute of elapsed server time without slowing the integration suite.
-    const learnerRow = env.DB.raw.prepare("SELECT id FROM learning_learners").get() as {id:string};
+    const learnerHash = await hashLearnerToken(env, token);
+    const learnerRow = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE token_hash = ?").get(learnerHash) as {id:string};
     env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
       .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, slug, id);
     assert.equal((await call("POST", `/api/learning/courses/${slug}/lessons/${id}/complete`, { token })).status, 200);
