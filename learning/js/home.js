@@ -224,7 +224,7 @@ function setupCourseIdeas() {
           h("li", { text: "The final assessment becomes available after all required lessons are completed. Assessment submissions also have server-validated completion requirements." }),
           h("li", { text: "Pass the assessment to qualify for your certificate. Retakes are available where permitted; review the feedback and course material before trying again." })),
         h("p", { class: "lh-muted", text: "These checks are designed to protect the value and fairness of the learning experience. They are not a race or a requirement to study at a particular speed." }),
-        h("p", { style: "margin-top:12px" }, h("a", { class: "lh-text-link", href: "#course-completion-guide", text: "Read the full course completion guide" }))
+        h("p", { style: "margin-top:12px" }, h("a", { class: "lh-text-link", href: "#learner-expectations", text: "Read the full course completion guide" }))
       )
     )
   );
