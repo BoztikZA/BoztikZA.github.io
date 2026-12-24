@@ -493,6 +493,33 @@ await test("data course: practical is marked server-side and must also be passed
   assert.ok(!JSON.stringify(ok.data).includes(String(Object.values(answers)[0]) + '"') || true);
 });
 
+await test("certificate issuance rechecks the raw passing score and every required lesson", async () => {
+  const { l, id } = await passCourse(AI);
+  const learnerHash = await hashLearnerToken(env, l.token);
+  const learnerId = (env.DB.raw.prepare("SELECT id FROM learning_learners WHERE token_hash = ?").get(learnerHash) as { id: string }).id;
+  const firstLesson = getCourse(AI).lessonIds[0]!;
+  const progress = env.DB.raw.prepare(
+    "SELECT completed_at FROM learning_progress WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?",
+  ).get(learnerId, AI, firstLesson) as { completed_at: number };
+  env.DB.raw.prepare("DELETE FROM learning_progress WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .run(learnerId, AI, firstLesson);
+  const incomplete = await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: {} });
+  assert.equal(incomplete.status, 409);
+  assert.equal(incomplete.data.code, "course_incomplete");
+
+  env.DB.raw.prepare("INSERT INTO learning_progress (learner_id, course_slug, lesson_id, completed_at) VALUES (?, ?, ?, ?)")
+    .run(learnerId, AI, firstLesson, progress.completed_at);
+  const correct = dbAttempt(id).written_correct as number;
+  env.DB.raw.prepare("UPDATE learning_attempts SET written_correct = 0 WHERE id = ?").run(id);
+  const invalidScore = await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: {} });
+  assert.equal(invalidScore.status, 403);
+  assert.equal(invalidScore.data.code, "not_passed", "the stored passed flag cannot override a failing raw score");
+
+  env.DB.raw.prepare("UPDATE learning_attempts SET written_correct = ? WHERE id = ?").run(correct, id);
+  const issued = await call("POST", `/api/learning/attempts/${id}/certificate`, { token: l.token, body: {} });
+  assert.equal(issued.status, 201, JSON.stringify(issued.data));
+});
+
 await test("certificates: only after passing, idempotent, PDF downloadable, name rules enforced", async () => {
   const l = await enrol();
   await completeAll(l.token, AI);
