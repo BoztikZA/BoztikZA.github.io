@@ -55,6 +55,9 @@ export async function claimCertificate(env: Env, learner: Learner, attemptId: un
 
   // A passed assessment is not sufficient on its own: all current required lessons must still be complete.
   const lessonSlots = course.lessonIds.map(() => "?").join(", ");
+  const practicalGuard = practicalRequired
+    ? " AND practical_total > 0 AND practical_correct >= 0 AND practical_correct <= practical_total AND practical_correct * 100 >= ? * practical_total"
+    : "";
   const completion = await env.DB.prepare(
     `SELECT COUNT(DISTINCT lesson_id) AS completed FROM learning_progress
       WHERE learner_id = ? AND course_slug = ? AND lesson_id IN (${lessonSlots})`,
@@ -80,14 +83,18 @@ export async function claimCertificate(env: Env, learner: Learner, attemptId: un
             AND (SELECT COUNT(DISTINCT lesson_id) FROM learning_progress
                   WHERE learner_id = ? AND course_slug = ? AND lesson_id IN (${lessonSlots})) = ?
             AND EXISTS (SELECT 1 FROM learning_attempts
-                         WHERE id = ? AND learner_id = ? AND course_slug = ? AND status = 'submitted' AND passed = 1)`,
+                         WHERE id = ? AND learner_id = ? AND course_slug = ? AND status = 'submitted' AND passed = 1
+                           AND submitted_at IS NOT NULL AND submitted_at >= started_at AND submitted_at <= ?
+                           AND written_total > 0 AND written_correct >= 0 AND written_correct <= written_total
+                           AND written_correct * 100 >= ? * written_total${practicalGuard})`,
       ).bind(
         newRowId(), certificateId, learner.id, course.slug, attempt.id, name, course.title,
         Math.round((attempt.written_correct! / attempt.written_total!) * 100),
         practicalRequired ? Math.round((attempt.practical_correct! / attempt.practical_total!) * 100) : null,
         course.passMark, now, consent, course.certificateWording ?? "achievement",
         learner.id, course.slug, learner.id, course.slug, ...course.lessonIds, course.lessonIds.length,
-        attempt.id, learner.id, course.slug,
+        attempt.id, learner.id, course.slug, now, course.passMark,
+        ...(practicalRequired ? [course.practicalPassMark!] : []),
       ).run();
       if (!res.meta || res.meta.changes !== 1) {
         const raced = await env.DB.prepare("SELECT * FROM learning_certificates WHERE attempt_id = ?").bind(attempt.id).first<CertRow>();
