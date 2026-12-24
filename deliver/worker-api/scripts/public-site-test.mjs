@@ -418,7 +418,7 @@ test("homepage service overview distinguishes common photo-editing needs", () =>
 
 test("homepage Creative Toolkit descriptions stay useful beyond a specific release version", () => {
   const homepage = read("index.html");
-  assert.ok(homepage.includes("Creative Toolkit brings image comparison, image quality indicators and website design analysis"));
+  assert.ok(homepage.includes("Creative Toolkit is a free browser extension for visual inspection and design analysis."));
   assert.ok(homepage.includes("Explore Creative Toolkit</a>"));
   assert.equal(homepage.includes("Creative Toolkit V5.0.0"), false);
 });
@@ -631,20 +631,22 @@ test("homepage Discover cards preserve editorial context for selected evergreen 
 
 console.log(`\n${passed} passed, 0 failed`);
 
-test("homepage Creative Toolkit section explains practical workflows and tool limitations", () => {
+test("homepage Creative Toolkit section presents its core capabilities and local processing", () => {
   const homepage = read("index.html");
   const toolkit = homepage.split('<section id="downloads"')[1]?.split('<section class="home-learning"')[0] || "";
-  assert.ok(toolkit.includes("Four practical ways to use the Toolkit"));
+  assert.ok(toolkit.includes('class="hm-toolkit__highlights"'));
   for (const phrase of [
-    "Compare an edit before publishing",
-    "Investigate image quality",
-    "Review a page's visual consistency",
-    "Check text contrast early",
-    "not an automatic pass-or-fail quality score",
-    "not a complete accessibility audit",
-    "Website access is controlled through your browser's extension permissions"
+    "Image comparison",
+    "Side-by-side, slider and pixel-difference views",
+    "Image quality indicators",
+    "Sharpness, compression, dimensions and file checks",
+    "Colour &amp; contrast checking",
+    "WCAG AA/AAA checks",
+    "Website design analysis",
+    "Sampled colours, typography, spacing and CSS details",
+    "Processed locally in your browser"
   ]) {
-    assert.ok(toolkit.includes(phrase), "homepage Toolkit guidance should include: " + phrase);
+    assert.ok(toolkit.includes(phrase), "homepage Toolkit section should include: " + phrase);
   }
 });
 
@@ -687,7 +689,4 @@ test("homepage Discover cards distinguish third-party summaries from Boztik edit
   assert.match(source, /Boztik editorial note/);
   assert.doesNotMatch(source, /Free\/open-source desktop tool/);
   assert.doesNotMatch(source, /optional in-game purchases/);
-  const homepage = read("index.html");
-  const toolkit = homepage.split('<section id="downloads"')[1]?.split('<section class="home-learning"')[0] || "";
-  assert.ok(!toolkit.includes('class="hm-toolkit__highlights"'), "redundant Toolkit highlights list should be consolidated");
 });
