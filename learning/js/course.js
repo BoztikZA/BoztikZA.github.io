@@ -53,7 +53,7 @@ $("#share-slot").append(shareBlock({ slug, title }));
       h("li", { text: "The assessment unlocks after all required lessons are completed. Its completion requirements are validated by Boztik's server, so rushing through may prevent a submission from being accepted." }),
       h("li", { text: "You earn the course certificate by passing the assessment. Certificates are issued by Boztik and are not formally accredited." })),
     h("p", { class: "lh-muted", style: "margin-top:10px;font-size:.9rem", text: "Learn at your own pace. These checks support meaningful progress and fair assessment; they are not a countdown or a race." }),
-    h("p", { style: "margin-top:8px" }, h("a", { class: "lh-text-link", href: "/learning/#learner-expectations", text: "Read the full completion guide" }))
+    h("p", { style: "margin-top:8px" }, h("a", { class: "lh-text-link", href: "/learning/#learner-expectations", text: "Review the completion expectations on the Learning Hub" }))
   );
   actions.before(notice);
 })();
