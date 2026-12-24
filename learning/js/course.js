@@ -36,3 +36,24 @@ $("#share-slot").append(shareBlock({ slug, title }));
     if (soon.length) slot.append(h("p", { class: "lh-muted", style: "margin-top:18px" }, h("strong", { text: `${soon.map((c) => c.name).join(", ")}: ` }), COMING_SOON));
   } catch { /* ignore */ }
 })();
+
+
+// Put the key completion expectations directly beside the course start action.
+// Informational only: learners can still start without an extra acknowledgement or popup.
+(function addBeforeYouBegin() {
+  const hero = document.querySelector(".lh-hero");
+  const actions = hero?.querySelector(".lh-btnrow");
+  if (!hero || !actions || hero.querySelector("#course-start-expectations")) return;
+  const notice = h("div", { class: "lh-panel", id: "course-start-expectations", style: "margin-top:20px;max-width:680px", "aria-labelledby": "course-start-expectations-title" },
+    h("span", { class: "lh-eyebrow", text: "Before you begin" }),
+    h("h2", { id: "course-start-expectations-title", style: "margin:8px 0 10px;font-size:1.15rem", text: "A few things to know about earning your certificate" }),
+    h("ul", { class: "lh-outcomes", style: "grid-template-columns:1fr;gap:8px" },
+      h("li", { text: "Study the lessons in sequence. Take time to work through the explanations, examples and activities." }),
+      h("li", { text: "Your lesson progress is recorded and checked. Rapid or simultaneous lesson completion may not be accepted." }),
+      h("li", { text: "The assessment unlocks after all required lessons are completed. Its completion requirements are validated by Boztik's server, so rushing through may prevent a submission from being accepted." }),
+      h("li", { text: "You earn the course certificate by passing the assessment. Certificates are issued by Boztik and are not formally accredited." })),
+    h("p", { class: "lh-muted", style: "margin-top:10px;font-size:.9rem", text: "Learn at your own pace. These checks support meaningful progress and fair assessment; they are not a countdown or a race." }),
+    h("p", { style: "margin-top:8px" }, h("a", { class: "lh-text-link", href: "/learning/#course-completion-guide", text: "Read the full completion guide" }))
+  );
+  actions.before(notice);
+})();
