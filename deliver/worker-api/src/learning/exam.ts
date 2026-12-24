@@ -184,6 +184,18 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
     // D1 batch is transactional: the guarded attempt insert and its email ledger row commit together.
     // Expired and abandoned attempts still consume an allowance, so creating fresh private links cannot reset the cap.
     const writes = await env.DB.batch([
+      // Expire stale attempts across every private learner link sharing this verified email.
+      // The same-learner cleanup above cannot see abandoned attempts created through another link.
+      env.DB.prepare(
+        `UPDATE learning_attempts SET status = 'expired'
+          WHERE status = 'in_progress'
+            AND expires_at + 15 * 60 <= ?
+            AND id IN (
+              SELECT a.id FROM learning_exam_ledger l
+                JOIN learning_attempts a ON a.id = l.attempt_id
+               WHERE l.email_hash = ? AND l.course_slug = ?
+            )`,
+      ).bind(now, verifiedEmailHash, slug),
       env.DB.prepare(
         `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
          SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9
