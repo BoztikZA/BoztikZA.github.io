@@ -147,6 +147,24 @@ await test("parallel lesson visits cannot bypass sequential completion pacing", 
   assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/${lessons[1]}/complete`, { token: l.token })).status, 200);
 });
 
+await test("concurrent lesson completions cannot bypass sequential pacing", async () => {
+  const l = await enrol(AI);
+  const learnerHash = await hashLearnerToken(env, l.token);
+  const learnerRow = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE token_hash = ?").get(learnerHash) as { id: string };
+  const lessons = (await import("../src/learning/manifest.generated.ts")).COURSE_RULES.find((c) => c.slug === AI)!.lessonIds.slice(0, 2);
+  for (const id of lessons) {
+    assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/${id}/visit`, { token: l.token })).status, 200);
+    env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+      .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, AI, id);
+  }
+  const results = await Promise.all(lessons.map((id) =>
+    call("POST", `/api/learning/courses/${AI}/lessons/${id}/complete`, { token: l.token }),
+  ));
+  assert.equal(results.filter((result) => result.status === 200).length, 1);
+  assert.equal(results.filter((result) => result.status === 409 && result.data.code === "lesson_engagement_required").length, 1);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_progress WHERE learner_id = ? AND course_slug = ?").get(learnerRow.id, AI).n, 1);
+});
+
 console.log("Boztik Learning Hub API");
 
 await test("enrolment validates input and stores only hashes", async () => {
