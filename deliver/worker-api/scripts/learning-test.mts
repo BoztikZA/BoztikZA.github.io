@@ -248,9 +248,9 @@ await test("marking uses the stored shuffle and enforces the minimum whole-quest
   assert.ok(!JSON.stringify(rFail.data).includes("explain"));
   // blank submission scores zero and fails; malformed ones are rejected
   const s3 = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
+  ageAttemptForTest(s3.data.attempt.attemptId);
   assert.equal((await call("POST", `/api/learning/attempts/${s3.data.attempt.attemptId}/submit`, { token: l.token, body: { answers: { "ai-01": [99] } } })).status, 400);
   assert.equal((await call("POST", `/api/learning/attempts/${s3.data.attempt.attemptId}/submit`, { token: l.token, body: { answers: { bogus: [0] } } })).status, 400);
-  ageAttemptForTest(s3.data.attempt.attemptId);
   const blank = await call("POST", `/api/learning/attempts/${s3.data.attempt.attemptId}/submit`, { token: l.token, body: {} });
   assert.equal(blank.data.result.written.correct, 0);
 });
