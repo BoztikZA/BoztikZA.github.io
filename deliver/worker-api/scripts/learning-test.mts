@@ -250,6 +250,9 @@ await test("marking uses the stored shuffle and enforces the minimum whole-quest
   assert.equal(rPass.data.result.written.correct, needed);
   assert.equal(rPass.data.result.passed, true);
   assert.ok(rPass.data.result.written.percent >= rules.passMark);
+  const enrolmentAfterPass = env.DB.raw.prepare("SELECT completed_at, last_activity_at FROM learning_enrolments WHERE learner_id = (SELECT learner_id FROM learning_attempts WHERE id = ?) AND course_slug = ?").get(id, AI);
+  assert.equal(enrolmentAfterPass.completed_at, rPass.data.result.submittedAt, "passed attempt and course completion state commit together");
+  assert.equal(enrolmentAfterPass.last_activity_at, rPass.data.result.submittedAt);
   const replay = await call("POST", `/api/learning/attempts/${id}/submit`, { token: l.token, body: { answers: {} } });
   assert.equal(replay.status, 200, "a retry after successful submission returns the saved result");
   assert.deepEqual(replay.data.result, rPass.data.result, "retries cannot change the original score or create another submission");

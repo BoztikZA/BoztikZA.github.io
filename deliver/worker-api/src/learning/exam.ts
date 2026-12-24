@@ -380,13 +380,25 @@ export async function submitAttempt(env: Env, learner: Learner, attemptId: strin
   const passed = writtenPassed && (practical ? practical.passed : true);
 
   // Atomic close: only one concurrent submission can flip in_progress → submitted.
-  const res = await env.DB.prepare(
-    `UPDATE learning_attempts SET status = 'submitted', submitted_at = ?2, written_correct = ?3, written_total = ?4, written_percent = ?5,
-       module_breakdown = ?6, practical_correct = ?7, practical_total = ?8, practical_percent = ?9, practical_detail = ?10, passed = ?11
-     WHERE id = ?1 AND status = 'in_progress'`,
-  ).bind(row.id, now, correct, total, writtenPercent, JSON.stringify(modules),
-    practical?.correct ?? null, practical?.total ?? null, practical?.percent ?? null, practical ? JSON.stringify(practical.perTask) : null, passed ? 1 : 0).run();
-  if (!res.meta || res.meta.changes !== 1) {
+  // Commit the assessment result and its learner-facing course completion state together.
+  // Without a batch, a transient failure between these writes can leave a passed attempt
+  // recorded while the course still appears incomplete in the learner dashboard.
+  const writes = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE learning_attempts SET status = 'submitted', submitted_at = ?2, written_correct = ?3, written_total = ?4, written_percent = ?5,
+         module_breakdown = ?6, practical_correct = ?7, practical_total = ?8, practical_percent = ?9, practical_detail = ?10, passed = ?11
+       WHERE id = ?1 AND status = 'in_progress'`,
+    ).bind(row.id, now, correct, total, writtenPercent, JSON.stringify(modules),
+      practical?.correct ?? null, practical?.total ?? null, practical?.percent ?? null, practical ? JSON.stringify(practical.perTask) : null, passed ? 1 : 0),
+    env.DB.prepare(
+      `UPDATE learning_enrolments
+          SET last_activity_at = ?3, completed_at = CASE WHEN ?4 = 1 AND completed_at IS NULL THEN ?3 ELSE completed_at END
+        WHERE learner_id = ?1 AND course_slug = ?2
+          AND EXISTS (SELECT 1 FROM learning_attempts WHERE id = ?5 AND learner_id = ?1 AND course_slug = ?2 AND status = 'submitted' AND passed = 1)`,
+    ).bind(learner.id, course.slug, now, passed ? 1 : 0, row.id),
+  ]);
+  const res = writes[0];
+  if (!res?.meta || res.meta.changes !== 1) {
     // Another request may have won the atomic transition. If it submitted successfully,
     // make this retry idempotent; otherwise preserve the closed-attempt conflict.
     const current = await env.DB.prepare("SELECT status FROM learning_attempts WHERE id = ? AND learner_id = ?")
@@ -394,9 +406,6 @@ export async function submitAttempt(env: Env, learner: Learner, attemptId: strin
     if (current?.status === "submitted") return getResult(env, learner, attemptId);
     throw new HttpError(409, "attempt_closed", "This attempt is no longer available for submission.");
   }
-
-  await env.DB.prepare("UPDATE learning_enrolments SET last_activity_at = ?3, completed_at = CASE WHEN ?4 = 1 AND completed_at IS NULL THEN ?3 ELSE completed_at END WHERE learner_id = ?1 AND course_slug = ?2")
-    .bind(learner.id, course.slug, now, passed ? 1 : 0).run();
 
   return {
     attemptId: row.id, courseSlug: course.slug, passed,
