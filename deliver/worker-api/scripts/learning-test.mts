@@ -277,6 +277,24 @@ await test("marking uses the stored shuffle and enforces the minimum whole-quest
   assert.equal(blank.data.result.written.correct, 0);
 });
 
+await test("resuming an expired assessment persists its terminal state", async () => {
+  const l = await enrol();
+  await completeAll(l.token, AI);
+  const started = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
+  assert.equal(started.status, 200, JSON.stringify(started.data));
+  const id = started.data.attempt.attemptId as string;
+  env.DB.raw.prepare("UPDATE learning_attempts SET expires_at = ? WHERE id = ?")
+    .run(Math.floor(Date.now() / 1000) - 901, id);
+
+  const resumed = await call("GET", `/api/learning/attempts/${id}`, { token: l.token });
+  assert.equal(resumed.status, 410);
+  assert.equal(resumed.data.code, "attempt_expired");
+  assert.equal(dbAttempt(id).status, "expired", "a detected timeout must be persisted, not left in_progress");
+
+  const progress = await call("GET", `/api/learning/courses/${AI}`, { token: l.token });
+  assert.ok(!progress.data.attempts.some((attempt: any) => attempt.attemptId === id && attempt.status === "in_progress"));
+});
+
 await test("a learner cannot read or submit another learner's attempt", async () => {
   const a = await enrol(); await completeAll(a.token, AI);
   const b = await enrol(AI, "Other Person");
