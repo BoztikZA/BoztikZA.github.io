@@ -66,6 +66,9 @@ async function completeAll(token: string, slug: string) {
     const learnerRow = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE token_hash = ?").get(learnerHash) as {id:string};
     env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
       .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, slug, id);
+    // Keep the fixture fast while preserving the server's one-minute sequential pacing rule.
+    env.DB.raw.prepare("UPDATE learning_progress SET completed_at = ? WHERE learner_id = ? AND course_slug = ? AND completed_at = (SELECT MAX(completed_at) FROM learning_progress WHERE learner_id = ? AND course_slug = ?)")
+      .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, slug, learnerRow.id, slug);
     assert.equal((await call("POST", `/api/learning/courses/${slug}/lessons/${id}/complete`, { token })).status, 200);
   }
   void prog;
@@ -123,6 +126,25 @@ await test("lesson completion requires a server-recorded visit and minimum engag
   assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m01-l01/complete`, { token: l.token })).status, 200);
   // Completed lessons remain safely idempotent without another visit.
   assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m01-l01/complete`, { token: l.token })).status, 200);
+});
+
+await test("parallel lesson visits cannot bypass sequential completion pacing", async () => {
+  const l = await enrol(AI);
+  const learnerHash = await hashLearnerToken(env, l.token);
+  const learnerRow = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE token_hash = ?").get(learnerHash) as { id: string };
+  const lessons = (await import("../src/learning/manifest.generated.ts")).COURSE_RULES.find((c) => c.slug === AI)!.lessonIds;
+  for (const id of lessons.slice(0, 2)) {
+    assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/${id}/visit`, { token: l.token })).status, 200);
+    env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+      .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, AI, id);
+  }
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/${lessons[0]}/complete`, { token: l.token })).status, 200);
+  const tooSoon = await call("POST", `/api/learning/courses/${AI}/lessons/${lessons[1]}/complete`, { token: l.token });
+  assert.equal(tooSoon.status, 409);
+  assert.equal(tooSoon.data.code, "lesson_engagement_required");
+  env.DB.raw.prepare("UPDATE learning_progress SET completed_at = ? WHERE learner_id = ? AND course_slug = ?")
+    .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, AI);
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/${lessons[1]}/complete`, { token: l.token })).status, 200);
 });
 
 console.log("Boztik Learning Hub API");
