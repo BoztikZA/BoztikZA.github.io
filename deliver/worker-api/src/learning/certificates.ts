@@ -28,24 +28,79 @@ function summary(env: Env, r: CertRow): CertificateSummary {
 /** Issues the certificate for a PASSED attempt that belongs to this learner. Idempotent per attempt. Never requires payment. */
 export async function claimCertificate(env: Env, learner: Learner, attemptId: unknown, body: { name?: unknown; publicDetails?: unknown }): Promise<CertificateSummary> {
   if (typeof attemptId !== "string" || !/^[a-z0-9]{16}$/.test(attemptId)) throw new HttpError(404, "attempt_not_found", "Attempt not found.");
-  const attempt = await env.DB.prepare("SELECT id, course_slug, status, passed, written_percent, practical_percent FROM learning_attempts WHERE id = ? AND learner_id = ?")
-    .bind(attemptId, learner.id).first<{ id: string; course_slug: string; status: string; passed: number | null; written_percent: number | null; practical_percent: number | null }>();
+  const attempt = await env.DB.prepare(
+    "SELECT id, course_slug, status, passed, started_at, submitted_at, written_correct, written_total, practical_correct, practical_total FROM learning_attempts WHERE id = ? AND learner_id = ?",
+  ).bind(attemptId, learner.id).first<{
+    id: string; course_slug: string; status: string; passed: number | null; started_at: number; submitted_at: number | null;
+    written_correct: number | null; written_total: number | null; practical_correct: number | null; practical_total: number | null;
+  }>();
   if (!attempt) throw new HttpError(404, "attempt_not_found", "Attempt not found.");
-  if (attempt.status !== "submitted" || attempt.passed !== 1) throw new HttpError(403, "not_passed", "A certificate is issued only when the assessment has been passed.");
+  if (attempt.status !== "submitted") throw new HttpError(403, "not_passed", "A certificate is issued only after a submitted assessment has been passed.");
   const existing = await env.DB.prepare("SELECT * FROM learning_certificates WHERE attempt_id = ?").bind(attempt.id).first<CertRow>();
   if (existing) return summary(env, existing);
 
   const course = getCourse(attempt.course_slug);
+  const validResult = (correct: number | null, total: number | null) =>
+    Number.isInteger(correct) && Number.isInteger(total) && total! > 0 && correct! >= 0 && correct! <= total!;
+  const writtenPassed = validResult(attempt.written_correct, attempt.written_total)
+    && attempt.written_correct! * 100 >= course.passMark * attempt.written_total!;
+  const practicalRequired = course.practicalPassMark != null;
+  const practicalPassed = !practicalRequired || (
+    validResult(attempt.practical_correct, attempt.practical_total)
+    && attempt.practical_correct! * 100 >= course.practicalPassMark! * attempt.practical_total!
+  );
+  if (attempt.passed !== 1 || attempt.submitted_at == null || attempt.submitted_at < attempt.started_at || !writtenPassed || !practicalPassed) {
+    throw new HttpError(403, "not_passed", "The submitted assessment results do not meet this course's certificate requirements.");
+  }
+
+  // A passed assessment is not sufficient on its own: all current required lessons must still be complete.
+  const lessonSlots = course.lessonIds.map(() => "?").join(", ");
+  const practicalGuard = practicalRequired
+    ? " AND practical_total > 0 AND practical_correct >= 0 AND practical_correct <= practical_total AND practical_correct * 100 >= ? * practical_total"
+    : "";
+  const completion = await env.DB.prepare(
+    `SELECT COUNT(DISTINCT lesson_id) AS completed FROM learning_progress
+      WHERE learner_id = ? AND course_slug = ? AND lesson_id IN (${lessonSlots})`,
+  ).bind(learner.id, course.slug, ...course.lessonIds).first<{ completed: number }>();
+  if ((completion?.completed ?? 0) !== course.lessonIds.length) {
+    throw new HttpError(409, "course_incomplete", "Complete every required lesson before claiming this certificate.", {
+      completed: completion?.completed ?? 0, required: course.lessonIds.length,
+    });
+  }
+  const enrolled = await env.DB.prepare("SELECT 1 AS x FROM learning_enrolments WHERE learner_id = ? AND course_slug = ?")
+    .bind(learner.id, course.slug).first();
+  if (!enrolled) throw new HttpError(409, "course_incomplete", "An active course enrolment is required to claim this certificate.");
   const name = body.name === undefined || body.name === "" ? cleanName(learner.name) : cleanName(body.name);
   const consent = body.publicDetails === true ? 1 : 0; // opt-in only
   const now = nowSec();
   for (let i = 0; i < 3; i++) {
     const certificateId = newCertificateId();
     try {
-      await env.DB.prepare(
+      const res = await env.DB.prepare(
         `INSERT INTO learning_certificates (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, practical_percent, pass_mark, issued_at, public_details, certificate_wording)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`,
-      ).bind(newRowId(), certificateId, learner.id, course.slug, attempt.id, name, course.title, attempt.written_percent ?? 0, attempt.practical_percent, course.passMark, now, consent, course.certificateWording ?? "achievement").run();
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+          WHERE EXISTS (SELECT 1 FROM learning_enrolments WHERE learner_id = ? AND course_slug = ?)
+            AND (SELECT COUNT(DISTINCT lesson_id) FROM learning_progress
+                  WHERE learner_id = ? AND course_slug = ? AND lesson_id IN (${lessonSlots})) = ?
+            AND EXISTS (SELECT 1 FROM learning_attempts
+                         WHERE id = ? AND learner_id = ? AND course_slug = ? AND status = 'submitted' AND passed = 1
+                           AND submitted_at IS NOT NULL AND submitted_at >= started_at AND submitted_at <= ?
+                           AND written_total > 0 AND written_correct >= 0 AND written_correct <= written_total
+                           AND written_correct * 100 >= ? * written_total${practicalGuard})`,
+      ).bind(
+        newRowId(), certificateId, learner.id, course.slug, attempt.id, name, course.title,
+        Math.round((attempt.written_correct! / attempt.written_total!) * 100),
+        practicalRequired ? Math.round((attempt.practical_correct! / attempt.practical_total!) * 100) : null,
+        course.passMark, now, consent, course.certificateWording ?? "achievement",
+        learner.id, course.slug, learner.id, course.slug, ...course.lessonIds, course.lessonIds.length,
+        attempt.id, learner.id, course.slug, now, course.passMark,
+        ...(practicalRequired ? [course.practicalPassMark!] : []),
+      ).run();
+      if (!res.meta || res.meta.changes !== 1) {
+        const raced = await env.DB.prepare("SELECT * FROM learning_certificates WHERE attempt_id = ?").bind(attempt.id).first<CertRow>();
+        if (raced) return summary(env, raced);
+        throw new HttpError(409, "course_incomplete", "The course requirements changed before the certificate could be issued.");
+      }
       break;
     } catch (e) {
       // Concurrent claim for the same attempt → return the winner; id collision → retry.
