@@ -353,6 +353,30 @@ await test("Courses 4–6 draw 30 balanced questions and enforce three attempts 
   }
 });
 
+await test("starting through another verified private link marks stale attempts expired", async () => {
+  const email = "stale-attempt@example.com";
+  const first = await enrol(WORKPLACE, "First Private Link", { email });
+  const second = await enrol(WORKPLACE, "Second Private Link", { email });
+  await Promise.all([completeAll(first.token, WORKPLACE), completeAll(second.token, WORKPLACE)]);
+  const emailHash = await hashLearningEmail(env, "email:v1:" + email);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare("INSERT INTO learning_verified_emails (email_hash,email_hint,verified_at,last_used_at,created_at) VALUES (?,?,?,?,?)").run(emailHash, "s***@example.com", now, now, now);
+  for (const learner of [first, second]) {
+    const id = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref).id;
+    env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(id, emailHash, now);
+  }
+  const oldStart = await call("POST", `/api/learning/courses/${WORKPLACE}/attempts`, { token: first.token });
+  assert.equal(oldStart.status, 200, JSON.stringify(oldStart.data));
+  const oldId = oldStart.data.attempt.attemptId;
+  env.DB.raw.prepare("UPDATE learning_attempts SET expires_at = ? WHERE id = ?").run(now - 901, oldId);
+
+  const nextStart = await call("POST", `/api/learning/courses/${WORKPLACE}/attempts`, { token: second.token });
+  assert.equal(nextStart.status, 200, JSON.stringify(nextStart.data));
+  assert.notEqual(nextStart.data.attempt.attemptId, oldId);
+  assert.equal(dbAttempt(oldId).status, "expired", "stale attempts from another private link must not remain marked in progress");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_exam_ledger WHERE email_hash = ? AND course_slug = ?").get(emailHash, WORKPLACE).n, 2, "the expired attempt remains in the allowance ledger");
+});
+
 await test("simultaneous assessment starts across private links allow only one active attempt", async () => {
   const email = "parallel-start@example.com";
   const first = await enrol(WORKPLACE, "First Private Link", { email });
