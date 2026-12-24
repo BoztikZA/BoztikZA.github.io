@@ -274,10 +274,27 @@ export async function handleLearning(request: Request, path: string, env: Env): 
             }
           }
           await env.DB.batch([
-            env.DB.prepare("INSERT OR IGNORE INTO learning_progress (learner_id, course_slug, lesson_id, completed_at) VALUES (?, ?, ?, ?)").bind(learner.id, course.slug, d, now),
-            env.DB.prepare("UPDATE learning_enrolments SET last_activity_at = ?3, last_lesson_id = ?4 WHERE learner_id = ?1 AND course_slug = ?2").bind(learner.id, course.slug, now, d),
-            env.DB.prepare("DELETE FROM learning_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?").bind(learner.id, course.slug, d),
+            // Recheck the pacing rule inside the write batch to close the race where two
+            // different lesson completions arrive concurrently after parallel visits.
+            env.DB.prepare(
+              `INSERT OR IGNORE INTO learning_progress (learner_id, course_slug, lesson_id, completed_at)
+               SELECT ?, ?, ?, ?
+               WHERE NOT EXISTS (
+                 SELECT 1 FROM learning_progress
+                  WHERE learner_id = ? AND course_slug = ? AND completed_at > ?
+               )`,
+            ).bind(learner.id, course.slug, d, now, learner.id, course.slug, now - 60),
+            env.DB.prepare(
+              "UPDATE learning_enrolments SET last_activity_at = ?3, last_lesson_id = ?4 WHERE learner_id = ?1 AND course_slug = ?2 AND EXISTS (SELECT 1 FROM learning_progress WHERE learner_id = ?1 AND course_slug = ?2 AND lesson_id = ?4)",
+            ).bind(learner.id, course.slug, now, d),
+            env.DB.prepare(
+              "DELETE FROM learning_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ? AND EXISTS (SELECT 1 FROM learning_progress WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?)",
+            ).bind(learner.id, course.slug, d, learner.id, course.slug, d),
           ]);
+          const saved = await env.DB.prepare(
+            "SELECT 1 AS x FROM learning_progress WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?",
+          ).bind(learner.id, course.slug, d).first();
+          if (!saved) throw new HttpError(409, "lesson_engagement_required", "Please allow at least one minute between completing lessons.");
         } else if (action === "visit") {
           // Repeated page loads/refreshes cannot reset or fast-forward the server timer.
           // A stale visit is renewed after 30 minutes so an abandoned tab cannot count indefinitely.
