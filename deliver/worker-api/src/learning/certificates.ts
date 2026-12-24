@@ -75,19 +75,25 @@ export async function claimCertificate(env: Env, learner: Learner, attemptId: un
     try {
       await env.DB.prepare(
         `INSERT INTO learning_certificates (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, practical_percent, pass_mark, issued_at, public_details, certificate_wording)
-         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13
-          WHERE EXISTS (SELECT 1 FROM learning_enrolments WHERE learner_id = ?14 AND course_slug = ?4)
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+          WHERE EXISTS (SELECT 1 FROM learning_enrolments WHERE learner_id = ? AND course_slug = ?)
             AND (SELECT COUNT(DISTINCT lesson_id) FROM learning_progress
-                  WHERE learner_id = ?14 AND course_slug = ?4 AND lesson_id IN (${lessonSlots})) = ?15
+                  WHERE learner_id = ? AND course_slug = ? AND lesson_id IN (${lessonSlots})) = ?
             AND EXISTS (SELECT 1 FROM learning_attempts
-                         WHERE id = ?5 AND learner_id = ?14 AND course_slug = ?4 AND status = 'submitted' AND passed = 1)`,
+                         WHERE id = ? AND learner_id = ? AND course_slug = ? AND status = 'submitted' AND passed = 1)`,
       ).bind(
         newRowId(), certificateId, learner.id, course.slug, attempt.id, name, course.title,
         Math.round((attempt.written_correct! / attempt.written_total!) * 100),
         practicalRequired ? Math.round((attempt.practical_correct! / attempt.practical_total!) * 100) : null,
         course.passMark, now, consent, course.certificateWording ?? "achievement",
-        learner.id, ...course.lessonIds, course.lessonIds.length,
+        learner.id, course.slug, learner.id, course.slug, ...course.lessonIds, course.lessonIds.length,
+        attempt.id, learner.id, course.slug,
       ).run();
+      if (!res.meta || res.meta.changes !== 1) {
+        const raced = await env.DB.prepare("SELECT * FROM learning_certificates WHERE attempt_id = ?").bind(attempt.id).first<CertRow>();
+        if (raced) return summary(env, raced);
+        throw new HttpError(409, "course_incomplete", "The course requirements changed before the certificate could be issued.");
+      }
       break;
     } catch (e) {
       // Concurrent claim for the same attempt → return the winner; id collision → retry.
