@@ -205,3 +205,28 @@ function setupCourseIdeas() {
     await loadLearnerVoices();
   }
 })();
+
+
+// Make the learning and completion expectations visible before learners choose a course.
+// This is informational only: it does not block enrolment or add another acknowledgement step.
+(function addLearnerExpectations() {
+  const catalogueSection = $("#courses");
+  if (!catalogueSection || $("#learner-expectations")) return;
+  const section = h("section", { class: "lh-section", id: "learner-expectations", "aria-labelledby": "learner-expectations-title" },
+    h("div", { class: "lh-wrap" },
+      h("div", { class: "lh-panel lh-panel--neon" },
+        h("span", { class: "lh-eyebrow", text: "Before you enrol" }),
+        h("h2", { id: "learner-expectations-title", style: "margin:10px 0 12px", text: "Understand how course completion works" }),
+        h("p", { class: "lh-muted", text: "Boztik Learning is self-paced. You can study in your own time, but certificates are earned through meaningful lesson progress and a successfully completed assessment—not by simply opening pages or rushing through the course." }),
+        h("ul", { class: "lh-outcomes", style: "grid-template-columns:1fr;margin:16px 0" },
+          h("li", { text: "Work through the lessons in sequence and engage with the examples and activities." }),
+          h("li", { text: "Lesson progress and completion are checked by Boztik's learning system. Some progress checks require time to engage with the lesson; rapid or simultaneous completion may not be accepted." }),
+          h("li", { text: "The final assessment becomes available after all required lessons are completed. Assessment submissions also have server-validated completion requirements." }),
+          h("li", { text: "Pass the assessment to qualify for your certificate. Retakes are available where permitted; review the feedback and course material before trying again." })),
+        h("p", { class: "lh-muted", text: "These checks are designed to protect the value and fairness of the learning experience. They are not a race or a requirement to study at a particular speed." }),
+        h("p", { style: "margin-top:12px" }, h("a", { class: "lh-text-link", href: "#course-completion-guide", text: "Read the full course completion guide" }))
+      )
+    )
+  );
+  catalogueSection.before(section);
+})();
