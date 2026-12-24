@@ -251,11 +251,34 @@ export async function handleLearning(request: Request, path: string, env: Env): 
         const en = await env.DB.prepare("SELECT 1 AS x FROM learning_enrolments WHERE learner_id = ? AND course_slug = ?").bind(learner.id, course.slug).first();
         if (!en) throw new HttpError(409, "not_enrolled", "Enrol in this course first.");
         if (action === "complete") {
+          // Existing completions remain idempotent; new completions require a server-recorded lesson visit.
+          const alreadyComplete = await env.DB.prepare(
+            "SELECT 1 AS x FROM learning_progress WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?",
+          ).bind(learner.id, course.slug, d).first();
+          if (!alreadyComplete) {
+            const visit = await env.DB.prepare(
+              "SELECT started_at FROM learning_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?",
+            ).bind(learner.id, course.slug, d).first<{ started_at: number }>();
+            const minimumEngagementSec = 60;
+            if (!visit || now - visit.started_at < minimumEngagementSec) {
+              throw new HttpError(409, "lesson_engagement_required", "Please spend at least one minute in this lesson before marking it complete.");
+            }
+          }
           await env.DB.batch([
             env.DB.prepare("INSERT OR IGNORE INTO learning_progress (learner_id, course_slug, lesson_id, completed_at) VALUES (?, ?, ?, ?)").bind(learner.id, course.slug, d, now),
             env.DB.prepare("UPDATE learning_enrolments SET last_activity_at = ?3, last_lesson_id = ?4 WHERE learner_id = ?1 AND course_slug = ?2").bind(learner.id, course.slug, now, d),
+            env.DB.prepare("DELETE FROM learning_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?").bind(learner.id, course.slug, d),
           ]);
         } else if (action === "visit") {
+          // Repeated page loads/refreshes cannot reset or fast-forward the server timer.
+          // A stale visit is renewed after 30 minutes so an abandoned tab cannot count indefinitely.
+          await env.DB.prepare(
+            `INSERT INTO learning_lesson_visits (learner_id, course_slug, lesson_id, started_at)
+             VALUES (?, ?, ?, ?)
+             ON CONFLICT(learner_id, course_slug, lesson_id) DO UPDATE SET
+               started_at = CASE WHEN excluded.started_at - learning_lesson_visits.started_at > 1800
+                 THEN excluded.started_at ELSE learning_lesson_visits.started_at END`,
+          ).bind(learner.id, course.slug, d, now).run();
           await env.DB.prepare("UPDATE learning_enrolments SET last_activity_at = ?3, last_lesson_id = ?4 WHERE learner_id = ?1 AND course_slug = ?2").bind(learner.id, course.slug, now, d).run();
         } else throw new HttpError(404, "not_found", "Not found.");
         return json({ ok: true, ...(await courseProgress(env, learner, course.slug)) });
