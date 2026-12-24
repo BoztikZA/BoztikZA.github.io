@@ -59,7 +59,16 @@ async function enrol(slug = AI, name = "Thandi Nkosi", extra: Record<string, unk
 async function completeAll(token: string, slug: string) {
   const prog = await call("GET", `/api/learning/courses/${slug}`, { token });
   const lessons = (await import("../src/learning/manifest.generated.ts")).COURSE_RULES.find((c) => c.slug === slug)!.lessonIds;
-  for (const id of lessons) assert.equal((await call("POST", `/api/learning/courses/${slug}/lessons/${id}/complete`, { token })).status, 200);
+  for (const id of lessons) {
+    assert.equal((await call("POST", `/api/learning/courses/${slug}/lessons/${id}/visit`, { token })).status, 200);
+    // Simulate one minute of elapsed server time without slowing the integration suite.
+    env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = (SELECT id FROM learning_learners WHERE token_hash = ?) AND course_slug = ? AND lesson_id = ?")
+      .run(Math.floor(Date.now() / 1000) - 60, "not-used", slug, id);
+    const learnerRow = env.DB.raw.prepare("SELECT id FROM learning_learners").get() as {id:string};
+    env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+      .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, slug, id);
+    assert.equal((await call("POST", `/api/learning/courses/${slug}/lessons/${id}/complete`, { token })).status, 200);
+  }
   void prog;
 }
 function dbAttempt(id: string) { return env.DB.raw.prepare("SELECT * FROM learning_attempts WHERE id = ?").get(id) as any; }
@@ -92,6 +101,25 @@ async function passCourse(slug = AI, learner?: { token: string }) {
   assert.equal(sub.status, 200, JSON.stringify(sub.data));
   return { l, id, sub: sub.data.result };
 }
+
+await test("lesson completion requires a server-recorded visit and minimum engagement", async () => {
+  const l = await enrol(AI);
+  const direct = await call("POST", `/api/learning/courses/${AI}/lessons/m01-l01/complete`, { token: l.token });
+  assert.equal(direct.status, 409);
+  assert.equal(direct.data.code, "lesson_engagement_required");
+
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m01-l01/visit`, { token: l.token })).status, 200);
+  const immediate = await call("POST", `/api/learning/courses/${AI}/lessons/m01-l01/complete`, { token: l.token });
+  assert.equal(immediate.status, 409);
+  assert.equal(immediate.data.code, "lesson_engagement_required");
+
+  const learnerRow = env.DB.raw.prepare("SELECT id FROM learning_learners").get() as { id: string };
+  env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, AI, "m01-l01");
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m01-l01/complete`, { token: l.token })).status, 200);
+  // Completed lessons remain safely idempotent without another visit.
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m01-l01/complete`, { token: l.token })).status, 200);
+});
 
 console.log("Boztik Learning Hub API");
 
