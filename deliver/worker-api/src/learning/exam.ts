@@ -284,7 +284,13 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
 export async function getOpenAttempt(env: Env, learner: Learner, attemptId: string): Promise<AttemptView> {
   const row = await ownedAttempt(env, learner, attemptId);
   if (row.status !== "in_progress") throw new HttpError(409, "attempt_closed", "This attempt has already been submitted.");
-  if (row.expires_at + 15 * 60 <= nowSec()) throw new HttpError(410, "attempt_expired", "This attempt timed out. Start a new one.");
+  if (row.expires_at + 15 * 60 <= nowSec()) {
+    // Persist the terminal state when a learner returns to an expired attempt.
+    // This keeps stored lifecycle state consistent with the list and submit paths.
+    await env.DB.prepare("UPDATE learning_attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'")
+      .bind(row.id).run();
+    throw new HttpError(410, "attempt_expired", "This attempt timed out. Start a new one.");
+  }
   return viewOf(row, getCourse(row.course_slug));
 }
 
