@@ -73,7 +73,7 @@ export async function claimCertificate(env: Env, learner: Learner, attemptId: un
   for (let i = 0; i < 3; i++) {
     const certificateId = newCertificateId();
     try {
-      await env.DB.prepare(
+      const res = await env.DB.prepare(
         `INSERT INTO learning_certificates (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, practical_percent, pass_mark, issued_at, public_details, certificate_wording)
          SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
           WHERE EXISTS (SELECT 1 FROM learning_enrolments WHERE learner_id = ? AND course_slug = ?)
