@@ -285,6 +285,16 @@ export async function submitAttempt(env: Env, learner: Learner, attemptId: strin
     throw new HttpError(410, "attempt_expired", "This attempt timed out. Start a new one.");
   }
   const bank = bankFor(course.slug);
+  // A minimum server-measured duration blocks instant/replayed submissions without trusting a client timer.
+  // Three seconds per delivered question, with a 60-second floor, is a conservative baseline.
+  const minimumDurationSec = Math.max(60, JSON.parse(row.question_order).length * 3);
+  if (now - row.started_at < minimumDurationSec) {
+    throw new HttpError(409, "assessment_too_fast", "Please spend more time reviewing and answering the assessment before submitting.", {
+      minimum_duration_seconds: minimumDurationSec,
+      elapsed_seconds: Math.max(0, now - row.started_at),
+      remaining_seconds: minimumDurationSec - Math.max(0, now - row.started_at),
+    });
+  }
   const byId = new Map(bank.map((q) => [q.id, q]));
   const order = JSON.parse(row.question_order) as string[];
   const optionOrders = JSON.parse(row.option_orders) as Record<string, number[]>;
