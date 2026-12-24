@@ -198,6 +198,22 @@ await test("progress is saved server-side; assessment stays locked until every l
   assert.equal((await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token })).status, 200);
 });
 
+await test("concurrent assessment starts reuse one open attempt", async () => {
+  const learner = await enrol(AI);
+  await completeAll(learner.token, AI);
+  const [first, second] = await Promise.all([
+    call("POST", `/api/learning/courses/${AI}/attempts`, { token: learner.token }),
+    call("POST", `/api/learning/courses/${AI}/attempts`, { token: learner.token }),
+  ]);
+  assert.equal(first.status, 200, JSON.stringify(first.data));
+  assert.equal(second.status, 200, JSON.stringify(second.data));
+  assert.equal(first.data.attempt.attemptId, second.data.attempt.attemptId, "parallel starts must return the same active attempt");
+  const count = env.DB.raw.prepare(
+    "SELECT COUNT(*) AS n FROM learning_attempts WHERE course_slug = ? AND status = 'in_progress'",
+  ).get(AI) as { n: number };
+  assert.equal(count.n, 1, "only one active attempt may exist for a learner and course");
+});
+
 await test("exam delivery never exposes answers; shuffle is stable on resume", async () => {
   const l = await enrol(); await completeAll(l.token, AI);
   const a = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });

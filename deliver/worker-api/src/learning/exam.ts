@@ -190,13 +190,15 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
          WHERE (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?10 AND course_slug = ?3)
                < ?11 + COALESCE((SELECT SUM(extra_attempts) FROM learning_exam_allowances WHERE email_hash = ?10 AND course_slug = ?3), 0)
            AND EXISTS (SELECT 1 FROM learning_learner_emails WHERE learner_id = ?12 AND email_hash = ?10)
+           AND (SELECT COUNT(*) FROM learning_attempts
+                 WHERE learner_id = ?12 AND course_slug = ?3 AND started_at > ?7 AND status <> 'expired') < ?13
            AND NOT EXISTS (
              SELECT 1 FROM learning_exam_ledger l
                JOIN learning_attempts a ON a.id = l.attempt_id
               WHERE l.email_hash = ?10 AND l.course_slug = ?3
                 AND a.status = 'in_progress' AND a.expires_at + 15 * 60 > ?7
            )`,
-      ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, verifiedEmailHash, course.attemptPolicy.maxAttempts, learner.id),
+      ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, verifiedEmailHash, course.attemptPolicy.maxAttempts, learner.id, MAX_SUBMITTED_ATTEMPTS_PER_DAY),
       env.DB.prepare(
         `INSERT INTO learning_exam_ledger (email_hash, course_slug, attempt_id, started_at)
          SELECT ?1, ?2, ?3, ?4
@@ -210,20 +212,55 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
       // Re-check after the atomic insert guard: another private link may have won the race
       // between the earlier friendly pre-check and this transaction.
       const active = await env.DB.prepare(
-        `SELECT 1 AS x FROM learning_exam_ledger l
+        `SELECT a.* FROM learning_exam_ledger l
            JOIN learning_attempts a ON a.id = l.attempt_id
           WHERE l.email_hash = ? AND l.course_slug = ? AND a.status = 'in_progress'
             AND a.expires_at + 15 * 60 > ? LIMIT 1`,
-      ).bind(verifiedEmailHash, slug, now).first();
-      if (active) throw new HttpError(409, "assessment_in_progress_elsewhere", "An assessment is already in progress for this verified email in another private session. Resume it there or wait for it to expire.");
+      ).bind(verifiedEmailHash, slug, now).first<AttemptRow>();
+      if (active) {
+        if (active.learner_id === learner.id) return viewOf(active, course);
+        throw new HttpError(409, "assessment_in_progress_elsewhere", "An assessment is already in progress for this verified email in another private session. Resume it there or wait for it to expire.");
+      }
       throw new HttpError(429, "attempt_limit", "You have used all " + course.attemptPolicy.maxAttempts + " assessment attempts allowed for this course with this verified email. Please contact Boztik if you believe this is an error.");
     }
     if ((writes[1]?.meta?.changes ?? 0) !== 1) throw new HttpError(500, "attempt_ledger_failed", "We could not safely record this assessment attempt. Please try again.");
   } else {
-    await env.DB.prepare(
-      `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
-       VALUES (?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9)`,
-    ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed).run();
+    // Guard the insert in the database, not only in the earlier read. Two tabs can
+    // otherwise both observe "no open attempt" and create parallel assessments.
+    const writes = await env.DB.batch([
+      env.DB.prepare(
+        `UPDATE learning_attempts SET status = 'expired'
+          WHERE learner_id = ? AND course_slug = ? AND status = 'in_progress'
+            AND expires_at + 15 * 60 <= ?`,
+      ).bind(learner.id, slug, now),
+      env.DB.prepare(
+        `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
+         SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9
+          WHERE NOT EXISTS (
+            SELECT 1 FROM learning_attempts
+             WHERE learner_id = ?2 AND course_slug = ?3 AND status = 'in_progress'
+               AND expires_at + 15 * 60 > ?7
+          )
+            AND (SELECT COUNT(*) FROM learning_attempts
+                  WHERE learner_id = ?2 AND course_slug = ?3 AND started_at > ?7 AND status <> 'expired') < ?10`,
+      ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, MAX_SUBMITTED_ATTEMPTS_PER_DAY),
+    ]);
+    if ((writes[1]?.meta?.changes ?? 0) !== 1) {
+      // A concurrent tab may have created the attempt after our initial read.
+      const active = await env.DB.prepare(
+        `SELECT * FROM learning_attempts
+          WHERE learner_id = ? AND course_slug = ? AND status = 'in_progress'
+            AND expires_at + 15 * 60 > ? ORDER BY started_at DESC LIMIT 1`,
+      ).bind(learner.id, slug, now).first<AttemptRow>();
+      if (active) return viewOf(active, course);
+      const recentCount = await env.DB.prepare(
+        "SELECT COUNT(*) AS n FROM learning_attempts WHERE learner_id = ? AND course_slug = ? AND started_at > ? AND status <> 'expired'",
+      ).bind(learner.id, slug, now - 86400).first<{ n: number }>();
+      if ((recentCount?.n ?? 0) >= MAX_SUBMITTED_ATTEMPTS_PER_DAY) {
+        throw new HttpError(429, "attempt_limit", "You have used today's attempts for this course. Review the lessons and try again tomorrow.", { retry_after: 3600 });
+      }
+      throw new HttpError(409, "assessment_start_conflict", "Another assessment start is being processed. Please try again.");
+    }
   }
   const row = await env.DB.prepare("SELECT * FROM learning_attempts WHERE id = ?").bind(id).first<AttemptRow>();
   return viewOf(row!, course);
