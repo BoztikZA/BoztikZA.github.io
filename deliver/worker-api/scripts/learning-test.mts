@@ -173,7 +173,16 @@ await test("progress is saved server-side; assessment stays locked until every l
   assert.equal((await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token })).data.code, "lessons_incomplete");
   assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m99-l99/complete`, { token: l.token })).status, 404);
   const first = rules.lessonIds[0]!;
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/${first}/visit`, { token: l.token })).status, 200);
+  const tooSoon = await call("POST", `/api/learning/courses/${AI}/lessons/${first}/complete`, { token: l.token });
+  assert.equal(tooSoon.status, 409);
+  assert.equal(tooSoon.data.code, "lesson_engagement_required");
+  const learnerHash = await hashLearnerToken(env, l.token);
+  const learnerRow = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE token_hash = ?").get(learnerHash) as { id: string };
+  env.DB.raw.prepare("UPDATE learning_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .run(Math.floor(Date.now() / 1000) - 60, learnerRow.id, AI, first);
   const p = await call("POST", `/api/learning/courses/${AI}/lessons/${first}/complete`, { token: l.token });
+  assert.equal(p.status, 200);
   assert.deepEqual(p.data.completedLessons, [first]);
   assert.equal(p.data.lastLessonId, first);
   await call("POST", `/api/learning/courses/${AI}/lessons/${first}/complete`, { token: l.token }); // idempotent
