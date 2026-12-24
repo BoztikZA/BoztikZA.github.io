@@ -315,7 +315,10 @@ function parseAnswers(raw: unknown, valid: Map<string, number>): Map<string, num
 export async function submitAttempt(env: Env, learner: Learner, attemptId: string, body: Record<string, unknown>): Promise<AttemptResult> {
   const row = await ownedAttempt(env, learner, attemptId);
   const course = getCourse(row.course_slug);
-  if (row.status === "submitted") throw new HttpError(409, "attempt_closed", "This attempt has already been submitted.");
+  // A learner may retry after a slow response or lost connection. Return the persisted
+  // result for an already-submitted attempt instead of turning a successful submission
+  // into a misleading error. Ownership is still enforced by ownedAttempt().
+  if (row.status === "submitted") return getResult(env, learner, attemptId);
   const now = nowSec();
   if (row.status === "expired" || row.expires_at + 15 * 60 <= now) {
     await env.DB.prepare("UPDATE learning_attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'").bind(row.id).run();
@@ -383,7 +386,14 @@ export async function submitAttempt(env: Env, learner: Learner, attemptId: strin
      WHERE id = ?1 AND status = 'in_progress'`,
   ).bind(row.id, now, correct, total, writtenPercent, JSON.stringify(modules),
     practical?.correct ?? null, practical?.total ?? null, practical?.percent ?? null, practical ? JSON.stringify(practical.perTask) : null, passed ? 1 : 0).run();
-  if (!res.meta || res.meta.changes !== 1) throw new HttpError(409, "attempt_closed", "This attempt has already been submitted.");
+  if (!res.meta || res.meta.changes !== 1) {
+    // Another request may have won the atomic transition. If it submitted successfully,
+    // make this retry idempotent; otherwise preserve the closed-attempt conflict.
+    const current = await env.DB.prepare("SELECT status FROM learning_attempts WHERE id = ? AND learner_id = ?")
+      .bind(row.id, learner.id).first<{ status: string }>();
+    if (current?.status === "submitted") return getResult(env, learner, attemptId);
+    throw new HttpError(409, "attempt_closed", "This attempt is no longer available for submission.");
+  }
 
   await env.DB.prepare("UPDATE learning_enrolments SET last_activity_at = ?3, completed_at = CASE WHEN ?4 = 1 AND completed_at IS NULL THEN ?3 ELSE completed_at END WHERE learner_id = ?1 AND course_slug = ?2")
     .bind(learner.id, course.slug, now, passed ? 1 : 0).run();
