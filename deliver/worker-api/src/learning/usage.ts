@@ -35,6 +35,7 @@ const TABLES: { name: string; textCols: string[] }[] = [
   { name: "learning_premium_events", textCols: ["event_id", "event_type", "order_id", "last_error"] },
   { name: "learning_premium_content", textCols: ["course_slug", "kind", "r2_key", "sha256", "published_by"] },
   { name: "learning_workbook_downloads", textCols: ["learner_id", "course_slug", "sha256"] },
+  { name: "learning_premium_exam_attempts", textCols: ["id", "learner_id", "course_slug", "exam_sha256"] },
   { name: "learning_exam_allowances", textCols: ["id", "email_hash", "course_slug", "granted_by", "reason", "reapplication_id"] },
 ];
 

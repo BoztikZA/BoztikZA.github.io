@@ -7,6 +7,7 @@ import { PREMIUM_COURSES, getPremiumCourse } from "./catalogue";
 import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from "./purchases";
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
 import { hasPublishedCourse, lessonView, loadCourse, outlineView, publishedRow } from "./content";
+import { startPremiumExam, submitPremiumExam } from "./exam";
 
 export async function listLearnerPremium(env: Env, learner: Learner) {
   const ents = await env.DB.prepare("SELECT course_slug, granted_at FROM learning_entitlements WHERE learner_id = ? AND status = 'active'")
@@ -59,6 +60,19 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     const slug = await requireEntitlement(env, learner.id, b);
     await throttleCount(env, `premium-lesson:${learner.id}`, 600, 60 * 60);
     return json({ ok: true, courseSlug: slug, ...lessonView(await loadCourse(env, slug), d) });
+  }
+
+  if (a === "courses" && b && c === "exam" && d === "attempts" && !e && method === "POST") {
+    await throttleCount(env, `premium-exam-start:${learner.id}`, 20, 60 * 60);
+    await throttleCount(env, `premium-exam-start-ip:${ip}`, 60, 60 * 60);
+    return json({ ok: true, ...(await startPremiumExam(env, learner.id, b)) }, 201);
+  }
+
+  if (a === "courses" && b && c === "exam" && d === "attempts" && e && rest[5] === "submit" && method === "POST") {
+    requireJson(request);
+    await throttleCount(env, `premium-exam-submit:${learner.id}`, 60, 60 * 60);
+    const body = await readJson(request, 8192);
+    return json({ ok: true, ...(await submitPremiumExam(env, learner.id, b, e, body)) });
   }
 
   if (a === "courses" && b && c === "workbook" && method === "GET") {

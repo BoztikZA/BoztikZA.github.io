@@ -245,6 +245,7 @@ export async function handleLearning(request: Request, path: string, env: Env): 
         env.DB.prepare("UPDATE learning_purchases SET learner_id = NULL, activation_status = CASE WHEN activation_status = 'active' THEN 'revoked' ELSE activation_status END WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_entitlements WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("UPDATE learning_entitlement_events SET learner_id = NULL WHERE learner_id = ?").bind(learner.id),
+        env.DB.prepare("DELETE FROM learning_premium_exam_attempts WHERE learner_id = ?").bind(learner.id),
         alsoCerts
           ? env.DB.prepare("DELETE FROM learning_certificates WHERE learner_id = ?").bind(learner.id)
           // Kept certificates stay verifiable by ID; make sure they stop exposing the name publicly.
