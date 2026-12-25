@@ -1,0 +1,109 @@
+// Premium catalogue page: shows the three courses, what they contain, the $5 price, and the purchase flow.
+// A browser redirect is never treated as payment. The return page asks the server to verify with PayPal.
+import { api, session, h, $, clear, modal, toast, dollars, saveLinkScreen, explainerNote, ApiError } from "../../js/core.js";
+import { fetchOwnedSlugs } from "./api-helpers.js";
+
+const app = $("#app");
+
+async function loadMarketing() {
+  const res = await fetch("/learning/premium/data/courses.json", { cache: "no-cache" });
+  if (!res.ok) throw new Error("catalogue unavailable");
+  return (await res.json()).courses;
+}
+
+function list(items, ordered = false) {
+  return h(ordered ? "ol" : "ul", { class: "lh-muted", style: "margin:6px 0 0 18px" }, items.map((t) => h("li", { text: t })));
+}
+
+function courseCard(c, { price, owned, available, enabled }) {
+  let action;
+  if (owned) action = h("a", { class: "lh-btn lh-btn--primary", href: `/learning/premium/course/?course=${encodeURIComponent(c.slug)}`, text: "Open course" });
+  else if (!available) action = h("span", { class: "lh-muted", text: "Coming soon. This course is still being finished." });
+  else if (!enabled) action = h("span", { class: "lh-muted", text: "Purchasing opens soon." });
+  else action = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: `Buy for ${dollars(price)} (USD)`, onclick: () => buy(c, price) });
+
+  return h("article", { class: "lh-panel", style: "display:grid;gap:14px", "aria-labelledby": `t-${c.slug}` },
+    h("p", { class: "lh-muted", text: `${c.category} · ${c.level}` }),
+    h("h2", { id: `t-${c.slug}`, text: c.title }),
+    h("p", { text: c.summary }),
+    h("h3", { text: "What you will be able to do" }), list(c.outcomes),
+    h("h3", { text: "What is inside" }), list(c.modules, true),
+    h("h3", { text: "Who it is for" }), h("p", { class: "lh-muted", text: c.targetLearner }),
+    h("h3", { text: "Not for" }), h("p", { class: "lh-muted", text: c.notFor }),
+    h("p", { class: "lh-muted", text: `Included: lifetime access to this course, all lessons, and the downloadable PDF workbook. One payment of ${dollars(price)} (USD), once. Not formally accredited.` }),
+    h("div", { class: "lh-btnrow" }, action));
+}
+
+async function buy(course, price) {
+  if (!session.get()) return signupThenCheckout(course);
+  return checkout(course, price);
+}
+
+async function checkout(course) {
+  try {
+    const r = await api("POST", "premium/checkout", { courseSlug: course.slug });
+    window.location.assign(r.approveUrl);
+  } catch (e) {
+    if (e instanceof ApiError && e.code === "invalid_session") return signupThenCheckout(course);
+    if (e instanceof ApiError && e.code === "already_owned") { toast("You already have this course."); return load(); }
+    toast(e.message || "Checkout could not start. Nothing was charged.");
+  }
+}
+
+function signupThenCheckout(course) {
+  modal(`Buy ${course.title}`, (box, close) => {
+    const err = h("p", { class: "lh-error", role: "alert" });
+    const form = h("form", { novalidate: true },
+      h("p", { class: "lh-muted", text: "Premium needs a private learning session so your purchase can be linked to you. You will get a private link and a recovery code. Keep both safe." }),
+      h("div", { class: "lh-field" }, h("label", { for: "p-name", text: "Full name (required)" }), h("input", { id: "p-name", type: "text", name: "name", required: true, autocomplete: "name", maxlength: 80 })),
+      h("div", { class: "lh-field" }, h("label", { for: "p-email", text: "Email (optional)" }), h("input", { id: "p-email", type: "email", name: "email", autocomplete: "email", maxlength: 254 })),
+      explainerNote(),
+      h("label", { class: "lh-check", style: "margin:14px 0" }, h("input", { type: "checkbox", name: "ack", required: true }),
+        h("span", { text: "I understand that anyone with my private link can open my session, and I will keep it safe." })),
+      err,
+      h("div", { class: "lh-btnrow" }, h("button", { class: "lh-btn lh-btn--primary", type: "submit", text: "Continue to PayPal" }),
+        h("button", { class: "lh-btn lh-btn--quiet", type: "button", onclick: close, text: "Not now" })));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const f = new FormData(form);
+      if (!f.get("ack")) { err.textContent = "Please tick the box to confirm you understand how the private link works."; return; }
+      const btn = $("button[type=submit]", form); btn.disabled = true;
+      try {
+        const r = await api("POST", "premium/signup", { name: f.get("name"), email: f.get("email") || undefined }, { auth: false });
+        session.set({ token: r.token, ref: r.ref, name: r.name });
+        clear(box);
+        saveLinkScreen(box, r, async () => { close(); await checkout(course); });
+      } catch (ex) { err.textContent = ex.message; btn.disabled = false; }
+    });
+    box.append(h("h2", { text: `Buy ${course.title}` }), form);
+  });
+}
+
+async function load() {
+  clear(app).append(h("p", { class: "lh-muted", text: "Loading Premium courses…" }));
+  try {
+    const [marketing, config, status, owned] = await Promise.all([
+      loadMarketing(),
+      api("GET", "config", undefined, { auth: false }),
+      api("GET", "premium/catalogue", undefined, { auth: false }),
+      fetchOwnedSlugs(),
+    ]);
+    const premium = config.premium || {};
+    const available = new Set((status.courses || []).filter((c) => c.available).map((c) => c.slug));
+    clear(app).append(
+      h("section", { class: "lh-panel lh-panel--neon", style: "margin-bottom:24px" },
+        h("h1", { text: "Boztik Learning Premium" }),
+        h("p", { text: `Deeper, practical courses with a PDF workbook for each. ${dollars(premium.priceCents ?? 500)} (USD) per course, one payment, lifetime access. The free courses stay free.` }),
+        owned.size ? h("p", { class: "lh-muted", text: `You have access to ${owned.size} Premium course${owned.size === 1 ? "" : "s"}.` }) : null),
+      h("div", { class: "lh-grid" }, marketing.map((c) => courseCard(c, {
+        price: premium.priceCents ?? 500,
+        owned: owned.has(c.slug),
+        available: available.has(c.slug),
+        enabled: Boolean(premium.enabled),
+      }))));
+  } catch (e) {
+    clear(app).append(h("div", { class: "lh-panel lh-narrow" }, h("h1", { text: "Premium is unavailable right now" }),
+      h("p", { class: "lh-muted", text: e.message || "Please try again in a moment." })));
+  }
+}
+load();

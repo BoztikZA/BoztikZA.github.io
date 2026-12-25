@@ -1,0 +1,71 @@
+// Renders Premium lesson blocks. Same vocabulary as the free courses (see learning/js/player.js).
+// Text is always inserted as text or through the site's inline() helper, never as raw HTML.
+import { h, inline } from "../../js/core.js";
+
+export function renderBlocks(blocks, { storageKey = "bzl.premium" } = {}) {
+  return (blocks || []).map((b) => renderBlock(b, storageKey)).filter(Boolean);
+}
+
+function renderBlock(b, storageKey) {
+  switch (b.type) {
+    case "p": return h("p", {}, inline(b.text));
+    case "h": return h("h2", {}, inline(b.text));
+    case "list": return h(b.ordered ? "ol" : "ul", {}, b.items.map((i) => h("li", {}, inline(i))));
+    case "callout": return h("div", { class: `lh-callout lh-callout--${b.tone || "tip"}`, role: "note" },
+      h("strong", { class: "t" }, inline(b.title)), h("div", {}, inline(b.text)));
+    case "steps": return h("div", {},
+      h("h2", { style: "margin-bottom:10px" }, inline(b.title)),
+      h("ol", { class: "lh-stepsblock" }, b.items.map((s) => h("li", {}, h("strong", {}, inline(s.title)), h("p", {}, inline(s.text))))));
+    case "table": return h("div", { class: "lh-table-wrap", tabindex: "0", role: "region", "aria-label": b.caption || "Table" },
+      h("table", {},
+        h("caption", { text: b.caption || "" }),
+        h("thead", {}, h("tr", {}, b.headers.map((x) => h("th", { scope: "col" }, inline(x))))),
+        h("tbody", {}, b.rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, inline(c))))))));
+    case "code": return h("div", { class: "lh-codeblock" },
+      h("header", {}, h("span", { text: b.label || "Example" })),
+      h("pre", {}, h("code", { text: b.text })));
+    case "exercise": return exercise(b, storageKey);
+    case "check": return check(b);
+    default: return null; // unknown block types are skipped, never rendered as raw content
+  }
+}
+
+function exercise(b, storageKey) {
+  const key = `${storageKey}.ex.${b.title}`;
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch { /* private mode: boxes simply do not persist */ }
+  const items = b.tasks.map((t, i) => {
+    const input = h("input", { type: "checkbox", "data-i": String(i) });
+    if (saved.includes(i)) input.checked = true;
+    input.addEventListener("change", () => {
+      const now = [...box.querySelectorAll("input[data-i]")].filter((x) => x.checked).map((x) => Number(x.dataset.i));
+      try { localStorage.setItem(key, JSON.stringify(now)); } catch { /* ignore */ }
+    });
+    return h("li", {}, h("label", { class: "lh-check", style: "margin:6px 0" }, input, h("span", {}, inline(t))));
+  });
+  const box = h("section", { class: "lh-exercise", "aria-label": "Exercise" },
+    h("strong", { text: `Exercise: ${b.title}` }), h("p", {}, inline(b.intro)),
+    h("ul", {}, items),
+    h("p", { class: "lh-muted", style: "margin-top:10px" }, h("em", {}, inline(`Reflect: ${b.reflection}`))));
+  return box;
+}
+
+// Knowledge checks are self-checks for the learner. They are not graded and do not count toward anything.
+function check(b) {
+  const multi = b.kind === "multi" || (b.correct || []).length > 1;
+  const name = `chk-${b.id}`;
+  const fb = h("p", { class: "lh-feedback", role: "status" });
+  const opts = b.options.map((o, i) => h("label", { class: "lh-opt" }, h("input", { type: multi ? "checkbox" : "radio", name, value: String(i) }), h("span", {}, inline(o))));
+  const btn = h("button", { class: "lh-btn lh-btn--sm", type: "button", text: "Check answer" });
+  btn.addEventListener("click", () => {
+    const picked = opts.map((l, i) => (l.querySelector("input").checked ? i : -1)).filter((i) => i >= 0);
+    if (!picked.length) { fb.textContent = "Choose an answer first."; return; }
+    const right = picked.length === b.correct.length && picked.every((i) => b.correct.includes(i));
+    opts.forEach((l, i) => { l.classList.toggle("is-right", b.correct.includes(i)); l.classList.toggle("is-wrong", picked.includes(i) && !b.correct.includes(i)); });
+    fb.replaceChildren(h("strong", { text: right ? "Correct. " : "Not quite. " }), inline(b.explain || ""));
+  });
+  return h("section", { class: "lh-check-q", "aria-label": "Knowledge check" },
+    h("strong", { text: "Check your understanding" }),
+    h("p", { style: "margin:8px 0" }, inline(b.prompt)),
+    h("div", {}, opts), h("div", { style: "margin:10px 0" }, btn), fb);
+}

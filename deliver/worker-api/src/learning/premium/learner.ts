@@ -23,6 +23,13 @@ export async function listLearnerPremium(env: Env, learner: Learner) {
   };
 }
 
+/** Public: which Premium courses have their paid content published (so the Hub only offers what can be delivered). */
+export async function premiumCatalogueStatus(env: Env) {
+  const courses = [];
+  for (const c of PREMIUM_COURSES) courses.push({ slug: c.slug, available: await hasPublishedCourse(env, c.slug) });
+  return { courses };
+}
+
 /** Routes under /api/learning/premium/* that need a signed-in learner. `rest` is the path after "premium". */
 export async function handlePremiumLearner(request: Request, rest: string[], env: Env, learner: Learner, ip: string): Promise<Response> {
   const [a, b, c, d, e] = rest;

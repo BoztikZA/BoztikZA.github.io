@@ -14,7 +14,7 @@ import { assertCapacityForNewLearner } from "./usage";
 import { handleLearnerFeedback, publicReviews, submitCourseRequest } from "./feedback";
 import { publicPremiumConfig } from "./premium/catalogue";
 import { premiumWebhookHook } from "./premium/purchases";
-import { handlePremiumLearner } from "./premium/learner";
+import { handlePremiumLearner, premiumCatalogueStatus } from "./premium/learner";
 
 const LESSON_ID_RE = /^m\d{2}-l\d{2}$/;
 
@@ -161,6 +161,8 @@ export async function handleLearning(request: Request, path: string, env: Env): 
     }
 
     // Premium sign-up: creates a learner (private link) without enrolling in a free course, so a buyer can pay first.
+    if (a === "premium" && b === "catalogue" && !c && method === "GET") return json({ ok: true, ...(await premiumCatalogueStatus(env)) });
+
     if (a === "premium" && b === "signup" && !c && method === "POST") {
       assertSameSiteOrigin(request, env); requireJson(request);
       checkPublicRate(request, env, "learn-enrol", 0.25);
