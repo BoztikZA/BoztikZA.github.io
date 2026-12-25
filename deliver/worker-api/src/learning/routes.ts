@@ -13,8 +13,8 @@ import { anonymousContributionStatus, contributionStatus, createContribution, ha
 import { assertCapacityForNewLearner } from "./usage";
 import { handleLearnerFeedback, publicReviews, submitCourseRequest } from "./feedback";
 import { publicPremiumConfig } from "./premium/catalogue";
-import { createPremiumCheckout, premiumWebhookHook, verifyPurchaseForLearner } from "./premium/purchases";
-import { listLearnerPremium } from "./premium/learner";
+import { premiumWebhookHook } from "./premium/purchases";
+import { handlePremiumLearner } from "./premium/learner";
 
 const LESSON_ID_RE = /^m\d{2}-l\d{2}$/;
 
@@ -203,21 +203,7 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       return json({ ok: true, ...(await confirmLearningEmailCode(env, learner, body.email, body.code)) });
     }
 
-    if (a === "premium") {
-      if (b === "me" && !c && method === "GET") return json({ ok: true, ...(await listLearnerPremium(env, learner)) });
-      if (b === "checkout" && !c && method === "POST") {
-        requireJson(request);
-        await throttleCount(env, `premium-checkout:${learner.id}`, 6, 60 * 60);
-        await throttleCount(env, `premium-checkout-ip:${ip}`, 20, 60 * 60);
-        const body = await readJson(request, 1024);
-        return json({ ok: true, ...(await createPremiumCheckout(env, learner, body.courseSlug)) }, 201);
-      }
-      if (b === "purchases" && c && d === "verify" && method === "POST") {
-        await throttleCount(env, `premium-verify:${learner.id}`, 40, 60 * 60);
-        return json({ ok: true, purchase: await verifyPurchaseForLearner(env, learner, c) });
-      }
-      return error("Not found", 404);
-    }
+    if (a === "premium") return handlePremiumLearner(request, seg.slice(1), env, learner, ip);
 
     if (a === "me" && !b && method === "GET") {
       const rows = await env.DB.prepare("SELECT course_slug FROM learning_enrolments WHERE learner_id = ? ORDER BY enrolled_at").bind(learner.id).all<{ course_slug: string }>();

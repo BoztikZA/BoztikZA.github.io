@@ -1,9 +1,12 @@
-// Learner-facing premium summary: what they own and what they have bought.
+// Learner-facing premium endpoints. Every route that exposes paid material checks the entitlement first, on the server.
 import type { Env } from "../../types";
-import type { Learner } from "../core";
-import { PREMIUM_COURSES } from "./catalogue";
-import { publicPurchase } from "./purchases";
-import type { PurchaseRow } from "./entitlements";
+import { HttpError } from "../../types";
+import { error, json, readJson, requireJson } from "../../routes/util";
+import { throttleCount, nowSec, type Learner } from "../core";
+import { PREMIUM_COURSES, getPremiumCourse } from "./catalogue";
+import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from "./purchases";
+import { requireEntitlement, type PurchaseRow } from "./entitlements";
+import { hasPublishedCourse, lessonView, loadCourse, outlineView, publishedRow } from "./content";
 
 export async function listLearnerPremium(env: Env, learner: Learner) {
   const ents = await env.DB.prepare("SELECT course_slug, granted_at FROM learning_entitlements WHERE learner_id = ? AND status = 'active'")
@@ -11,9 +14,67 @@ export async function listLearnerPremium(env: Env, learner: Learner) {
   const owned = new Set((ents.results ?? []).map((e) => e.course_slug));
   const purchases = await env.DB.prepare("SELECT * FROM learning_purchases WHERE learner_id = ? ORDER BY created_at DESC LIMIT 20")
     .bind(learner.id).all<PurchaseRow>();
+  const available = new Set<string>();
+  for (const c of PREMIUM_COURSES) if (await hasPublishedCourse(env, c.slug)) available.add(c.slug);
   return {
     owned: (ents.results ?? []).map((e) => ({ courseSlug: e.course_slug, grantedAt: e.granted_at })),
-    purchases: (purchases.results ?? []).map((p) => publicPurchase(p, owned.has(p.course_slug) && (p.activation_status === "active"))),
-    catalogue: PREMIUM_COURSES.map((c) => ({ slug: c.slug, title: c.title, owned: owned.has(c.slug) })),
+    purchases: (purchases.results ?? []).map((p) => publicPurchase(p, owned.has(p.course_slug) && p.activation_status === "active")),
+    catalogue: PREMIUM_COURSES.map((c) => ({ slug: c.slug, title: c.title, owned: owned.has(c.slug), available: available.has(c.slug) })),
   };
+}
+
+/** Routes under /api/learning/premium/* that need a signed-in learner. `rest` is the path after "premium". */
+export async function handlePremiumLearner(request: Request, rest: string[], env: Env, learner: Learner, ip: string): Promise<Response> {
+  const [a, b, c, d, e] = rest;
+  const method = request.method;
+
+  if (a === "me" && !b && method === "GET") return json({ ok: true, ...(await listLearnerPremium(env, learner)) });
+
+  if (a === "checkout" && !b && method === "POST") {
+    requireJson(request);
+    await throttleCount(env, `premium-checkout:${learner.id}`, 6, 60 * 60);
+    await throttleCount(env, `premium-checkout-ip:${ip}`, 20, 60 * 60);
+    const body = await readJson(request, 1024);
+    return json({ ok: true, ...(await createPremiumCheckout(env, learner, body.courseSlug)) }, 201);
+  }
+
+  if (a === "purchases" && b && c === "verify" && method === "POST") {
+    await throttleCount(env, `premium-verify:${learner.id}`, 40, 60 * 60);
+    return json({ ok: true, purchase: await verifyPurchaseForLearner(env, learner, b) });
+  }
+
+  if (a === "courses" && b && c === "outline" && method === "GET") {
+    const slug = await requireEntitlement(env, learner.id, b);
+    return json({ ok: true, courseSlug: slug, ...outlineView(await loadCourse(env, slug)) });
+  }
+
+  if (a === "courses" && b && c === "lessons" && d && method === "GET") {
+    const slug = await requireEntitlement(env, learner.id, b);
+    await throttleCount(env, `premium-lesson:${learner.id}`, 600, 60 * 60);
+    return json({ ok: true, courseSlug: slug, ...lessonView(await loadCourse(env, slug), d) });
+  }
+
+  if (a === "courses" && b && c === "workbook" && method === "GET") {
+    const slug = await requireEntitlement(env, learner.id, b);
+    await throttleCount(env, `premium-workbook:${learner.id}`, 30, 60 * 60);
+    await throttleCount(env, `premium-workbook-ip:${ip}`, 60, 60 * 60);
+    const row = await publishedRow(env, slug, "workbook");
+    if (!row) throw new HttpError(503, "workbook_not_published", "The workbook for this course is not available yet.");
+    const obj = await env.BUCKET.get(row.r2_key);
+    if (!obj) throw new HttpError(503, "workbook_missing", "The workbook is temporarily unavailable.");
+    await env.DB.prepare("INSERT INTO learning_workbook_downloads (at, learner_id, course_slug, bytes, sha256) VALUES (?, ?, ?, ?, ?)")
+      .bind(nowSec(), learner.id, slug, row.size_bytes, row.sha256).run();
+    const filename = `boztik-${getPremiumCourse(slug).slug}-workbook.pdf`;
+    return new Response(obj.body, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Length": String(row.size_bytes),
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Content-SHA256": row.sha256,
+      },
+    });
+  }
+  return error("Not found", 404);
 }

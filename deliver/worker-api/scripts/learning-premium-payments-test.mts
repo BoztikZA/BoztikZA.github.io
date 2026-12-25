@@ -8,6 +8,7 @@ import worker from "../src/index.ts";
 import { COURSE_RULES } from "../src/learning/manifest.generated.ts";
 import { PREMIUM_COURSES, PREMIUM_PRICE_CENTS, PURCHASE_REF_RE } from "../src/learning/premium/catalogue.ts";
 import { reconcileOutstandingPurchases } from "../src/learning/premium/purchases.ts";
+import { putPremiumObject } from "../src/learning/premium/content.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com";
@@ -17,7 +18,7 @@ const PP = { PAYPAL_CLIENT_ID: "cid-premium-test", PAYPAL_CLIENT_SECRET: "sec", 
 
 function makeEnv(extra: Record<string, string> = {}) {
   return {
-    DB: new SqliteD1() as any, BUCKET: {} as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
+    DB: new SqliteD1() as any, BUCKET: { put: async () => {}, get: async () => null } as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
     MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
     RATE_LIMIT_PUBLIC_PER_MINUTE: "1000000", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x",
     AUTH_TOKEN_SALT: "premium-test-salt", LEARNING_EMAIL_HMAC_KEY: "test-learning-email-hmac-key-that-is-long-enough", ...extra,
@@ -108,6 +109,8 @@ let pp = new FakePayPal();
 const realFetch = globalThis.fetch;
 async function test(name: string, fn: () => Promise<void>, envExtra: Record<string, string> = PP) {
   env = makeEnv(envExtra); pp = new FakePayPal(); globalThis.fetch = pp.fetch as typeof fetch;
+  // Checkout refuses courses whose paid content is not published, so publish both (fixture bytes; validation is tested elsewhere).
+  for (const c of PREMIUM_COURSES.slice(0, 2)) await putPremiumObject(env, c.slug, "course", new TextEncoder().encode("{}"), "application/json", "admin:test");
   try { await fn(); passed++; console.log(`  ok  ${name}`); }
   catch (e) { failed++; console.log(`  FAIL ${name}\n       ${String((e as Error).stack ?? e).split("\n").slice(0, 7).join("\n       ")}`); }
   finally { globalThis.fetch = realFetch; }
@@ -248,6 +251,7 @@ await test("a forged-but-signed claim of payment cannot grant access: PayPal's o
 await test("wrong amount or currency captured: held for review, no access", async () => {
   for (const override of [{ value: "1.00" }, { currency: "ZAR" }]) {
     env = makeEnv(PP); pp = new FakePayPal(); globalThis.fetch = pp.fetch as typeof fetch;
+    for (const c of PREMIUM_COURSES.slice(0, 2)) await putPremiumObject(env, c.slug, "course", new TextEncoder().encode("{}"), "application/json", "admin:test");
     const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); pp.captureOverride = override;
     const v = await verify(l.token, c.reference);
     assert.equal(v.data.purchase.access, "none");
@@ -382,6 +386,7 @@ await test("deleting a learner session keeps the financial record (unlinked) and
 await test("unknown orders and unrelated event types are acknowledged without effect; contributions keep working", async () => {
   assert.equal((await hook("EV-U", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS")).status, 503, "not a premium order and contributions are off");
   env = makeEnv({ ...PP, LEARNING_CONTRIBUTIONS_ENABLED: "1" });
+  for (const c of PREMIUM_COURSES.slice(0, 2)) await putPremiumObject(env, c.slug, "course", new TextEncoder().encode("{}"), "application/json", "admin:test");
   const u = await hook("EV-U2", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS");
   assert.equal(u.status, 200);
   const l = await signup(); const c = await checkout(l.token);

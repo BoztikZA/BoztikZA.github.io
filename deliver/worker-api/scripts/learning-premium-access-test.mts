@@ -1,0 +1,270 @@
+// Boztik Learning Premium: content access, workbook delivery, Command Centre permissions and audit.
+// Real handlers, real migrations on SQLite, in-memory R2. No network, no PayPal.
+//   npm run test:learning-premium-access
+import assert from "node:assert/strict";
+import worker from "../src/index.ts";
+import { sumR2Bytes } from "../src/lib/r2.ts";
+import { sessionTokenHash } from "../src/lib/auth.ts";
+import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
+import { putPremiumObject, premiumKey, assertPremiumKey } from "../src/learning/premium/content.ts";
+import { SqliteD1 } from "./lib/sqlite-d1.mts";
+
+const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
+const COURSE = PREMIUM_COURSES[0]!.slug, COURSE2 = PREMIUM_COURSES[1]!.slug;
+const now = Math.floor(Date.now() / 1000);
+const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, ...new TextEncoder().encode("1.7 fixture workbook body")]);
+
+class FakeR2 {
+  objects = new Map<string, { bytes: Uint8Array; contentType?: string }>();
+  async put(key: string, value: Uint8Array, opts?: { httpMetadata?: { contentType?: string } }) { this.objects.set(key, { bytes: value, contentType: opts?.httpMetadata?.contentType }); }
+  async get(key: string) {
+    const o = this.objects.get(key); if (!o) return null;
+    return { size: o.bytes.byteLength, body: new Response(o.bytes).body, text: async () => new TextDecoder().decode(o.bytes), arrayBuffer: async () => o.bytes.slice().buffer };
+  }
+  async delete(key: string) { this.objects.delete(key); }
+  async head(key: string) { const o = this.objects.get(key); return o ? { size: o.bytes.byteLength } : null; }
+  async list(opts: { prefix?: string }) {
+    const objects = [...this.objects.entries()].filter(([k]) => !opts.prefix || k.startsWith(opts.prefix))
+      .map(([key, o]) => ({ key, size: o.bytes.byteLength, uploaded: new Date() }));
+    return { objects, truncated: false };
+  }
+}
+
+const fixtureCourse = (slug: string) => ({
+  slug, title: "Fixture course", subtitle: "s", level: "Intermediate", estimatedHours: "10 hours", outcomes: ["a", "b", "c"], prerequisites: "none",
+  modules: [
+    { id: "m01", title: "Module one", summary: "Summary one", objectives: ["o1", "o2"], lessons: [
+      { id: "m01-l01", title: "Lesson one", minutes: 20, blocks: [{ type: "p", text: "Secret lesson body for m01-l01." }] },
+      { id: "m01-l02", title: "Lesson two", minutes: 25, blocks: [{ type: "p", text: "Secret lesson body for m01-l02." }] }] },
+    { id: "m02", title: "Module two", summary: "Summary two", objectives: ["o3", "o4"], lessons: [
+      { id: "m02-l01", title: "Lesson three", minutes: 30, blocks: [{ type: "p", text: "Secret lesson body for m02-l01." }] }] },
+  ],
+  finalProject: { title: "Project", brief: "Brief", deliverables: ["d1", "d2", "d3", "d4"], criteria: ["c1", "c2", "c3", "c4"] },
+  references: [], furtherLearning: ["x", "y", "z"],
+});
+
+let bucket = new FakeR2();
+let env: any;
+function makeEnv() {
+  bucket = new FakeR2();
+  const db = new SqliteD1();
+  db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(sessionTokenHash_(ADMIN), "admin@example.test", now, now + 3600);
+  env = { DB: db as any, BUCKET: bucket as any, AUTH_TOKEN_SALT: SALT, ALLOWED_ORIGINS: ORIGIN, PUBLIC_ORIGIN: ORIGIN, RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", LEARNING_PREMIUM_ENABLED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x", STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0", MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "" };
+  return env;
+}
+// sessionTokenHash is async; the seed is computed once below.
+let adminHash = "";
+function sessionTokenHash_(_t: string) { return adminHash; }
+const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
+
+async function call(method: string, path: string, o: { token?: string | null; body?: unknown; origin?: string | null; raw?: Uint8Array; type?: string } = {}) {
+  const headers: Record<string, string> = {};
+  if (o.token) headers.Authorization = `Bearer ${o.token}`;
+  if (o.origin !== null) headers.Origin = o.origin ?? ORIGIN;
+  let body: BodyInit | undefined;
+  if (o.raw) { headers["Content-Type"] = o.type ?? "application/pdf"; body = o.raw; }
+  else if (o.body !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(o.body); }
+  const url = path.startsWith("/api/admin/") ? `https://deliver-api.boztik.com${path}` : `https://deliver-api.boztik.com${path}`;
+  const res = await worker.fetch(new Request(url, { method, headers, body }), env, ctx);
+  const ct = res.headers.get("Content-Type") || "";
+  const isPdf = ct.includes("application/pdf");
+  return { status: res.status, headers: res.headers, data: (ct.includes("json") ? await res.json() : isPdf ? await res.arrayBuffer() : null) as any };
+}
+const admin = (method: string, path: string, body?: unknown) => call(method, `/api/admin/learning/${path}`, { token: ADMIN, body });
+
+async function signup(name: string) {
+  const r = await call("POST", "/api/learning/premium/signup", { body: { name } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  return { token: r.data.token as string, ref: r.data.ref as string };
+}
+const ent = (learnerId: string, slug: string) => env.DB.raw.prepare("SELECT * FROM learning_entitlements WHERE learner_id = ? AND course_slug = ?").get(learnerId, slug) as any;
+const learnerIdOf = (ref: string) => (env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(ref) as any).id as string;
+const auditRows = () => env.DB.raw.prepare("SELECT action, target FROM learning_audit ORDER BY id").all() as any[];
+
+let passed = 0, failed = 0;
+async function seedContent() {
+  for (const slug of [COURSE, COURSE2]) await putPremiumObject(env, slug, "course", new TextEncoder().encode(JSON.stringify(fixtureCourse(slug))), "application/json", "admin:test");
+}
+async function test(name: string, fn: () => Promise<void>, { seed = true }: { seed?: boolean } = {}) {
+  makeEnv();
+  if (seed) await seedContent();
+  try { await fn(); passed++; console.log(`  ok  ${name}`); }
+  catch (e) { failed++; console.log(`  FAIL ${name}\n       ${String((e as Error).stack ?? e).split("\n").slice(0, 6).join("\n       ")}`); }
+}
+
+// Seed the admin session hash once (sessionTokenHash is async).
+adminHash = await sessionTokenHash(ADMIN, SALT);
+
+console.log("Learning Premium access and Command Centre");
+
+await test("key guard: only the premium content and workbook paths are accepted; free and traversal keys are refused", async () => {
+  assert.equal(premiumKey("course", COURSE), `learning-premium/content/${COURSE}/course.json`);
+  assert.equal(premiumKey("workbook", COURSE), `learning-premium/workbooks/${COURSE}.pdf`);
+  for (const bad of ["deliveries/x", "learning-premium/../deliveries/x", "learning-premium/content/../course.json", "learning-premium/workbooks/a.pdf/../../x", "learning-premium/content/A/course.json"]) {
+    assert.throws(() => assertPremiumKey(bad), undefined, bad);
+  }
+  assert.throws(() => premiumKey("course", "practical-ai-productivity"), undefined, "free slug");
+}, { seed: false });
+
+await test("R2 accounting: premium files do not count toward the delivery storage cap", async () => {
+  await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
+  await bucket.put("deliveries/abc/file.bin", new Uint8Array(100));
+  const sum = await sumR2Bytes(env);
+  assert.equal(sum.bytes, 100); assert.equal(sum.objects, 1);
+}, { seed: false });
+
+await test("admin content: unknown learner routes and non-admins are refused; invalid course JSON is rejected with reasons", async () => {
+  const anon = await call("POST", `/api/admin/learning/premium/content/${COURSE}/course`, { token: null, body: {} });
+  assert.equal(anon.status, 401);
+  const forged = await call("POST", `/api/admin/learning/premium/content/${COURSE}/course`, { token: "forged", body: {} });
+  assert.equal(forged.status, 401);
+  const bad = await admin("POST", `premium/content/${COURSE}/course`, { slug: COURSE, modules: [] });
+  assert.equal(bad.status, 422); assert.ok(bad.data.errors.length > 0);
+  const wrongSlug = await admin("POST", `premium/content/${COURSE}/course`, fixtureCourse("other"));
+  assert.equal(wrongSlug.status, 422);
+  const freeSlug = await admin("POST", "premium/content/practical-ai-productivity/course", fixtureCourse("practical-ai-productivity"));
+  assert.equal(freeSlug.status, 404);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_content").get().n, 0, "nothing stored when validation fails");
+}, { seed: false });
+
+await test("admin content: exam is refused before its course; workbook must be a PDF; a valid PDF is stored privately and audited", async () => {
+  const examFirst = await admin("POST", `premium/content/${COURSE}/exam`, { passMark: 70, questions: [] });
+  assert.equal(examFirst.status, 409, "the course must be published before its exam bank");
+  assert.equal(examFirst.data.code, "course_first");
+  const notPdf = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: new TextEncoder().encode("hello world"), type: "application/pdf" });
+  assert.equal(notPdf.status, 400);
+  const wrongType = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "text/plain" });
+  assert.equal(wrongType.status, 415);
+  const ok = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "application/pdf" });
+  assert.equal(ok.status, 201);
+  assert.ok(bucket.objects.has(`learning-premium/workbooks/${COURSE}.pdf`));
+  assert.ok(auditRows().some((r) => r.action === "premium_workbook_published"));
+  const meta = await admin("GET", `premium/content/${COURSE}`);
+  assert.equal(meta.data.published[0].kind, "workbook");
+}, { seed: false });
+
+await test("checkout is refused until the course content is published (never sell what cannot be delivered)", async () => {
+  const l = await signup("Early Buyer");
+  const r = await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE } });
+  assert.equal(r.status, 503); assert.equal(r.data.code, "premium_unavailable", "premium switch is off in this fixture");
+  Object.assign(env, { LEARNING_PREMIUM_ENABLED: "1", PAYPAL_CLIENT_ID: "c", PAYPAL_CLIENT_SECRET: "s", PAYPAL_WEBHOOK_ID: "w" });
+  const r2 = await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE } });
+  assert.equal(r2.status, 503); assert.equal(r2.data.code, "course_not_published");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_purchases").get().n, 0, "no order row for an unpublished course");
+}, { seed: false });
+
+await test("content is locked: no entitlement means no outline, lesson or workbook; anonymous is 401", async () => {
+  const l = await signup("No Access");
+  for (const p of [`/api/learning/premium/courses/${COURSE}/outline`, `/api/learning/premium/courses/${COURSE}/lessons/m01-l01`, `/api/learning/premium/courses/${COURSE}/workbook`]) {
+    const r = await call("GET", p, { token: l.token });
+    assert.equal(r.status, 402, p);
+    assert.equal(r.data?.code ?? "", "premium_access_required", p);
+    assert.equal((await call("GET", p, { token: null })).status, 401, `${p} anonymous`);
+    const raw = JSON.stringify(r.data ?? "");
+    assert.ok(!raw.includes("Secret lesson body"), "no lesson text leaks in a refusal");
+  }
+});
+
+await test("entitled learner reads the outline, one lesson at a time, and the workbook; unknown lessons are 404", async () => {
+  const l = await signup("Paid Learner");
+  await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for access check" });
+  const outline = await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token });
+  assert.equal(outline.status, 200);
+  assert.equal(outline.data.modules[0].lessons.length, 2);
+  assert.ok(!JSON.stringify(outline.data).includes("Secret lesson body"), "outline has no lesson bodies");
+  const lesson = await call("GET", `/api/learning/premium/courses/${COURSE}/lessons/m01-l02`, { token: l.token });
+  assert.equal(lesson.status, 200); assert.equal(lesson.data.lesson.blocks[0].text, "Secret lesson body for m01-l02.");
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/lessons/m09-l99`, { token: l.token })).status, 404);
+  // Access is per course: the same learner does not get the second course.
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE2}/outline`, { token: l.token })).status, 402);
+  // A free course is not a premium course, whoever asks.
+  assert.equal((await call("GET", "/api/learning/premium/courses/practical-ai-productivity/outline", { token: l.token })).status, 404);
+});
+
+await test("a learner cannot use another learner's entitlement (tokens are per learner)", async () => {
+  const a = await signup("Owner"); const b = await signup("Neighbour");
+  await admin("POST", "premium/entitlements/grant", { learnerRef: a.ref, courseSlug: COURSE, reason: "Test grant for isolation" });
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: a.token })).status, 200);
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: b.token })).status, 402);
+});
+
+await test("workbook: entitled learner gets an attachment with no-store caching, and the download is logged", async () => {
+  await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
+  const l = await signup("Downloader");
+  await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for download" });
+  const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("Content-Type"), "application/pdf");
+  assert.match(r.headers.get("Content-Disposition") ?? "", /^attachment; filename="/);
+  assert.equal(r.headers.get("Cache-Control"), "private, no-store");
+  assert.equal(new Uint8Array(r.data).byteLength, PDF.byteLength);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ?").get(learnerIdOf(l.ref)).n, 1);
+});
+
+await test("grant / revoke / restore: justification is required, each step is logged, and access follows the rules", async () => {
+  const l = await signup("Admin Test");
+  const id = learnerIdOf(l.ref);
+  assert.equal((await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "short" })).status, 400, "reason too short");
+  assert.equal((await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: "practical-ai-productivity", reason: "A valid reason here" })).status, 404, "free course");
+  assert.equal((await admin("POST", "premium/entitlements/grant", { learnerRef: "LN-NOPE0000", courseSlug: COURSE, reason: "A valid reason here" })).status, 404, "unknown learner");
+  assert.equal((await admin("POST", "premium/entitlements/restore", { learnerRef: l.ref, courseSlug: COURSE, reason: "Nothing to restore here" })).status, 409);
+  assert.equal((await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Customer support case 12" })).status, 200);
+  assert.equal((await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Customer support case 12" })).status, 409, "no double grant");
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).status, 200);
+  assert.equal((await admin("POST", "premium/entitlements/revoke", { learnerRef: l.ref, courseSlug: COURSE, reason: "Chargeback investigation" })).status, 200);
+  assert.equal(ent(id, COURSE).status, "revoked"); assert.equal(ent(id, COURSE).revoke_source, "admin");
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).status, 402);
+  assert.equal((await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Trying to skip restore" })).status, 409, "grant does not silently restore");
+  assert.equal((await admin("POST", "premium/entitlements/restore", { learnerRef: l.ref, courseSlug: COURSE, reason: "Chargeback closed in our favour" })).status, 200);
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).status, 200);
+  const actions = (env.DB.raw.prepare("SELECT action FROM learning_entitlement_events WHERE learner_id = ? ORDER BY id").all(id) as any[]).map((r) => r.action);
+  assert.deepEqual(actions, ["grant", "revoke", "restore"]);
+  const audited = auditRows().filter((r) => r.target === `${l.ref}:${COURSE}`).map((r) => r.action);
+  assert.deepEqual(audited, ["premium_grant", "premium_revoke", "premium_restore"]);
+});
+
+await test("refund-based removal cannot be restored by hand; PayPal state decides", async () => {
+  const l = await signup("Refunded");
+  const id = learnerIdOf(l.ref);
+  env.DB.raw.prepare("INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, status, activation_status, created_at, updated_at) VALUES ('p1','BZP-AAAA-BBBB-CCCC', ?, ?, 500, 'USD', 'refunded', 'revoked', ?, ?)").run(id, COURSE, now, now);
+  env.DB.raw.prepare("INSERT INTO learning_entitlements (id, learner_id, course_slug, source, purchase_id, status, revoke_source, granted_at, revoked_at, updated_at) VALUES ('e1', ?, ?, 'purchase', 'p1', 'revoked', 'refund', ?, ?, ?)").run(id, COURSE, now, now, now);
+  const r = await admin("POST", "premium/entitlements/restore", { learnerRef: l.ref, courseSlug: COURSE, reason: "Customer says the refund was wrong" });
+  assert.equal(r.status, 409); assert.equal(r.data.code, "refund_revocation");
+  assert.equal(ent(id, COURSE).status, "revoked");
+});
+
+await test("overview: gross, refunded and net are computed from captured money, and PayPal fees are shown separately", async () => {
+  const ins = (ref: string, status: string, refunded: number, fee: number | null, amount = 500, activation = "active") =>
+    env.DB.raw.prepare("INSERT INTO learning_purchases (id, reference, course_slug, amount_cents, currency, status, activation_status, refunded_cents, paypal_fee_cents, created_at, updated_at) VALUES (?, ?, ?, ?, 'USD', ?, ?, ?, ?, ?, ?)")
+      .run(ref, ref, COURSE, amount, status, activation, refunded, fee, now, now);
+  ins("r1", "completed", 0, 50); ins("r2", "refunded", 500, 50); ins("r3", "partially_refunded", 200, 30);
+  ins("r4", "completed", 0, null, 500, "failed"); ins("r5", "review", 0, null);
+  const ov = await admin("GET", "premium/overview");
+  assert.equal(ov.status, 200);
+  assert.equal(ov.data.revenue.grossCents, 2000, "captured money counts, including completed-but-not-activated; review rows do not");
+  assert.equal(ov.data.revenue.refundedCents, 700);
+  assert.equal(ov.data.revenue.netCents, 2000 - 700);
+  assert.equal(ov.data.revenue.paypalFeesCents, 130);
+  assert.equal(ov.data.attention.paidNotActive, 1);
+  assert.equal(ov.data.attention.inReview, 1);
+  const inc = await admin("GET", "premium/inconsistencies");
+  assert.equal(inc.data.paidNotActive.length, 1);
+});
+
+await test("purchase detail shows status and history but never payer details or raw PayPal payloads", async () => {
+  env.DB.raw.prepare("INSERT INTO learning_purchases (id, reference, course_slug, amount_cents, currency, status, activation_status, created_at, updated_at) VALUES ('d1','BZP-DDDD-EEEE-FFFF', ?, 500, 'USD', 'pending', 'none', ?, ?)").run(COURSE, now, now);
+  const r = await admin("GET", "premium/purchases/BZP-DDDD-EEEE-FFFF");
+  assert.equal(r.status, 200);
+  const text = JSON.stringify(r.data);
+  for (const forbidden of ["payer", "email", "address", "raw", "token_hash", "recovery"]) assert.ok(!text.toLowerCase().includes(forbidden), forbidden);
+});
+
+await test("published content is served only to entitled learners even after another course is published", async () => {
+  const l = await signup("Mixed");
+  await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE2, reason: "Test grant for second course" });
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE2}/outline`, { token: l.token })).status, 200);
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).status, 402);
+});
+
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
