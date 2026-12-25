@@ -1,0 +1,419 @@
+// Boztik Learning Premium: payment, verification, activation, refund and recovery tests.
+// Runs the real migrations on node:sqlite and drives the real Worker entry point. PayPal is a stateful in-process fake
+// installed at globalThis.fetch: NO network access and NO real charges. This proves our handling of PayPal's documented
+// API shapes; it does not prove behaviour against a real PayPal sandbox account (see the PR for the manual sandbox checklist).
+//   npm run test:learning-premium
+import assert from "node:assert/strict";
+import worker from "../src/index.ts";
+import { COURSE_RULES } from "../src/learning/manifest.generated.ts";
+import { PREMIUM_COURSES, PREMIUM_PRICE_CENTS, PURCHASE_REF_RE } from "../src/learning/premium/catalogue.ts";
+import { reconcileOutstandingPurchases } from "../src/learning/premium/purchases.ts";
+import { SqliteD1 } from "./lib/sqlite-d1.mts";
+
+const ORIGIN = "https://www.boztik.com";
+const COURSE = PREMIUM_COURSES[0]!.slug;
+const COURSE2 = PREMIUM_COURSES[1]!.slug;
+const PP = { PAYPAL_CLIENT_ID: "cid-premium-test", PAYPAL_CLIENT_SECRET: "sec", PAYPAL_WEBHOOK_ID: "WHID", LEARNING_PREMIUM_ENABLED: "1" };
+
+function makeEnv(extra: Record<string, string> = {}) {
+  return {
+    DB: new SqliteD1() as any, BUCKET: {} as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
+    MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
+    RATE_LIMIT_PUBLIC_PER_MINUTE: "1000000", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x",
+    AUTH_TOKEN_SALT: "premium-test-salt", LEARNING_EMAIL_HMAC_KEY: "test-learning-email-hmac-key-that-is-long-enough", ...extra,
+  } as any;
+}
+const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
+let env = makeEnv();
+
+async function call(method: string, path: string, o: { token?: string; body?: unknown; origin?: string | null; headers?: Record<string, string> } = {}) {
+  const headers: Record<string, string> = { ...(o.headers ?? {}) };
+  if (o.token) headers.Authorization = `Bearer ${o.token}`;
+  if (o.origin !== null) headers.Origin = o.origin ?? ORIGIN;
+  let body: string | undefined;
+  if (o.body !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(o.body); }
+  const res = await worker.fetch(new Request(`https://deliver-api.boztik.com${path}`, { method, headers, body }), env, ctx);
+  const ct = res.headers.get("Content-Type") || "";
+  return { status: res.status, data: (ct.includes("json") ? await res.json() : null) as any };
+}
+
+// ------------------------------------------------------------------ stateful PayPal fake
+interface FakeOrder {
+  id: string; status: "CREATED" | "APPROVED" | "COMPLETED"; customId: string; value: string; currency: string;
+  capture?: { id: string; status: string; value: string; currency: string; fee: string };
+  refunds: { value: string; status: string }[];
+}
+class FakePayPal {
+  orders = new Map<string, FakeOrder>();
+  seq = 0;
+  sigValid = true;
+  captureOverride: { value?: string; currency?: string; status?: string } | null = null;
+  captureDeclines = false;
+  failOrderLookup = false;
+  customIdOverride: string | null = null;
+  calls: { method: string; url: string; body?: string }[] = [];
+  fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const url = String(input); const method = (init?.method ?? "GET").toUpperCase();
+    this.calls.push({ method, url, body: typeof init?.body === "string" ? init.body : undefined });
+    if (url.endsWith("/v1/oauth2/token")) return Response.json({ access_token: "tok", expires_in: 3600 });
+    if (url.endsWith("/v1/notifications/verify-webhook-signature")) return Response.json({ verification_status: this.sigValid ? "SUCCESS" : "FAILURE" });
+    if (url.endsWith("/v2/checkout/orders") && method === "POST") {
+      const b = JSON.parse(String(init?.body)); const u = b.purchase_units[0];
+      const id = `PP-ORDER-${++this.seq}`;
+      this.orders.set(id, { id, status: "CREATED", customId: this.customIdOverride ?? u.custom_id, value: u.amount.value, currency: u.amount.currency_code, refunds: [] });
+      return Response.json({ id, status: "CREATED", links: [{ rel: "payer-action", href: `https://www.sandbox.paypal.com/checkoutnow?token=${id}` }] });
+    }
+    const m = url.match(/\/v2\/checkout\/orders\/([^/]+)(\/capture)?$/);
+    if (m) {
+      const o = this.orders.get(decodeURIComponent(m[1]!));
+      if (!o) return Response.json({ name: "RESOURCE_NOT_FOUND" }, { status: 404 });
+      if (m[2]) {
+        if (o.status === "COMPLETED") return Response.json({ details: [{ issue: "ORDER_ALREADY_CAPTURED" }] }, { status: 422 });
+        if (o.status !== "APPROVED") return Response.json({ details: [{ issue: "ORDER_NOT_APPROVED" }] }, { status: 422 });
+        if (this.captureDeclines) return Response.json({ details: [{ issue: "INSTRUMENT_DECLINED" }] }, { status: 422 });
+        o.status = "COMPLETED";
+        o.capture = { id: `CAP-${o.id}`, status: this.captureOverride?.status ?? "COMPLETED", value: this.captureOverride?.value ?? o.value, currency: this.captureOverride?.currency ?? o.currency, fee: "0.50" };
+        return Response.json(this.render(o));
+      }
+      if (this.failOrderLookup) return Response.json({}, { status: 500 });
+      return Response.json(this.render(o));
+    }
+    throw new Error(`unexpected fetch ${method} ${url}`);
+  };
+  render(o: FakeOrder) {
+    return {
+      id: o.id, status: o.status,
+      purchase_units: [{
+        custom_id: o.customId, amount: { currency_code: o.currency, value: o.value },
+        payments: o.capture ? {
+          captures: [{ id: o.capture.id, status: o.capture.status, amount: { currency_code: o.capture.currency, value: o.capture.value }, seller_receivable_breakdown: { paypal_fee: { value: o.capture.fee, currency_code: "USD" } } }],
+          refunds: o.refunds.map((r) => ({ status: r.status, amount: { currency_code: "USD", value: r.value } })),
+        } : undefined,
+      }],
+    };
+  }
+  approve(orderId: string) { this.orders.get(orderId)!.status = "APPROVED"; }
+  refund(orderId: string, value: string, full: boolean) {
+    const o = this.orders.get(orderId)!; o.refunds.push({ value, status: "COMPLETED" });
+    if (o.capture) o.capture.status = full ? "REFUNDED" : "PARTIALLY_REFUNDED";
+  }
+}
+
+const HDR = { "paypal-auth-algo": "a", "paypal-cert-url": "https://api.paypal.com/cert", "paypal-transmission-id": "t", "paypal-transmission-sig": "s", "paypal-transmission-time": "2026-12-25T10:00:00Z" };
+const hook = (id: string, type: string, orderId: string, extra: Record<string, unknown> = {}) =>
+  call("POST", "/api/learning/paypal/webhook", { origin: null, headers: HDR, body: { id, event_type: type, resource: { id: orderId, supplementary_data: { related_ids: { order_id: orderId } }, ...extra } } });
+
+let passed = 0, failed = 0;
+let pp = new FakePayPal();
+const realFetch = globalThis.fetch;
+async function test(name: string, fn: () => Promise<void>, envExtra: Record<string, string> = PP) {
+  env = makeEnv(envExtra); pp = new FakePayPal(); globalThis.fetch = pp.fetch as typeof fetch;
+  try { await fn(); passed++; console.log(`  ok  ${name}`); }
+  catch (e) { failed++; console.log(`  FAIL ${name}\n       ${String((e as Error).stack ?? e).split("\n").slice(0, 7).join("\n       ")}`); }
+  finally { globalThis.fetch = realFetch; }
+}
+
+async function signup(name = "Thandi Nkosi") {
+  const r = await call("POST", "/api/learning/premium/signup", { body: { name } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  return r.data as { token: string; ref: string };
+}
+async function checkout(token: string, slug = COURSE) {
+  const r = await call("POST", "/api/learning/premium/checkout", { token, body: { courseSlug: slug } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const row = env.DB.raw.prepare("SELECT * FROM learning_purchases WHERE reference = ?").get(r.data.reference) as any;
+  return { reference: r.data.reference as string, orderId: row.paypal_order_id as string, id: row.id as string, approveUrl: r.data.approveUrl as string };
+}
+const purchase = (ref: string) => env.DB.raw.prepare("SELECT * FROM learning_purchases WHERE reference = ?").get(ref) as any;
+const entitlements = () => env.DB.raw.prepare("SELECT * FROM learning_entitlements").all() as any[];
+const events = () => env.DB.raw.prepare("SELECT * FROM learning_entitlement_events ORDER BY id").all() as any[];
+const verify = (token: string, ref: string) => call("POST", `/api/learning/premium/purchases/${ref}/verify`, { token });
+
+console.log("Learning Premium payments");
+
+await test("catalogue: three courses, USD 5.00, slugs never collide with free courses", async () => {
+  assert.equal(PREMIUM_COURSES.length, 3);
+  assert.equal(PREMIUM_PRICE_CENTS, 500);
+  const free = new Set(COURSE_RULES.map((c) => c.slug));
+  for (const c of PREMIUM_COURSES) assert.ok(!free.has(c.slug), c.slug);
+  const cfg = await call("GET", "/api/learning/config");
+  assert.equal(cfg.data.premium.enabled, true);
+  assert.equal(cfg.data.premium.priceCents, 500);
+  assert.equal(cfg.data.premium.currency, "USD");
+});
+
+await test("inert without configuration: no checkout, no webhook, nothing sold", async () => {
+  const l = await signup();
+  const r = await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE } });
+  assert.equal(r.status, 503);
+  assert.equal(r.data.code, "premium_unavailable");
+  assert.equal((await call("GET", "/api/learning/config")).data.premium.enabled, false);
+  assert.equal((await call("POST", "/api/learning/paypal/webhook", { origin: null, body: { id: "E", event_type: "PAYMENT.CAPTURE.COMPLETED" } })).status, 503);
+  assert.equal(pp.calls.length, 0, "no PayPal traffic when disabled");
+}, {});
+
+await test("premium needs its own switch: credentials alone, or the contributions switch alone, do not enable it", async () => {
+  env = makeEnv({ PAYPAL_CLIENT_ID: "c", PAYPAL_CLIENT_SECRET: "s", PAYPAL_WEBHOOK_ID: "w", LEARNING_CONTRIBUTIONS_ENABLED: "1" });
+  assert.equal((await call("GET", "/api/learning/config")).data.premium.enabled, false);
+  assert.equal((await call("GET", "/api/learning/config")).data.contributions.enabled, true);
+});
+
+await test("checkout: price comes from the server, reference is unique, order carries the reference", async () => {
+  const l = await signup();
+  const r = await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE, amountCents: 1, price: "0.01", currency: "ZAR" } });
+  assert.equal(r.status, 201);
+  assert.match(r.data.reference, PURCHASE_REF_RE);
+  assert.ok(r.data.approveUrl.startsWith("https://www.sandbox.paypal.com/"));
+  const create = JSON.parse(pp.calls.find((c) => c.url.endsWith("/v2/checkout/orders") && c.method === "POST")!.body!);
+  assert.equal(create.purchase_units[0].amount.value, "5.00");
+  assert.equal(create.purchase_units[0].amount.currency_code, "USD");
+  assert.equal(create.purchase_units[0].custom_id, r.data.reference);
+  assert.ok(pp.calls.every((c) => !c.url.includes("api-m.paypal.com/")), "sandbox by default");
+  const row = purchase(r.data.reference);
+  assert.equal(row.amount_cents, 500); assert.equal(row.status, "pending"); assert.equal(row.activation_status, "none");
+  const second = await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE } });
+  assert.notEqual(second.data.reference, r.data.reference);
+});
+
+await test("checkout: needs a learner session, a real premium course, and refuses courses already owned", async () => {
+  assert.equal((await call("POST", "/api/learning/premium/checkout", { body: { courseSlug: COURSE } })).status, 401);
+  const l = await signup();
+  assert.equal((await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: "practical-ai-productivity" } })).status, 404, "a free course is not purchasable");
+  assert.equal((await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: "nope" } })).status, 404);
+  assert.equal((await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE }, origin: "https://evil.example" })).status, 403);
+  const c = await checkout(l.token); pp.approve(c.orderId); assert.equal((await verify(l.token, c.reference)).data.purchase.access, "active");
+  const again = await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE } });
+  assert.equal(again.status, 409); assert.equal(again.data.code, "already_owned");
+});
+
+await test("a redirect is not proof: verifying before PayPal approves grants nothing", async () => {
+  const l = await signup(); const c = await checkout(l.token);
+  const v = await verify(l.token, c.reference);
+  assert.equal(v.status, 200); assert.equal(v.data.purchase.access, "pending"); assert.equal(v.data.purchase.status, "pending");
+  assert.equal(entitlements().length, 0);
+});
+
+await test("return-page verification: PayPal approved → server captures → activates once, idempotently", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  const v = await verify(l.token, c.reference);
+  assert.equal(v.data.purchase.access, "active"); assert.equal(v.data.purchase.status, "completed");
+  const p = purchase(c.reference);
+  assert.equal(p.status, "completed"); assert.equal(p.activation_status, "active"); assert.equal(p.paypal_capture_id, `CAP-${c.orderId}`); assert.equal(p.paypal_fee_cents, 50);
+  assert.ok(p.completed_at && p.activated_at);
+  assert.equal(entitlements().length, 1);
+  await verify(l.token, c.reference); await verify(l.token, c.reference);
+  assert.equal(entitlements().length, 1, "no duplicate entitlement");
+  assert.equal(events().filter((e) => e.action === "activate").length, 1, "one activation event");
+  assert.equal(pp.calls.filter((x) => x.url.endsWith("/capture")).length, 1, "captured exactly once");
+  const me = await call("GET", "/api/learning/premium/me", { token: l.token });
+  assert.deepEqual(me.data.owned.map((o: any) => o.courseSlug), [COURSE]);
+  assert.equal(me.data.purchases[0].reference, c.reference);
+});
+
+await test("another learner cannot verify or read someone else's purchase", async () => {
+  const a = await signup("Alice A"); const b = await signup("Bob B");
+  const c = await checkout(a.token); pp.approve(c.orderId);
+  assert.equal((await verify(b.token, c.reference)).status, 404);
+  assert.equal(entitlements().length, 0);
+  assert.equal((await verify(a.token, "BZP-BADBADBAD")).status, 404);
+});
+
+await test("webhook path: signed APPROVED event captures and activates; duplicates are no-ops", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  const first = await hook("EV-1", "CHECKOUT.ORDER.APPROVED", c.orderId);
+  assert.equal(first.status, 200); assert.equal(purchase(c.reference).status, "completed"); assert.equal(entitlements().length, 1);
+  const dup = await hook("EV-1", "CHECKOUT.ORDER.APPROVED", c.orderId);
+  assert.equal(dup.status, 200); assert.equal(entitlements().length, 1);
+  const done = await hook("EV-2", "PAYMENT.CAPTURE.COMPLETED", c.orderId, { custom_id: c.reference });
+  assert.equal(done.status, 200); assert.equal(entitlements().length, 1); assert.equal(events().length, 1);
+  const rows = env.DB.raw.prepare("SELECT processed_at FROM learning_premium_events").all() as any[];
+  assert.equal(rows.length, 2); assert.ok(rows.every((r) => r.processed_at));
+});
+
+await test("webhook security: unsigned and badly signed calls change nothing", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  assert.equal((await call("POST", "/api/learning/paypal/webhook", { origin: null, body: { id: "E1", event_type: "PAYMENT.CAPTURE.COMPLETED", resource: { custom_id: c.reference } } })).status, 401, "no signature headers");
+  pp.sigValid = false;
+  assert.equal((await hook("E2", "PAYMENT.CAPTURE.COMPLETED", c.orderId, { custom_id: c.reference })).status, 401, "PayPal rejects the signature");
+  assert.equal(purchase(c.reference).status, "pending"); assert.equal(entitlements().length, 0);
+});
+
+await test("a forged-but-signed claim of payment cannot grant access: PayPal's own order state decides", async () => {
+  const l = await signup(); const c = await checkout(l.token); // buyer never approved: order is CREATED
+  const r = await hook("EV-F", "PAYMENT.CAPTURE.COMPLETED", c.orderId, { custom_id: c.reference, amount: { value: "5.00", currency_code: "USD" }, status: "COMPLETED" });
+  assert.equal(r.status, 200);
+  assert.equal(purchase(c.reference).status, "pending"); assert.equal(entitlements().length, 0);
+});
+
+await test("wrong amount or currency captured: held for review, no access", async () => {
+  for (const override of [{ value: "1.00" }, { currency: "ZAR" }]) {
+    env = makeEnv(PP); pp = new FakePayPal(); globalThis.fetch = pp.fetch as typeof fetch;
+    const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); pp.captureOverride = override;
+    const v = await verify(l.token, c.reference);
+    assert.equal(v.data.purchase.access, "none");
+    const p = purchase(c.reference); assert.equal(p.status, "review"); assert.equal(p.note, "amount_mismatch");
+    assert.equal(entitlements().length, 0);
+    assert.ok(env.DB.raw.prepare("SELECT 1 FROM learning_audit WHERE action = 'purchase_amount_mismatch'").get());
+  }
+});
+
+await test("order whose custom_id is not our reference is never activated (account mismatch)", async () => {
+  const l = await signup(); pp.customIdOverride = "BZP-AAAA-BBBB-CCCC";
+  const c = await checkout(l.token); pp.approve(c.orderId);
+  await verify(l.token, c.reference);
+  assert.equal(purchase(c.reference).status, "review"); assert.equal(purchase(c.reference).note, "reference_mismatch");
+  assert.equal(entitlements().length, 0);
+});
+
+await test("declined card: failed, no access, buyer can try again", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); pp.captureDeclines = true;
+  const v = await verify(l.token, c.reference);
+  assert.equal(v.data.purchase.status, "failed"); assert.equal(v.data.purchase.access, "failed"); assert.equal(entitlements().length, 0);
+  pp.captureDeclines = false;
+  const retry = await checkout(l.token); pp.approve(retry.orderId);
+  assert.equal((await verify(l.token, retry.reference)).data.purchase.access, "active");
+});
+
+await test("pending capture (e.g. eCheck/review): no access until PayPal says COMPLETED", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); pp.captureOverride = { status: "PENDING" };
+  const v = await verify(l.token, c.reference);
+  assert.equal(v.data.purchase.access, "pending"); assert.equal(entitlements().length, 0);
+  pp.orders.get(c.orderId)!.capture!.status = "COMPLETED";
+  assert.equal((await verify(l.token, c.reference)).data.purchase.access, "active");
+});
+
+await test("paid but activation failed: recorded, event stays retryable, recovered by redelivery and by cron", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  env.DB.raw.exec("ALTER TABLE learning_entitlements RENAME TO learning_entitlements_hidden"); // simulate a database failure at activation time
+  const r = await hook("EV-A", "CHECKOUT.ORDER.APPROVED", c.orderId);
+  assert.equal(r.status, 500, "PayPal is told to retry");
+  let p = purchase(c.reference);
+  assert.equal(p.status, "completed", "the money is recorded even though access failed");
+  assert.equal(p.activation_status, "failed"); assert.ok(p.activation_error);
+  assert.equal((env.DB.raw.prepare("SELECT processed_at FROM learning_premium_events WHERE event_id = 'EV-A'").get() as any).processed_at, null, "event not marked processed");
+  env.DB.raw.exec("ALTER TABLE learning_entitlements_hidden RENAME TO learning_entitlements"); // database recovers
+  const pending = await verify(l.token, c.reference); // the paid-but-not-active state is explained to the learner
+  assert.equal(pending.data.purchase.status, "completed");
+  assert.equal(pending.data.purchase.access, "active", "the learner's own return-page check retries activation");
+  const redo = await hook("EV-A", "CHECKOUT.ORDER.APPROVED", c.orderId);
+  assert.equal(redo.status, 200);
+  p = purchase(c.reference); assert.equal(p.activation_status, "active"); assert.equal(entitlements().length, 1);
+  assert.ok((env.DB.raw.prepare("SELECT processed_at, attempts FROM learning_premium_events WHERE event_id = 'EV-A'").get() as any).processed_at);
+
+  // Same failure, recovered by the cron instead of a redelivery.
+  const l2 = await signup("Second Learner"); const c2 = await checkout(l2.token, COURSE2); pp.approve(c2.orderId);
+  env.DB.raw.exec("ALTER TABLE learning_entitlements RENAME TO learning_entitlements_hidden");
+  await verify(l2.token, c2.reference);
+  assert.equal(purchase(c2.reference).activation_status, "failed");
+  env.DB.raw.exec("ALTER TABLE learning_entitlements_hidden RENAME TO learning_entitlements");
+  env.DB.raw.prepare("UPDATE learning_purchases SET last_checked_at = 0").run();
+  const tick = await reconcileOutstandingPurchases(env);
+  assert.equal(tick.checked, 1);
+  assert.equal(purchase(c2.reference).activation_status, "active");
+});
+
+await test("PayPal unreachable during a webhook: 502 so PayPal redelivers, and the event is not lost", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); pp.failOrderLookup = true;
+  assert.equal((await hook("EV-L", "CHECKOUT.ORDER.APPROVED", c.orderId)).status, 502);
+  assert.equal((env.DB.raw.prepare("SELECT processed_at FROM learning_premium_events WHERE event_id = 'EV-L'").get() as any).processed_at, null);
+  pp.failOrderLookup = false;
+  assert.equal((await hook("EV-L", "CHECKOUT.ORDER.APPROVED", c.orderId)).status, 200);
+  assert.equal(entitlements().length, 1);
+});
+
+await test("duplicate payment for the same course: second is held for refund, first keeps access, refunding the second keeps access", async () => {
+  const l = await signup(); const a = await checkout(l.token); const b = await checkout(l.token);
+  pp.approve(a.orderId); pp.approve(b.orderId);
+  await verify(l.token, a.reference); await verify(l.token, b.reference);
+  assert.equal(purchase(a.reference).activation_status, "active");
+  assert.equal(purchase(b.reference).status, "review"); assert.equal(purchase(b.reference).note, "duplicate_payment");
+  assert.equal(entitlements().length, 1);
+  pp.refund(b.orderId, "5.00", true);
+  await hook("EV-R", "PAYMENT.CAPTURE.REFUNDED", b.orderId);
+  assert.equal(purchase(b.reference).status, "refunded");
+  assert.equal(entitlements()[0].status, "active", "refunding the duplicate must not revoke the first purchase's access");
+});
+
+await test("full refund revokes access and a late 'completed' event cannot restore it", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); await verify(l.token, c.reference);
+  pp.refund(c.orderId, "5.00", true);
+  assert.equal((await hook("EV-REF", "PAYMENT.CAPTURE.REFUNDED", c.orderId)).status, 200);
+  const p = purchase(c.reference);
+  assert.equal(p.status, "refunded"); assert.equal(p.refunded_cents, 500); assert.equal(p.activation_status, "revoked"); assert.ok(p.refunded_at);
+  assert.equal(entitlements()[0].status, "revoked");
+  assert.equal(entitlements()[0].revoke_source, "refund");
+  assert.ok(events().some((e) => e.action === "revoke"));
+  await hook("EV-LATE", "PAYMENT.CAPTURE.COMPLETED", c.orderId, { custom_id: c.reference });
+  await verify(l.token, c.reference);
+  assert.equal(entitlements()[0].status, "revoked");
+  assert.equal(((await call("GET", "/api/learning/premium/me", { token: l.token })).data.owned).length, 0);
+});
+
+await test("partial refund: recorded and flagged, access kept for a human decision", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); await verify(l.token, c.reference);
+  pp.refund(c.orderId, "2.00", false);
+  await hook("EV-P", "PAYMENT.CAPTURE.REFUNDED", c.orderId);
+  const p = purchase(c.reference);
+  assert.equal(p.status, "partially_refunded"); assert.equal(p.refunded_cents, 200); assert.equal(p.note, "partial_refund");
+  assert.equal(entitlements()[0].status, "active");
+});
+
+await test("learner deleted before activation: failure is recorded, nothing is granted to a ghost", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  env.DB.raw.prepare("DELETE FROM learning_learners").run();
+  assert.equal((await verify(l.token, c.reference)).status, 401, "the deleted learner's token no longer works");
+  env.DB.raw.prepare("UPDATE learning_purchases SET created_at = created_at - 1800").run();
+  await reconcileOutstandingPurchases(env);
+  const p = purchase(c.reference);
+  assert.equal(p.status, "completed"); assert.equal(p.activation_status, "failed"); assert.match(p.activation_error, /learner_missing/);
+  assert.equal(entitlements().length, 0);
+});
+
+await test("deleting a learner session keeps the financial record (unlinked) and removes access", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); await verify(l.token, c.reference);
+  const del = await call("DELETE", "/api/learning/me", { token: l.token, body: { confirm: true } });
+  assert.equal(del.status, 200);
+  const p = purchase(c.reference);
+  assert.equal(p.learner_id, null); assert.equal(p.amount_cents, 500); assert.equal(p.status, "completed"); assert.equal(p.activation_status, "revoked");
+  assert.equal(entitlements().length, 0);
+  assert.ok(events().every((e) => e.learner_id === null));
+});
+
+await test("unknown orders and unrelated event types are acknowledged without effect; contributions keep working", async () => {
+  assert.equal((await hook("EV-U", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS")).status, 503, "not a premium order and contributions are off");
+  env = makeEnv({ ...PP, LEARNING_CONTRIBUTIONS_ENABLED: "1" });
+  const u = await hook("EV-U2", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS");
+  assert.equal(u.status, 200);
+  const l = await signup(); const c = await checkout(l.token);
+  assert.equal((await hook("EV-O", "BILLING.SUBSCRIPTION.CREATED", c.orderId)).status, 200);
+  assert.equal(entitlements().length, 0);
+  // an existing-style contribution still goes through the original path
+  const contrib = await call("POST", "/api/learning/contributions/public", { body: { amountCents: 500 } });
+  assert.equal(contrib.status, 201);
+  pp.approve("PP-ORDER-2");
+  const cid = (env.DB.raw.prepare("SELECT id, paypal_order_id FROM learning_contributions").get() as any);
+  assert.equal((await hook("EV-C", "PAYMENT.CAPTURE.COMPLETED", cid.paypal_order_id, { custom_id: cid.id, amount: { value: "5.00", currency_code: "USD" } })).status, 200);
+  assert.equal((env.DB.raw.prepare("SELECT status FROM learning_contributions").get() as any).status, "completed");
+  assert.equal((env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_purchases").get() as any).n, 1, "contribution did not become a purchase");
+});
+
+await test("cron: stale approved purchases are re-verified and old unpaid ones are abandoned (not deleted)", async () => {
+  const l = await signup(); const paid = await checkout(l.token); const stale = await checkout(l.token, COURSE2);
+  pp.approve(paid.orderId);
+  const old = Math.floor(Date.now() / 1000) - 8 * 24 * 3600;
+  env.DB.raw.prepare("UPDATE learning_purchases SET created_at = ? WHERE reference = ?").run(old, stale.reference);
+  env.DB.raw.prepare("UPDATE learning_purchases SET created_at = ? WHERE reference = ?").run(Math.floor(Date.now() / 1000) - 1800, paid.reference);
+  const r = await reconcileOutstandingPurchases(env);
+  assert.equal(r.abandoned, 1); assert.equal(r.checked, 1);
+  assert.equal(purchase(paid.reference).activation_status, "active");
+  assert.equal(purchase(stale.reference).status, "failed"); assert.equal(purchase(stale.reference).note, "abandoned");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_purchases").get().n, 2);
+});
+
+await test("purchase rows carry the minimum: no payer name, email, address or card data columns exist", async () => {
+  const cols = (env.DB.raw.prepare("PRAGMA table_info(learning_purchases)").all() as any[]).map((c) => c.name);
+  for (const forbidden of ["payer_email", "payer_name", "email", "address", "card", "raw_payload"]) assert.ok(!cols.includes(forbidden), forbidden);
+});
+
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
