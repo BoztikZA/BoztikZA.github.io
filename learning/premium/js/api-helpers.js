@@ -6,13 +6,16 @@ export const PREMIUM_CODE = {
   premiumAccess: "premium_access_required",
 };
 
-export async function fetchOwnedSlugs() {
-  if (!session.get()) return new Set();
+export async function fetchPremiumAccount() {
+  if (!session.get()) return { owned: new Set(), certificates: [] };
   try {
     const me = await api("GET", "premium/me");
-    return new Set((me.owned || []).map((o) => o.courseSlug));
+    return {
+      owned: new Set((me.owned || []).map((o) => o.courseSlug)),
+      certificates: Array.isArray(me.certificates) ? me.certificates : [],
+    };
   } catch (e) {
-    if (e instanceof ApiError && (e.status === 401 || e.code === "invalid_session")) return new Set();
+    if (e instanceof ApiError && (e.status === 401 || e.code === "invalid_session")) return { owned: new Set(), certificates: [] };
     throw e;
   }
 }

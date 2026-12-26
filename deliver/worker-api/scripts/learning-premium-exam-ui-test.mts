@@ -226,6 +226,25 @@ await test("a full attempt is submitted once, scored, explained, and still shows
   await page.reload();
   await page.waitForSelector(".ex-score-num");
   assert.equal(await page.textContent(".ex-score-num"), "100%");
+  await page.waitForSelector("text=Claim my certificate");
+  await page.click("text=Claim my certificate");
+  await page.waitForSelector("text=Certificate issued");
+  assert.equal(await page.locator("text=Download certificate (PDF)").count(), 1);
+  assert.equal(await page.locator("text=View verification page").count(), 1);
+  const cert = db.raw.prepare("SELECT certificate_id, certificate_source, public_details, score_percent FROM learning_certificates WHERE learner_id = ? AND certificate_source = 'premium'").get(l.id);
+  assert.ok(cert.certificate_id, "the passed learner receives a certificate");
+  assert.equal(cert.certificate_source, "premium");
+  assert.equal(cert.public_details, 0, "public identity details stay private unless the learner opts in");
+  assert.equal(cert.score_percent, 100);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("text=Download certificate (PDF)"),
+  ]);
+  assert.match(download.suggestedFilename(), /boztik-premium-certificate-.*\.pdf$/);
+  await page.goto(`${WEB_ORIGIN}/learning/premium/`);
+  await page.waitForSelector("text=Your Premium certificates");
+  assert.equal(await page.locator("text=Download PDF").count(), 1, "the Premium hub provides a certificate wallet");
+  assert.equal(await page.locator("text=Verify certificate").count(), 1);
   const row = db.raw.prepare("SELECT submitted_at, score_percent FROM learning_premium_exam_attempts WHERE id = ?").get(attempt);
   assert.equal(row.score_percent, 100);
   await page.close();

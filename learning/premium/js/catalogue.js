@@ -1,7 +1,7 @@
 // Premium catalogue page: shows the three courses, what they contain, the $5 price, and the purchase flow.
 // A browser redirect is never treated as payment. The return page asks the server to verify with PayPal.
 import { api, session, h, $, clear, modal, toast, dollars, saveLinkScreen, explainerNote, ApiError } from "../../js/core.js";
-import { fetchOwnedSlugs } from "./api-helpers.js";
+import { fetchPremiumAccount } from "./api-helpers.js";
 
 const app = $("#app");
 
@@ -79,16 +79,48 @@ function signupThenCheckout(course) {
   });
 }
 
+async function downloadCertificate(certificateId, button) {
+  button.disabled = true;
+  try {
+    const response = await api("GET", `certificates/${encodeURIComponent(certificateId)}/pdf`, undefined, { raw: true });
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = h("a", { href: url, download: `boztik-premium-certificate-${certificateId}.pdf` });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch (e) { toast(e.message || "The certificate PDF could not be downloaded."); }
+  finally { button.disabled = false; }
+}
+
+function certificateWallet(certificates) {
+  if (!certificates.length) return null;
+  return h("section", { class: "lh-panel", style: "margin-top:24px" },
+    h("h2", { text: "Your Premium certificates" }),
+    h("p", { class: "lh-muted", text: "Your issued Premium certificates are listed here. Public verification details remain private unless you chose to share them." }),
+    h("div", { style: "display:grid;gap:12px;margin-top:16px" }, certificates.map((c) => {
+      const download = h("button", { class: "lh-btn lh-btn--primary lh-btn--sm", type: "button", text: "Download PDF", disabled: c.revoked });
+      download.addEventListener("click", () => downloadCertificate(c.certificateId, download));
+      return h("article", { class: "lh-panel", style: "display:grid;gap:8px" },
+        h("div", { class: "lh-btnrow", style: "justify-content:space-between;align-items:center" },
+          h("h3", { text: c.courseTitle }),
+          h("span", { class: "lh-muted", text: c.revoked ? "Revoked" : "Valid" })),
+        h("p", { class: "lh-muted", text: `Issued to ${c.learnerName} · ${c.scorePercent}% · ${new Date(c.issuedAt * 1000).toLocaleDateString()}` }),
+        h("div", { class: "lh-btnrow" }, download,
+          h("a", { class: "lh-btn lh-btn--sm", href: c.verifyUrl, target: "_blank", rel: "noopener noreferrer", text: "Verify certificate" })));
+    })));
+}
+
 async function load() {
   clear(app).append(h("p", { class: "lh-muted", text: "Loading Premium courses…" }));
   try {
-    const [marketing, config, status, owned] = await Promise.all([
+    const [marketing, config, status, account] = await Promise.all([
       loadMarketing(),
       api("GET", "config", undefined, { auth: false }),
       api("GET", "premium/catalogue", undefined, { auth: false }),
-      fetchOwnedSlugs(),
+      fetchPremiumAccount(),
     ]);
     const premium = config.premium || {};
+    const owned = account.owned;
     const available = new Set((status.courses || []).filter((c) => c.available).map((c) => c.slug));
     clear(app).append(
       h("section", { class: "lh-panel lh-panel--neon", style: "margin-bottom:24px" },
@@ -100,7 +132,8 @@ async function load() {
         owned: owned.has(c.slug),
         available: available.has(c.slug),
         enabled: Boolean(premium.enabled),
-      }))));
+      }))),
+      certificateWallet(account.certificates));
   } catch (e) {
     clear(app).append(h("div", { class: "lh-panel lh-narrow" }, h("h1", { text: "Premium is unavailable right now" }),
       h("p", { class: "lh-muted", text: e.message || "Please try again in a moment." })));
