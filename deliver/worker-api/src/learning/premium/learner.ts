@@ -69,7 +69,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     const published = await loadCourseWithVersion(env, slug);
     return json({
       ok: true, courseSlug: slug, ...outlineView(published.course),
-      progress: await premiumLessonProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256, d),
+      progress: await premiumCourseProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256),
     });
   }
 
@@ -84,7 +84,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     const passedCheckIds = new Set((savedChecks.results ?? []).map((row) => row.check_id));
     return json({
       ok: true, courseSlug: slug, ...lessonView(published.course, d, passedCheckIds),
-      progress: await premiumCourseProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256),
+      progress: await premiumLessonProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256, d),
     });
   }
 
