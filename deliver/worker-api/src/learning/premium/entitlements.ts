@@ -89,7 +89,7 @@ export async function revokeForPurchase(
   source: "refund" | "reversal" = "refund",
   transition?: { sql: string; binds: unknown[]; auditAction: string; auditDetail: Record<string, unknown> },
 ): Promise<boolean> {
-  if (!p.learner_id) return false;
+  if (!p.learner_id && !transition) return false;
   const now = nowSec();
   const statements = [];
   if (transition) {
@@ -99,17 +99,20 @@ export async function revokeForPurchase(
         .bind(now, actor, transition.auditAction, p.reference, JSON.stringify(transition.auditDetail).slice(0, 1000)),
     );
   }
-  statements.push(
-    env.DB.prepare(
-      "UPDATE learning_entitlements SET status = 'revoked', revoke_source = ?3, revoked_at = ?1, updated_at = ?1 WHERE purchase_id = ?2 AND status = 'active'",
-    ).bind(now, p.id, source),
-  );
-  statements.push(
-    env.DB.prepare(
-      "INSERT INTO learning_entitlement_events (at, learner_id, course_slug, purchase_id, actor, action, reason) SELECT ?, ?, ?, ?, ?, 'revoke', ? WHERE changes() = 1",
-    ).bind(now, p.learner_id, p.course_slug, p.id, actor, reason.slice(0, 300)),
-  );
+  let entitlementIndex = -1;
+  if (p.learner_id) {
+    entitlementIndex = statements.length;
+    statements.push(
+      env.DB.prepare(
+        "UPDATE learning_entitlements SET status = 'revoked', revoke_source = ?3, revoked_at = ?1, updated_at = ?1 WHERE purchase_id = ?2 AND status = 'active'",
+      ).bind(now, p.id, source),
+    );
+    statements.push(
+      env.DB.prepare(
+        "INSERT INTO learning_entitlement_events (at, learner_id, course_slug, purchase_id, actor, action, reason) SELECT ?, ?, ?, ?, ?, 'revoke', ? WHERE changes() = 1",
+      ).bind(now, p.learner_id, p.course_slug, p.id, actor, reason.slice(0, 300)),
+    );
+  }
   const results = await env.DB.batch(statements);
-  const entitlementIndex = transition ? 2 : 0;
-  return (results[entitlementIndex]?.meta?.changes ?? 0) === 1;
+  return entitlementIndex >= 0 && (results[entitlementIndex]?.meta?.changes ?? 0) === 1;
 }
