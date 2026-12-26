@@ -63,7 +63,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     await throttleCount(env, `premium-lesson:${learner.id}`, 600, 60 * 60);
     const course = await loadCourse(env, slug);
     await beginPremiumLessonVisit(env, learner.id, slug, d);
-    return json({ ok: true, courseSlug: slug, ...lessonView(course, d), progress: await premiumCourseProgress(env, learner.id, slug, course) });
+    return json({ ok: true, courseSlug: slug, ...lessonView(course, d), progress: await premiumCourseProgress(env, learner.id, slug, course as PremiumCourse) });
   }
 
   if (a === "courses" && b && c === "lessons" && d && e === "checks" && rest[5] && method === "POST") {
