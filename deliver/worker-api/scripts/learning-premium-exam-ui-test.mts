@@ -413,6 +413,39 @@ await test("personalised workbook download works on a narrow mobile viewport", a
   await page.close();
 });
 
+await test("a stale course page cannot download a workbook after entitlement revocation", async () => {
+  const l = await learner("Workbook Revocation Learner");
+  const page = await newPage(browser, { ...l, name: "Workbook Revocation Learner" });
+  await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  const button = page.getByRole("button", { name: "Download workbook (PDF)" });
+  assert.equal(await button.isVisible(), true, "the entitled learner initially sees the workbook action");
+
+  // Revoke access after the outline has loaded to exercise a stale browser page.
+  const revoked = await admin("POST", "premium/entitlements/revoke", {
+    learnerRef: l.ref, courseSlug: COURSE, reason: "Browser test: revoke before workbook download",
+  });
+  assert.equal(revoked.status, 200, JSON.stringify(revoked.data));
+
+  const [downloadResponse] = await Promise.all([
+    page.waitForResponse((response: any) =>
+      response.url().endsWith("/api/learning/premium/courses/" + COURSE + "/workbook") && response.request().method() === "GET"),
+    button.click(),
+  ]);
+  assert.equal(downloadResponse.status(), 402, "the Worker must re-check the entitlement at download time");
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#premium-workbook-status")?.textContent || "";
+    return text.length > 0 && !text.includes("Preparing your workbook");
+  });
+  assert.match((await page.locator("#premium-workbook-status").textContent()) || "", /access.*not active|not active.*access/i,
+    "the learner receives a clear access-revoked message");
+  const audit = db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?")
+    .get(l.id, COURSE) as { n: number };
+  assert.equal(audit.n, 0, "a denied download is never recorded as a successful delivery");
+  assert.equal(await button.isEnabled(), true, "the stale page remains usable and does not get stuck loading");
+  await page.close();
+});
+
 await test("intro explains the rules and starts an attempt without revealing answers", async () => {
   const l = await learner("Intro");
   const page = await newPage(browser, { ...l, name: "Intro" });
