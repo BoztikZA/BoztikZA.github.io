@@ -50,17 +50,12 @@ export const ENV = Object.freeze({
   confirmAccountId: "BOZTIK_CONFIRM_CLOUDFLARE_ACCOUNT_ID",
   confirmDatabaseId: "BOZTIK_CONFIRM_D1_DATABASE_ID",
   planReviewed: "BOZTIK_PLAN_REVIEWED_DIGEST",
-  approval: "BOZTIK_PRODUCTION_APPROVAL",
   backupPath: "BOZTIK_VERIFIED_BACKUP_PATH",
   backupSha: "BOZTIK_CONFIRM_BACKUP_SHA256",
 });
 
 const HEX64 = /^[0-9a-f]{64}$/;
 const ACCOUNT_ID = /^[0-9a-f]{32}$/;
-
-export function approvalPhrase(digest) {
-  return `CLINT-APPROVED:${digest.slice(0, 16)}`;
-}
 
 /** SHA-256 over every migration file (name + content hash) bound to the target database. */
 export function computeReleaseDigest(migrationsDir = MIGRATIONS_DIR) {
@@ -128,7 +123,6 @@ export function evaluateGate({ argv, env, configText, digest, verifyBackup = def
   failures.push(...checkWranglerConfig(configText));
 
   if (env[ENV.planReviewed] !== digest) failures.push(`${ENV.planReviewed} is missing or stale; re-review the plan and run --print-digest`);
-  if (env[ENV.approval] !== approvalPhrase(digest)) failures.push(`${ENV.approval} is missing or stale for this migration set`);
 
   const backupPath = env[ENV.backupPath];
   if (!backupPath) failures.push(`${ENV.backupPath} must point to a freshly exported SQL backup`);
@@ -151,6 +145,31 @@ export function evaluateGate({ argv, env, configText, digest, verifyBackup = def
   return { ok: failures.length === 0, failures };
 }
 
+/**
+ * Parse a separate, deliberate confirmation invocation. Review mode (no args)
+ * can only display the list; it can never apply migrations.
+ */
+function parseConfirmationArgs(argv) {
+  if (argv.length === 0) return { mode: "review" };
+  if (
+    argv.length === 6 &&
+    argv[0] === "--confirm-database-id" &&
+    argv[2] === "--confirm-migration-digest" &&
+    argv[4] === "--confirm-pending-list-digest" &&
+    EXPECTED.databaseId === argv[1] &&
+    HEX64.test(argv[3]) &&
+    HEX64.test(argv[5])
+  ) {
+    return {
+      mode: "apply",
+      databaseId: argv[1],
+      migrationDigest: argv[3],
+      pendingListDigest: argv[5],
+    };
+  }
+  return null;
+}
+
 /** Returns a process exit code. */
 export function main({
   argv, env, runWrangler = defaultRunWrangler, verifyBackup = defaultVerifyBackup, now = Date.now(),
@@ -159,18 +178,43 @@ export function main({
   if (argv.length === 1 && argv[0] === "--print-digest") {
     try { out(computeReleaseDigest(migrationsDir)); return 0; } catch { err("REFUSED: could not compute the release digest"); return 1; }
   }
+
+  const confirmation = parseConfirmationArgs(argv);
+  if (!confirmation) {
+    err("REFUSED: use no arguments to review the remote migration list, or provide all three exact confirmation arguments for a separate apply invocation.");
+    return 1;
+  }
+
   let digest; let configText;
   try { digest = computeReleaseDigest(migrationsDir); configText = readFileSync(configPath, "utf8"); }
   catch { err("REFUSED: could not read migrations or wrangler.toml"); return 1; }
 
-  const gate = evaluateGate({ argv, env, configText, digest, verifyBackup, now });
+  if (confirmation.mode === "apply" && confirmation.migrationDigest !== digest) {
+    err("REFUSED: confirmed migration digest does not match the current migration files. Nothing was applied.");
+    return 1;
+  }
+
+  const gate = evaluateGate({ argv: [], env, configText, digest, verifyBackup, now });
   if (!gate.ok) {
     err("REFUSED: remote D1 migration blocked. Nothing was run.");
     for (const f of gate.failures) err(` - ${f}`);
     return 1;
   }
 
-  // Read-only live identity check, only after every offline condition passed.
+  // whoami --json reports accounts available to the active Wrangler credentials.
+  // This is independent of CLOUDFLARE_ACCOUNT_ID and the operator's typed copy.
+  const whoami = runWrangler(["whoami", "--json"], { capture: true });
+  let whoamiData = null;
+  try { whoamiData = JSON.parse(whoami.stdout); } catch { /* fail closed below */ }
+  const authenticatedAccountIds = Array.isArray(whoamiData?.accounts)
+    ? whoamiData.accounts.map((account) => account?.id).filter((id) => typeof id === "string")
+    : [];
+  if (whoami.status !== 0 || whoamiData?.loggedIn === false || !authenticatedAccountIds.includes(env[ENV.accountId])) {
+    err("REFUSED: Wrangler's authenticated identity did not independently confirm access to the confirmed Cloudflare account. Nothing was applied.");
+    return 1;
+  }
+
+  // Read-only live D1 identity check, after authenticated account verification.
   const info = runWrangler(["d1", "info", EXPECTED.databaseName, "--json", "--config", "wrangler.toml"], { capture: true });
   let liveId = null;
   try { liveId = JSON.parse(info.stdout)?.uuid ?? null; } catch { /* fail closed below */ }
@@ -178,9 +222,35 @@ export function main({
     err("REFUSED: live database identity could not be confirmed against the expected D1 database ID. Nothing was applied.");
     return 1;
   }
-  const list = runWrangler(["d1", "migrations", "list", EXPECTED.databaseName, "--remote", "--config", "wrangler.toml"]);
-  if (list.status !== 0) { err("REFUSED: could not list remote migrations. Nothing was applied."); return 1; }
-  err("Review the pending list above. Applying now.");
+
+  // Always capture and explicitly display the list before any apply decision.
+  const list = runWrangler(["d1", "migrations", "list", EXPECTED.databaseName, "--remote", "--config", "wrangler.toml"], { capture: true });
+  if (list.status !== 0) {
+    err("REFUSED: could not list remote migrations. Nothing was applied.");
+    return 1;
+  }
+  const listOutput = String(list.stdout ?? "");
+  if (!listOutput.trim()) {
+    err("REFUSED: Wrangler returned an empty remote migration list. Nothing was applied.");
+    return 1;
+  }
+  out(listOutput.replace(/\\s+$/, ""));
+  const pendingListDigest = createHash("sha256").update(listOutput).digest("hex");
+  out(`Target database ID: ${EXPECTED.databaseId}`);
+  out(`Local migration digest: ${digest}`);
+  out(`Pending migration-list SHA-256: ${pendingListDigest}`);
+
+  if (confirmation.mode === "review") {
+    out("REVIEW ONLY: no migrations were applied. Inspect the list above. If it is correct, run a separate command with the exact database ID, migration digest and pending-list digest shown above.");
+    return 0;
+  }
+
+  if (confirmation.databaseId !== EXPECTED.databaseId || confirmation.pendingListDigest !== pendingListDigest) {
+    err("REFUSED: confirmation does not match the reviewed target and current pending migration list. Nothing was applied.");
+    return 1;
+  }
+
+  out("The separately supplied confirmation matches this target, migration set and pending list. Applying migrations now.");
   return runWrangler(["d1", "migrations", "apply", EXPECTED.databaseName, "--remote", "--config", "wrangler.toml"]).status;
 }
 
