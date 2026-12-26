@@ -358,21 +358,58 @@ await test("learner downloads a personalised workbook from the course outline", 
   await page.close();
 });
 
-await test("workbook download failure is announced and does not create a download record", async () => {
+await test("a failed workbook request can be retried successfully without a false delivery audit", async () => {
   const l = await learner("Workbook Retry Learner");
   const page = await newPage(browser, { ...l, name: "Workbook Retry Learner" });
   await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
   await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
-  await page.route(new RegExp("/api/learning/premium/courses/" + COURSE + "/workbook$"), (route: any) => route.abort());
-  await page.getByRole("button", { name: "Download workbook (PDF)" }).click();
+  const routePattern = new RegExp("/api/learning/premium/courses/" + COURSE + "/workbook$");
+  await page.route(routePattern, (route: any) => route.abort());
+  const button = page.getByRole("button", { name: "Download workbook (PDF)" });
+  await button.click();
   await page.waitForFunction(() => {
     const text = document.querySelector("#premium-workbook-status")?.textContent || "";
     return text.length > 0 && !text.includes("Preparing your workbook");
   });
-  const count = db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?").get(l.id, COURSE) as { n: number };
-  assert.equal(count.n, 0, "a failed browser download is not logged as delivered");
-  assert.equal(await page.getByRole("button", { name: "Download workbook (PDF)" }).isEnabled(), true,
-    "the learner can retry after a failed request");
+  const failedAudit = db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?").get(l.id, COURSE) as { n: number };
+  assert.equal(failedAudit.n, 0, "a failed request is not logged as delivered");
+  assert.equal(await button.isEnabled(), true, "the learner can retry");
+  await page.unroute(routePattern);
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  assert.equal(download.suggestedFilename(), "boztik-" + COURSE + "-workbook.pdf");
+  await page.waitForFunction(() => document.querySelector("#premium-workbook-status")?.textContent?.includes("download has been prepared") === true);
+  const downloadedPath = await download.path();
+  assert.ok(downloadedPath);
+  const delivered = await PDFDocument.load(await readFile(downloadedPath));
+  assert.equal(delivered.getPageCount(), 2);
+  assert.equal(delivered.getSubject(), "Prepared for Workbook Retry Learner · Learner code " + l.ref);
+  const audit = db.raw.prepare("SELECT bytes, sha256 FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?").get(l.id, COURSE) as { bytes: number; sha256: string } | undefined;
+  assert.ok(audit, "the successful retry is recorded");
+  assert.equal(audit.bytes, (await readFile(downloadedPath)).byteLength);
+  await page.close();
+});
+
+await test("personalised workbook download works on a narrow mobile viewport", async () => {
+  const l = await learner("Mobile Workbook Learner");
+  const page = await newPage(browser, { ...l, name: "Mobile Workbook Learner" }, { width: 390, height: 844 });
+  await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  const status = page.locator("#premium-workbook-status");
+  assert.equal(await status.getAttribute("role"), "status");
+  assert.equal(await status.getAttribute("aria-live"), "polite");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
+    "the course outline must not require horizontal scrolling on a phone");
+  const button = page.getByRole("button", { name: "Download workbook (PDF)" });
+  assert.equal(await button.isVisible(), true);
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  assert.equal(download.suggestedFilename(), "boztik-" + COURSE + "-workbook.pdf");
+  const downloadedPath = await download.path();
+  assert.ok(downloadedPath);
+  const delivered = await PDFDocument.load(await readFile(downloadedPath));
+  assert.equal(delivered.getPageCount(), 2);
+  assert.equal(delivered.getSubject(), "Prepared for Mobile Workbook Learner · Learner code " + l.ref);
+  const audit = db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?").get(l.id, COURSE) as { n: number };
+  assert.equal(audit.n, 1);
   await page.close();
 });
 
