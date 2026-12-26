@@ -346,7 +346,7 @@ await test("learner downloads a personalised workbook from the course outline", 
   const downloadedBytes = await readFile(downloadedPath);
   const delivered = await PDFDocument.load(downloadedBytes);
   assert.equal(delivered.getPageCount(), 2, "the learner cover page is prepended to the master workbook");
-  assert.equal(delivered.getTitle(), "Premium exam UI fixture | Personal Learner Workbook");
+  assert.equal(delivered.getTitle(), "Advanced Cybersecurity and Ethical Hacking | Personal Learner Workbook");
   assert.equal(delivered.getSubject(), "Prepared for Workbook Browser Learner · Learner code " + l.ref);
   const log = db.raw.prepare("SELECT bytes, sha256 FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?").get(l.id, COURSE) as { bytes: number; sha256: string } | undefined;
   assert.ok(log, "successful browser delivery is recorded");
