@@ -679,7 +679,7 @@ await test("blocked browser storage gives an honest offline warning and recovers
   // Simulate browser privacy settings or a storage quota failure for exam drafts.
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
+    Storage.prototype.setItem = function (key: string, value: string) {
       if (String(key).startsWith("bzl.exam.draft.")) throw new DOMException("Storage unavailable", "QuotaExceededError");
       return original.call(this, key, value);
     };
