@@ -95,6 +95,9 @@ let env: any;
 function makeEnv() {
   bucket = new FakeR2();
   const db = new SqliteD1();
+  db.raw.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+  const insertMigration = db.raw.prepare("INSERT INTO d1_migrations (name) VALUES (?)");
+  for (const name of PREMIUM_MIGRATIONS) insertMigration.run(name);
   db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(sessionTokenHash_(ADMIN), "admin@example.test", now, now + 3600);
   env = { DB: db as any, BUCKET: bucket as any, AUTH_TOKEN_SALT: SALT, ALLOWED_ORIGINS: ORIGIN, PUBLIC_ORIGIN: ORIGIN, RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", LEARNING_PREMIUM_ENABLED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x", STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0", MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "" };
   return env;
@@ -158,9 +161,16 @@ await test("published course availability is loaded with one bounded D1 query", 
 // Seed the admin session hash once (sessionTokenHash is async).
 adminHash = await sessionTokenHash(ADMIN, SALT);
 
+await test("Premium admin writes fail closed when the production migration ledger is incomplete", async () => {
+  env.DB.raw.prepare("DELETE FROM d1_migrations WHERE name = ?").run("0053_learning_premium_storage_provider.sql");
+  const response = await admin("POST", `premium/content/${COURSE}/course`, fixtureCourse(COURSE));
+  assert.equal(response.status, 503);
+  assert.equal(response.data.code, "premium_database_not_ready");
+  assert.equal(await publishedRow(env, COURSE, "course"), null, "no content is published while schema readiness is blocked");
+}, { seed: false });
+
 await test("database readiness endpoint is admin-only and checks migration records plus real schema", async () => {
-  env.DB.raw.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)");
-  const insert = env.DB.raw.prepare("INSERT INTO d1_migrations (name) VALUES (?)");
+  const insert = env.DB.raw.prepare("INSERT OR IGNORE INTO d1_migrations (name) VALUES (?)");
   for (const name of PREMIUM_MIGRATIONS) insert.run(name);
   const anonymous = await call("GET", "/api/admin/learning/premium/database-readiness", { token: null });
   assert.equal(anonymous.status, 401);
