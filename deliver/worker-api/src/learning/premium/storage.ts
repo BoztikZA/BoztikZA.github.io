@@ -18,7 +18,7 @@ function supabaseConfig(env: Env): { baseUrl: string; serviceKey: string } {
   try { url = new URL(rawUrl); } catch {
     throw new HttpError(503, "premium_storage_config_invalid", "Private workbook storage configuration is invalid.");
   }
-  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || (url.pathname !== "/" && url.pathname !== "")) {
+  if (url.protocol !== "https:" || !url.hostname.toLowerCase().endsWith(".supabase.co") || url.username || url.password || url.search || url.hash || (url.pathname !== "/" && url.pathname !== "")) {
     throw new HttpError(503, "premium_storage_config_invalid", "Private workbook storage configuration is invalid.");
   }
   return { baseUrl: url.origin, serviceKey };
