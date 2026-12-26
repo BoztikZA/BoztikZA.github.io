@@ -35,6 +35,7 @@ The bucket must remain private. Browser clients must not receive a service-role 
 - [x] Add an explicit `storage_provider` field to D1 publication metadata. Existing rows default to `r2`; the existing `r2_key` is retained as the immutable object key for either provider.
 - [x] Keep R2 as the default provider until a workbook is individually verified.
 - [x] Treat non-2xx responses, missing objects, size mismatches, and digest mismatches as failures. No unverified fallback is used.
+- [x] Stream Supabase workbook responses into a fixed-size buffer capped by the published byte count; reject immediately when the stream crosses the limit, even when `Content-Length` is absent or incorrect.
 - [ ] Create/configure the private bucket and set Worker secrets only after the code PR is reviewed and merged with explicit approval. Keep bucket visibility and restrictions locked down in Supabase; the Worker rechecks configuration at access time, but cannot prevent a project administrator from making a public object URL accessible outside the Worker.
 
 ### Phase 2 — controlled copy
