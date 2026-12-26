@@ -17,32 +17,51 @@ const panel = (title, text, links = [], receipt = null) => {
 };
 
 function paymentReceipt(purchase) {
-  if (!purchase || purchase.status !== "completed" || !purchase.paidAt) return null;
+  const partialRefund = purchase?.status === "partially_refunded";
+  if (!purchase || (!partialRefund && purchase.status !== "completed") || !purchase.paidAt) return null;
   const date = new Date(purchase.paidAt * 1000);
   const paid = Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" }).format(date);
+  const money = (cents) => new Intl.NumberFormat(undefined, { style: "currency", currency: purchase.currency || "USD" }).format((cents || 0) / 100);
   const row = (label, value) => h("div", { class: "lh-receipt__row" }, h("dt", { text: label }), h("dd", { text: value || "—" }));
+  const refundDescription = !partialRefund ? null : purchase.refundAmountKnown
+    ? money(purchase.refundedCents)
+    : "Under review — exact amount not confirmed";
+  const netDescription = partialRefund && purchase.refundAmountKnown
+    ? money(Math.max(0, (purchase.amountCents || 0) - (purchase.refundedCents || 0)))
+    : null;
+  const accessDescription = purchase.access === "active"
+    ? "Active — lifetime course access"
+    : purchase.access === "pending"
+      ? "Being activated — not yet available"
+      : "Not active — contact Boztik support";
   const receipt = h("section", { class: "lh-receipt", "aria-labelledby": "lh-receipt-title" },
     h("div", { class: "lh-receipt__brand" },
       h("div", { class: "lh-receipt__issuer" },
         h("img", { class: "lh-receipt__logo", src: "/learning/assets/brand/boztik-learning-mark.svg", alt: "Boztik Learning" }),
         h("span", { class: "lh-eyebrow", text: "Boztik Learning Premium" })),
-      h("span", { class: "lh-receipt__paid", text: "Payment received" })),
-    h("h2", { id: "lh-receipt-title", text: "Payment receipt" }),
-    h("p", { class: "lh-muted", text: purchase.access === "active"
-      ? "Your payment has been verified with PayPal and your course access is active."
-      : "Your payment has been verified with PayPal. Course access is still being activated; keep this receipt and return to your Premium page to check its status." }),
+      h("span", { class: "lh-receipt__paid", text: partialRefund ? "Partial refund recorded" : "Payment received" })),
+    h("h2", { id: "lh-receipt-title", text: partialRefund ? "Payment and refund record" : "Payment receipt" }),
+    h("p", { class: "lh-muted", text: partialRefund
+      ? purchase.refundAmountKnown
+        ? `PayPal recorded a partial refund of ${money(purchase.refundedCents)}. ${purchase.access === "active" ? "Your course access remains active while the payment is reviewed." : "Course access is not active while the payment is reviewed."}`
+        : `PayPal reported a partial refund, but the exact amount could not be confirmed. ${purchase.access === "active" ? "Your course access remains active while the payment is reviewed." : "Course access is not active while the payment is reviewed."}`
+      : purchase.access === "active"
+        ? "Your payment has been verified with PayPal and your course access is active."
+        : "Your payment has been verified with PayPal. Course access is still being activated; keep this receipt and return to your Premium page to check its status." }),
     h("dl", { class: "lh-receipt__details" },
       row("Learner", purchase.learnerName),
       row("Learner code", purchase.learnerRef),
       row("Course", purchase.courseTitle),
-      row("Amount paid", new Intl.NumberFormat(undefined, { style: "currency", currency: purchase.currency || "USD" }).format((purchase.amountCents || 0) / 100)),
+      row("Original amount paid", money(purchase.amountCents)),
+      ...(partialRefund ? [row("Amount refunded", refundDescription)] : []),
+      ...(netDescription ? [row("Net amount retained", netDescription)] : []),
       row("Payment date", paid),
       row("Payment reference", purchase.reference),
       row("Payment provider", "PayPal"),
       row("PayPal order ID", purchase.paypalOrderId),
       row("PayPal capture ID", purchase.paypalCaptureId),
-      row("Payment status", "Completed"),
-      row("Course access", purchase.access === "active" ? "Active — lifetime course access" : "Being activated — not yet available")),
+      row("Payment status", partialRefund ? "Partially refunded" : "Completed"),
+      row("Course access", accessDescription)),
     h("p", { class: "lh-receipt__footnote", text: "Keep this receipt and your learner code for your records. Boztik does not store card details; payment processing is handled by PayPal." }));
   const print = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Print / Save receipt as PDF" });
   print.addEventListener("click", () => window.print());
@@ -66,6 +85,10 @@ function courseLink(slug) {
     try {
       const r = await api("POST", `premium/purchases/${ref}/verify`);
       last = r.purchase;
+      if (last.status === "partially_refunded") {
+        const links = last.access === "active" ? [courseLink(last.courseSlug)] : [];
+        return panel("Partial refund recorded", last.message, links, paymentReceipt(last));
+      }
       if (last.access === "active") return panel("Payment confirmed", last.message, [courseLink(last.courseSlug)], paymentReceipt(last));
       if (last.status === "completed" && last.access === "pending") {
         return panel("Payment received — access is being prepared", last.message, [], paymentReceipt(last));
