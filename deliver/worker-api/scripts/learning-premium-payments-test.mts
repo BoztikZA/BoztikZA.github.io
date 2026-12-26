@@ -352,6 +352,20 @@ await test("full refund revokes access but preserves an already-earned certifica
      VALUES ('CERT-REFUND', ?, ?, ?, 'premium:00000000-0000-4000-8000-000000000002', 'Thandi Nkosi', 'Premium Test Course', 90, 70, ?, 'premium')`,
   ).run(certId, learnerId, COURSE, Math.floor(Date.now() / 1000));
   pp.refund(c.orderId, "5.00", true);
+  // A failed audit write must roll back the purchase update and keep access intact.
+  env.DB.raw.exec("CREATE TRIGGER fail_purchase_refund_audit BEFORE INSERT ON learning_audit WHEN NEW.action = 'purchase_refunded' BEGIN SELECT RAISE(ABORT, 'forced refund audit failure'); END");
+  assert.equal((await hook("EV-REF-AUDIT-FAIL", "PAYMENT.CAPTURE.REFUNDED", c.orderId)).status, 500);
+  assert.equal(purchase(c.reference).status, "completed");
+  assert.equal(entitlements()[0].status, "active");
+  assert.equal(events().filter((e) => e.action === "revoke").length, 0);
+  env.DB.raw.exec("DROP TRIGGER fail_purchase_refund_audit");
+  // A failed entitlement-history write must roll back both the entitlement and purchase transition.
+  env.DB.raw.exec("CREATE TRIGGER fail_purchase_revoke_event BEFORE INSERT ON learning_entitlement_events WHEN NEW.action = 'revoke' BEGIN SELECT RAISE(ABORT, 'forced entitlement event failure'); END");
+  assert.equal((await hook("EV-REF-EVENT-FAIL", "PAYMENT.CAPTURE.REFUNDED", c.orderId)).status, 500);
+  assert.equal(purchase(c.reference).status, "completed");
+  assert.equal(entitlements()[0].status, "active");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_audit WHERE action = 'purchase_refunded' AND target = ?").get(c.reference).n, 0);
+  env.DB.raw.exec("DROP TRIGGER fail_purchase_revoke_event");
   assert.equal((await hook("EV-REF", "PAYMENT.CAPTURE.REFUNDED", c.orderId)).status, 200);
   const p = purchase(c.reference);
   assert.equal(p.status, "refunded"); assert.equal(p.refunded_cents, 500); assert.equal(p.activation_status, "revoked"); assert.ok(p.refunded_at);
