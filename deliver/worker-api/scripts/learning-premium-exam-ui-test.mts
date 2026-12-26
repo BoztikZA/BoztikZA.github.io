@@ -154,6 +154,26 @@ async function test(name: string, fn: () => Promise<void>) {
   catch (e) { process.exitCode = 1; console.log(`FAIL ${name}\n     ${(e as Error).message.split("\n").slice(0, 8).join("\n     ")}`); }
 }
 
+await test("Premium course outline exposes module and lesson progress to assistive technology", async () => {
+  const l = await learner("Accessible course outline");
+  const page = await newPage(browser, { ...l, name: "Accessible course outline" });
+  await page.goto(`${WEB_ORIGIN}/learning/premium/course/?course=${COURSE}`);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  const module = page.locator("#app section[aria-labelledby]");
+  assert.equal(await module.count(), 1, "each module is a named section");
+  const headingId = await module.first().getAttribute("aria-labelledby");
+  assert.equal(await page.locator(`#${headingId}`).textContent(), "Fixture module");
+  const lesson = page.locator("#app ol a").first();
+  const statusId = await lesson.getAttribute("aria-describedby");
+  assert.ok(statusId, "lesson link describes its progress state");
+  assert.match((await page.locator(`#${statusId}`).textContent()) || "", /completed/i);
+  const workbookStatus = page.locator("#premium-workbook-status");
+  assert.equal(await workbookStatus.getAttribute("role"), "status");
+  assert.equal(await workbookStatus.getAttribute("aria-live"), "polite");
+  assert.equal(await workbookStatus.getAttribute("aria-atomic"), "true");
+  await page.close();
+});
+
 await test("intro explains the rules and starts an attempt without revealing answers", async () => {
   const l = await learner("Intro");
   const page = await newPage(browser, { ...l, name: "Intro" });
