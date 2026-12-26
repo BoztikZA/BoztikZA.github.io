@@ -70,6 +70,29 @@ function tableCounts(db, names = tableNames(db)) {
   return counts;
 }
 
+function snapshotViewsAndTriggers(db) {
+  return db.prepare(
+    "SELECT type, name, tbl_name, sql FROM sqlite_master " +
+    "WHERE type IN ('view', 'trigger') AND name NOT LIKE 'sqlite_%' " +
+    "ORDER BY type, name"
+  ).all().map((item) => ({ ...item }));
+}
+
+function assertViewsAndTriggersPreserved(before, after) {
+  if (JSON.stringify(before) !== JSON.stringify(after)) {
+    const beforeKeys = new Set(before.map((item) => item.type + ":" + item.name));
+    const afterKeys = new Set(after.map((item) => item.type + ":" + item.name));
+    const missing = [...beforeKeys].filter((key) => !afterKeys.has(key));
+    const added = [...afterKeys].filter((key) => !beforeKeys.has(key));
+    const changed = before.filter((item) => {
+      const current = after.find((candidate) => candidate.type === item.type && candidate.name === item.name);
+      return current && JSON.stringify(current) !== JSON.stringify(item);
+    }).map((item) => item.type + ":" + item.name);
+    fail("migration rehearsal changed baseline views/triggers: " +
+      JSON.stringify({ missing, added, changed }));
+  }
+}
+
 function normalizeSqlValue(value) {
   if (value instanceof Uint8Array) return { blobBase64: Buffer.from(value).toString("base64") };
   return value;
@@ -155,6 +178,7 @@ export function rehearsePremiumMigrationsAgainstBackup(backupPath, migrationsDir
     if (!baselineTables.includes("learning_certificates")) fail("baseline backup is missing learning_certificates required by migration 0050");
     const before = tableCounts(db, baselineTables);
     const baselineRows = snapshotBaselineRows(db, baselineTables);
+    const baselineViewsAndTriggers = snapshotViewsAndTriggers(db);
     const certificateCount = before.learning_certificates;
 
     for (const migration of migrations) {
@@ -166,6 +190,8 @@ export function rehearsePremiumMigrationsAgainstBackup(backupPath, migrationsDir
     const after = tableCounts(db, baselineTables);
     const afterBaselineRows = snapshotBaselineRows(db, baselineTables, baselineRows);
     assertBaselineRowsPreserved(baselineRows, afterBaselineRows);
+    const afterViewsAndTriggers = snapshotViewsAndTriggers(db);
+    assertViewsAndTriggersPreserved(baselineViewsAndTriggers, afterViewsAndTriggers);
     const changed = [];
     for (const name of baselineTables) {
       if (before[name] !== after[name]) changed.push({ table: name, before: before[name], after: after[name] });
@@ -192,6 +218,8 @@ export function rehearsePremiumMigrationsAgainstBackup(backupPath, migrationsDir
       baselineTableCounts: before,
       baselineTableCountsPreserved: true,
       baselineTableRowsPreserved: true,
+      baselineViewsAndTriggersPreserved: true,
+      baselineViewsAndTriggers: baselineViewsAndTriggers.length,
       baselineTableRowSnapshots: Object.fromEntries(
         Object.entries(baselineRows).map(([name, snapshot]) => [name, { rows: snapshot.rows, sha256: snapshot.sha256 }])
       ),
