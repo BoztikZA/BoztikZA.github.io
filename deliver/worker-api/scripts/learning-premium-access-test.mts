@@ -1764,3 +1764,88 @@ await test("Premium exam expiry marks only the last saved draft and enforces the
   assert.equal(retake.resumed, false, "a new attempt becomes available after the cooldown elapses");
   assert.notEqual(retake.attemptId, attempt.attemptId);
 });
+
+
+await test("publishing a new exam version supersedes open attempts without grading them against changed questions", async () => {
+  const learner = await signup("Exam Version Learner");
+  const learnerId = learnerIdOf(learner.ref);
+  const grant = await admin("POST", "premium/entitlements/grant", {
+    learnerRef: learner.ref, courseSlug: COURSE, reason: "Test grant for exam version supersession",
+  });
+  assert.equal(grant.status, 200);
+
+  for (const lessonId of ["m01-l01", "m01-l02", "m02-l01"]) {
+    const path = `/api/learning/premium/courses/${COURSE}/lessons/${lessonId}`;
+    assert.equal((await call("GET", path, { token: learner.token })).status, 200);
+    assert.equal((await call("POST", path + "/checks/check-1", {
+      token: learner.token, body: { answers: [1] },
+    })).data.correct, true);
+    assert.equal((await call("POST", path + "/checks/check-2", {
+      token: learner.token, body: { answers: [0, 2] },
+    })).data.correct, true);
+    const courseSha = (await publishedRow(env, COURSE, "course"))!.sha256;
+    env.DB.raw.prepare(
+      "UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+    ).run(now - 600, learnerId, COURSE, courseSha, lessonId);
+    const completed = await call("POST", path + "/complete", {
+      token: learner.token, body: { exerciseAcknowledged: true },
+    });
+    assert.equal(completed.status, 200);
+  }
+
+  const makeExam = (prompt: string) => ({
+    passMark: 75, questionsPerAttempt: 4,
+    questions: Array.from({ length: 4 }, (_, index) => ({
+      id: `version-q${index + 1}`, module: "m01", kind: "single",
+      prompt: `${prompt} ${index + 1}`,
+      options: ["Correct", "Incorrect"], correct: [0],
+      explain: "The first option is correct.",
+    })),
+  });
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(makeExam("Original exam"))), "application/json", "admin:version-one");
+
+  const original = await startPremiumExam(env, learnerId, COURSE);
+  const firstQuestion = original.questions[0]!;
+  const saved = await saveExamDraft(env, learnerId, COURSE, original.attemptId, {
+    draftVersion: 0,
+    answers: { [firstQuestion.id]: [firstQuestion.options.indexOf("Correct")] },
+  });
+  assert.equal(saved.draftVersion, 1);
+
+  const originalRow = await publishedRow(env, COURSE, "exam");
+  assert.ok(originalRow?.sha256);
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(makeExam("Revised exam"))), "application/json", "admin:version-two");
+  const revisedRow = await publishedRow(env, COURSE, "exam");
+  assert.notEqual(revisedRow?.sha256, originalRow!.sha256, "the published exam version has a new immutable digest");
+
+  await assert.rejects(
+    () => saveExamDraft(env, learnerId, COURSE, original.attemptId, {
+      draftVersion: 1, answers: {},
+    }),
+    (error: any) => error?.code === "exam_updated",
+    "an old attempt cannot save answers against a replacement question bank",
+  );
+  const staleView = await getPremiumAttempt(env, learnerId, COURSE, original.attemptId);
+  assert.equal(staleView.status, "exam_updated", "the learner is told the attempt's exam version is no longer current");
+
+  const replacement = await startPremiumExam(env, learnerId, COURSE);
+  assert.equal(replacement.status, "open");
+  assert.equal(replacement.resumed, false);
+  assert.notEqual(replacement.attemptId, original.attemptId, "a new attempt uses the new exam version");
+
+  const oldRow = env.DB.raw.prepare(
+    "SELECT submitted_at, score_percent, passed, answers_json, exam_sha256 FROM learning_premium_exam_attempts WHERE id = ?",
+  ).get(original.attemptId) as any;
+  assert.ok(oldRow.submitted_at, "the stale open attempt is closed when the new version is started");
+  assert.equal(oldRow.score_percent, null, "the stale attempt is not graded using the replacement question bank");
+  assert.equal(oldRow.passed, null, "the stale attempt cannot create a pass result");
+  assert.equal(oldRow.exam_sha256, originalRow!.sha256, "the attempt retains its original immutable exam digest");
+  assert.equal(Object.keys(JSON.parse(oldRow.answers_json)).length, 1, "the last saved draft is preserved for audit");
+
+  const history = await listPremiumAttempts(env, learnerId, COURSE);
+  const oldHistory = history.attempts.find((item: any) => item.attemptId === original.attemptId);
+  const newHistory = history.attempts.find((item: any) => item.attemptId === replacement.attemptId);
+  assert.equal(oldHistory?.status, "superseded");
+  assert.equal(oldHistory?.passed, null);
+  assert.equal(newHistory?.status, "open");
+});
