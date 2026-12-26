@@ -1676,3 +1676,91 @@ await test("a workbook request uses one verified provider snapshot even when the
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
+
+
+await test("Premium exam expiry marks only the last saved draft and enforces the retake cooldown", async () => {
+  const learner = await signup("Exam Expiry Learner");
+  const learnerId = learnerIdOf(learner.ref);
+  const grant = await admin("POST", "premium/entitlements/grant", {
+    learnerRef: learner.ref, courseSlug: COURSE, reason: "Test grant for exam expiry lifecycle",
+  });
+  assert.equal(grant.status, 200);
+
+  for (const lessonId of ["m01-l01", "m01-l02", "m02-l01"]) {
+    const path = `/api/learning/premium/courses/${COURSE}/lessons/${lessonId}`;
+    assert.equal((await call("GET", path, { token: learner.token })).status, 200);
+    assert.equal((await call("POST", path + "/checks/check-1", {
+      token: learner.token, body: { answers: [1] },
+    })).data.correct, true);
+    assert.equal((await call("POST", path + "/checks/check-2", {
+      token: learner.token, body: { answers: [0, 2] },
+    })).data.correct, true);
+    const courseSha = (await publishedRow(env, COURSE, "course"))!.sha256;
+    env.DB.raw.prepare(
+      "UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+    ).run(now - 600, learnerId, COURSE, courseSha, lessonId);
+    const completed = await call("POST", path + "/complete", {
+      token: learner.token, body: { exerciseAcknowledged: true },
+    });
+    assert.equal(completed.status, 200);
+  }
+
+  const questions = Array.from({ length: 4 }, (_, index) => ({
+    id: `expiry-q${index + 1}`, module: "m01", kind: "single",
+    prompt: `Expiry question ${index + 1}`,
+    options: ["Correct", "Incorrect"], correct: [0],
+    explain: "The first option is correct.",
+  }));
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify({
+    passMark: 75, questionsPerAttempt: 4, questions,
+  })), "application/json", "admin:test");
+
+  const attempt = await startPremiumExam(env, learnerId, COURSE);
+  const question = attempt.questions[0]!;
+  const correctDisplayIndex = question.options.indexOf("Correct");
+  assert.ok(correctDisplayIndex >= 0);
+  const saved = await saveExamDraft(env, learnerId, COURSE, attempt.attemptId, {
+    draftVersion: 0, answers: { [question.id]: [correctDisplayIndex] },
+  });
+  assert.equal(saved.draftVersion, 1);
+
+  // Simulate the deadline passing after one answer was durably saved.
+  env.DB.raw.prepare(
+    "UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?",
+  ).run(now - 120, attempt.attemptId);
+
+  await assert.rejects(
+    () => saveExamDraft(env, learnerId, COURSE, attempt.attemptId, {
+      draftVersion: 1, answers: Object.fromEntries(attempt.questions.map((q: any) => [q.id, [0]])),
+    }),
+    (error: any) => error?.code === "attempt_expired",
+    "answers sent after expiry cannot replace the last saved draft",
+  );
+
+  const expired = await getPremiumAttempt(env, learnerId, COURSE, attempt.attemptId);
+  assert.equal(expired.status, "submitted");
+  assert.equal(expired.expired, true);
+  assert.equal(expired.scorePercent, 25, "expiry grading uses the one saved correct answer and leaves unanswered questions blank");
+  assert.equal(expired.passed, false);
+  const stored = env.DB.raw.prepare(
+    "SELECT submitted_at, score_percent, passed, answers_json FROM learning_premium_exam_attempts WHERE id = ?",
+  ).get(attempt.attemptId) as any;
+  assert.equal(stored.submitted_at, now - 120, "the expiry timestamp is the durable submission time");
+  assert.equal(stored.score_percent, 25);
+  assert.equal(stored.passed, 0);
+  assert.equal(Object.keys(JSON.parse(stored.answers_json)).length, 1, "late request data never overwrites saved answers");
+
+  await assert.rejects(
+    () => startPremiumExam(env, learnerId, COURSE),
+    (error: any) => error?.code === "exam_retake_cooldown",
+    "a failed expired attempt still enforces the 30-minute retake cooldown",
+  );
+
+  env.DB.raw.prepare(
+    "UPDATE learning_premium_exam_attempts SET submitted_at = ?, started_at = ? WHERE id = ?",
+  ).run(now - 31 * 60, now - 31 * 60, attempt.attemptId);
+  const retake = await startPremiumExam(env, learnerId, COURSE);
+  assert.equal(retake.status, "open");
+  assert.equal(retake.resumed, false, "a new attempt becomes available after the cooldown elapses");
+  assert.notEqual(retake.attemptId, attempt.attemptId);
+});
