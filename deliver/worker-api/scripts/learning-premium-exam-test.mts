@@ -487,10 +487,7 @@ await test("deleting the account removes exam attempts", async () => {
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_lesson_completions WHERE learner_id = ?").get(l.id).n, 0, "Premium lesson progress is deleted with the learner");
 });
 
-const saveDraft = async (token: string, attemptId: string, answers: unknown) => {
-  const current = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
-  return call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers, draftVersion: current.data.draftVersion } });
-};
+const saveDraft = (token: string, attemptId: string, answers: unknown, draftVersion = 0) => call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers, draftVersion } });
 const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(expiresAt, attemptId);
 const pickedAnswers = (viewQuestions: any[]) => answersForView(viewQuestions);
 
@@ -653,7 +650,7 @@ await test("time limit: a submit just after the deadline still counts; far past 
   const pIds: string[] = p.data.questions.map((q: { id: string }) => q.id);
   assert.equal((await saveDraft(past.token, p.data.attemptId, pickedAnswers(p.data.questions))).status, 200);
   setAttemptExpiry(p.data.attemptId, now - 600);
-  assert.equal((await saveDraft(past.token, p.data.attemptId, {})).data.code, "attempt_expired");
+  assert.equal((await saveDraft(past.token, p.data.attemptId, {}, 1)).data.code, "attempt_expired");
   const reloaded = await getAttempt(past.token, p.data.attemptId);
   assert.equal(reloaded.data.status, "submitted", "opening an expired attempt marks it from the saved draft");
   assert.equal(reloaded.data.expired, true);
