@@ -450,14 +450,29 @@ await test("answers must belong to the attempt and point at real options", async
   assert.equal((await submit(l.token, s.data.attemptId, { [id]: "1" })).data.code, "invalid_answer");
 });
 
-await test("another learner cannot submit or read someone else's attempt", async () => {
-  const owner = await signup("Owner");
+await test("another learner cannot read, submit, or claim a certificate from someone else's attempt", async () => {
+  const owner = await signup("Attempt Owner");
   await grant(owner.ref);
   const s = await startExam(owner.token);
-  const intruder = await signup("Intruder");
+  assert.equal(s.status, 201);
+  const passed = await submit(owner.token, s.data.attemptId, answersForView(s.data.questions));
+  assert.equal(passed.status, 200);
+  assert.equal(passed.data.passed, true);
+
+  const intruder = await signup("Attempt Intruder");
   await grant(intruder.ref);
-  const r = await submit(intruder.token, s.data.attemptId, {});
-  assert.equal(r.status, 404);
+  const read = await getAttempt(intruder.token, s.data.attemptId);
+  assert.equal(read.status, 404, "attempt details must not disclose another learner's exam");
+  const submitAttempt = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/submit`, {
+    token: intruder.token, body: { answers: {}, draftVersion: 0 },
+  });
+  assert.equal(submitAttempt.status, 404, "another learner cannot submit the owner's attempt");
+  const claim = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${s.data.attemptId}`, {
+    token: intruder.token, body: {},
+  });
+  assert.equal(claim.status, 404, "another learner cannot claim a certificate from the owner's passed attempt");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_certificates WHERE certificate_source = 'premium'").get().n, 0,
+    "unauthorized requests must not create a certificate");
 });
 
 await test("if the exam is republished after a start, the old attempt is refused with a clear reason", async () => {
@@ -844,7 +859,7 @@ await test("Premium certificate claim requires active entitlement", async () => 
   console.log("ok   answer normalisation removes duplicates and sorts");
 }
 
-console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);
+
 
 
 await test("revoking course access does not revoke an already-earned Premium certificate", async () => {
@@ -882,3 +897,31 @@ await test("revoking course access does not revoke an already-earned Premium cer
   assert.equal(repeatedClaim.status, 201);
   assert.equal(repeatedClaim.data.certificate.certificateId, certificateId, "an idempotent re-claim must return the existing earned certificate");
 });
+
+
+await test("concurrent claims for one passed attempt issue exactly one stable Premium certificate", async () => {
+  const learner = await signup("Concurrent certificate claims");
+  await grant(learner.ref);
+  const started = await startExam(learner.token);
+  assert.equal(started.status, 201);
+  const submitted = await submit(learner.token, started.data.attemptId, answersForView(started.data.questions));
+  assert.equal(submitted.status, 200);
+  assert.equal(submitted.data.passed, true);
+
+  const path = `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`;
+  const [first, second] = await Promise.all([
+    call("POST", path, { token: learner.token, body: {} }),
+    call("POST", path, { token: learner.token, body: {} }),
+  ]);
+  assert.ok([201, 200].includes(first.status), JSON.stringify(first.data));
+  assert.ok([201, 200].includes(second.status), JSON.stringify(second.data));
+  assert.equal(first.data.certificate.certificateId, second.data.certificate.certificateId,
+    "simultaneous claims must converge on one certificate identity");
+  const stored = env.DB.raw.prepare("SELECT certificate_id, learner_id, exam_attempt_id, certificate_source FROM learning_certificates WHERE certificate_source = 'premium'").all();
+  assert.equal(stored.length, 1, "one passed attempt must never produce duplicate Premium certificates");
+  assert.equal(stored[0].certificate_id, first.data.certificate.certificateId);
+  assert.equal(stored[0].learner_id, learner.id);
+  assert.equal(stored[0].exam_attempt_id, started.data.attemptId);
+});
+
+console.log(`\\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);
