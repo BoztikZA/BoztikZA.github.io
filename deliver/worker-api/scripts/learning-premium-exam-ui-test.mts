@@ -341,6 +341,28 @@ await test("Premium purchase history links back to the matching payment receipt"
   await page.close();
 });
 
+await test("Premium purchase history labels partial refunds and displays the confirmed refund amount", async () => {
+  const l = await learner("Partial Refund History");
+  const purchase = receiptFixture({
+    status: "partially_refunded",
+    access: "active",
+    refundedCents: 200,
+    refundAmountKnown: true,
+  });
+  const page = await newPage(browser, { ...l, name: "Partial Refund History" });
+  await page.route(/\/api\/learning\/premium\/me$/, (route: any) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, owned: [], purchases: [purchase], certificates: [] }) }));
+  await page.goto(WEB_ORIGIN + "/learning/premium/");
+  await page.waitForSelector("#premium-purchase-history");
+  const item = page.locator(".lh-purchase-history__item");
+  const text = await item.innerText();
+  assert.match(text, /Partially refunded · access active/);
+  assert.match(text, /refunded \$2\.00/);
+  assert.equal(await item.getByRole("link", { name: "View payment record" }).getAttribute("href"),
+    "/learning/premium/return/?ref=" + purchase.reference);
+  await page.close();
+});
+
 await test("Premium course outline exposes module and lesson progress to assistive technology", async () => {
   const l = await learner("Accessible course outline");
   const page = await newPage(browser, { ...l, name: "Accessible course outline" });
