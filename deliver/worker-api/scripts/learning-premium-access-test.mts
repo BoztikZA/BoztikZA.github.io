@@ -791,6 +791,17 @@ await test("admin migration endpoint requires the admin session and records a re
     assert.equal(result.data.migration.provider, "supabase");
     assert.equal(result.data.migration.r2RollbackCopyRetained, true);
     assert.ok(auditRows().some((r) => r.action === "premium_workbook_migrated"), "successful migration is audited");
+    const learner = await signup("Supabase delivery learner");
+    const grant = await admin("POST", "premium/entitlements/grant", {
+      learnerRef: learner.ref, courseSlug: COURSE, reason: "Grant access for private provider delivery test",
+    });
+    assert.equal(grant.status, 200);
+    const delivered = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: learner.token });
+    assert.equal(delivered.status, 200, "entitled learner downloads through the Supabase provider");
+    const deliveredPdf = await PDFDocument.load(new Uint8Array(delivered.data as ArrayBuffer));
+    assert.equal(deliveredPdf.getSubject(), `Prepared for Supabase delivery learner · Learner code ${learner.ref}`);
+    assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 1,
+      "provider-backed personalized download is audited");
     const rollback = await admin("POST", `premium/content/${COURSE}/restore-r2`, { reason: "Restore verified R2 copy during rollback test" });
     assert.equal(rollback.status, 200, JSON.stringify(rollback.data));
     assert.equal(rollback.data.rollback.provider, "r2");
