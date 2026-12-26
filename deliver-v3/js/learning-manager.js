@@ -303,6 +303,29 @@ function init() {
     ]);
     const r = ov.revenue;
     const attention = ov.attention;
+
+    // Read-only release checklist: distinguish published assets from checkout configuration.
+    const releaseRows = contentRows.map(({ slug, published, error }) => {
+      const title = PREMIUM_COURSES.find(([s]) => s === slug)?.[1] || slug;
+      const have = new Set((published || []).map((x) => x.kind));
+      const missing = ["course", "exam", "workbook"].filter((kind) => !have.has(kind));
+      const complete = !error && missing.length === 0;
+      const checkoutReady = complete && ov.config.enabled;
+      const workbook = (published || []).find((x) => x.kind === "workbook");
+      const status = error ? "Publication status unavailable" : missing.length ? `Blocked — missing ${missing.join(", ")}` : !ov.config.enabled ? "Assets complete; Premium/PayPal configuration is off" : "Assets complete; checkout configuration is on";
+      return h("tr", {},
+        h("th", { scope: "row", text: title }),
+        h("td", { text: error ? "Unable to verify" : have.has("course") ? "Published" : "Missing" }),
+        h("td", { text: error ? "Unable to verify" : have.has("exam") ? "Published" : "Missing" }),
+        h("td", { text: error ? "Unable to verify" : workbook ? `Published · ${(workbook.provider || "r2").toUpperCase()}` : "Missing" }),
+        h("td", { class: checkoutReady ? "lm-note" : "lm-error", text: status })
+      );
+    });
+    const releaseReadinessCard = card("Premium course release readiness",
+      h("p", { class: "cc-muted", text: "Read-only snapshot of the three required learner assets and the server-side Premium/PayPal configuration. The first Cybersecurity course must have its lesson content, exam bank and PDF workbook published before checkout can open." }),
+      table(["Course", "Lessons", "Exam", "Workbook", "Release gate"], releaseRows),
+      h("p", { class: "cc-muted", text: "This checks publication records and configuration only. It does not certify instructional quality, prove a live PayPal transaction, or replace learner-path testing. Workbook storage provider is shown separately; a Supabase-ready bucket is not the same as a completed migration." })
+    );
     const cfgNote = ov.config.enabled
       ? h("p", { class: "cc-muted", text: "Premium is on. PayPal is configured." })
       : h("p", { class: "lm-error", role: "status", text: `Premium is off. Missing: ${ov.config.missing.join(", ")}.` });
@@ -507,6 +530,7 @@ function init() {
       inventoryOutput);
 
     body.replaceChildren(
+      releaseReadinessCard,
       card("Premium overview", cfgNote, kpis, h("p", { class: "cc-muted", text: r.note })),
       incCard,
       storageInventoryCard,
