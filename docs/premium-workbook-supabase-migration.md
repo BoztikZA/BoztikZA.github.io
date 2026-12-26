@@ -30,12 +30,12 @@ The bucket must remain private. Browser clients must not receive a service-role 
 
 ### Phase 1 — private storage and adapter
 
-- [ ] Create the dedicated private bucket with a conservative file-size limit and PDF MIME allow-list.
+- [ ] Create the dedicated private bucket with `public = false`, `file_size_limit = 10485760` (10 MiB), and `allowed_mime_types = ["application/pdf"]` only. The Worker now reads the bucket configuration through the authenticated Storage API before Supabase workbook reads and before any migration upload; a missing, public, or differently restricted bucket fails closed.
 - [x] Add a server-only Supabase Storage adapter to the Worker. Requests require HTTPS and a Supabase project host; the service-role key is used only in server-side headers.
 - [x] Add an explicit `storage_provider` field to D1 publication metadata. Existing rows default to `r2`; the existing `r2_key` is retained as the immutable object key for either provider.
 - [x] Keep R2 as the default provider until a workbook is individually verified.
 - [x] Treat non-2xx responses, missing objects, size mismatches, and digest mismatches as failures. No unverified fallback is used.
-- [ ] Create/configure the private bucket and set Worker secrets only after the code PR is reviewed and merged with explicit approval.
+- [ ] Create/configure the private bucket and set Worker secrets only after the code PR is reviewed and merged with explicit approval. Keep bucket visibility and restrictions locked down in Supabase; the Worker rechecks configuration at access time, but cannot prevent a project administrator from making a public object URL accessible outside the Worker.
 
 ### Phase 2 — controlled copy
 
