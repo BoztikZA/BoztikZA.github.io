@@ -114,16 +114,26 @@ function purchaseHistory(purchases = []) {
   if (!purchases.length) return null;
   return h("section", { class: "lh-panel", style: "margin:24px 0", "aria-labelledby": "premium-purchase-history" },
     h("h2", { id: "premium-purchase-history", text: "Your Premium purchases" }),
-    h("p", { class: "lh-muted", text: "Your verified payment receipts are available from each completed purchase." }),
+    h("p", { class: "lh-muted", text: "Your payment history and available receipts are listed below." }),
     h("div", { class: "lh-purchase-history" }, purchases.map((p) => {
       const date = p.createdAt ? new Date(p.createdAt * 1000).toLocaleDateString() : "Date unavailable";
       const paid = p.status === "completed" && p.access === "active";
+      const partial = p.status === "partially_refunded";
+      const status = partial
+        ? (p.access === "active" ? "Partially refunded · access active" : "Partially refunded · access on hold")
+        : paid ? "Paid · access active" : String(p.status || "Payment status unavailable").replaceAll("_", " ");
+      const amount = new Intl.NumberFormat(undefined, { style: "currency", currency: p.currency || "USD" }).format((p.amountCents || 0) / 100);
+      const refund = partial
+        ? p.refundAmountKnown
+          ? " · refunded " + new Intl.NumberFormat(undefined, { style: "currency", currency: p.currency || "USD" }).format((p.refundedCents || 0) / 100)
+          : " · refund amount under review"
+        : "";
       return h("article", { class: "lh-purchase-history__item" },
         h("div", {},
           h("strong", { text: p.courseTitle || p.courseSlug }),
-          h("p", { class: "lh-muted", text: `${date} · ${new Intl.NumberFormat(undefined, { style: "currency", currency: p.currency || "USD" }).format((p.amountCents || 0) / 100)} · ${p.reference}` })),
-        h("span", { class: "lh-chip " + (paid ? "lh-chip--free" : ""), text: paid ? "Paid · access active" : p.status }),
-        h("a", { class: "lh-btn lh-btn--sm", href: `/learning/premium/return/?ref=${encodeURIComponent(p.reference)}`, text: paid ? "View receipt" : "Check payment" }));
+          h("p", { class: "lh-muted", text: `${date} · ${amount}${refund} · ${p.reference}` })),
+        h("span", { class: "lh-chip " + (paid ? "lh-chip--free" : ""), text: status }),
+        h("a", { class: "lh-btn lh-btn--sm", href: `/learning/premium/return/?ref=${encodeURIComponent(p.reference)}`, text: paid || partial ? "View payment record" : "Check payment" }));
     })));
 }
 
