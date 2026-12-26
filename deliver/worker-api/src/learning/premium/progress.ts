@@ -156,7 +156,7 @@ export async function completePremiumLesson(
   ).bind(learnerId, slug, sha256, lessonId, nowSec()).run();
   await env.DB.prepare(
     "DELETE FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
-  ).bind(learnerId, slug, lessonId).run();
+  ).bind(learnerId, slug, sha256, lessonId).run();
   return { completed: true, progress: await premiumCourseProgress(env, learnerId, slug, course, sha256) };
 }
 
