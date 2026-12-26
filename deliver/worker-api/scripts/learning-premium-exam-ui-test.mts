@@ -12,6 +12,7 @@ import { createRequire } from "node:module";
 import worker from "../src/index.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
+import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.ts";
 import { putPremiumObject } from "../src/learning/premium/content.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
@@ -61,6 +62,11 @@ class FakeR2 {
 }
 
 const db = new SqliteD1();
+// The browser fixture exercises normal learner flows against a fully migrated
+// Premium schema. Missing-ledger behavior is covered separately by readiness tests.
+db.raw.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+const insertMigration = db.raw.prepare("INSERT INTO d1_migrations (name) VALUES (?)");
+for (const name of PREMIUM_MIGRATIONS) insertMigration.run(name);
 const env: any = {
   DB: db as any, BUCKET: new FakeR2() as any, AUTH_TOKEN_SALT: SALT, ALLOWED_ORIGINS: WEB_ORIGIN, PUBLIC_ORIGIN: WEB_ORIGIN,
   RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", LEARNING_PREMIUM_ENABLED: "1", PAYPAL_CLIENT_ID: "c", PAYPAL_CLIENT_SECRET: "s", PAYPAL_WEBHOOK_ID: "w",

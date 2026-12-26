@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import worker from "../src/index.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
+import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.ts";
 import { loadCourseWithVersion, publishedRow, putPremiumObject } from "../src/learning/premium/content.ts";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck } from "../src/learning/premium/progress.ts";
 import { isAnswerCorrect, pickQuestionIds, validateAnswers } from "../src/learning/premium/exam.ts";
@@ -59,6 +60,12 @@ const learnerIds = new Map<string, string>();
 async function freshEnv() {
   bucket = new FakeR2();
   const db = new SqliteD1();
+  // The Premium admin-write guard models production migration readiness. Seed the
+  // complete ledger for normal learner/admin integration tests; the dedicated
+  // readiness suite covers deliberately incomplete ledgers.
+  db.raw.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+  const insertMigration = db.raw.prepare("INSERT INTO d1_migrations (name) VALUES (?)");
+  for (const name of PREMIUM_MIGRATIONS) insertMigration.run(name);
   db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(adminHash, "admin@example.test", now, now + 3600);
   env = { DB: db as any, BUCKET: bucket as any, AUTH_TOKEN_SALT: SALT, ALLOWED_ORIGINS: ORIGIN, PUBLIC_ORIGIN: ORIGIN, RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", LEARNING_PREMIUM_ENABLED: "1", PAYPAL_CLIENT_ID: "c", PAYPAL_CLIENT_SECRET: "s", PAYPAL_WEBHOOK_ID: "w", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x", STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0", MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "" };
   await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(exam())), "application/json", "admin:test");

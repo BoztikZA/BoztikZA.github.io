@@ -213,6 +213,16 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
   const url = new URL(request.url);
   const actor = premiumActor(adminEmail);
 
+  // Every mutating/admin POST action is held until the complete Premium schema is
+  // present. The GET readiness endpoint remains available so operators can diagnose
+  // the blocker; no partial migration can accidentally accept writes.
+  if (method !== "GET" && method !== "HEAD") {
+    const databaseReadiness = await inspectPremiumDatabaseReadiness(env);
+    if (!databaseReadiness.ready) {
+      throw new HttpError(503, "premium_database_not_ready", "Premium administration is read-only until all required database migrations and schema elements are ready.");
+    }
+  }
+
   if (a === "storage-readiness" && !b && method === "GET") return json({ ok: true, readiness: await inspectPremiumStorageReadiness(env) });
   if (a === "database-readiness" && !b && method === "GET") {
     const readiness = await inspectPremiumDatabaseReadiness(env);

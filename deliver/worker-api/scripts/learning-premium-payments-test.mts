@@ -9,6 +9,7 @@ import { COURSE_RULES } from "../src/learning/manifest.generated.ts";
 import { PREMIUM_COURSES, PREMIUM_PRICE_CENTS, PURCHASE_REF_RE } from "../src/learning/premium/catalogue.ts";
 import { reconcileOutstandingPurchases } from "../src/learning/premium/purchases.ts";
 import { putPremiumObject } from "../src/learning/premium/content.ts";
+import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com";
@@ -17,8 +18,12 @@ const COURSE2 = PREMIUM_COURSES[1]!.slug;
 const PP = { PAYPAL_CLIENT_ID: "cid-premium-test", PAYPAL_CLIENT_SECRET: "sec", PAYPAL_WEBHOOK_ID: "WHID", LEARNING_PREMIUM_ENABLED: "1" };
 
 function makeEnv(extra: Record<string, string> = {}) {
+  const db = new SqliteD1();
+  db.raw.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+  const insertMigration = db.raw.prepare("INSERT INTO d1_migrations (name) VALUES (?)");
+  for (const name of PREMIUM_MIGRATIONS) insertMigration.run(name);
   return {
-    DB: new SqliteD1() as any, BUCKET: { put: async (key: string, value: Uint8Array, options: any) => ({ key, size: value.byteLength, customMetadata: options.customMetadata, checksums: { sha256: options.sha256 } }), get: async () => null } as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
+    DB: db as any, BUCKET: { put: async (key: string, value: Uint8Array, options: any) => ({ key, size: value.byteLength, customMetadata: options.customMetadata, checksums: { sha256: options.sha256 } }), get: async () => null } as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
     MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
     RATE_LIMIT_PUBLIC_PER_MINUTE: "1000000", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x",
     AUTH_TOKEN_SALT: "premium-test-salt", LEARNING_EMAIL_HMAC_KEY: "test-learning-email-hmac-key-that-is-long-enough", ...extra,
@@ -162,6 +167,17 @@ await test("catalogue and checkout require lesson content, exam bank and workboo
   assert.equal(ready.data.courses.find((c: any) => c.slug === COURSE).available, true);
   const c = await checkout(l.token);
   assert.ok(c.orderId);
+});
+
+await test("checkout fails closed when a required production migration is missing", async () => {
+  const learner = await signup();
+  env.DB.raw.prepare("DELETE FROM d1_migrations WHERE name = ?").run("0053_learning_premium_storage_provider.sql");
+  const beforeOrders = pp.calls.filter((c) => c.method === "POST" && c.url.endsWith("/v2/checkout/orders")).length;
+  const result = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
+  assert.equal(result.status, 503);
+  assert.equal(result.data.code, "premium_database_not_ready");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_purchases").get().n, 0, "no pending purchase row is created");
+  assert.equal(pp.calls.filter((c) => c.method === "POST" && c.url.endsWith("/v2/checkout/orders")).length, beforeOrders, "PayPal is never called");
 });
 
 await test("catalogue: three courses, USD 5.00, slugs never collide with free courses", async () => {

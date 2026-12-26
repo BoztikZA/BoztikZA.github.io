@@ -72,7 +72,7 @@ await test("missing migration ledger fails closed without exposing database erro
 await test("schema inspection errors fail closed with bounded status", async () => {
   const db = makeDb();
   const broken = { DB: { prepare(sql: string) {
-    if (sql.includes("sqlite_master")) throw new Error("sensitive SQL detail");
+    if (sql.includes("pragma_table_info")) throw new Error("sensitive SQL detail");
     return db.prepare(sql);
   } } } as any;
   const result = await inspectPremiumDatabaseReadiness(broken);
