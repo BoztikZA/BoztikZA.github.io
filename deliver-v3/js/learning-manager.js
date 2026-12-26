@@ -388,6 +388,30 @@ function init() {
       accessMsg);
 
     // Supabase storage operations are explicit, reasoned and audited. Inventory is read-only.
+    const readinessOutput = h("div", { "aria-live": "polite" });
+    const readinessButton = h("button", { type: "button", class: "dash-btn", text: "Check Supabase setup", onclick: async () => {
+      readinessButton.disabled = true;
+      readinessOutput.replaceChildren(h("p", { class: "cc-muted", text: "Checking Worker configuration and the dedicated bucket… no files or settings will be changed." }));
+      try {
+        const d = await api("premium/storage-readiness");
+        const state = d.readiness || {};
+        const labels = {
+          ready: "Ready — the dedicated bucket passed the private PDF-only configuration checks.",
+          not_configured: "Not configured — the required Worker Supabase secrets are missing.",
+          invalid_configuration: "Invalid configuration — check the Supabase project URL and Worker secret configuration.",
+          bucket_unavailable: "Bucket unavailable — the private premium-workbooks bucket could not be verified.",
+          bucket_invalid: "Bucket policy invalid — expected a private bucket with a 10 MiB limit and PDF-only MIME type."
+        };
+        const good = state.status === "ready";
+        readinessOutput.replaceChildren(
+          h("p", { class: good ? "lm-note" : "lm-error", role: "status", text: labels[state.status] || "Readiness could not be determined." }),
+          h("p", { class: "cc-muted", text: `Bucket: ${state.bucket || "premium-workbooks"} · Configuration present: ${state.configured ? "yes" : "no"}` }),
+          h("p", { class: "cc-muted", text: good ? "This is a point-in-time configuration check only. Each workbook migration still requires a separate audited action." : "No bucket, workbook, secret, or publication pointer was changed by this check." })
+        );
+      } catch (e) {
+        readinessOutput.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message }));
+      } finally { readinessButton.disabled = false; }
+    } });
     const inventoryReason = h("textarea", { rows: "2", minlength: "10", maxlength: "300", placeholder: "Reason for this inventory review (10–300 characters)", "aria-label": "Supabase inventory audit reason" });
     const inventoryOutput = h("div", { "aria-live": "polite" });
     const inventoryButton = h("button", { type: "button", class: "dash-btn", text: "Run read-only inventory", onclick: async () => {
