@@ -444,6 +444,33 @@ await test("when the clock runs out the page submits the saved answers on its ow
   await page.close();
 });
 
+await test("timer warnings announce only when a running attempt crosses the threshold", async () => {
+  const l = await learner("Timer threshold");
+  const page = await newPage(browser, { ...l, name: "Timer threshold" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+
+  // Reload with nine minutes remaining: the page must not falsely announce that
+  // ten minutes remain simply because it has loaded below that threshold.
+  db.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(now() + 540, attempt);
+  await page.goto(examUrl(attempt));
+  await page.waitForSelector("#ex-timer");
+  assert.equal((await page.textContent("#ex-announce"))?.trim(), "");
+  await page.waitForTimeout(1200);
+  assert.equal((await page.textContent("#ex-announce"))?.trim(), "", "loading below a threshold does not trigger a stale warning");
+
+  // Reload just above one minute, then let the live timer cross 60 seconds.
+  db.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(now() + 62, attempt);
+  await page.goto(examUrl(attempt));
+  await page.waitForSelector("#ex-timer");
+  assert.equal((await page.textContent("#ex-announce"))?.trim(), "");
+  await page.waitForFunction(() => document.querySelector("#ex-announce")?.textContent === "One minute remaining.", null, { timeout: 4000 });
+  assert.notEqual((await page.textContent("#ex-announce"))?.trim(), "Ten minutes remaining.");
+  await page.close();
+});
+
 await test("the exam fits a phone screen without sideways scrolling", async () => {
   const l = await learner("Phone");
   const page = await newPage(browser, { ...l, name: "Phone" }, { width: 390, height: 844 });
