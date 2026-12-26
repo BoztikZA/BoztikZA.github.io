@@ -70,6 +70,7 @@ export async function inventoryPremiumOrphans(env: Env, graceDays: number, resul
   let cursor: string | undefined;
   let pages = 0;
   let candidateCount = 0;
+  const seenCursors = new Set<string>();
   do {
     const page = await env.BUCKET.list({ prefix: PREMIUM_R2_PREFIX, limit: 1000, ...(cursor ? { cursor } : {}) });
     pages += 1;
@@ -77,6 +78,9 @@ export async function inventoryPremiumOrphans(env: Env, graceDays: number, resul
       scannedObjects += 1;
       try { assertPremiumKey(object.key); } catch { continue; }
       const uploadedAt = Math.floor(object.uploaded.getTime() / 1000);
+      if (!Number.isFinite(uploadedAt) || !Number.isSafeInteger(object.size) || object.size < 0) {
+        throw new HttpError(503, "orphan_scan_invalid_metadata", "The Premium storage inventory returned invalid object metadata. No objects were changed.");
+      }
       if (publishedKeys.has(object.key) || uploadedAt > cutoff) continue;
       candidateCount += 1;
       if (candidates.length < resultLimit) {
@@ -91,7 +95,12 @@ export async function inventoryPremiumOrphans(env: Env, graceDays: number, resul
     if (page.truncated && !page.cursor) {
       throw new HttpError(503, "orphan_scan_incomplete", "The Premium storage inventory could not be completed safely. No objects were changed.");
     }
-    cursor = page.truncated ? page.cursor : undefined;
+    const nextCursor = page.truncated ? page.cursor : undefined;
+    if (nextCursor && seenCursors.has(nextCursor)) {
+      throw new HttpError(503, "orphan_scan_cursor_repeated", "The Premium storage inventory could not advance safely. No objects were changed.");
+    }
+    if (nextCursor) seenCursors.add(nextCursor);
+    cursor = nextCursor;
     if (page.truncated && pages >= 100) {
       throw new HttpError(503, "orphan_scan_limit", "The Premium storage inventory exceeded its safe scan limit. No objects were changed.");
     }
