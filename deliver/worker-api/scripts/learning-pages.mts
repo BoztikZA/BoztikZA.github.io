@@ -268,7 +268,6 @@ add({
         <div class="lh-premium-grid">
           ${PREMIUM_COURSES.map(premiumCard).join("\n          ")}
         </div>
-        ${premiumBundlePanel}
         <div class="lh-premium-includes">
           <h3>What a Premium release is being built to include</h3>
           <ul class="lh-outcomes">
