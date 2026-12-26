@@ -36,7 +36,7 @@ export function assertPremiumKeyMatches(kind: ContentKind, slug: string, key: st
   if (key !== legacy && key !== immutable) throw new Error("premium object key does not match published course content");
 }
 
-export interface PublishedRow { course_slug: string; kind: ContentKind; r2_key: string; sha256: string; size_bytes: number; version: number; published_at: number }
+export interface PublishedRow { course_slug: string; kind: ContentKind; r2_key: string; sha256: string; size_bytes: number; version: number; published_at: number; storage_provider?: "r2" | "supabase" }
 
 export async function publishedRow(env: Env, slug: string, kind: ContentKind): Promise<PublishedRow | null> {
   return env.DB.prepare("SELECT * FROM learning_premium_content WHERE course_slug = ? AND kind = ?").bind(slug, kind).first<PublishedRow>();
