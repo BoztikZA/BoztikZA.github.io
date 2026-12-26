@@ -454,6 +454,62 @@ window.addEventListener("beforeunload", (e) => {
 });
 
 // ---------------------------------------------------------------- Results
+async function downloadPremiumCertificate(certificateId, button) {
+  button.disabled = true;
+  try {
+    const response = await api("GET", `certificates/${encodeURIComponent(certificateId)}/pdf`, undefined, { raw: true });
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = h("a", { href: url, download: `boztik-premium-certificate-${certificateId}.pdf` });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch (e) {
+    toast(e.message || "The certificate PDF could not be downloaded. Try again.");
+  } finally { button.disabled = false; }
+}
+
+function premiumCertificatePanel(result) {
+  if (!result.passed || !result.attemptId || result.resultsAvailable === false) return null;
+  const panel = h("section", { class: "lh-panel", style: "margin-top:16px" },
+    h("h2", { text: "Your Premium certificate" }),
+    h("p", { class: "lh-muted", text: "You passed this published exam. Claim your certificate when you are ready. Your certificate verification page stays private unless you explicitly choose to make your details public." }));
+  const name = h("input", { type: "text", maxlength: "80", autocomplete: "name", placeholder: "Name to print (leave blank to use your learning profile)" });
+  const consent = h("input", { type: "checkbox" });
+  const consentLabel = h("label", { class: "lh-check", style: "margin:12px 0" }, consent,
+    h("span", { text: "I agree to show my name and course title on the public certificate verification page." }));
+  const claim = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Claim my certificate" });
+  const status = h("p", { class: "lh-muted", role: "status", "aria-live": "polite" });
+  claim.addEventListener("click", async () => {
+    claim.disabled = true;
+    status.textContent = "Issuing your certificate…";
+    try {
+      const body = { publicDetails: consent.checked };
+      if (name.value.trim()) body.name = name.value.trim();
+      const response = await api("POST", `premium/courses/${encodeURIComponent(slug)}/certificates/${encodeURIComponent(result.attemptId)}`, body);
+      const c = response.certificate;
+      const verify = h("a", { class: "lh-btn", href: c.verifyUrl, target: "_blank", rel: "noopener noreferrer", text: "View verification page" });
+      const download = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Download certificate (PDF)" });
+      download.addEventListener("click", () => downloadPremiumCertificate(c.certificateId, download));
+      panel.replaceChildren(
+        h("h2", { text: "Certificate issued" }),
+        h("p", { text: c.courseTitle }),
+        h("p", { class: "lh-muted", text: `Issued to ${c.learnerName} · ${c.scorePercent}%` }),
+        h("p", { class: "lh-muted", text: c.publicDetails ? "Your name and course title are visible on the public verification page." : "Your public verification page does not disclose your name or course details." }),
+        h("div", { class: "lh-btnrow" }, download, verify));
+    } catch (e) {
+      status.textContent = e.message || "The certificate could not be issued. Your exam result is unchanged.";
+      claim.disabled = false;
+    }
+  });
+  panel.append(
+    h("div", { class: "lh-field" }, h("label", { text: "Certificate name" }), name),
+    consentLabel,
+    h("p", { class: "lh-muted", text: "Public details are off by default. This choice affects the public verification page, not your private certificate PDF." }),
+    status,
+    h("div", { class: "lh-btnrow", style: "margin-top:12px" }, claim));
+  return panel;
+}
+
 function renderResults(r) {
   stopTimer();
   const passed = !!r.passed;
@@ -492,6 +548,7 @@ function renderResults(r) {
       h("div", { class: "lh-btnrow", style: "margin-top:16px" },
         h("a", { class: "lh-btn", href: `/learning/premium/course/?course=${encodeURIComponent(slug || "")}`, text: "Back to the course" }),
         h("a", { class: "lh-btn", href: examBase, text: "Exam overview and new attempt" }))),
+    premiumCertificatePanel(r),
     moduleRows.length ? h("section", { class: "lh-panel", style: "margin-top:16px" }, h("h2", { text: "By module" }), h("div", { class: "lh-modbars", style: "margin-top:12px" }, moduleRows)) : null,
     resultsAvailable && answerReviewAvailable ? h("section", { style: "margin-top:24px" }, h("h2", { text: "Review your answers" }), h("p", { class: "lh-muted", text: "Detailed correct answers and explanations are available for this attempt." }), ...review)
       : resultsAvailable ? h("section", { class: "lh-panel", style: "margin-top:24px" }, h("h2", { text: "Detailed answer review is not available yet" }), h("p", { class: "lh-muted", text: "To protect exam integrity, correct options and explanations are released after you pass or use all three available attempts within the rolling 24-hour window. Your score and module-level feedback are available above." })) : null);
