@@ -17,13 +17,9 @@ async function load() {
   if (!slug || !lessonId) return message("Lesson not found", "Open the course outline and choose a lesson.", [h("a", { class: "lh-btn lh-btn--primary", href: "/learning/premium/", text: "Premium courses" })]);
   clear(app).append(h("p", { class: "lh-muted", text: "Loading lesson…" }));
   try {
-    const [lesson, outline] = await Promise.all([
-      api("GET", `premium/courses/${slug}/lessons/${lessonId}`),
-      api("GET", `premium/courses/${slug}/outline`),
-    ]);
-    const flat = outline.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title })));
-    const i = flat.findIndex((l) => l.id === lessonId);
-    const prev = i > 0 ? flat[i - 1] : null, next = i >= 0 && i < flat.length - 1 ? flat[i + 1] : null;
+    const lesson = await api("GET", `premium/courses/${slug}/lessons/${lessonId}`);
+    const prev = lesson.navigation?.previous ?? null;
+    const next = lesson.navigation?.next ?? null;
     const link = (l, label) => h("a", { class: "lh-btn", href: `/learning/premium/learn/?course=${encodeURIComponent(slug)}&lesson=${encodeURIComponent(l.id)}`, text: label });
     const nav = h("nav", { class: "lh-btnrow", "aria-label": "Lesson navigation", style: "margin:24px 0" },
       prev ? link(prev, "← Previous lesson") : null,
