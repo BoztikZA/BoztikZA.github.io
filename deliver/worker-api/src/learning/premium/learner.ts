@@ -9,6 +9,7 @@ import { requireEntitlement, type PurchaseRow } from "./entitlements";
 import { hasPublishedCourse, lessonView, loadCourseWithVersion, outlineView, publishedRow } from "./content";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
+import { claimPremiumCertificate, listPremiumCertificates } from "./certificates";
 
 export async function listLearnerPremium(env: Env, learner: Learner) {
   const ents = await env.DB.prepare("SELECT course_slug, granted_at FROM learning_entitlements WHERE learner_id = ? AND status = 'active'")
@@ -21,6 +22,7 @@ export async function listLearnerPremium(env: Env, learner: Learner) {
   return {
     owned: (ents.results ?? []).map((e) => ({ courseSlug: e.course_slug, grantedAt: e.granted_at })),
     purchases: (purchases.results ?? []).map((p) => publicPurchase(p, owned.has(p.course_slug) && p.activation_status === "active")),
+    certificates: await listPremiumCertificates(env, learner),
     catalogue: PREMIUM_COURSES.map((c) => ({ slug: c.slug, title: c.title, owned: owned.has(c.slug), available: available.has(c.slug) })),
   };
 }
@@ -50,6 +52,14 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
   if (a === "purchases" && b && c === "verify" && method === "POST") {
     await throttleCount(env, `premium-verify:${learner.id}`, 40, 60 * 60);
     return json({ ok: true, purchase: await verifyPurchaseForLearner(env, learner, b) });
+  }
+
+  if (a === "courses" && b && c === "certificates" && d && !e && method === "POST") {
+    requireJson(request);
+    await throttleCount(env, `premium-certificate-claim:${learner.id}`, 10, 60 * 60);
+    const body = await readJson(request, 2048);
+    const slug = await requireEntitlement(env, learner.id, b);
+    return json({ ok: true, certificate: await claimPremiumCertificate(env, learner, slug, d, body) }, 201);
   }
 
   if (a === "courses" && b && c === "outline" && method === "GET") {

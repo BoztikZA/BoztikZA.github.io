@@ -91,6 +91,11 @@ const startExam = async (token: string) => {
 };
 const submit = (token: string, attemptId: string, answers: unknown) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, { token, body: { answers } });
 const answersForView = (viewQuestions: any[]) => Object.fromEntries(viewQuestions.map((view) => { const original = QUESTIONS.find((q) => q.id === view.id)!; return [view.id, original.correct.map((index) => view.options.indexOf(original.options[index]!)).filter((index) => index >= 0)]; }));
+const wrongAnswersForView = (viewQuestions: any[]) => Object.fromEntries(viewQuestions.map((view) => {
+  const correct = answersForView([view])[view.id] as number[];
+  const wrong = view.options.findIndex((_: string, index: number) => !correct.includes(index));
+  return [view.id, [wrong < 0 ? 0 : wrong]];
+}));
 const getAttempt = (token: string, attemptId: string) => call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
 
 let passed = 0;
@@ -543,6 +548,92 @@ await test("a save or submit without an answers field never wipes the saved draf
   assert.equal(done.status, 200, JSON.stringify(done.data));
   assert.equal(done.data.correctCount, 1, "the submit is marked from the saved draft");
   passed++;
+});
+
+await test("Premium certificate is issued only after a passed current-version exam and remains private by default", async () => {
+  const l = await signup("Certificate Learner");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  assert.equal(started.status, 201);
+  const submitted = await submit(l.token, started.data.attemptId, answersForView(started.data.questions));
+  assert.equal(submitted.status, 200);
+  assert.equal(submitted.data.passed, true);
+
+  const issued = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`, { token: l.token, body: {} });
+  assert.equal(issued.status, 201, JSON.stringify(issued.data));
+  assert.equal(issued.data.certificate.source, "premium");
+  assert.equal(issued.data.certificate.publicDetails, false);
+  assert.equal(issued.data.certificate.scorePercent, 100);
+
+  const listed = await call("GET", "/api/learning/premium/me", { token: l.token });
+  assert.equal(listed.status, 200);
+  assert.equal(listed.data.certificates.length, 1);
+  assert.equal(listed.data.certificates[0].certificateId, issued.data.certificate.certificateId);
+
+  const pdf = await call("GET", `/api/learning/certificates/${issued.data.certificate.certificateId}/pdf`, { token: l.token });
+  assert.equal(pdf.status, 200, "Premium certificate must use the shared PDF download route");
+
+  const verified = await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`);
+  assert.equal(verified.status, 200);
+  assert.equal(verified.data.valid, true);
+  assert.equal(verified.data.detailsShared, false);
+  assert.equal(verified.data.learnerName, undefined, "public verification must not disclose a learner name without opt-in");
+
+  const consent = await call("PATCH", `/api/learning/certificates/${issued.data.certificate.certificateId}`, { token: l.token, body: { publicDetails: true } });
+  assert.equal(consent.status, 200);
+  const shared = await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`);
+  assert.equal(shared.data.detailsShared, true);
+  assert.equal(shared.data.learnerName, "Certificate Learner");
+
+  const again = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`, { token: l.token, body: {} });
+  assert.equal(again.status, 201);
+  assert.equal(again.data.certificate.certificateId, issued.data.certificate.certificateId, "repeated claims must return the same certificate");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_certificates WHERE certificate_source = 'premium'").get().n, 1);
+});
+
+await test("Premium certificate cannot be claimed for a failed exam", async () => {
+  const l = await signup("Unsuccessful Learner");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  const submitted = await submit(l.token, started.data.attemptId, wrongAnswersForView(started.data.questions));
+  assert.equal(submitted.status, 200);
+  assert.equal(submitted.data.passed, false);
+  const claim = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`, { token: l.token, body: {} });
+  assert.equal(claim.status, 403);
+  assert.equal(claim.data.code, "not_passed");
+});
+
+await test("Premium certificate is blocked when the course version changes after the exam", async () => {
+  const l = await signup("Course Version Learner");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  await submit(l.token, started.data.attemptId, answersForView(started.data.questions));
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture("new-course-version"))), "application/json", "admin:test");
+  const claim = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`, { token: l.token, body: {} });
+  assert.equal(claim.status, 409);
+  assert.equal(claim.data.code, "course_incomplete");
+});
+
+await test("Premium certificate is blocked when the exam version changes after a passed attempt", async () => {
+  const l = await signup("Exam Version Learner");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  await submit(l.token, started.data.attemptId, answersForView(started.data.questions));
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify({ ...exam(), passMark: 80 })), "application/json", "admin:test");
+  const claim = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`, { token: l.token, body: {} });
+  assert.equal(claim.status, 409);
+  assert.equal(claim.data.code, "exam_version_changed");
+});
+
+await test("Premium certificate claim requires active entitlement", async () => {
+  const l = await signup("Revoked Certificate Learner");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  await submit(l.token, started.data.attemptId, answersForView(started.data.questions));
+  const revoked = await admin("POST", "premium/entitlements/revoke", { learnerRef: l.ref, courseSlug: COURSE, reason: "Certificate entitlement test" });
+  assert.equal(revoked.status, 200);
+  const claim = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`, { token: l.token, body: {} });
+  assert.equal(claim.status, 402);
 });
 
 // Pure functions: sampling and validation without HTTP.
