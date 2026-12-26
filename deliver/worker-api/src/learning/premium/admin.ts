@@ -236,7 +236,19 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
     const course = getPremiumCourse(b);
     const row = await publishedRow(env, course.slug, "workbook");
     if (!row) throw new HttpError(404, "workbook_not_published", "There is no published workbook to migrate.");
-    const result = await migratePublishedWorkbookToSupabase(env, row);
+    let result: Awaited<ReturnType<typeof migratePublishedWorkbookToSupabase>>;
+    try {
+      result = await migratePublishedWorkbookToSupabase(env, row);
+    } catch (cause) {
+      // Record a bounded failure outcome without logging credentials, URLs, or raw upstream errors.
+      try {
+        await audit(env, actor, "premium_workbook_migration_failed", course.slug, {
+          version: row.version, provider: row.storage_provider ?? "r2",
+          errorCode: cause instanceof HttpError ? cause.code : "unexpected_error", reason,
+        });
+      } catch { /* Preserve the original storage failure if the audit store is also unavailable. */ }
+      throw cause;
+    }
     await audit(env, actor, "premium_workbook_migrated", course.slug, {
       provider: result.provider, bytes: result.bytes, sha256: result.sha256,
       alreadyMigrated: result.alreadyMigrated, reason,
@@ -253,7 +265,18 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
     const course = getPremiumCourse(b);
     const row = await publishedRow(env, course.slug, "workbook");
     if (!row) throw new HttpError(404, "workbook_not_published", "There is no published workbook to restore.");
-    const result = await restorePublishedWorkbookToR2(env, row);
+    let result: Awaited<ReturnType<typeof restorePublishedWorkbookToR2>>;
+    try {
+      result = await restorePublishedWorkbookToR2(env, row);
+    } catch (cause) {
+      try {
+        await audit(env, actor, "premium_workbook_rollback_failed", course.slug, {
+          version: row.version, provider: row.storage_provider ?? "r2",
+          errorCode: cause instanceof HttpError ? cause.code : "unexpected_error", reason,
+        });
+      } catch { /* Preserve the original storage failure if the audit store is also unavailable. */ }
+      throw cause;
+    }
     await audit(env, actor, "premium_workbook_restored_r2", course.slug, {
       provider: result.provider, bytes: result.bytes, sha256: result.sha256,
       alreadyOnR2: result.alreadyOnR2, reason,
