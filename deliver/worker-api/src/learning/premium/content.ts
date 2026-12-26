@@ -63,7 +63,15 @@ export const loadExam = (env: Env, slug: string) => readJsonObject<Record<string
 export function lessonView(course: Record<string, any>, lessonId: string) {
   for (const m of course.modules ?? []) {
     const l = (m.lessons ?? []).find((x: Record<string, any>) => x.id === lessonId);
-    if (l) return { module: { id: m.id, title: m.title }, lesson: { id: l.id, title: l.title, minutes: l.minutes, blocks: l.blocks } };
+    if (l) {
+      // Formative answer keys stay private. The Worker evaluates submitted choices against private R2 content.
+      const blocks = (l.blocks ?? []).map((b: Record<string, any>) => {
+        if (b?.type !== "check") return b;
+        const { correct: _correct, explain: _explain, ...publicBlock } = b;
+        return publicBlock;
+      });
+      return { module: { id: m.id, title: m.title }, lesson: { id: l.id, title: l.title, minutes: l.minutes, blocks } };
+    }
   }
   throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
 }
