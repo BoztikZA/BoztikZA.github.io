@@ -14,7 +14,7 @@ import { audit, newRowId, nowSec, randomCode, type Learner } from "../core";
 import { siteOrigin } from "../certificates";
 import { PAYPAL_HOSTS, accessToken, centsToValue, paypalFetch, type PaypalConfig, type PaypalWebhookEvent, type PremiumWebhookHook } from "../paypal";
 import { PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCourse, premiumConfig } from "./catalogue";
-import { hasPublishedCourse } from "./content";
+import { hasCompletePublishedCourse } from "./content";
 import { activateFromPurchase, hasActiveEntitlement, revokeForPurchase, type PurchaseRow } from "./entitlements";
 
 export const newPurchaseReference = (): string => `BZP-${randomCode(4)}-${randomCode(4)}-${randomCode(4)}`;
@@ -35,7 +35,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   const course = getPremiumCourse(slugInput);
   if (await hasActiveEntitlement(env, learner.id, course.slug)) throw new HttpError(409, "already_owned", "You already have access to this course.");
   // Never sell a course whose paid material is not published: a payment must always lead to something the learner can open.
-  if (!(await hasPublishedCourse(env, course.slug))) throw new HttpError(503, "course_not_published", "This Premium course is not available to buy yet.");
+  if (!(await hasCompletePublishedCourse(env, course.slug))) throw new HttpError(503, "course_not_published", "This Premium course is not ready to buy yet. Its lessons, exam and PDF workbook must all be published first.");
 
   const id = newRowId();
   const reference = newPurchaseReference();
