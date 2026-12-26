@@ -103,9 +103,10 @@ async function loadIntro() {
 
 function renderIntro(list) {
   const open = list.attempts.find((a) => a.status === "open");
+  const passed = list.attempts.find((a) => a.status === "submitted" && a.passed === true);
   const minutes = Math.round((list.timeLimitSec || 5400) / 60);
-  const startBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: open ? "Resume your attempt" : "Start the final exam" });
-  startBtn.addEventListener("click", () => beginAttempt(startBtn));
+  const startBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", disabled: !open && !!passed, text: open ? "Resume your attempt" : passed ? "Exam passed" : "Start the final exam" });
+  if (!passed || open) startBtn.addEventListener("click", () => beginAttempt(startBtn));
   const history = list.attempts.length
     ? h("section", { style: "margin-top:24px" }, h("h2", { text: "Your attempts" }),
       h("ul", { style: "margin:10px 0 0 18px;display:grid;gap:8px" }, list.attempts.map((a) => h("li", {},
@@ -121,8 +122,9 @@ function renderIntro(list) {
     h("ul", { class: "ex-rules" },
       h("li", { text: `Time limit: ${minutes} minutes. The clock is kept on our server and keeps running if you leave the page.` }),
       h("li", { text: "You get one submission per attempt. Once you submit, your answers are locked." }),
-      h("li", { text: "Correct answers and explanations are not shown until you submit." }),
+      h("li", { text: "Your score and module feedback appear after submission. Detailed correct answers and explanations are released after you pass or use all three available attempts within 24 hours." }),
       h("li", { text: "If your connection drops, your answers are kept on this device and sent when you are back online." })),
+    passed && !open ? h("p", { class: "lh-note", style: "margin-top:14px", text: "You have passed this published exam version. Your result is final; a new attempt will become available if the exam is updated." }) : null,
     h("div", { class: "lh-btnrow", style: "margin-top:18px" }, startBtn, courseLink()),
     history));
 }
@@ -391,7 +393,7 @@ function confirmSubmit() {
       h("p", { class: "lh-muted", text: unanswered
         ? `You have answered ${ids.length - unanswered} of ${ids.length} questions. ${unanswered} ${unanswered === 1 ? "is" : "are"} still unanswered and will be marked wrong.`
         : `You have answered all ${ids.length} questions.` }),
-      h("p", { text: "Once you submit, your answers are locked for this attempt. You will then see your score and an explanation for every question." }),
+      h("p", { text: "Once you submit, your answers are locked for this attempt. Your score and module feedback appear immediately. Detailed answer explanations are released after you pass or use all three available attempts within 24 hours." }),
       h("div", { class: "lh-btnrow", style: "margin-top:16px" }, actions));
   });
 }
@@ -456,6 +458,7 @@ function renderResults(r) {
   stopTimer();
   const passed = !!r.passed;
   const resultsAvailable = r.resultsAvailable !== false;
+  const answerReviewAvailable = r.answerReviewAvailable !== false;
   const moduleRows = Object.entries(r.byModule || {}).map(([m, v]) => {
     const pct = v.total ? Math.round((100 * v.correct) / v.total) : 0;
     return h("div", { class: `lh-modbar${pct < r.passMark ? " weak" : ""}` },
@@ -463,7 +466,7 @@ function renderResults(r) {
       h("b", { text: `${v.correct}/${v.total}` }),
       h("div", { class: "lh-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": `Module ${Number(m.slice(1))} score` }, h("span", { style: `width:${pct}%` })));
   });
-  const review = (resultsAvailable ? r.results || [] : []).map((q, i) => {
+  const review = (resultsAvailable && answerReviewAvailable ? r.results || [] : []).map((q, i) => {
     const chosen = q.chosen || [];
     const correctSet = new Set(q.correctIndexes || []);
     const youWereRight = !!q.correct;
@@ -490,7 +493,8 @@ function renderResults(r) {
         h("a", { class: "lh-btn", href: `/learning/premium/course/?course=${encodeURIComponent(slug || "")}`, text: "Back to the course" }),
         h("a", { class: "lh-btn", href: examBase, text: "Exam overview and new attempt" }))),
     moduleRows.length ? h("section", { class: "lh-panel", style: "margin-top:16px" }, h("h2", { text: "By module" }), h("div", { class: "lh-modbars", style: "margin-top:12px" }, moduleRows)) : null,
-    resultsAvailable ? h("section", { style: "margin-top:24px" }, h("h2", { text: "Review your answers" }), h("p", { class: "lh-muted", text: "Explanations are shown now that the attempt is submitted." }), ...review) : null);
+    resultsAvailable && answerReviewAvailable ? h("section", { style: "margin-top:24px" }, h("h2", { text: "Review your answers" }), h("p", { class: "lh-muted", text: "Detailed correct answers and explanations are available for this attempt." }), ...review)
+      : resultsAvailable ? h("section", { class: "lh-panel", style: "margin-top:24px" }, h("h2", { text: "Detailed answer review is not available yet" }), h("p", { class: "lh-muted", text: "To protect exam integrity, correct options and explanations are released after you pass or use all three available attempts within the rolling 24-hour window. Your score and module-level feedback are available above." })) : null);
   document.title = `Final exam result — ${S.courseTitle}`;
   window.scrollTo?.(0, 0);
 }

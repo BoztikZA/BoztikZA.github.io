@@ -252,6 +252,12 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
 }
 
 async function enforceRetakePolicy(env: Env, learnerId: string, slug: string, examSha: string, now: number): Promise<void> {
+  const priorPass = await env.DB.prepare(
+    "SELECT submitted_at FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND passed = 1 ORDER BY submitted_at DESC LIMIT 1",
+  ).bind(learnerId, slug, examSha).first<{ submitted_at: number }>();
+  if (priorPass) {
+    throw new HttpError(409, "exam_already_passed", "You have already passed this exam version. Your result is final, and no further attempts are available unless the exam is updated.");
+  }
   const recent = await env.DB.prepare(
     "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ?",
   ).bind(learnerId, slug, examSha, now - 24 * 60 * 60).first<{ total: number }>();
@@ -286,7 +292,16 @@ function openView(attempt: AttemptRow, questions: ExamQuestion[], now: number) {
   };
 }
 
-function resultView(attempt: AttemptRow, slug: string, graded: ReturnType<typeof gradeAttempt>, now: number, expired: boolean, orders: Record<string, number[]>) {
+/** Release the detailed answer key only after a pass or when all three rolling 24-hour attempts have been used. */
+async function shouldReleaseAnswerReview(env: Env, learnerId: string, slug: string, examSha: string, passed: boolean, now: number): Promise<boolean> {
+  if (passed) return true;
+  const recent = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ?",
+  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60).first<{ total: number }>();
+  return (recent?.total ?? 0) >= 3;
+}
+
+function resultView(attempt: AttemptRow, slug: string, graded: ReturnType<typeof gradeAttempt>, now: number, expired: boolean, orders: Record<string, number[]>, answerReviewAvailable: boolean) {
   return {
     status: "submitted" as const,
     attemptId: attempt.id,
@@ -297,7 +312,8 @@ function resultView(attempt: AttemptRow, slug: string, graded: ReturnType<typeof
     correctCount: graded.correctCount,
     total: graded.results.length,
     byModule: graded.byModule,
-    results: resultForDisplay(graded, orders).results,
+    answerReviewAvailable,
+    ...(answerReviewAvailable ? { results: resultForDisplay(graded, orders).results } : {}),
     submittedAt: attempt.submitted_at,
     expired,
     serverTime: now,
@@ -398,7 +414,8 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     if (!sameExam) {
       return { status: "submitted" as const, attemptId, courseSlug: slug, passMark: attempt.pass_mark, scorePercent: attempt.score_percent, passed: attempt.passed === 1, resultsAvailable: false, serverTime: now };
     }
-    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt)), now, false, optionOrdersOf(attempt, byId));
+    const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, attempt.passed === 1, now);
+    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt)), now, false, optionOrdersOf(attempt, byId), answerReviewAvailable);
   }
 
   if (!sameExam) {
@@ -411,7 +428,8 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     if (!(await markAttempt(env, attemptId, parseDraft(attempt), graded.scorePercent, passed, expiredAt))) {
       throw new HttpError(409, "already_submitted", "This attempt has already been marked.");
     }
-    return resultView({ ...attempt, submitted_at: expiredAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, true, optionOrdersOf(attempt, byId));
+    const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, passed, now);
+    return resultView({ ...attempt, submitted_at: expiredAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, true, optionOrdersOf(attempt, byId), answerReviewAvailable);
   }
   return openView(attempt, questions, now);
 }
@@ -419,6 +437,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
 /** Recent attempts for one course, newest first. Used to offer resume and past results. */
 export async function listPremiumAttempts(env: Env, learnerId: string, slugInput: unknown) {
   const slug = await requireEntitlement(env, learnerId, slugInput);
+  const currentExam = await publishedRow(env, slug, "exam");
   const now = nowSec();
   const rows = await env.DB.prepare(
     "SELECT * FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? ORDER BY started_at DESC LIMIT 10",
@@ -435,7 +454,7 @@ export async function listPremiumAttempts(env: Env, learnerId: string, slugInput
         ? a.score_percent === null && a.passed === null ? "superseded" : "submitted"
         : pastGrace(a, now) ? "expired" : "open",
       scorePercent: a.score_percent,
-      passed: a.passed === null ? null : a.passed === 1,
+      passed: a.passed === null ? null : a.passed === 1 && a.exam_sha256 === currentExam?.sha256,
       passMark: a.pass_mark,
     })),
     serverTime: now,
@@ -467,5 +486,6 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   if (!(await markAttempt(env, attemptId, answers, graded.scorePercent, passed, submittedAt))) {
     throw new HttpError(409, "already_submitted", "This attempt has already been marked. Start a new attempt to sit the exam again.");
   }
-  return resultView({ ...attempt, submitted_at: submittedAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, late, orders);
+  const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, passed, now);
+  return resultView({ ...attempt, submitted_at: submittedAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, late, orders, answerReviewAvailable);
 }

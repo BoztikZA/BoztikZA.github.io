@@ -131,7 +131,13 @@ await test("failed exams enforce a 30-minute retake cooldown and a three-attempt
   await grant(l.ref);
   const first = await startExam(l.token);
   assert.equal(first.status, 201);
-  assert.equal((await submit(l.token, first.data.attemptId, {})).data.passed, false);
+  const firstResult = await submit(l.token, first.data.attemptId, {});
+  assert.equal(firstResult.data.passed, false);
+  assert.equal(firstResult.data.answerReviewAvailable, false);
+  assert.equal("results" in firstResult.data, false, "failed first attempt must not reveal question answers or explanations");
+  const firstReload = await getAttempt(l.token, first.data.attemptId);
+  assert.equal(firstReload.data.answerReviewAvailable, false);
+  assert.equal("results" in firstReload.data, false, "direct result reload must not reveal the answer key");
   const cooling = await startExam(l.token);
   assert.equal(cooling.status, 429);
   assert.equal(cooling.data.code, "exam_retake_cooldown");
@@ -139,12 +145,21 @@ await test("failed exams enforce a 30-minute retake cooldown and a three-attempt
   env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET submitted_at = ? WHERE id = ?").run(now - 31 * 60, first.data.attemptId);
   const second = await startExam(l.token);
   assert.equal(second.status, 201, JSON.stringify(second.data));
-  assert.equal((await submit(l.token, second.data.attemptId, {})).data.passed, false);
+  const secondResult = await submit(l.token, second.data.attemptId, {});
+  assert.equal(secondResult.data.passed, false);
+  assert.equal(secondResult.data.answerReviewAvailable, false, "second failed attempt still withholds the answer key");
+  assert.equal("results" in secondResult.data, false);
   env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET submitted_at = ? WHERE id = ?").run(now - 31 * 60, second.data.attemptId);
 
   const third = await startExam(l.token);
   assert.equal(third.status, 201, JSON.stringify(third.data));
-  assert.equal((await submit(l.token, third.data.attemptId, {})).data.passed, false);
+  const thirdResult = await submit(l.token, third.data.attemptId, {});
+  assert.equal(thirdResult.data.passed, false);
+  assert.equal(thirdResult.data.answerReviewAvailable, true, "the detailed answer key is released after the third failed attempt");
+  assert.equal(thirdResult.data.results.length, 4);
+  const firstAfterLimit = await getAttempt(l.token, first.data.attemptId);
+  assert.equal(firstAfterLimit.data.answerReviewAvailable, true, "past attempts become reviewable after the daily allowance is used");
+  assert.equal(firstAfterLimit.data.results.length, 4);
   env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET submitted_at = ? WHERE id = ?").run(now - 31 * 60, third.data.attemptId);
 
   const limited = await startExam(l.token);
@@ -163,6 +178,15 @@ await test("a perfect attempt scores 100, passes, and returns explanations only 
   assert.equal(r.data.passed, true);
   assert.equal(r.data.correctCount, 4);
   assert.ok(r.data.results.every((x: any) => x.correct && typeof x.explain === "string" && x.explain.length > 20));
+  const repeat = await startExam(l.token);
+  assert.equal(repeat.status, 409, "a passed learner cannot start another attempt for the same exam version");
+  assert.equal(repeat.data.code, "exam_already_passed");
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify({ ...exam(), passMark: 80 })), "application/json", "admin:test");
+  const updated = await startExam(l.token);
+  assert.equal(updated.status, 201, "a newly published exam version permits a fresh attempt");
+  const history = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  const oldPass = history.data.attempts.find((a: any) => a.attemptId === r.data.attemptId);
+  assert.equal(oldPass.passed, false, "a pass on an older exam version must not lock the current exam");
 });
 
 await test("scoring: 3 of 4 passes at 70, 2 of 4 fails, and a partial multi-answer is wrong", async () => {
@@ -395,9 +419,13 @@ await test("a save or submit without an answers field never wipes the saved draf
   const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
   const right = { [ids[0]!]: answersForView(s.data.questions)[ids[0]!] ?? [] };
   assert.equal((await saveDraft(l.token, s.data.attemptId, right)).status, 200);
+  const beforeBadSave = await getAttempt(l.token, s.data.attemptId);
+  assert.equal(beforeBadSave.status, 200);
+  assert.equal(Object.values(beforeBadSave.data.savedAnswers).filter((v: any) => v.length > 0).length, 1, "one answer must be saved before the invalid request");
   const bad = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/answers`, { token: l.token, body: {} });
   assert.equal(bad.status, 400, "a save without answers is refused");
-  assert.deepEqual((await getAttempt(l.token, s.data.attemptId)).data.savedAnswers, right, "the draft is untouched");
+  const afterBadSave = await getAttempt(l.token, s.data.attemptId);
+  assert.deepEqual(afterBadSave.data.savedAnswers, beforeBadSave.data.savedAnswers, "a rejected save must leave the exact persisted draft unchanged");
   const done = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/submit`, { token: l.token, body: {} });
   assert.equal(done.status, 200, JSON.stringify(done.data));
   assert.equal(done.data.correctCount, 1, "the submit is marked from the saved draft");
