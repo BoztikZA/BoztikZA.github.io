@@ -216,7 +216,7 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
   if (a === "storage-readiness" && !b && method === "GET") return json({ ok: true, readiness: await inspectPremiumStorageReadiness(env) });
   if (a === "database-readiness" && !b && method === "GET") {
     const readiness = await inspectPremiumDatabaseReadiness(env);
-    return json({ ok: true, readiness }, readiness.status === "unavailable" ? 503 : 200);
+    return json({ ok: true, readiness });
   }
   if (a === "overview" && method === "GET") return json({ ok: true, ...(await overview(env)), courses: PREMIUM_COURSES.map((x) => x.slug) });
   if (a === "inconsistencies" && method === "GET") return json({ ok: true, ...(await inconsistencies(env)) });
