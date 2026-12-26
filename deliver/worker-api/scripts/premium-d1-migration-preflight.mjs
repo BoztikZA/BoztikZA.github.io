@@ -86,12 +86,13 @@ function loadMigrations() {
   if (JSON.stringify(premium) !== JSON.stringify(EXPECTED_PREMIUM)) {
     fail(`Premium migration sequence mismatch. Expected ${EXPECTED_PREMIUM.join(", ")}; found ${premium.join(", ")}`);
   }
-  const versions = new Set();
-  for (const name of names) {
-    const version = name.slice(0, 4);
-    if (versions.has(version)) fail(`duplicate migration version ${version}`);
-    versions.add(version);
-  }
+  // Cloudflare D1 migration filenames are ordered lexicographically. This repository
+  // intentionally contains multiple migrations with the same numeric prefix (0030 and
+  // 0033), so prefix uniqueness is not a valid invariant. Require deterministic filename
+  // ordering and unique complete filenames instead.
+  if (new Set(names).size !== names.length) fail("duplicate migration filename detected");
+  const orderedNames = [...names].sort((left, right) => left.localeCompare(right));
+  if (JSON.stringify(names) !== JSON.stringify(orderedNames)) fail("migration filenames are not in deterministic D1 lexical order");
   return names.map((name) => {
     const path = join(MIGRATIONS_DIR, name);
     const bytes = readFileSync(path);
