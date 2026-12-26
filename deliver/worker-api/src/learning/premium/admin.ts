@@ -6,7 +6,7 @@ import { HttpError } from "../../types";
 import { json, readJson, requireJson, error } from "../../routes/util";
 import { audit, nowSec, newRowId } from "../core";
 import { PREMIUM_COURSES, PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCourse, premiumConfig } from "./catalogue";
-import { getEntitlement, logEntitlementEventStmt, type PurchaseRow } from "./entitlements";
+import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES, MAX_WORKBOOK_BYTES } from "./content-schema";
 import { loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
