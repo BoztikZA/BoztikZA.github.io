@@ -39,6 +39,9 @@ async function digest(bytes: Uint8Array): Promise<string> {
 
 async function readR2Master(env: Env, row: PublishedRow): Promise<Uint8Array> {
   assertPremiumKeyMatches("workbook", row.course_slug, row.r2_key, row.sha256);
+  if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 || row.size_bytes > MAX_PERSONALIZED_WORKBOOK_BYTES) {
+    throw new HttpError(503, "workbook_size_invalid", "The published workbook has invalid size metadata. No storage operation was completed.");
+  }
   const obj = await env.BUCKET.get(row.r2_key);
   if (!obj) throw new HttpError(503, "workbook_missing", "The workbook is temporarily unavailable.");
   const storedSha256 = obj.checksums?.sha256 ? bytesToHex(new Uint8Array(obj.checksums.sha256)) : "";
@@ -69,8 +72,15 @@ async function readSupabaseMaster(env: Env, row: PublishedRow, fetcher: Fetcher)
   if (!response.ok) {
     throw new HttpError(503, "workbook_storage_unavailable", "The workbook is temporarily unavailable. Please try again shortly.");
   }
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength !== row.size_bytes || await digest(bytes) !== row.sha256) {
+  const contentLength = response.headers.get("content-length");
+  if (contentLength !== null && (!/^\\d+$/.test(contentLength) || Number(contentLength) !== row.size_bytes)) {
+    throw new HttpError(503, "workbook_integrity_failed", "The stored workbook failed its size check. No download was completed.");
+  }
+  let bytes: Uint8Array;
+  try { bytes = new Uint8Array(await response.arrayBuffer()); } catch {
+    throw new HttpError(503, "workbook_storage_unavailable", "The workbook could not be read completely. Please try again shortly.");
+  }
+  if (bytes.byteLength !== row.size_bytes || bytes.byteLength > MAX_PERSONALIZED_WORKBOOK_BYTES || await digest(bytes) !== row.sha256) {
     throw new HttpError(503, "workbook_integrity_failed", "The stored workbook failed its integrity check. No download was completed.");
   }
   return bytes;
