@@ -39,12 +39,16 @@ const exam = (questionsPerAttempt = 4) => ({ passMark: 70, questionsPerAttempt, 
 let bucket = new FakeR2();
 let env: any;
 let adminHash = "";
+const learnerIds = new Map<string, string>();
 async function freshEnv() {
   bucket = new FakeR2();
   const db = new SqliteD1();
   db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(adminHash, "admin@example.test", now, now + 3600);
   env = { DB: db as any, BUCKET: bucket as any, AUTH_TOKEN_SALT: SALT, ALLOWED_ORIGINS: ORIGIN, PUBLIC_ORIGIN: ORIGIN, RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", LEARNING_PREMIUM_ENABLED: "1", PAYPAL_CLIENT_ID: "c", PAYPAL_CLIENT_SECRET: "s", PAYPAL_WEBHOOK_ID: "w", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x", STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0", MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "" };
   await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(exam())), "application/json", "admin:test");
+  const courseFixture = { slug: COURSE, title: "Exam fixture", modules: [{ id: "m01", lessons: [{ id: "m01-l01", title: "Completed lesson", minutes: 20, blocks: [] }] }] };
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture)), "application/json", "admin:test");
+  learnerIds.clear();
   return env;
 }
 
@@ -60,10 +64,16 @@ const admin = (method: string, path: string, body?: unknown) => call(method, `/a
 async function signup(name: string) {
   const r = await call("POST", "/api/learning/premium/signup", { body: { name } });
   assert.equal(r.status, 201, JSON.stringify(r.data));
-  return { token: r.data.token as string, ref: r.data.ref as string, id: env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)?.id as string };
+  const id = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)?.id as string;
+  learnerIds.set(r.data.token as string, id);
+  return { token: r.data.token as string, ref: r.data.ref as string, id };
 }
 const grant = async (ref: string) => { const r = await admin("POST", "premium/entitlements/grant", { learnerRef: ref, courseSlug: COURSE, reason: "Exam test grant" }); assert.equal(r.status, 200, JSON.stringify(r.data)); };
-const startExam = (token: string) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token });
+const startExam = async (token: string) => {
+  const learnerId = learnerIds.get(token);
+  if (learnerId) env.DB.raw.prepare("INSERT OR IGNORE INTO learning_premium_lesson_completions (learner_id, course_slug, lesson_id, completed_at) VALUES (?, ?, ?, ?)").run(learnerId, COURSE, "m01-l01", now);
+  return call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token });
+};
 const submit = (token: string, attemptId: string, answers: unknown) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, { token, body: { answers } });
 const correctAnswers = () => Object.fromEntries(QUESTIONS.map((q) => [q.id, q.correct]));
 
@@ -81,6 +91,14 @@ await test("entitlement gate: no access means no exam, and the start is refused 
   const l = await signup("No Access");
   const r = await startExam(l.token);
   assert.equal(r.status, 402);
+});
+
+await test("final exam stays locked until every Premium lesson is recorded as complete", async () => {
+  const l = await signup("Incomplete learner");
+  await grant(l.ref);
+  const r = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  assert.equal(r.status, 409);
+  assert.equal(r.data.code, "course_incomplete");
 });
 
 await test("start returns a sample with no answers or explanations, balanced across modules", async () => {
