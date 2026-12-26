@@ -10,6 +10,7 @@ import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES, MAX_WORKBOOK_BYTES } from "./content-schema";
 import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
+import { migratePublishedWorkbookToSupabase } from "./storage";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
 export function premiumActor(admin: string): string {
@@ -228,6 +229,23 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
     }
     return json({ ok: true, inventory: await inventoryPremiumOrphans(env, graceRaw, limitRaw) });
   }
+  if (a === "content" && b && c === "migrate-workbook" && method === "POST") {
+    requireJson(request);
+    const body = await readJson(request, 2048);
+    const reason = reasonOf(body);
+    const course = getPremiumCourse(b);
+    const row = await publishedRow(env, course.slug, "workbook");
+    if (!row) throw new HttpError(404, "workbook_not_published", "There is no published workbook to migrate.");
+    const result = await migratePublishedWorkbookToSupabase(env, row);
+    await audit(env, actor, "premium_workbook_migrated", course.slug, {
+      provider: result.provider, bytes: result.bytes, sha256: result.sha256,
+      alreadyMigrated: result.alreadyMigrated, reason,
+    });
+    return json({ ok: true, migration: {
+      courseSlug: course.slug, provider: result.provider, alreadyMigrated: result.alreadyMigrated,
+      bytes: result.bytes, sha256: result.sha256, r2RollbackCopyRetained: true,
+    } });
+  }
   if (a === "content" && b && c && method === "POST") {
     const row = await publishContent(env, actor, b, c, request);
     return json({ ok: true, published: { courseSlug: row.course_slug, kind: row.kind, version: row.version, sha256: row.sha256, bytes: row.size_bytes } }, 201);
@@ -235,7 +253,7 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
   if (a === "content" && b && method === "GET") {
     getPremiumCourse(b);
     const rows = await Promise.all((["course", "exam", "workbook"] as ContentKind[]).map((k) => publishedRow(env, b, k)));
-    return json({ ok: true, courseSlug: b, published: rows.filter(Boolean).map((r) => ({ kind: r!.kind, version: r!.version, sha256: r!.sha256, bytes: r!.size_bytes, publishedAt: r!.published_at })) });
+    return json({ ok: true, courseSlug: b, published: rows.filter(Boolean).map((r) => ({ kind: r!.kind, provider: r!.storage_provider ?? "r2", version: r!.version, sha256: r!.sha256, bytes: r!.size_bytes, publishedAt: r!.published_at })) });
   }
   return error("Not found", 404);
 }
