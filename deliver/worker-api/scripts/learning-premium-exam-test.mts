@@ -76,6 +76,7 @@ const startExam = async (token: string) => {
 };
 const submit = (token: string, attemptId: string, answers: unknown) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, { token, body: { answers } });
 const correctAnswers = () => Object.fromEntries(QUESTIONS.map((q) => [q.id, q.correct]));
+const getAttempt = (token: string, attemptId: string) => call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
 
 let passed = 0;
 async function test(name: string, fn: () => Promise<void>) {
@@ -113,6 +114,42 @@ await test("start returns a sample with no answers or explanations, balanced acr
   const mods = new Set(r.data.questions.map((q: any) => q.module));
   assert.equal(mods.size, 2, "both modules should be represented");
   assert.equal(r.data.passMark, 70);
+});
+
+await test("concurrent exam starts create only one active attempt and both requests resume it", async () => {
+  const l = await signup("Concurrent starts");
+  await grant(l.ref);
+  const [first, second] = await Promise.all([startExam(l.token), startExam(l.token)]);
+  assert.ok([200, 201].includes(first.status), JSON.stringify(first.data));
+  assert.ok([200, 201].includes(second.status), JSON.stringify(second.data));
+  assert.equal(first.data.attemptId, second.data.attemptId, "both requests must resolve to the same active attempt");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND submitted_at IS NULL").get(l.id, COURSE).n, 1);
+});
+
+await test("failed exams enforce a 30-minute retake cooldown and a three-attempt rolling 24-hour limit", async () => {
+  const l = await signup("Retake policy");
+  await grant(l.ref);
+  const first = await startExam(l.token);
+  assert.equal(first.status, 201);
+  assert.equal((await submit(l.token, first.data.attemptId, {})).data.passed, false);
+  const cooling = await startExam(l.token);
+  assert.equal(cooling.status, 429);
+  assert.equal(cooling.data.code, "exam_retake_cooldown");
+
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET submitted_at = ? WHERE id = ?").run(now - 31 * 60, first.data.attemptId);
+  const second = await startExam(l.token);
+  assert.equal(second.status, 201, JSON.stringify(second.data));
+  assert.equal((await submit(l.token, second.data.attemptId, {})).data.passed, false);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET submitted_at = ? WHERE id = ?").run(now - 31 * 60, second.data.attemptId);
+
+  const third = await startExam(l.token);
+  assert.equal(third.status, 201, JSON.stringify(third.data));
+  assert.equal((await submit(l.token, third.data.attemptId, {})).data.passed, false);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET submitted_at = ? WHERE id = ?").run(now - 31 * 60, third.data.attemptId);
+
+  const limited = await startExam(l.token);
+  assert.equal(limited.status, 429);
+  assert.equal(limited.data.code, "exam_attempt_limit");
 });
 
 await test("a perfect attempt scores 100, passes, and returns explanations only after submission", async () => {
@@ -195,6 +232,21 @@ await test("if the exam is republished after a start, the old attempt is refused
   assert.equal(r.data.code, "exam_updated");
 });
 
+await test("a republished exam closes the old attempt neutrally and allows a fresh attempt", async () => {
+  const l = await signup("Exam version update");
+  await grant(l.ref);
+  const old = await startExam(l.token);
+  assert.equal(old.status, 201);
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify({ ...exam(), passMark: 80 })), "application/json", "admin:test");
+  const fresh = await startExam(l.token);
+  assert.equal(fresh.status, 201, JSON.stringify(fresh.data));
+  assert.notEqual(fresh.data.attemptId, old.data.attemptId);
+  const previous = await getAttempt(l.token, old.data.attemptId);
+  assert.equal(previous.data.status, "exam_updated");
+  const list = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  assert.equal(list.data.attempts.find((a: any) => a.attemptId === old.data.attemptId).status, "superseded");
+});
+
 await test("revoked access stops a learner from starting or submitting", async () => {
   const l = await signup("Revoked");
   await grant(l.ref);
@@ -218,7 +270,6 @@ await test("deleting the account removes exam attempts", async () => {
 });
 
 const saveDraft = (token: string, attemptId: string, answers: unknown) => call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers } });
-const getAttempt = (token: string, attemptId: string) => call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
 const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(expiresAt, attemptId);
 const pickedAnswers = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, correctAnswers()[id] ?? []]));
 
