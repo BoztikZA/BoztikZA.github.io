@@ -568,6 +568,42 @@ await test("question navigation moves focus and announces the new question statu
   await page.close();
 });
 
+await test("submission review summarizes unanswered and flagged questions and offers direct review", async () => {
+  const l = await learner("Submission review");
+  const page = await newPage(browser, { ...l, name: "Submission review" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+
+  await answerCurrent(page);
+  await waitSaved(page);
+  await page.locator(".ex-qbtn").nth(2).click();
+  await page.locator(".ex-card-actions button").click();
+  await page.locator(".ex-qbtn").nth(4).click();
+  await page.locator(".ex-card-actions button").click();
+
+  await page.locator("#ex-submit").click();
+  const dialog = page.getByRole("dialog", { name: "Submit your exam?" });
+  await dialog.waitFor();
+  assert.equal(await dialog.getAttribute("aria-modal"), "true");
+  const summary = (await dialog.innerText()).replace(/\\s+/g, " ");
+  assert.match(summary, /answered 1 of 6 questions/i);
+  assert.match(summary, /5 are still unanswered/i);
+  assert.match(summary, /2 questions for review/i);
+  assert.equal(await dialog.getByRole("button", { name: "Go to first unanswered" }).count(), 1);
+  assert.equal(await dialog.getByRole("button", { name: "Review first flagged question" }).count(), 1);
+
+  await dialog.getByRole("button", { name: "Review first flagged question" }).click();
+  await page.waitForFunction(() => document.activeElement?.id === "ex-q-title");
+  assert.match(await page.textContent(".ex-meta") || "", /Question 3 of 6/);
+
+  await page.locator("#ex-submit").click();
+  await page.getByRole("dialog", { name: "Submit your exam?" }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement?.id === "ex-submit");
+  await page.close();
+});
+
 await test("answers save as you go, a reload resumes the same attempt, and the saved answer is restored", async () => {
   const l = await learner("Reload");
   const page = await newPage(browser, { ...l, name: "Reload" });
