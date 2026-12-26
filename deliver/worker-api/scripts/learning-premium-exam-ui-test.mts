@@ -185,7 +185,7 @@ await test("Premium lesson completion status is announced to assistive technolog
   const page = await newPage(browser, { ...l, name: "Accessible lesson completion" });
   await page.goto(`${WEB_ORIGIN}/learning/premium/learn/?course=${COURSE}&lesson=m01-l01`);
   await page.waitForSelector("text=Lesson completed");
-  const feedback = page.locator("#app [role='status'][aria-live='polite']");
+  const feedback = page.locator("#app .lh-muted[role='status'][aria-live='polite']");
   assert.equal(await feedback.count(), 1, "lesson feedback has one polite live region");
   assert.equal(await feedback.getAttribute("aria-atomic"), "true");
   assert.match((await feedback.textContent()) || "", /lesson completed/i);
