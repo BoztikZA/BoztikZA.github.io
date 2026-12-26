@@ -267,7 +267,7 @@ await test("a payment held for review is not labelled failed or given a paid rec
     message: "This payment needs a manual check. Keep your payment reference and contact us.",
   });
   const page = await newPage(browser, { ...l, name: "Payment Review State" });
-  await page.route(/\\/api\\/learning\\/premium\\/purchases\\/[^/]+\\/verify$/, (route: any) =>
+  await page.route(/\/api\/learning\/premium\/purchases\/[^/]+\/verify$/, (route: any) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
   await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
   await page.waitForSelector("h1");
