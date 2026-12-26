@@ -2,7 +2,7 @@
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { nowSec } from "../core";
-import { loadCourse } from "./content";
+import { loadCourseWithVersion } from "./content";
 
 type Lesson = { id: string; minutes: number; blocks: Array<Record<string, any>> };
 export type PremiumCourse = { modules: Array<{ lessons: Lesson[] }> };
@@ -21,31 +21,42 @@ export function minimumLessonEngagementSec(minutes: number): number {
   return Math.max(90, Math.min(300, Math.ceil((Number(minutes) || 15) * 6)));
 }
 
-export async function beginPremiumLessonVisit(env: Env, learnerId: string, slug: string, lessonId: string): Promise<void> {
-  const course = await loadCourse(env, slug) as Course;
+export async function beginPremiumLessonVisit(env: Env, learnerId: string, slug: string, lessonId: string, expectedSha256?: string): Promise<void> {
+  const published = await loadCourseWithVersion(env, slug);
+  if (expectedSha256 && published.sha256 !== expectedSha256) {
+    throw new HttpError(409, "course_updated", "This course was updated. Reload the lesson before continuing.");
+  }
+  const { sha256 } = published;
+  const course = published.course as Course;
   const lesson = lessonsOf(course).find((l) => l.id === lessonId);
   if (!lesson) throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
   const now = nowSec();
   // Refreshing a page does not restart the timer. An abandoned visit is renewed after 30 minutes.
   await env.DB.prepare(
-    `INSERT INTO learning_premium_lesson_visits (learner_id, course_slug, lesson_id, started_at)
-     VALUES (?, ?, ?, ?)
-     ON CONFLICT(learner_id, course_slug, lesson_id) DO UPDATE SET
+    `INSERT INTO learning_premium_lesson_visits (learner_id, course_slug, course_sha256, lesson_id, started_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(learner_id, course_slug, course_sha256, lesson_id) DO UPDATE SET
        started_at = CASE WHEN excluded.started_at - learning_premium_lesson_visits.started_at > 1800
          THEN excluded.started_at ELSE learning_premium_lesson_visits.started_at END`,
-  ).bind(learnerId, slug, lessonId, now).run();
+  ).bind(learnerId, slug, sha256, lessonId, now).run();
 }
 
-export async function premiumCourseProgress(env: Env, learnerId: string, slug: string, suppliedCourse?: Course) {
-  const course = suppliedCourse ?? await loadCourse(env, slug) as Course;
+export async function premiumCourseProgress(
+  env: Env, learnerId: string, slug: string, suppliedCourse?: Course, suppliedSha256?: string,
+) {
+  const published = suppliedCourse && suppliedSha256
+    ? { course: suppliedCourse, sha256: suppliedSha256 }
+    : await loadCourseWithVersion(env, slug);
+  const { sha256 } = published;
+  const course = published.course as Course;
   const lessons = lessonsOf(course);
   const [doneRows, checkRows, visitRows] = await Promise.all([
-    env.DB.prepare("SELECT lesson_id FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ?")
-      .bind(learnerId, slug).all<{ lesson_id: string }>(),
-    env.DB.prepare("SELECT lesson_id, check_id FROM learning_premium_lesson_checks WHERE learner_id = ? AND course_slug = ?")
-      .bind(learnerId, slug).all<{ lesson_id: string; check_id: string }>(),
-    env.DB.prepare("SELECT lesson_id, started_at FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ?")
-      .bind(learnerId, slug).all<{ lesson_id: string; started_at: number }>(),
+    env.DB.prepare("SELECT lesson_id FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ?")
+      .bind(learnerId, slug, sha256).all<{ lesson_id: string }>(),
+    env.DB.prepare("SELECT lesson_id, check_id FROM learning_premium_lesson_checks WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ?")
+      .bind(learnerId, slug, sha256).all<{ lesson_id: string; check_id: string }>(),
+    env.DB.prepare("SELECT lesson_id, started_at FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ?")
+      .bind(learnerId, slug, sha256).all<{ lesson_id: string; started_at: number }>(),
   ]);
   const done = new Set((doneRows.results ?? []).map((r) => r.lesson_id));
   const checks = new Set((checkRows.results ?? []).map((r) => `${r.lesson_id}:${r.check_id}`));
@@ -76,7 +87,9 @@ export async function premiumCourseProgress(env: Env, learnerId: string, slug: s
 export async function submitPremiumLessonCheck(
   env: Env, learnerId: string, slug: string, lessonId: string, checkId: string, input: unknown,
 ) {
-  const course = await loadCourse(env, slug) as Course;
+  const published = await loadCourseWithVersion(env, slug);
+  const { sha256 } = published;
+  const course = published.course as Course;
   const lesson = lessonsOf(course).find((l) => l.id === lessonId);
   if (!lesson) throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
   const check = checksOf(lesson).find((b) => b.id === checkId);
@@ -90,39 +103,41 @@ export async function submitPremiumLessonCheck(
   const passed = chosen.length === correct.length && chosen.every((n, i) => n === correct[i]);
   if (passed) {
     await env.DB.prepare(
-      "INSERT OR IGNORE INTO learning_premium_lesson_checks (learner_id, course_slug, lesson_id, check_id, completed_at) VALUES (?, ?, ?, ?, ?)",
-    ).bind(learnerId, slug, lessonId, checkId, nowSec()).run();
+      "INSERT OR IGNORE INTO learning_premium_lesson_checks (learner_id, course_slug, course_sha256, lesson_id, check_id, completed_at) VALUES (?, ?, ?, ?, ?, ?)",
+    ).bind(learnerId, slug, sha256, lessonId, checkId, nowSec()).run();
   }
   return {
     correct: passed,
     explanation: check.explain,
-    progress: await premiumCourseProgress(env, learnerId, slug, course),
+    progress: await premiumCourseProgress(env, learnerId, slug, course, sha256),
   };
 }
 
 export async function completePremiumLesson(
   env: Env, learnerId: string, slug: string, lessonId: string, exerciseAcknowledged: unknown,
 ) {
-  const course = await loadCourse(env, slug) as Course;
+  const published = await loadCourseWithVersion(env, slug);
+  const { sha256 } = published;
+  const course = published.course as Course;
   const lessons = lessonsOf(course);
   const index = lessons.findIndex((l) => l.id === lessonId);
   if (index < 0) throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
   const lesson = lessons[index]!;
   const already = await env.DB.prepare(
-    "SELECT 1 AS found FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?",
-  ).bind(learnerId, slug, lessonId).first();
-  if (already) return { completed: true, progress: await premiumCourseProgress(env, learnerId, slug, course) };
+    "SELECT 1 AS found FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+  ).bind(learnerId, slug, sha256, lessonId).first();
+  if (already) return { completed: true, progress: await premiumCourseProgress(env, learnerId, slug, course, sha256) };
 
   if (index > 0) {
     const previous = lessons[index - 1]!;
     const priorDone = await env.DB.prepare(
-      "SELECT 1 AS found FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?",
-    ).bind(learnerId, slug, previous.id).first();
+      "SELECT 1 AS found FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+    ).bind(learnerId, slug, sha256, previous.id).first();
     if (!priorDone) throw new HttpError(409, "previous_lesson_required", "Complete the previous lesson before marking this one complete.");
   }
   const visit = await env.DB.prepare(
-    "SELECT started_at FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?",
-  ).bind(learnerId, slug, lessonId).first<{ started_at: number }>();
+    "SELECT started_at FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+  ).bind(learnerId, slug, sha256, lessonId).first<{ started_at: number }>();
   const requiredSeconds = minimumLessonEngagementSec(lesson.minutes);
   const elapsed = visit ? nowSec() - visit.started_at : 0;
   if (!visit || elapsed < requiredSeconds) {
@@ -131,8 +146,8 @@ export async function completePremiumLesson(
   const requiredChecks = checksOf(lesson);
   if (requiredChecks.length < 1) throw new HttpError(409, "lesson_checks_unavailable", "This lesson's knowledge checks are not configured correctly.");
   const checkedRows = await env.DB.prepare(
-    "SELECT check_id FROM learning_premium_lesson_checks WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?",
-  ).bind(learnerId, slug, lessonId).all<{ check_id: string }>();
+    "SELECT check_id FROM learning_premium_lesson_checks WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+  ).bind(learnerId, slug, sha256, lessonId).all<{ check_id: string }>();
   const checked = new Set((checkedRows.results ?? []).map((r) => r.check_id));
   if (!requiredChecks.every((c) => checked.has(c.id))) {
     throw new HttpError(409, "lesson_checks_required", "Complete every knowledge check correctly before finishing this lesson.");
@@ -141,12 +156,12 @@ export async function completePremiumLesson(
     throw new HttpError(409, "lesson_exercise_required", "Confirm that you have completed the practical exercise before finishing this lesson.");
   }
   await env.DB.prepare(
-    "INSERT OR IGNORE INTO learning_premium_lesson_completions (learner_id, course_slug, lesson_id, completed_at) VALUES (?, ?, ?, ?)",
-  ).bind(learnerId, slug, lessonId, nowSec()).run();
+    "INSERT OR IGNORE INTO learning_premium_lesson_completions (learner_id, course_slug, course_sha256, lesson_id, completed_at) VALUES (?, ?, ?, ?, ?)",
+  ).bind(learnerId, slug, sha256, lessonId, nowSec()).run();
   await env.DB.prepare(
-    "DELETE FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?",
-  ).bind(learnerId, slug, lessonId).run();
-  return { completed: true, progress: await premiumCourseProgress(env, learnerId, slug, course) };
+    "DELETE FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+  ).bind(learnerId, slug, sha256, lessonId).run();
+  return { completed: true, progress: await premiumCourseProgress(env, learnerId, slug, course, sha256) };
 }
 
 export async function assertPremiumCourseComplete(env: Env, learnerId: string, slug: string): Promise<void> {

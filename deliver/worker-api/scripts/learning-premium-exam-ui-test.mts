@@ -106,8 +106,11 @@ async function learner(name: string) {
   assert.equal(r.status, 201, JSON.stringify(r.data));
   await admin("POST", "premium/entitlements/grant", { learnerRef: r.data.ref, courseSlug: COURSE, reason: "UI test grant" });
   const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
-  // Seed the required completed lesson without bypassing the production exam gate.
-  db.raw.prepare("INSERT INTO learning_premium_lesson_completions (learner_id, course_slug, lesson_id, completed_at) VALUES (?, ?, ?, ?)").run(id, COURSE, "m01-l01", now());
+  // The exam UI suite isolates exam behaviour; seed the required completed lesson rather than
+  // bypassing the production gate or repeating the full lesson workflow in every browser test.
+  const courseSha = db.raw.prepare("SELECT sha256 FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'").get(COURSE).sha256 as string;
+  db.raw.prepare("INSERT INTO learning_premium_lesson_completions (learner_id, course_slug, course_sha256, lesson_id, completed_at) VALUES (?, ?, ?, ?, ?)")
+    .run(id, COURSE, courseSha, "m01-l01", now());
   return { token: r.data.token as string, ref: r.data.ref as string, id };
 }
 const examUrl = (attempt?: string) => `${WEB_ORIGIN}/learning/premium/exam/?course=${COURSE}${attempt ? `&attempt=${attempt}` : ""}`;
