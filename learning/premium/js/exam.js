@@ -47,10 +47,24 @@ const draftKey = (id) => `bzl.exam.draft.${id}.${tabId}`;
 function readLocal(id) {
   try {
     const scoped = localStorage.getItem(draftKey(id));
-    return JSON.parse(scoped || localStorage.getItem(`bzl.exam.draft.${id}`) || "null");
+    if (scoped) return JSON.parse(scoped);
+    const legacyKey = `bzl.exam.draft.${id}`;
+    const legacy = localStorage.getItem(legacyKey);
+    if (!legacy) return null;
+    localStorage.setItem(draftKey(id), legacy);
+    localStorage.removeItem(legacyKey);
+    return JSON.parse(legacy);
   } catch { return null; }
 }
-function writeLocal(id, value) { try { if (value) localStorage.setItem(draftKey(id), JSON.stringify(value)); else localStorage.removeItem(draftKey(id)); } catch { /* private mode: the server copy still works */ } }
+function writeLocal(id, value) {
+  try {
+    if (value) localStorage.setItem(draftKey(id), JSON.stringify(value));
+    else {
+      localStorage.removeItem(draftKey(id));
+      localStorage.removeItem(`bzl.exam.draft.${id}`);
+    }
+  } catch { /* private mode: the server copy still works */ }
+}
 function setUrlAttempt(id) {
   try { history.replaceState(null, "", `${examBase}&attempt=${encodeURIComponent(id)}`); } catch { /* ignore */ }
 }
@@ -265,7 +279,7 @@ function renderQuestion() {
   const name = `q-${q.id}`;
 
   const options = q.options.map((text, idx) => {
-    const input = h("input", { type: multi ? "checkbox" : "radio", name, value: String(idx), id: `${name}-${idx}` });
+    const input = h("input", { type: multi ? "checkbox" : "radio", name, value: String(idx), id: `${name}-${idx}`, disabled: !!S.draftConflict });
     if (chosen.includes(idx)) input.checked = true;
     input.addEventListener("change", () => {
       S.answers = compactAnswers({ ...S.answers, [q.id]: toggleChoice(S.answers[q.id] || [], idx, multi) });
@@ -481,6 +495,10 @@ function confirmSubmit() {
 
 async function submitAttempt({ auto = false } = {}) {
   if (S.submitting || S.closed || !S.attempt) return;
+  if (S.draftConflict) {
+    showNotice("Resolve the draft conflict above before submitting. Your answers have not been overwritten.");
+    return;
+  }
   const id = S.attempt.attemptId;
   S.submitting = true;
   clearTimeout(S.saveTimer);
