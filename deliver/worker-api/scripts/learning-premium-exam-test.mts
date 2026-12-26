@@ -144,6 +144,39 @@ await test("lesson visits, checks and completions are written against the publis
   assert.equal(afterRepublish.lessons[0]?.checksPassed, 0);
 });
 
+await test("lesson completion and visit cleanup roll back together when cleanup fails", async () => {
+  const l = await signup("Atomic lesson completion");
+  const published = await loadCourseWithVersion(env, COURSE);
+  await beginPremiumLessonVisit(env, l.id, COURSE, "m01-l01", published.sha256);
+  env.DB.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .run(now - 180, l.id, COURSE, published.sha256, "m01-l01");
+  const checked = await submitPremiumLessonCheck(env, l.id, COURSE, "m01-l01", "ck1", [1]);
+  assert.equal(checked.correct, true);
+
+  env.DB.raw.exec(`CREATE TRIGGER fail_lesson_visit_cleanup BEFORE DELETE ON learning_premium_lesson_visits
+    BEGIN SELECT RAISE(ABORT, 'forced visit cleanup failure'); END;`);
+  await assert.rejects(
+    () => completePremiumLesson(env, l.id, COURSE, "m01-l01", false),
+    /forced visit cleanup failure/,
+  );
+  const rolledBack = env.DB.raw.prepare("SELECT 1 AS found FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .get(l.id, COURSE, published.sha256, "m01-l01");
+  const visitStillPresent = env.DB.raw.prepare("SELECT 1 AS found FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .get(l.id, COURSE, published.sha256, "m01-l01");
+  assert.equal(rolledBack, undefined);
+  assert.ok(visitStillPresent, "the visit must remain when the batch rolls back");
+
+  env.DB.raw.exec("DROP TRIGGER fail_lesson_visit_cleanup");
+  const retry = await completePremiumLesson(env, l.id, COURSE, "m01-l01", false);
+  assert.equal(retry.completed, true);
+  const completion = env.DB.raw.prepare("SELECT 1 AS found FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .get(l.id, COURSE, published.sha256, "m01-l01");
+  const visitRemoved = env.DB.raw.prepare("SELECT 1 AS found FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .get(l.id, COURSE, published.sha256, "m01-l01");
+  assert.ok(completion);
+  assert.equal(visitRemoved, undefined);
+});
+
 await test("versioned course loader rejects an R2 object that does not match its published digest", async () => {
   const row = await publishedRow(env, COURSE, "course");
   assert.ok(row);
