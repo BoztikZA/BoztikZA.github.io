@@ -215,6 +215,7 @@ await test("Premium publishing fails closed when R2 omits the native SHA-256 che
 });
 
 await test("concurrent Premium publications use compare-and-swap and cannot overwrite the same version", async () => {
+  const initialObjectCount = bucket.objects.size; // Includes the two seeded course objects.
   const original = await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:initial");
   const originalKey = original.r2_key;
   const firstBytes = new Uint8Array([...PDF, 0x31]);
@@ -263,7 +264,7 @@ await test("concurrent Premium publications use compare-and-swap and cannot over
   assert.notEqual(current?.r2_key, originalKey, "the winning publication advances the content pointer");
   assert.ok(bucket.objects.has(originalKey), "the previous published object remains available");
   assert.ok(bucket.objects.has(current!.r2_key), "the new published object exists in R2");
-  assert.equal(bucket.objects.size, 3, "the losing immutable upload is retained as an unreferenced object, not published");
+  assert.equal(bucket.objects.size, initialObjectCount + 3, "the original, winning and losing immutable workbook objects are retained alongside seeded course objects");
 });
 
 await test("checkout is refused until the course content is published (never sell what cannot be delivered)", async () => {
