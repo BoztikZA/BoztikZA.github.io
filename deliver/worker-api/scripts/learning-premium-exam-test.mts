@@ -89,7 +89,10 @@ const startExam = async (token: string) => {
   }
   return call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token });
 };
-const submit = (token: string, attemptId: string, answers: unknown) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, { token, body: { answers } });
+const submit = async (token: string, attemptId: string, answers: unknown) => {
+  const current = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
+  return call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, { token, body: { answers, draftVersion: current.data.draftVersion } });
+};
 const answersForView = (viewQuestions: any[]) => Object.fromEntries(viewQuestions.map((view) => { const original = QUESTIONS.find((q) => q.id === view.id)!; return [view.id, original.correct.map((index) => view.options.indexOf(original.options[index]!)).filter((index) => index >= 0)]; }));
 const wrongAnswersForView = (viewQuestions: any[]) => Object.fromEntries(viewQuestions.map((view) => {
   const correct = answersForView([view])[view.id] as number[];
@@ -484,7 +487,10 @@ await test("deleting the account removes exam attempts", async () => {
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_lesson_completions WHERE learner_id = ?").get(l.id).n, 0, "Premium lesson progress is deleted with the learner");
 });
 
-const saveDraft = (token: string, attemptId: string, answers: unknown) => call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers } });
+const saveDraft = async (token: string, attemptId: string, answers: unknown) => {
+  const current = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
+  return call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers, draftVersion: current.data.draftVersion } });
+};
 const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(expiresAt, attemptId);
 const pickedAnswers = (viewQuestions: any[]) => answersForView(viewQuestions);
 
