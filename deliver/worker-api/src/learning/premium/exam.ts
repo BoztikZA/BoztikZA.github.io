@@ -374,7 +374,7 @@ export async function startPremiumExam(env: Env, learnerId: string, slugInput: u
   }
   const attempt: AttemptRow = {
     id: attemptId, learner_id: learnerId, course_slug: slug, exam_sha256: row.sha256, pass_mark: Number(exam.passMark),
-    question_ids: JSON.stringify(ids), option_orders_json: JSON.stringify(optionOrders), started_at: now, expires_at: expiresAt, answers_json: "{}", answers_saved_at: null,
+    question_ids: JSON.stringify(ids), option_orders_json: JSON.stringify(optionOrders), started_at: now, expires_at: expiresAt, answers_json: "{}", answers_saved_at: null, draft_version: 0,
     submitted_at: null, score_percent: null, passed: null,
   };
   return { resumed: false, ...openView(attempt, questions, now) };
