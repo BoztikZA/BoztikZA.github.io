@@ -230,6 +230,7 @@ await test("verified Premium payment receipt shows learner identity and prints c
     "$5.00", "BZP-2345-ABCD-EFGH", "PAYPAL-ORDER-123", "PAYPAL-CAPTURE-456", "Completed",
     "Active — lifetime course access"]) assert.ok(text.includes(value), "receipt includes " + value);
   assert.equal(await page.getByRole("button", { name: "Print / Save receipt as PDF" }).count(), 1);
+  assert.equal(await receipt.locator("img[alt='Boztik Learning']").count(), 1, "the receipt carries Boztik Learning branding");
   await page.emulateMedia({ media: "print" });
   assert.equal(await page.locator("header").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
   assert.equal(await page.locator("footer").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
@@ -270,7 +271,7 @@ await test("a payment held for review is not labelled failed or given a paid rec
   await page.route(/\/api\/learning\/premium\/purchases\/[^/]+\/verify$/, (route: any) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
   await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
-  await page.waitForSelector("h1");
+  await page.waitForSelector("h1:has-text('Payment needs review')");
   assert.equal(await page.locator("h1").innerText(), "Payment needs review");
   assert.equal(await page.locator(".lh-receipt").count(), 0, "review-held payments must not show a successful receipt");
   await page.close();
