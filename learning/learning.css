@@ -385,15 +385,3 @@
 .lh-premium-includes .lh-outcomes{margin:0}
 .lh-premium-release-note{max-width:82ch;margin:16px 0 0;color:var(--text-muted);font-size:.86rem;line-height:1.65}
 @media(max-width:560px){.lh-premium-card{padding:18px}.lh-premium-card__top{align-items:flex-start}.lh-premium-status{max-width:100%}}
-
-
-/* A clearly scoped offer for the three-course launch collection only. */
-.lh-premium-bundle{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:22px;padding:clamp(18px,3vw,26px);border:1px solid rgba(142,255,61,.38);border-radius:18px;background:linear-gradient(110deg,rgba(142,255,61,.09),rgba(255,255,255,.018))}
-.lh-premium-bundle h3{margin:8px 0;color:var(--text);font-size:1.2rem}
-.lh-premium-bundle p{max-width:78ch;margin:7px 0;color:var(--text-muted);font-size:.86rem;line-height:1.6}
-.lh-premium-bundle__availability{font-weight:700;color:#c5e8b6!important}
-.lh-premium-bundle__price{display:grid;flex:0 0 auto;gap:4px;min-width:210px;text-align:right}
-.lh-premium-bundle__price strong{color:#8eff3d;font-family:var(--font-heading);font-size:1.8rem}
-.lh-premium-bundle__price span{color:var(--text-muted);font-size:.75rem}
-.lh-premium-bundle__price .lh-premium-bundle__saving{color:#baff9a;font-weight:800}
-@media(max-width:680px){.lh-premium-bundle{align-items:stretch;flex-direction:column}.lh-premium-bundle__price{min-width:0;text-align:left}}
