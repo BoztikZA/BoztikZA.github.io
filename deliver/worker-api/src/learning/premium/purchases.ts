@@ -257,7 +257,11 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
         auditAction: "purchase_refunded",
         auditDetail: { refundedCents: state.refundedCents },
       });
-    } else if (!full && (p.status !== "partially_refunded" || p.refunded_cents !== state.refundedCents)) {
+    } else if (!full && (
+      p.status !== "partially_refunded" ||
+      p.refunded_cents !== state.refundedCents ||
+      p.note !== (state.refundAmountUnknown ? "partial_refund_amount_unknown" : "partial_refund")
+    )) {
       await set("UPDATE learning_purchases SET status = 'partially_refunded', refunded_cents = ?1, note = ?2, updated_at = ?3 WHERE id = ?4 AND status NOT IN ('refunded')", state.refundedCents, state.refundAmountUnknown ? "partial_refund_amount_unknown" : "partial_refund", now, p.id);
       await audit(env, actor, "purchase_partial_refund", p.reference, { refundedCents: state.refundedCents });
     }
