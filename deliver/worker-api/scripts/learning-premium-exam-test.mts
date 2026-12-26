@@ -370,15 +370,49 @@ await test("scoring: 3 of 4 passes at 70, 2 of 4 fails, and a partial multi-answ
   assert.equal(isAnswerCorrect(QUESTIONS[3]!, [2, 0]), true, "order does not matter");
 });
 
-await test("an attempt can be marked only once; a second submission is refused", async () => {
-  const l = await signup("Once");
+await test("a repeated submission safely returns the original marked result without changing answers", async () => {
+  const l = await signup("Submission recovery");
   await grant(l.ref);
   const s = await startExam(l.token);
-  const answers = answersForView(s.data.questions);
-  assert.equal((await submit(l.token, s.data.attemptId, answers)).status, 200);
-  const again = await submit(l.token, s.data.attemptId, answers);
-  assert.equal(again.status, 409);
-  assert.equal(again.data.code, "already_submitted");
+  const originalAnswers = wrongAnswersForView(s.data.questions);
+  const first = await submit(l.token, s.data.attemptId, originalAnswers);
+  assert.equal(first.status, 200);
+  assert.equal(first.data.passed, false);
+  assert.equal(first.data.scorePercent, 0);
+
+  // A retry with a different payload must return the first committed result, not re-grade it.
+  const retry = await submit(l.token, s.data.attemptId, answersForView(s.data.questions));
+  assert.equal(retry.status, 200, JSON.stringify(retry.data));
+  assert.equal(retry.data.attemptId, first.data.attemptId);
+  assert.equal(retry.data.scorePercent, first.data.scorePercent);
+  assert.equal(retry.data.passed, first.data.passed);
+
+  const stored = env.DB.raw.prepare("SELECT score_percent, passed, answers_json FROM learning_premium_exam_attempts WHERE id = ?").get(s.data.attemptId);
+  assert.equal(stored.score_percent, first.data.scorePercent);
+  assert.equal(stored.passed, 0);
+  assert.deepEqual(JSON.parse(stored.answers_json), Object.fromEntries(
+    Object.entries(originalAnswers).map(([id, displayed]) => {
+      const order = JSON.parse(env.DB.raw.prepare("SELECT option_orders_json FROM learning_premium_exam_attempts WHERE id = ?").get(s.data.attemptId).option_orders_json)[id];
+      return [id, (displayed as number[]).map((index) => order[index]).sort((a, b) => a - b)];
+    }),
+  ), "a retry must not replace the canonical answers stored by the first submission");
+});
+
+await test("simultaneous exam submissions converge on the one committed result", async () => {
+  const l = await signup("Concurrent submission recovery");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  const [first, second] = await Promise.all([
+    submit(l.token, s.data.attemptId, wrongAnswersForView(s.data.questions)),
+    submit(l.token, s.data.attemptId, answersForView(s.data.questions)),
+  ]);
+  assert.equal(first.status, 200, JSON.stringify(first.data));
+  assert.equal(second.status, 200, JSON.stringify(second.data));
+  assert.equal(first.data.scorePercent, second.data.scorePercent, "both callers must receive the committed score");
+  assert.equal(first.data.passed, second.data.passed, "both callers must receive the committed pass state");
+  const stored = env.DB.raw.prepare("SELECT score_percent, passed FROM learning_premium_exam_attempts WHERE id = ?").get(s.data.attemptId);
+  assert.equal(first.data.scorePercent, stored.score_percent);
+  assert.equal(first.data.passed, stored.passed === 1);
 });
 
 await test("answers must belong to the attempt and point at real options", async () => {
@@ -516,7 +550,10 @@ await test("a submitted attempt returns the same results on reload and cannot be
   assert.equal(reload.data.expired, false);
   assert.ok(reload.data.results.every((r: { explain: string }) => r.explain.length > 0), "explanations are returned after submission");
   assert.deepEqual(reload.data.results.map((q: any) => q.options), s.data.questions.map((q: any) => q.options), "review must use the same option order as the attempt");
-  assert.equal((await submit(l.token, s.data.attemptId, pickedAnswers(s.data.questions))).data.code, "already_submitted");
+  const retry = await submit(l.token, s.data.attemptId, pickedAnswers(s.data.questions));
+  assert.equal(retry.status, 200, "a repeated submit returns the committed result");
+  assert.equal(retry.data.scorePercent, done.data.scorePercent);
+  assert.equal(retry.data.passed, done.data.passed);
   const list = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
   assert.equal(list.status, 200);
   assert.equal(list.data.attempts[0].status, "submitted");
@@ -546,7 +583,10 @@ await test("time limit: a submit just after the deadline still counts; far past 
   assert.equal(reloaded.data.status, "submitted", "opening an expired attempt marks it from the saved draft");
   assert.equal(reloaded.data.expired, true);
   assert.equal(reloaded.data.scorePercent, 100, "the saved draft, not an empty body, is what gets marked");
-  assert.equal((await submit(past.token, p.data.attemptId, {})).data.code, "already_submitted");
+  const retry = await submit(past.token, p.data.attemptId, {});
+  assert.equal(retry.status, 200, "an expired, already-marked attempt also returns its committed result");
+  assert.equal(retry.data.scorePercent, reloaded.data.scorePercent);
+  assert.equal(retry.data.passed, reloaded.data.passed);
   passed++;
 });
 

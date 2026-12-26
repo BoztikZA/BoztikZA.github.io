@@ -479,7 +479,9 @@ export async function listPremiumAttempts(env: Env, learnerId: string, slugInput
 export async function submitPremiumExam(env: Env, learnerId: string, slugInput: unknown, attemptId: string, body: Record<string, unknown>) {
   const slug = await requireEntitlement(env, learnerId, slugInput);
   const attempt = await loadAttempt(env, learnerId, slug, attemptId);
-  if (attempt.submitted_at !== null) throw new HttpError(409, "already_submitted", "This attempt has already been marked. Start a new attempt to sit the exam again.");
+  // A retried request may arrive after the server committed the first submission but its response was lost.
+  // Return the stored result; never re-grade or overwrite it with the retry's request body.
+  if (attempt.submitted_at !== null) return getPremiumAttempt(env, learnerId, slug, attemptId);
   const row = await publishedRow(env, slug, "exam");
   if (!row || row.sha256 !== attempt.exam_sha256) {
     throw new HttpError(409, "exam_updated", "The exam was updated after you started this attempt. Start a new attempt to sit the updated exam.");
@@ -499,7 +501,11 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   const passed = graded.scorePercent >= attempt.pass_mark;
   const submittedAt = late ? expiryOf(attempt) : now;
   if (!(await markAttempt(env, attemptId, answers, graded.scorePercent, passed, submittedAt))) {
-    throw new HttpError(409, "already_submitted", "This attempt has already been marked. Start a new attempt to sit the exam again.");
+    // Another request may have won the one-time mark. Recover its committed result instead of
+    // turning a normal duplicate/network retry into a dead end for the learner.
+    const current = await loadAttempt(env, learnerId, slug, attemptId);
+    if (current.submitted_at !== null) return getPremiumAttempt(env, learnerId, slug, attemptId);
+    throw new HttpError(409, "already_submitted", "This attempt could not be marked. Refresh the attempt and try again.");
   }
   const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, passed, now);
   return resultView({ ...attempt, submitted_at: submittedAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, late, orders, answerReviewAvailable);
