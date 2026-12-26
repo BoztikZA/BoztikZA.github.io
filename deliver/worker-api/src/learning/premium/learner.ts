@@ -8,7 +8,7 @@ import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from 
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
 import { hasPublishedCourse, lessonView, loadCourseWithVersion, outlineView, publishedRow } from "./content";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
-import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
+import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, premiumLessonProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
 import { claimPremiumCertificate, listPremiumCertificates } from "./certificates";
 
 export async function listLearnerPremium(env: Env, learner: Learner) {
@@ -84,7 +84,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     const passedCheckIds = new Set((savedChecks.results ?? []).map((row) => row.check_id));
     return json({
       ok: true, courseSlug: slug, ...lessonView(published.course, d, passedCheckIds),
-      progress: await premiumCourseProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256),
+      progress: await premiumLessonProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256, d),
     });
   }
 

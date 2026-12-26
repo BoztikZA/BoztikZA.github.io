@@ -305,6 +305,8 @@ await test("Premium progression: server grades checks, hides answer keys, enforc
   const firstPath = `/api/learning/premium/courses/${COURSE}/lessons/m01-l01`;
   const lesson = await call("GET", firstPath, { token: l.token });
   assert.equal(lesson.status, 200);
+  assert.equal(lesson.data.progress.lessons.length, 1, "lesson view returns only the active lesson's progress");
+  assert.equal(lesson.data.progress.lessons[0].lessonId, "m01-l01");
   const checks = lesson.data.lesson.blocks.filter((b: any) => b.type === "check");
   assert.equal(checks.length, 2); assert.ok(checks.every((b: any) => !("correct" in b) && !("explain" in b)), "answer keys and explanations must stay server-side");
   const wrong = await call("POST", firstPath + "/checks/check-1", { token: l.token, body: { answers: [0] } });
@@ -313,6 +315,8 @@ await test("Premium progression: server grades checks, hides answer keys, enforc
   assert.equal(afterWrong.data.lesson.blocks.find((b: any) => b.id === "check-1").passed, false, "wrong answers are not persisted as passed");
   const right1 = await call("POST", firstPath + "/checks/check-1", { token: l.token, body: { answers: [1] } });
   assert.equal(right1.status, 200); assert.equal(right1.data.correct, true);
+  assert.equal(right1.data.progress.lessons.length, 1, "knowledge-check response avoids loading all course progress rows");
+  assert.equal(right1.data.progress.lessons[0].checksPassed, 1);
   const right2 = await call("POST", firstPath + "/checks/check-2", { token: l.token, body: { answers: [2, 0] } });
   assert.equal(right2.status, 200); assert.equal(right2.data.correct, true);
   const refreshedLesson = await call("GET", firstPath, { token: l.token });
