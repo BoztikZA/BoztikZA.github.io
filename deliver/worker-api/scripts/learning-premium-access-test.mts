@@ -701,6 +701,69 @@ await test("grant / revoke / restore: justification is required, each step is lo
   assert.deepEqual(audited, ["premium_grant", "premium_revoke", "premium_restore"]);
 });
 
+await test("Premium revocation blocks lesson and workbook delivery, while approved restoration preserves learner progress", async () => {
+  await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
+  const learner = await signup("Revocation Recovery Learner");
+  const learnerId = learnerIdOf(learner.ref);
+  const grant = await admin("POST", "premium/entitlements/grant", {
+    learnerRef: learner.ref, courseSlug: COURSE, reason: "Test grant for revocation recovery",
+  });
+  assert.equal(grant.status, 200);
+
+  const lessonPath = `/api/learning/premium/courses/${COURSE}/lessons/m01-l01`;
+  assert.equal((await call("GET", lessonPath, { token: learner.token })).status, 200);
+  assert.equal((await call("POST", lessonPath + "/checks/check-1", {
+    token: learner.token, body: { answers: [1] },
+  })).data.correct, true);
+  assert.equal((await call("POST", lessonPath + "/checks/check-2", {
+    token: learner.token, body: { answers: [0, 2] },
+  })).data.correct, true);
+
+  const courseSha = env.DB.raw.prepare(
+    "SELECT sha256 FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'",
+  ).get(COURSE).sha256 as string;
+  env.DB.raw.prepare(
+    "UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+  ).run(now - 600, learnerId, COURSE, courseSha, "m01-l01");
+  const completed = await call("POST", lessonPath + "/complete", {
+    token: learner.token, body: { exerciseAcknowledged: true },
+  });
+  assert.equal(completed.status, 200);
+  assert.equal(completed.data.progress.completedLessons, 1);
+
+  const revoke = await admin("POST", "premium/entitlements/revoke", {
+    learnerRef: learner.ref, courseSlug: COURSE, reason: "Test temporary access suspension",
+  });
+  assert.equal(revoke.status, 200);
+  for (const [label, response] of [
+    ["outline", await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: learner.token })],
+    ["lesson", await call("GET", lessonPath, { token: learner.token })],
+    ["workbook", await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: learner.token })],
+  ] as const) {
+    assert.equal(response.status, 402, `${label} delivery is blocked while entitlement is revoked`);
+  }
+  assert.equal(env.DB.raw.prepare(
+    "SELECT COUNT(*) AS n FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ?",
+  ).get(learnerId, COURSE).n, 1, "temporary revocation does not erase completed learning progress");
+
+  const restore = await admin("POST", "premium/entitlements/restore", {
+    learnerRef: learner.ref, courseSlug: COURSE, reason: "Suspension reviewed and access restored",
+  });
+  assert.equal(restore.status, 200);
+  const outline = await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: learner.token });
+  assert.equal(outline.status, 200);
+  assert.equal(outline.data.progress.completedLessons, 1, "restoration preserves completed lesson progress");
+  assert.equal(outline.data.progress.examUnlocked, false, "restoration does not fabricate exam eligibility");
+  const resumed = await call("GET", lessonPath, { token: learner.token });
+  assert.equal(resumed.status, 200);
+  assert.deepEqual(resumed.data.progress.lessons[0].checksPassed, 2, "previously passed checks remain available after restoration");
+  const workbook = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: learner.token });
+  assert.equal(workbook.status, 200, "restored entitlement re-enables personalised workbook delivery");
+  assert.equal(env.DB.raw.prepare(
+    "SELECT COUNT(*) AS n FROM learning_entitlement_events WHERE learner_id = ?",
+  ).get(learnerId).n, 3, "grant, revoke and restore each leave an entitlement history event");
+});
+
 await test("refund-based removal cannot be restored by hand; PayPal state decides", async () => {
   const l = await signup("Refunded");
   const id = learnerIdOf(l.ref);
