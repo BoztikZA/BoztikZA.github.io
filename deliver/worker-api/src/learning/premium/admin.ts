@@ -41,7 +41,7 @@ async function overview(env: Env) {
   ).first<Record<string, number>>();
   const byStatus = await env.DB.prepare("SELECT status, COUNT(*) AS n FROM learning_purchases GROUP BY status").all<{ status: string; n: number }>();
   const attention = await env.DB.prepare(
-    `SELECT SUM(CASE WHEN status = 'completed' AND activation_status <> 'active' THEN 1 ELSE 0 END) AS paid_not_active,
+    `SELECT SUM(CASE WHEN status = 'completed' AND activation_status NOT IN ('active','revoked') THEN 1 ELSE 0 END) AS paid_not_active,
             SUM(CASE WHEN status = 'review' THEN 1 ELSE 0 END) AS in_review,
             SUM(CASE WHEN status IN ('pending','approved') THEN 1 ELSE 0 END) AS open_checkouts
        FROM learning_purchases`,
