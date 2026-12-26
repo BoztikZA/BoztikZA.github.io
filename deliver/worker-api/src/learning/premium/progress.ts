@@ -166,7 +166,6 @@ export async function completePremiumLesson(
     )`,
   ];
   const binds: unknown[] = [
-    learnerId, slug, sha256, lessonId, nowSec(),
     learnerId, slug, sha256, lessonId, nowSec() - requiredSeconds,
   ];
   if (index > 0) {
