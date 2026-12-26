@@ -18,8 +18,12 @@ export async function listAllObjects(env: Env, prefix?: string): Promise<ListedO
   return out;
 }
 
+/** Learning Premium files live under learning-premium/ and are budgeted separately (see learning/usage). They are
+ *  excluded here so paid workbooks do not consume the delivery storage cap. */
+export const PREMIUM_R2_PREFIX_EXCLUDED = "learning-premium/";
+
 export async function sumR2Bytes(env: Env): Promise<{ bytes: number; objects: number }> {
-  const all = await listAllObjects(env);
+  const all = (await listAllObjects(env)).filter((o) => !o.key.startsWith(PREMIUM_R2_PREFIX_EXCLUDED));
   return { bytes: all.reduce((s, o) => s + o.size, 0), objects: all.length };
 }
 

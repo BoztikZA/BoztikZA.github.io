@@ -47,6 +47,13 @@ jobs:
           # scratch HTML pages, supporting docs and other non-production files.
           mkdir -p _site
           cp -r js images deliver-v3 spotlight learning discover _site/
+          # Learning Premium is not public yet. Its pages stay in the repo but are not
+          # published until the first course is ready. Remove this line to go live.
+          rm -rf _site/learning/premium
+          if [[ -e _site/learning/premium ]]; then
+            echo "::error::Premium pages must not be published before launch."
+            exit 1
+          fi
           cp -- \
             index.html 404.html stores.html discover.html about.html contact.html creative-assistant.html creative-studio.html creative-studio-sw.js creative-toolkit.html \
             deliver.html guide-ai-vs-professional-editing.html guide-object-removal.html \

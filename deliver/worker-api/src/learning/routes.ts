@@ -12,6 +12,9 @@ import { certificatePdf, claimCertificate, listCertificates, setCertificateConse
 import { anonymousContributionStatus, contributionStatus, createContribution, handlePaypalWebhook, publicContributionConfig } from "./paypal";
 import { assertCapacityForNewLearner } from "./usage";
 import { handleLearnerFeedback, publicReviews, submitCourseRequest } from "./feedback";
+import { publicPremiumConfig } from "./premium/catalogue";
+import { premiumWebhookHook } from "./premium/purchases";
+import { handlePremiumLearner, premiumCatalogueStatus } from "./premium/learner";
 
 const LESSON_ID_RE = /^m\d{2}-l\d{2}$/;
 
@@ -122,13 +125,14 @@ export async function handleLearning(request: Request, path: string, env: Env): 
         ok: true,
         feedbackEnabled,
         contributions: publicContributionConfig(env),
+        premium: publicPremiumConfig(env),
         courses: listCourses().map((x) => ({ slug: x.slug, title: x.title, category: x.category, passMark: x.passMark, practicalPassMark: x.practicalPassMark, questionCount: x.questionCount, lessonCount: x.lessonIds.length })),
       });
     }
 
     if (a === "paypal" && b === "webhook" && method === "POST") {
       checkPublicRate(request, env, "learn-pp", 2);
-      await handlePaypalWebhook(env, request);
+      await handlePaypalWebhook(env, request, premiumWebhookHook);
       return json({ ok: true });
     }
 
@@ -154,6 +158,20 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       await enrol(env, created.id, course.slug);
       const { id: _internalId, ...publicPart } = created; // the internal row id is never sent to the browser
       return json({ ok: true, ...publicPart, courseSlug: course.slug }, 201);
+    }
+
+    // Premium sign-up: creates a learner (private link) without enrolling in a free course, so a buyer can pay first.
+    if (a === "premium" && b === "catalogue" && !c && method === "GET") return json({ ok: true, ...(await premiumCatalogueStatus(env)) });
+
+    if (a === "premium" && b === "signup" && !c && method === "POST") {
+      assertSameSiteOrigin(request, env); requireJson(request);
+      checkPublicRate(request, env, "learn-enrol", 0.25);
+      await throttleCount(env, `enrol:${ip}`, 12, 60 * 60);
+      const body = await readJson(request, 4096);
+      await assertCapacityForNewLearner(env);
+      const created = await createLearner(env, body);
+      const { id: _internalId, ...publicPart } = created;
+      return json({ ok: true, ...publicPart }, 201);
     }
 
     if (a === "recover" && !b && method === "POST") {
@@ -186,6 +204,8 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       await throttleCount(env, "learning-email-confirm-ip:" + ip, 30, 60 * 60);
       return json({ ok: true, ...(await confirmLearningEmailCode(env, learner, body.email, body.code)) });
     }
+
+    if (a === "premium") return handlePremiumLearner(request, seg.slice(1), env, learner, ip);
 
     if (a === "me" && !b && method === "GET") {
       const rows = await env.DB.prepare("SELECT course_slug FROM learning_enrolments WHERE learner_id = ? ORDER BY enrolled_at").bind(learner.id).all<{ course_slug: string }>();
@@ -221,6 +241,11 @@ export async function handleLearning(request: Request, path: string, env: Env): 
         env.DB.prepare("UPDATE learning_reapplications SET learner_id = NULL, reason = 'Learner session deleted', review_note = CASE WHEN review_note IS NULL THEN NULL ELSE 'Learner session deleted' END WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_attempts WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("UPDATE learning_contributions SET learner_id = NULL WHERE learner_id = ?").bind(learner.id),
+        // Premium: the financial record (reference, amount, status, dates) is kept without the learner link; access is removed with the session.
+        env.DB.prepare("UPDATE learning_purchases SET learner_id = NULL, activation_status = CASE WHEN activation_status = 'active' THEN 'revoked' ELSE activation_status END WHERE learner_id = ?").bind(learner.id),
+        env.DB.prepare("DELETE FROM learning_entitlements WHERE learner_id = ?").bind(learner.id),
+        env.DB.prepare("UPDATE learning_entitlement_events SET learner_id = NULL WHERE learner_id = ?").bind(learner.id),
+        env.DB.prepare("DELETE FROM learning_premium_exam_attempts WHERE learner_id = ?").bind(learner.id),
         alsoCerts
           ? env.DB.prepare("DELETE FROM learning_certificates WHERE learner_id = ?").bind(learner.id)
           // Kept certificates stay verifiable by ID; make sure they stop exposing the name publicly.

@@ -34,7 +34,7 @@ const PAYPAL_TIMEOUT_MS = 10_000;
 
 /** Every PayPal call goes through here so a stalled connection cannot hold a request open indefinitely.
  *  A timeout or network failure becomes a 502; for webhooks that means PayPal redelivers the event. */
-async function paypalFetch(url: string, init: RequestInit): Promise<Response> {
+export async function paypalFetch(url: string, init: RequestInit): Promise<Response> {
   try {
     return await fetch(url, { ...init, signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS) });
   } catch (e) {
@@ -45,7 +45,7 @@ async function paypalFetch(url: string, init: RequestInit): Promise<Response> {
 
 let tokenCache: { key: string; token: string; exp: number } | null = null;
 
-async function accessToken(env: Env, cfg: PaypalConfig): Promise<string> {
+export async function accessToken(env: Env, cfg: PaypalConfig): Promise<string> {
   const key = `${cfg.env}:${env.PAYPAL_CLIENT_ID}`;
   if (tokenCache && tokenCache.key === key && tokenCache.exp > Date.now() + 60_000) return tokenCache.token;
   const res = await paypalFetch(`${cfg.base}/v1/oauth2/token`, {
@@ -60,7 +60,7 @@ async function accessToken(env: Env, cfg: PaypalConfig): Promise<string> {
   return j.access_token;
 }
 
-const centsToValue = (c: number): string => `${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`;
+export const centsToValue = (c: number): string => `${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`;
 
 export function parseAmountCents(input: unknown): number {
   // Accepts whole-cent integers only (the client sends cents). 500 ≤ n ≤ 50 000.
@@ -70,7 +70,7 @@ export function parseAmountCents(input: unknown): number {
   return input;
 }
 
-const PAYPAL_HOSTS = new Set(["www.paypal.com", "www.sandbox.paypal.com"]);
+export const PAYPAL_HOSTS = new Set(["www.paypal.com", "www.sandbox.paypal.com"]);
 
 export async function createContribution(env: Env, learner: Learner | null, body: { amountCents?: unknown; courseSlug?: unknown }): Promise<{ contributionId: string; approveUrl: string }> {
   const cfg = paypalConfig(env);
@@ -131,7 +131,7 @@ export async function anonymousContributionStatus(env: Env, id: string): Promise
 // ---------------------------------------------------------------------------
 // Webhook
 // ---------------------------------------------------------------------------
-interface WebhookEvent {
+export interface PaypalWebhookEvent {
   id?: string; event_type?: string;
   resource?: {
     id?: string; custom_id?: string; status?: string; amount?: { value?: string; currency_code?: string };
@@ -141,7 +141,7 @@ interface WebhookEvent {
   };
 }
 
-async function verifySignature(env: Env, cfg: PaypalConfig, request: Request, rawBody: string): Promise<boolean> {
+export async function verifySignature(env: Env, cfg: PaypalConfig, request: Request, rawBody: string): Promise<boolean> {
   const h = (n: string) => request.headers.get(n) || "";
   const parts = { algo: h("paypal-auth-algo"), certUrl: h("paypal-cert-url"), id: h("paypal-transmission-id"), sig: h("paypal-transmission-sig"), time: h("paypal-transmission-time") };
   if (!parts.algo || !parts.certUrl || !parts.id || !parts.sig || !parts.time) return false;
@@ -155,17 +155,29 @@ async function verifySignature(env: Env, cfg: PaypalConfig, request: Request, ra
   return ((await res.json()) as { verification_status?: string }).verification_status === "SUCCESS";
 }
 
-export async function handlePaypalWebhook(env: Env, request: Request): Promise<{ handled: boolean; reason?: string }> {
+/** Lets the Premium module claim webhook events that belong to its purchases without paypal.ts importing it. */
+export interface PremiumWebhookHook {
+  enabled(env: Env): boolean;
+  owns(env: Env, event: PaypalWebhookEvent): Promise<boolean>;
+  handle(env: Env, cfg: PaypalConfig, event: PaypalWebhookEvent): Promise<{ handled: boolean; reason?: string }>;
+}
+
+export async function handlePaypalWebhook(env: Env, request: Request, premium?: PremiumWebhookHook): Promise<{ handled: boolean; reason?: string }> {
   const cfg = paypalConfig(env);
-  if (!cfg.enabled) throw new HttpError(503, "contributions_unavailable", "Contributions are not enabled.");
+  const premiumOn = premium?.enabled(env) ?? false;
+  if (!cfg.enabled && !premiumOn) throw new HttpError(503, "contributions_unavailable", "Contributions are not enabled.");
   const raw = await request.text();
   if (raw.length > 256 * 1024) throw new HttpError(413, "body_too_large", "Too large.");
-  let event: WebhookEvent;
-  try { event = JSON.parse(raw) as WebhookEvent; } catch { throw new HttpError(400, "invalid_json", "Invalid JSON."); }
+  let event: PaypalWebhookEvent;
+  try { event = JSON.parse(raw) as PaypalWebhookEvent; } catch { throw new HttpError(400, "invalid_json", "Invalid JSON."); }
   if (!event || typeof event !== "object" || !event.id || !event.event_type) throw new HttpError(400, "invalid_event", "Invalid event.");
 
   // Reject anything PayPal did not sign. (Unsigned/forged calls get a 401, never a state change.)
   if (!(await verifySignature(env, cfg, request, raw))) throw new HttpError(401, "invalid_signature", "Signature verification failed.");
+
+  // Premium purchases have their own processed-state table and are re-verified against PayPal's API.
+  if (premium && (await premium.owns(env, event))) return premium.handle(env, cfg, event);
+  if (!cfg.enabled) throw new HttpError(503, "contributions_unavailable", "Contributions are not enabled.");
 
   // Idempotency: record the event id first; a duplicate delivery is acknowledged without re-processing.
   const ins = await env.DB.prepare("INSERT OR IGNORE INTO learning_webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)").bind(event.id, event.event_type, nowSec()).run();
@@ -199,14 +211,14 @@ async function captureIssues(res: Response): Promise<string[]> {
 
 /** Cents refunded so far when a refund event shows it is only part of the payment; otherwise null.
  *  Anything missing or unreadable counts as a full refund, so money is never overstated on bad data. */
-function partialRefundCents(r: NonNullable<WebhookEvent["resource"]>, amountCents: number, currency: string): number | null {
+function partialRefundCents(r: NonNullable<PaypalWebhookEvent["resource"]>, amountCents: number, currency: string): number | null {
   const money = r.seller_payable_breakdown?.total_refunded_amount ?? r.amount;
   if (money?.currency_code !== currency || !/^\d+(\.\d{1,2})?$/.test(money.value ?? "")) return null;
   const cents = Math.round(Number(money.value) * 100);
   return cents > 0 && cents < amountCents ? cents : null;
 }
 
-async function applyEvent(env: Env, cfg: PaypalConfig, event: WebhookEvent): Promise<{ handled: boolean; reason?: string }> {
+async function applyEvent(env: Env, cfg: PaypalConfig, event: PaypalWebhookEvent): Promise<{ handled: boolean; reason?: string }> {
   const r = event.resource ?? {};
   const now = nowSec();
   switch (event.event_type) {
