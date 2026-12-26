@@ -111,10 +111,18 @@ const hook = (id: string, type: string, orderId: string, extra: Record<string, u
 let passed = 0, failed = 0;
 let pp = new FakePayPal();
 const realFetch = globalThis.fetch;
+async function publishFixtureAsset(slug: string, kind: "course" | "exam" | "workbook") {
+  const workbook = kind === "workbook";
+  const bytes = new TextEncoder().encode(workbook ? "%PDF-1.4\\nPremium workbook fixture\\n%%EOF" : "{}");
+  await putPremiumObject(env, slug, kind, bytes, workbook ? "application/pdf" : "application/json", "admin:test");
+}
+async function publishFixtureRelease(slug: string) {
+  for (const kind of ["course", "exam", "workbook"] as const) await publishFixtureAsset(slug, kind);
+}
 async function test(name: string, fn: () => Promise<void>, envExtra: Record<string, string> = PP) {
   env = makeEnv(envExtra); pp = new FakePayPal(); globalThis.fetch = pp.fetch as typeof fetch;
-  // Checkout refuses courses whose paid content is not published, so publish both (fixture bytes; validation is tested elsewhere).
-  for (const c of PREMIUM_COURSES.slice(0, 2)) await putPremiumObject(env, c.slug, "course", new TextEncoder().encode("{}"), "application/json", "admin:test");
+  // Checkout requires the complete paid release: lesson content, exam bank and PDF workbook.
+  for (const c of PREMIUM_COURSES.slice(0, 2)) await publishFixtureRelease(c.slug);
   try { await fn(); passed++; console.log(`  ok  ${name}`); }
   catch (e) { failed++; console.log(`  FAIL ${name}\n       ${String((e as Error).stack ?? e).split("\n").slice(0, 7).join("\n       ")}`); }
   finally { globalThis.fetch = realFetch; }
@@ -137,6 +145,24 @@ const events = () => env.DB.raw.prepare("SELECT * FROM learning_entitlement_even
 const verify = (token: string, ref: string) => call("POST", `/api/learning/premium/purchases/${ref}/verify`, { token });
 
 console.log("Learning Premium payments");
+
+await test("catalogue and checkout require lesson content, exam bank and workbook before a course is saleable", async () => {
+  const l = await signup();
+  for (const kind of ["course", "exam", "workbook"] as const) {
+    await env.DB.prepare("DELETE FROM learning_premium_content WHERE course_slug = ? AND kind = ?").bind(COURSE, kind).run();
+    const catalogue = await call("GET", "/api/learning/premium/catalogue");
+    assert.equal(catalogue.data.courses.find((c: any) => c.slug === COURSE).available, false, `missing ${kind} must keep the course unavailable`);
+    const attempt = await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE } });
+    assert.equal(attempt.status, 503);
+    assert.equal(attempt.data.code, "course_not_published");
+    assert.equal(pp.calls.filter((c) => c.method === "POST" && c.url.endsWith("/v2/checkout/orders")).length, 0, "no PayPal order may be created for an incomplete course");
+    await publishFixtureAsset(COURSE, kind);
+  }
+  const ready = await call("GET", "/api/learning/premium/catalogue");
+  assert.equal(ready.data.courses.find((c: any) => c.slug === COURSE).available, true);
+  const c = await checkout(l.token);
+  assert.ok(c.orderId);
+});
 
 await test("catalogue: three courses, USD 5.00, slugs never collide with free courses", async () => {
   assert.equal(PREMIUM_COURSES.length, 3);
@@ -255,7 +281,7 @@ await test("a forged-but-signed claim of payment cannot grant access: PayPal's o
 await test("wrong amount or currency captured: held for review, no access", async () => {
   for (const override of [{ value: "1.00" }, { currency: "ZAR" }]) {
     env = makeEnv(PP); pp = new FakePayPal(); globalThis.fetch = pp.fetch as typeof fetch;
-    for (const c of PREMIUM_COURSES.slice(0, 2)) await putPremiumObject(env, c.slug, "course", new TextEncoder().encode("{}"), "application/json", "admin:test");
+    for (const c of PREMIUM_COURSES.slice(0, 2)) await publishFixtureRelease(c.slug);
     const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); pp.captureOverride = override;
     const v = await verify(l.token, c.reference);
     assert.equal(v.data.purchase.access, "none");
