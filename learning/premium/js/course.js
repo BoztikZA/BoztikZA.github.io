@@ -37,6 +37,7 @@ async function load() {
         h("p", { class: "lh-muted", text: `${o.level} · ${o.estimatedHours}` }),
         h("h1", { text: o.title }), h("p", { text: o.subtitle }),
         h("div", { class: "lh-btnrow", style: "margin-top:14px" }, workbookBtn,
+          h("a", { class: "lh-btn lh-btn--primary", href: `/learning/premium/exam/?course=${encodeURIComponent(slug)}`, text: "Final exam" }),
           h("a", { class: "lh-btn", href: "/learning/premium/", text: "All Premium courses" }))),
       ...o.modules.map((m) => h("section", { class: "lh-panel", style: "margin-bottom:16px" },
         h("h2", { text: m.title }), h("p", { class: "lh-muted", text: m.summary }),

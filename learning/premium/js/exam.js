@@ -1,0 +1,498 @@
+// Premium final exam. The server decides what is open, when time runs out, how answers are marked and what is revealed.
+// This page keeps the learner's answers saved as they go, survives reloads and short network drops, and never holds
+// correct answers or explanations until the server returns a submitted attempt.
+import { api, h, $, clear, toast, modal, inline, ApiError } from "../../js/core.js";
+import { slugParam } from "./api-helpers.js";
+import {
+  KIND_HINT, isMultiKind, formatRemaining, secondsLeft, toggleChoice, compactAnswers, countAnswered,
+  firstUnanswered, retryDelayMs, chooseAnswers, resultLabel, closedMessage,
+} from "./exam-logic.js";
+
+const app = $("#app");
+const params = new URLSearchParams(location.search);
+const slug = slugParam(params.get("course"));
+const ATTEMPT_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const requestedAttempt = ATTEMPT_RE.test(params.get("attempt") || "") ? params.get("attempt") : null;
+const examBase = `/learning/premium/exam/?course=${encodeURIComponent(slug || "")}`;
+
+const S = {
+  courseTitle: "Final exam",
+  attempt: null,          // open attempt as the server returned it (questions, expiresAt, serverTime, ...)
+  answers: {},            // question id -> array of option indexes
+  flagged: new Set(),     // question ids marked for review (kept on this device only)
+  index: 0,
+  dirty: false,           // true while a change has not reached the server
+  saving: false,
+  saveFailures: 0,
+  saveTimer: null,
+  fetchedAt: 0,           // device time when serverTime was received, used to count down without trusting the device clock
+  tick: null,
+  warned: new Set(),
+  closed: false,
+  submitting: false,
+  submitFailed: false,
+  ui: {},
+};
+
+const draftKey = (id) => `bzl.exam.draft.${id}`;
+function readLocal(id) { try { return JSON.parse(localStorage.getItem(draftKey(id)) || "null"); } catch { return null; } }
+function writeLocal(id, value) { try { if (value) localStorage.setItem(draftKey(id), JSON.stringify(value)); else localStorage.removeItem(draftKey(id)); } catch { /* private mode: the server copy still works */ } }
+function setUrlAttempt(id) {
+  try { history.replaceState(null, "", `${examBase}&attempt=${encodeURIComponent(id)}`); } catch { /* ignore */ }
+}
+
+function message(title, text, links = []) {
+  stopTimer();
+  clear(app).append(h("div", { class: "lh-panel lh-narrow" }, h("h1", { text: title }),
+    h("p", { class: "lh-muted", style: "margin:12px 0 18px", text }), h("p", { class: "lh-btnrow" }, links)));
+}
+const courseLink = () => h("a", { class: "lh-btn", href: `/learning/premium/course/?course=${encodeURIComponent(slug || "")}`, text: "Back to the course" });
+
+function handleError(e) {
+  if (e instanceof ApiError && e.status === 401) {
+    return message("Open your private link", "Use your private link or recovery code on this device to continue.", [courseLink()]);
+  }
+  if (e instanceof ApiError && e.status === 402) {
+    S.closed = true;
+    return message("Your access to this course is not active", closedMessage("premium_access_required"), [courseLink()]);
+  }
+  if (e instanceof ApiError && e.status === 0) {
+    return message("We could not reach Boztik Learning", "Check your connection and reload this page. Nothing has been lost if you were mid-exam: your saved answers are kept on the server.", [
+      h("button", { class: "lh-btn lh-btn--primary", type: "button", onclick: () => location.reload(), text: "Reload" }), courseLink()]);
+  }
+  message("This exam is unavailable", e?.message || "Please try again shortly.", [courseLink()]);
+}
+
+/** Handles a reply that means this attempt is no longer open. Returns true when it was one of those replies. */
+function handleClosed(e) {
+  if (!(e instanceof ApiError)) return false;
+  if (e.status === 402) { handleError(e); return true; }
+  if (e.code === "already_submitted" || e.code === "attempt_expired") { showResultsById(requestedAttemptId()); return true; }
+  if (e.code === "exam_updated") {
+    S.closed = true;
+    message("The exam was updated", closedMessage("exam_updated"), [
+      h("button", { class: "lh-btn lh-btn--primary", type: "button", onclick: () => location.assign(examBase), text: "Start a new attempt" }), courseLink()]);
+    return true;
+  }
+  if (e.status === 401) { handleError(e); return true; }
+  return false;
+}
+const requestedAttemptId = () => S.attempt?.attemptId || requestedAttempt;
+
+// ---------------------------------------------------------------- Entry
+async function start() {
+  if (!slug) return message("Exam not found", "Open the exam from your course page.", [h("a", { class: "lh-btn lh-btn--primary", href: "/learning/premium/", text: "Premium courses" })]);
+  clear(app).append(h("p", { class: "lh-muted", text: "Loading exam…" }));
+  try {
+    const outline = await api("GET", `premium/courses/${slug}/outline`);
+    S.courseTitle = outline.title || S.courseTitle;
+  } catch (e) {
+    // The title is cosmetic. Access problems still stop the page; anything else only means a generic heading.
+    if (e instanceof ApiError && (e.status === 0 || e.status === 401 || e.status === 402)) return handleError(e);
+  }
+  if (requestedAttempt) return showResultsById(requestedAttempt);
+  return loadIntro();
+}
+
+async function loadIntro() {
+  try {
+    const list = await api("GET", `premium/courses/${slug}/exam/attempts`);
+    renderIntro(list);
+  } catch (e) { handleError(e); }
+}
+
+function renderIntro(list) {
+  const open = list.attempts.find((a) => a.status === "open");
+  const minutes = Math.round((list.timeLimitSec || 5400) / 60);
+  const startBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: open ? "Resume your attempt" : "Start the final exam" });
+  startBtn.addEventListener("click", () => beginAttempt(startBtn));
+  const history = list.attempts.length
+    ? h("section", { style: "margin-top:24px" }, h("h2", { text: "Your attempts" }),
+      h("ul", { style: "margin:10px 0 0 18px;display:grid;gap:8px" }, list.attempts.map((a) => h("li", {},
+        h("span", { text: new Date(a.startedAt * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" }) }),
+        h("span", { class: "lh-muted", text: a.status === "submitted" ? ` · ${a.scorePercent}% · ${a.passed ? "passed" : "not passed yet"}` : a.status === "open" ? " · in progress" : " · time ran out" }),
+        " ",
+        a.status === "open" ? null : h("a", { href: `${examBase}&attempt=${encodeURIComponent(a.attemptId)}`, text: "View result" })))))
+    : null;
+  clear(app).append(h("section", { class: "lh-panel lh-narrow ex-intro" },
+    h("p", { class: "lh-muted", text: S.courseTitle }),
+    h("h1", { text: "Final exam" }),
+    h("p", { text: "The exam draws a set of questions from every module. Answers are saved as you go. You can change them until you submit." }),
+    h("ul", { class: "ex-rules" },
+      h("li", { text: `Time limit: ${minutes} minutes. The clock is kept on our server and keeps running if you leave the page.` }),
+      h("li", { text: "You get one submission per attempt. Once you submit, your answers are locked." }),
+      h("li", { text: "Correct answers and explanations are not shown until you submit." }),
+      h("li", { text: "If your connection drops, your answers are kept on this device and sent when you are back online." })),
+    h("div", { class: "lh-btnrow", style: "margin-top:18px" }, startBtn, courseLink()),
+    history));
+}
+
+async function beginAttempt(btn) {
+  btn.disabled = true;
+  try {
+    const r = await api("POST", `premium/courses/${slug}/exam/attempts`);
+    enterAttempt(r);
+  } catch (e) {
+    btn.disabled = false;
+    if (!handleClosed(e)) toast(e.message || "The exam could not be started. Try again shortly.");
+  }
+}
+
+async function showResultsById(id) {
+  if (!id) return message("Attempt not found", "Open the exam from your course page.", [courseLink()]);
+  try {
+    const r = await api("GET", `premium/courses/${slug}/exam/attempts/${encodeURIComponent(id)}`);
+    if (r.status === "open") return enterAttempt(r);
+    if (r.status === "exam_updated") return message("The exam was updated", closedMessage("exam_updated"), [courseLink()]);
+    setUrlAttempt(id);
+    closeLocal(id);
+    renderResults(r);
+  } catch (e) { handleError(e); }
+}
+
+// ---------------------------------------------------------------- Attempt
+function enterAttempt(r) {
+  stopTimer();
+  S.attempt = r;
+  S.fetchedAt = Date.now();
+  S.closed = false;
+  S.submitting = false;
+  S.submitFailed = false;
+  S.saveFailures = 0;
+  S.warned = new Set();
+  const local = readLocal(r.attemptId);
+  S.answers = chooseAnswers(r.savedAnswers, local);
+  S.flagged = new Set(Array.isArray(local?.flagged) ? local.flagged : []);
+  S.dirty = !!(local && local.dirty);
+  S.index = 0;
+  setUrlAttempt(r.attemptId);
+  renderExam();
+  startTimer();
+  if (S.dirty) queueSave(0);
+}
+
+function closeLocal(id) {
+  S.closed = true;
+  stopTimer();
+  clearTimeout(S.saveTimer);
+  S.dirty = false;
+  writeLocal(id, null);
+}
+
+function renderExam() {
+  const qs = S.attempt.questions;
+  const timer = h("span", { class: "ex-timer", id: "ex-timer", role: "timer", "aria-label": "Time remaining", text: "--:--" });
+  const saveStatus = h("span", { class: "ex-save", "aria-live": "polite", id: "ex-save", text: "All answers saved" });
+  const progress = h("span", { class: "ex-progress", id: "ex-progress" });
+  const bar = h("header", { class: "lh-exambar" },
+    h("div", {}, h("strong", { text: S.courseTitle }), h("div", { class: "lh-muted", text: "Final exam" })),
+    h("div", { class: "ex-bar-mid" }, timer, progress),
+    saveStatus);
+  const navGrid = h("div", { class: "ex-nav-grid" }, qs.map((q, i) => {
+    const b = h("button", { type: "button", class: "ex-qbtn", "data-index": String(i), text: String(i + 1) });
+    b.addEventListener("click", () => goTo(i));
+    return b;
+  }));
+  const card = h("section", { class: "ex-card", "aria-live": "off", id: "ex-card", "aria-labelledby": "ex-q-title" });
+  const notice = h("div", { id: "ex-notice", role: "alert" });
+  const submitBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", id: "ex-submit", text: "Review and submit" });
+  submitBtn.addEventListener("click", confirmSubmit);
+  const announce = h("div", { class: "lh-sr", "aria-live": "polite", id: "ex-announce" });
+
+  S.ui = { timer, saveStatus, progress, navGrid, card, notice, submitBtn };
+  clear(app).append(
+    bar,
+    notice,
+    h("div", { class: "ex-layout" },
+      h("nav", { class: "ex-nav", "aria-label": "Questions" },
+        h("p", { class: "lh-muted ex-nav-title", text: "Questions" }), navGrid,
+        h("div", { class: "ex-legend lh-muted" },
+          h("span", { class: "ex-dot ex-dot--answered" }, " answered"), h("span", { class: "ex-dot ex-dot--flag" }, " flagged"))),
+      card),
+    h("div", { class: "ex-foot" }, submitBtn),
+    announce);
+  S.ui.announce = announce;
+  renderProgress();
+  const firstOpen = firstUnanswered(S.answers, qs.map((q) => q.id));
+  goTo(firstOpen >= 0 ? firstOpen : 0, { focus: false });
+}
+
+function goTo(index, { focus = true } = {}) {
+  const n = S.attempt.questions.length;
+  S.index = Math.max(0, Math.min(n - 1, index));
+  renderQuestion();
+  renderNav();
+  if (focus) S.ui.card.querySelector("legend, h2")?.focus?.();
+}
+
+function renderQuestion() {
+  const qs = S.attempt.questions;
+  const q = qs[S.index];
+  const multi = isMultiKind(q.kind);
+  const chosen = S.answers[q.id] || [];
+  const isFlagged = S.flagged.has(q.id);
+  const name = `q-${q.id}`;
+
+  const options = q.options.map((text, idx) => {
+    const input = h("input", { type: multi ? "checkbox" : "radio", name, value: String(idx), id: `${name}-${idx}` });
+    if (chosen.includes(idx)) input.checked = true;
+    input.addEventListener("change", () => {
+      S.answers = compactAnswers({ ...S.answers, [q.id]: toggleChoice(S.answers[q.id] || [], idx, multi) });
+      onAnswerChanged();
+    });
+    return h("label", { class: "lh-opt", for: `${name}-${idx}` }, input, h("span", {}, inline(text)));
+  });
+
+  const flagBtn = h("button", { class: "lh-btn lh-btn--sm", type: "button", "aria-pressed": isFlagged ? "true" : "false", text: isFlagged ? "Flagged for review" : "Flag for review" });
+  flagBtn.addEventListener("click", () => {
+    if (S.flagged.has(q.id)) S.flagged.delete(q.id); else S.flagged.add(q.id);
+    persistLocal();
+    renderQuestion();
+    renderNav();
+  });
+
+  const last = S.index === qs.length - 1;
+  const prev = h("button", { class: "lh-btn", type: "button", text: "← Previous", disabled: S.index === 0 ? true : null });
+  prev.addEventListener("click", () => goTo(S.index - 1));
+  const next = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: last ? "Review and submit" : "Next →" });
+  next.addEventListener("click", () => (last ? confirmSubmit() : goTo(S.index + 1)));
+
+  clear(S.ui.card).append(
+    h("p", { class: "lh-muted ex-meta", text: `Question ${S.index + 1} of ${qs.length} · Module ${Number(q.module.slice(1))} · ${KIND_HINT[q.kind] || "Choose an answer"}` }),
+    h("fieldset", { class: "ex-fieldset" },
+      h("legend", { class: "ex-q-title", id: "ex-q-title", tabindex: "-1" }, inline(q.prompt)),
+      h("div", { class: "lh-opts" }, options)),
+    h("div", { class: "ex-card-actions" }, flagBtn),
+    h("div", { class: "lh-btnrow ex-pager" }, prev, next));
+}
+
+function renderNav() {
+  const qs = S.attempt.questions;
+  S.ui.navGrid.querySelectorAll(".ex-qbtn").forEach((btn, i) => {
+    const q = qs[i];
+    const answered = (S.answers[q.id] || []).length > 0;
+    const flagged = S.flagged.has(q.id);
+    btn.classList.toggle("is-answered", answered);
+    btn.classList.toggle("is-flagged", flagged);
+    btn.classList.toggle("is-current", i === S.index);
+    btn.setAttribute("aria-current", i === S.index ? "step" : "false");
+    btn.setAttribute("aria-label", `Question ${i + 1}${answered ? ", answered" : ", not answered"}${flagged ? ", flagged" : ""}`);
+  });
+}
+
+function renderProgress() {
+  const ids = S.attempt.questions.map((q) => q.id);
+  S.ui.progress.textContent = `${countAnswered(S.answers, ids)} of ${ids.length} answered`;
+}
+
+function onAnswerChanged() {
+  S.dirty = true;
+  persistLocal();
+  renderNav();
+  renderProgress();
+  setSaveStatus("pending");
+  queueSave(700);
+}
+
+function persistLocal() {
+  if (!S.attempt) return;
+  writeLocal(S.attempt.attemptId, { answers: S.answers, flagged: [...S.flagged], dirty: S.dirty });
+}
+
+function setSaveStatus(state) {
+  const el = S.ui.saveStatus;
+  if (!el) return;
+  const text = {
+    pending: "Saving…",
+    saving: "Saving…",
+    saved: "All answers saved",
+    offline: "Not saved yet. Your answers are kept on this device and will be sent when the connection is back.",
+  }[state] || "";
+  el.textContent = text;
+  el.classList.toggle("is-warn", state === "offline");
+}
+
+function queueSave(delay) {
+  clearTimeout(S.saveTimer);
+  S.saveTimer = setTimeout(flushSave, delay);
+}
+
+/** Sends the complete answer map. One request runs at a time; a change made during a request is sent next. */
+async function flushSave() {
+  S.saveTimer = null;
+  if (S.closed || !S.dirty || !S.attempt) return;
+  if (S.saving) return queueSave(300);
+  const id = S.attempt.attemptId;
+  const snapshot = compactAnswers(S.answers);
+  S.saving = true;
+  setSaveStatus("saving");
+  try {
+    await api("PUT", `premium/courses/${slug}/exam/attempts/${id}/answers`, { answers: snapshot });
+    S.saving = false;
+    S.saveFailures = 0;
+    if (JSON.stringify(compactAnswers(S.answers)) === JSON.stringify(snapshot)) S.dirty = false;
+    persistLocal();
+    setSaveStatus(S.dirty ? "pending" : "saved");
+    if (S.dirty) queueSave(0);
+  } catch (e) {
+    S.saving = false;
+    if (handleClosed(e)) return;
+    S.saveFailures++;
+    setSaveStatus("offline");
+    queueSave(retryDelayMs(S.saveFailures));
+  }
+}
+
+// ---------------------------------------------------------------- Timer
+function startTimer() {
+  stopTimer();
+  const tick = () => {
+    if (S.closed || !S.attempt) return stopTimer();
+    const left = secondsLeft(S.attempt.expiresAt, S.attempt.serverTime, Date.now(), S.fetchedAt);
+    S.ui.timer.textContent = formatRemaining(left);
+    S.ui.timer.classList.toggle("is-warn", left <= 300);
+    for (const mark of [600, 60]) {
+      if (left <= mark && !S.warned.has(mark)) {
+        S.warned.add(mark);
+        S.ui.announce.textContent = mark === 600 ? "Ten minutes remaining." : "One minute remaining.";
+      }
+    }
+    if (left <= 0) {
+      stopTimer();
+      S.ui.announce.textContent = "Time is up. Your answers are being submitted.";
+      submitAttempt({ auto: true });
+    }
+  };
+  tick();
+  S.tick = setInterval(tick, 1000);
+}
+
+function stopTimer() {
+  if (S.tick) clearInterval(S.tick);
+  S.tick = null;
+}
+
+// ---------------------------------------------------------------- Submit
+function confirmSubmit() {
+  if (!S.attempt || S.closed) return;
+  const ids = S.attempt.questions.map((q) => q.id);
+  const unanswered = ids.length - countAnswered(S.answers, ids);
+  const first = firstUnanswered(S.answers, ids);
+  modal("Submit your exam?", (box, close) => {
+    const actions = [
+      h("button", { class: "lh-btn lh-btn--quiet", type: "button", text: "Keep working", onclick: close }),
+    ];
+    if (first >= 0) {
+      actions.push(h("button", { class: "lh-btn", type: "button", text: "Go to first unanswered", onclick: () => { close(); goTo(first); } }));
+    }
+    actions.push(h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Submit now", onclick: () => { close(); submitAttempt(); } }));
+    box.append(
+      h("h2", { text: "Submit your exam?" }),
+      h("p", { class: "lh-muted", text: unanswered
+        ? `You have answered ${ids.length - unanswered} of ${ids.length} questions. ${unanswered} ${unanswered === 1 ? "is" : "are"} still unanswered and will be marked wrong.`
+        : `You have answered all ${ids.length} questions.` }),
+      h("p", { text: "Once you submit, your answers are locked for this attempt. You will then see your score and an explanation for every question." }),
+      h("div", { class: "lh-btnrow", style: "margin-top:16px" }, actions));
+  });
+}
+
+async function submitAttempt({ auto = false } = {}) {
+  if (S.submitting || S.closed || !S.attempt) return;
+  const id = S.attempt.attemptId;
+  S.submitting = true;
+  clearTimeout(S.saveTimer);
+  setSubmitBusy(true);
+  try {
+    const r = await api("POST", `premium/courses/${slug}/exam/attempts/${id}/submit`, { answers: compactAnswers(S.answers) });
+    S.submitting = false;
+    S.submitFailed = false;
+    closeLocal(id);
+    setUrlAttempt(id);
+    renderResults(r);
+  } catch (e) {
+    S.submitting = false;
+    setSubmitBusy(false);
+    if (handleClosed(e)) return;
+    if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
+      S.submitFailed = true;
+      showNotice(auto
+        ? "Time is up, but we could not reach the server. Your answers are saved on this device. Reconnect and press Submit to finish."
+        : "We could not submit. Your answers are saved on this device. Check your connection, then press Submit again.");
+      return;
+    }
+    toast(e.message || "Your answers could not be submitted. Try again shortly.");
+  }
+}
+
+function setSubmitBusy(busy) {
+  const btn = S.ui.submitBtn;
+  if (!btn) return;
+  btn.disabled = busy;
+  btn.textContent = busy ? "Submitting…" : "Review and submit";
+}
+
+function showNotice(text) {
+  const n = S.ui.notice;
+  if (!n) return;
+  n.replaceChildren();
+  if (text) n.append(h("div", { class: "lh-note lh-note--warn", text }));
+}
+
+// Retry automatically when the device comes back online, so a dropped connection never leaves a submit stranded.
+window.addEventListener("online", () => {
+  if (!S.attempt || S.closed) return;
+  if (S.dirty) { S.saveFailures = 0; queueSave(0); }
+  if (S.submitFailed) { showNotice(""); submitAttempt(); }
+});
+window.addEventListener("bzl:session-lost", () => {
+  if (!S.closed) { stopTimer(); S.closed = true; message("Open your private link", "Use your private link or recovery code on this device to continue.", []); }
+});
+window.addEventListener("beforeunload", (e) => {
+  if (S.attempt && !S.closed && S.dirty) { e.preventDefault(); e.returnValue = ""; }
+});
+
+// ---------------------------------------------------------------- Results
+function renderResults(r) {
+  stopTimer();
+  const passed = !!r.passed;
+  const resultsAvailable = r.resultsAvailable !== false;
+  const moduleRows = Object.entries(r.byModule || {}).map(([m, v]) => {
+    const pct = v.total ? Math.round((100 * v.correct) / v.total) : 0;
+    return h("div", { class: `lh-modbar${pct < r.passMark ? " weak" : ""}` },
+      h("span", { class: "t", text: `Module ${Number(m.slice(1))}` }),
+      h("b", { text: `${v.correct}/${v.total}` }),
+      h("div", { class: "lh-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": `Module ${Number(m.slice(1))} score` }, h("span", { style: `width:${pct}%` })));
+  });
+  const review = (resultsAvailable ? r.results || [] : []).map((q, i) => {
+    const chosen = q.chosen || [];
+    const correctSet = new Set(q.correctIndexes || []);
+    const youWereRight = !!q.correct;
+    return h("article", { class: "lh-q ex-review" },
+      h("p", { class: "lh-muted", text: `Question ${i + 1} · ${youWereRight ? "Correct" : "Not correct"}` }),
+      h("h3", { class: "ex-q-title" }, inline(q.prompt)),
+      h("div", { class: "lh-opts" }, q.options.map((text, idx) => {
+        const cls = correctSet.has(idx) ? "is-right" : chosen.includes(idx) ? "is-wrong" : "";
+        const tag = correctSet.has(idx) ? "Correct answer" : chosen.includes(idx) ? "Your answer" : "";
+        return h("div", { class: `lh-opt ${cls}` }, h("span", { class: "ex-opt-text" }, inline(text)), tag ? h("small", { class: "lh-muted", text: ` · ${tag}` }) : null);
+      })),
+      h("div", { class: "lh-callout lh-callout--tip", role: "note" }, h("strong", { class: "t", text: "Why" }), h("div", {}, inline(q.explain))));
+  });
+  clear(app).append(
+    h("section", { class: `lh-panel ex-score ${passed ? "is-pass" : "is-fail"}` },
+      h("p", { class: "lh-muted", text: `${S.courseTitle} · Final exam result` }),
+      h("p", { class: "ex-score-num", "aria-label": `Score ${r.scorePercent} percent` }, `${r.scorePercent ?? 0}%`),
+      h("p", { class: "ex-score-label", text: resultLabel(passed) }),
+      h("p", { class: "lh-muted", text: resultsAvailable
+        ? `You answered ${r.correctCount} of ${r.total} correctly. The pass mark is ${r.passMark}%.`
+        : `The exam was updated after this attempt, so question-by-question results are no longer available. Your recorded score is ${r.scorePercent ?? 0}%.` }),
+      r.expired ? h("p", { class: "lh-note", text: "Time ran out, so your last saved answers were marked." }) : null,
+      h("div", { class: "lh-btnrow", style: "margin-top:16px" },
+        h("a", { class: "lh-btn", href: `/learning/premium/course/?course=${encodeURIComponent(slug || "")}`, text: "Back to the course" }),
+        h("a", { class: "lh-btn", href: examBase, text: "Exam overview and new attempt" }))),
+    moduleRows.length ? h("section", { class: "lh-panel", style: "margin-top:16px" }, h("h2", { text: "By module" }), h("div", { class: "lh-modbars", style: "margin-top:12px" }, moduleRows)) : null,
+    resultsAvailable ? h("section", { style: "margin-top:24px" }, h("h2", { text: "Review your answers" }), h("p", { class: "lh-muted", text: "Explanations are shown now that the attempt is submitted." }), ...review) : null);
+  document.title = `Final exam result — ${S.courseTitle}`;
+  window.scrollTo?.(0, 0);
+}
+
+start();

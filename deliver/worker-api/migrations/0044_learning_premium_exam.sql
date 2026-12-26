@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS learning_premium_exam_attempts (
   pass_mark      INTEGER NOT NULL,
   question_ids   TEXT NOT NULL,
   started_at     INTEGER NOT NULL,
+  expires_at     INTEGER,
+  answers_json   TEXT NOT NULL DEFAULT '{}',
+  answers_saved_at INTEGER,
   submitted_at   INTEGER,
   score_percent  INTEGER,
   passed         INTEGER CHECK (passed IN (0, 1) OR passed IS NULL)
