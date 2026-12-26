@@ -160,11 +160,22 @@ await test("failed exams enforce a 30-minute retake cooldown and a three-attempt
   const firstAfterLimit = await getAttempt(l.token, first.data.attemptId);
   assert.equal(firstAfterLimit.data.answerReviewAvailable, true, "past attempts become reviewable after the daily allowance is used");
   assert.equal(firstAfterLimit.data.results.length, 4);
+  const examSha = env.DB.raw.prepare("SELECT exam_sha256 FROM learning_premium_exam_attempts WHERE id = ?").get(first.data.attemptId).exam_sha256;
+  const unlockCount = env.DB.raw.prepare(
+    "SELECT COUNT(*) AS n FROM learning_premium_exam_review_unlocks WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ?",
+  ).get(l.id, COURSE, examSha).n;
+  assert.equal(unlockCount, 1, "exhausting the allowance creates one durable unlock for this exam version");
   env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET submitted_at = ? WHERE id = ?").run(now - 31 * 60, third.data.attemptId);
-
   const limited = await startExam(l.token);
   assert.equal(limited.status, 429);
   assert.equal(limited.data.code, "exam_attempt_limit");
+
+  // Simulate the rolling 24-hour window expiring. Previously unlocked answer
+  // reviews must remain available rather than disappearing with the count.
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ? WHERE learner_id = ? AND course_slug = ?").run(now - 25 * 60 * 60, l.id, COURSE);
+  const firstAfterWindow = await getAttempt(l.token, first.data.attemptId);
+  assert.equal(firstAfterWindow.data.answerReviewAvailable, true, "answer review remains unlocked after the rolling window resets");
+  assert.equal(firstAfterWindow.data.results.length, 4);
 });
 
 await test("a perfect attempt scores 100, passes, and returns explanations only after submission", async () => {
