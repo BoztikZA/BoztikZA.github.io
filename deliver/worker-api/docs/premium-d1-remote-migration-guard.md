@@ -21,15 +21,12 @@ The command with no arguments is **review-only**. It never applies migrations.
 6. Only after inspection, run a separate command, manually copying the three values printed by the review-only command:
 
 ```sh
-npm run db:migrate:remote -- \
-  --confirm-database-id "<displayed database ID>" \
-  --confirm-migration-digest "<displayed local migration digest>" \
-  --confirm-pending-list-digest "<displayed pending-list SHA-256>"
+npm run db:migrate:remote -- --confirm-database-id "<displayed database ID>" --confirm-migration-digest "<displayed local migration digest>" --confirm-pending-list-digest "<displayed pending-list SHA-256>"
 ```
 
 The second invocation independently rechecks the authenticated account and live database, retrieves and displays the list again, and compares all three values. It applies only if the target ID, local migration digest and exact pending-list output still match. A changed list, changed migration file, wrong value, failed command, empty list or interrupted process exits without applying.
 
-There is no environment-variable approval phrase and no automatic confirmation. Merely listing migrations never applies them. The second command is a separate, deliberate operator action.
+There is no environment-variable approval phrase and no automatic confirmation. Merely listing migrations never applies them. The second command is a separate, deliberate operator action. Interrupting the review-only stage, or the confirmation stage before Wrangler apply is launched, cannot apply migrations. Once Wrangler has started applying migrations, an interruption can leave a partially applied migration set; do not interrupt that operation, and use the migration-ledger recovery procedure if it fails.
 
 ## Authenticated Cloudflare account identity
 
