@@ -210,7 +210,6 @@ export async function inventorySupabaseWorkbookOrphans(
   const seenKeys = new Set<string>();
   const candidateKeys = new Set<string>();
   let scannedObjects = 0;
-  let candidateCount = 0;
   let unknownAgeCount = 0;
   let unknownSizeCount = 0;
   let offset = 0;
@@ -301,7 +300,6 @@ export async function inventorySupabaseWorkbookOrphans(
         if (sizeBytes === null) unknownSizeCount += 1;
         continue;
       }
-      candidateCount += 1;
       candidateKeys.add(key);
       if (sizeBytes === null) unknownSizeCount += 1;
       if (candidates.length < resultLimit) {
