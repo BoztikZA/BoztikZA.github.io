@@ -252,6 +252,12 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
 }
 
 async function enforceRetakePolicy(env: Env, learnerId: string, slug: string, examSha: string, now: number): Promise<void> {
+  const priorPass = await env.DB.prepare(
+    "SELECT submitted_at FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND passed = 1 ORDER BY submitted_at DESC LIMIT 1",
+  ).bind(learnerId, slug, examSha).first<{ submitted_at: number }>();
+  if (priorPass) {
+    throw new HttpError(409, "exam_already_passed", "You have already passed this exam version. Your result is final, and no further attempts are available unless the exam is updated.");
+  }
   const recent = await env.DB.prepare(
     "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ?",
   ).bind(learnerId, slug, examSha, now - 24 * 60 * 60).first<{ total: number }>();
