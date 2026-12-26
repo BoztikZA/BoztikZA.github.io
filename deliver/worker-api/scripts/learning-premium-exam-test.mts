@@ -132,6 +132,12 @@ await test("republishing a course invalidates visits, checks and completions fro
   assert.equal(before.lessons[0]?.checksPassed, 1);
   assert.notEqual(before.lessons[0]?.visitStartedAt, null);
 
+  // Republishing identical bytes increments the administrative version but must not reset progress.
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture())), "application/json", "admin:test");
+  const identical = await publishedRow(env, COURSE, "course");
+  assert.equal(identical?.sha256, initial.sha256);
+  assert.equal((await premiumCourseProgress(env, l.id, COURSE)).examUnlocked, true);
+
   await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture("2"))), "application/json", "admin:test");
   await grant(l.ref);
   const blocked = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
