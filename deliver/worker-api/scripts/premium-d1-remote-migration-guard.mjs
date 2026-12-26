@@ -8,12 +8,13 @@
  *
  * WHAT THIS IS NOT: a security boundary. Anyone with Wrangler and Cloudflare
  * credentials can still run `npx wrangler d1 migrations apply ... --remote`
- * directly and bypass this script entirely. The confirmations below are typed
- * attestations by the operator, not cryptographic proof of approval.
+ * directly and bypass this script entirely. Applying requires a second command
+ * with three manually supplied values copied after reviewing the displayed list.
  *
  * Modes:
- *   node scripts/premium-d1-remote-migration-guard.mjs                 apply (guarded)
- *   node scripts/premium-d1-remote-migration-guard.mjs --print-digest  print the release digest only
+ *   node scripts/premium-d1-remote-migration-guard.mjs                 review and display the remote list only
+ *   node scripts/premium-d1-remote-migration-guard.mjs --print-digest  print the local release digest only
+ *   node scripts/premium-d1-remote-migration-guard.mjs --confirm-database-id ID --confirm-migration-digest SHA --confirm-pending-list-digest SHA
  *
  * --print-digest prints one line (the digest). It reads migration files only,
  * performs no network access, and authorises nothing.
