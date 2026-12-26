@@ -295,10 +295,13 @@ function renderQuestion() {
 
   const flagBtn = h("button", { class: "lh-btn lh-btn--sm", type: "button", "aria-pressed": isFlagged ? "true" : "false", text: isFlagged ? "Flagged for review" : "Flag for review" });
   flagBtn.addEventListener("click", () => {
-    if (S.flagged.has(q.id)) S.flagged.delete(q.id); else S.flagged.add(q.id);
+    const flagged = !S.flagged.has(q.id);
+    if (flagged) S.flagged.add(q.id); else S.flagged.delete(q.id);
     persistLocal();
     renderQuestion();
     renderNav();
+    S.ui.card.querySelector(".ex-card-actions button")?.focus?.();
+    S.ui.announce.textContent = `Question ${S.index + 1} ${flagged ? "flagged for review." : "removed from review flags."}`;
   });
 
   const last = S.index === qs.length - 1;
