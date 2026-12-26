@@ -493,6 +493,8 @@ function confirmSubmit() {
   const ids = S.attempt.questions.map((q) => q.id);
   const unanswered = ids.length - countAnswered(S.answers, ids);
   const first = firstUnanswered(S.answers, ids);
+  const flagged = ids.filter((id) => S.flagged.has(id)).length;
+  const firstFlagged = ids.findIndex((id) => S.flagged.has(id));
   modal("Submit your exam?", (box, close) => {
     const actions = [
       h("button", { class: "lh-btn lh-btn--quiet", type: "button", text: "Keep working", onclick: close }),
@@ -500,12 +502,16 @@ function confirmSubmit() {
     if (first >= 0) {
       actions.push(h("button", { class: "lh-btn", type: "button", text: "Go to first unanswered", onclick: () => { close(); goTo(first); } }));
     }
+    if (firstFlagged >= 0) {
+      actions.push(h("button", { class: "lh-btn", type: "button", text: "Review first flagged question", onclick: () => { close(); goTo(firstFlagged); } }));
+    }
     actions.push(h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Submit now", onclick: () => { close(); submitAttempt(); } }));
     box.append(
       h("h2", { text: "Submit your exam?" }),
       h("p", { class: "lh-muted", text: unanswered
         ? `You have answered ${ids.length - unanswered} of ${ids.length} questions. ${unanswered} ${unanswered === 1 ? "is" : "are"} still unanswered and will be marked wrong.`
         : `You have answered all ${ids.length} questions.` }),
+      flagged ? h("p", { text: `You have flagged ${flagged} ${flagged === 1 ? "question" : "questions"} for review. Check them before submitting if needed.` }) : null,
       h("p", { text: "Once you submit, your answers are locked for this attempt. Your score and module feedback appear immediately. Detailed answer explanations are released after you pass or use all three available attempts within 24 hours." }),
       h("div", { class: "lh-btnrow", style: "margin-top:16px" }, actions));
   });
