@@ -82,9 +82,9 @@ async function purchaseList(env: Env, url: URL) {
   const rows = await env.DB.prepare(
     `SELECT p.reference, p.course_slug, p.status, p.activation_status, p.note, p.amount_cents, p.currency, p.refunded_cents, p.reversed_cents,
             p.paypal_order_id, p.created_at, p.completed_at, p.activated_at, p.refunded_at, p.reversed_at, p.activation_error,
-            l.public_ref AS learner_ref
+            l.public_ref AS learner_ref, l.name AS learner_name
        FROM learning_purchases p LEFT JOIN learning_learners l ON l.id = p.learner_id
-      WHERE (?1 = '' OR p.reference = ?1 OR p.paypal_order_id = ?1 OR l.public_ref = ?1)
+      WHERE (?1 = '' OR p.reference = ?1 OR p.paypal_order_id = ?1 OR l.public_ref = ?1 OR l.name LIKE '%' || ?1 || '%')
         AND (?2 = '' OR p.status = ?2)
       ORDER BY p.created_at DESC LIMIT 100`,
   ).bind(q.toUpperCase(), status).all();
@@ -94,7 +94,7 @@ async function purchaseList(env: Env, url: URL) {
 async function purchaseDetail(env: Env, ref: string) {
   const p = await env.DB.prepare("SELECT * FROM learning_purchases WHERE reference = ?").bind(ref).first<PurchaseRow>();
   if (!p) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
-  const learner = p.learner_id ? await env.DB.prepare("SELECT public_ref FROM learning_learners WHERE id = ?").bind(p.learner_id).first<{ public_ref: string }>() : null;
+  const learner = p.learner_id ? await env.DB.prepare("undefined").bind(p.learner_id).first<{ public_ref: string; name: string }>() : null;
   const events = p.learner_id
     ? await env.DB.prepare("SELECT at, actor, action, reason FROM learning_entitlement_events WHERE purchase_id = ? OR (learner_id = ? AND course_slug = ?) ORDER BY id DESC LIMIT 50")
         .bind(p.id, p.learner_id, p.course_slug).all()
@@ -105,6 +105,7 @@ async function purchaseDetail(env: Env, ref: string) {
       amountCents: p.amount_cents, currency: p.currency, refundedCents: p.refunded_cents, reversedCents: p.reversed_cents, paypalOrderId: p.paypal_order_id,
       paypalCaptureId: p.paypal_capture_id, paypalFeeCents: p.paypal_fee_cents, paypalEnv: p.paypal_env, activationError: p.activation_error,
       createdAt: p.created_at, completedAt: p.completed_at, activatedAt: p.activated_at, refundedAt: p.refunded_at, reversedAt: p.reversed_at, lastCheckedAt: p.last_checked_at },
+    learnerName: learner?.name ?? null,
     learnerRef: learner?.public_ref ?? null,
     events: events.results ?? [],
   };
