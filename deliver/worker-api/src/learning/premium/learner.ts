@@ -2,10 +2,12 @@
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { error, json, readJson, requireJson } from "../../routes/util";
-import { throttleCount, nowSec, type Learner } from "../core";
+import { cleanName, throttleCount, nowSec, type Learner } from "../core";
 import { PREMIUM_COURSES, getPremiumCourse } from "./catalogue";
 import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from "./purchases";
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
+import { bytesToHex } from "../../lib/ids";
+import { MAX_PERSONALIZED_WORKBOOK_BYTES, personaliseWorkbookPdf } from "./workbook-pdf";
 import { assertPremiumKeyMatches, lessonView, loadCourseWithVersion, outlineView, publishedCourseSlugs, publishedRow } from "./content";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, premiumLessonProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
@@ -136,26 +138,43 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     await throttleCount(env, `premium-workbook-ip:${ip}`, 60, 60 * 60);
     const row = await publishedRow(env, slug, "workbook");
     if (!row) throw new HttpError(503, "workbook_not_published", "The workbook for this course is not available yet.");
+    if (row.size_bytes > MAX_PERSONALIZED_WORKBOOK_BYTES) {
+      throw new HttpError(503, "workbook_too_large", "This workbook is too large to prepare as a personalised learner copy. Please contact Boztik support.");
+    }
     assertPremiumKeyMatches("workbook", slug, row.r2_key, row.sha256);
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "workbook_missing", "The workbook is temporarily unavailable.");
-    const storedSha256 = obj.checksums?.sha256
-      ? [...new Uint8Array(obj.checksums.sha256)].map((byte) => byte.toString(16).padStart(2, "0")).join("")
-      : "";
+    const storedSha256 = obj.checksums?.sha256 ? bytesToHex(new Uint8Array(obj.checksums.sha256)) : "";
     if (obj.size !== row.size_bytes || obj.customMetadata?.sizeBytes !== String(row.size_bytes) || obj.customMetadata?.sha256 !== row.sha256 || storedSha256 !== row.sha256) {
       throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please try again shortly.");
     }
+    const masterBytes = new Uint8Array(await obj.arrayBuffer());
+    const masterDigest = bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256", masterBytes)));
+    if (masterBytes.byteLength !== row.size_bytes || masterDigest !== row.sha256) {
+      throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please try again shortly.");
+    }
+    let personalisedBytes: Uint8Array;
+    try {
+      personalisedBytes = await personaliseWorkbookPdf(masterBytes, {
+        courseTitle: getPremiumCourse(slug).title,
+        learnerName: cleanName(learner.name),
+        learnerCode: learner.public_ref,
+      });
+    } catch {
+      throw new HttpError(503, "workbook_personalisation_failed", "The workbook could not be prepared safely. No download was recorded. Please try again later or contact support.");
+    }
+    const personalisedSha256 = bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256", personalisedBytes)));
     await env.DB.prepare("INSERT INTO learning_workbook_downloads (at, learner_id, course_slug, bytes, sha256) VALUES (?, ?, ?, ?, ?)")
-      .bind(nowSec(), learner.id, slug, row.size_bytes, row.sha256).run();
-    const filename = `boztik-${getPremiumCourse(slug).slug}-workbook.pdf`;
-    return new Response(obj.body, {
+      .bind(nowSec(), learner.id, slug, personalisedBytes.byteLength, personalisedSha256).run();
+    const filename = `boztik-${slug}-workbook-${learner.public_ref}.pdf`;
+    return new Response(personalisedBytes, {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${filename}"`,
-        "Content-Length": String(row.size_bytes),
+        "Content-Length": String(personalisedBytes.byteLength),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
-        "X-Content-SHA256": row.sha256,
+        "X-Content-SHA256": personalisedSha256,
       },
     });
   }
