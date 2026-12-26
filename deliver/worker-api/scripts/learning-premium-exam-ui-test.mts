@@ -205,6 +205,8 @@ const receiptFixture = (overrides: Record<string, unknown> = {}) => ({
   status: "completed",
   access: "active",
   amountCents: 500,
+  refundedCents: 0,
+  refundAmountKnown: true,
   currency: "USD",
   createdAt: now(),
   paidAt: now(),
@@ -277,6 +279,49 @@ await test("a payment held for review is not labelled failed or given a paid rec
   assert.equal(await page.locator("h1").innerText(), "Payment needs review");
   assert.equal(await page.locator(".lh-receipt").count(), 0, "review-held payments must not show a successful receipt");
   await page.close();
+});
+
+await test("partial refunds show the refunded and retained amounts without claiming the full payment is still retained", async () => {
+  const l = await learner("Partial Refund Receipt");
+  const purchase = receiptFixture({
+    status: "partially_refunded",
+    access: "active",
+    refundedCents: 200,
+    refundAmountKnown: true,
+    message: "PayPal recorded a partial refund. Your course access remains active while the payment is reviewed.",
+  });
+  const page = await newPage(browser, { ...l, name: "Partial Refund Receipt" });
+  await page.route(/\\/api\\/learning\\/premium\\/purchases\\/[^/]+\\/verify$/, (route: any) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
+  await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
+  await page.waitForSelector("h1:has-text('Partial refund recorded')");
+  const receipt = page.locator(".lh-receipt");
+  const text = await receipt.innerText();
+  for (const value of ["Partial refund recorded", "Original amount paid", "$5.00", "Amount refunded", "$2.00", "Net amount retained", "$3.00", "Partially refunded", "Active — lifetime course access"]) {
+    assert.ok(text.includes(value), "partial-refund record includes " + value);
+  }
+  assert.doesNotMatch(text, /Payment status\\s+Completed/);
+  assert.equal(await page.getByRole("link", { name: "Open course" }).count(), 1);
+  await page.close();
+
+  const unknown = await learner("Unknown Partial Refund Amount");
+  const uncertainPurchase = receiptFixture({
+    status: "partially_refunded",
+    access: "active",
+    refundedCents: 1,
+    refundAmountKnown: false,
+    message: "PayPal reported a partial refund, but the exact amount could not be confirmed.",
+  });
+  const uncertainPage = await newPage(browser, { ...unknown, name: "Unknown Partial Refund Amount" });
+  await uncertainPage.route(/\\/api\\/learning\\/premium\\/purchases\\/[^/]+\\/verify$/, (route: any) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase: uncertainPurchase }) }));
+  await uncertainPage.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + uncertainPurchase.reference);
+  await uncertainPage.waitForSelector("h1:has-text('Partial refund recorded')");
+  const uncertainText = await uncertainPage.locator(".lh-receipt").innerText();
+  assert.match(uncertainText, /exact amount could not be confirmed/i);
+  assert.doesNotMatch(uncertainText, /\\$0\\.01/, "the internal unknown-amount sentinel must never be presented as a real refund");
+  assert.doesNotMatch(uncertainText, /Net amount retained/);
+  await uncertainPage.close();
 });
 
 await test("Premium purchase history links back to the matching payment receipt", async () => {
