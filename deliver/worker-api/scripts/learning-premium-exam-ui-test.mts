@@ -437,7 +437,7 @@ await test("a stale course page cannot download a workbook after entitlement rev
     const text = document.querySelector("#premium-workbook-status")?.textContent || "";
     return text.length > 0 && !text.includes("Preparing your workbook");
   });
-  assert.match((await page.locator("#premium-workbook-status").textContent()) || "", /access.*not active|not active.*access/i,
+  assert.match((await page.locator("#premium-workbook-status").textContent()) || "", /access to this course is no longer active/i,
     "the learner receives a clear access-revoked message");
   const audit = db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?")
     .get(l.id, COURSE) as { n: number };

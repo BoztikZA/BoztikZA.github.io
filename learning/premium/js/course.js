@@ -22,7 +22,9 @@ async function downloadWorkbook(btn, status) {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     status.textContent = "Your workbook download has been prepared. Check your browser downloads if it does not appear.";
   } catch (e) {
-    const message = e.message || "The workbook could not be downloaded. Try again shortly.";
+    const message = e instanceof ApiError && e.status === 402
+      ? "Your access to this course is no longer active. If you think this is a mistake, contact Boztik Support."
+      : e.message || "The workbook could not be downloaded. Try again shortly.";
     status.textContent = message;
     toast(message);
   } finally { btn.disabled = false; }
