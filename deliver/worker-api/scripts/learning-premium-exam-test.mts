@@ -370,15 +370,32 @@ await test("scoring: 3 of 4 passes at 70, 2 of 4 fails, and a partial multi-answ
   assert.equal(isAnswerCorrect(QUESTIONS[3]!, [2, 0]), true, "order does not matter");
 });
 
-await test("an attempt can be marked only once; a second submission is refused", async () => {
-  const l = await signup("Once");
+await test("a repeated submission safely returns the original marked result without changing answers", async () => {
+  const l = await signup("Submission recovery");
   await grant(l.ref);
   const s = await startExam(l.token);
-  const answers = answersForView(s.data.questions);
-  assert.equal((await submit(l.token, s.data.attemptId, answers)).status, 200);
-  const again = await submit(l.token, s.data.attemptId, answers);
-  assert.equal(again.status, 409);
-  assert.equal(again.data.code, "already_submitted");
+  const originalAnswers = wrongAnswersForView(s.data.questions);
+  const first = await submit(l.token, s.data.attemptId, originalAnswers);
+  assert.equal(first.status, 200);
+  assert.equal(first.data.passed, false);
+  assert.equal(first.data.scorePercent, 0);
+
+  // A retry with a different payload must return the first committed result, not re-grade it.
+  const retry = await submit(l.token, s.data.attemptId, answersForView(s.data.questions));
+  assert.equal(retry.status, 200, JSON.stringify(retry.data));
+  assert.equal(retry.data.attemptId, first.data.attemptId);
+  assert.equal(retry.data.scorePercent, first.data.scorePercent);
+  assert.equal(retry.data.passed, first.data.passed);
+
+  const stored = env.DB.raw.prepare("SELECT score_percent, passed, answers_json FROM learning_premium_exam_attempts WHERE id = ?").get(s.data.attemptId);
+  assert.equal(stored.score_percent, first.data.scorePercent);
+  assert.equal(stored.passed, 0);
+  assert.deepEqual(JSON.parse(stored.answers_json), Object.fromEntries(
+    Object.entries(originalAnswers).map(([id, displayed]) => {
+      const order = JSON.parse(env.DB.raw.prepare("SELECT option_orders_json FROM learning_premium_exam_attempts WHERE id = ?").get(s.data.attemptId).option_orders_json)[id];
+      return [id, (displayed as number[]).map((index) => order[index]).sort((a, b) => a - b)];
+    }),
+  ), "a retry must not replace the canonical answers stored by the first submission");
 });
 
 await test("answers must belong to the attempt and point at real options", async () => {
