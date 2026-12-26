@@ -143,6 +143,8 @@ console.log("Learning Premium access and Command Centre");
 await test("key guard: only the premium content and workbook paths are accepted; free and traversal keys are refused", async () => {
   assert.equal(premiumKey("course", COURSE), `learning-premium/content/${COURSE}/course.json`);
   assert.equal(premiumKey("workbook", COURSE), `learning-premium/workbooks/${COURSE}.pdf`);
+  assert.match(premiumKey("workbook", COURSE, "a".repeat(64)), /-[a-f0-9]{64}\.pdf$/);
+  assert.throws(() => premiumKey("workbook", COURSE, "not-a-sha256"));
   assert.match(premiumKey("workbook", COURSE, "a".repeat(64)), new RegExp(`^learning-premium/workbooks/${COURSE}-[a-f0-9]{64}\\.pdf// Boztik Learning Premium: content access, workbook delivery, Command Centre permissions and audit.
 // Real handlers, real migrations on SQLite, in-memory R2. No network, no PayPal.
 //   npm run test:learning-premium-access
@@ -332,6 +334,31 @@ await test("admin content: exam is refused before its course; workbook must be a
   const meta = await admin("GET", `premium/content/${COURSE}`);
   assert.equal(meta.data.published[0].kind, "workbook");
 }, { seed: false });
+
+
+await test("Premium publishing verifies the R2 PUT result before switching the published version", async () => {
+  const original = await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
+  const originalKey = original.r2_key;
+  const originalVersion = original.version;
+  bucket.putResultMode = "wrong-checksum";
+  const replacement = new Uint8Array([...PDF, 0x20]);
+  const response = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: replacement, type: "application/pdf" });
+  assert.equal(response.status, 503);
+  assert.equal(response.data?.code, "content_store_unverified");
+  const stillPublished = await publishedRow(env, COURSE, "workbook");
+  assert.equal(stillPublished?.r2_key, originalKey, "failed R2 verification must not change the published object pointer");
+  assert.equal(stillPublished?.version, originalVersion, "failed R2 verification must not increment the published version");
+  assert.ok(bucket.objects.has(originalKey), "the previous immutable workbook remains stored");
+  assert.ok(!auditRows().some((row) => row.action === "premium_workbook_published"), "failed verification is not audited as a successful publication");
+});
+
+await test("Premium publishing fails closed when R2 omits the native SHA-256 checksum", async () => {
+  bucket.putResultMode = "missing-checksum";
+  const response = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "application/pdf" });
+  assert.equal(response.status, 503);
+  assert.equal(response.data?.code, "content_store_unverified");
+  assert.equal((await publishedRow(env, COURSE, "workbook")), null, "content without verified R2 checksum must not become published");
+});
 
 
 await test("Premium publishing verifies the R2 PUT result before switching the published version", async () => {
