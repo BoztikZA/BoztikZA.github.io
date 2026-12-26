@@ -314,11 +314,11 @@ function init() {
       kpi("Net (gross − refunds − reversals)", money(r.netCents), "Before PayPal fees. Fees are shown separately."),
       kpi("PayPal fees (reported)", money(r.paypalFeesCents), "Only fees PayPal reported for captures."),
       kpi("Paid orders", String(r.paidOrders), "Captured orders, including those later refunded or reversed."),
-      kpi("Needs attention", String(attention.paidNotActive + attention.inReview), `${attention.paidNotActive} paid but not active · ${attention.inReview} in review`, attention.paidNotActive + attention.inReview ? "bad" : ""));
+      kpi("Needs attention", String(attention.paidNotActive + attention.inReview + (attention.partialRefunds || 0)), `${attention.paidNotActive} paid but not active · ${attention.inReview} in review · ${attention.partialRefunds || 0} partial refunds to review`, attention.paidNotActive + attention.inReview + (attention.partialRefunds || 0) ? "bad" : ""));
 
     // Inconsistencies: money and access that disagree. Read these before anything else.
     const incCard = card("Inconsistencies",
-      h("p", { class: "cc-muted", text: "Paid but access not active, and active access with no matching entitlement. Use Re-check with PayPal first; grant or restore only with a justification." }),
+      h("p", { class: "cc-muted", text: "Paid but access not active, active access with no matching entitlement, and partial refunds awaiting a human decision. Partial refunds keep access active unless separately reviewed; use Re-check with PayPal first and document any access change." }),
       inc.paidNotActive.length
         ? table(["Reference", "Course", "Status", "Access", "Error"], inc.paidNotActive.map((x) => h("tr", {}, h("td", { text: x.reference }), h("td", { text: x.course_slug }), h("td", { text: x.status }), h("td", { text: x.activation_status }), h("td", { text: x.activation_error || "" }))))
         : h("p", { text: "No paid-but-inactive purchases." }),

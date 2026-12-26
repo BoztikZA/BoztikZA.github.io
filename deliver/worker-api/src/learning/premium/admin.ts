@@ -43,6 +43,7 @@ async function overview(env: Env) {
   const attention = await env.DB.prepare(
     `SELECT SUM(CASE WHEN status = 'completed' AND activation_status NOT IN ('active','revoked') THEN 1 ELSE 0 END) AS paid_not_active,
             SUM(CASE WHEN status = 'review' THEN 1 ELSE 0 END) AS in_review,
+            SUM(CASE WHEN status = 'partially_refunded' THEN 1 ELSE 0 END) AS partial_refunds,
             SUM(CASE WHEN status IN ('pending','approved') THEN 1 ELSE 0 END) AS open_checkouts
        FROM learning_purchases`,
   ).first<Record<string, number>>();
@@ -55,7 +56,7 @@ async function overview(env: Env) {
       note: "Gross is every captured payment. Refunded is money returned. Reversed is payment taken back by PayPal or the payment provider. Net is gross minus refunds and reversals. PayPal fees are reported separately and are not deducted here.",
     },
     statusCounts: Object.fromEntries((byStatus.results ?? []).map((r) => [r.status, r.n])),
-    attention: { paidNotActive: attention?.paid_not_active ?? 0, inReview: attention?.in_review ?? 0, openCheckouts: attention?.open_checkouts ?? 0 },
+    attention: { paidNotActive: attention?.paid_not_active ?? 0, inReview: attention?.in_review ?? 0, partialRefunds: attention?.partial_refunds ?? 0, openCheckouts: attention?.open_checkouts ?? 0 },
   };
 }
 

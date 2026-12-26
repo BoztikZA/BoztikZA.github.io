@@ -78,7 +78,7 @@ export async function activateFromPurchase(env: Env, p: PurchaseRow, actor: stri
   return "already";
 }
 
-/** Removes access that was granted by this purchase (full refund or reversal). Leaves other entitlements alone. */
+/** Removes access granted by this purchase (full refund or reversal). It deliberately does not revoke earned certificates; certificate validity is managed separately. Other entitlements are untouched. */
 export async function revokeForPurchase(env: Env, p: PurchaseRow, actor: string, reason: string, source: "refund" | "reversal" = "refund"): Promise<boolean> {
   if (!p.learner_id) return false;
   const now = nowSec();
