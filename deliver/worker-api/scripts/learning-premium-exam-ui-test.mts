@@ -153,6 +153,14 @@ async function learnerWithoutProgress(name: string) {
   const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
   return { token: r.data.token as string, ref: r.data.ref as string, id };
 }
+
+async function learnerWithoutEntitlement(name: string) {
+  const testClientIp = "192.0.2." + (++learnerIpSequence);
+  const r = await api("POST", "/api/learning/premium/signup", undefined, { name }, testClientIp);
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
+  return { token: r.data.token as string, ref: r.data.ref as string, id };
+}
 const examUrl = (attempt?: string) => `${WEB_ORIGIN}/learning/premium/exam/?course=${COURSE}${attempt ? `&attempt=${attempt}` : ""}`;
 const dbAnswers = (attemptId: string) => JSON.parse(db.raw.prepare("SELECT answers_json FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId)!.answers_json as string);
 
@@ -756,7 +764,7 @@ await test("workbook download rechecks a learner session that expires after the 
 
 await test("workbook download follows the current session identity, not the identity from a stale page", async () => {
   const owner = await learner("Workbook page owner");
-  const other = await learnerWithoutProgress("Different learner without entitlement");
+  const other = await learnerWithoutEntitlement("Different learner without entitlement");
   const page = await newPage(browser, { ...owner, name: "Workbook page owner" });
   await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
   await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
