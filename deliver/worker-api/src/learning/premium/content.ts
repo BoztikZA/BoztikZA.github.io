@@ -63,7 +63,13 @@ export async function loadCourseWithVersion(env: Env, slug: string): Promise<{ c
   assertPremiumKey(row.r2_key);
   const obj = await env.BUCKET.get(row.r2_key);
   if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
-  return { course: JSON.parse(await obj.text()) as Record<string, any>, sha256: row.sha256 };
+  const bytes = new Uint8Array(await obj.arrayBuffer());
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const actualSha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (actualSha256 !== row.sha256) {
+    throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
+  }
+  return { course: JSON.parse(new TextDecoder().decode(bytes)) as Record<string, any>, sha256: row.sha256 };
 }
 
 export const loadCourse = (env: Env, slug: string) => readJsonObject<Record<string, any>>(env, slug, "course");
