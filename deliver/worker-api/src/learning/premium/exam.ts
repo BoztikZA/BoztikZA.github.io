@@ -179,11 +179,11 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
     if (attempt.exam_sha256 === currentExamSha) {
       const answers = parseDraft(attempt);
       const graded = gradeAttempt(JSON.parse(attempt.question_ids) as string[], byId, answers);
-      await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, now);
+      await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt));
     } else {
       // The original question bank is no longer published, so it cannot be fairly regraded.
       await env.DB.prepare(
-        "UPDATE learning_premium_exam_attempts SET submitted_at = ?, score_percent = 0, passed = 0 WHERE id = ? AND submitted_at IS NULL",
+        "UPDATE learning_premium_exam_attempts SET submitted_at = ?, score_percent = NULL, passed = NULL WHERE id = ? AND submitted_at IS NULL",
       ).bind(now, attempt.id).run();
     }
   }
