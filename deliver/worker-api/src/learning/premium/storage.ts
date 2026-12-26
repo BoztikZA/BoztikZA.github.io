@@ -77,7 +77,7 @@ async function readSupabaseMaster(env: Env, row: PublishedRow, fetcher: Fetcher)
     throw new HttpError(503, "workbook_storage_unavailable", "The workbook is temporarily unavailable. Please try again shortly.");
   }
   const contentLength = response.headers.get("content-length");
-  if (contentLength !== null && (!/^\\d+$/.test(contentLength) || Number(contentLength) !== row.size_bytes)) {
+  if (contentLength !== null && (!/^\d+$/.test(contentLength) || Number(contentLength) !== row.size_bytes)) {
     throw new HttpError(503, "workbook_integrity_failed", "The stored workbook failed its size check. No download was completed.");
   }
   let bytes: Uint8Array;
