@@ -499,7 +499,9 @@ function init() {
     });
 
     const storageInventoryCard = card("Supabase workbook storage",
-      h("p", { class: "cc-muted", text: "Inspect the dedicated private bucket, migrate a published workbook only after verified read-back, or restore the active pointer to its retained R2 copy. Every operation requires an audit reason. Inventory is read-only." }),
+      h("p", { class: "cc-muted", text: "Check the dedicated private bucket configuration before any migration. Workbook migration and rollback remain separate, audited actions; inventory is read-only." }),
+      h("div", { class: "lm-toolbar" }, readinessButton),
+      readinessOutput,
       inventoryReason,
       h("div", { class: "lm-toolbar" }, inventoryButton),
       inventoryOutput);
