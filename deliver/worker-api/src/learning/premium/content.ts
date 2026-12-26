@@ -20,6 +20,15 @@ export function assertPremiumKey(key: string): void {
   if (!KEY_RE.test(key) || key.includes("..")) throw new Error("unsafe premium object key");
 }
 
+/** Ensure a published row points to the object belonging to its own course and content kind. */
+export function assertPremiumKeyMatches(kind: ContentKind, slug: string, key: string): void {
+  assertPremiumKey(key);
+  let expected: string;
+  try { expected = premiumKey(kind, slug); }
+  catch { throw new Error("invalid premium content identity"); }
+  if (key !== expected) throw new Error("premium object key does not match published course content");
+}
+
 export interface PublishedRow { course_slug: string; kind: ContentKind; r2_key: string; sha256: string; size_bytes: number; version: number; published_at: number }
 
 export async function publishedRow(env: Env, slug: string, kind: ContentKind): Promise<PublishedRow | null> {
@@ -62,7 +71,7 @@ export async function putPremiumObject(env: Env, slug: string, kind: ContentKind
 async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"): Promise<T> {
   const row = await publishedRow(env, slug, kind);
   if (!row) throw new HttpError(503, "content_not_published", "This Premium course is not available yet.");
-  assertPremiumKey(row.r2_key);
+  assertPremiumKeyMatches(kind, slug, row.r2_key);
   const obj = await env.BUCKET.get(row.r2_key);
   if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
   return JSON.parse(await obj.text()) as T;
@@ -72,7 +81,7 @@ async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"
 export async function loadCourseWithVersion(env: Env, slug: string): Promise<{ course: Record<string, any>; sha256: string }> {
   const row = await publishedRow(env, slug, "course");
   if (!row) throw new HttpError(503, "content_not_published", "This Premium course is not available yet.");
-  assertPremiumKey(row.r2_key);
+  assertPremiumKeyMatches("course", slug, row.r2_key);
   const obj = await env.BUCKET.get(row.r2_key);
   if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
   const bytes = new Uint8Array(await obj.arrayBuffer());

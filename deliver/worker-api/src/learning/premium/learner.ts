@@ -6,7 +6,7 @@ import { throttleCount, nowSec, type Learner } from "../core";
 import { PREMIUM_COURSES, getPremiumCourse } from "./catalogue";
 import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from "./purchases";
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
-import { assertPremiumKey, lessonView, loadCourseWithVersion, outlineView, publishedCourseSlugs, publishedRow } from "./content";
+import { assertPremiumKeyMatches, lessonView, loadCourseWithVersion, outlineView, publishedCourseSlugs, publishedRow } from "./content";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, premiumLessonProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
 import { claimPremiumCertificate, listPremiumCertificates } from "./certificates";
@@ -136,7 +136,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     await throttleCount(env, `premium-workbook-ip:${ip}`, 60, 60 * 60);
     const row = await publishedRow(env, slug, "workbook");
     if (!row) throw new HttpError(503, "workbook_not_published", "The workbook for this course is not available yet.");
-    assertPremiumKey(row.r2_key);
+    assertPremiumKeyMatches("workbook", slug, row.r2_key);
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "workbook_missing", "The workbook is temporarily unavailable.");
     await env.DB.prepare("INSERT INTO learning_workbook_downloads (at, learner_id, course_slug, bytes, sha256) VALUES (?, ?, ?, ?, ?)")
