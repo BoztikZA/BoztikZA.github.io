@@ -259,8 +259,8 @@ async function enforceRetakePolicy(env: Env, learnerId: string, slug: string, ex
     throw new HttpError(409, "exam_already_passed", "You have already passed this exam version. Your result is final, and no further attempts are available unless the exam is updated.");
   }
   const recent = await env.DB.prepare(
-    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ?",
-  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60).first<{ total: number }>();
+    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ? AND started_at <= ?",
+  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60, now).first<{ total: number }>();
   if ((recent?.total ?? 0) >= 3) {
     throw new HttpError(429, "exam_attempt_limit", "You have used the three available exam attempts in the last 24 hours. Please try again when the 24-hour window has passed.");
   }
@@ -305,8 +305,8 @@ async function shouldReleaseAnswerReview(env: Env, learnerId: string, slug: stri
   if (existing) return true;
 
   const recent = await env.DB.prepare(
-    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ?",
-  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60).first<{ total: number }>();
+    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ? AND started_at <= ?",
+  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60, now).first<{ total: number }>();
 
   if ((recent?.total ?? 0) < 3) return false;
 
