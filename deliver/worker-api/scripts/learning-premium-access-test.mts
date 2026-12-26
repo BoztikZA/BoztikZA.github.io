@@ -15,12 +15,12 @@ const now = Math.floor(Date.now() / 1000);
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, ...new TextEncoder().encode("1.7 fixture workbook body")]);
 
 class FakeR2 {
-  objects = new Map<string, { bytes: Uint8Array; contentType?: string; customMetadata?: Record<string, string>; checksums?: { sha256?: ArrayBuffer } }>();
+  objects = new Map<string, { bytes: Uint8Array; contentType?: string; customMetadata?: Record<string, string>; checksums?: { sha256?: ArrayBuffer }; uploaded: Date }>();
   getCalls = 0;
   putResultMode: "normal" | "missing-checksum" | "wrong-checksum" | "wrong-size" | "wrong-key" = "normal";
   async put(key: string, value: Uint8Array, opts?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string>; sha256?: ArrayBuffer | string }) {
     const sha256 = typeof opts?.sha256 === "string" ? Uint8Array.from(opts.sha256.match(/.{2}/g) ?? [], (v) => parseInt(v, 16)).buffer : opts?.sha256?.slice(0);
-    const object = { bytes: value, contentType: opts?.httpMetadata?.contentType, customMetadata: opts?.customMetadata, checksums: sha256 ? { sha256 } : undefined };
+    const object = { bytes: value, contentType: opts?.httpMetadata?.contentType, customMetadata: opts?.customMetadata, checksums: sha256 ? { sha256 } : undefined, uploaded: new Date() };
     this.objects.set(key, object);
     const wrongSha = new Uint8Array(32).buffer;
     return {
@@ -39,7 +39,7 @@ class FakeR2 {
   async head(key: string) { const o = this.objects.get(key); return o ? { size: o.bytes.byteLength } : null; }
   async list(opts: { prefix?: string }) {
     const objects = [...this.objects.entries()].filter(([k]) => !opts.prefix || k.startsWith(opts.prefix))
-      .map(([key, o]) => ({ key, size: o.bytes.byteLength, uploaded: new Date() }));
+      .map(([key, o]) => ({ key, size: o.bytes.byteLength, uploaded: o.uploaded }));
     return { objects, truncated: false };
   }
 }
@@ -189,6 +189,25 @@ await test("admin content: exam is refused before its course; workbook must be a
   assert.equal(meta.data.published[0].kind, "workbook");
 }, { seed: false });
 
+
+await test("Premium orphan inventory is read-only, excludes published objects and requires a safe grace period", async () => {
+  await seedContent();
+  const orphanKey = premiumKey("workbook", COURSE, "a".repeat(64));
+  await bucket.put(orphanKey, PDF);
+  bucket.objects.get(orphanKey)!.uploaded = new Date(Date.now() - 10 * 86400 * 1000);
+  const publishedKeys = env.DB.raw.prepare("SELECT r2_key FROM learning_premium_content").all().map((row: any) => row.r2_key);
+  const response = await admin("GET", "premium/content/orphans?graceDays=7&limit=10");
+  assert.equal(response.status, 200);
+  assert.equal(response.data.inventory.complete, true);
+  assert.equal(response.data.inventory.deletionPerformed, false);
+  assert.ok(response.data.inventory.candidates.some((item: any) => item.key === orphanKey), "aged unreferenced immutable object is reported");
+  for (const key of publishedKeys) {
+    assert.ok(!response.data.inventory.candidates.some((item: any) => item.key === key), "published objects are never reported as orphan candidates");
+  }
+  assert.ok(bucket.objects.has(orphanKey), "inventory does not delete candidate objects");
+  assert.equal((await admin("GET", "premium/content/orphans?graceDays=6")).status, 400, "too-short grace periods are rejected");
+  assert.equal((await call("GET", "/api/admin/learning/premium/content/orphans", { token: null })).status, 401, "inventory requires an admin session");
+}, { seed: false });
 
 await test("Premium publishing verifies the R2 PUT result before switching the published version", async () => {
   const original = await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");

@@ -57,6 +57,48 @@ export async function publishedCourseSlugs(env: Env): Promise<Set<string>> {
   return new Set((rows.results ?? []).map((row) => row.course_slug));
 }
 
+/**
+ * Read-only inventory of aged Premium R2 objects that are not referenced by the publication table.
+ * This deliberately does not delete: R2 and D1 cannot provide a cross-service atomic delete/publish transaction.
+ */
+export async function inventoryPremiumOrphans(env: Env, graceDays: number, resultLimit: number) {
+  const published = await env.DB.prepare("SELECT r2_key FROM learning_premium_content").all<{ r2_key: string }>();
+  const publishedKeys = new Set((published.results ?? []).map((row) => row.r2_key));
+  const cutoff = nowSec() - graceDays * 86400;
+  const candidates: Array<{ key: string; sizeBytes: number; uploadedAt: number; ageDays: number }> = [];
+  let scannedObjects = 0;
+  let cursor: string | undefined;
+  let pages = 0;
+  let candidateCount = 0;
+  do {
+    const page = await env.BUCKET.list({ prefix: PREMIUM_R2_PREFIX, limit: 1000, ...(cursor ? { cursor } : {}) });
+    pages += 1;
+    for (const object of page.objects) {
+      scannedObjects += 1;
+      try { assertPremiumKey(object.key); } catch { continue; }
+      const uploadedAt = Math.floor(object.uploaded.getTime() / 1000);
+      if (publishedKeys.has(object.key) || uploadedAt > cutoff) continue;
+      candidateCount += 1;
+      if (candidates.length < resultLimit) {
+        candidates.push({
+          key: object.key,
+          sizeBytes: object.size,
+          uploadedAt,
+          ageDays: Math.floor((nowSec() - uploadedAt) / 86400),
+        });
+      }
+    }
+    if (page.truncated && !page.cursor) {
+      throw new HttpError(503, "orphan_scan_incomplete", "The Premium storage inventory could not be completed safely. No objects were changed.");
+    }
+    cursor = page.truncated ? page.cursor : undefined;
+    if (page.truncated && pages >= 100) {
+      throw new HttpError(503, "orphan_scan_limit", "The Premium storage inventory exceeded its safe scan limit. No objects were changed.");
+    }
+  } while (cursor);
+  return { graceDays, scannedObjects, candidateCount, candidates, complete: true, deletionPerformed: false, generatedAt: nowSec() };
+}
+
 export async function putPremiumObject(env: Env, slug: string, kind: ContentKind, bytes: Uint8Array, contentType: string, actor: string): Promise<PublishedRow> {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const sha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");

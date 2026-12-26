@@ -9,7 +9,7 @@ import { PREMIUM_COURSES, PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCours
 import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES, MAX_WORKBOOK_BYTES } from "./content-schema";
-import { loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
+import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
 export function premiumActor(admin: string): string {
@@ -216,6 +216,17 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
     requireJson(request);
     const body = await readJson(request, 4096);
     return json({ ok: true, ...(await grantOrRevoke(env, actor, b, body)) });
+  }
+  if (a === "content" && b === "orphans" && !c && method === "GET") {
+    const graceRaw = Number(url.searchParams.get("graceDays") ?? "7");
+    const limitRaw = Number(url.searchParams.get("limit") ?? "50");
+    if (!Number.isInteger(graceRaw) || graceRaw < 7 || graceRaw > 90) {
+      throw new HttpError(400, "invalid_grace_period", "Choose a grace period from 7 to 90 days.");
+    }
+    if (!Number.isInteger(limitRaw) || limitRaw < 1 || limitRaw > 100) {
+      throw new HttpError(400, "invalid_result_limit", "Choose a result limit from 1 to 100.");
+    }
+    return json({ ok: true, inventory: await inventoryPremiumOrphans(env, graceRaw, limitRaw) });
   }
   if (a === "content" && b && c && method === "POST") {
     const row = await publishContent(env, actor, b, c, request);
