@@ -42,7 +42,7 @@ const EXAM = { passMark: 70, questionsPerAttempt: 6, questions: QUESTIONS };
 // These tests focus on the exam UI, so each learner is seeded as having completed this lesson.
 const COURSE_FIXTURE = {
   title: "Premium exam UI fixture",
-  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [] }] }],
+  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [{ type: "check", id: "fixture-check", kind: "single", prompt: "Which option demonstrates a properly labelled answer group?", options: ["A labelled group", "An unlabelled list"], passed: false }] }] }],
 };
 const answerFor = (prompt: string) => QUESTIONS.find((q) => q.prompt === prompt)!;
 
@@ -185,10 +185,26 @@ await test("Premium lesson completion status is announced to assistive technolog
   const page = await newPage(browser, { ...l, name: "Accessible lesson completion" });
   await page.goto(`${WEB_ORIGIN}/learning/premium/learn/?course=${COURSE}&lesson=m01-l01`);
   await page.waitForSelector("text=Lesson completed");
-  const feedback = page.locator("#app [role='status'][aria-live='polite']");
+  const feedback = page.locator("#app .lh-muted[role='status'][aria-live='polite']");
   assert.equal(await feedback.count(), 1, "lesson feedback has one polite live region");
   assert.equal(await feedback.getAttribute("aria-atomic"), "true");
   assert.match((await feedback.textContent()) || "", /lesson completed/i);
+  await page.close();
+});
+
+await test("Premium knowledge checks expose answer choices as a labelled group", async () => {
+  const l = await learner("Accessible knowledge check");
+  const page = await newPage(browser, { ...l, name: "Accessible knowledge check" });
+  await page.goto(`${WEB_ORIGIN}/learning/premium/learn/?course=${COURSE}&lesson=m01-l01`);
+  await page.waitForSelector("fieldset legend");
+  const group = page.locator("#app fieldset");
+  assert.equal(await group.count(), 1);
+  assert.equal((await group.locator("legend").textContent())?.trim(), "Which option demonstrates a properly labelled answer group?");
+  assert.equal(await group.locator("input[type='radio']").count(), 2);
+  assert.equal(await group.locator("input[type='radio']").first().getAttribute("name"), await group.locator("input[type='radio']").nth(1).getAttribute("name"));
+  const feedback = page.locator(".lh-check-q [role='status']");
+  assert.equal(await feedback.getAttribute("aria-live"), "polite");
+  assert.equal(await feedback.getAttribute("aria-atomic"), "true");
   await page.close();
 });
 
