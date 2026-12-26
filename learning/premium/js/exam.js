@@ -543,9 +543,13 @@ async function submitAttempt({ auto = false } = {}) {
 
 function setSubmitBusy(busy) {
   const btn = S.ui.submitBtn;
-  if (!btn) return;
-  btn.disabled = busy;
-  btn.textContent = busy ? "Submitting…" : "Review and submit";
+  if (btn) {
+    btn.disabled = busy;
+    btn.textContent = busy ? "Submitting…" : "Review and submit";
+  }
+  S.ui.card?.querySelectorAll("input").forEach((input) => {
+    input.disabled = busy || !!S.draftConflict;
+  });
 }
 
 function showNotice(text) {
