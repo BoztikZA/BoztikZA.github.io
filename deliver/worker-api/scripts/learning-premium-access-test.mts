@@ -191,6 +191,7 @@ await test("admin content: exam is refused before its course; workbook must be a
 
 
 await test("Premium orphan inventory is read-only, excludes published objects and requires a safe grace period", async () => {
+  await seedContent();
   const orphanKey = premiumKey("workbook", COURSE, "a".repeat(64));
   await bucket.put(orphanKey, PDF);
   bucket.objects.get(orphanKey)!.uploaded = new Date(Date.now() - 10 * 86400 * 1000);
