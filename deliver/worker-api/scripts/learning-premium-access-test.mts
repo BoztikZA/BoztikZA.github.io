@@ -697,8 +697,19 @@ await test("Supabase workbook migration verifies a fresh read-back before switch
   const row = (await publishedRow(env, COURSE, "workbook"))!;
   const objects = new Map<string, Uint8Array>();
   let reads = 0;
+  let bucketChecks = 0;
   const fakeFetch: typeof fetch = async (_input, init) => {
     const url = String(_input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      bucketChecks++;
+      return new Response(JSON.stringify({
+        id: "premium-workbooks",
+        name: "premium-workbooks",
+        public: false,
+        file_size_limit: 10 * 1024 * 1024,
+        allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
     const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
     if (init?.method === "POST") {
       objects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
@@ -714,6 +725,7 @@ await test("Supabase workbook migration verifies a fresh read-back before switch
   assert.equal(result.provider, "supabase");
   assert.equal(result.alreadyMigrated, false);
   assert.equal(reads, 1, "migration performs a separate authenticated read-back");
+  assert.ok(bucketChecks >= 2, "bucket privacy and restrictions are checked before upload and again before read-back");
   const current = (await publishedRow(env, COURSE, "workbook"))!;
   assert.equal(current.storage_provider, "supabase", "D1 switches only after read-back succeeds");
   assert.ok(bucket.objects.has(row.r2_key), "the original R2 object remains for rollback");
@@ -739,6 +751,13 @@ await test("Supabase read-back corruption fails closed and leaves R2 as the acti
   await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
   const row = (await publishedRow(env, COURSE, "workbook"))!;
   const fakeFetch: typeof fetch = async (_input, init) => {
+    const url = String(_input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
     if (init?.method === "POST") return new Response(null, { status: 200 });
     return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
   };
@@ -748,6 +767,30 @@ await test("Supabase read-back corruption fails closed and leaves R2 as the acti
   const current = (await publishedRow(env, COURSE, "workbook"))!;
   assert.equal(current.storage_provider ?? "r2", "r2", "a failed checksum must never advance the provider pointer");
   assert.ok(bucket.objects.has(row.r2_key), "R2 remains untouched after failed verification");
+});
+
+await test("Supabase refuses a public or incorrectly restricted Premium bucket before upload", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Unsafe bucket fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  let uploads = 0;
+  const publicBucketFetch: typeof fetch = async (_input, init) => {
+    const url = String(_input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: true,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (init?.method === "POST") uploads++;
+    return new Response(null, { status: 200 });
+  };
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  await assert.rejects(() => migratePublishedWorkbookToSupabase(env, row, publicBucketFetch), /private|10 MiB|PDF/i);
+  assert.equal(uploads, 0, "a public bucket is rejected before any workbook bytes are uploaded");
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider ?? "r2", "r2");
 });
 
 await test("Supabase migration refuses missing credentials and unsafe project URLs without touching D1", async () => {
