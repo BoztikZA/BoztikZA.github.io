@@ -8,7 +8,7 @@ import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
 import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, publishedRow } from "../src/learning/premium/content.ts";
-import { getPublishedWorkbookBytes, migratePublishedWorkbookToSupabase } from "../src/learning/premium/storage.ts";
+import { getPublishedWorkbookBytes, migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "../src/learning/premium/storage.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -720,6 +720,11 @@ await test("Supabase workbook migration verifies a fresh read-back before switch
   assert.deepEqual([...await getPublishedWorkbookBytes(env, current, fakeFetch)], [...bytes]);
   const retry = await migratePublishedWorkbookToSupabase(env, current, fakeFetch);
   assert.equal(retry.alreadyMigrated, true, "retries verify and safely recognise an already-migrated object");
+  const rollback = await restorePublishedWorkbookToR2(env, current);
+  assert.equal(rollback.provider, "r2");
+  assert.equal(rollback.alreadyOnR2, false);
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider, "r2");
+  assert.ok(objects.has(row.r2_key), "rollback leaves the Supabase copy intact");
 });
 
 await test("Supabase read-back corruption fails closed and leaves R2 as the active provider", async () => {
@@ -780,6 +785,11 @@ await test("admin migration endpoint requires the admin session and records a re
     assert.equal(result.data.migration.provider, "supabase");
     assert.equal(result.data.migration.r2RollbackCopyRetained, true);
     assert.ok(auditRows().some((r) => r.action === "premium_workbook_migrated"), "successful migration is audited");
+    const rollback = await admin("POST", `premium/content/${COURSE}/restore-r2`, { reason: "Restore verified R2 copy during rollback test" });
+    assert.equal(rollback.status, 200, JSON.stringify(rollback.data));
+    assert.equal(rollback.data.rollback.provider, "r2");
+    assert.equal(rollback.data.rollback.supabaseCopyRetained, true);
+    assert.ok(auditRows().some((r) => r.action === "premium_workbook_restored_r2"), "rollback is audited");
   } finally {
     globalThis.fetch = originalFetch;
   }
