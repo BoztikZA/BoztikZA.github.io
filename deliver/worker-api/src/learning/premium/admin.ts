@@ -34,6 +34,7 @@ async function overview(env: Env) {
   const rev = await env.DB.prepare(
     `SELECT COALESCE(SUM(CASE WHEN status IN ('completed','refunded','partially_refunded') THEN amount_cents END), 0) AS gross_cents,
             COALESCE(SUM(refunded_cents), 0) AS refunded_cents,
+            COALESCE(SUM(reversed_cents), 0) AS reversed_cents,
             COALESCE(SUM(paypal_fee_cents), 0) AS fee_cents,
             COUNT(CASE WHEN status IN ('completed','refunded','partially_refunded') THEN 1 END) AS paid_count
        FROM learning_purchases`,
@@ -45,13 +46,13 @@ async function overview(env: Env) {
             SUM(CASE WHEN status IN ('pending','approved') THEN 1 ELSE 0 END) AS open_checkouts
        FROM learning_purchases`,
   ).first<Record<string, number>>();
-  const gross = rev?.gross_cents ?? 0, refunded = rev?.refunded_cents ?? 0;
+  const gross = rev?.gross_cents ?? 0, refunded = rev?.refunded_cents ?? 0, reversed = rev?.reversed_cents ?? 0;
   return {
     config: { enabled: premiumConfig(env).enabled, missing: premiumConfig(env).missing, priceCents: PREMIUM_PRICE_CENTS, currency: PREMIUM_CURRENCY },
     revenue: {
-      grossCents: gross, refundedCents: refunded, netCents: gross - refunded, paypalFeesCents: rev?.fee_cents ?? 0,
+      grossCents: gross, refundedCents: refunded, reversedCents: reversed, netCents: gross - refunded - reversed, paypalFeesCents: rev?.fee_cents ?? 0,
       paidOrders: rev?.paid_count ?? 0,
-      note: "Gross is every captured payment. Refunded is money returned. Net is gross minus refunded. PayPal fees are reported separately and are not deducted here.",
+      note: "Gross is every captured payment. Refunded is money returned. Reversed is payment taken back by PayPal or the payment provider. Net is gross minus refunds and reversals. PayPal fees are reported separately and are not deducted here.",
     },
     statusCounts: Object.fromEntries((byStatus.results ?? []).map((r) => [r.status, r.n])),
     attention: { paidNotActive: attention?.paid_not_active ?? 0, inReview: attention?.in_review ?? 0, openCheckouts: attention?.open_checkouts ?? 0 },
@@ -75,8 +76,8 @@ async function purchaseList(env: Env, url: URL) {
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
   const status = url.searchParams.get("status") ?? "";
   const rows = await env.DB.prepare(
-    `SELECT p.reference, p.course_slug, p.status, p.activation_status, p.note, p.amount_cents, p.currency, p.refunded_cents,
-            p.paypal_order_id, p.created_at, p.completed_at, p.activated_at, p.refunded_at, p.activation_error,
+    `SELECT p.reference, p.course_slug, p.status, p.activation_status, p.note, p.amount_cents, p.currency, p.refunded_cents, p.reversed_cents,
+            p.paypal_order_id, p.created_at, p.completed_at, p.activated_at, p.refunded_at, p.reversed_at, p.activation_error,
             l.public_ref AS learner_ref
        FROM learning_purchases p LEFT JOIN learning_learners l ON l.id = p.learner_id
       WHERE (?1 = '' OR p.reference = ?1 OR p.paypal_order_id = ?1 OR l.public_ref = ?1)
@@ -97,9 +98,9 @@ async function purchaseDetail(env: Env, ref: string) {
   // Deliberately omits the payer's details and the raw PayPal payload: neither is stored.
   return {
     purchase: { reference: p.reference, courseSlug: p.course_slug, status: p.status, activationStatus: p.activation_status, note: p.note,
-      amountCents: p.amount_cents, currency: p.currency, refundedCents: p.refunded_cents, paypalOrderId: p.paypal_order_id,
+      amountCents: p.amount_cents, currency: p.currency, refundedCents: p.refunded_cents, reversedCents: p.reversed_cents, paypalOrderId: p.paypal_order_id,
       paypalCaptureId: p.paypal_capture_id, paypalFeeCents: p.paypal_fee_cents, paypalEnv: p.paypal_env, activationError: p.activation_error,
-      createdAt: p.created_at, completedAt: p.completed_at, activatedAt: p.activated_at, refundedAt: p.refunded_at, lastCheckedAt: p.last_checked_at },
+      createdAt: p.created_at, completedAt: p.completed_at, activatedAt: p.activated_at, refundedAt: p.refunded_at, reversedAt: p.reversed_at, lastCheckedAt: p.last_checked_at },
     learnerRef: learner?.public_ref ?? null,
     events: events.results ?? [],
   };
