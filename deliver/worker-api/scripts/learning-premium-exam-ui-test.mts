@@ -561,6 +561,36 @@ await test("a network drop keeps answers on screen, shows a warning, and saves o
   await page.close();
 });
 
+await test("a failed attempt gives diagnostic module feedback without implying per-module pass thresholds or revealing locked answers", async () => {
+  const l = await learner("Diagnostic module feedback");
+  const page = await newPage(browser, { ...l, name: "Diagnostic module feedback" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+  await waitSaved(page);
+  await page.click("#ex-submit");
+  await page.waitForSelector("text=Submit your exam?");
+  await page.click("text=Submit now");
+  await page.waitForSelector(".ex-score-num");
+  assert.equal(await page.textContent(".ex-score-num"), "0%");
+  assert.equal(await page.textContent(".ex-score-label"), "Not passed yet");
+  assert.equal(await page.locator(".lh-modbar").count(), 2, "both module breakdowns remain available");
+  assert.equal(await page.locator(".lh-modbar.weak").count(), 0,
+    "a module below the overall pass mark is not presented as an independent module failure");
+  assert.match((await page.locator("#app").innerText()) || "",
+    /module scores are diagnostic feedback.*pass mark applies to your overall exam score.*do not have separate pass thresholds/i);
+  assert.equal(await page.locator("text=Detailed answer review is not available yet").count(), 1,
+    "correct answers stay withheld while review is locked");
+  const html = await page.content();
+  assert.equal(QUESTIONS.some((q) => html.includes(q.explain)), false,
+    "no explanation is exposed in the locked review state");
+  const stored = db.raw.prepare("SELECT score_percent, passed FROM learning_premium_exam_attempts WHERE id = ?").get(attempt) as any;
+  assert.equal(stored.score_percent, 0);
+  assert.equal(stored.passed, 0);
+  await page.close();
+});
+
 await test("a full attempt is submitted once, scored, explained, and still shows the same result after a reload", async () => {
   const l = await learner("Full");
   const page = await newPage(browser, { ...l, name: "Full" });

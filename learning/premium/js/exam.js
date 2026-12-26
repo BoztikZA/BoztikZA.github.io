@@ -649,7 +649,7 @@ function renderResults(r) {
   const answerReviewAvailable = r.answerReviewAvailable !== false;
   const moduleRows = Object.entries(r.byModule || {}).map(([m, v]) => {
     const pct = v.total ? Math.round((100 * v.correct) / v.total) : 0;
-    return h("div", { class: `lh-modbar${pct < r.passMark ? " weak" : ""}` },
+    return h("div", { class: "lh-modbar" },
       h("span", { class: "t", text: `Module ${Number(m.slice(1))}` }),
       h("b", { text: `${v.correct}/${v.total}` }),
       h("div", { class: "lh-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuetext": `${v.correct} of ${v.total} correct (${pct}%)`, "aria-label": `Module ${Number(m.slice(1))} score` }, h("span", { style: `width:${pct}%` })));
@@ -682,7 +682,10 @@ function renderResults(r) {
         h("a", { class: "lh-btn", href: `/learning/premium/course/?course=${encodeURIComponent(slug || "")}`, text: "Back to the course" }),
         h("a", { class: "lh-btn", href: examBase, text: "Exam overview and new attempt" }))),
     premiumCertificatePanel(r),
-    moduleRows.length ? h("section", { class: "lh-panel", style: "margin-top:16px" }, h("h2", { text: "By module" }), h("div", { class: "lh-modbars", style: "margin-top:12px" }, moduleRows)) : null,
+    moduleRows.length ? h("section", { class: "lh-panel", style: "margin-top:16px" },
+      h("h2", { text: "By module" }),
+      h("p", { class: "lh-muted", text: "These module scores are diagnostic feedback to guide your revision. The pass mark applies to your overall exam score; individual modules do not have separate pass thresholds." }),
+      h("div", { class: "lh-modbars", style: "margin-top:12px" }, moduleRows)) : null,
     resultsAvailable && answerReviewAvailable ? h("section", { style: "margin-top:24px" }, h("h2", { text: "Review your answers" }), h("p", { class: "lh-muted", text: "Detailed correct answers and explanations are available for this attempt." }), ...review)
       : resultsAvailable ? h("section", { class: "lh-panel", style: "margin-top:24px" }, h("h2", { text: "Detailed answer review is not available yet" }), h("p", { class: "lh-muted", text: "To protect exam integrity, correct options and explanations are released after you pass or use all three available attempts within the rolling 24-hour window. Your score and module-level feedback are available above." })) : null);
   document.title = `Final exam result — ${S.courseTitle}`;
