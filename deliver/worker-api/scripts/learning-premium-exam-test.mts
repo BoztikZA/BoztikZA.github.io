@@ -178,6 +178,9 @@ await test("a perfect attempt scores 100, passes, and returns explanations only 
   assert.equal(r.data.passed, true);
   assert.equal(r.data.correctCount, 4);
   assert.ok(r.data.results.every((x: any) => x.correct && typeof x.explain === "string" && x.explain.length > 20));
+  const repeat = await startExam(l.token);
+  assert.equal(repeat.status, 409, "a passed learner cannot start another attempt for the same exam version");
+  assert.equal(repeat.data.code, "exam_already_passed");
 });
 
 await test("scoring: 3 of 4 passes at 70, 2 of 4 fails, and a partial multi-answer is wrong", async () => {
