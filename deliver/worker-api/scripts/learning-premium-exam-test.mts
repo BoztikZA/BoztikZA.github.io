@@ -75,7 +75,7 @@ const startExam = async (token: string) => {
   return call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token });
 };
 const submit = (token: string, attemptId: string, answers: unknown) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, { token, body: { answers } });
-const correctAnswers = () => Object.fromEntries(QUESTIONS.map((q) => [q.id, q.correct]));
+const answersForView = (viewQuestions: any[]) => Object.fromEntries(viewQuestions.map((view) => { const original = QUESTIONS.find((q) => q.id === view.id)!; return [view.id, original.correct.map((index) => view.options.indexOf(original.options[index]!)).filter((index) => index >= 0)]; }));
 const getAttempt = (token: string, attemptId: string) => call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
 
 let passed = 0;
@@ -156,7 +156,7 @@ await test("a perfect attempt scores 100, passes, and returns explanations only 
   const l = await signup("Perfect");
   await grant(l.ref);
   const started = await startExam(l.token);
-  const answers = Object.fromEntries(started.data.questions.map((q: any) => [q.id, correctAnswers()[q.id]]));
+  const answers = answersForView(started.data.questions);
   const r = await submit(l.token, started.data.attemptId, answers);
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal(r.data.scorePercent, 100);
@@ -170,9 +170,14 @@ await test("scoring: 3 of 4 passes at 70, 2 of 4 fails, and a partial multi-answ
   await grant(l.ref);
   const s1 = await startExam(l.token);
   const ids = s1.data.questions.map((q: any) => q.id) as string[];
-  const correct = correctAnswers();
-  const wrongFor = (id: string) => (id === "q1" ? [0] : correct[id]!.length > 1 ? [0] : [(correct[id]![0]! + 1) % QUESTIONS.find((q) => q.id === id)!.options.length]);
-  const threeRight = Object.fromEntries(ids.map((id, i) => [id, i === 0 ? wrongFor(id) : correct[id]]));
+  const correct = answersForView(s1.data.questions);
+  const wrongFor = (id: string, views: any[], correctMap: Record<string, number[]>) => {
+    const view = views.find((q) => q.id === id)!;
+    const correctIndexes = new Set(correctMap[id] ?? []);
+    const wrong = view.options.findIndex((_: string, i: number) => !correctIndexes.has(i));
+    return wrong >= 0 ? [wrong] : [];
+  };
+  const threeRight = Object.fromEntries(ids.map((id, i) => [id, i === 0 ? wrongFor(id, s1.data.questions, correct) : correct[id]]));
   const r1 = await submit(l.token, s1.data.attemptId, threeRight);
   assert.equal(r1.data.scorePercent, 75);
   assert.equal(r1.data.passed, true);
@@ -180,7 +185,8 @@ await test("scoring: 3 of 4 passes at 70, 2 of 4 fails, and a partial multi-answ
   const l2 = await signup("Failer");
   await grant(l2.ref);
   const s2 = await startExam(l2.token);
-  const twoRight = Object.fromEntries(s2.data.questions.map((q: any, i: number) => [q.id, i < 2 ? correct[q.id] : wrongFor(q.id)]));
+  const correct2 = answersForView(s2.data.questions);
+  const twoRight = Object.fromEntries(s2.data.questions.map((q: any, i: number) => [q.id, i < 2 ? correct2[q.id] : wrongFor(q.id, s2.data.questions, correct2)]));
   const r2 = await submit(l2.token, s2.data.attemptId, twoRight);
   assert.equal(r2.data.scorePercent, 50);
   assert.equal(r2.data.passed, false);
@@ -193,7 +199,7 @@ await test("an attempt can be marked only once; a second submission is refused",
   const l = await signup("Once");
   await grant(l.ref);
   const s = await startExam(l.token);
-  const answers = Object.fromEntries(s.data.questions.map((q: any) => [q.id, correctAnswers()[q.id]]));
+  const answers = answersForView(s.data.questions);
   assert.equal((await submit(l.token, s.data.attemptId, answers)).status, 200);
   const again = await submit(l.token, s.data.attemptId, answers);
   assert.equal(again.status, 409);
@@ -271,7 +277,7 @@ await test("deleting the account removes exam attempts", async () => {
 
 const saveDraft = (token: string, attemptId: string, answers: unknown) => call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers } });
 const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(expiresAt, attemptId);
-const pickedAnswers = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, correctAnswers()[id] ?? []]));
+const pickedAnswers = (viewQuestions: any[]) => answersForView(viewQuestions);
 
 await test("draft answers are saved, a reload resumes the same attempt, and open attempts never show answers", async () => {
   const l = await signup("Drafter");
@@ -285,7 +291,14 @@ await test("draft answers are saved, a reload resumes the same attempt, and open
   const open = await getAttempt(l.token, s.data.attemptId);
   assert.equal(open.status, 200);
   assert.equal(open.data.status, "open");
+  assert.deepEqual(open.data.questions, s.data.questions, "resume must preserve the same randomized option order");
   assert.deepEqual(open.data.savedAnswers, { [ids[0]!]: [0] });
+  const storedOrders = JSON.parse(env.DB.raw.prepare("SELECT option_orders_json FROM learning_premium_exam_attempts WHERE id = ?").get(s.data.attemptId).option_orders_json as string);
+  for (const q of s.data.questions) {
+    const order = storedOrders[q.id];
+    assert.equal(order.length, q.options.length);
+    assert.deepEqual([...order].sort((a: number, b: number) => a - b), q.options.map((_: string, i: number) => i), "stored order must be a complete permutation");
+  }
   const raw = JSON.stringify(open.data);
   assert.ok(!raw.includes('"explain"') && !raw.includes('"correct"') && !raw.includes('"correctIndexes"'), "open attempt must not expose answers or explanations");
   const again = await startExam(l.token);
@@ -306,7 +319,7 @@ await test("draft saves reject invalid answers, other learners, and marked attem
   assert.equal((await saveDraft(owner.token, s.data.attemptId, { notInAttempt: [0] })).data.code, "unknown_question");
   assert.equal((await saveDraft(other.token, s.data.attemptId, {})).status, 404);
   assert.equal((await getAttempt(other.token, s.data.attemptId)).status, 404);
-  assert.equal((await submit(owner.token, s.data.attemptId, pickedAnswers(ids))).status, 200);
+  assert.equal((await submit(owner.token, s.data.attemptId, pickedAnswers(s.data.questions))).status, 200);
   const late = await saveDraft(owner.token, s.data.attemptId, { [ids[0]!]: [0] });
   assert.equal(late.status, 409);
   assert.equal(late.data.code, "already_submitted");
@@ -318,7 +331,7 @@ await test("a submitted attempt returns the same results on reload and cannot be
   await grant(l.ref);
   const s = await startExam(l.token);
   const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
-  const done = await submit(l.token, s.data.attemptId, pickedAnswers(ids));
+  const done = await submit(l.token, s.data.attemptId, pickedAnswers(s.data.questions));
   assert.equal(done.status, 200);
   assert.equal(done.data.scorePercent, 100);
   const reload = await getAttempt(l.token, s.data.attemptId);
@@ -327,7 +340,8 @@ await test("a submitted attempt returns the same results on reload and cannot be
   assert.equal(reload.data.scorePercent, 100);
   assert.equal(reload.data.expired, false);
   assert.ok(reload.data.results.every((r: { explain: string }) => r.explain.length > 0), "explanations are returned after submission");
-  assert.equal((await submit(l.token, s.data.attemptId, pickedAnswers(ids))).data.code, "already_submitted");
+  assert.deepEqual(reload.data.results.map((q: any) => q.options), s.data.questions.map((q: any) => q.options), "review must use the same option order as the attempt");
+  assert.equal((await submit(l.token, s.data.attemptId, pickedAnswers(s.data.questions))).data.code, "already_submitted");
   const list = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
   assert.equal(list.status, 200);
   assert.equal(list.data.attempts[0].status, "submitted");
@@ -341,7 +355,7 @@ await test("time limit: a submit just after the deadline still counts; far past 
   const w = await startExam(within.token);
   const wIds: string[] = w.data.questions.map((q: { id: string }) => q.id);
   setAttemptExpiry(w.data.attemptId, now - 10);
-  const late = await submit(within.token, w.data.attemptId, pickedAnswers(wIds));
+  const late = await submit(within.token, w.data.attemptId, pickedAnswers(w.data.questions));
   assert.equal(late.status, 200, JSON.stringify(late.data));
   assert.equal(late.data.expired, false, "inside the 30 second grace the learner's own answers count");
   assert.equal(late.data.scorePercent, 100);
@@ -350,7 +364,7 @@ await test("time limit: a submit just after the deadline still counts; far past 
   await grant(past.ref);
   const p = await startExam(past.token);
   const pIds: string[] = p.data.questions.map((q: { id: string }) => q.id);
-  assert.equal((await saveDraft(past.token, p.data.attemptId, pickedAnswers(pIds))).status, 200);
+  assert.equal((await saveDraft(past.token, p.data.attemptId, pickedAnswers(p.data.questions))).status, 200);
   setAttemptExpiry(p.data.attemptId, now - 600);
   assert.equal((await saveDraft(past.token, p.data.attemptId, {})).data.code, "attempt_expired");
   const reloaded = await getAttempt(past.token, p.data.attemptId);
@@ -367,7 +381,7 @@ await test("a late submit cannot replace the saved draft with a body sent after 
   const s = await startExam(l.token);
   const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
   setAttemptExpiry(s.data.attemptId, now - 600);
-  const res = await submit(l.token, s.data.attemptId, pickedAnswers(ids));
+  const res = await submit(l.token, s.data.attemptId, pickedAnswers(s.data.questions));
   assert.equal(res.status, 200, JSON.stringify(res.data));
   assert.equal(res.data.expired, true);
   assert.equal(res.data.scorePercent, 0, "nothing was saved, so the late body is ignored");
@@ -379,7 +393,7 @@ await test("a save or submit without an answers field never wipes the saved draf
   await grant(l.ref);
   const s = await startExam(l.token);
   const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
-  const right = { [ids[0]!]: correctAnswers()[ids[0]!] ?? [] };
+  const right = { [ids[0]!]: answersForView(s.data.questions)[ids[0]!] ?? [] };
   assert.equal((await saveDraft(l.token, s.data.attemptId, right)).status, 200);
   const bad = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/answers`, { token: l.token, body: {} });
   assert.equal(bad.status, 400, "a save without answers is refused");

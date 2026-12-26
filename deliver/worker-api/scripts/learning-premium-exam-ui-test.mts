@@ -126,7 +126,14 @@ async function newPage(browser: any, who: { token: string; ref: string; name: st
 async function answerCurrent(page: any): Promise<{ id: string; chosen: number[] }> {
   const prompt = (await page.textContent(".ex-q-title"))!.trim();
   const q = answerFor(prompt);
-  for (const idx of q.correct) await page.locator(`.ex-card input[value="${idx}"]`).check();
+  const displayed = await page.locator(".lh-opt span").allTextContents();
+  for (const canonicalIndex of q.correct) {
+    const optionText = q.options[canonicalIndex]!;
+    const displayedIndex = displayed.findIndex((value) => value.trim() === optionText);
+    assert.ok(displayedIndex >= 0, "the randomized option list must retain every original option");
+    await page.locator(`.ex-card input[value="${displayedIndex}"]`).check();
+  }
+  // The server persists canonical answer indexes, independent of the displayed order.
   return { id: q.id, chosen: [...q.correct] };
 }
 async function waitSaved(page: any) { await page.waitForFunction(() => document.querySelector("#ex-save")?.textContent === "All answers saved", null, { timeout: 8000 }); }
