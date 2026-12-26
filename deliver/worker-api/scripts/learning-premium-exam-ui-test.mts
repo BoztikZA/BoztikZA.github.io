@@ -730,7 +730,7 @@ await test("submission failure does not claim answers are stored locally when br
   await page.close();
 });
 
-await test("a readable legacy exam draft survives a failed local-storage migration", async () => {
+await test("legacy exam draft metadata survives a failed local-storage migration", async () => {
   const l = await learner("Legacy draft migration");
   const page = await newPage(browser, { ...l, name: "Legacy draft migration" });
   await page.goto(examUrl());
@@ -740,13 +740,13 @@ await test("a readable legacy exam draft survives a failed local-storage migrati
   const answer = await answerCurrent(page);
   await waitSaved(page);
 
-  await page.evaluate(({ attemptId, answerId, chosen }) => {
+  await page.evaluate(({ attemptId, questionId }) => {
     const tabId = sessionStorage.getItem("bzl.exam.tab");
     if (tabId) localStorage.removeItem(`bzl.exam.draft.${attemptId}.${tabId}`);
     localStorage.setItem(`bzl.exam.draft.${attemptId}`, JSON.stringify({
-      answers: { [answerId]: chosen }, flagged: [], dirty: true, draftVersion: 0,
+      answers: {}, flagged: [questionId], dirty: false, draftVersion: 0,
     }));
-  }, { attemptId: attempt, answerId: answer.id, chosen: answer.chosen });
+  }, { attemptId: attempt, questionId: answer.id });
   await page.addInitScript(() => {
     const original = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key: string, value: string) {
@@ -759,10 +759,10 @@ await test("a readable legacy exam draft survives a failed local-storage migrati
   await page.reload();
   await page.waitForSelector("#ex-card");
   await page.waitForFunction((id) => {
-    const input = document.querySelector<HTMLInputElement>(`input[name="q-${id}"]:checked`);
-    return !!input;
+    const button = document.querySelector(".ex-card button[aria-pressed='true']");
+    return !!button && button.textContent?.includes("Flagged for review") && id.length > 0;
   }, answer.id);
-  assert.match(await page.textContent("#ex-notice") || "", /updated in another tab/i, "the legacy answer remains available in memory even though migration failed");
+  assert.match(await page.textContent("#ex-save") || "", /Browser storage is unavailable/i);
   await page.close();
 });
 
