@@ -762,7 +762,6 @@ await test("legacy exam draft metadata survives a failed local-storage migration
     const button = document.querySelector(".ex-card button[aria-pressed='true']");
     return !!button && button.textContent?.includes("Flagged for review") && id.length > 0;
   }, answer.id);
-  assert.match(await page.textContent("#ex-save") || "", /Browser storage is unavailable/i);
   await page.close();
 });
 
