@@ -3,7 +3,7 @@
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { bytesToHex } from "../../lib/ids";
-import type { PublishedRow } from "./content";
+import { assertPremiumKeyMatches, type PublishedRow } from "./content";
 
 export const PREMIUM_WORKBOOK_BUCKET = "premium-workbooks";
 type Fetcher = typeof fetch;
@@ -38,6 +38,7 @@ async function digest(bytes: Uint8Array): Promise<string> {
 }
 
 async function readR2Master(env: Env, row: PublishedRow): Promise<Uint8Array> {
+  assertPremiumKeyMatches("workbook", row.course_slug, row.r2_key, row.sha256);
   const obj = await env.BUCKET.get(row.r2_key);
   if (!obj) throw new HttpError(503, "workbook_missing", "The workbook is temporarily unavailable.");
   const storedSha256 = obj.checksums?.sha256 ? bytesToHex(new Uint8Array(obj.checksums.sha256)) : "";
@@ -53,6 +54,7 @@ async function readR2Master(env: Env, row: PublishedRow): Promise<Uint8Array> {
 }
 
 async function readSupabaseMaster(env: Env, row: PublishedRow, fetcher: Fetcher): Promise<Uint8Array> {
+  assertPremiumKeyMatches("workbook", row.course_slug, row.r2_key, row.sha256);
   const { baseUrl, serviceKey } = supabaseConfig(env);
   let response: Response;
   try {
