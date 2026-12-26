@@ -43,7 +43,7 @@ const EXAM = { passMark: 70, questionsPerAttempt: 6, questions: QUESTIONS };
 // These tests focus on the exam UI, so each learner is seeded as having completed this lesson.
 const COURSE_FIXTURE = {
   title: "Premium exam UI fixture",
-  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [{ type: "check", id: "fixture-check", kind: "single", prompt: "Which option demonstrates a properly labelled answer group?", options: ["A labelled group", "An unlabelled list"], passed: false }] }] }],
+  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [{ type: "check", id: "fixture-check", kind: "single", prompt: "Which option demonstrates a properly labelled answer group?", options: ["A labelled group", "An unlabelled list"], correct: [0], explain: "A labelled group gives assistive technology a meaningful name for the answer choices.", passed: false }] }] }],
 };
 const answerFor = (prompt: string) => QUESTIONS.find((q) => q.prompt === prompt)!;
 
@@ -129,6 +129,14 @@ async function learner(name: string) {
     .run(id, COURSE, courseSha, "m01-l01", now());
   return { token: r.data.token as string, ref: r.data.ref as string, id };
 }
+async function learnerWithoutProgress(name: string) {
+  const testClientIp = "192.0.2." + (++learnerIpSequence);
+  const r = await api("POST", "/api/learning/premium/signup", undefined, { name }, testClientIp);
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  await admin("POST", "premium/entitlements/grant", { learnerRef: r.data.ref, courseSlug: COURSE, reason: "Full learner journey UI test grant" });
+  const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
+  return { token: r.data.token as string, ref: r.data.ref as string, id };
+}
 const examUrl = (attempt?: string) => `${WEB_ORIGIN}/learning/premium/exam/?course=${COURSE}${attempt ? `&attempt=${attempt}` : ""}`;
 const dbAnswers = (attemptId: string) => JSON.parse(db.raw.prepare("SELECT answers_json FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId)!.answers_json as string);
 
@@ -211,6 +219,52 @@ await test("Premium knowledge checks expose answer choices as a labelled group",
   const feedback = page.locator(".lh-check-q [role='status']");
   assert.equal(await feedback.getAttribute("aria-live"), "polite");
   assert.equal(await feedback.getAttribute("aria-atomic"), "true");
+  await page.close();
+});
+
+await test("a learner completes the course journey from first lesson to an unlocked final exam", async () => {
+  const l = await learnerWithoutProgress("Complete learner journey");
+  const courseUrl = WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE;
+  const lessonUrl = WEB_ORIGIN + "/learning/premium/learn/?course=" + COURSE + "&lesson=m01-l01";
+  const page = await newPage(browser, { ...l, name: "Complete learner journey" });
+
+  // A newly entitled learner starts at zero, with the exam correctly locked.
+  await page.goto(courseUrl);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  assert.equal(await page.locator("text=0% complete").count(), 1);
+  assert.equal(await page.locator("a[href^='/learning/premium/exam/']").count(), 0);
+  assert.match((await page.locator("#app").innerText()) || "", /Start learning/);
+
+  // Open the lesson and pass its server-graded knowledge check.
+  await page.goto(lessonUrl);
+  await page.waitForSelector("fieldset legend");
+  await page.locator(".lh-check-q input[value='0']").check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.waitForFunction(() => document.querySelector(".lh-check-q [role='status']")?.textContent?.includes("Correct.") === true);
+  assert.match((await page.locator(".lh-check-q [role='status']").innerText()) || "", /labelled group/i);
+
+  // Simulate the minimum study interval without making the browser suite wait 90 seconds.
+  // The production completion endpoint still evaluates its real persisted visit timestamp.
+  const visit = db.raw.prepare("SELECT started_at FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .get(l.id, COURSE, "m01-l01") as { started_at: number } | undefined;
+  assert.ok(visit, "opening the lesson must create a server-side visit");
+  db.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .run(now() - 120, l.id, COURSE, "m01-l01");
+
+  await page.getByRole("button", { name: "Mark lesson complete" }).click();
+  await page.waitForSelector("text=Lesson completed");
+  assert.match((await page.locator("#app").innerText()) || "", /progress has been saved securely/i);
+
+  // The course outline must now reflect server-recorded completion and unlock the exam.
+  await page.goto(courseUrl);
+  await page.waitForSelector("text=100% complete");
+  const examLink = page.getByRole("link", { name: "Final exam" });
+  assert.equal(await examLink.count(), 1);
+  await examLink.click();
+  await page.waitForSelector("text=Start the final exam");
+  await page.getByRole("button", { name: "Start the final exam" }).click();
+  await page.waitForSelector("text=Question 1 of 6");
+  assert.equal(await page.locator(".ex-qbtn").count(), 6);
   await page.close();
 });
 
