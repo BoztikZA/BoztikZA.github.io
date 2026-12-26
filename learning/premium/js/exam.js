@@ -663,7 +663,7 @@ function renderResults(r) {
   clear(app).append(
     h("section", { class: `lh-panel ex-score ${passed ? "is-pass" : "is-fail"}`, "aria-labelledby": "ex-result-title" },
       h("p", { class: "lh-muted", text: `${S.courseTitle} · Final exam result` }),
-      h("h1", { id: "ex-result-title", tabindex: "-1", text: resultLabel(passed) }),
+      h("h1", { id: "ex-result-title", tabindex: "-1", text: "Final exam result" }),
       h("p", { class: "ex-score-num", "aria-label": `Score ${r.scorePercent} percent` }, `${r.scorePercent ?? 0}%`),
       h("p", { class: "ex-score-label", role: "status", "aria-live": "polite", text: resultLabel(passed) }),
       h("p", { class: "lh-muted", text: resultsAvailable
