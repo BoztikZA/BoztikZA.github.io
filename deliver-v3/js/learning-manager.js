@@ -328,7 +328,7 @@ function init() {
     // Purchases: search by reference, PayPal order id or learner reference; click a row to see its history.
     const detail = h("div", { "aria-live": "polite" });
     const out = h("div");
-    const q = h("input", { type: "search", name: "q", placeholder: "Reference, PayPal order or LN- learner ref", maxlength: "80", "aria-label": "Search purchases" });
+    const q = h("input", { type: "search", name: "q", placeholder: "Reference, PayPal order, learner name or LN- code", maxlength: "80", "aria-label": "Search purchases" });
     const st = h("select", { name: "status", "aria-label": "Filter by status" }, STATUS_OPTIONS.map((s) => h("option", { value: s, text: s || "All statuses" })));
     async function loadPurchases() {
       const qs = new URLSearchParams({ q: q.value.trim(), status: st.value });
