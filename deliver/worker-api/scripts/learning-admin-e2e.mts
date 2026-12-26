@@ -70,6 +70,37 @@ try {
   assert.ok(/Sandbox \(test\)/.test(mt) && /certificate\.revoke/.test(mt) && /learner\.revoke/.test(mt));
   await shot("admin-money"); ok("contributions, storage and audit");
 
+  // Premium operations: mock the protected API boundary to verify the real dashboard UI without touching storage.
+  await page.route("**/api/admin/learning/premium/**", async (route: any) => {
+    const path = new URL(route.request().url()).pathname;
+    let payload: Record<string, unknown>;
+    if (path.endsWith("/overview")) payload = {
+      ok: true, config: { enabled: true, missing: [], priceCents: 500, currency: "USD" },
+      revenue: { grossCents: 0, refundedCents: 0, reversedCents: 0, netCents: 0, paypalFeesCents: 0, paidOrders: 0, note: "Fees are reported separately." },
+      attention: { paidNotActive: 0, inReview: 0, openCheckouts: 0 }, courses: [],
+    };
+    else if (path.endsWith("/inconsistencies")) payload = { ok: true, paidNotActive: [], activeWithoutAccess: [] };
+    else if (path.endsWith("/purchases")) payload = { ok: true, purchases: [] };
+    else if (path.endsWith("/content/orphans")) payload = { ok: true, inventory: {
+      graceDays: 7, scannedObjects: 3, candidateCount: 1,
+      candidates: [{ key: "learning-premium/workbook/practical-ai-productivity/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf", sizeBytes: 1024, uploadedAt: now - 10 * 86400, ageDays: 10 }],
+      complete: true, deletionPerformed: false, generatedAt: now,
+    } };
+    else if (/\/content\/[^/]+$/.test(path)) payload = { ok: true, published: [] };
+    else payload = { ok: true };
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(payload) });
+  });
+  await page.click('.lm-tab[data-v="premium"]');
+  await page.waitForSelector("text=Premium storage inventory (read-only)");
+  await page.click("button:has-text('Scan storage')");
+  await page.waitForSelector("text=Complete scan: 3 Premium objects checked");
+  const premiumText = await page.locator("#learning-root").innerText();
+  assert.ok(/aged, unreferenced candidate\(s\)/.test(premiumText), "orphan count is visible");
+  assert.ok(/learning-premium\/workbook\/practical-ai-productivity/.test(premiumText), "candidate object key is visible");
+  assert.ok(/Read-only — no objects were deleted or changed/.test(premiumText), "read-only guarantee is visible");
+  assert.equal(await page.locator("#learning-root button:has-text('Delete')").count(), 0, "the dashboard exposes no delete action");
+  await shot("admin-premium-operations"); ok("Premium: publication status and read-only storage inventory");
+
   // Signed-out: no data, no requests with credentials
   const anon = await (await browser.newContext()).newPage();
   await anon.goto(`${SITE}/deliver-v3/dashboard.html`);
