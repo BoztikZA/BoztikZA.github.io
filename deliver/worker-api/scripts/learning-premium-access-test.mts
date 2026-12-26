@@ -522,7 +522,7 @@ await test("published content is served only to entitled learners even after ano
   assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).status, 402);
 });
 
-await test("one learner can use two Premium courses without mixing workbooks, lesson checks or progress", async () => {
+await test("one learner can use all three Premium courses without mixing workbooks, lesson checks or progress", async () => {
   const workbookOne = new Uint8Array([...PDF, 0x31]);
   const workbookTwo = new Uint8Array([...PDF, 0x32]);
   const workbookThree = new Uint8Array([...PDF, 0x33]);
