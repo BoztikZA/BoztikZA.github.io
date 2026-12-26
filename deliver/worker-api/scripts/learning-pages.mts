@@ -17,7 +17,7 @@ const ORIGIN = "https://www.boztik.com";
 const check = process.argv.includes("--check");
 // Page-specific sitemap dates (and Article dateModified): see scripts/lib/sitemap-lastmod.mts. Never a deploy date.
 const lastmods = openLastmodLedger({ file: join(ROOT, "deliver/worker-api/scripts/data/sitemap-lastmod.json"), check });
-const V = "20261226a";
+const V = "20261213b";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function formatDuration(minutes: number): string {
