@@ -468,7 +468,7 @@ await test("deleting a learner session keeps the financial record (unlinked) and
 await test("unknown orders and unrelated event types are acknowledged without effect; contributions keep working", async () => {
   assert.equal((await hook("EV-U", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS")).status, 503, "not a premium order and contributions are off");
   env = makeEnv({ ...PP, LEARNING_CONTRIBUTIONS_ENABLED: "1" });
-  for (const c of PREMIUM_COURSES.slice(0, 2)) await putPremiumObject(env, c.slug, "course", new TextEncoder().encode("{}"), "application/json", "admin:test");
+  for (const c of PREMIUM_COURSES.slice(0, 2)) await publishFixtureRelease(c.slug);
   const u = await hook("EV-U2", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS");
   assert.equal(u.status, 200);
   const l = await signup(); const c = await checkout(l.token);
