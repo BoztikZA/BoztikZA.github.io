@@ -5,12 +5,13 @@
  * in-process, and a PATH shim named `npx` stands in for it in real-process runs.
  */
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync, copyFileSync, utimesSync, chmodSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { EXPECTED, ENV, CI_ENV_NAMES, approvalPhrase, computeReleaseDigest, checkWranglerConfig, main } from "./premium-d1-remote-migration-guard.mjs";
+import { EXPECTED, ENV, CI_ENV_NAMES, computeReleaseDigest, checkWranglerConfig, main } from "./premium-d1-remote-migration-guard.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -29,13 +30,20 @@ const backupSha = (() => { const r = spawnSync(process.execPath, [join(HERE, "pr
 function goodEnv(overrides = {}) {
   return {
     [ENV.accountId]: ACCOUNT, [ENV.confirmAccountId]: ACCOUNT, [ENV.confirmDatabaseId]: EXPECTED.databaseId,
-    [ENV.planReviewed]: digest, [ENV.approval]: approvalPhrase(digest), [ENV.backupPath]: backup, [ENV.backupSha]: backupSha,
+    [ENV.planReviewed]: digest, [ENV.backupPath]: backup, [ENV.backupSha]: backupSha,
     ...overrides,
   };
 }
 function run(argv, env, extra = {}) {
   const calls = []; const errors = []; const outs = [];
-  const runWrangler = (args, opts) => { calls.push(args); return extra.wrangler ? extra.wrangler(args, opts) : args[1] === "info" ? { status: 0, stdout: JSON.stringify({ uuid: EXPECTED.databaseId }) } : { status: 0, stdout: "" }; };
+  const runWrangler = (args, opts) => {
+    calls.push(args);
+    if (extra.wrangler) return extra.wrangler(args, opts);
+    if (args[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT, name: "Test account" }] }) };
+    if (args[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: EXPECTED.databaseId }) };
+    if (args[2] === "list") return { status: 0, stdout: "pending list\\n" };
+    return { status: 0, stdout: "" };
+  };
   const code = main({ argv, env, runWrangler, out: (s) => outs.push(s), err: (s) => errors.push(s), ...extra.main });
   return { code, calls, errors: errors.join("\n"), outs };
 }
@@ -49,16 +57,31 @@ function refused(name, argv, env, extra) {
 }
 function ok(name, fn) { fn(); console.log(`ok  ${name}`); }
 
-// ---- success path ---------------------------------------------------------
-ok("valid ceremony reaches Wrangler in order: info, list, apply (only list/apply use --remote)", () => {
+// ---- separate review and apply ceremony ----------------------------------
+const pendingList = "pending list\\n";
+const pendingListDigest = createHash("sha256").update(pendingList).digest("hex");
+const confirmArgs = [
+  "--confirm-database-id", EXPECTED.databaseId,
+  "--confirm-migration-digest", digest,
+  "--confirm-pending-list-digest", pendingListDigest,
+];
+ok("review-only invocation displays the remote list and never applies", () => {
   const r = run([], goodEnv());
   assert.equal(r.code, 0, r.errors);
-  assert.deepEqual(r.calls.map((c) => c.slice(0, 3).join(" ")), ["d1 info boztik-deliver", "d1 migrations list", "d1 migrations apply"]);
-  assert.ok(!r.calls[0].includes("--remote"));
-  assert.ok(r.calls[1].includes("--remote") && r.calls[2].includes("--remote"));
-  for (const c of r.calls) assert.ok(c.includes("--config") && c.includes("wrangler.toml"));
+  assert.deepEqual(r.calls.map((c) => c.slice(0, 3).join(" ")), ["whoami --json", "d1 info boztik-deliver", "d1 migrations list"]);
+  assert.ok(!r.calls.some((c) => c[2] === "apply"));
+  assert.ok(r.outs.join("\\n").includes("pending list"));
+  assert.ok(r.outs.join("\\n").includes(digest));
+  assert.ok(r.outs.join("\\n").includes(pendingListDigest));
+  for (const c of r.calls) if (c[0] === "d1") assert.ok(c.includes("--config") && c.includes("wrangler.toml"));
 });
-
+ok("separate confirmation applies only when all reviewed values match", () => {
+  const r = run(confirmArgs, goodEnv());
+  assert.equal(r.code, 0, r.errors);
+  assert.deepEqual(r.calls.map((c) => c.slice(0, 3).join(" ")), ["whoami --json", "d1 info boztik-deliver", "d1 migrations list", "d1 migrations apply"]);
+  assert.ok(r.outs.join("\\n").includes("pending list"));
+  assert.ok(r.calls[3].includes("--remote"));
+});
 // ---- argument handling ----------------------------------------------------
 for (const argv of [["--remote"], ["--print-digest", "--remote"], ["--local"], ["x"], ["--print-digest", "x"], ["--PRINT-DIGEST"]]) {
   refused(`arguments ${JSON.stringify(argv)}`, argv, goodEnv());
