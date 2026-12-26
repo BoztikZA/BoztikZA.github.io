@@ -214,6 +214,58 @@ await test("Premium publishing fails closed when R2 omits the native SHA-256 che
   assert.equal((await publishedRow(env, COURSE, "workbook")), null, "content without verified R2 checksum must not become published");
 });
 
+await test("concurrent Premium publications use compare-and-swap and cannot overwrite the same version", async () => {
+  const original = await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:initial");
+  const originalKey = original.r2_key;
+  const firstBytes = new Uint8Array([...PDF, 0x31]);
+  const secondBytes = new Uint8Array([...PDF, 0x32]);
+
+  // Hold both version reads until both publishers have observed the same prior version.
+  const realDb = env.DB;
+  let reads = 0;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  env.DB = {
+    prepare(sql: string) {
+      const statement = realDb.prepare(sql);
+      if (sql.trim().startsWith("SELECT * FROM learning_premium_content WHERE course_slug = ? AND kind = ?")) {
+        return {
+          bind(...args: unknown[]) { statement.bind(...args); return this; },
+          async first() {
+            const row = await statement.first();
+            reads += 1;
+            if (reads === 2) release();
+            await gate;
+            return row;
+          },
+        };
+      }
+      return statement;
+    },
+    batch: realDb.batch.bind(realDb),
+  };
+
+  let results: PromiseSettledResult<Awaited<ReturnType<typeof putPremiumObject>>>[];
+  try {
+    results = await Promise.allSettled([
+      putPremiumObject(env, COURSE, "workbook", firstBytes, "application/pdf", "admin:first"),
+      putPremiumObject(env, COURSE, "workbook", secondBytes, "application/pdf", "admin:second"),
+    ]);
+  } finally {
+    env.DB = realDb;
+  }
+
+  assert.equal(results!.filter((result) => result.status === "fulfilled").length, 1, "exactly one concurrent publisher wins");
+  const rejected = results!.find((result) => result.status === "rejected") as PromiseRejectedResult;
+  assert.equal(rejected.reason?.code, "content_publish_conflict", "the losing publisher receives a clear conflict");
+  const current = await publishedRow(env, COURSE, "workbook");
+  assert.equal(current?.version, original.version + 1, "concurrent publication increments the version only once");
+  assert.notEqual(current?.r2_key, originalKey, "the winning publication advances the content pointer");
+  assert.ok(bucket.objects.has(originalKey), "the previous published object remains available");
+  assert.ok(bucket.objects.has(current!.r2_key), "the new published object exists in R2");
+  assert.equal(bucket.objects.size, 3, "the losing immutable upload is retained as an unreferenced object, not published");
+});
+
 await test("checkout is refused until the course content is published (never sell what cannot be delivered)", async () => {
   const l = await signup("Early Buyer");
   const r = await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE } });
