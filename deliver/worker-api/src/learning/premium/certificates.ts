@@ -6,6 +6,7 @@ import { verifyUrlFor, type CertificateSummary } from "../certificates";
 import { loadCourseWithVersion, publishedRow } from "./content";
 import { premiumCourseProgress, type PremiumCourse } from "./progress";
 import { getPremiumCourse } from "./catalogue";
+import { hasActiveEntitlement } from "./entitlements";
 
 type PremiumAttempt = {
   id: string;
@@ -72,6 +73,12 @@ export async function claimPremiumCertificate(
   // An already-issued certificate remains valid for the version that was earned, even if content is later updated.
   const existing = await storedCertificate(env, learner.id, attemptId);
   if (existing) return premiumSummary(env, existing);
+
+  // Preserve the established 402 response for new claims without access.
+  // The INSERT below independently rechecks entitlement to protect against races.
+  if (!(await hasActiveEntitlement(env, learner.id, courseMeta.slug))) {
+    throw new HttpError(402, "premium_access_required", "You need access to this Premium course to claim a certificate.");
+  }
 
   if (attempt.submitted_at === null || attempt.passed !== 1 || !Number.isInteger(attempt.score_percent) ||
       attempt.score_percent! < attempt.pass_mark || attempt.submitted_at < attempt.started_at || attempt.submitted_at > nowSec()) {
