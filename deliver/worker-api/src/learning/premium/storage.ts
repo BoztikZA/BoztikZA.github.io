@@ -6,6 +6,7 @@ import { bytesToHex } from "../../lib/ids";
 import { assertPremiumKeyMatches, type PublishedRow } from "./content";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { PREMIUM_COURSES } from "./catalogue";
+import { nowSec } from "../core";
 
 export const PREMIUM_WORKBOOK_BUCKET = "premium-workbooks";
 type Fetcher = typeof fetch;
