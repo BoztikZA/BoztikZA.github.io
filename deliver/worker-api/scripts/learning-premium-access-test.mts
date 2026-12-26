@@ -329,6 +329,7 @@ await test("Supabase Premium workbook inventory is bounded, audited, read-only a
   }
   assert.equal(deleteCalls, 0);
 
+  malformed = false;
   objects[0]!.name = "outside-the-approved-prefix.pdf";
   await assert.rejects(
     () => inventorySupabaseWorkbookOrphans(env, 7, 10, storageFetch),
