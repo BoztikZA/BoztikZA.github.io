@@ -398,6 +398,23 @@ await test("a repeated submission safely returns the original marked result with
   ), "a retry must not replace the canonical answers stored by the first submission");
 });
 
+await test("simultaneous exam submissions converge on the one committed result", async () => {
+  const l = await signup("Concurrent submission recovery");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  const [first, second] = await Promise.all([
+    submit(l.token, s.data.attemptId, wrongAnswersForView(s.data.questions)),
+    submit(l.token, s.data.attemptId, answersForView(s.data.questions)),
+  ]);
+  assert.equal(first.status, 200, JSON.stringify(first.data));
+  assert.equal(second.status, 200, JSON.stringify(second.data));
+  assert.equal(first.data.scorePercent, second.data.scorePercent, "both callers must receive the committed score");
+  assert.equal(first.data.passed, second.data.passed, "both callers must receive the committed pass state");
+  const stored = env.DB.raw.prepare("SELECT score_percent, passed FROM learning_premium_exam_attempts WHERE id = ?").get(s.data.attemptId);
+  assert.equal(first.data.scorePercent, stored.score_percent);
+  assert.equal(first.data.passed, stored.passed === 1);
+});
+
 await test("answers must belong to the attempt and point at real options", async () => {
   const l = await signup("Validator");
   await grant(l.ref);
