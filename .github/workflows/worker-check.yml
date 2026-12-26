@@ -104,6 +104,8 @@ jobs:
           node --input-type=module --check < deliver-v3/js/discover-manager.js
           node --check < js/home-showcase.js
           node --input-type=module --check < deliver-v3/js/spotlight-v2-manager.js
+      - name: Run offline Premium D1 migration preflight
+        run: npm run db:premium:preflight
       - name: Validate all D1 migrations locally
         run: npx wrangler d1 migrations apply boztik-deliver --local
       - name: Type-check Worker
