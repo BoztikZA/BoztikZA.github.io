@@ -57,12 +57,15 @@ try {
   // Prove the rehearsal detects a silent value mutation even when row counts stay unchanged.
   mkdirSync(corruptMigrations);
   for (const name of readdirSync(migrations)) {
-    if (/^00(?:4[1-9]|5[0-3])_.+\\.sql$/.test(name)) {
+    if (name.endsWith(".sql") && /^00(?:4[1-9]|5[0-3])_/.test(name)) {
       copyFileSync(join(migrations, name), join(corruptMigrations, name));
     }
   }
   const firstMigration = join(corruptMigrations, "0041_learning_lesson_engagement.sql");
-  writeFileSync(firstMigration, readFileSync(firstMigration, "utf8") + "\\nUPDATE deliveries SET status = 'corrupted' WHERE id = 'delivery-fixture';\\n");
+  writeFileSync(firstMigration, readFileSync(firstMigration, "utf8") +
+    `
+UPDATE deliveries SET status = 'corrupted' WHERE id = 'delivery-fixture';
+`);
   assert.throws(
     () => rehearsePremiumMigrationsAgainstBackup(backup, corruptMigrations),
     /changed pre-existing table row data/,
