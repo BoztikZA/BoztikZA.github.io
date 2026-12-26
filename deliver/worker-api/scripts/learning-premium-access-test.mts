@@ -775,6 +775,9 @@ await test("Supabase workbook reads stop at the published byte limit even when C
   await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
   const published = (await publishedRow(env, COURSE, "workbook"))!;
   const supabaseRow = { ...published, storage_provider: "supabase" as const };
+  // Tests must configure the same server-only settings used by the Supabase adapter.
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
   let deliveredBytes = 0;
   const oversizedFetch: typeof fetch = async (_input) => {
     const url = String(_input);
