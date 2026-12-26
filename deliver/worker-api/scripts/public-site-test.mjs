@@ -671,7 +671,7 @@ test("homepage Learning Hub explains practical outputs for all nine courses", ()
     assert.ok(card.includes('class="home-learning__outcome"'), id + " should explain a practical course outcome");
     assert.ok(card.includes("href="), id + " should retain its course destination");
   }
-  assert.ok(learning.includes("practical exercises, knowledge checks and a final project"));
+  assert.ok(learning.includes("applied exercises, knowledge checks and a final project"));
   assert.ok(learning.includes("non-accredited certificate"));
   const learningCss = read("homepage-learning.css");
   assert.match(learningCss, /home-learning__outcome/);
