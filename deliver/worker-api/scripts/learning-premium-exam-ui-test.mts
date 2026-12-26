@@ -291,7 +291,7 @@ await test("partial refunds show the refunded and retained amounts without claim
     message: "PayPal recorded a partial refund. Your course access remains active while the payment is reviewed.",
   });
   const page = await newPage(browser, { ...l, name: "Partial Refund Receipt" });
-  await page.route(/\\/api\\/learning\\/premium\\/purchases\\/[^/]+\\/verify$/, (route: any) =>
+  await page.route(/\/api\/learning\/premium\/purchases\/[^/]+\/verify$/, (route: any) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
   await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
   await page.waitForSelector("h1:has-text('Partial refund recorded')");
@@ -300,7 +300,7 @@ await test("partial refunds show the refunded and retained amounts without claim
   for (const value of ["Partial refund recorded", "Original amount paid", "$5.00", "Amount refunded", "$2.00", "Net amount retained", "$3.00", "Partially refunded", "Active — lifetime course access"]) {
     assert.ok(text.includes(value), "partial-refund record includes " + value);
   }
-  assert.doesNotMatch(text, /Payment status\\s+Completed/);
+  assert.doesNotMatch(text, /Payment status\s+Completed/);
   assert.equal(await page.getByRole("link", { name: "Open course" }).count(), 1);
   await page.close();
 
@@ -313,13 +313,13 @@ await test("partial refunds show the refunded and retained amounts without claim
     message: "PayPal reported a partial refund, but the exact amount could not be confirmed.",
   });
   const uncertainPage = await newPage(browser, { ...unknown, name: "Unknown Partial Refund Amount" });
-  await uncertainPage.route(/\\/api\\/learning\\/premium\\/purchases\\/[^/]+\\/verify$/, (route: any) =>
+  await uncertainPage.route(/\/api\/learning\/premium\/purchases\/[^/]+\/verify$/, (route: any) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase: uncertainPurchase }) }));
   await uncertainPage.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + uncertainPurchase.reference);
   await uncertainPage.waitForSelector("h1:has-text('Partial refund recorded')");
   const uncertainText = await uncertainPage.locator(".lh-receipt").innerText();
   assert.match(uncertainText, /exact amount could not be confirmed/i);
-  assert.doesNotMatch(uncertainText, /\\$0\\.01/, "the internal unknown-amount sentinel must never be presented as a real refund");
+  assert.doesNotMatch(uncertainText, /\$0\.01/, "the internal unknown-amount sentinel must never be presented as a real refund");
   assert.doesNotMatch(uncertainText, /Net amount retained/);
   await uncertainPage.close();
 });
