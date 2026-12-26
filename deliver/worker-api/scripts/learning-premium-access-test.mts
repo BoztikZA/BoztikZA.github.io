@@ -189,6 +189,18 @@ await test("entitled learner reads the outline, one lesson at a time, and the wo
   assert.ok(!JSON.stringify(outline.data).includes("Secret lesson body"), "outline has no lesson bodies");
   const lesson = await call("GET", `/api/learning/premium/courses/${COURSE}/lessons/m01-l02`, { token: l.token });
   assert.equal(lesson.status, 200); assert.equal(lesson.data.lesson.blocks[0].text, "Secret lesson body for m01-l02.");
+  assert.deepEqual(lesson.data.navigation, {
+    previous: { id: "m01-l01", title: "Lesson one" },
+    next: { id: "m02-l01", title: "Lesson three" },
+  }, "lesson response provides adjacent navigation without requiring an outline request");
+  const firstLesson = await call("GET", `/api/learning/premium/courses/${COURSE}/lessons/m01-l01`, { token: l.token });
+  assert.equal(firstLesson.status, 200);
+  assert.equal(firstLesson.data.navigation.previous, null, "first lesson has no previous lesson");
+  assert.deepEqual(firstLesson.data.navigation.next, { id: "m01-l02", title: "Lesson two" });
+  const lastLesson = await call("GET", `/api/learning/premium/courses/${COURSE}/lessons/m02-l01`, { token: l.token });
+  assert.equal(lastLesson.status, 200);
+  assert.deepEqual(lastLesson.data.navigation.previous, { id: "m01-l02", title: "Lesson two" });
+  assert.equal(lastLesson.data.navigation.next, null, "last lesson has no next lesson");
   assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/lessons/m09-l99`, { token: l.token })).status, 404);
   // Access is per course: the same learner does not get the second course.
   assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE2}/outline`, { token: l.token })).status, 402);

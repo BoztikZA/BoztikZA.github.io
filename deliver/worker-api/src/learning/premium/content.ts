@@ -77,7 +77,13 @@ export const loadExam = (env: Env, slug: string) => readJsonObject<Record<string
 
 /** Lesson view for an entitled learner. Only one lesson's blocks are returned per call. */
 export function lessonView(course: Record<string, any>, lessonId: string, passedCheckIds: ReadonlySet<string> = new Set()) {
-  for (const m of course.modules ?? []) {
+  const modules = course.modules ?? [];
+  const flatLessons = modules.flatMap((module: Record<string, any>) =>
+    (module.lessons ?? []).map((lesson: Record<string, any>) => ({ id: lesson.id, title: lesson.title })));
+  const lessonIndex = flatLessons.findIndex((lesson: Record<string, any>) => lesson.id === lessonId);
+  if (lessonIndex < 0) throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
+
+  for (const m of modules) {
     const l = (m.lessons ?? []).find((x: Record<string, any>) => x.id === lessonId);
     if (l) {
       // Formative answer keys stay private. The Worker evaluates submitted choices against private R2 content.
@@ -86,7 +92,14 @@ export function lessonView(course: Record<string, any>, lessonId: string, passed
         const { correct: _correct, explain: _explain, ...publicBlock } = b;
         return { ...publicBlock, passed: passedCheckIds.has(b.id) };
       });
-      return { module: { id: m.id, title: m.title }, lesson: { id: l.id, title: l.title, minutes: l.minutes, blocks } };
+      return {
+        module: { id: m.id, title: m.title },
+        lesson: { id: l.id, title: l.title, minutes: l.minutes, blocks },
+        navigation: {
+          previous: lessonIndex > 0 ? flatLessons[lessonIndex - 1] : null,
+          next: lessonIndex < flatLessons.length - 1 ? flatLessons[lessonIndex + 1] : null,
+        },
+      };
     }
   }
   throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
