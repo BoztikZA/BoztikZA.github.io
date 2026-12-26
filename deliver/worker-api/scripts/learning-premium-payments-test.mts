@@ -152,7 +152,12 @@ const verify = (token: string, ref: string) => call("POST", `/api/learning/premi
 await test("concurrent verification is idempotent and competing same-course payments cannot create duplicate access", async () => {
   const learner = await signup();
   const first = await checkout(learner.token);
+  // Multiple checkout sessions can already exist before the first one is verified.
+  const second = await checkout(learner.token);
+  const third = await checkout(learner.token);
   pp.approve(first.orderId);
+  pp.approve(second.orderId);
+  pp.approve(third.orderId);
 
   // Two return-page/webhook-style verifications may arrive before either activation finishes.
   const samePurchase = await Promise.all([
@@ -165,12 +170,8 @@ await test("concurrent verification is idempotent and competing same-course paym
   assert.equal(events().filter((entry) => entry.action === "activate" || entry.action === "restore").length, 1,
     "repeated verification of one payment must create only one activation event");
 
-  // Two separate paid orders for one learner/course can race. Exactly one may own the entitlement;
-  // the other must be held for review/refund and must never replace the first purchase's access.
-  const second = await checkout(learner.token);
-  const third = await checkout(learner.token);
-  pp.approve(second.orderId);
-  pp.approve(third.orderId);
+  // Two already-created paid orders for the same learner/course can now race. Neither may
+  // replace the first purchase's entitlement; both must be held for review/refund.
   const competing = await Promise.all([
     verify(learner.token, second.reference),
     verify(learner.token, third.reference),
