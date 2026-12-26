@@ -50,9 +50,13 @@ try {
   await page.click('.lm-tab[data-v="certificates"]'); await page.waitForSelector("text=BZL-ABCD-2345-EFGH");
   await page.click("#learning-root button:has-text(\"Verify\")"); await page.waitForSelector("text=Written score", { timeout: 5000 }).catch(async (e: Error) => { console.log("DETAIL:", await page.locator("#learning-root").innerText()); throw e; });
   page.once("dialog", (d: any) => d.accept("Issued in error (e2e)"));
+  assert.ok(/Free/.test(await page.locator("#learning-root").innerText()), "certificate source is visible");
   await page.click("button:has-text('Revoke')"); await page.waitForSelector(".lm-pill.bad");
   assert.equal((await db.prepare("SELECT COUNT(*) n FROM learning_audit WHERE action='certificate.revoke'").first<any>()).n, 1);
-  await shot("admin-certificates"); ok("certificates: search, verify, revoke + audit");
+  page.once("dialog", (d: any) => d.accept("Revocation was entered in error (e2e)"));
+  await page.click("button:has-text('Restore')"); await page.waitForSelector(".lm-pill.ok");
+  assert.equal((await db.prepare("SELECT COUNT(*) n FROM learning_audit WHERE action='certificate.restore'").first<any>()).n, 1);
+  await shot("admin-certificates"); ok("certificates: search, source, verify, revoke, restore + audit");
 
   await page.click('.lm-tab[data-v="learners"]'); await page.waitForSelector("text=LN-AAAAAAAA");
   const lt = await page.locator("#learning-root").innerText();
