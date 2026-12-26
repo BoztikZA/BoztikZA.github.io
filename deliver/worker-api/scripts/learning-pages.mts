@@ -82,7 +82,7 @@ const PREMIUM_DETAILS: Record<string, { status: "in-development" | "planned"; st
 const premiumCard = (course: typeof PREMIUM_COURSES[number]) => {
   const detail = PREMIUM_DETAILS[course.slug];
   if (!detail) throw new Error(`Missing Premium marketing detail for ${course.slug}`);
-  const price = `${(PREMIUM_PRICE_CENTS / 100).toFixed(0)} ${PREMIUM_CURRENCY}`;
+  const price = "$" + (PREMIUM_PRICE_CENTS / 100).toFixed(0) + " " + PREMIUM_CURRENCY;
   return `<article class="lh-premium-card" data-premium-course="${esc(course.slug)}">
         <div class="lh-premium-card__top"><span class="lh-premium-label">PREMIUM COURSE</span><span class="lh-premium-status lh-premium-status--${detail.status}">${esc(detail.statusLabel)}</span></div>
         <p class="lh-premium-card__category">${esc(course.category)}</p>
