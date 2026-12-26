@@ -34,6 +34,16 @@ async function load() {
     const examAction = o.progress?.examUnlocked
       ? h("a", { class: "lh-btn lh-btn--primary", href: `/learning/premium/exam/?course=${encodeURIComponent(slug)}`, text: "Final exam" })
       : h("p", { class: "lh-muted", text: `Final exam unlocks after all lessons are completed · ${o.progress?.completedLessons ?? 0}/${o.progress?.totalLessons ?? 0} complete.` });
+    const resumeLesson = o.progress?.resumeLessonId;
+    const resumeAction = resumeLesson
+      ? h("a", { class: "lh-btn lh-btn--primary", href: lessonHref(resumeLesson), text: o.progress?.completedLessons ? "Continue learning" : "Start learning" })
+      : null;
+    const progressSummary = h("section", { class: "lh-panel", style: "margin-bottom:16px" },
+      h("div", { class: "lh-btnrow", style: "justify-content:space-between;align-items:center" },
+        h("h2", { text: "Your progress" }),
+        h("strong", { text: `${o.progress?.percent ?? 0}% complete` })),
+      h("progress", { max: 100, value: o.progress?.percent ?? 0, "aria-label": "Course completion" }),
+      h("p", { class: "lh-muted", text: `${o.progress?.completedLessons ?? 0} of ${o.progress?.totalLessons ?? 0} lessons completed.` }));
     const workbookBtn = h("button", { class: "lh-btn", type: "button", text: "Download workbook (PDF)" });
     workbookBtn.addEventListener("click", () => downloadWorkbook(workbookBtn));
     clear(app).append(
