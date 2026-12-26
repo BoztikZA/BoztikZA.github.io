@@ -89,7 +89,7 @@ function main({ env = process.env, runWrangler = defaultRunWrangler, out = conso
   const authenticatedIds = Array.isArray(whoami?.accounts)
     ? whoami.accounts.map((account) => account?.id).filter((id) => typeof id === "string")
     : [];
-  if (whoami.loggedIn === false || !authenticatedIds.includes(accountId)) {
+  if (whoami.loggedIn !== true || !authenticatedIds.includes(accountId)) {
     err("REFUSED: the active Wrangler credentials do not confirm the configured Cloudflare account.");
     return 1;
   }
