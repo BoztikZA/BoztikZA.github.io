@@ -617,7 +617,7 @@ await test("Premium certificate is issued only after a passed current-version ex
   const duplicateRestore = await admin("POST", `${certificateAdminPath}/restore`, { reason: "Duplicate restore should fail" });
   assert.equal(duplicateRestore.status, 409, "a certificate that is already valid cannot be restored again");
   const audit = (await admin("GET", "audit")).data.entries;
-  const certificateEvents = audit.filter((entry: any) => entry.target === issued.data.certificate.certificateId && /^certificate\\.(revoke|restore)$/.test(entry.action));
+  const certificateEvents = audit.filter((entry: any) => entry.target === issued.data.certificate.certificateId && /^certificate\.(revoke|restore)$/.test(entry.action));
   assert.deepEqual(certificateEvents.map((entry: any) => entry.action), ["certificate.restore", "certificate.revoke"], "both state transitions must be recorded in the audit log");
   assert.ok(certificateEvents.every((entry: any) => typeof entry.actor === "string" && entry.actor.length > 0), "audit entries must identify the acting admin");
   assert.ok(certificateEvents.every((entry: any) => typeof entry.detail === "string" && entry.detail.length > 0), "audit entries must retain the supplied justification");
