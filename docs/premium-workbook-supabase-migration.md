@@ -1,6 +1,6 @@
 # Premium workbook storage migration runbook
 
-Status: implementation plan only. This document does not change production storage, create a bucket, upload files, or alter learner delivery.
+Status: first code tranche implemented on the draft feature branch; not released. The D1 provider migration, Worker adapter, audited admin copy operation, and provider-aware learner workbook retrieval are implemented in code. No production bucket has been created, no secrets have been configured, no workbook has been copied, and no production data or R2 object has been changed.
 
 ## Decision
 
@@ -14,7 +14,7 @@ The Worker will eventually need these backend-only settings:
 
 - `SUPABASE_URL` — project URL.
 - `SUPABASE_SERVICE_ROLE_KEY` — secret; never expose to browser code, HTML, logs, or repository files.
-- `PREMIUM_SUPABASE_BUCKET` — `premium-workbooks`.
+- The bucket name is currently a fixed server-side constant: `premium-workbooks` (not a browser setting).
 
 The bucket must remain private. Browser clients must not receive a service-role key or a reusable public master-file URL. The Worker must check the learner entitlement before retrieving any workbook bytes.
 
@@ -30,26 +30,29 @@ The bucket must remain private. Browser clients must not receive a service-role 
 
 ### Phase 1 — private storage and adapter
 
-- Create the dedicated private bucket with a conservative file-size limit and PDF MIME allow-list.
-- Add a server-only Supabase Storage adapter to the Worker.
-- Keep the storage provider explicit in the publication metadata; do not infer provider from a filename or URL.
-- Keep R2 as the default provider until migration verification is complete.
-- Treat non-2xx responses, missing objects, size mismatches, and digest mismatches as failures. Never silently fall back to an unverified copy.
+- [ ] Create the dedicated private bucket with a conservative file-size limit and PDF MIME allow-list.
+- [x] Add a server-only Supabase Storage adapter to the Worker. Requests require HTTPS and a Supabase project host; the service-role key is used only in server-side headers.
+- [x] Add an explicit `storage_provider` field to D1 publication metadata. Existing rows default to `r2`; the existing `r2_key` is retained as the immutable object key for either provider.
+- [x] Keep R2 as the default provider until a workbook is individually verified.
+- [x] Treat non-2xx responses, missing objects, size mismatches, and digest mismatches as failures. No unverified fallback is used.
+- [ ] Create/configure the private bucket and set Worker secrets only after the code PR is reviewed and merged with explicit approval.
 
 ### Phase 2 — controlled copy
 
-- Copy one published workbook at a time from R2 to Supabase.
-- Verify the uploaded object's size and SHA-256 by reading it back.
-- Only after read-back verification, atomically update that workbook's storage-provider pointer in D1 using a version compare-and-swap.
-- If any step fails, leave the D1 pointer on R2 and retain both copies for investigation.
-- Make the operation idempotent so a retry cannot publish a partial or unverified object.
+- [x] Add the admin-only endpoint `POST /api/admin/learning/premium/content/{courseSlug}/migrate-workbook`; it requires the existing admin session and a written reason for the audit log.
+- [x] Copy one published workbook at a time from R2 to Supabase using the private Storage API.
+- [x] Verify the uploaded object's size and SHA-256 with a separate authenticated read-back.
+- [x] Only after read-back verification, update that workbook's provider pointer in D1 using a compare-and-swap against object key, digest, size, and publication version.
+- [x] If any step fails, leave the D1 pointer on R2 and retain both copies for investigation.
+- [x] Make retries idempotent and verify an already-migrated object before reporting success.
+- [ ] Run the migration against the real private bucket after bucket setup, secret configuration, tests, and explicit release approval.
 
 ### Phase 3 — learner delivery
 
 - Keep entitlement validation, learner/course isolation, throttling, download audit, personalized copy generation, and `private, no-store` response headers in the Worker.
-- Retrieve the master from the provider recorded in D1.
+- [x] Retrieve the master from the provider recorded in D1 for workbook downloads; course and exam JSON remain on R2.
 - Verify the master size and SHA-256 before personalisation.
-- Do not return a Supabase URL or storage credential to the browser.
+- [x] Do not return a Supabase URL or storage credential to the browser.
 - Measure Worker CPU and memory with representative PDFs and test on mobile-sized clients before release. A passing CI run alone does not establish safe production CPU headroom.
 
 ### Phase 4 — verification and rollback
