@@ -498,6 +498,7 @@ await test("final exam answer choices expose correctly labelled radio and checkb
     assert.equal(await inputs.count(), question.options.length);
     const expectedType = question.kind === "multi" ? "checkbox" : "radio";
     const names = new Set<string>();
+    const displayedOptions: string[] = [];
     for (let option = 0; option < question.options.length; option++) {
       const input = inputs.nth(option);
       assert.equal(await input.getAttribute("type"), expectedType,
@@ -507,9 +508,10 @@ await test("final exam answer choices expose correctly labelled radio and checkb
       assert.ok(inputId, "every answer control has a stable label target");
       const label = group.locator(`label[for="${inputId}"]`);
       assert.equal(await label.count(), 1, "every answer control has exactly one explicit label");
-      assert.equal((await label.innerText()).trim(), question.options[option],
-        "the visible option text is the control's accessible label");
+      displayedOptions.push((await label.innerText()).trim());
     }
+    assert.deepEqual([...displayedOptions].sort(), [...question.options].sort(),
+      "every shuffled option remains visible as its control's accessible label");
     assert.equal(names.size, 1, "all choices in a question belong to the same control group");
     assert.ok(!names.has(""), "the answer group has a non-empty shared name");
 
