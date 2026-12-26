@@ -10,7 +10,7 @@ import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES, MAX_WORKBOOK_BYTES } from "./content-schema";
 import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
-import { migratePublishedWorkbookToSupabase } from "./storage";
+import { migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "./storage";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
 export function premiumActor(admin: string): string {
@@ -244,6 +244,23 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
     return json({ ok: true, migration: {
       courseSlug: course.slug, provider: result.provider, alreadyMigrated: result.alreadyMigrated,
       bytes: result.bytes, sha256: result.sha256, r2RollbackCopyRetained: true,
+    } });
+  }
+  if (a === "content" && b && c === "restore-r2" && method === "POST") {
+    requireJson(request);
+    const body = await readJson(request, 2048);
+    const reason = reasonOf(body);
+    const course = getPremiumCourse(b);
+    const row = await publishedRow(env, course.slug, "workbook");
+    if (!row) throw new HttpError(404, "workbook_not_published", "There is no published workbook to restore.");
+    const result = await restorePublishedWorkbookToR2(env, row);
+    await audit(env, actor, "premium_workbook_restored_r2", course.slug, {
+      provider: result.provider, bytes: result.bytes, sha256: result.sha256,
+      alreadyOnR2: result.alreadyOnR2, reason,
+    });
+    return json({ ok: true, rollback: {
+      courseSlug: course.slug, provider: result.provider, alreadyOnR2: result.alreadyOnR2,
+      bytes: result.bytes, sha256: result.sha256, supabaseCopyRetained: true,
     } });
   }
   if (a === "content" && b && c && method === "POST") {
