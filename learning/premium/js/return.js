@@ -22,7 +22,11 @@ function paymentReceipt(purchase) {
   const paid = Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" }).format(date);
   const row = (label, value) => h("div", { class: "lh-receipt__row" }, h("dt", { text: label }), h("dd", { text: value || "—" }));
   const receipt = h("section", { class: "lh-receipt", "aria-labelledby": "lh-receipt-title" },
-    h("div", { class: "lh-receipt__brand" }, h("span", { class: "lh-eyebrow", text: "Boztik Learning Premium" }), h("span", { class: "lh-receipt__paid", text: "Payment received" })),
+    h("div", { class: "lh-receipt__brand" },
+      h("div", { class: "lh-receipt__issuer" },
+        h("img", { class: "lh-receipt__logo", src: "/learning/assets/brand/boztik-learning-mark.svg", alt: "Boztik Learning" }),
+        h("span", { class: "lh-eyebrow", text: "Boztik Learning Premium" })),
+      h("span", { class: "lh-receipt__paid", text: "Payment received" })),
     h("h2", { id: "lh-receipt-title", text: "Payment receipt" }),
     h("p", { class: "lh-muted", text: purchase.access === "active"
       ? "Your payment has been verified with PayPal and your course access is active."
@@ -66,7 +70,10 @@ function courseLink(slug) {
       if (last.status === "completed" && last.access === "pending") {
         return panel("Payment received — access is being prepared", last.message, [], paymentReceipt(last));
       }
-      if (last.access === "failed" || last.access === "none") return panel("Payment not completed", last.message);
+      if (last.status === "review") return panel("Payment needs review", last.message);
+      if (last.status === "refunded") return panel("Payment refunded", last.message);
+      if (last.access === "failed") return panel("Payment not completed", last.message);
+      if (last.access === "none") return panel("Course access unavailable", last.message);
     } catch (e) {
       if (e.status === 404) return panel("Purchase not found", "We could not find this purchase on your session. If you bought from another device, open your private link there.");
       if (e.code === "invalid_session") return panel("Open your private link", "Your session is no longer valid on this device. Use your private link or recovery code to continue.");
