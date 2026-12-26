@@ -327,6 +327,9 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
   const ids = JSON.parse(attempt.question_ids) as string[];
 
   if (attempt.submitted_at !== null) {
+    if (attempt.score_percent === null && attempt.passed === null) {
+      return { status: "exam_updated" as const, attemptId, courseSlug: slug, serverTime: now };
+    }
     if (!sameExam) {
       return { status: "submitted" as const, attemptId, courseSlug: slug, passMark: attempt.pass_mark, scorePercent: attempt.score_percent, passed: attempt.passed === 1, resultsAvailable: false, serverTime: now };
     }
@@ -362,7 +365,9 @@ export async function listPremiumAttempts(env: Env, learnerId: string, slugInput
       startedAt: a.started_at,
       expiresAt: expiryOf(a),
       submittedAt: a.submitted_at,
-      status: a.submitted_at !== null ? "submitted" : pastGrace(a, now) ? "expired" : "open",
+      status: a.submitted_at !== null
+        ? a.score_percent === null && a.passed === null ? "superseded" : "submitted"
+        : pastGrace(a, now) ? "expired" : "open",
       scorePercent: a.score_percent,
       passed: a.passed === null ? null : a.passed === 1,
       passMark: a.pass_mark,
