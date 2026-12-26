@@ -94,7 +94,7 @@ async function purchaseList(env: Env, url: URL) {
 async function purchaseDetail(env: Env, ref: string) {
   const p = await env.DB.prepare("SELECT * FROM learning_purchases WHERE reference = ?").bind(ref).first<PurchaseRow>();
   if (!p) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
-  const learner = p.learner_id ? await env.DB.prepare("undefined").bind(p.learner_id).first<{ public_ref: string; name: string }>() : null;
+  const learner = p.learner_id ? await env.DB.prepare("SELECT public_ref, name FROM learning_learners WHERE id = ?").bind(p.learner_id).first<{ public_ref: string; name: string }>() : null;
   const events = p.learner_id
     ? await env.DB.prepare("SELECT at, actor, action, reason FROM learning_entitlement_events WHERE purchase_id = ? OR (learner_id = ? AND course_slug = ?) ORDER BY id DESC LIMIT 50")
         .bind(p.id, p.learner_id, p.course_slug).all()
