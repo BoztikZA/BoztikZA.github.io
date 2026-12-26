@@ -3,7 +3,7 @@
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { bytesToHex } from "../../lib/ids";
-import { assertPremiumKeyMatches, type PublishedRow } from "./content";
+import { assertPremiumKeyMatches, premiumKey, type PublishedRow } from "./content";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { PREMIUM_COURSES } from "./catalogue";
 import { nowSec } from "../core";
@@ -256,7 +256,21 @@ export async function inventorySupabaseWorkbookOrphans(
       const key = item.name.startsWith(prefix) ? item.name : prefix + item.name;
       let validKey = false;
       for (const course of PREMIUM_COURSES) {
-        try { assertPremiumKeyMatches("workbook", course.slug, key); validKey = true; break; } catch { /* Try the next published course slug. */ }
+        try {
+          const legacyKey = premiumKey("workbook", course.slug);
+          if (key === legacyKey) {
+            assertPremiumKeyMatches("workbook", course.slug, key);
+            validKey = true;
+            break;
+          }
+          const immutablePrefix = legacyKey.slice(0, -4) + "-";
+          if (key.startsWith(immutablePrefix) && key.endsWith(".pdf")) {
+            const digest = key.slice(immutablePrefix.length, -4);
+            assertPremiumKeyMatches("workbook", course.slug, key, digest);
+            validKey = true;
+            break;
+          }
+        } catch { /* Try the next published course slug; unknown keys fail closed below. */ }
       }
       if (!validKey) {
         throw new HttpError(503, "supabase_inventory_invalid_key", "Supabase returned an object outside the expected Premium workbook key format. No objects were changed.");
