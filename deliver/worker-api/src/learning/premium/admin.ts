@@ -99,7 +99,7 @@ async function purchaseDetail(env: Env, ref: string) {
     ? await env.DB.prepare("SELECT at, actor, action, reason FROM learning_entitlement_events WHERE purchase_id = ? OR (learner_id = ? AND course_slug = ?) ORDER BY id DESC LIMIT 50")
         .bind(p.id, p.learner_id, p.course_slug).all()
     : { results: [] };
-  // Deliberately omits the payer's details and the raw PayPal payload: neither is stored.
+  // Exposes the linked learner's name and public code to authorised admins; payer/card details and raw PayPal payload are never stored.
   return {
     purchase: { reference: p.reference, courseSlug: p.course_slug, status: p.status, activationStatus: p.activation_status, note: p.note,
       amountCents: p.amount_cents, currency: p.currency, refundedCents: p.refunded_cents, reversedCents: p.reversed_cents, paypalOrderId: p.paypal_order_id,
