@@ -93,7 +93,7 @@ export async function loadCourseWithVersion(env: Env, slug: string): Promise<{ c
   const bytes = new Uint8Array(await obj.arrayBuffer());
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const actualSha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (actualSha256 !== row.sha256) {
+  if (bytes.byteLength !== row.size_bytes || actualSha256 !== row.sha256) {
     throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
   }
   return { course: JSON.parse(new TextDecoder().decode(bytes)) as Record<string, any>, sha256: row.sha256 };

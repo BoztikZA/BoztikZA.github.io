@@ -6,7 +6,7 @@ import worker from "../src/index.ts";
 import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
-import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam } from "../src/learning/premium/content.ts";
+import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, loadCourseWithVersion } from "../src/learning/premium/content.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -255,6 +255,14 @@ await test("workbook delivery refuses an R2 object whose size differs from publi
   assert.ok(r.status >= 500);
   assert.equal(r.data?.code, "workbook_updating");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 0, "invalid object is not logged as a delivered download");
+});
+
+await test("course JSON refuses content whose byte length differs from published metadata", async () => {
+  await seedContent();
+  const row = env.DB.raw.prepare("SELECT size_bytes FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'").get(COURSE) as { size_bytes: number };
+  env.DB.raw.prepare("UPDATE learning_premium_content SET size_bytes = ? WHERE course_slug = ? AND kind = 'course'")
+    .run(row.size_bytes + 1, COURSE);
+  await assert.rejects(() => loadCourseWithVersion(env, COURSE), /This Premium course is being updated/);
 });
 
 await test("exam JSON refuses content that no longer matches its published SHA-256 digest", async () => {
