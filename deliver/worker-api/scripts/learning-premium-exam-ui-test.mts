@@ -586,7 +586,7 @@ await test("submission review summarizes unanswered and flagged questions and of
   const dialog = page.getByRole("dialog", { name: "Submit your exam?" });
   await dialog.waitFor();
   assert.equal(await dialog.getAttribute("aria-modal"), "true");
-  const summary = (await dialog.innerText()).replace(/\\s+/g, " ");
+  const summary = (await dialog.innerText()).replace(/\s+/g, " ");
   assert.match(summary, /answered 1 of 6 questions/i);
   assert.match(summary, /5 are still unanswered/i);
   assert.match(summary, /2 questions for review/i);
