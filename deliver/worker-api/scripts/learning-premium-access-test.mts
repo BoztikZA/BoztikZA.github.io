@@ -860,6 +860,55 @@ await test("Premium progression: server grades checks, hides answer keys, enforc
 });
 
 
+await test("Premium lesson checks, completion and resume progress are isolated between learners", async () => {
+  const alice = await signup("Progress isolation Alice");
+  const bob = await signup("Progress isolation Bob");
+  for (const learner of [alice, bob]) {
+    const grant = await admin("POST", "premium/entitlements/grant", {
+      learnerRef: learner.ref, courseSlug: COURSE, reason: "Test grant for learner progress isolation",
+    });
+    assert.equal(grant.status, 200);
+  }
+
+  const lessonPath = `/api/learning/premium/courses/${COURSE}/lessons/m01-l01`;
+  const aliceLesson = await call("GET", lessonPath, { token: alice.token });
+  const bobLesson = await call("GET", lessonPath, { token: bob.token });
+  assert.equal(aliceLesson.status, 200);
+  assert.equal(bobLesson.status, 200);
+  assert.deepEqual(aliceLesson.data.progress.lessons[0].checksPassed, 0);
+  assert.deepEqual(bobLesson.data.progress.lessons[0].checksPassed, 0);
+
+  const aliceCheck1 = await call("POST", lessonPath + "/checks/check-1", { token: alice.token, body: { answers: [1] } });
+  const aliceCheck2 = await call("POST", lessonPath + "/checks/check-2", { token: alice.token, body: { answers: [2, 0] } });
+  assert.equal(aliceCheck1.data.correct, true);
+  assert.equal(aliceCheck2.data.correct, true);
+
+  const courseSha = env.DB.raw.prepare("SELECT sha256 FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'").get(COURSE).sha256 as string;
+  env.DB.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .run(now - 600, learnerIdOf(alice.ref), COURSE, courseSha, "m01-l01");
+  const aliceComplete = await call("POST", lessonPath + "/complete", { token: alice.token, body: { exerciseAcknowledged: true } });
+  assert.equal(aliceComplete.status, 200);
+  assert.equal(aliceComplete.data.progress.completedLessons, 1);
+
+  const aliceReload = await call("GET", lessonPath, { token: alice.token });
+  const bobReload = await call("GET", lessonPath, { token: bob.token });
+  assert.deepEqual(aliceReload.data.progress.lessons[0].checksPassed, 2, "Alice retains her own passed checks");
+  assert.equal(aliceReload.data.progress.lessons[0].completed, true, "Alice retains her own completion");
+  assert.deepEqual(bobReload.data.progress.lessons[0].checksPassed, 0, "Bob cannot inherit Alice's passed checks");
+  assert.equal(bobReload.data.progress.lessons[0].completed, false, "Bob cannot inherit Alice's completion");
+
+  const bobSha = courseSha;
+  env.DB.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .run(now - 600, learnerIdOf(bob.ref), COURSE, bobSha, "m01-l01");
+  const bobPrematureComplete = await call("POST", lessonPath + "/complete", { token: bob.token, body: { exerciseAcknowledged: true } });
+  assert.equal(bobPrematureComplete.status, 409);
+  assert.equal(bobPrematureComplete.data.code, "lesson_checks_required",
+    "Alice's successful checks must not satisfy Bob's completion requirements");
+  const bobOutline = await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: bob.token });
+  assert.equal(bobOutline.data.progress.completedLessons, 0);
+  assert.equal(bobOutline.data.progress.examUnlocked, false, "another learner's completion cannot unlock Bob's exam");
+});
+
 await test("Supabase workbook migration verifies a fresh read-back before switching D1 and retains R2 rollback", async () => {
   const master = await PDFDocument.create();
   master.addPage([595.28, 841.89]).drawText("Supabase migration fixture");
