@@ -95,6 +95,7 @@ export function rehearsePremiumMigrationsAgainstBackup(backupPath, migrationsDir
   try {
     db.exec("PRAGMA foreign_keys = ON");
     db.exec(backupBytes.toString("utf8"));
+    db.exec("PRAGMA foreign_keys = ON");
     checkIntegrity(db, "backup restore");
 
     const ledgerExists = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='d1_migrations'").get();
