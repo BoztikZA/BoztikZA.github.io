@@ -19,6 +19,23 @@ function rows(sql, ...params) {
   return db.prepare(sql).all(...params).map((result) => ({ ...result }));
 }
 
+function indexColumns(table, indexName) {
+  const indexes = db.prepare("PRAGMA index_list(" + JSON.stringify(table) + ")").all();
+  const index = indexes.find((item) => item.name === indexName);
+  assert.ok(index, `expected index ${indexName} on ${table}`);
+  return {
+    unique: Boolean(index.unique),
+    partial: Boolean(index.partial),
+    columns: db.prepare("PRAGMA index_info(" + JSON.stringify(indexName) + ")").all().map((item) => item.name),
+  };
+}
+function primaryKeyColumns(table) {
+  return db.prepare("PRAGMA table_info(" + JSON.stringify(table) + ")").all()
+    .filter((column) => column.pk > 0)
+    .sort((a, b) => a.pk - b.pk)
+    .map((column) => column.name);
+}
+
 try {
   db.exec("PRAGMA foreign_keys = ON");
 
@@ -131,6 +148,32 @@ try {
     { learner_id: "learner-fixture", course_slug: "advanced-cybersecurity", course_sha256: "", lesson_id: "lesson-01", completed_at: 1700000800 }
   );
 
+  // Rebuilt progress tables must retain the intended composite primary keys and query indexes.
+  assert.deepEqual(primaryKeyColumns("learning_premium_lesson_visits"),
+    ["learner_id", "course_slug", "course_sha256", "lesson_id"]);
+  assert.deepEqual(primaryKeyColumns("learning_premium_lesson_checks"),
+    ["learner_id", "course_slug", "course_sha256", "lesson_id", "check_id"]);
+  assert.deepEqual(primaryKeyColumns("learning_premium_lesson_completions"),
+    ["learner_id", "course_slug", "course_sha256", "lesson_id"]);
+  assert.deepEqual(indexColumns("learning_premium_lesson_visits", "idx_learning_premium_lesson_visits_course"),
+    { unique: false, partial: false, columns: ["learner_id", "course_slug", "course_sha256"] });
+  assert.deepEqual(indexColumns("learning_premium_lesson_checks", "idx_learning_premium_lesson_checks_course"),
+    { unique: false, partial: false, columns: ["learner_id", "course_slug", "course_sha256"] });
+  assert.deepEqual(indexColumns("learning_premium_lesson_completions", "idx_learning_premium_lesson_completions_course"),
+    { unique: false, partial: false, columns: ["learner_id", "course_slug", "course_sha256", "completed_at"] });
+
+  // The same lesson may be tracked for a new course digest, but never duplicated within one digest.
+  db.prepare(`
+    INSERT INTO learning_premium_lesson_visits
+      (learner_id, course_slug, course_sha256, lesson_id, started_at)
+    VALUES ('learner-fixture', 'advanced-cybersecurity', 'digest-v2', 'lesson-01', 1700000610)
+  `).run();
+  assert.throws(() => db.prepare(`
+    INSERT INTO learning_premium_lesson_visits
+      (learner_id, course_slug, course_sha256, lesson_id, started_at)
+    VALUES ('learner-fixture', 'advanced-cybersecurity', 'digest-v2', 'lesson-01', 1700000611)
+  `).run(), /UNIQUE constraint failed/, "progress primary key must reject duplicates within one content digest");
+
   apply("0048_learning_premium_exam_option_orders.sql");
   apply("0049_learning_premium_exam_review_unlocks.sql");
   apply("0050_learning_premium_certificates.sql");
@@ -159,6 +202,30 @@ try {
     VALUES ('entitlement-reversal', 'learner-fixture', 'another-course',
       'manual', 'revoked', 'reversal', 1700000900, 1700001000)
   `).run();
+
+  // The entitlement rebuild must retain both lookup indexes and enforce the expanded enum safely.
+  assert.deepEqual(indexColumns("learning_entitlements", "idx_learning_entitlements_course"),
+    { unique: false, partial: false, columns: ["course_slug", "status"] });
+  assert.deepEqual(indexColumns("learning_entitlements", "idx_learning_entitlements_email"),
+    { unique: false, partial: false, columns: ["email_hash", "course_slug"] });
+  assert.throws(() => db.prepare(`
+    INSERT INTO learning_entitlements
+      (id, learner_id, course_slug, source, status, revoke_source, granted_at, updated_at)
+    VALUES ('bad-revoke-source', 'learner-fixture', 'bad-course-1', 'manual', 'revoked',
+      'unknown', 1700000900, 1700001000)
+  `).run(), /CHECK constraint failed/, "unknown entitlement revoke sources must be rejected");
+  assert.throws(() => db.prepare(`
+    INSERT INTO learning_entitlements
+      (id, learner_id, course_slug, source, status, revoke_source, granted_at, updated_at)
+    VALUES ('bad-entitlement-source', 'learner-fixture', 'bad-course-2', 'external', 'active',
+      NULL, 1700000900, 1700001000)
+  `).run(), /CHECK constraint failed/, "unknown entitlement sources must be rejected");
+  assert.throws(() => db.prepare(`
+    INSERT INTO learning_entitlements
+      (id, learner_id, course_slug, source, status, revoke_source, granted_at, updated_at)
+    VALUES ('bad-entitlement-status', 'learner-fixture', 'bad-course-3', 'manual', 'pending',
+      NULL, 1700000900, 1700001000)
+  `).run(), /CHECK constraint failed/, "unknown entitlement statuses must be rejected");
 
   const purchaseAfter = row("SELECT * FROM learning_purchases WHERE id = ?", "purchase-fixture");
   const preservedPurchaseFields = Object.fromEntries(
