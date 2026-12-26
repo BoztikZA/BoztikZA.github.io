@@ -84,22 +84,28 @@ export async function inspectPremiumDatabaseReadiness(env: Env): Promise<Premium
   }
 
   try {
-    const tableRows = await env.DB.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (" +
-        Object.keys(REQUIRED_COLUMNS).map(() => "?").join(", ") + ")",
-    ).bind(...Object.keys(REQUIRED_COLUMNS)).all<{ name: string }>();
-    const existingTables = new Set((tableRows.results ?? []).map((row) => row.name));
+    // Table-valued SQLite PRAGMA functions let us inspect the fixed allow-list in one
+    // read. Names are authored constants, never request input. This keeps checkout's
+    // fail-closed preflight bounded to two D1 reads total.
+    const columnQuery = Object.keys(REQUIRED_COLUMNS).map((table) =>
+      `SELECT '${table}' AS table_name, name FROM pragma_table_info('${table}')`
+    ).join(" UNION ALL ");
+    const columnRows = await env.DB.prepare(columnQuery).all<{ table_name: string; name: string }>();
+    const columnsByTable = new Map<string, Set<string>>();
+    for (const row of columnRows.results ?? []) {
+      const columns = columnsByTable.get(row.table_name) ?? new Set<string>();
+      columns.add(row.name);
+      columnsByTable.set(row.table_name, columns);
+    }
+
     const missingTables: string[] = [];
     const missingColumns: Array<{ table: string; columns: string[] }> = [];
-
     for (const [table, required] of Object.entries(REQUIRED_COLUMNS)) {
-      if (!existingTables.has(table)) {
+      const present = columnsByTable.get(table);
+      if (!present?.size) {
         missingTables.push(table);
         continue;
       }
-      // Table identifiers come exclusively from the fixed allow-list above.
-      const info = await env.DB.prepare("SELECT name FROM pragma_table_info(?)").bind(table).all<{ name: string }>();
-      const present = new Set((info.results ?? []).map((column) => column.name));
       const missing = required.filter((column) => !present.has(column));
       if (missing.length) missingColumns.push({ table, columns: missing });
     }
