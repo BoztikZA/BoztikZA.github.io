@@ -297,8 +297,7 @@ await test("concurrent Premium publications use compare-and-swap and cannot over
             await gate;
             return row;
           },
-        };
-      }
+        };      }
       return statement;
     },
     batch: realDb.batch.bind(realDb),
@@ -597,8 +596,7 @@ await test("one learner can use all three Premium courses without mixing workboo
   ));
   assert.deepEqual(workbookResponses.map((r) => r.status), [200, 200, 200]);
   const deliveredPdfs = await Promise.all(workbookResponses.map((r) =>
-    PDFDocument.load(new Uint8Array(r.data as ArrayBuffer)),
-  ));
+    PDFDocument.load(new Uint8Array(r.data as ArrayBuffer)),  ));
   const expectedCourses = [COURSE, COURSE2, COURSE3];
   for (let index = 0; index < expectedCourses.length; index++) {
     const slug = expectedCourses[index]!;
@@ -897,8 +895,7 @@ await test("admin migration endpoint requires the admin session and records a re
     assert.equal(rollback.status, 200, JSON.stringify(rollback.data));
     assert.equal(rollback.data.rollback.provider, "r2");
     assert.equal(rollback.data.rollback.supabaseCopyRetained, true);
-    assert.ok(auditRows().some((r) => r.action === "premium_workbook_restored_r2"), "rollback is audited");
-  } finally {
+    assert.ok(auditRows().some((r) => r.action === "premium_workbook_restored_r2"), "rollback is audited");  } finally {
     globalThis.fetch = originalFetch;
   }
 });
@@ -1040,6 +1037,101 @@ await test("a concurrent republish wins over an in-flight Supabase migration wit
   assert.equal(current.storage_provider ?? "r2", "r2", "the new publication remains on R2");
   assert.notEqual(current.r2_key, migrationRow.r2_key, "the current pointer remains on the newer immutable key");
   assert.ok(bucket.objects.has(current.r2_key), "the newer R2 master remains available");
+});
+
+
+
+await test("a concurrent republish wins over an in-flight R2 rollback without stale pointer changes", async () => {
+  const first = await PDFDocument.create();
+  first.addPage([595.28, 841.89]).drawText("Workbook before rollback race");
+  await putPremiumObject(env, COURSE, "workbook", await first.save(), "application/pdf", "admin:initial");
+  const sourceRow = (await publishedRow(env, COURSE, "workbook"))!;
+  const storedObjects = new Map<string, Uint8Array>();
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const storageFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
+    if (init?.method === "POST") {
+      storedObjects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
+      return new Response(null, { status: 200 });
+    }
+    const saved = storedObjects.get(key);
+    return saved ? new Response(saved.slice().buffer, { status: 200 }) : new Response(null, { status: 404 });
+  };
+  await migratePublishedWorkbookToSupabase(env, sourceRow, storageFetch);
+  const rollbackRow = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(rollbackRow.storage_provider, "supabase");
+
+  const originalGet = bucket.get.bind(bucket);
+  let republished = false;
+  bucket.get = async (key: string) => {
+    const existing = await originalGet(key);
+    if (!republished) {
+      republished = true;
+      const newer = await PDFDocument.create();
+      newer.addPage([595.28, 841.89]).drawText("Newer workbook published during rollback");
+      await putPremiumObject(env, COURSE, "workbook", await newer.save(), "application/pdf", "admin:concurrent");
+    }
+    return existing;
+  };
+
+  await assert.rejects(
+    () => restorePublishedWorkbookToR2(env, rollbackRow),
+    (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === "workbook_rollback_conflict",
+  );
+  const current = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(current.version, rollbackRow.version + 1, "the concurrent publication remains current");
+  assert.equal(current.storage_provider ?? "r2", "r2", "the new publication remains on R2");
+  assert.notEqual(current.r2_key, rollbackRow.r2_key, "rollback cannot restore a stale workbook pointer");
+  assert.ok(bucket.objects.has(current.r2_key), "the newer R2 master remains available");
+});
+
+await test("a workbook request uses one verified provider snapshot even when the active pointer switches", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Immutable workbook provider snapshot");
+  const expectedBytes = await master.save();
+  await putPremiumObject(env, COURSE, "workbook", expectedBytes, "application/pdf", "admin:test");
+  const r2Snapshot = (await publishedRow(env, COURSE, "workbook"))!;
+  const storedObjects = new Map<string, Uint8Array>();
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const storageFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
+    if (init?.method === "POST") {
+      storedObjects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
+      return new Response(null, { status: 200 });
+    }
+    const saved = storedObjects.get(key);
+    return saved ? new Response(saved.slice().buffer, { status: 200 }) : new Response(null, { status: 404 });
+  };
+
+  await migratePublishedWorkbookToSupabase(env, r2Snapshot, storageFetch);
+  const r2SnapshotRead = await getPublishedWorkbookBytes(env, r2Snapshot);
+  assert.deepEqual(r2SnapshotRead, expectedBytes, "a request holding the R2 snapshot completes from the intact R2 master");
+
+  const supabaseSnapshot = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(supabaseSnapshot.storage_provider, "supabase");
+  await restorePublishedWorkbookToR2(env, supabaseSnapshot);
+  const supabaseSnapshotRead = await getPublishedWorkbookBytes(env, supabaseSnapshot, storageFetch);
+  assert.deepEqual(supabaseSnapshotRead, expectedBytes, "a request holding the Supabase snapshot completes from the verified Supabase master");
+
+  const current = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(current.storage_provider, "r2", "the active pointer may switch without invalidating an in-flight immutable snapshot");
+  assert.equal(current.r2_key, supabaseSnapshot.r2_key, "both provider snapshots refer to the same immutable publication");
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
