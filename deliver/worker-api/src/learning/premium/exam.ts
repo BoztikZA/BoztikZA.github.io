@@ -41,9 +41,20 @@ export function examQuestionView(q: ExamQuestion, optionOrder: number[] = q.opti
 
 /** Random integer in [0, max) from the platform's cryptographic source. */
 function randomInt(max: number): number {
+  const range = 0x1_0000_0000;
+  if (!Number.isSafeInteger(max) || max < 1 || max > range) {
+    throw new RangeError("Random integer bound must be between 1 and 2^32.");
+  }
+  // Rejection sampling avoids the modulo bias caused by mapping 2^32 values
+  // onto a range whose size does not divide 2^32 evenly.
+  const limit = Math.floor(range / max) * max;
   const buf = new Uint32Array(1);
-  crypto.getRandomValues(buf);
-  return buf[0]! % max;
+  let value: number;
+  do {
+    crypto.getRandomValues(buf);
+    value = buf[0]!;
+  } while (value >= limit);
+  return value % max;
 }
 
 /**
@@ -51,6 +62,9 @@ function randomInt(max: number): number {
  * Within a module, questions are shuffled with a Fisher-Yates pass using the platform random source.
  */
 export function pickQuestionIds(questions: ExamQuestion[], count: number): string[] {
+  if (!Number.isSafeInteger(count) || count < 0) {
+    throw new RangeError("Question count must be a non-negative safe integer.");
+  }
   const byModule = new Map<string, ExamQuestion[]>();
   for (const q of questions) {
     const list = byModule.get(q.module) ?? [];
