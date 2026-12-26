@@ -53,10 +53,16 @@ function readLocal(id) {
     const legacyKey = `bzl.exam.draft.${id}`;
     const legacy = localStorage.getItem(legacyKey);
     if (!legacy) { S.localDraftAvailable = true; return null; }
-    localStorage.setItem(draftKey(id), legacy);
-    localStorage.removeItem(legacyKey);
-    S.localDraftAvailable = true;
-    return JSON.parse(legacy);
+    const parsed = JSON.parse(legacy);
+    // A failed migration must not discard a readable legacy draft from this open tab.
+    try {
+      localStorage.setItem(draftKey(id), legacy);
+      localStorage.removeItem(legacyKey);
+      S.localDraftAvailable = true;
+    } catch {
+      S.localDraftAvailable = false;
+    }
+    return parsed;
   } catch {
     S.localDraftAvailable = false;
     return null;
@@ -426,7 +432,7 @@ function setSaveStatus(state) {
       : "Not saved yet." + storageWarning,
   }[state] || "";
   el.textContent = text;
-  el.classList.toggle("is-warn", state === "offline");
+  el.classList.toggle("is-warn", state === "offline" || ((state === "pending" || state === "saving") && !S.localDraftAvailable));
 }
 
 function queueSave(delay) {
@@ -564,9 +570,12 @@ async function submitAttempt({ auto = false } = {}) {
     if (handleClosed(e)) return;
     if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
       S.submitFailed = true;
+      const recovery = S.localDraftAvailable
+        ? "Your answers are saved on this device. Reconnect and press Submit again."
+        : "Browser storage is unavailable, so your latest answers remain only in this open tab. Keep this tab open, reconnect, and press Submit again. Do not close or reload this tab.";
       showNotice(auto
-        ? "Time is up, but we could not reach the server. Your answers are saved on this device. Reconnect and press Submit to finish."
-        : "We could not submit. Your answers are saved on this device. Check your connection, then press Submit again.");
+        ? `Time is up, but we could not reach the server. ${recovery}`
+        : `We could not submit. ${recovery}`);
       return;
     }
     toast(e.message || "Your answers could not be submitted. Try again shortly.");
