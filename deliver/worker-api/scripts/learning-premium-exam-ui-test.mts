@@ -963,12 +963,12 @@ await test("submitting locks question navigation and answer controls until the s
   await answerCurrent(page);
   await waitSaved(page);
   let releaseRequest: (() => void) | undefined;
-  const requestStarted = new Promise<void>((resolve) => {
-    page.route(/\\/exam\\/attempts\\/[^/]+\\/submit$/, async (route: any) => {
-      resolve();
-      await new Promise<void>((done) => { releaseRequest = done; });
-      await route.continue();
-    });
+  let markRequestStarted!: () => void;
+  const requestStarted = new Promise<void>((resolve) => { markRequestStarted = resolve; });
+  await page.route(/\/exam\/attempts\/[^/]+\/submit$/, async (route: any) => {
+    markRequestStarted();
+    await new Promise<void>((done) => { releaseRequest = done; });
+    await route.continue();
   });
   await page.click("#ex-submit");
   await page.getByRole("button", { name: "Submit now" }).click();
