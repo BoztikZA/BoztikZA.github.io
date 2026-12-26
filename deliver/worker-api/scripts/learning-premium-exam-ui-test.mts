@@ -930,6 +930,61 @@ await test("when the clock runs out the page submits the saved answers on its ow
   await page.close();
 });
 
+await test("automatic expiry closes an open submission dialog before showing the result", async () => {
+  const l = await learner("Expiry with open review");
+  const page = await newPage(browser, { ...l, name: "Expiry with open review" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+  await answerCurrent(page);
+  await waitSaved(page);
+  await page.click("#ex-submit");
+  await page.waitForSelector("text=Submit your exam?");
+  assert.equal(await page.locator(".lh-modal").count(), 1, "submission review dialog is open");
+  await page.evaluate(() => {
+    const originalNow = Date.now;
+    Date.now = () => originalNow() + 2 * 60 * 60 * 1000;
+  });
+  await page.waitForSelector(".ex-score-num", { timeout: 15000 });
+  assert.equal(await page.locator(".lh-modal").count(), 0,
+    "the expired exam result must not remain covered by the submission dialog");
+  const row = db.raw.prepare("SELECT submitted_at FROM learning_premium_exam_attempts WHERE id = ?").get(attempt);
+  assert.ok(row.submitted_at, "the attempt is submitted when the timer expires");
+  await page.close();
+});
+
+await test("submitting locks question navigation and answer controls until the server responds", async () => {
+  const l = await learner("Submit busy state");
+  const page = await newPage(browser, { ...l, name: "Submit busy state" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  await answerCurrent(page);
+  await waitSaved(page);
+  let releaseRequest: (() => void) | undefined;
+  let markRequestStarted!: () => void;
+  const requestStarted = new Promise<void>((resolve) => { markRequestStarted = resolve; });
+  await page.route(/\/exam\/attempts\/[^/]+\/submit$/, async (route: any) => {
+    markRequestStarted();
+    await new Promise<void>((done) => { releaseRequest = done; });
+    await route.continue();
+  });
+  await page.click("#ex-submit");
+  await page.getByRole("button", { name: "Submit now" }).click();
+  await requestStarted;
+  assert.equal(await page.locator(".ex-card").getAttribute("aria-busy"), "true");
+  assert.equal(await page.locator(".ex-card input:not([disabled])").count(), 0);
+  assert.equal(await page.locator(".ex-card button:not([disabled])").count(), 0,
+    "flag and question pager controls are disabled while submitting");
+  assert.equal(await page.locator(".ex-nav-grid button:not([disabled])").count(), 0,
+    "question navigation is disabled while submitting");
+  assert.equal(await page.locator("#ex-submit").isDisabled(), true);
+  releaseRequest?.();
+  await page.waitForSelector(".ex-score-num", { timeout: 15000 });
+  await page.close();
+});
+
 await test("timer warnings announce only when a running attempt crosses the threshold", async () => {
   const l = await learner("Timer threshold");
   const page = await newPage(browser, { ...l, name: "Timer threshold" });
