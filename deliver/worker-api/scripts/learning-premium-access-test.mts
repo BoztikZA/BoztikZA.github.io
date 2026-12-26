@@ -6,7 +6,7 @@ import worker from "../src/index.ts";
 import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
-import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs } from "../src/learning/premium/content.ts";
+import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam } from "../src/learning/premium/content.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -244,6 +244,25 @@ await test("workbook: entitled learner gets an attachment with no-store caching,
   assert.equal(r.headers.get("Cache-Control"), "private, no-store");
   assert.equal(new Uint8Array(r.data).byteLength, PDF.byteLength);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ?").get(learnerIdOf(l.ref)).n, 1);
+});
+
+await test("workbook delivery refuses an R2 object whose size differs from published metadata", async () => {
+  await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
+  const l = await signup("Changed workbook object");
+  await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for changed workbook object" });
+  bucket.objects.get(premiumKey("workbook", COURSE))!.bytes = new Uint8Array([...PDF, 0x20]);
+  const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
+  assert.ok(r.status >= 500);
+  assert.equal(r.data?.code, "workbook_updating");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 0, "invalid object is not logged as a delivered download");
+});
+
+await test("exam JSON refuses content that no longer matches its published SHA-256 digest", async () => {
+  const exam = { passMark: 70, questions: [{ id: "q1", prompt: "Fixture?", options: ["A", "B"], correct: [0] }] };
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(exam)), "application/json", "admin:test");
+  const key = premiumKey("exam", COURSE);
+  bucket.objects.get(key)!.bytes = new TextEncoder().encode(JSON.stringify({ ...exam, passMark: 10 }));
+  await assert.rejects(() => loadExam(env, COURSE), /content_updating/);
 });
 
 await test("workbook delivery refuses a valid Premium key belonging to a different course", async () => {
