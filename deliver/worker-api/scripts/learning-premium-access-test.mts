@@ -998,5 +998,49 @@ await test("R2 rollback refuses a corrupt retained copy without changing the Sup
     "rollback cannot point learners at an R2 copy that fails integrity checks");
 });
 
+
+await test("a concurrent republish wins over an in-flight Supabase migration without stale pointer changes", async () => {
+  const first = await PDFDocument.create();
+  first.addPage([595.28, 841.89]).drawText("Original workbook before migration");
+  const firstBytes = await first.save();
+  await putPremiumObject(env, COURSE, "workbook", firstBytes, "application/pdf", "admin:initial");
+  const migrationRow = (await publishedRow(env, COURSE, "workbook"))!;
+  const storedObjects = new Map<string, Uint8Array>();
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  let republished = false;
+  const raceFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
+    if (init?.method === "POST") {
+      storedObjects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
+      return new Response(null, { status: 200 });
+    }
+    if (!republished) {
+      republished = true;
+      const newer = await PDFDocument.create();
+      newer.addPage([595.28, 841.89]).drawText("Newer workbook published during migration");
+      await putPremiumObject(env, COURSE, "workbook", await newer.save(), "application/pdf", "admin:concurrent");
+    }
+    const saved = storedObjects.get(key);
+    return saved ? new Response(saved.slice().buffer, { status: 200 }) : new Response(null, { status: 404 });
+  };
+  await assert.rejects(
+    () => migratePublishedWorkbookToSupabase(env, migrationRow, raceFetch),
+    (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === "workbook_migration_conflict",
+  );
+  const current = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(current.version, migrationRow.version + 1, "the concurrent publication remains the current version");
+  assert.equal(current.storage_provider ?? "r2", "r2", "the new publication remains on R2");
+  assert.notEqual(current.r2_key, migrationRow.r2_key, "the current pointer remains on the newer immutable key");
+  assert.ok(bucket.objects.has(current.r2_key), "the newer R2 master remains available");
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
