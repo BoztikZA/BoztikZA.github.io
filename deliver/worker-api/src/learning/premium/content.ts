@@ -76,7 +76,7 @@ export const loadCourse = (env: Env, slug: string) => readJsonObject<Record<stri
 export const loadExam = (env: Env, slug: string) => readJsonObject<Record<string, any>>(env, slug, "exam");
 
 /** Lesson view for an entitled learner. Only one lesson's blocks are returned per call. */
-export function lessonView(course: Record<string, any>, lessonId: string) {
+export function lessonView(course: Record<string, any>, lessonId: string, passedCheckIds: ReadonlySet<string> = new Set()) {
   for (const m of course.modules ?? []) {
     const l = (m.lessons ?? []).find((x: Record<string, any>) => x.id === lessonId);
     if (l) {
@@ -84,7 +84,7 @@ export function lessonView(course: Record<string, any>, lessonId: string) {
       const blocks = (l.blocks ?? []).map((b: Record<string, any>) => {
         if (b?.type !== "check") return b;
         const { correct: _correct, explain: _explain, ...publicBlock } = b;
-        return publicBlock;
+        return { ...publicBlock, passed: passedCheckIds.has(b.id) };
       });
       return { module: { id: m.id, title: m.title }, lesson: { id: l.id, title: l.title, minutes: l.minutes, blocks } };
     }
