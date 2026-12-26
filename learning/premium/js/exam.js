@@ -14,6 +14,7 @@ const slug = slugParam(params.get("course"));
 const ATTEMPT_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const requestedAttempt = ATTEMPT_RE.test(params.get("attempt") || "") ? params.get("attempt") : null;
 const examBase = `/learning/premium/exam/?course=${encodeURIComponent(slug || "")}`;
+const attemptDateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 const S = {
   courseTitle: "Final exam",
@@ -138,7 +139,7 @@ function renderIntro(list) {
   const history = list.attempts.length
     ? h("section", { style: "margin-top:24px" }, h("h2", { text: "Your attempts" }),
       h("ul", { style: "margin:10px 0 0 18px;display:grid;gap:8px" }, list.attempts.map((a) => h("li", {},
-        h("span", { text: new Date(a.startedAt * 1000).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" }) }),
+        h("span", { text: attemptDateFormatter.format(new Date(a.startedAt * 1000)) }),
         h("span", { class: "lh-muted", text: a.status === "submitted" ? ` · ${a.scorePercent}% · ${a.passed ? "passed" : "not passed yet"}` : a.status === "superseded" ? " · closed without a score" : a.status === "open" ? " · in progress" : " · time ran out" }),
         " ",
         a.status === "open" ? null : h("a", { href: `${examBase}&attempt=${encodeURIComponent(a.attemptId)}`, text: "View result" })))))
