@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GLOBAL_DISCLAIMER } from "../src/learning/certificate-pdf.ts";
 import { LEARNING_CATEGORIES } from "../src/learning/types.ts";
+import { PREMIUM_COURSES, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY } from "../src/learning/premium/catalogue.ts";
 import { LEARNING_RESOURCES } from "./learning-resources.mts";
 import { openLastmodLedger } from "./lib/sitemap-lastmod.mts";
 
@@ -16,7 +17,7 @@ const ORIGIN = "https://www.boztik.com";
 const check = process.argv.includes("--check");
 // Page-specific sitemap dates (and Article dateModified): see scripts/lib/sitemap-lastmod.mts. Never a deploy date.
 const lastmods = openLastmodLedger({ file: join(ROOT, "deliver/worker-api/scripts/data/sitemap-lastmod.json"), check });
-const V = "20261213b";
+const V = "20261226a";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function formatDuration(minutes: number): string {
@@ -58,6 +59,41 @@ const CATEGORY_TEXT: Record<string, { name: string; blurb: string }> = {
   "career-professional-skills": { name: "Career & Professional Skills", blurb: "CVs, interviews, communication and workplace skills." },
 };
 const COMING_SOON = "Something exciting is on the way! We're developing new learning experiences for this category. New courses will be added soon.";
+const PREMIUM_DETAILS: Record<string, { status: "in-development" | "planned"; statusLabel: string; audience: string; focus: string; outcome: string }> = {
+  "advanced-cybersecurity-ethical-hacking": {
+    status: "in-development", statusLabel: "In development · first release",
+    audience: "For learners with foundational IT knowledge who want a disciplined next step into ethical hacking and defensive security practice.",
+    focus: "Study authorised testing in controlled labs: scope and permission, asset discovery, web application security, authentication and access control, evidence handling, risk prioritisation, remediation and retesting. Practice only on systems you own or are explicitly authorised to test.",
+    outcome: "A professional security assessment report with scoped findings, supporting evidence, risk rationale, remediation actions and retest notes.",
+  },
+  "professional-digital-marketing-seo-social-media": {
+    status: "planned", statusLabel: "Planned · coming soon",
+    audience: "For business owners, freelancers, marketers and creators who need a repeatable way to plan campaigns and judge whether the work is producing useful results.",
+    focus: "Connect audience research and positioning with search intent, SEO planning, useful content, social channel selection, campaign calendars, calls to action and performance measurement.",
+    outcome: "A practical campaign portfolio with an audience profile, keyword map, content calendar, channel plan, sample assets and a performance report.",
+  },
+  "practical-ai-business-automation": {
+    status: "planned", statusLabel: "Planned · coming soon",
+    audience: "For operators, freelancers and small teams looking to reduce repetitive administration while keeping people responsible for important decisions.",
+    focus: "Map repeatable workflows, select suitable AI and no-code tools, protect sensitive information, design human review and exception handling, test outputs and measure whether automation saves time.",
+    outcome: "A documented workflow map, tested automation prototype, human-review checkpoints and a before-and-after time-saved measure.",
+  },
+};
+const premiumCard = (course: typeof PREMIUM_COURSES[number]) => {
+  const detail = PREMIUM_DETAILS[course.slug];
+  if (!detail) throw new Error(`Missing Premium marketing detail for ${course.slug}`);
+  const price = `${(PREMIUM_PRICE_CENTS / 100).toFixed(0)} ${PREMIUM_CURRENCY}`;
+  return `<article class="lh-premium-card" data-premium-course="${esc(course.slug)}">
+        <div class="lh-premium-card__top"><span class="lh-premium-label">PREMIUM COURSE</span><span class="lh-premium-status lh-premium-status--${detail.status}">${esc(detail.statusLabel)}</span></div>
+        <p class="lh-premium-card__category">${esc(course.category)}</p>
+        <h3>${esc(course.title)}</h3>
+        <p class="lh-premium-card__summary">${esc(course.summary)}</p>
+        <div class="lh-premium-card__detail"><h4>Who it is for</h4><p>${esc(detail.audience)}</p></div>
+        <div class="lh-premium-card__detail"><h4>What the course covers</h4><p>${esc(detail.focus)}</p></div>
+        <div class="lh-premium-card__outcome"><strong>Practical outcome</strong><p>${esc(detail.outcome)}</p></div>
+        <div class="lh-premium-card__price"><strong>${price}</strong><span>planned one-time price · lifetime access</span></div>
+      </article>`;
+};
 
 interface PageOpts { analytics?: boolean; path: string; title: string; description: string; robots?: "index" | "noindex"; body: string; script?: string; jsonld?: unknown[] | ((lastmod: string) => unknown[]); bodyClass?: string; ogImage?: string; ogType?: "website" | "article"; sitemapPriority?: string; sitemapChangefreq?: string }
 
@@ -111,7 +147,7 @@ const FOOTER = `<footer>
 function page(o: Omit<PageOpts, "jsonld"> & { jsonld?: unknown[] }): string {
   const canonical = `${ORIGIN}${o.path}`;
   const og = o.ogImage ?? `${ORIGIN}/images/boztik-og.png`;
-  const assetVersion = o.path === "/learning/" ? "20261213c" : o.path === "/learning/thanks/" ? "20261213b" : V;
+  const assetVersion = o.path === "/learning/" ? "20261226a" : o.path === "/learning/thanks/" ? "20261213b" : V;
   const index = (o.robots ?? "index") === "index";
   // Keep small generated catalogue statistics readable without changing editorial body hashes.
   const body = o.body
@@ -197,12 +233,12 @@ const add = (o: PageOpts) => {
 const liveCats = new Set(catalogue.map((c) => c.category));
 add({
   path: "/learning/",
-  title: "Boztik Learning Hub | Free Practical Courses with Certificates",
-  description: `${catalogue.length} free online courses across AI, cybersecurity, data & spreadsheets, design, business, marketing and career skills. Self-paced, with knowledge checks and a Boztik certificate by passing.`,
+  title: "Free Online Courses & Premium Skills Training | Boztik Learning",
+  description: `Explore ${catalogue.length} free online courses in AI, cybersecurity, data, design, business and career skills, plus three upcoming Premium programmes in ethical hacking, digital marketing and AI automation.`,
   script: "/learning/js/home.js",
   analytics: true,
   jsonld: [
-    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: `${catalogue.length} free, self-paced Boztik courses across ${LEARNING_CATEGORIES.filter((id) => liveCats.has(id)).length} categories: AI, cybersecurity, data & spreadsheets, computer & digital skills, design, business & marketing, and career & project skills.`, isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: `${catalogue.length} free, self-paced Boztik courses across ${LEARNING_CATEGORIES.filter((id) => liveCats.has(id)).length} skill categories, alongside three upcoming Premium programmes in cybersecurity, digital marketing and AI business automation.`, isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Boztik", item: `${ORIGIN}/` },
       { "@type": "ListItem", position: 2, name: "Learning Hub", item: `${ORIGIN}/learning/` } ] },
@@ -214,13 +250,35 @@ add({
         <div>
           ${crumbs([{ label: "Boztik", href: "/index.html" }, { label: "Learning Hub" }])}
           <img src="/learning/assets/brand/boztik-learning-logo-dark.svg" alt="Boztik Learning" width="260" height="64" style="height:52px;width:auto">
-          <h1>Learn something useful. Finish it. <span class="bz-signature-accent">Be proud of it.</span></h1>
-          <p class="lh-lead">Free, practical courses written to be completed — self-paced, with clear lessons, honest assessments and a certificate you earn by passing.</p>
-          <div class="lh-btnrow" style="margin-top:26px"><a class="lh-btn lh-btn--primary" href="#course-catalogue">Browse free courses</a><a class="lh-btn" href="#categories-trust">Browse by category</a></div>
-          <div class="lh-stats"><span><strong>${catalogue.length}</strong>launch courses</span><span><strong>100%</strong>free, no account needed</span><span><strong>Any device</strong>resume with your private link</span></div>
+          <h1>Free online courses and Premium training for practical skills</h1>
+          <p class="lh-lead">Build useful digital, creative and business skills through self-paced lessons, applied exercises and honest assessments. Choose a free course today or explore the upcoming Premium programmes designed around deeper, job-relevant projects.</p>
+          <div class="lh-btnrow" style="margin-top:26px"><a class="lh-btn lh-btn--primary" href="#courses">Browse 9 free courses</a><a class="lh-btn" href="#premium-courses">Explore Premium training</a></div>
+          <div class="lh-stats"><span><strong>${catalogue.length}</strong> free courses</span><span><strong>$5 USD</strong> planned Premium price per course</span><span><strong>No account</strong> needed for free learning</span></div>
           <p class="lh-trust-note"><a href="#certificates">Free certificates on completion</a> — issued by Boztik after you pass; non-accredited.</p>
         </div>
         <img class="lh-hero__art" src="/learning/assets/img/completion.svg" alt="Steps rising towards a summit flag" width="400" height="220">
+      </div>
+    </section>
+ 
+    <section class="lh-section lh-premium-section" id="premium-courses" aria-labelledby="premium-courses-title">
+      <div class="lh-wrap">
+        <span class="lh-eyebrow">Premium learning · Professional development</span>
+        <h2 class="bz-section-title" id="premium-courses-title" style="margin:10px 0 8px">Premium courses built around real work</h2>
+        <p class="lh-lead lh-premium-intro">The Premium collection is being developed for learners who want more depth than a short introduction: structured teaching, course-specific workbooks, applied practice, rigorous assessments and a clear project outcome. Each course is planned at $5 USD as a one-time payment with lifetime access after release.</p>
+        <div class="lh-premium-grid">
+          ${PREMIUM_COURSES.map(premiumCard).join("\n          ")}
+        </div>
+        <div class="lh-premium-includes">
+          <h3>What a Premium release is being built to include</h3>
+          <ul class="lh-outcomes">
+            <li>A structured syllabus with detailed lessons and practical examples, not just a collection of links.</li>
+            <li>A dedicated workbook with exercises, working templates and space to record decisions and evidence.</li>
+            <li>Scenario-based assessment with explanations that test understanding and applied judgement.</li>
+            <li>A Boztik-issued, non-accredited certificate after the required assessment is passed.</li>
+            <li>Lifetime access to the purchased course after payment is confirmed.</li>
+          </ul>
+        </div>
+        <p class="lh-premium-release-note">Release status is shown on each course. Enrolment will open only when that course's lessons, workbook, assessment and secure learner access have been completed and checked. No payment is being requested for courses marked in development or coming soon.</p>
       </div>
     </section>
 
@@ -263,9 +321,9 @@ add({
 
     <section class="lh-section" id="courses">
       <div class="lh-wrap">
-        <span class="lh-eyebrow">Full catalogue</span>
-        <h2 class="bz-section-title" style="margin:10px 0 8px">Find the right course, fast</h2>
-        <p class="lh-lead" style="margin-bottom:24px">Browse by category or search by topic. Every course is organised into short modules, with knowledge checks as you go and a final assessment — and every course is free.</p>
+        <span class="lh-eyebrow">Free online courses</span>
+        <h2 class="bz-section-title" style="margin:10px 0 8px">Explore 9 free courses across practical skill areas</h2>
+        <p class="lh-lead" style="margin-bottom:24px">Every course in this section is free. Choose a subject, review the course outline and work through guided lessons, knowledge checks and a final assessment. There is no purchase required to enrol, study or earn a Boztik certificate.</p>
 
         <div class="lh-catnav" id="categories-trust" role="group" aria-label="Filter courses by category">
           <button type="button" class="lh-catnav__btn is-active" data-filter="all" aria-pressed="true">All courses <span class="lh-catnav__count">${catalogue.length}</span></button>
