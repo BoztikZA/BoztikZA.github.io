@@ -348,6 +348,7 @@ await test("Supabase Premium workbook inventory paginates by stable name order a
     metadata: { size: "1234" },
   }));
   let listCalls = 0;
+  const offsets: number[] = [];
   let repeatFirstPage = false;
   const storageFetch: typeof fetch = async (input, init) => {
     const url = String(input);
@@ -361,6 +362,7 @@ await test("Supabase Premium workbook inventory paginates by stable name order a
       const body = JSON.parse(String(init?.body ?? "{}"));
       assert.equal(body.sortBy.order, "asc");
       listCalls += 1;
+      offsets.push(body.offset);
       const page = repeatFirstPage ? objects.slice(0, body.limit) : objects.slice(body.offset, body.offset + body.limit);
       return new Response(JSON.stringify(page), { status: 200 });
     }
@@ -368,6 +370,7 @@ await test("Supabase Premium workbook inventory paginates by stable name order a
   };
   const inventory = await inventorySupabaseWorkbookOrphans(env, 7, 3, storageFetch);
   assert.equal(listCalls, 2, "a full first page is followed by a second bounded page");
+  assert.deepEqual(offsets, [0, 500], "pagination advances by the exact number of returned entries");
   assert.equal(inventory.pages, 2);
   assert.equal(inventory.scannedObjects, 501);
   assert.equal(inventory.candidateCount, 501, "candidate totals are independent of the display limit");
