@@ -64,6 +64,45 @@ async function assertPrivateWorkbookBucket(
   }
 }
 
+/**
+ * Read-only operator preflight. It reports only bounded status codes and never exposes
+ * the Supabase URL, service-role credential, or upstream response body.
+ */
+export async function inspectPremiumStorageReadiness(
+  env: Env,
+  fetcher: Fetcher = fetch,
+): Promise<{
+  bucket: typeof PREMIUM_WORKBOOK_BUCKET;
+  status: "not_configured" | "invalid_configuration" | "bucket_unavailable" | "bucket_invalid" | "ready";
+  configured: boolean;
+  detailCode: string | null;
+}> {
+  let config: { baseUrl: string; serviceKey: string };
+  try {
+    config = supabaseConfig(env);
+  } catch (cause) {
+    const code = cause instanceof HttpError ? cause.code : "premium_storage_config_invalid";
+    return {
+      bucket: PREMIUM_WORKBOOK_BUCKET,
+      status: code === "premium_storage_not_configured" ? "not_configured" : "invalid_configuration",
+      configured: false,
+      detailCode: code,
+    };
+  }
+  try {
+    await assertPrivateWorkbookBucket(config.baseUrl, config.serviceKey, fetcher);
+    return { bucket: PREMIUM_WORKBOOK_BUCKET, status: "ready", configured: true, detailCode: null };
+  } catch (cause) {
+    const code = cause instanceof HttpError ? cause.code : "premium_storage_bucket_unavailable";
+    return {
+      bucket: PREMIUM_WORKBOOK_BUCKET,
+      status: code === "premium_storage_bucket_invalid" ? "bucket_invalid" : "bucket_unavailable",
+      configured: true,
+      detailCode: code,
+    };
+  }
+}
+
 function objectUrl(baseUrl: string, key: string): string {
   const encodedKey = key.split("/").map((part) => encodeURIComponent(part)).join("/");
   return `${baseUrl}/storage/v1/object/${PREMIUM_WORKBOOK_BUCKET}/${encodedKey}`;
