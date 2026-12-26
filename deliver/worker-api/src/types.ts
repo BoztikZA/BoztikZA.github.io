@@ -52,6 +52,8 @@ export interface Env {
   LEARNING_EMAIL_DAILY_CAP?: string; // site-wide verification emails per 24 h (default 80)
   LEARNING_EMAIL_HMAC_KEY?: string; // dedicated stable HMAC key for verified-email identity hashes; never commit
   LEARNING_SITE_ORIGIN?: string;   // public origin used in certificate verification URLs (default https://www.boztik.com)
+  SUPABASE_URL?: string; // project URL; used only by the Worker for private Premium workbook storage
+  SUPABASE_SERVICE_ROLE_KEY?: string; // secret; never expose to browsers or commit to source control
 }
 
 export interface DeliveryRow {
