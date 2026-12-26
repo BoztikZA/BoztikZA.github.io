@@ -49,7 +49,11 @@ const answerFor = (prompt: string) => QUESTIONS.find((q) => q.prompt === prompt)
 // ---------------------------------------------------------------- Environment
 class FakeR2 {
   objects = new Map<string, { bytes: Uint8Array }>();
-  async put(key: string, value: Uint8Array) { this.objects.set(key, { bytes: value }); }
+  async put(key: string, value: Uint8Array, options: { customMetadata?: Record<string, string>; sha256?: ArrayBuffer } = {}) {
+    this.objects.set(key, { bytes: value });
+    const digest = options.sha256 ?? await crypto.subtle.digest("SHA-256", value);
+    return { key, size: value.byteLength, customMetadata: options.customMetadata, checksums: { sha256: digest } };
+  }
   async get(key: string) { const o = this.objects.get(key); if (!o) return null; return { size: o.bytes.byteLength, body: new Response(o.bytes).body, text: async () => new TextDecoder().decode(o.bytes), arrayBuffer: async () => o.bytes.slice().buffer }; }
   async delete(key: string) { this.objects.delete(key); }
   async head(key: string) { const o = this.objects.get(key); return o ? { size: o.bytes.byteLength } : null; }
