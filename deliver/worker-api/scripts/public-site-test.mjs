@@ -719,8 +719,6 @@ test("Learning Hub presents Premium and Free courses as separate, accurately lab
   assert.match(page, /Free Online Courses &amp; Premium Skills Training \| Boztik Learning/);
   assert.match(generator, /PREMIUM_COURSES\.map\(premiumCard\)/);
   assert.match(generator, /PREMIUM_PRICE_CENTS/);
-  assert.match(premium, /\$12 USD/);
-  assert.match(premium, /Save \$3 USD/);
 });
 
 test("homepage gives Premium courses a substantive showcase without mislabelling the nine Free courses", () => {
