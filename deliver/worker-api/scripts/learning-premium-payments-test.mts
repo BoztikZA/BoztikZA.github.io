@@ -5,6 +5,7 @@
 //   npm run test:learning-premium
 import assert from "node:assert/strict";
 import worker from "../src/index.ts";
+import { createSession } from "../src/lib/auth.ts";
 import { COURSE_RULES } from "../src/learning/manifest.generated.ts";
 import { PREMIUM_COURSES, PREMIUM_PRICE_CENTS, PURCHASE_REF_RE } from "../src/learning/premium/catalogue.ts";
 import { reconcileOutstandingPurchases } from "../src/learning/premium/purchases.ts";
@@ -351,10 +352,18 @@ await test("full refund revokes access and a late 'completed' event cannot resto
   assert.equal(entitlements()[0].status, "revoked");
   assert.equal(entitlements()[0].revoke_source, "refund");
   assert.ok(events().some((e) => e.action === "revoke"));
+  const certId = "BZL-FULL-REFUND-TEST-1234";
+  env.DB.raw.prepare(
+    `INSERT INTO learning_certificates
+      (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, pass_mark, issued_at, certificate_source)
+     VALUES ('CERT-FULL-REFUND', ?, ?, ?, 'premium:00000000-0000-4000-8000-000000000002', 'Thandi Nkosi', 'Premium Test Course', 92, 70, ?, 'premium')`,
+  ).run(certId, purchase(c.reference).learner_id, COURSE, Math.floor(Date.now() / 1000));
   await hook("EV-LATE", "PAYMENT.CAPTURE.COMPLETED", c.orderId, { custom_id: c.reference });
   await verify(l.token, c.reference);
   assert.equal(entitlements()[0].status, "revoked");
   assert.equal(((await call("GET", "/api/learning/premium/me", { token: l.token })).data.owned).length, 0);
+  const cert = env.DB.raw.prepare("SELECT revoked_at FROM learning_certificates WHERE certificate_id = ?").get(certId) as any;
+  assert.equal(cert.revoked_at, null, "a full refund removes course access but does not erase a legitimately earned certificate");
 });
 
 await test("PayPal capture reversal removes access, is reported separately, and leaves an earned certificate valid", async () => {
@@ -393,6 +402,10 @@ await test("partial refund: recorded and flagged, access kept for a human decisi
   const p = purchase(c.reference);
   assert.equal(p.status, "partially_refunded"); assert.equal(p.refunded_cents, 200); assert.equal(p.note, "partial_refund");
   assert.equal(entitlements()[0].status, "active");
+  const admin = await createSession(env, "admin@example.test");
+  const overview = await call("GET", "/api/admin/learning/premium/overview", { token: admin.token });
+  assert.equal(overview.status, 200, JSON.stringify(overview.data));
+  assert.equal(overview.data.attention.partialRefunds, 1, "partial refunds are surfaced for a human review");
 });
 
 await test("learner deleted before activation: failure is recorded, nothing is granted to a ghost", async () => {
