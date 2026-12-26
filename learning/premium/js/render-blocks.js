@@ -54,7 +54,7 @@ function exercise(b, storageKey) {
 function check(b, onCheck) {
   const multi = b.kind === "multi";
   const name = "chk-" + b.id;
-  const fb = h("p", { class: "lh-feedback", role: "status" });
+  const fb = h("p", { class: "lh-feedback", role: "status", "aria-live": "polite", "aria-atomic": "true" });
   const opts = b.options.map((o, i) => h("label", { class: "lh-opt" }, h("input", { type: multi ? "checkbox" : "radio", name, value: String(i), disabled: Boolean(b.passed) }), h("span", {}, inline(o))));
   const btn = h("button", { class: "lh-btn lh-btn--sm", type: "button", text: b.passed ? "Passed" : "Check answer", disabled: Boolean(b.passed) });
   if (b.passed) fb.textContent = "Previously passed. Your result is saved securely.";
@@ -81,6 +81,8 @@ function check(b, onCheck) {
   });
   return h("section", { class: "lh-check-q", "aria-label": "Knowledge check" },
     h("strong", { text: "Check your understanding" }),
-    h("p", { style: "margin:8px 0" }, inline(b.prompt)),
-    h("div", {}, opts), h("div", { style: "margin:10px 0" }, btn), fb);
+    h("fieldset", { style: "border:0;padding:0;margin:8px 0;min-width:0" },
+      h("legend", { style: "padding:0;max-width:100%" }, inline(b.prompt)),
+      h("div", {}, opts)),
+    h("div", { style: "margin:10px 0" }, btn), fb);
 }
