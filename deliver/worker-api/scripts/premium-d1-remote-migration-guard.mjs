@@ -234,7 +234,7 @@ export function main({
     err("REFUSED: Wrangler returned an empty remote migration list. Nothing was applied.");
     return 1;
   }
-  out(listOutput.replace(/\\s+$/, ""));
+  out(listOutput.trimEnd());
   const pendingListDigest = createHash("sha256").update(listOutput).digest("hex");
   out(`Target database ID: ${EXPECTED.databaseId}`);
   out(`Local migration digest: ${digest}`);
