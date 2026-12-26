@@ -56,3 +56,16 @@
 .homepage .home-premium__foot .hm-btn{flex:0 0 auto;min-height:44px}
 @media(max-width:900px){.homepage .home-premium__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.homepage .home-premium__card:last-child{grid-column:1/-1}}
 @media(max-width:640px){.homepage .home-premium__grid{grid-template-columns:minmax(0,1fr)}.homepage .home-premium__card:last-child{grid-column:auto}.homepage .home-premium__foot{align-items:stretch;flex-direction:column}.homepage .home-premium__foot .hm-btn{width:100%;justify-content:center}}
+
+
+/* The $12 launch offer covers only the three named Premium launch courses. */
+.homepage .home-premium__bundle{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:22px 0;padding:clamp(18px,2.5vw,24px);border:1px solid rgba(142,255,61,.38);border-radius:14px;background:linear-gradient(110deg,rgba(142,255,61,.09),rgba(8,15,10,.96))}
+.homepage .home-premium__bundle>div:first-child>span{color:var(--platform-green);font-size:.65rem;font-weight:900;letter-spacing:.1em}
+.homepage .home-premium__bundle h3{margin:8px 0;color:#f0f6f1;font-family:var(--font-heading);font-size:1.15rem}
+.homepage .home-premium__bundle p{max-width:78ch;margin:7px 0;color:#b8c7bc;font-size:.82rem;line-height:1.6}
+.homepage .home-premium__bundle .home-premium__bundle-note{color:#c5e8b6;font-weight:700}
+.homepage .home-premium__bundle-price{display:grid;flex:0 0 auto;gap:4px;min-width:205px;text-align:right}
+.homepage .home-premium__bundle-price strong{color:var(--platform-green);font-size:1.7rem;font-weight:900}
+.homepage .home-premium__bundle-price span{color:#91a397;font-size:.72rem}
+.homepage .home-premium__bundle-price span:last-child{color:#baff9a;font-weight:800}
+@media(max-width:640px){.homepage .home-premium__bundle{align-items:stretch;flex-direction:column}.homepage .home-premium__bundle-price{min-width:0;text-align:left}}
