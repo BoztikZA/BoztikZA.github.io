@@ -1,7 +1,7 @@
 // Premium catalogue page: shows the three courses, what they contain, the $5 price, and the purchase flow.
 // A browser redirect is never treated as payment. The return page asks the server to verify with PayPal.
 import { api, session, h, $, clear, modal, toast, dollars, saveLinkScreen, explainerNote, ApiError } from "../../js/core.js";
-import { fetchPremiumAccount } from "./api-helpers.js";
+import { fetchPremiumAccount } from "./api-helpers.js?v=20261226b";
 
 const app = $("#app");
 

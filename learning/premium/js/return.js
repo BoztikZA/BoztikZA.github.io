@@ -22,9 +22,15 @@ function paymentReceipt(purchase) {
   const paid = Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" }).format(date);
   const row = (label, value) => h("div", { class: "lh-receipt__row" }, h("dt", { text: label }), h("dd", { text: value || "—" }));
   const receipt = h("section", { class: "lh-receipt", "aria-labelledby": "lh-receipt-title" },
-    h("div", { class: "lh-receipt__brand" }, h("span", { class: "lh-eyebrow", text: "Boztik Learning Premium" }), h("span", { class: "lh-receipt__paid", text: "Payment received" })),
+    h("div", { class: "lh-receipt__brand" },
+      h("div", { class: "lh-receipt__issuer" },
+        h("img", { class: "lh-receipt__logo", src: "/learning/assets/brand/boztik-learning-mark.svg", alt: "Boztik Learning" }),
+        h("span", { class: "lh-eyebrow", text: "Boztik Learning Premium" })),
+      h("span", { class: "lh-receipt__paid", text: "Payment received" })),
     h("h2", { id: "lh-receipt-title", text: "Payment receipt" }),
-    h("p", { class: "lh-muted", text: "Your payment has been verified with PayPal and your course access is active." }),
+    h("p", { class: "lh-muted", text: purchase.access === "active"
+      ? "Your payment has been verified with PayPal and your course access is active."
+      : "Your payment has been verified with PayPal. Course access is still being activated; keep this receipt and return to your Premium page to check its status." }),
     h("dl", { class: "lh-receipt__details" },
       row("Learner", purchase.learnerName),
       row("Learner code", purchase.learnerRef),
@@ -36,7 +42,7 @@ function paymentReceipt(purchase) {
       row("PayPal order ID", purchase.paypalOrderId),
       row("PayPal capture ID", purchase.paypalCaptureId),
       row("Payment status", "Completed"),
-      row("Course access", purchase.access === "active" ? "Active — lifetime course access" : "Being activated — return to Premium to check status")),
+      row("Course access", purchase.access === "active" ? "Active — lifetime course access" : "Being activated — not yet available")),
     h("p", { class: "lh-receipt__footnote", text: "Keep this receipt and your learner code for your records. Boztik does not store card details; payment processing is handled by PayPal." }));
   const print = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Print / Save receipt as PDF" });
   print.addEventListener("click", () => window.print());
@@ -61,7 +67,13 @@ function courseLink(slug) {
       const r = await api("POST", `premium/purchases/${ref}/verify`);
       last = r.purchase;
       if (last.access === "active") return panel("Payment confirmed", last.message, [courseLink(last.courseSlug)], paymentReceipt(last));
-      if (last.access === "failed" || last.access === "none") return panel("Payment not completed", last.message);
+      if (last.status === "completed" && last.access === "pending") {
+        return panel("Payment received — access is being prepared", last.message, [], paymentReceipt(last));
+      }
+      if (last.status === "review") return panel("Payment needs review", last.message);
+      if (last.status === "refunded") return panel("Payment refunded", last.message);
+      if (last.access === "failed") return panel("Payment not completed", last.message);
+      if (last.access === "none") return panel("Course access unavailable", last.message);
     } catch (e) {
       if (e.status === 404) return panel("Purchase not found", "We could not find this purchase on your session. If you bought from another device, open your private link there.");
       if (e.code === "invalid_session") return panel("Open your private link", "Your session is no longer valid on this device. Use your private link or recovery code to continue.");

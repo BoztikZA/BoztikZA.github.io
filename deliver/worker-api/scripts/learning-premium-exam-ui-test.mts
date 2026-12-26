@@ -198,6 +198,104 @@ async function test(name: string, fn: () => Promise<void>) {
   catch (e) { process.exitCode = 1; console.log(`FAIL ${name}\n     ${(e as Error).message.split("\n").slice(0, 8).join("\n     ")}`); }
 }
 
+const receiptFixture = (overrides: Record<string, unknown> = {}) => ({
+  reference: "BZP-2345-ABCD-EFGH",
+  courseSlug: COURSE,
+  courseTitle: "Advanced Cybersecurity & Ethical Hacking",
+  status: "completed",
+  access: "active",
+  amountCents: 500,
+  currency: "USD",
+  createdAt: now(),
+  paidAt: now(),
+  learnerName: "Receipt Test Learner",
+  learnerRef: "LN-ABCD-EFGH",
+  paypalOrderId: "PAYPAL-ORDER-123",
+  paypalCaptureId: "PAYPAL-CAPTURE-456",
+  message: "Payment confirmed. Your access is active.",
+  ...overrides,
+});
+
+await test("verified Premium payment receipt shows learner identity and prints cleanly", async () => {
+  const l = await learner("Receipt Test Learner");
+  const purchase = receiptFixture();
+  const page = await newPage(browser, { ...l, name: "Receipt Test Learner" });
+  await page.route(/\/api\/learning\/premium\/purchases\/[^/]+\/verify$/, (route: any) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
+  await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
+  await page.waitForSelector(".lh-receipt");
+  const receipt = page.locator(".lh-receipt");
+  const text = await receipt.innerText();
+  for (const value of ["Receipt Test Learner", "LN-ABCD-EFGH", "Advanced Cybersecurity & Ethical Hacking",
+    "$5.00", "BZP-2345-ABCD-EFGH", "PAYPAL-ORDER-123", "PAYPAL-CAPTURE-456", "Completed",
+    "Active — lifetime course access"]) assert.ok(text.includes(value), "receipt includes " + value);
+  assert.equal(await page.getByRole("button", { name: "Print / Save receipt as PDF" }).count(), 1);
+  assert.equal(await receipt.locator("img[alt='Boztik Learning']").count(), 1, "the receipt carries Boztik Learning branding");
+  await page.emulateMedia({ media: "print" });
+  assert.equal(await page.locator("header").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
+  assert.equal(await page.locator("footer").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
+  assert.equal(await page.locator(".lh-receipt").evaluate((el: HTMLElement) => getComputedStyle(el).display), "block");
+  assert.equal(await page.locator(".lh-receipt h2").evaluate((el: HTMLElement) => getComputedStyle(el).display), "block");
+  assert.equal(await page.locator("#app > .lh-panel > h1").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
+  assert.equal(await page.locator(".lh-receipt__actions").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
+  await page.close();
+});
+
+await test("verified payment receipt remains available while paid course access is being activated", async () => {
+  const l = await learner("Receipt Activation Recovery");
+  const purchase = receiptFixture({
+    access: "pending",
+    message: "Payment confirmed. Access is being set up and will appear shortly.",
+  });
+  const page = await newPage(browser, { ...l, name: "Receipt Activation Recovery" });
+  await page.route(/\/api\/learning\/premium\/purchases\/[^/]+\/verify$/, (route: any) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
+  await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
+  await page.waitForSelector(".lh-receipt");
+  assert.match(await page.locator("h1").innerText(), /access is being prepared/i);
+  const text = await page.locator(".lh-receipt").innerText();
+  assert.match(text, /payment has been verified with paypal/i);
+  assert.match(text, /access is still being activated/i);
+  assert.match(text, /Being activated — not yet available/);
+  assert.doesNotMatch(text, /course access is active/i);
+  await page.close();
+});
+
+await test("a payment held for review is not labelled failed or given a paid receipt", async () => {
+  const l = await learner("Payment Review State");
+  const purchase = receiptFixture({
+    status: "review",
+    access: "none",
+    paidAt: null,
+    message: "This payment needs a manual check. Keep your payment reference and contact us.",
+  });
+  const page = await newPage(browser, { ...l, name: "Payment Review State" });
+  await page.route(/\/api\/learning\/premium\/purchases\/[^/]+\/verify$/, (route: any) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
+  await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
+  await page.waitForSelector("h1:has-text('Payment needs review')");
+  assert.equal(await page.locator("h1").innerText(), "Payment needs review");
+  assert.equal(await page.locator(".lh-receipt").count(), 0, "review-held payments must not show a successful receipt");
+  await page.close();
+});
+
+await test("Premium purchase history links back to the matching payment receipt", async () => {
+  const l = await learner("Receipt History Learner");
+  const purchase = receiptFixture({ learnerName: "Receipt History Learner", learnerRef: l.ref });
+  const page = await newPage(browser, { ...l, name: "Receipt History Learner" });
+  await page.route(/\/api\/learning\/premium\/me$/, (route: any) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, owned: [], purchases: [purchase], certificates: [] }) }));
+  await page.goto(WEB_ORIGIN + "/learning/premium/");
+  await page.waitForSelector("#premium-purchase-history");
+  const historyItem = page.locator(".lh-purchase-history__item");
+  assert.equal(await historyItem.count(), 1, "the learner should see one purchase-history entry");
+  assert.equal((await historyItem.locator("strong").innerText()).trim(), purchase.courseTitle);
+  assert.match(await historyItem.innerText(), new RegExp(purchase.reference));
+  assert.equal(await historyItem.getByRole("link", { name: "View receipt" }).getAttribute("href"),
+    "/learning/premium/return/?ref=" + purchase.reference);
+  await page.close();
+});
+
 await test("Premium course outline exposes module and lesson progress to assistive technology", async () => {
   const l = await learner("Accessible course outline");
   const page = await newPage(browser, { ...l, name: "Accessible course outline" });
