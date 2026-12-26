@@ -403,6 +403,8 @@
 .lh-receipt-wrap{display:grid;gap:14px;margin:22px 0}
 .lh-receipt{padding:clamp(20px,4vw,34px);border:1px solid var(--lh-line-neon);border-radius:18px;background:linear-gradient(150deg,rgba(142,255,61,.07),var(--lh-panel) 42%);color:var(--text)}
 .lh-receipt__brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.lh-receipt__issuer{display:flex;align-items:center;gap:12px}
+.lh-receipt__logo{width:64px;height:64px;object-fit:contain;flex:0 0 auto}
 .lh-receipt__paid{display:inline-flex;padding:6px 12px;border:1px solid rgba(142,255,61,.35);border-radius:999px;color:var(--lh-neon);font-size:.82rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .lh-receipt h2{margin-bottom:8px}
 .lh-receipt__details{display:grid;grid-template-columns:1fr;gap:0;margin:22px 0;border-top:1px solid var(--lh-line)}
@@ -426,5 +428,6 @@
   body.lh .lh-receipt__row{border-color:#ddd!important}
   body.lh .lh-receipt__row dd{color:#111!important}
   body.lh .lh-receipt__brand .lh-eyebrow{color:#176b20!important}
+  body.lh .lh-receipt__logo{width:56px;height:56px}
   @page{margin:16mm}
 }
