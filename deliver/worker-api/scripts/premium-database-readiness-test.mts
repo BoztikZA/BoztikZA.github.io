@@ -54,7 +54,7 @@ await test("missing Premium table is reported", async () => {
 
 await test("missing critical column is reported", async () => {
   const db = makeDb();
-  db.raw.exec("ALTER TABLE learning_premium_content DROP COLUMN storage_provider");
+  db.raw.exec("DROP INDEX idx_learning_premium_content_provider; ALTER TABLE learning_premium_content DROP COLUMN storage_provider");
   const result = await inspectPremiumDatabaseReadiness(envFor(db));
   assert.equal(result.status, "blocked");
   assert.deepEqual(result.missingColumns.find((row) => row.table === "learning_premium_content")?.columns, ["storage_provider"]);
