@@ -523,6 +523,48 @@ await test("draft answers are saved, a reload resumes the same attempt, and open
   passed++;
 });
 
+await test("stale autosaves are rejected and cannot replace a newer server draft", async () => {
+  const l = await signup("Draft version race");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  const version = started.data.draftVersion;
+  const ids: string[] = started.data.questions.map((q: { id: string }) => q.id);
+  const first = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/answers`, {
+    token: l.token, body: { answers: { [ids[0]!]: [0] }, draftVersion: version },
+  });
+  assert.equal(first.status, 200, JSON.stringify(first.data));
+  assert.equal(first.data.draftVersion, version + 1);
+
+  const stale = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/answers`, {
+    token: l.token, body: { answers: { [ids[1]!]: [1] }, draftVersion: version },
+  });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.data.code, "draft_conflict");
+  const latest = await getAttempt(l.token, started.data.attemptId);
+  assert.equal(latest.data.draftVersion, version + 1);
+  assert.deepEqual(latest.data.savedAnswers, { [ids[0]!]: [0] }, "the stale request must not erase or replace the committed draft");
+});
+
+await test("a stale tab cannot submit over a newer draft", async () => {
+  const l = await signup("Stale submit");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  const version = started.data.draftVersion;
+  const ids: string[] = started.data.questions.map((q: { id: string }) => q.id);
+  const saved = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/answers`, {
+    token: l.token, body: { answers: { [ids[0]!]: [0] }, draftVersion: version },
+  });
+  assert.equal(saved.status, 200);
+  const staleSubmit = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/submit`, {
+    token: l.token, body: { answers: answersForView(started.data.questions), draftVersion: version },
+  });
+  assert.equal(staleSubmit.status, 409);
+  assert.equal(staleSubmit.data.code, "draft_conflict");
+  const stillOpen = await getAttempt(l.token, started.data.attemptId);
+  assert.equal(stillOpen.data.status, "open", "a stale submission must not mark the attempt");
+  assert.equal(stillOpen.data.draftVersion, version + 1);
+});
+
 await test("draft saves reject invalid answers, other learners, and marked attempts", async () => {
   const owner = await signup("Owner");
   const other = await signup("Other");
