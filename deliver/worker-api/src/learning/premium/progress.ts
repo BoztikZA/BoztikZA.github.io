@@ -152,7 +152,8 @@ export async function completePremiumLesson(
   if (!requiredChecks.every((c) => checked.has(c.id))) {
     throw new HttpError(409, "lesson_checks_required", "Complete every knowledge check correctly before finishing this lesson.");
   }
-  if ((lesson.blocks ?? []).some((b) => b?.type === "exercise") && exerciseAcknowledged !== true) {
+  const hasExercise = (lesson.blocks ?? []).some((block) => block?.type === "exercise");
+  if (hasExercise && exerciseAcknowledged !== true) {
     throw new HttpError(409, "lesson_exercise_required", "Confirm that you have completed the practical exercise before finishing this lesson.");
   }
   // Re-check every persisted prerequisite inside the same D1 batch as the completion write.
@@ -185,7 +186,7 @@ export async function completePremiumLesson(
   binds.push(hasExercise ? (exerciseAcknowledged === true ? 1 : 0) : 1);
 
   const completedAt = nowSec();
-  const writes = await env.DB.batch([
+  await env.DB.batch([
     env.DB.prepare(
       `INSERT OR IGNORE INTO learning_premium_lesson_completions
         (learner_id, course_slug, course_sha256, lesson_id, completed_at)
