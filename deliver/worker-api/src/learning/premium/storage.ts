@@ -94,6 +94,47 @@ async function readR2Master(env: Env, row: PublishedRow): Promise<Uint8Array> {
   return bytes;
 }
 
+/**
+ * Read a workbook response without ever buffering more than its published size.
+ * Content-Length is advisory; the stream itself is the hard memory boundary.
+ */
+async function readBoundedWorkbookBody(response: Response, expectedBytes: number): Promise<Uint8Array> {
+  if (!response.body) {
+    throw new HttpError(503, "workbook_integrity_failed", "The stored workbook was empty or incomplete. No download was completed.");
+  }
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      if (!part.value) continue;
+      total += part.value.byteLength;
+      if (total > expectedBytes || total > MAX_PERSONALIZED_WORKBOOK_BYTES) {
+        try { await reader.cancel(); } catch { /* The size limit has already been enforced. */ }
+        throw new HttpError(503, "workbook_integrity_failed", "The stored workbook exceeded its published size. No download was completed.");
+      }
+      chunks.push(part.value);
+    }
+  } catch (cause) {
+    if (cause instanceof HttpError) throw cause;
+    throw new HttpError(503, "workbook_storage_unavailable", "The workbook could not be read completely. Please try again shortly.");
+  } finally {
+    try { reader.releaseLock(); } catch { /* Ignore a stream that has already closed. */ }
+  }
+  if (total !== expectedBytes) {
+    throw new HttpError(503, "workbook_integrity_failed", "The stored workbook failed its size check. No download was completed.");
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
 async function readSupabaseMaster(env: Env, row: PublishedRow, fetcher: Fetcher): Promise<Uint8Array> {
   assertPremiumKeyMatches("workbook", row.course_slug, row.r2_key, row.sha256);
   if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 || row.size_bytes > MAX_PERSONALIZED_WORKBOOK_BYTES || !/^[a-f0-9]{64}$/.test(row.sha256)) {
@@ -118,11 +159,8 @@ async function readSupabaseMaster(env: Env, row: PublishedRow, fetcher: Fetcher)
   if (contentLength !== null && (!/^\d+$/.test(contentLength) || Number(contentLength) !== row.size_bytes)) {
     throw new HttpError(503, "workbook_integrity_failed", "The stored workbook failed its size check. No download was completed.");
   }
-  let bytes: Uint8Array;
-  try { bytes = new Uint8Array(await response.arrayBuffer()); } catch {
-    throw new HttpError(503, "workbook_storage_unavailable", "The workbook could not be read completely. Please try again shortly.");
-  }
-  if (bytes.byteLength !== row.size_bytes || bytes.byteLength > MAX_PERSONALIZED_WORKBOOK_BYTES || await digest(bytes) !== row.sha256) {
+  const bytes = await readBoundedWorkbookBody(response, row.size_bytes);
+  if (await digest(bytes) !== row.sha256) {
     throw new HttpError(503, "workbook_integrity_failed", "The stored workbook failed its integrity check. No download was completed.");
   }
   return bytes;
