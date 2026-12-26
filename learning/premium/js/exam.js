@@ -19,6 +19,8 @@ const S = {
   courseTitle: "Final exam",
   attempt: null,          // open attempt as the server returned it (questions, expiresAt, serverTime, ...)
   answers: {},            // question id -> array of option indexes
+  draftVersion: 0,        // server-side compare-and-swap revision
+  draftConflict: null,    // explicit choice required when another tab saved first
   flagged: new Set(),     // question ids marked for review (kept on this device only)
   index: 0,
   dirty: false,           // true while a change has not reached the server
@@ -34,9 +36,35 @@ const S = {
   ui: {},
 };
 
-const draftKey = (id) => `bzl.exam.draft.${id}`;
-function readLocal(id) { try { return JSON.parse(localStorage.getItem(draftKey(id)) || "null"); } catch { return null; } }
-function writeLocal(id, value) { try { if (value) localStorage.setItem(draftKey(id), JSON.stringify(value)); else localStorage.removeItem(draftKey(id)); } catch { /* private mode: the server copy still works */ } }
+const tabId = (() => {
+  try {
+    let id = sessionStorage.getItem("bzl.exam.tab");
+    if (!id) { id = crypto.randomUUID(); sessionStorage.setItem("bzl.exam.tab", id); }
+    return id;
+  } catch { return crypto.randomUUID(); }
+})();
+const draftKey = (id) => `bzl.exam.draft.${id}.${tabId}`;
+function readLocal(id) {
+  try {
+    const scoped = localStorage.getItem(draftKey(id));
+    if (scoped) return JSON.parse(scoped);
+    const legacyKey = `bzl.exam.draft.${id}`;
+    const legacy = localStorage.getItem(legacyKey);
+    if (!legacy) return null;
+    localStorage.setItem(draftKey(id), legacy);
+    localStorage.removeItem(legacyKey);
+    return JSON.parse(legacy);
+  } catch { return null; }
+}
+function writeLocal(id, value) {
+  try {
+    if (value) localStorage.setItem(draftKey(id), JSON.stringify(value));
+    else {
+      localStorage.removeItem(draftKey(id));
+      localStorage.removeItem(`bzl.exam.draft.${id}`);
+    }
+  } catch { /* private mode: the server copy still works */ }
+}
 function setUrlAttempt(id) {
   try { history.replaceState(null, "", `${examBase}&attempt=${encodeURIComponent(id)}`); } catch { /* ignore */ }
 }
@@ -123,7 +151,8 @@ function renderIntro(list) {
       h("li", { text: `Time limit: ${minutes} minutes. The clock is kept on our server and keeps running if you leave the page.` }),
       h("li", { text: "You get one submission per attempt. Once you submit, your answers are locked." }),
       h("li", { text: "Your score and module feedback appear after submission. Detailed correct answers and explanations are released after you pass or use all three available attempts within 24 hours." }),
-      h("li", { text: "If your connection drops, your answers are kept on this device and sent when you are back online." })),
+      h("li", { text: "If your connection drops, your answers are kept on this device and sent when you are back online." }),
+      h("li", { text: "Use one exam tab where possible. If another tab saves first, you will be asked which draft to keep; older answers will never silently replace newer saved answers." })),
     passed && !open ? h("p", { class: "lh-note", style: "margin-top:14px", text: "You have passed this published exam version. Your result is final; a new attempt will become available if the exam is updated." }) : null,
     h("div", { class: "lh-btnrow", style: "margin-top:18px" }, startBtn, courseLink()),
     history));
@@ -163,14 +192,27 @@ function enterAttempt(r) {
   S.saveFailures = 0;
   S.warned = new Set();
   const local = readLocal(r.attemptId);
-  S.answers = chooseAnswers(r.savedAnswers, local);
+  S.draftVersion = Number.isInteger(r.draftVersion) ? r.draftVersion : 0;
+  S.draftConflict = null;
   S.flagged = new Set(Array.isArray(local?.flagged) ? local.flagged : []);
-  S.dirty = !!(local && local.dirty);
+  if (local?.dirty && local.draftVersion !== S.draftVersion) {
+    // Preserve this tab's unsaved work, but never send it over a newer server revision silently.
+    S.answers = compactAnswers(local.answers);
+    S.dirty = false;
+    S.draftConflict = {
+      serverAnswers: compactAnswers(r.savedAnswers),
+      serverVersion: S.draftVersion,
+      localAnswers: compactAnswers(local.answers),
+    };
+  } else {
+    S.answers = chooseAnswers(r.savedAnswers, local);
+    S.dirty = !!(local && local.dirty);
+  }
   S.index = 0;
   setUrlAttempt(r.attemptId);
   renderExam();
   startTimer();
-  if (S.dirty) queueSave(0);
+  if (!S.draftConflict && S.dirty) queueSave(0);
 }
 
 function closeLocal(id) {
@@ -215,6 +257,7 @@ function renderExam() {
     announce);
   S.ui.announce = announce;
   renderProgress();
+  renderDraftConflict();
   const firstOpen = firstUnanswered(S.answers, qs.map((q) => q.id));
   goTo(firstOpen >= 0 ? firstOpen : 0, { focus: false });
 }
@@ -236,7 +279,7 @@ function renderQuestion() {
   const name = `q-${q.id}`;
 
   const options = q.options.map((text, idx) => {
-    const input = h("input", { type: multi ? "checkbox" : "radio", name, value: String(idx), id: `${name}-${idx}` });
+    const input = h("input", { type: multi ? "checkbox" : "radio", name, value: String(idx), id: `${name}-${idx}`, disabled: !!S.draftConflict });
     if (chosen.includes(idx)) input.checked = true;
     input.addEventListener("change", () => {
       S.answers = compactAnswers({ ...S.answers, [q.id]: toggleChoice(S.answers[q.id] || [], idx, multi) });
@@ -298,7 +341,58 @@ function onAnswerChanged() {
 
 function persistLocal() {
   if (!S.attempt) return;
-  writeLocal(S.attempt.attemptId, { answers: S.answers, flagged: [...S.flagged], dirty: S.dirty });
+  writeLocal(S.attempt.attemptId, { answers: S.answers, flagged: [...S.flagged], dirty: S.dirty, draftVersion: S.draftVersion });
+}
+
+function renderDraftConflict() {
+  if (!S.draftConflict || !S.ui.notice) return;
+  const box = h("div", { class: "lh-note lh-note--warn", role: "alert" },
+    h("strong", { text: "This exam was updated in another tab" }),
+    h("p", { text: "Your unsaved answers on this tab are still here. Another tab has newer saved answers. Choose which version to continue with; keeping this tab's answers will replace the newer saved draft." }),
+    h("div", { class: "lh-btnrow", style: "margin-top:12px" },
+      h("button", { class: "lh-btn", type: "button", text: "Use latest saved answers", onclick: () => resolveDraftConflict("server") }),
+      h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Keep this tab's answers", onclick: () => resolveDraftConflict("local") })));
+  S.ui.notice.replaceChildren(box);
+}
+
+function resolveDraftConflict(choice) {
+  const conflict = S.draftConflict;
+  if (!conflict || !S.attempt) return;
+  S.answers = choice === "local" ? conflict.localAnswers : conflict.serverAnswers;
+  S.draftVersion = conflict.serverVersion;
+  S.draftConflict = null;
+  S.dirty = choice === "local" && JSON.stringify(compactAnswers(S.answers)) !== JSON.stringify(conflict.serverAnswers);
+  persistLocal();
+  renderQuestion();
+  renderNav();
+  renderProgress();
+  S.ui.notice.replaceChildren();
+  if (S.dirty) {
+    setSaveStatus("pending");
+    queueSave(0);
+  } else {
+    writeLocal(S.attempt.attemptId, null);
+    setSaveStatus("saved");
+  }
+}
+
+async function refreshDraftConflict(id) {
+  try {
+    const latest = await api("GET", `premium/courses/${slug}/exam/attempts/${id}`);
+    if (latest.status === "open") {
+      enterAttempt(latest);
+    } else if (latest.status === "exam_updated") {
+      closeLocal(id);
+      message("The exam was updated", closedMessage("exam_updated"), [courseLink()]);
+    } else {
+      closeLocal(id);
+      renderResults(latest);
+    }
+  } catch (e) {
+    if (handleClosed(e)) return;
+    setSaveStatus("offline");
+    showNotice("Your answers were not overwritten. Reconnect and reload this attempt to resolve the draft conflict.");
+  }
 }
 
 function setSaveStatus(state) {
@@ -322,22 +416,27 @@ function queueSave(delay) {
 /** Sends the complete answer map. One request runs at a time; a change made during a request is sent next. */
 async function flushSave() {
   S.saveTimer = null;
-  if (S.closed || !S.dirty || !S.attempt) return;
+  if (S.closed || S.draftConflict || !S.dirty || !S.attempt) return;
   if (S.saving) return queueSave(300);
   const id = S.attempt.attemptId;
   const snapshot = compactAnswers(S.answers);
   S.saving = true;
   setSaveStatus("saving");
   try {
-    await api("PUT", `premium/courses/${slug}/exam/attempts/${id}/answers`, { answers: snapshot });
+    const saved = await api("PUT", `premium/courses/${slug}/exam/attempts/${id}/answers`, { answers: snapshot, draftVersion: S.draftVersion });
     S.saving = false;
     S.saveFailures = 0;
+    S.draftVersion = saved.draftVersion;
     if (JSON.stringify(compactAnswers(S.answers)) === JSON.stringify(snapshot)) S.dirty = false;
     persistLocal();
     setSaveStatus(S.dirty ? "pending" : "saved");
     if (S.dirty) queueSave(0);
   } catch (e) {
     S.saving = false;
+    if (e instanceof ApiError && e.code === "draft_conflict") {
+      await refreshDraftConflict(id);
+      return;
+    }
     if (handleClosed(e)) return;
     S.saveFailures++;
     setSaveStatus("offline");
@@ -400,12 +499,24 @@ function confirmSubmit() {
 
 async function submitAttempt({ auto = false } = {}) {
   if (S.submitting || S.closed || !S.attempt) return;
+  if (S.draftConflict) {
+    showNotice("Resolve the draft conflict above before submitting. Your answers have not been overwritten.");
+    return;
+  }
   const id = S.attempt.attemptId;
   S.submitting = true;
   clearTimeout(S.saveTimer);
   setSubmitBusy(true);
   try {
-    const r = await api("POST", `premium/courses/${slug}/exam/attempts/${id}/submit`, { answers: compactAnswers(S.answers) });
+    while (S.saving) await new Promise((resolve) => setTimeout(resolve, 40));
+    if (S.closed || !S.attempt) return;
+    if (S.draftConflict) {
+      S.submitting = false;
+      setSubmitBusy(false);
+      showNotice("Resolve the draft conflict above before submitting. Your answers have not been overwritten.");
+      return;
+    }
+    const r = await api("POST", `premium/courses/${slug}/exam/attempts/${id}/submit`, { answers: compactAnswers(S.answers), draftVersion: S.draftVersion });
     S.submitting = false;
     S.submitFailed = false;
     closeLocal(id);
@@ -414,6 +525,10 @@ async function submitAttempt({ auto = false } = {}) {
   } catch (e) {
     S.submitting = false;
     setSubmitBusy(false);
+    if (e instanceof ApiError && e.code === "draft_conflict") {
+      await refreshDraftConflict(id);
+      return;
+    }
     if (handleClosed(e)) return;
     if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
       S.submitFailed = true;
@@ -428,9 +543,13 @@ async function submitAttempt({ auto = false } = {}) {
 
 function setSubmitBusy(busy) {
   const btn = S.ui.submitBtn;
-  if (!btn) return;
-  btn.disabled = busy;
-  btn.textContent = busy ? "Submitting…" : "Review and submit";
+  if (btn) {
+    btn.disabled = busy;
+    btn.textContent = busy ? "Submitting…" : "Review and submit";
+  }
+  S.ui.card?.querySelectorAll("input").forEach((input) => {
+    input.disabled = busy || !!S.draftConflict;
+  });
 }
 
 function showNotice(text) {
