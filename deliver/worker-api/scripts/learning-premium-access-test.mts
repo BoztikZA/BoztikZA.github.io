@@ -328,6 +328,13 @@ await test("Supabase Premium workbook inventory is bounded, audited, read-only a
     globalThis.fetch = originalFetch;
   }
   assert.equal(deleteCalls, 0);
+
+  objects[0]!.name = "outside-the-approved-prefix.pdf";
+  await assert.rejects(
+    () => inventorySupabaseWorkbookOrphans(env, 7, 10, storageFetch),
+    (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === "supabase_inventory_invalid_key",
+    "unexpected object keys fail closed",
+  );
 }, { seed: false });
 
 await test("Supabase Premium workbook inventory paginates by stable name order and counts beyond the display cap", async () => {
@@ -340,6 +347,7 @@ await test("Supabase Premium workbook inventory paginates by stable name order a
     metadata: { size: "1234" },
   }));
   let listCalls = 0;
+  let repeatFirstPage = false;
   const storageFetch: typeof fetch = async (input, init) => {
     const url = String(input);
     if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
@@ -352,7 +360,8 @@ await test("Supabase Premium workbook inventory paginates by stable name order a
       const body = JSON.parse(String(init?.body ?? "{}"));
       assert.equal(body.sortBy.order, "asc");
       listCalls += 1;
-      return new Response(JSON.stringify(objects.slice(body.offset, body.offset + body.limit)), { status: 200 });
+      const page = repeatFirstPage ? objects.slice(0, body.limit) : objects.slice(body.offset, body.offset + body.limit);
+      return new Response(JSON.stringify(page), { status: 200 });
     }
     throw new Error("unexpected Supabase storage request");
   };
@@ -364,6 +373,12 @@ await test("Supabase Premium workbook inventory paginates by stable name order a
   assert.equal(inventory.candidates.length, 3, "only the requested number of candidate details are returned");
   assert.equal(inventory.complete, true);
   assert.equal(inventory.deletionPerformed, false);
+  repeatFirstPage = true;
+  await assert.rejects(
+    () => inventorySupabaseWorkbookOrphans(env, 7, 3, storageFetch),
+    (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === "supabase_inventory_duplicate",
+    "repeated pages fail closed instead of silently reporting a partial inventory",
+  );
 }, { seed: false });
 
 await test("Premium publishing verifies the R2 PUT result before switching the published version", async () => {
