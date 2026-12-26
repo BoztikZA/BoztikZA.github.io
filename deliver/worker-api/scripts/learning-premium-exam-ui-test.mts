@@ -97,16 +97,22 @@ await new Promise<void>((r) => apiServer.listen(API_PORT, r));
 await new Promise<void>((r) => webServer.listen(WEB_PORT, r));
 
 // ---------------------------------------------------------------- Helpers
-async function api(method: string, p: string, token?: string, body?: unknown) {
+async function api(method: string, p: string, token?: string, body?: unknown, testClientIp?: string) {
   const headers: Record<string, string> = { Origin: WEB_ORIGIN };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (testClientIp) headers["CF-Connecting-IP"] = testClientIp;
   const res = await fetch(`http://localhost:${API_PORT}${p}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   return { status: res.status, data: await res.json().catch(() => null) as any };
 }
 const admin = (method: string, p: string, body?: unknown) => api(method, `/api/admin/learning/${p}`, ADMIN, body);
+let learnerIpSequence = 0;
 async function learner(name: string) {
-  const r = await api("POST", "/api/learning/premium/signup", undefined, { name });
+  // Signup is correctly capped at 12 enrolments per source IP per hour. Give each
+  // isolated test learner its own documentation-range IP so the suite does not
+  // exhaust the real production protection merely by running many scenarios.
+  const testClientIp = `192.0.2.${++learnerIpSequence}`;
+  const r = await api("POST", "/api/learning/premium/signup", undefined, { name }, testClientIp);
   assert.equal(r.status, 201, JSON.stringify(r.data));
   await admin("POST", "premium/entitlements/grant", { learnerRef: r.data.ref, courseSlug: COURSE, reason: "UI test grant" });
   const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
