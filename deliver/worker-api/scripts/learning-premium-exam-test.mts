@@ -589,6 +589,17 @@ await test("Premium certificate is issued only after a passed current-version ex
   assert.equal(again.status, 201);
   assert.equal(again.data.certificate.certificateId, issued.data.certificate.certificateId, "repeated claims must return the same certificate");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_certificates WHERE certificate_source = 'premium'").get().n, 1);
+
+  const adminFound = await admin("GET", `certificates?q=${encodeURIComponent(issued.data.certificate.certificateId)}`);
+  assert.equal(adminFound.status, 200);
+  assert.equal(adminFound.data.total, 1);
+  assert.equal(adminFound.data.certificates[0].certificate_source, "premium");
+  const adminRevoked = await admin("POST", `certificates/${issued.data.certificate.certificateId}/revoke`, { reason: "Premium certificate test revocation" });
+  assert.equal(adminRevoked.status, 200);
+  assert.equal((await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`)).data.status, "revoked");
+  const adminRestored = await admin("POST", `certificates/${issued.data.certificate.certificateId}/restore`, { reason: "Premium certificate test recovery" });
+  assert.equal(adminRestored.status, 200);
+  assert.equal((await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`)).data.status, "valid");
 });
 
 await test("Premium certificate cannot be claimed for a failed exam", async () => {

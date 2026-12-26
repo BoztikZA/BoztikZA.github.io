@@ -220,7 +220,7 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
         const where: string[] = []; const binds: unknown[] = [];
         if (q) { where.push("(certificate_id LIKE ? ESCAPE '\\' OR learner_name LIKE ? ESCAPE '\\' OR course_title LIKE ? ESCAPE '\\')"); const like = `%${escapeLike(q)}%`; binds.push(like, like, like); }
         if (status === "valid") where.push("revoked_at IS NULL"); else if (status === "revoked") where.push("revoked_at IS NOT NULL");
-        const sql = `SELECT certificate_id, learner_name, course_slug, course_title, score_percent, practical_percent, pass_mark, issued_at, public_details, revoked_at, revoked_reason, download_count, verify_count
+        const sql = `SELECT certificate_id, learner_name, course_slug, course_title, certificate_source, score_percent, practical_percent, pass_mark, issued_at, public_details, revoked_at, revoked_reason, download_count, verify_count
                        FROM learning_certificates ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY issued_at DESC LIMIT ? OFFSET ?`;
         const rows = await env.DB.prepare(sql).bind(...binds, limit, offset).all();
         const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM learning_certificates ${where.length ? "WHERE " + where.join(" AND ") : ""}`).bind(...binds).first<{ n: number }>();
@@ -230,7 +230,7 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
         const id = b.toUpperCase();
         if (!CERT_ID_RE.test(id)) throw new HttpError(404, "certificate_not_found", "Certificate not found.");
         const row = await env.DB.prepare(
-          `SELECT certificate_id, learner_name, course_slug, course_title, score_percent, practical_percent, pass_mark, issued_at, public_details, revoked_at, revoked_reason, download_count, verify_count
+          `SELECT certificate_id, learner_name, course_slug, course_title, certificate_source, score_percent, practical_percent, pass_mark, issued_at, public_details, revoked_at, revoked_reason, download_count, verify_count
              FROM learning_certificates WHERE certificate_id = ?`).bind(id).first<Record<string, unknown>>();
         if (!row) throw new HttpError(404, "certificate_not_found", "Certificate not found.");
         return json({ ok: true, certificate: { ...row, status: row.revoked_at ? "revoked" : "valid" } });
@@ -246,6 +246,18 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
         if (res.meta?.changes !== 1) throw new HttpError(409, "not_revocable", "Certificate not found or already revoked.");
         await audit(env, admin, "certificate.revoke", id, { reason });
         return json({ ok: true, certificateId: id, status: "revoked" });
+      }
+      if (b && c === "restore" && method === "POST") {
+        requireJson(request);
+        const id = b.toUpperCase();
+        if (!CERT_ID_RE.test(id)) throw new HttpError(404, "certificate_not_found", "Certificate not found.");
+        const body = await readJson(request, 2048);
+        const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
+        if (reason.length < 5) throw new HttpError(400, "reason_required", "Give a reason (at least 5 characters). It is kept in the audit log.");
+        const res = await env.DB.prepare("UPDATE learning_certificates SET revoked_at = NULL, revoked_reason = NULL WHERE certificate_id = ? AND revoked_at IS NOT NULL").bind(id).run();
+        if (res.meta?.changes !== 1) throw new HttpError(409, "not_restorable", "Certificate not found or is not currently revoked.");
+        await audit(env, admin, "certificate.restore", id, { reason });
+        return json({ ok: true, certificateId: id, status: "valid" });
       }
     }
 
