@@ -48,11 +48,11 @@ async function readR2Master(env: Env, row: PublishedRow): Promise<Uint8Array> {
   const storedSha256 = obj.checksums?.sha256 ? bytesToHex(new Uint8Array(obj.checksums.sha256)) : "";
   if (obj.size !== row.size_bytes || obj.customMetadata?.sizeBytes !== String(row.size_bytes) ||
       obj.customMetadata?.sha256 !== row.sha256 || storedSha256 !== row.sha256) {
-    throw new HttpError(503, "workbook_integrity_failed", "The stored workbook failed its integrity check. No download or migration was completed.");
+    throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please reload in a moment.");
   }
   const bytes = new Uint8Array(await obj.arrayBuffer());
   if (bytes.byteLength !== row.size_bytes || await digest(bytes) !== row.sha256) {
-    throw new HttpError(503, "workbook_integrity_failed", "The stored workbook failed its integrity check. No download or migration was completed.");
+    throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please reload in a moment.");
   }
   return bytes;
 }
