@@ -56,6 +56,16 @@ async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"
   return JSON.parse(await obj.text()) as T;
 }
 
+/** Load the course body and its published digest from the same content row. */
+export async function loadCourseWithVersion(env: Env, slug: string): Promise<{ course: Record<string, any>; sha256: string }> {
+  const row = await publishedRow(env, slug, "course");
+  if (!row) throw new HttpError(503, "content_not_published", "This Premium course is not available yet.");
+  assertPremiumKey(row.r2_key);
+  const obj = await env.BUCKET.get(row.r2_key);
+  if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
+  return { course: JSON.parse(await obj.text()) as Record<string, any>, sha256: row.sha256 };
+}
+
 export const loadCourse = (env: Env, slug: string) => readJsonObject<Record<string, any>>(env, slug, "course");
 export const loadExam = (env: Env, slug: string) => readJsonObject<Record<string, any>>(env, slug, "exam");
 
