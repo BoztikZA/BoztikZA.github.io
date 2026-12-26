@@ -26,7 +26,8 @@ export async function beginPremiumLessonVisit(env: Env, learnerId: string, slug:
   if (expectedSha256 && published.sha256 !== expectedSha256) {
     throw new HttpError(409, "course_updated", "This course was updated. Reload the lesson before continuing.");
   }
-  const { course, sha256 } = published;
+  const { sha256 } = published;
+  const course = published.course as Course;
   const lesson = lessonsOf(course).find((l) => l.id === lessonId);
   if (!lesson) throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
   const now = nowSec();
@@ -46,7 +47,8 @@ export async function premiumCourseProgress(
   const published = suppliedCourse && suppliedSha256
     ? { course: suppliedCourse, sha256: suppliedSha256 }
     : await loadCourseWithVersion(env, slug);
-  const { course, sha256 } = published;
+  const { sha256 } = published;
+  const course = published.course as Course;
   const lessons = lessonsOf(course);
   const [doneRows, checkRows, visitRows] = await Promise.all([
     env.DB.prepare("SELECT lesson_id FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ?")
@@ -86,7 +88,8 @@ export async function submitPremiumLessonCheck(
   env: Env, learnerId: string, slug: string, lessonId: string, checkId: string, input: unknown,
 ) {
   const published = await loadCourseWithVersion(env, slug);
-  const { course, sha256 } = published;
+  const { sha256 } = published;
+  const course = published.course as Course;
   const lesson = lessonsOf(course).find((l) => l.id === lessonId);
   if (!lesson) throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
   const check = checksOf(lesson).find((b) => b.id === checkId);
@@ -114,7 +117,8 @@ export async function completePremiumLesson(
   env: Env, learnerId: string, slug: string, lessonId: string, exerciseAcknowledged: unknown,
 ) {
   const published = await loadCourseWithVersion(env, slug);
-  const { course, sha256 } = published;
+  const { sha256 } = published;
+  const course = published.course as Course;
   const lessons = lessonsOf(course);
   const index = lessons.findIndex((l) => l.id === lessonId);
   if (index < 0) throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
