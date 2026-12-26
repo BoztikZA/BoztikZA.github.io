@@ -407,6 +407,30 @@ await test("workbook: entitled learner gets an attachment with no-store caching,
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ?").get(learnerIdOf(l.ref)).n, 1);
 });
 
+await test("each learner receives a separately personalised workbook while the shared master stays unchanged", async () => {
+  await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
+  const alice = await signup("Alice Example");
+  const bob = await signup("Bob Example");
+  for (const l of [alice, bob]) {
+    await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for personal workbook isolation" });
+  }
+  const [aliceResponse, bobResponse] = await Promise.all([
+    call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: alice.token }),
+    call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: bob.token }),
+  ]);
+  assert.deepEqual([aliceResponse.status, bobResponse.status], [200, 200]);
+  const [alicePdf, bobPdf] = await Promise.all([
+    PDFDocument.load(new Uint8Array(aliceResponse.data)),
+    PDFDocument.load(new Uint8Array(bobResponse.data)),
+  ]);
+  assert.equal(alicePdf.getSubject(), `Prepared for Alice Example · Learner code ${alice.ref}`);
+  assert.equal(bobPdf.getSubject(), `Prepared for Bob Example · Learner code ${bob.ref}`);
+  assert.notEqual(aliceResponse.headers.get("X-Content-SHA256"), bobResponse.headers.get("X-Content-SHA256"));
+  assert.ok(aliceResponse.headers.get("Content-Disposition")?.includes(alice.ref));
+  assert.ok(bobResponse.headers.get("Content-Disposition")?.includes(bob.ref));
+  assert.deepEqual([...bucket.objects.get((await publishedRow(env, COURSE, "workbook"))!.r2_key)!.bytes], [...PDF], "neither learner-specific copy overwrites the R2 master");
+});
+
 await test("workbook delivery fails closed for a checksum-valid but malformed PDF and does not log it", async () => {
   const malformed = new TextEncoder().encode("not a PDF document");
   await putPremiumObject(env, COURSE, "workbook", malformed, "application/pdf", "admin:test");
