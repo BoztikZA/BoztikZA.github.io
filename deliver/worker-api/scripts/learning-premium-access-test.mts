@@ -262,7 +262,7 @@ await test("exam JSON refuses content that no longer matches its published SHA-2
   await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(exam)), "application/json", "admin:test");
   const key = premiumKey("exam", COURSE);
   bucket.objects.get(key)!.bytes = new TextEncoder().encode(JSON.stringify({ ...exam, passMark: 10 }));
-  await assert.rejects(() => loadExam(env, COURSE), /content_updating/);
+  await assert.rejects(() => loadExam(env, COURSE), /This Premium course is being updated/);
 });
 
 await test("workbook delivery refuses a valid Premium key belonging to a different course", async () => {
