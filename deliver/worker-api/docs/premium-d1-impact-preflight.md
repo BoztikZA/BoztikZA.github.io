@@ -14,7 +14,7 @@ The script performs these checks in order:
 2. Calls `wrangler d1 info boztik-deliver --json` and confirms the live database UUID is exactly `280c1ef6-fdd7-4dda-90d9-55686e25ea2f`.
 3. Reads the D1 migration ledger and requires the latest applied migration to be `0040_spotlight_cleanup_retries.sql`.
 4. Checks that none of the Premium migration records or Premium tables already exist.
-5. Counts rows in a fixed allow-list of existing Learning, Spotlight and Deliver tables.
+5. Counts rows in a small fixed allow-list of existing Learning tables that may be relevant to certificate/progress verification.
 
 The output contains migration metadata and aggregate counts only. It does not select learner names, email addresses, payment references, certificate codes, profile content or other row data. Every SQL statement is a single fixed `SELECT`, executed with Wrangler's explicit `--remote --json` flags. The script refuses on an account mismatch, database mismatch, unexpected migration state, missing baseline certificate table, malformed output or query failure.
 
