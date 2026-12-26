@@ -79,7 +79,7 @@ function isReadOnlySelect(sql) {
 
 /** All SQL comes from this module's fixed allow-list; no operator text enters a query. */
 function main({ env = process.env, runWrangler = defaultRunWrangler, out = console.log, err = console.error } = {}) {
-  const accountId = env.CLOUDFLARE_ACCOUNT_ID ?? "";
+  const accountId = (env.CLOUDFLARE_ACCOUNT_ID ?? "").toLowerCase();
   if (!ACCOUNT_ID_RE.test(accountId)) {
     err("REFUSED: set CLOUDFLARE_ACCOUNT_ID to the expected 32-character Cloudflare account ID.");
     return 1;
