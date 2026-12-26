@@ -2,11 +2,11 @@
 // Text is always inserted as text or through the site's inline() helper, never as raw HTML.
 import { h, inline } from "../../js/core.js";
 
-export function renderBlocks(blocks, { storageKey = "bzl.premium" } = {}) {
-  return (blocks || []).map((b) => renderBlock(b, storageKey)).filter(Boolean);
+export function renderBlocks(blocks, { storageKey = "bzl.premium", onCheck = null } = {}) {
+  return (blocks || []).map((b) => renderBlock(b, storageKey, onCheck)).filter(Boolean);
 }
 
-function renderBlock(b, storageKey) {
+function renderBlock(b, storageKey, onCheck) {
   switch (b.type) {
     case "p": return h("p", {}, inline(b.text));
     case "h": return h("h2", {}, inline(b.text));
@@ -25,7 +25,7 @@ function renderBlock(b, storageKey) {
       h("header", {}, h("span", { text: b.label || "Example" })),
       h("pre", {}, h("code", { text: b.text })));
     case "exercise": return exercise(b, storageKey);
-    case "check": return check(b);
+    case "check": return check(b, onCheck);
     default: return null; // unknown block types are skipped, never rendered as raw content
   }
 }
@@ -51,18 +51,27 @@ function exercise(b, storageKey) {
 }
 
 // Knowledge checks are self-checks for the learner. They are not graded and do not count toward anything.
-function check(b) {
-  const multi = b.kind === "multi" || (b.correct || []).length > 1;
-  const name = `chk-${b.id}`;
+function check(b, onCheck) {
+  const multi = b.kind === "multi";
+  const name = "chk-" + b.id;
   const fb = h("p", { class: "lh-feedback", role: "status" });
   const opts = b.options.map((o, i) => h("label", { class: "lh-opt" }, h("input", { type: multi ? "checkbox" : "radio", name, value: String(i) }), h("span", {}, inline(o))));
   const btn = h("button", { class: "lh-btn lh-btn--sm", type: "button", text: "Check answer" });
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", async () => {
     const picked = opts.map((l, i) => (l.querySelector("input").checked ? i : -1)).filter((i) => i >= 0);
     if (!picked.length) { fb.textContent = "Choose an answer first."; return; }
-    const right = picked.length === b.correct.length && picked.every((i) => b.correct.includes(i));
-    opts.forEach((l, i) => { l.classList.toggle("is-right", b.correct.includes(i)); l.classList.toggle("is-wrong", picked.includes(i) && !b.correct.includes(i)); });
-    fb.replaceChildren(h("strong", { text: right ? "Correct. " : "Not quite. " }), inline(b.explain || ""));
+    if (typeof onCheck !== "function") { fb.textContent = "This knowledge check is temporarily unavailable. Reload the lesson and try again."; return; }
+    btn.disabled = true;
+    fb.textContent = "Checking your answer…";
+    try {
+      const result = await onCheck(b.id, picked);
+      opts.forEach((l, i) => {
+        l.classList.toggle("is-right", result.correct && picked.includes(i));
+        l.classList.toggle("is-wrong", !result.correct && picked.includes(i));
+      });
+      fb.replaceChildren(h("strong", { text: result.correct ? "Correct. " : "Not quite. " }), inline(result.explanation || ""));
+    } catch (e) { fb.textContent = e?.message || "Your answer could not be checked. Please try again."; }
+    finally { btn.disabled = false; }
   });
   return h("section", { class: "lh-check-q", "aria-label": "Knowledge check" },
     h("strong", { text: "Check your understanding" }),

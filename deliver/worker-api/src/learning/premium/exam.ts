@@ -5,6 +5,7 @@ import { HttpError } from "../../types";
 import { nowSec } from "../core";
 import { requireEntitlement } from "./entitlements";
 import { loadExam, publishedRow } from "./content";
+import { assertPremiumCourseComplete } from "./progress";
 
 type ExamQuestion = { id: string; module: string; kind: string; prompt: string; options: string[]; correct: number[]; explain: string };
 type AttemptRow = {
@@ -205,6 +206,7 @@ function resultView(attempt: AttemptRow, slug: string, graded: ReturnType<typeof
 
 export async function startPremiumExam(env: Env, learnerId: string, slugInput: unknown) {
   const slug = await requireEntitlement(env, learnerId, slugInput);
+  await assertPremiumCourseComplete(env, learnerId, slug);
   const row = await publishedRow(env, slug, "exam");
   if (!row) throw new HttpError(503, "exam_not_published", "The exam for this course is not available yet.");
   const exam = await loadExam(env, slug);

@@ -1,5 +1,5 @@
 // Premium lesson player. Fetches ONE lesson at a time from the server (entitlement checked there).
-import { api, h, $, clear, ApiError } from "../../js/core.js";
+import { api, h, $, clear, toast, ApiError } from "../../js/core.js";
 import { renderBlocks } from "./render-blocks.js";
 import { slugParam, lessonParam } from "./api-helpers.js";
 
@@ -29,11 +29,50 @@ async function load() {
       prev ? link(prev, "← Previous lesson") : null,
       h("a", { class: "lh-btn", href: `/learning/premium/course/?course=${encodeURIComponent(slug)}`, text: "Course outline" }),
       next ? link(next, "Next lesson →") : null);
+    const currentProgress = () => lesson.progress?.lessons?.find((item) => item.lessonId === lessonId);
+    const status = h("div", { class: "lh-panel", style: "margin-top:18px" });
+    const renderStatus = () => {
+      const p = currentProgress();
+      if (p?.completed) {
+        status.replaceChildren(h("strong", { text: "Lesson completed" }), h("p", { class: "lh-muted", text: "Your progress has been saved securely." }));
+        return;
+      }
+      status.replaceChildren(
+        h("strong", { text: "Complete this lesson" }),
+        h("p", { class: "lh-muted", text: "Knowledge checks: " + (p?.checksPassed ?? 0) + " of " + (p?.checksTotal ?? 0) + " passed. Minimum study time: " + Math.ceil((p?.minimumEngagementSec ?? 90) / 60) + " minute(s)." })
+      );
+      const exerciseAck = h("input", { type: "checkbox", id: "premium-exercise-ack" });
+      const ackLabel = h("label", { class: "lh-check", for: "premium-exercise-ack" }, exerciseAck, h("span", { text: "I have completed the practical exercise and considered its reflection." }));
+      const completeBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Mark lesson complete" });
+      completeBtn.addEventListener("click", async () => {
+        completeBtn.disabled = true;
+        try {
+          const result = await api("POST", "premium/courses/" + slug + "/lessons/" + lessonId + "/complete", { exerciseAcknowledged: exerciseAck.checked });
+          lesson.progress = result.progress;
+          renderStatus();
+          toast("Lesson progress saved.");
+        } catch (e) { toast(e.message || "The lesson could not be completed yet."); }
+        finally { completeBtn.disabled = false; }
+      });
+      status.append(ackLabel, h("div", { class: "lh-btnrow", style: "margin-top:12px" }, completeBtn));
+    };
+    const article = h("article", { class: "lh-blocks", style: "margin-top:18px;display:grid;gap:16px" },
+      renderBlocks(lesson.lesson.blocks, {
+        storageKey: "bzl.premium." + slug + "." + lessonId,
+        onCheck: async (checkId, answers) => {
+          const result = await api("POST", "premium/courses/" + slug + "/lessons/" + lessonId + "/checks/" + checkId, { answers });
+          lesson.progress = result.progress;
+          renderStatus();
+          return result;
+        },
+      }));
     clear(app).append(
       h("p", { class: "lh-muted", text: `${lesson.module.title} · ${lesson.lesson.minutes} min` }),
       h("h1", { text: lesson.lesson.title }),
-      h("article", { class: "lh-blocks", style: "margin-top:18px;display:grid;gap:16px" }, renderBlocks(lesson.lesson.blocks, { storageKey: `bzl.premium.${slug}.${lessonId}` })),
+      article,
+      status,
       nav);
+    renderStatus();
     document.title = `${lesson.lesson.title} — Boztik Learning Premium`;
   } catch (e) {
     if (e instanceof ApiError && e.status === 402) return message("You do not have access to this lesson", "Purchase the course to open its lessons.", [h("a", { class: "lh-btn lh-btn--primary", href: "/learning/premium/", text: "See Premium courses" })]);
