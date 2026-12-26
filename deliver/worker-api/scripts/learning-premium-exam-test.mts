@@ -923,4 +923,4 @@ await test("concurrent claims for one passed attempt issue exactly one stable Pr
   assert.equal(stored[0].learner_id, learner.id);
 });
 
-console.log(`\\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);
+console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);
