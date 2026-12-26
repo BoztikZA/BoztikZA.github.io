@@ -506,6 +506,12 @@ async function submitAttempt({ auto = false } = {}) {
   try {
     while (S.saving) await new Promise((resolve) => setTimeout(resolve, 40));
     if (S.closed || !S.attempt) return;
+    if (S.draftConflict) {
+      S.submitting = false;
+      setSubmitBusy(false);
+      showNotice("Resolve the draft conflict above before submitting. Your answers have not been overwritten.");
+      return;
+    }
     const r = await api("POST", `premium/courses/${slug}/exam/attempts/${id}/submit`, { answers: compactAnswers(S.answers), draftVersion: S.draftVersion });
     S.submitting = false;
     S.submitFailed = false;
