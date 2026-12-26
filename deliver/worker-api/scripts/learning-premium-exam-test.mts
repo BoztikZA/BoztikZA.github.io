@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import worker from "../src/index.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
-import { publishedRow, putPremiumObject } from "../src/learning/premium/content.ts";
+import { loadCourseWithVersion, publishedRow, putPremiumObject } from "../src/learning/premium/content.ts";
 import { premiumCourseProgress } from "../src/learning/premium/progress.ts";
 import { isAnswerCorrect, pickQuestionIds, validateAnswers } from "../src/learning/premium/exam.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
@@ -106,6 +106,14 @@ await test("entitlement gate: no access means no exam, and the start is refused 
   const l = await signup("No Access");
   const r = await startExam(l.token);
   assert.equal(r.status, 402);
+});
+
+await test("versioned course loader rejects an R2 object that does not match its published digest", async () => {
+  const row = await publishedRow(env, COURSE, "course");
+  assert.ok(row);
+  const mismatched = new TextEncoder().encode(JSON.stringify(courseFixture("uncommitted")));
+  bucket.objects.set(row.r2_key, { bytes: mismatched });
+  await assert.rejects(() => loadCourseWithVersion(env, COURSE), /being updated/);
 });
 
 await test("republishing a course invalidates visits, checks and completions from the previous digest", async () => {
