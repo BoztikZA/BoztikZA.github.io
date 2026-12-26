@@ -167,9 +167,10 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
     // The server-stored PayPal order ID still identifies this purchase. If PayPal confirms
     // its capture was reversed, remove its access even when the returned custom_id is wrong.
     if (state.captureStatus === "REVERSED" && p.status !== "refunded") {
+      const reversalChanged = p.note !== "payment_reversed_amount_mismatch" || p.activation_status !== "revoked";
       await set("UPDATE learning_purchases SET note = 'payment_reversed_amount_mismatch', reversed_cents = 0, reversed_at = COALESCE(reversed_at, ?1), activation_status = 'revoked', updated_at = ?1 WHERE id = ?2 AND status <> 'refunded'", now, p.id);
       await revokeForPurchase(env, p, actor, "PayPal payment reversal with reference mismatch", "reversal");
-      await audit(env, actor, "purchase_reversed_reference_mismatch", p.reference, { captureCents: state.captureCents, currency: state.currency });
+      if (reversalChanged) await audit(env, actor, "purchase_reversed_reference_mismatch", p.reference, { captureCents: state.captureCents, currency: state.currency });
     }
     return (await getPurchase(env, p.id))!;
   }
