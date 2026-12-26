@@ -242,7 +242,6 @@ export async function handleLearning(request: Request, path: string, env: Env): 
         env.DB.prepare("DELETE FROM learning_premium_lesson_visits WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_premium_lesson_checks WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_premium_lesson_completions WHERE learner_id = ?").bind(learner.id),
-        env.DB.prepare("DELETE FROM learning_premium_exam_attempts WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("DELETE FROM learning_attempts WHERE learner_id = ?").bind(learner.id),
         env.DB.prepare("UPDATE learning_contributions SET learner_id = NULL WHERE learner_id = ?").bind(learner.id),
         // Premium: the financial record (reference, amount, status, dates) is kept without the learner link; access is removed with the session.
