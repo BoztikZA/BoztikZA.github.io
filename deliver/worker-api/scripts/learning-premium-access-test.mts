@@ -301,19 +301,25 @@ await test("Supabase Premium workbook inventory is bounded, audited, read-only a
   assert.equal(listRequests[0]?.sortBy?.column, "name");
   assert.equal(deleteCalls, 0, "inventory never calls the delete API");
 
-  const adminResult = await admin("POST", "premium/content/supabase-orphans", {
-    graceDays: 7, limit: 10, reason: "Read-only Supabase orphan inventory review",
-  });
-  assert.equal(adminResult.status, 200);
-  assert.ok(auditRows().some((row) => row.action === "premium_supabase_orphan_inventory"), "successful inventory is audited");
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = storageFetch;
+    const adminResult = await admin("POST", "premium/content/supabase-orphans", {
+      graceDays: 7, limit: 10, reason: "Read-only Supabase orphan inventory review",
+    });
+    assert.equal(adminResult.status, 200);
+    assert.ok(auditRows().some((row) => row.action === "premium_supabase_orphan_inventory"), "successful inventory is audited");
 
-  malformed = true;
-  const failed = await admin("POST", "premium/content/supabase-orphans", {
-    graceDays: 7, limit: 10, reason: "Check malformed inventory response",
-  });
-  assert.equal(failed.status, 503, "malformed upstream JSON fails closed");
-  assert.equal(failed.data.code, "supabase_inventory_invalid");
-  assert.ok(auditRows().some((row) => row.action === "premium_supabase_orphan_inventory_failed"), "failed inventory is audited without raw upstream data");
+    malformed = true;
+    const failed = await admin("POST", "premium/content/supabase-orphans", {
+      graceDays: 7, limit: 10, reason: "Check malformed inventory response",
+    });
+    assert.equal(failed.status, 503, "malformed upstream JSON fails closed");
+    assert.equal(failed.data.code, "supabase_inventory_invalid");
+    assert.ok(auditRows().some((row) => row.action === "premium_supabase_orphan_inventory_failed"), "failed inventory is audited without raw upstream data");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
   assert.equal(deleteCalls, 0);
 }, { seed: false });
 
