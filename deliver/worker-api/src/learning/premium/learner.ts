@@ -58,7 +58,9 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     requireJson(request);
     await throttleCount(env, `premium-certificate-claim:${learner.id}`, 10, 60 * 60);
     const body = await readJson(request, 2048);
-    const slug = await requireEntitlement(env, learner.id, b);
+    // The claim function returns an already-issued certificate for this learner before
+    // checking new-issuance requirements. Its INSERT still atomically requires active access.
+    const slug = getPremiumCourse(b).slug;
     return json({ ok: true, certificate: await claimPremiumCertificate(env, learner, slug, d, body) }, 201);
   }
 
