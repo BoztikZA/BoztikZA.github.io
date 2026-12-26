@@ -145,3 +145,37 @@ export async function migratePublishedWorkbookToSupabase(
   }
   return { provider: "supabase", alreadyMigrated: false, bytes: row.size_bytes, sha256: row.sha256 };
 }
+
+/**
+ * Explicit rollback to the retained R2 copy. Verify R2 before changing the pointer;
+ * never delete the Supabase copy. This is an audited admin operation, not automatic fallback.
+ */
+export async function restorePublishedWorkbookToR2(
+  env: Env,
+  row: PublishedRow,
+): Promise<{ provider: "r2"; alreadyOnR2: boolean; bytes: number; sha256: string }> {
+  if (row.kind !== "workbook") throw new HttpError(400, "workbook_only_rollback", "Only Premium workbook PDFs can be restored by this operation.");
+  if ((row.storage_provider ?? "r2") === "r2") {
+    await readR2Master(env, row);
+    return { provider: "r2", alreadyOnR2: true, bytes: row.size_bytes, sha256: row.sha256 };
+  }
+  if (row.storage_provider !== "supabase") throw new HttpError(409, "storage_provider_conflict", "The workbook is not on the expected rollback source.");
+  await readR2Master(env, row);
+  const changed = await env.DB.prepare(
+    `UPDATE learning_premium_content
+        SET storage_provider = 'r2'
+      WHERE course_slug = ? AND kind = 'workbook' AND storage_provider = 'supabase'
+        AND r2_key = ? AND sha256 = ? AND size_bytes = ? AND version = ?`,
+  ).bind(row.course_slug, row.r2_key, row.sha256, row.size_bytes, row.version).run();
+  if ((changed.meta?.changes ?? 0) !== 1) {
+    const current = await env.DB.prepare(
+      "SELECT storage_provider, r2_key, sha256, size_bytes, version FROM learning_premium_content WHERE course_slug = ? AND kind = 'workbook'",
+    ).bind(row.course_slug).first<{ storage_provider: string; r2_key: string; sha256: string; size_bytes: number; version: number }>();
+    if (current?.storage_provider === "r2" && current.r2_key === row.r2_key &&
+        current.sha256 === row.sha256 && current.size_bytes === row.size_bytes && current.version === row.version) {
+      return { provider: "r2", alreadyOnR2: true, bytes: row.size_bytes, sha256: row.sha256 };
+    }
+    throw new HttpError(409, "workbook_rollback_conflict", "The published workbook changed during rollback. Refresh and retry.");
+  }
+  return { provider: "r2", alreadyOnR2: false, bytes: row.size_bytes, sha256: row.sha256 };
+}
