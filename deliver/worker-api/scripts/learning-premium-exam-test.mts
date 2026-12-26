@@ -138,6 +138,13 @@ await test("failed exams enforce a 30-minute retake cooldown and a three-attempt
   const firstReload = await getAttempt(l.token, first.data.attemptId);
   assert.equal(firstReload.data.answerReviewAvailable, false);
   assert.equal("results" in firstReload.data, false, "direct result reload must not reveal the answer key");
+
+  // A future-dated row must not count toward the rolling review-release threshold.
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ? WHERE id = ?").run(now + 60 * 60, first.data.attemptId);
+  const futureDatedReload = await getAttempt(l.token, first.data.attemptId);
+  assert.equal(futureDatedReload.data.answerReviewAvailable, false, "future-dated attempts must not unlock detailed review");
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ? WHERE id = ?").run(now, first.data.attemptId);
+
   const cooling = await startExam(l.token);
   assert.equal(cooling.status, 429);
   assert.equal(cooling.data.code, "exam_retake_cooldown");
