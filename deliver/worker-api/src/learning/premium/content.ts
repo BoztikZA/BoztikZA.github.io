@@ -74,7 +74,13 @@ async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"
   assertPremiumKeyMatches(kind, slug, row.r2_key);
   const obj = await env.BUCKET.get(row.r2_key);
   if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
-  return JSON.parse(await obj.text()) as T;
+  const bytes = new Uint8Array(await obj.arrayBuffer());
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const actualSha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (bytes.byteLength !== row.size_bytes || actualSha256 !== row.sha256) {
+    throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
+  }
+  return JSON.parse(new TextDecoder().decode(bytes)) as T;
 }
 
 /** Load the course body and its published digest from the same content row. */
