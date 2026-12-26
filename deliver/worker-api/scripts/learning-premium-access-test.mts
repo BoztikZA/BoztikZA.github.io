@@ -769,6 +769,38 @@ await test("Supabase read-back corruption fails closed and leaves R2 as the acti
   assert.ok(bucket.objects.has(row.r2_key), "R2 remains untouched after failed verification");
 });
 
+await test("Supabase workbook reads stop at the published byte limit even when Content-Length is absent", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Bounded stream fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const published = (await publishedRow(env, COURSE, "workbook"))!;
+  const supabaseRow = { ...published, storage_provider: "supabase" as const };
+  let deliveredBytes = 0;
+  const oversizedFetch: typeof fetch = async (_input) => {
+    const url = String(_input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(published.size_bytes));
+        controller.enqueue(new Uint8Array([1]));
+      },
+      cancel() { deliveredBytes = published.size_bytes + 1; },
+    });
+    return new Response(body, { status: 200 });
+  };
+  await assert.rejects(
+    () => getPublishedWorkbookBytes(env, supabaseRow, oversizedFetch),
+    (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === "workbook_integrity_failed",
+  );
+  assert.ok(deliveredBytes <= published.size_bytes + 1,
+    "the reader rejects immediately after crossing the published byte limit");
+});
+
 await test("Supabase refuses a public or incorrectly restricted Premium bucket before upload", async () => {
   const master = await PDFDocument.create();
   master.addPage([595.28, 841.89]).drawText("Unsafe bucket fixture");
