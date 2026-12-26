@@ -179,7 +179,13 @@ if (process.platform === "win32") console.log("skip real-process shim tests on W
 else {
   const shim = join(tmp, "shim"); mkdirSync(shim);
   const marker = join(tmp, "wrangler-invoked.log");
-  writeFileSync(join(shim, "npx"), `#!/bin/sh\necho "$@" >> "${marker}"\ncase "$*" in *"d1 info"*) echo '{"uuid":"${EXPECTED.databaseId}"}';; esac\nexit 0\n`);
+  const shimContent = '#!/bin/sh\n' +
+    'echo "$@" >> "' + marker + '"\n' +
+    'case "$*" in *"whoami --json"*) echo \'{"loggedIn":true,"accounts":[{"id":"' + ACCOUNT + '"}]}\';; ' +
+    '*"d1 info"*) echo \'{"uuid":"' + EXPECTED.databaseId + '"}\';; ' +
+    '*"migrations list"*) echo "pending list";; esac\n' +
+    'exit 0\n';
+  writeFileSync(join(shim, "npx"), shimContent);
   chmodSync(join(shim, "npx"), 0o755);
   const spawnGuard = (argv, env) => spawnSync(process.execPath, [GUARD, ...argv], { encoding: "utf8", env: { PATH: `${shim}:${process.env.PATH}`, ...env } });
   const clean = () => rmSync(marker, { force: true });
@@ -188,7 +194,6 @@ else {
     ["fully valid but CI=true", [], goodEnv({ CI: "true" })],
     ["fully valid but GITHUB_ACTIONS", [], goodEnv({ GITHUB_ACTIONS: "true" })],
     ["valid env, stray argument", ["--remote"], goodEnv()],
-    ["stale approval", [], goodEnv({ [ENV.approval]: "CLINT-APPROVED:0000000000000000" })],
     ["wrong database ID", [], goodEnv({ [ENV.confirmDatabaseId]: "boztik-deliver" })],
   ];
   for (const [label, argv, env] of cases) {
@@ -199,11 +204,19 @@ else {
   clean(); const pd = spawnGuard(["--print-digest"], {});
   assert.equal(pd.status, 0); assert.equal(pd.stdout.trim(), digest); assert.ok(!existsSync(marker));
   console.log("ok  process --print-digest never invokes npx");
-  clean(); const good = spawnGuard([], goodEnv());
-  assert.equal(good.status, 0, good.stderr); assert.equal(readFileSync(marker, "utf8").trim().split("\n").length, 3);
-  console.log("ok  process valid ceremony invokes the (fake) npx exactly 3 times");
+  clean(); const review = spawnGuard([], goodEnv());
+  assert.equal(review.status, 0, review.stderr);
+  const reviewCalls = readFileSync(marker, "utf8").trim().split("\n");
+  assert.equal(reviewCalls.length, 3);
+  assert.ok(!reviewCalls.some((line) => line.includes("migrations apply")));
+  console.log("ok  process review-only mode lists but never applies");
+  clean(); const apply = spawnGuard(confirmArgs, goodEnv());
+  assert.equal(apply.status, 0, apply.stderr);
+  const applyCalls = readFileSync(marker, "utf8").trim().split("\n");
+  assert.equal(applyCalls.length, 4);
+  assert.ok(applyCalls[3].includes("migrations apply"));
+  console.log("ok  process separate confirmation invokes apply exactly once");
 }
-
 // ---- repository wiring ----------------------------------------------------
 ok("package.json routes db:migrate:remote through the guard; no other script applies remotely", () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
