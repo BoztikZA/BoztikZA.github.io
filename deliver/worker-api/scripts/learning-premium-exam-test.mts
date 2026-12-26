@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import worker from "../src/index.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
-import { putPremiumObject } from "../src/learning/premium/content.ts";
+import { loadCourseWithVersion, publishedRow, putPremiumObject } from "../src/learning/premium/content.ts";
+import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck } from "../src/learning/premium/progress.ts";
 import { isAnswerCorrect, pickQuestionIds, validateAnswers } from "../src/learning/premium/exam.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
@@ -35,6 +36,17 @@ const QUESTIONS = [
   { id: "q8", module: "m02", kind: "single", prompt: "Module two last question.", options: ["A", "B"], correct: [1], explain: "B is correct for the last question. A is the plausible mistake." },
 ];
 const exam = (questionsPerAttempt = 4) => ({ passMark: 70, questionsPerAttempt, questions: QUESTIONS });
+const courseFixture = (revision = "1") => ({
+  slug: COURSE,
+  title: `Exam fixture ${revision}`,
+  modules: [{
+    id: "m01",
+    lessons: [{
+      id: "m01-l01", title: "Completed lesson", minutes: 20,
+      blocks: [{ type: "check", id: "ck1", prompt: `Pick B (${revision}).`, options: ["A", "B"], correct: [1], explain: "B is correct." }],
+    }],
+  }],
+});
 
 let bucket = new FakeR2();
 let env: any;
@@ -46,8 +58,7 @@ async function freshEnv() {
   db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(adminHash, "admin@example.test", now, now + 3600);
   env = { DB: db as any, BUCKET: bucket as any, AUTH_TOKEN_SALT: SALT, ALLOWED_ORIGINS: ORIGIN, PUBLIC_ORIGIN: ORIGIN, RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", LEARNING_PREMIUM_ENABLED: "1", PAYPAL_CLIENT_ID: "c", PAYPAL_CLIENT_SECRET: "s", PAYPAL_WEBHOOK_ID: "w", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x", STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0", MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "" };
   await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(exam())), "application/json", "admin:test");
-  const courseFixture = { slug: COURSE, title: "Exam fixture", modules: [{ id: "m01", lessons: [{ id: "m01-l01", title: "Completed lesson", minutes: 20, blocks: [] }] }] };
-  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture)), "application/json", "admin:test");
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture())), "application/json", "admin:test");
   learnerIds.clear();
   return env;
 }
@@ -71,7 +82,11 @@ async function signup(name: string) {
 const grant = async (ref: string) => { const r = await admin("POST", "premium/entitlements/grant", { learnerRef: ref, courseSlug: COURSE, reason: "Exam test grant" }); assert.equal(r.status, 200, JSON.stringify(r.data)); };
 const startExam = async (token: string) => {
   const learnerId = learnerIds.get(token);
-  if (learnerId) env.DB.raw.prepare("INSERT OR IGNORE INTO learning_premium_lesson_completions (learner_id, course_slug, lesson_id, completed_at) VALUES (?, ?, ?, ?)").run(learnerId, COURSE, "m01-l01", now);
+  if (learnerId) {
+    const courseSha = env.DB.raw.prepare("SELECT sha256 FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'").get(COURSE).sha256 as string;
+    env.DB.raw.prepare("INSERT OR IGNORE INTO learning_premium_lesson_completions (learner_id, course_slug, course_sha256, lesson_id, completed_at) VALUES (?, ?, ?, ?, ?)")
+      .run(learnerId, COURSE, courseSha, "m01-l01", now);
+  }
   return call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token });
 };
 const submit = (token: string, attemptId: string, answers: unknown) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, { token, body: { answers } });
@@ -92,6 +107,86 @@ await test("entitlement gate: no access means no exam, and the start is refused 
   const l = await signup("No Access");
   const r = await startExam(l.token);
   assert.equal(r.status, 402);
+});
+
+await test("lesson visits, checks and completions are written against the published course digest", async () => {
+  const l = await signup("Progress writer");
+  const published = await loadCourseWithVersion(env, COURSE);
+  assert.ok(published.sha256);
+
+  await beginPremiumLessonVisit(env, l.id, COURSE, "m01-l01", published.sha256);
+  const visit = env.DB.raw.prepare("SELECT course_sha256 FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .get(l.id, COURSE, "m01-l01");
+  assert.equal(visit.course_sha256, published.sha256);
+  env.DB.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .run(now - 180, l.id, COURSE, published.sha256, "m01-l01");
+
+  const checked = await submitPremiumLessonCheck(env, l.id, COURSE, "m01-l01", "ck1", [1]);
+  assert.equal(checked.correct, true);
+  const checkRow = env.DB.raw.prepare("SELECT course_sha256 FROM learning_premium_lesson_checks WHERE learner_id = ? AND course_slug = ? AND lesson_id = ? AND check_id = ?")
+    .get(l.id, COURSE, "m01-l01", "ck1");
+  assert.equal(checkRow.course_sha256, published.sha256);
+
+  const completed = await completePremiumLesson(env, l.id, COURSE, "m01-l01", false);
+  assert.equal(completed.completed, true);
+  const completion = env.DB.raw.prepare("SELECT course_sha256 FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .get(l.id, COURSE, "m01-l01");
+  assert.equal(completion.course_sha256, published.sha256);
+
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture("writer-republish"))), "application/json", "admin:test");
+  const afterRepublish = await premiumCourseProgress(env, l.id, COURSE);
+  assert.equal(afterRepublish.examUnlocked, false);
+  assert.equal(afterRepublish.lessons[0]?.checksPassed, 0);
+});
+
+await test("versioned course loader rejects an R2 object that does not match its published digest", async () => {
+  const row = await publishedRow(env, COURSE, "course");
+  assert.ok(row);
+  const mismatched = new TextEncoder().encode(JSON.stringify(courseFixture("uncommitted")));
+  bucket.objects.set(row.r2_key, { bytes: mismatched });
+  await assert.rejects(() => loadCourseWithVersion(env, COURSE), /being updated/);
+});
+
+await test("republishing a course invalidates visits, checks and completions from the previous digest", async () => {
+  const l = await signup("Versioned progress");
+  await grant(l.ref);
+  const initial = await loadCourseWithVersion(env, COURSE);
+  env.DB.raw.prepare("INSERT INTO learning_premium_lesson_visits (learner_id, course_slug, course_sha256, lesson_id, started_at) VALUES (?, ?, ?, ?, ?)")
+    .run(l.id, COURSE, initial.sha256, "m01-l01", now - 120);
+  env.DB.raw.prepare("INSERT INTO learning_premium_lesson_checks (learner_id, course_slug, course_sha256, lesson_id, check_id, completed_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(l.id, COURSE, initial.sha256, "m01-l01", "ck1", now);
+  env.DB.raw.prepare("INSERT INTO learning_premium_lesson_completions (learner_id, course_slug, course_sha256, lesson_id, completed_at) VALUES (?, ?, ?, ?, ?)")
+    .run(l.id, COURSE, initial.sha256, "m01-l01", now);
+
+  const before = await premiumCourseProgress(env, l.id, COURSE);
+  assert.equal(before.examUnlocked, true);
+  assert.equal(before.lessons[0]?.checksPassed, 1);
+
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture())), "application/json", "admin:test");
+  const identical = await loadCourseWithVersion(env, COURSE);
+  assert.equal(identical.sha256, initial.sha256);
+  assert.equal((await premiumCourseProgress(env, l.id, COURSE)).examUnlocked, true);
+
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture("2"))), "application/json", "admin:test");
+  const blocked = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  assert.equal(blocked.status, 409);
+  assert.equal(blocked.data.code, "course_incomplete");
+  const after = await premiumCourseProgress(env, l.id, COURSE);
+  assert.equal(after.completedLessons, 0);
+  assert.equal(after.lessons[0]?.checksPassed, 0);
+  assert.equal(after.examUnlocked, false);
+
+  const current = await loadCourseWithVersion(env, COURSE);
+  env.DB.raw.prepare("INSERT INTO learning_premium_lesson_visits (learner_id, course_slug, course_sha256, lesson_id, started_at) VALUES (?, ?, ?, ?, ?)")
+    .run(l.id, COURSE, current.sha256, "m01-l01", now - 120);
+  env.DB.raw.prepare("INSERT INTO learning_premium_lesson_checks (learner_id, course_slug, course_sha256, lesson_id, check_id, completed_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(l.id, COURSE, current.sha256, "m01-l01", "ck1", now);
+  env.DB.raw.prepare("INSERT INTO learning_premium_lesson_completions (learner_id, course_slug, course_sha256, lesson_id, completed_at) VALUES (?, ?, ?, ?, ?)")
+    .run(l.id, COURSE, current.sha256, "m01-l01", now);
+  const restored = await premiumCourseProgress(env, l.id, COURSE);
+  assert.equal(restored.examUnlocked, true);
+  const unlocked = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  assert.equal(unlocked.status, 201);
 });
 
 await test("final exam stays locked until every Premium lesson is recorded as complete", async () => {
