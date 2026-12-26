@@ -65,9 +65,12 @@ Confirm the export command exits successfully and the file is non-empty. Then re
 
 ```bash
 npm run db:premium:verify-backup -- ./private-backups/boztik-deliver-pre-premium-YYYYMMDD-HHmm.sql
+npm run db:premium:rehearse-backup -- ./private-backups/boztik-deliver-pre-premium-YYYYMMDD-HHmm.sql
 ```
 
 The verifier checks that the SQL can be replayed into an isolated in-memory SQLite database, SQLite integrity and foreign-key checks pass, the migration ledger exists, and its latest migration is the expected 0040 baseline. It prints the file size and SHA-256, but never prints database contents.
+
+The rehearsal command then restores the same export into a separate in-memory database and applies only the reviewed Premium migrations 0041–0053 in lexical order. It compares every pre-existing table's row count before and after, verifies that existing certificate rows remain free certificates with null Premium digests, confirms the new Premium tables are empty at this baseline, and runs integrity and foreign-key checks again. It prints aggregate counts and migration checksums only; it never prints learner, payment, delivery or other row contents and never modifies the original export.
 
 The local SQL replay is capped at 512 MiB to avoid unbounded memory use. For a larger export, do not skip verification: perform a separately approved restore rehearsal into a disposable D1 database, import the SQL there, and compare schema and representative aggregate counts. Creating a disposable remote database is itself a Cloudflare resource change and needs approval.
 
