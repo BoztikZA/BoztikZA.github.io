@@ -761,15 +761,19 @@ await test("legacy exam draft metadata survives a failed local-storage migration
   const migrationState = await page.evaluate((attemptId) => {
     const tabId = sessionStorage.getItem("bzl.exam.tab");
     return {
+      tabIdPresent: !!tabId,
       legacyDraftRetained: localStorage.getItem(`bzl.exam.draft.${attemptId}`) !== null,
-      scopedDraftAbsent: !tabId || localStorage.getItem(`bzl.exam.draft.${attemptId}.${tabId}`) === null,
+      scopedDraftAbsent: !!tabId && localStorage.getItem(`bzl.exam.draft.${attemptId}.${tabId}`) === null,
     };
   }, attempt);
-  assert.deepEqual(migrationState, { legacyDraftRetained: true, scopedDraftAbsent: true },
-    "a failed migration must leave the readable legacy draft intact");
-  await page.getByRole("button", { name: "Flagged for review", exact: true }).waitFor({ state: "visible", timeout: 8000 });
-  assert.equal(await page.getByRole("button", { name: "Flagged for review", exact: true }).getAttribute("aria-pressed"), "true",
-    "the legacy review flag remains available in the open tab");
+  assert.deepEqual(migrationState, { tabIdPresent: true, legacyDraftRetained: true, scopedDraftAbsent: true },
+    "a failed migration must leave the readable legacy draft intact without creating a scoped copy");
+  const flaggedQuestion = page.locator(".ex-qbtn[aria-label*=', flagged']");
+  assert.equal(await flaggedQuestion.count(), 1,
+    "the legacy review flag must be restored in the question navigator");
+  await flaggedQuestion.click();
+  assert.equal(await page.locator(".ex-card-actions button[aria-pressed='true']").count(), 1,
+    "opening the flagged question must expose its active review control");
   await page.close();
 });
 
