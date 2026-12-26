@@ -62,8 +62,6 @@ const againDoc = await PDFDocument.load(again);
 check("repeat render produces a valid PDF", new TextDecoder().decode(again.slice(0, 5)) === "%PDF-" && againDoc.getPageCount() === doc.getPageCount(), `${againDoc.getPageCount()} pages`);
 check("repeat render preserves document metadata", againDoc.getTitle() === "Test Workbook" && again.byteLength > 0);
 
-console.log(failed ? `\n${failed} failed` : "\nall workbook renderer tests passed");
-process.exit(failed ? 1 : 0);
 
 
 // 5. Personalised learner copy: a separate first page is added without changing the private master.
@@ -79,3 +77,6 @@ check("personalised copy has a distinct title", personalisedDoc.getTitle() === "
 check("personalised copy keeps the original workbook pages", personalisedDoc.getPage(1).getWidth() === doc.getPage(0).getWidth() && personalisedDoc.getPage(1).getHeight() === doc.getPage(0).getHeight());
 check("personalisation rejects malformed PDF input", await personaliseWorkbookPdf(new TextEncoder().encode("not a PDF"), { courseTitle: "Test", learnerName: "Alex Example", learnerCode: "LN-ABC23456" }).then(() => false).catch(() => true));
 check("personalisation enforces the Worker processing size limit", MAX_PERSONALIZED_WORKBOOK_BYTES === 10 * 1024 * 1024);
+
+console.log(failed ? `\n${failed} failed` : "\nall workbook renderer tests passed");
+process.exit(failed ? 1 : 0);
