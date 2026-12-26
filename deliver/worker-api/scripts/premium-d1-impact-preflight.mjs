@@ -29,9 +29,6 @@ export const BASELINE_TABLES = Object.freeze([
   "learning_progress",
   "learning_attempts",
   "learning_enrolments",
-  "spotlight_profiles",
-  "spotlight_events",
-  "deliveries",
 ]);
 
 export const PREMIUM_TABLES = Object.freeze([
