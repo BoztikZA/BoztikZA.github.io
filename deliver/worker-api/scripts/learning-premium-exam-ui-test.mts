@@ -153,6 +153,14 @@ async function learnerWithoutProgress(name: string) {
   const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
   return { token: r.data.token as string, ref: r.data.ref as string, id };
 }
+
+async function learnerWithoutEntitlement(name: string) {
+  const testClientIp = "192.0.2." + (++learnerIpSequence);
+  const r = await api("POST", "/api/learning/premium/signup", undefined, { name }, testClientIp);
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
+  return { token: r.data.token as string, ref: r.data.ref as string, id };
+}
 const examUrl = (attempt?: string) => `${WEB_ORIGIN}/learning/premium/exam/?course=${COURSE}${attempt ? `&attempt=${attempt}` : ""}`;
 const dbAnswers = (attemptId: string) => JSON.parse(db.raw.prepare("SELECT answers_json FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId)!.answers_json as string);
 
@@ -728,6 +736,53 @@ await test("desktop layout shows the navigator beside the question", async () =>
   assert.ok(navBox && cardBox && navBox.x < cardBox.x, "navigator sits to the left of the question on desktop");
   assert.ok(cardBox && cardBox.width >= 600, `question card should fill its column on desktop, got ${cardBox?.width}px`);
   if (SCRATCH) { await page.screenshot({ path: path.join(SCRATCH, "exam-desktop.png"), fullPage: false }); }
+  await page.close();
+});
+
+
+await test("workbook download rechecks a learner session that expires after the course page loads", async () => {
+  const l = await learner("Expired workbook session");
+  const page = await newPage(browser, { ...l, name: "Expired workbook session" });
+  await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  await page.evaluate(() => localStorage.removeItem("bzl.session.v1"));
+  const button = page.getByRole("button", { name: "Download workbook (PDF)" });
+  const responsePromise = page.waitForResponse((response: any) =>
+    response.url().includes("/api/learning/premium/courses/" + COURSE + "/workbook"));
+  await button.click();
+  const response = await responsePromise;
+  assert.equal(response.status(), 401, "a stale page cannot use a session that has been removed");
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#premium-workbook-status")?.textContent || "";
+    return text.length > 0 && !text.includes("Preparing your workbook");
+  });
+  assert.equal(await button.isEnabled(), true, "the control remains usable after the session error");
+  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ?").get(l.id)!.n, 0,
+    "an unauthenticated request creates no delivery audit");
+  await page.close();
+});
+
+await test("workbook download follows the current session identity, not the identity from a stale page", async () => {
+  const owner = await learner("Workbook page owner");
+  const other = await learnerWithoutEntitlement("Different learner without entitlement");
+  const page = await newPage(browser, { ...owner, name: "Workbook page owner" });
+  await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  await page.evaluate((session: string) => localStorage.setItem("bzl.session.v1", session),
+    JSON.stringify({ token: other.token, ref: other.ref, name: "Different learner without entitlement" }));
+  const button = page.getByRole("button", { name: "Download workbook (PDF)" });
+  const responsePromise = page.waitForResponse((response: any) =>
+    response.url().includes("/api/learning/premium/courses/" + COURSE + "/workbook"));
+  await button.click();
+  const response = await responsePromise;
+  assert.equal(response.status(), 402, "the current learner's missing entitlement is enforced at download time");
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#premium-workbook-status")?.textContent || "";
+    return text.length > 0 && !text.includes("Preparing your workbook");
+  });
+  assert.equal(await button.isEnabled(), true, "the learner can retry after obtaining access");
+  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id IN (?, ?)")
+    .get(owner.id, other.id)!.n, 0, "neither the stale page owner nor the current unentitled learner gets a delivery audit");
   await page.close();
 });
 
