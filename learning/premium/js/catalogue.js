@@ -133,7 +133,7 @@ function purchaseHistory(purchases = []) {
           h("strong", { text: p.courseTitle || p.courseSlug }),
           h("p", { class: "lh-muted", text: `${date} · ${amount}${refund} · ${p.reference}` })),
         h("span", { class: "lh-chip " + (paid ? "lh-chip--free" : ""), text: status }),
-        h("a", { class: "lh-btn lh-btn--sm", href: `/learning/premium/return/?ref=${encodeURIComponent(p.reference)}`, text: paid || partial ? "View payment record" : "Check payment" }));
+        h("a", { class: "lh-btn lh-btn--sm", href: `/learning/premium/return/?ref=${encodeURIComponent(p.reference)}`, text: partial ? "View payment record" : paid ? "View receipt" : "Check payment" }));
     })));
 }
 
