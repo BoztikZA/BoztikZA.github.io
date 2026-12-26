@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,6 +11,7 @@ const migrations = resolve(HERE, "../migrations");
 const dir = mkdtempSync(join(tmpdir(), "boztik-premium-d1-rehearsal-"));
 const backup = join(dir, "baseline.sql");
 const wrongBaseline = join(dir, "wrong-baseline.sql");
+const corruptMigrations = join(dir, "corrupt-migrations");
 const fixture = `
 PRAGMA foreign_keys = OFF;
 CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
@@ -38,6 +39,9 @@ try {
   assert.equal(report.backup.latestMigration, "0040_spotlight_cleanup_retries.sql");
   assert.equal(report.migrationsRehearsed.length, 13);
   assert.equal(report.baselineTableCountsPreserved, true);
+  assert.equal(report.baselineTableRowsPreserved, true);
+  assert.equal(report.baselineTableRowSnapshots.deliveries.rows, 1);
+  assert.match(report.baselineTableRowSnapshots.deliveries.sha256, /^[a-f0-9]{64}$/);
   assert.equal(report.baselineTableCounts.learning_certificates, 1);
   assert.equal(report.baselineTableCounts.deliveries, 1);
   assert.deepEqual(report.existingCertificates, { before: 1, after: 1, allRemainFree: true });
@@ -49,6 +53,21 @@ try {
 
   writeFileSync(wrongBaseline, fixture.replace("0040_spotlight_cleanup_retries.sql", "0039_spotlight_retention_queue_index.sql"), { mode: 0o600 });
   assert.throws(() => rehearsePremiumMigrationsAgainstBackup(wrongBaseline, migrations), /expected 0040 pre-Premium baseline/);
+
+  // Prove the rehearsal detects a silent value mutation even when row counts stay unchanged.
+  mkdirSync(corruptMigrations);
+  for (const name of readdirSync(migrations)) {
+    if (/^00(?:4[1-9]|5[0-3])_.+\\.sql$/.test(name)) {
+      copyFileSync(join(migrations, name), join(corruptMigrations, name));
+    }
+  }
+  const firstMigration = join(corruptMigrations, "0041_learning_lesson_engagement.sql");
+  writeFileSync(firstMigration, readFileSync(firstMigration, "utf8") + "\\nUPDATE deliveries SET status = 'corrupted' WHERE id = 'delivery-fixture';\\n");
+  assert.throws(
+    () => rehearsePremiumMigrationsAgainstBackup(backup, corruptMigrations),
+    /changed pre-existing table row data/,
+    "the rehearsal must detect changed baseline values even when table counts are unchanged"
+  );
 
   console.log("all Premium D1 backup rehearsal tests passed");
 } finally {
