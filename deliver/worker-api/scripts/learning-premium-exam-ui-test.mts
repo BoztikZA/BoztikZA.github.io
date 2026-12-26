@@ -297,7 +297,8 @@ await test("partial refunds show the refunded and retained amounts without claim
   await page.waitForSelector("h1:has-text('Partial refund recorded')");
   const receipt = page.locator(".lh-receipt");
   const text = await receipt.innerText();
-  for (const value of ["Partial refund recorded", "Original amount paid", "$5.00", "Amount refunded", "$2.00", "Net amount retained", "$3.00", "Partially refunded", "Active — lifetime course access"]) {
+  assert.equal(await page.locator("h1").innerText(), "Partial refund recorded", "the return page clearly identifies the partial-refund state");
+  for (const value of ["Original amount paid", "$5.00", "Amount refunded", "$2.00", "Net amount retained", "$3.00", "Partially refunded", "Active — lifetime course access"]) {
     assert.ok(text.includes(value), "partial-refund record includes " + value);
   }
   assert.doesNotMatch(text, /Payment status\s+Completed/);
