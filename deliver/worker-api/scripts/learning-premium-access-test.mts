@@ -246,16 +246,28 @@ await test("workbook: entitled learner gets an attachment with no-store caching,
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ?").get(learnerIdOf(l.ref)).n, 1);
 });
 
-await test("workbook delivery refuses a published row with an unsafe R2 key before reading the bucket", async () => {
+await test("workbook delivery refuses a valid Premium key belonging to a different course", async () => {
   await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
   const l = await signup("Corrupt workbook metadata");
   await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for corrupt workbook metadata" });
   env.DB.raw.prepare("UPDATE learning_premium_content SET r2_key = ? WHERE course_slug = ? AND kind = 'workbook'")
-    .run("deliveries/private-file.pdf", COURSE);
+    .run(`learning-premium/workbooks/${COURSE2}.pdf`, COURSE);
   bucket.getCalls = 0;
   const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
   assert.ok(r.status >= 500, "unsafe published metadata must fail closed");
   assert.equal(bucket.getCalls, 0, "the untrusted key is rejected before any R2 read");
+});
+
+await test("course content refuses a valid Premium object key belonging to a different course", async () => {
+  await seedContent();
+  const l = await signup("Cross-course content key");
+  await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for cross-course key validation" });
+  env.DB.raw.prepare("UPDATE learning_premium_content SET r2_key = ? WHERE course_slug = ? AND kind = 'course'")
+    .run(`learning-premium/content/${COURSE2}/course.json`, COURSE);
+  bucket.getCalls = 0;
+  const r = await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token });
+  assert.ok(r.status >= 500, "mismatched published metadata must fail closed");
+  assert.equal(bucket.getCalls, 0, "the other course's object is never read");
 });
 
 await test("grant / revoke / restore: justification is required, each step is logged, and access follows the rules", async () => {
