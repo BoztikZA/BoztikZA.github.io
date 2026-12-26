@@ -214,6 +214,7 @@ await test("deleting the account removes exam attempts", async () => {
   const del = await call("DELETE", "/api/learning/me", { token: l.token, body: { confirm: true } });
   assert.equal(del.status, 200, JSON.stringify(del.data));
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_exam_attempts WHERE learner_id = ?").get(l.id).n, 0);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_lesson_completions WHERE learner_id = ?").get(l.id).n, 0, "Premium lesson progress is deleted with the learner");
 });
 
 const saveDraft = (token: string, attemptId: string, answers: unknown) => call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers } });
