@@ -248,6 +248,75 @@ await test("Premium orphan inventory is read-only, excludes published objects an
   assert.equal(missingCursor.data.code, "orphan_scan_incomplete");
 }, { seed: false });
 
+await test("Supabase Premium workbook inventory is bounded, audited, read-only and excludes active, recent and unknown-age objects", async () => {
+  await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:inventory");
+  const active = (await publishedRow(env, COURSE, "workbook"))!;
+  const activeKey = active.r2_key;
+  await env.DB.prepare("UPDATE learning_premium_content SET storage_provider = 'supabase' WHERE course_slug = ? AND kind = 'workbook'").bind(COURSE).run();
+
+  const orphanKey = premiumKey("workbook", COURSE2, "c".repeat(64));
+  const recentKey = premiumKey("workbook", COURSE3, "d".repeat(64));
+  const unknownAgeKey = premiumKey("workbook", COURSE, "e".repeat(64));
+  const objects = [
+    { id: "orphan-id", name: orphanKey, created_at: new Date(Date.now() - 12 * 86400 * 1000).toISOString(), metadata: { size: String(PDF.byteLength) } },
+    { id: "recent-id", name: recentKey, created_at: new Date(Date.now() - 2 * 86400 * 1000).toISOString(), metadata: { size: PDF.byteLength } },
+    { id: "unknown-age-id", name: unknownAgeKey, created_at: null, metadata: null },
+    { id: "active-id", name: activeKey, created_at: new Date(Date.now() - 30 * 86400 * 1000).toISOString(), metadata: { size: PDF.byteLength } },
+  ];
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  let malformed = false;
+  let deleteCalls = 0;
+  const listRequests: Array<{ prefix: string; limit: number; offset: number; sortBy: any }> = [];
+  const storageFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (url.endsWith("/storage/v1/object/list/premium-workbooks")) {
+      if (init?.method !== "POST") throw new Error("inventory must use POST for list API");
+      const body = JSON.parse(String(init.body ?? "{}"));
+      listRequests.push(body);
+      if (malformed) return new Response("{", { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify(objects.slice(body.offset, body.offset + body.limit)), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (init?.method === "DELETE") deleteCalls += 1;
+    throw new Error("unexpected Supabase storage request");
+  };
+
+  const result = await inventorySupabaseWorkbookOrphans(env, 7, 10, storageFetch);
+  assert.equal(result.complete, true);
+  assert.equal(result.deletionPerformed, false);
+  assert.equal(result.scannedObjects, 4);
+  assert.equal(result.candidateCount, 1);
+  assert.equal(result.candidates[0]?.key, orphanKey, "only an aged, unreferenced workbook is a candidate");
+  assert.equal(result.unknownAgeCount, 1, "missing created_at is reported as unknown, never stale");
+  assert.equal(result.unknownSizeCount, 1, "missing size metadata is visible");
+  assert.ok(!result.candidates.some((item) => item.key === activeKey), "currently published Supabase object is excluded");
+  assert.ok(!result.candidates.some((item) => item.key === recentKey), "recent upload is protected by the grace period");
+  assert.equal(listRequests[0]?.prefix, "learning-premium/workbooks/");
+  assert.equal(listRequests[0]?.sortBy?.column, "name");
+  assert.equal(deleteCalls, 0, "inventory never calls the delete API");
+
+  const adminResult = await admin("POST", "premium/content/supabase-orphans", {
+    graceDays: 7, limit: 10, reason: "Read-only Supabase orphan inventory review",
+  });
+  assert.equal(adminResult.status, 200);
+  assert.ok(auditRows().some((row) => row.action === "premium_supabase_orphan_inventory"), "successful inventory is audited");
+
+  malformed = true;
+  const failed = await admin("POST", "premium/content/supabase-orphans", {
+    graceDays: 7, limit: 10, reason: "Check malformed inventory response",
+  });
+  assert.equal(failed.status, 503, "malformed upstream JSON fails closed");
+  assert.equal(failed.data.code, "supabase_inventory_invalid");
+  assert.ok(auditRows().some((row) => row.action === "premium_supabase_orphan_inventory_failed"), "failed inventory is audited without raw upstream data");
+  assert.equal(deleteCalls, 0);
+}, { seed: false });
+
 await test("Premium publishing verifies the R2 PUT result before switching the published version", async () => {
   const original = await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
   const originalKey = original.r2_key;
