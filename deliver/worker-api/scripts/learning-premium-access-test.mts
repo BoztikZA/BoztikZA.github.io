@@ -750,5 +750,40 @@ await test("Supabase migration refuses missing credentials and unsafe project UR
   assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider ?? "r2", "r2");
 });
 
+
+await test("admin migration endpoint requires the admin session and records a reasoned audit event", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Admin route migration fixture");
+  const bytes = await master.save();
+  await putPremiumObject(env, COURSE, "workbook", bytes, "application/pdf", "admin:test");
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const objects = new Map<string, Uint8Array>();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input, init) => {
+    const url = String(input);
+    const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
+    if (init?.method === "POST") {
+      objects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
+      return new Response(null, { status: 200 });
+    }
+    const saved = objects.get(key);
+    return saved ? new Response(saved.slice().buffer, { status: 200 }) : new Response(null, { status: 404 });
+  }) as typeof fetch;
+  try {
+    const denied = await call("POST", `/api/admin/learning/premium/content/${COURSE}/migrate-workbook`, { token: null, body: { reason: "Approved storage move for workbook" } });
+    assert.equal(denied.status, 401, "migration is protected by the existing admin session");
+    const missingReason = await admin("POST", `premium/content/${COURSE}/migrate-workbook`, { reason: "short" });
+    assert.equal(missingReason.status, 400, "migration requires a meaningful audit reason");
+    const result = await admin("POST", `premium/content/${COURSE}/migrate-workbook`, { reason: "Move verified workbook to private Supabase storage" });
+    assert.equal(result.status, 200, JSON.stringify(result.data));
+    assert.equal(result.data.migration.provider, "supabase");
+    assert.equal(result.data.migration.r2RollbackCopyRetained, true);
+    assert.ok(auditRows().some((r) => r.action === "premium_workbook_migrated"), "successful migration is audited");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
