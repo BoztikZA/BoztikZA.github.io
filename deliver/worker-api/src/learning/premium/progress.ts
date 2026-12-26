@@ -21,8 +21,14 @@ export function minimumLessonEngagementSec(minutes: number): number {
   return Math.max(90, Math.min(300, Math.ceil((Number(minutes) || 15) * 6)));
 }
 
-export async function beginPremiumLessonVisit(env: Env, learnerId: string, slug: string, lessonId: string, expectedSha256?: string): Promise<void> {
-  const published = await loadCourseWithVersion(env, slug);
+export async function beginPremiumLessonVisit(
+  env: Env, learnerId: string, slug: string, lessonId: string, expectedSha256?: string, suppliedCourse?: Course,
+): Promise<void> {
+  // The lesson route has already loaded and integrity-checked this exact published version.
+  // Reuse it rather than performing a second D1 content lookup and R2 download/hash.
+  const published = suppliedCourse && expectedSha256
+    ? { course: suppliedCourse, sha256: expectedSha256 }
+    : await loadCourseWithVersion(env, slug);
   if (expectedSha256 && published.sha256 !== expectedSha256) {
     throw new HttpError(409, "course_updated", "This course was updated. Reload the lesson before continuing.");
   }

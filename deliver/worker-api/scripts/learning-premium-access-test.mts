@@ -16,8 +16,10 @@ const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, ...new TextEncoder().e
 
 class FakeR2 {
   objects = new Map<string, { bytes: Uint8Array; contentType?: string }>();
+  getCalls = 0;
   async put(key: string, value: Uint8Array, opts?: { httpMetadata?: { contentType?: string } }) { this.objects.set(key, { bytes: value, contentType: opts?.httpMetadata?.contentType }); }
   async get(key: string) {
+    this.getCalls++;
     const o = this.objects.get(key); if (!o) return null;
     return { size: o.bytes.byteLength, body: new Response(o.bytes).body, text: async () => new TextDecoder().decode(o.bytes), arrayBuffer: async () => o.bytes.slice().buffer };
   }
@@ -187,8 +189,10 @@ await test("entitled learner reads the outline, one lesson at a time, and the wo
   assert.equal(outline.status, 200);
   assert.equal(outline.data.modules[0].lessons.length, 2);
   assert.ok(!JSON.stringify(outline.data).includes("Secret lesson body"), "outline has no lesson bodies");
+  bucket.getCalls = 0;
   const lesson = await call("GET", `/api/learning/premium/courses/${COURSE}/lessons/m01-l02`, { token: l.token });
   assert.equal(lesson.status, 200); assert.equal(lesson.data.lesson.blocks[0].text, "Secret lesson body for m01-l02.");
+  assert.equal(bucket.getCalls, 1, "lesson content is fetched from R2 once; visit tracking reuses the verified course object");
   assert.deepEqual(lesson.data.navigation, {
     previous: { id: "m01-l01", title: "Lesson one" },
     next: { id: "m02-l01", title: "Lesson three" },

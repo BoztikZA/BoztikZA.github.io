@@ -77,7 +77,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     const slug = await requireEntitlement(env, learner.id, b);
     await throttleCount(env, `premium-lesson:${learner.id}`, 600, 60 * 60);
     const published = await loadCourseWithVersion(env, slug);
-    await beginPremiumLessonVisit(env, learner.id, slug, d, published.sha256);
+    await beginPremiumLessonVisit(env, learner.id, slug, d, published.sha256, published.course as PremiumCourse);
     const savedChecks = await env.DB.prepare(
       "SELECT check_id FROM learning_premium_lesson_checks WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
     ).bind(learner.id, slug, published.sha256, d).all<{ check_id: string }>();
