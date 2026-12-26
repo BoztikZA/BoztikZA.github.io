@@ -59,7 +59,7 @@ export async function claimPremiumCertificate(
   body: { name?: unknown; publicDetails?: unknown },
 ): Promise<CertificateSummary> {
   const courseMeta = getPremiumCourse(slugInput);
-  if (typeof attemptIdInput !== "string" || !/^[a-z0-9]{16}$/.test(attemptIdInput)) {
+  if (typeof attemptIdInput !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(attemptIdInput)) {
     throw new HttpError(404, "attempt_not_found", "Premium exam attempt not found.");
   }
   const attemptId = attemptIdInput;
