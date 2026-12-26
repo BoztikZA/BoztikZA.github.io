@@ -550,7 +550,10 @@ await test("a submitted attempt returns the same results on reload and cannot be
   assert.equal(reload.data.expired, false);
   assert.ok(reload.data.results.every((r: { explain: string }) => r.explain.length > 0), "explanations are returned after submission");
   assert.deepEqual(reload.data.results.map((q: any) => q.options), s.data.questions.map((q: any) => q.options), "review must use the same option order as the attempt");
-  assert.equal((await submit(l.token, s.data.attemptId, pickedAnswers(s.data.questions))).data.code, "already_submitted");
+  const retry = await submit(l.token, s.data.attemptId, pickedAnswers(s.data.questions));
+  assert.equal(retry.status, 200, "a repeated submit returns the committed result");
+  assert.equal(retry.data.scorePercent, done.data.scorePercent);
+  assert.equal(retry.data.passed, done.data.passed);
   const list = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
   assert.equal(list.status, 200);
   assert.equal(list.data.attempts[0].status, "submitted");
@@ -580,7 +583,10 @@ await test("time limit: a submit just after the deadline still counts; far past 
   assert.equal(reloaded.data.status, "submitted", "opening an expired attempt marks it from the saved draft");
   assert.equal(reloaded.data.expired, true);
   assert.equal(reloaded.data.scorePercent, 100, "the saved draft, not an empty body, is what gets marked");
-  assert.equal((await submit(past.token, p.data.attemptId, {})).data.code, "already_submitted");
+  const retry = await submit(past.token, p.data.attemptId, {});
+  assert.equal(retry.status, 200, "an expired, already-marked attempt also returns its committed result");
+  assert.equal(retry.data.scorePercent, reloaded.data.scorePercent);
+  assert.equal(retry.data.passed, reloaded.data.passed);
   passed++;
 });
 
