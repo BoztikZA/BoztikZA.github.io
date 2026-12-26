@@ -133,6 +133,10 @@ await test("republishing a course invalidates visits, checks and completions fro
   assert.notEqual(before.lessons[0]?.visitStartedAt, null);
 
   await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture("2"))), "application/json", "admin:test");
+  await grant(l.ref);
+  const blocked = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  assert.equal(blocked.status, 409);
+  assert.equal(blocked.data.code, "course_incomplete", "old-version progress must not unlock the final exam");
   const after = await premiumCourseProgress(env, l.id, COURSE);
   assert.equal(after.completedLessons, 0);
   assert.equal(after.lessons[0]?.checksPassed, 0);
@@ -149,6 +153,8 @@ await test("republishing a course invalidates visits, checks and completions fro
     .run(l.id, COURSE, current.sha256, "m01-l01", now);
   const restored = await premiumCourseProgress(env, l.id, COURSE);
   assert.equal(restored.examUnlocked, true, "only current-version progress should count");
+  const unlocked = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  assert.equal(unlocked.status, 201, "current-version completion should unlock the final exam");
 });
 
 await test("final exam stays locked until every Premium lesson is recorded as complete", async () => {
