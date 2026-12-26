@@ -304,7 +304,7 @@ await test("Premium progression: server grades checks, hides answer keys, enforc
   assert.equal(noAck.status, 409); assert.equal(noAck.data.code, "lesson_exercise_required");
   const done = await call("POST", firstPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
   assert.equal(done.status, 200); assert.equal(done.data.progress.completedLessons, 1);
-  const secondPath = `/api/learning/premium/courses/${COURSE}/lessons/m01-l02`;
+  const secondPath = `/api/learning/premium/courses/${COURSE}/lessons/m02-l01`;
   await call("GET", secondPath, { token: l.token });
   const skip = await call("POST", secondPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
   assert.equal(skip.status, 409); assert.equal(skip.data.code, "previous_lesson_required");
