@@ -70,6 +70,51 @@ function tableCounts(db, names = tableNames(db)) {
   return counts;
 }
 
+function normalizeSqlValue(value) {
+  if (value instanceof Uint8Array) return { blobBase64: Buffer.from(value).toString("base64") };
+  return value;
+}
+
+function snapshotBaselineRows(db, names, baselineSchema = null) {
+  const snapshots = {};
+  for (const name of names) {
+    const currentColumns = db.prepare("PRAGMA table_info(" + quoteIdentifier(name) + ")").all().map((column) => column.name);
+    const columns = baselineSchema?.[name]?.columns ?? currentColumns;
+    if (!columns.length || columns.some((column) => !currentColumns.includes(column))) {
+      fail("baseline table or one of its original columns disappeared during rehearsal: " + name);
+    }
+    const select = columns.map(quoteIdentifier).join(", ");
+    const records = db.prepare("SELECT " + select + " FROM " + quoteIdentifier(name)).all()
+      .map((record) => Object.fromEntries(columns.map((column) => [column, normalizeSqlValue(record[column])])));
+    const serializedRows = records.map((record) => JSON.stringify(record)).sort();
+    const serialized = JSON.stringify(serializedRows);
+    snapshots[name] = {
+      columns,
+      rows: records.length,
+      sha256: sha256(serialized),
+    };
+  }
+  return snapshots;
+}
+
+function assertBaselineRowsPreserved(before, after) {
+  const changed = [];
+  for (const [name, snapshot] of Object.entries(before)) {
+    const current = after[name];
+    if (!current || snapshot.rows !== current.rows || snapshot.sha256 !== current.sha256 ||
+        JSON.stringify(snapshot.columns) !== JSON.stringify(current.columns)) {
+      changed.push({
+        table: name,
+        beforeRows: snapshot.rows,
+        afterRows: current?.rows ?? null,
+        beforeSha256: snapshot.sha256,
+        afterSha256: current?.sha256 ?? null,
+      });
+    }
+  }
+  if (changed.length) fail("migration rehearsal changed pre-existing table row data: " + JSON.stringify(changed));
+}
+
 function readPremiumMigrations(migrationsDir) {
   const names = readdirSync(migrationsDir).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
   const actual = names.filter((name) => /^00(?:4[1-9]|5[0-3])_/.test(name));
@@ -109,6 +154,7 @@ export function rehearsePremiumMigrationsAgainstBackup(backupPath, migrationsDir
     if (!baselineTables.includes("learning_learners")) fail("baseline backup is missing learning_learners required by migration 0041");
     if (!baselineTables.includes("learning_certificates")) fail("baseline backup is missing learning_certificates required by migration 0050");
     const before = tableCounts(db, baselineTables);
+    const baselineRows = snapshotBaselineRows(db, baselineTables);
     const certificateCount = before.learning_certificates;
 
     for (const migration of migrations) {
@@ -118,6 +164,8 @@ export function rehearsePremiumMigrationsAgainstBackup(backupPath, migrationsDir
     checkIntegrity(db, "Premium migration rehearsal");
 
     const after = tableCounts(db, baselineTables);
+    const afterBaselineRows = snapshotBaselineRows(db, baselineTables, baselineRows);
+    assertBaselineRowsPreserved(baselineRows, afterBaselineRows);
     const changed = [];
     for (const name of baselineTables) {
       if (before[name] !== after[name]) changed.push({ table: name, before: before[name], after: after[name] });
@@ -143,6 +191,10 @@ export function rehearsePremiumMigrationsAgainstBackup(backupPath, migrationsDir
       migrationsRehearsed: migrations.map(({ name, bytes, sha256: hash }) => ({ name, bytes, sha256: hash })),
       baselineTableCounts: before,
       baselineTableCountsPreserved: true,
+      baselineTableRowsPreserved: true,
+      baselineTableRowSnapshots: Object.fromEntries(
+        Object.entries(baselineRows).map(([name, snapshot]) => [name, { rows: snapshot.rows, sha256: snapshot.sha256 }])
+      ),
       existingCertificates: { before: certificateCount, after: after.learning_certificates, allRemainFree: true },
       newPremiumTableCounts: premiumCounts,
       integrity: "ok",
