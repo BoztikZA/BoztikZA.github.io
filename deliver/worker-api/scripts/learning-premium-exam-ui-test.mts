@@ -257,9 +257,8 @@ await test("exam attempt history formats dates using the learner's browser local
     new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp * 1000)),
     created.data.startedAt,
   );
-  const history = page.locator("#app section").filter({
-    has: page.getByRole("heading", { name: "Your attempts", exact: true }),
-  });
+  const history = page.getByRole("heading", { name: "Your attempts", exact: true })
+    .locator("xpath=ancestor::section[1]");
   assert.equal(await history.count(), 1, "the attempt history is scoped to its labelled section");
   assert.equal(await history.locator("ul > li > span").first().textContent(), expected);
   assert.notEqual(expected, new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(created.data.startedAt * 1000)),
