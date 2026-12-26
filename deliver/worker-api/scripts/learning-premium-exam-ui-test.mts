@@ -684,7 +684,7 @@ await test("blocked browser storage gives an honest offline warning and recovers
       return original.call(this, key, value);
     };
   });
-  await page.route(/\\/exam\\/attempts\\/[^/]+\\/answers$/, (r: any) => r.abort());
+  await page.route(/\/exam\/attempts\/[^/]+\/answers$/, (r: any) => r.abort());
   const answer = await answerCurrent(page);
   await page.waitForFunction(() => document.querySelector("#ex-save")?.textContent?.includes("Browser storage is unavailable"), null, { timeout: 8000 });
   const warning = await page.textContent("#ex-save") || "";
@@ -692,7 +692,7 @@ await test("blocked browser storage gives an honest offline warning and recovers
   assert.doesNotMatch(warning, /kept on this device/i, "the UI must not claim a local recovery copy exists");
   assert.equal(await page.textContent("#ex-progress"), "1 of 6 answered", "the answer remains visible in the open tab");
 
-  await page.unroute(/\\/exam\\/attempts\\/[^/]+\\/answers$/);
+  await page.unroute(/\/exam\/attempts\/[^/]+\/answers$/);
   await waitSaved(page);
   assert.deepEqual(dbAnswers(attempt), { [answer.id]: answer.chosen }, "the server receives the answer after connectivity returns");
   await page.close();
