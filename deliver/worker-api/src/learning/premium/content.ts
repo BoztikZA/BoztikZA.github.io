@@ -7,7 +7,7 @@ import { PREMIUM_COURSES } from "./catalogue";
 
 export type ContentKind = "course" | "exam" | "workbook";
 export const PREMIUM_R2_PREFIX = "learning-premium/";
-const KEY_RE = /^learning-premium\\/(content\\/[a-z0-9-]+\\/(course|exam)(?:-[a-f0-9]{64})?\\.json|workbooks\\/[a-z0-9-]+(?:-[a-f0-9]{64})?\\.pdf)$/;
+const KEY_RE = /^learning-premium\/(content\/[a-z0-9-]+\/(course|exam)(?:-[a-f0-9]{64})?\.json|workbooks\/[a-z0-9-]+(?:-[a-f0-9]{64})?\.pdf)$/;
 const SHA256_RE = /^[a-f0-9]{64}$/;
 
 export function premiumKey(kind: ContentKind, slug: string, sha256?: string): string {
