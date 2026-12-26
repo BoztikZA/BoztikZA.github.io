@@ -29,7 +29,7 @@ on:
       - "spotlight/**/*.js"
       - ".github/workflows/worker-check.yml"
   pull_request:
-    branches: [main, 'feat/**', 'feature/**', 'fix/**']
+    branches: [main, 'feat/**', 'feature/**', 'fix/**', 'test/**']
     paths:
       - "deliver/worker-api/**"
       - "learning/**"
