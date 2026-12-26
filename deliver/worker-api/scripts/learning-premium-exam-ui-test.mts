@@ -172,6 +172,22 @@ await test("intro explains the rules and starts an attempt without revealing ans
   await page.close();
 });
 
+await test("question navigation moves focus and announces the new question status", async () => {
+  const l = await learner("Accessible navigation");
+  const page = await newPage(browser, { ...l, name: "Accessible navigation" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  await page.locator(".ex-qbtn").nth(1).click();
+  await page.waitForFunction(() => document.activeElement?.id === "ex-q-title");
+  assert.equal(await page.locator(".ex-qbtn").nth(1).getAttribute("aria-current"), "step");
+  assert.equal(await page.locator("#ex-announce").textContent(), "Question 2 of 6. Not answered.");
+  await page.locator(".ex-qbtn").first().click();
+  await page.waitForFunction(() => document.activeElement?.id === "ex-q-title");
+  assert.equal(await page.locator("#ex-announce").textContent(), "Question 1 of 6. Not answered.");
+  await page.close();
+});
+
 await test("answers save as you go, a reload resumes the same attempt, and the saved answer is restored", async () => {
   const l = await learner("Reload");
   const page = await newPage(browser, { ...l, name: "Reload" });
