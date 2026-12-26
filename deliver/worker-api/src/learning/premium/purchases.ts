@@ -243,6 +243,8 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
   if (state.refundedCents > 0) {
     const full = state.refundedCents >= p.amount_cents;
     if (full && p.status !== "refunded") {
+      // Refunds change financial/access standing only. A certificate already earned through
+      // a valid passed assessment remains an academic record; revocation is a separate audited action.
       await set("UPDATE learning_purchases SET status = 'refunded', refunded_cents = ?1, refunded_at = COALESCE(refunded_at, ?2), activation_status = CASE WHEN activation_status = 'active' THEN 'revoked' ELSE activation_status END, updated_at = ?2 WHERE id = ?3", state.refundedCents, now, p.id);
       await revokeForPurchase(env, p, actor, "full refund");
       await audit(env, actor, "purchase_refunded", p.reference, { refundedCents: state.refundedCents });
