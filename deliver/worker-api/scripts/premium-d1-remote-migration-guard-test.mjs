@@ -167,6 +167,48 @@ ok("failed migrations list blocks apply", () => {
     : { status: 1, stdout: "" } });
   assert.equal(r.code, 1); assert.ok(!r.calls.some((c) => c[2] === "apply"));
 });
+// ---- authenticated account and confirmation refusal paths ----------------
+for (const [label, payload] of [
+  ["authenticated account is different", { loggedIn: true, accounts: [{ id: "f".repeat(32) }] }],
+  ["whoami accounts missing", { loggedIn: true }],
+  ["whoami reports logged out", { loggedIn: false, accounts: [{ id: ACCOUNT }] }],
+  ["whoami JSON malformed", null],
+]) {
+  const r = run([], goodEnv(), { wrangler: (a) => a[0] === "whoami"
+    ? { status: payload === null ? 0 : 0, stdout: payload === null ? "not json" : JSON.stringify(payload) }
+    : a[1] === "info" ? { status: 0, stdout: JSON.stringify({ uuid: EXPECTED.databaseId }) }
+    : { status: 0, stdout: "pending list\\n" } });
+  assert.equal(r.code, 1, label);
+  assert.equal(r.calls.length, 1, label + ": must stop before D1 info/list/apply");
+  console.log(`ok  authenticated account refused: ${label}`);
+}
+refused("confirmation arguments incomplete", ["--confirm-database-id", EXPECTED.databaseId], goodEnv());
+refused("confirmation migration digest stale", [
+  "--confirm-database-id", EXPECTED.databaseId,
+  "--confirm-migration-digest", "0".repeat(64),
+  "--confirm-pending-list-digest", pendingListDigest,
+], goodEnv());
+ok("pending-list digest mismatch blocks apply after displaying the current list", () => {
+  const r = run([
+    "--confirm-database-id", EXPECTED.databaseId,
+    "--confirm-migration-digest", digest,
+    "--confirm-pending-list-digest", "0".repeat(64),
+  ], goodEnv());
+  assert.equal(r.code, 1);
+  assert.equal(r.calls.length, 3);
+  assert.ok(!r.calls.some((c) => c[2] === "apply"));
+  assert.ok(r.outs.join("\\n").includes("pending list"));
+});
+ok("empty or interrupted migration listing blocks apply", () => {
+  for (const [label, status, stdout] of [["empty", 0, ""], ["interrupted", 130, "partial list"]]) {
+    const r = run([], goodEnv(), { wrangler: (a) => a[0] === "whoami"
+      ? { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) }
+      : a[1] === "info" ? { status: 0, stdout: JSON.stringify({ uuid: EXPECTED.databaseId }) }
+      : { status, stdout } });
+    assert.equal(r.code, 1, label);
+    assert.ok(!r.calls.some((c) => c[2] === "apply"), label + ": no apply after failed/interrupted list");
+  }
+});
 // ---- --print-digest -------------------------------------------------------
 ok("--print-digest prints exactly the digest, with no env, no Wrangler, no approval", () => {
   const r = run(["--print-digest"], {});
