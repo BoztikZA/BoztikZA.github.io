@@ -322,6 +322,7 @@ await test("Premium progression: server grades checks, hides answer keys, enforc
   const refreshedLesson = await call("GET", firstPath, { token: l.token });
   const refreshedChecks = refreshedLesson.data.lesson.blocks.filter((b: any) => b.type === "check");
   assert.deepEqual(refreshedChecks.map((b: any) => b.passed), [true, true], "passed checks survive a page reload");
+  assert.equal(refreshedLesson.data.progress.lessons[0].checksPassed, 2, "lesson progress and rendered passed state use the same saved check records");
   assert.ok(refreshedChecks.every((b: any) => !("correct" in b) && !("explain" in b)), "restoring state must not expose answer keys");
   const tooSoon = await call("POST", firstPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
   assert.equal(tooSoon.status, 409); assert.equal(tooSoon.data.code, "lesson_engagement_required");
