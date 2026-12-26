@@ -693,3 +693,40 @@ await test("Premium certificate claim requires active entitlement", async () => 
 }
 
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);
+
+
+await test("revoking course access does not revoke an already-earned Premium certificate", async () => {
+  const l = await signup("Earned Certificate Learner");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  const submitted = await submit(l.token, started.data.attemptId, answersForView(started.data.questions));
+  assert.equal(submitted.status, 200);
+  assert.equal(submitted.data.passed, true);
+
+  const issued = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`, { token: l.token, body: {} });
+  assert.equal(issued.status, 201, JSON.stringify(issued.data));
+  const certificateId = issued.data.certificate.certificateId;
+
+  const revoked = await admin("POST", "premium/entitlements/revoke", {
+    learnerRef: l.ref, courseSlug: COURSE, reason: "Remove course access after certificate issuance",
+  });
+  assert.equal(revoked.status, 200, JSON.stringify(revoked.data));
+  assert.equal((await startExam(l.token)).status, 402, "revoking access must still block further course activity");
+
+  const verified = await call("GET", `/api/learning/verify/${certificateId}`);
+  assert.equal(verified.status, 200);
+  assert.equal(verified.data.status, "valid", "an earned certificate remains valid after course access is removed");
+  assert.equal(verified.data.valid, true);
+  const pdf = await call("GET", `/api/learning/certificates/${certificateId}/pdf`, { token: l.token });
+  assert.equal(pdf.status, 200, "the learner must retain access to the already-earned certificate PDF");
+
+  const wallet = await call("GET", "/api/learning/premium/me", { token: l.token });
+  assert.equal(wallet.status, 200);
+  const walletCertificate = wallet.data.certificates.find((item: any) => item.certificateId === certificateId);
+  assert.ok(walletCertificate, "the earned certificate remains in the learner wallet");
+  assert.equal(walletCertificate.revoked, false);
+
+  const repeatedClaim = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`, { token: l.token, body: {} });
+  assert.equal(repeatedClaim.status, 201);
+  assert.equal(repeatedClaim.data.certificate.certificateId, certificateId, "an idempotent re-claim must return the existing earned certificate");
+});
