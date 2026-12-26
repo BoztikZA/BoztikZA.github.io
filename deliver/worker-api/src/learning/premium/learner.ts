@@ -7,6 +7,7 @@ import { PREMIUM_COURSES, getPremiumCourse } from "./catalogue";
 import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from "./purchases";
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES, personaliseWorkbookPdf } from "./workbook-pdf";
+import { bytesToHex } from "../../lib/ids";
 import { lessonView, loadCourseWithVersion, outlineView, publishedCourseSlugs, publishedRow } from "./content";
 import { getPublishedWorkbookBytes } from "./storage";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
