@@ -903,5 +903,100 @@ await test("admin migration endpoint requires the admin session and records a re
   }
 });
 
+
+await test("Supabase workbook reads fail closed on malformed Content-Length and upstream timeouts", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Malformed response fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const published = (await publishedRow(env, COURSE, "workbook"))!;
+  const supabaseRow = { ...published, storage_provider: "supabase" as const };
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const bucketResponse = () => new Response(JSON.stringify({
+    id: "premium-workbooks", name: "premium-workbooks", public: false,
+    file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  const malformedLength: typeof fetch = async (input) => String(input).endsWith("/storage/v1/bucket/premium-workbooks")
+    ? bucketResponse()
+    : new Response(new Uint8Array(published.size_bytes), { status: 200, headers: { "Content-Length": "not-a-number" } });
+  await assert.rejects(
+    () => getPublishedWorkbookBytes(env, supabaseRow, malformedLength),
+    (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === "workbook_integrity_failed",
+  );
+  const timeout: typeof fetch = async (input) => {
+    if (String(input).endsWith("/storage/v1/bucket/premium-workbooks")) return bucketResponse();
+    throw new Error("simulated upstream timeout");
+  };
+  await assert.rejects(
+    () => getPublishedWorkbookBytes(env, supabaseRow, timeout),
+    (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === "workbook_storage_unavailable",
+  );
+});
+
+await test("Supabase migration keeps R2 active when upload fails or the read-back object is missing", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Interrupted upload fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const bucketResponse = () => new Response(JSON.stringify({
+    id: "premium-workbooks", name: "premium-workbooks", public: false,
+    file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  const uploadFailure: typeof fetch = async (input, init) => {
+    if (String(input).endsWith("/storage/v1/bucket/premium-workbooks")) return bucketResponse();
+    if (init?.method === "POST") return new Response("temporary failure", { status: 503 });
+    return new Response(null, { status: 404 });
+  };
+  await assert.rejects(() => migratePublishedWorkbookToSupabase(env, row, uploadFailure));
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider ?? "r2", "r2");
+  const missingAfterUpload: typeof fetch = async (input, init) => {
+    if (String(input).endsWith("/storage/v1/bucket/premium-workbooks")) return bucketResponse();
+    if (init?.method === "POST") return new Response(null, { status: 200 });
+    return new Response(null, { status: 404 });
+  };
+  await assert.rejects(() => migratePublishedWorkbookToSupabase(env, row, missingAfterUpload));
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider ?? "r2", "r2",
+    "a successful upload response is not enough to switch the active provider");
+});
+
+await test("R2 rollback refuses a corrupt retained copy without changing the Supabase provider pointer", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Rollback integrity fixture");
+  const bytes = await master.save();
+  await putPremiumObject(env, COURSE, "workbook", bytes, "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  const objects = new Map<string, Uint8Array>();
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const validFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
+    if (init?.method === "POST") {
+      objects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
+      return new Response(null, { status: 200 });
+    }
+    const saved = objects.get(key);
+    return saved ? new Response(saved.slice().buffer, { status: 200 }) : new Response(null, { status: 404 });
+  };
+  await migratePublishedWorkbookToSupabase(env, row, validFetch);
+  const active = (await publishedRow(env, COURSE, "workbook"))!;
+  const retained = await bucket.get(active.r2_key);
+  assert.ok(retained);
+  await bucket.put(active.r2_key, new Uint8Array([9, 8, 7]), {
+    customMetadata: { sha256: active.sha256, sizeBytes: String(active.size_bytes) },
+  });
+  await assert.rejects(() => restorePublishedWorkbookToR2(env, active));
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider, "supabase",
+    "rollback cannot point learners at an R2 copy that fails integrity checks");
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
