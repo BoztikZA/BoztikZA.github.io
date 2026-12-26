@@ -698,6 +698,74 @@ await test("blocked browser storage gives an honest offline warning and recovers
   await page.close();
 });
 
+await test("submission failure does not claim answers are stored locally when browser storage is blocked", async () => {
+  const l = await learner("Storage blocked submit");
+  const page = await newPage(browser, { ...l, name: "Storage blocked submit" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (String(key).startsWith("bzl.exam.draft.")) throw new DOMException("Storage unavailable", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+  });
+  await page.route(/\\/exam\\/attempts\\/[^/]+\\/answers$/, (r: any) => r.abort());
+  await page.route(/\\/exam\\/attempts\\/[^/]+\\/submit$/, (r: any) => r.abort());
+  await answerCurrent(page);
+  await page.click("#ex-submit");
+  await page.getByRole("button", { name: "Submit now" }).click();
+  await page.waitForFunction(() => document.querySelector("#ex-notice")?.textContent?.includes("Browser storage is unavailable"), null, { timeout: 8000 });
+  const notice = await page.textContent("#ex-notice") || "";
+  assert.match(notice, /remain only in this open tab/i);
+  assert.match(notice, /do not close or reload/i);
+  assert.doesNotMatch(notice, /answers are saved on this device/i);
+
+  await page.unroute(/\\/exam\\/attempts\\/[^/]+\\/submit$/);
+  await page.unroute(/\\/exam\\/attempts\\/[^/]+\\/answers$/);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await page.waitForSelector("#ex-result-title", { timeout: 15000 });
+  await page.close();
+});
+
+await test("a readable legacy exam draft survives a failed local-storage migration", async () => {
+  const l = await learner("Legacy draft migration");
+  const page = await newPage(browser, { ...l, name: "Legacy draft migration" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+  const answer = await answerCurrent(page);
+  await waitSaved(page);
+
+  await page.evaluate(({ attemptId, answerId, chosen }) => {
+    const tabId = sessionStorage.getItem("bzl.exam.tab");
+    if (tabId) localStorage.removeItem(`bzl.exam.draft.${attemptId}.${tabId}`);
+    localStorage.setItem(`bzl.exam.draft.${attemptId}`, JSON.stringify({
+      answers: { [answerId]: chosen }, flagged: [], dirty: true, draftVersion: 0,
+    }));
+  }, { attemptId: attempt, answerId: answer.id, chosen: answer.chosen });
+  await page.addInitScript(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (String(key).startsWith("bzl.exam.draft.") && String(key).split(".").length > 4) {
+        throw new DOMException("Storage unavailable", "QuotaExceededError");
+      }
+      return original.call(this, key, value);
+    };
+  });
+  await page.reload();
+  await page.waitForSelector("#ex-card");
+  await page.waitForFunction((id) => {
+    const input = document.querySelector<HTMLInputElement>(`input[name="q-${id}"]:checked`);
+    return !!input;
+  }, answer.id);
+  assert.match(await page.textContent("#ex-notice") || "", /updated in another tab/i, "the legacy answer remains available in memory even though migration failed");
+  await page.close();
+});
+
 await test("a failed attempt gives diagnostic module feedback without implying per-module pass thresholds or revealing locked answers", async () => {
   const l = await learner("Diagnostic module feedback");
   const page = await newPage(browser, { ...l, name: "Diagnostic module feedback" });
