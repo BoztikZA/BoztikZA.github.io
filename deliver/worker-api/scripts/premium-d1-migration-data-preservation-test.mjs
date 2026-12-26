@@ -160,18 +160,25 @@ try {
   `).run();
 
   const purchaseAfter = row("SELECT * FROM learning_purchases WHERE id = ?", "purchase-fixture");
-  assert.equal(purchaseAfter.reference, originalPurchase.reference);
-  assert.equal(purchaseAfter.amount_cents, originalPurchase.amount_cents);
-  assert.equal(purchaseAfter.status, originalPurchase.status);
+  const preservedPurchaseFields = Object.fromEntries(
+    Object.keys(originalPurchase).map((key) => [key, purchaseAfter[key]])
+  );
+  assert.deepEqual(preservedPurchaseFields, originalPurchase, "payment reversal columns must not alter existing purchase data");
   assert.equal(purchaseAfter.reversed_cents, 0);
   assert.equal(purchaseAfter.reversed_at, null);
 
   apply("0052_learning_premium_exam_draft_versions.sql");
+  db.prepare(`
+    INSERT INTO learning_premium_content
+      (course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by)
+    VALUES ('advanced-cybersecurity', 'course', 'learning-premium/course.pdf',
+      'content-digest-fixture', 1024, 1, 1700001100, 'admin-fixture')
+  `).run();
   apply("0053_learning_premium_storage_provider.sql");
 
   assert.equal(row("SELECT option_orders_json FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new").option_orders_json, "{}");
   assert.equal(row("SELECT draft_version FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new").draft_version, 0);
-  assert.equal(row("SELECT storage_provider FROM learning_premium_content WHERE course_slug = ? AND kind = ?", "unused", "course"), undefined);
+  assert.equal(row("SELECT storage_provider FROM learning_premium_content WHERE course_slug = ? AND kind = ?", "advanced-cybersecurity", "course").storage_provider, "r2");
 
   const integrity = rows("PRAGMA integrity_check");
   assert.deepEqual(integrity, [{ integrity_check: "ok" }]);
