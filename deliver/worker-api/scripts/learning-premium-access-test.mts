@@ -297,7 +297,8 @@ await test("concurrent Premium publications use compare-and-swap and cannot over
             await gate;
             return row;
           },
-        };      }
+        };
+      }
       return statement;
     },
     batch: realDb.batch.bind(realDb),
@@ -597,7 +598,8 @@ await test("one learner can use all three Premium courses without mixing workboo
   assert.deepEqual(workbookResponses.map((r) => r.status), [200, 200, 200]);
   const deliveredPdfs = await Promise.all(workbookResponses.map((r) =>
     PDFDocument.load(new Uint8Array(r.data as ArrayBuffer)),
-  ));  const expectedCourses = [COURSE, COURSE2, COURSE3];
+  ));
+  const expectedCourses = [COURSE, COURSE2, COURSE3];
   for (let index = 0; index < expectedCourses.length; index++) {
     const slug = expectedCourses[index]!;
     assert.equal(deliveredPdfs[index]!.getTitle(), `${PREMIUM_COURSES.find((course) => course.slug === slug)!.title} | Personal Learner Workbook`,
@@ -897,7 +899,8 @@ await test("admin migration endpoint requires the admin session and records a re
     assert.equal(rollback.data.rollback.supabaseCopyRetained, true);
     assert.ok(auditRows().some((r) => r.action === "premium_workbook_restored_r2"), "rollback is audited");
   } finally {
-    globalThis.fetch = originalFetch;  }
+    globalThis.fetch = originalFetch;
+  }
 });
 
 
