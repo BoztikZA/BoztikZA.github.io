@@ -293,10 +293,16 @@ await test("Premium progression: server grades checks, hides answer keys, enforc
   assert.equal(checks.length, 2); assert.ok(checks.every((b: any) => !("correct" in b) && !("explain" in b)), "answer keys and explanations must stay server-side");
   const wrong = await call("POST", firstPath + "/checks/check-1", { token: l.token, body: { answers: [0] } });
   assert.equal(wrong.status, 200); assert.equal(wrong.data.correct, false);
+  const afterWrong = await call("GET", firstPath, { token: l.token });
+  assert.equal(afterWrong.data.lesson.blocks.find((b: any) => b.id === "check-1").passed, false, "wrong answers are not persisted as passed");
   const right1 = await call("POST", firstPath + "/checks/check-1", { token: l.token, body: { answers: [1] } });
   assert.equal(right1.status, 200); assert.equal(right1.data.correct, true);
   const right2 = await call("POST", firstPath + "/checks/check-2", { token: l.token, body: { answers: [2, 0] } });
   assert.equal(right2.status, 200); assert.equal(right2.data.correct, true);
+  const refreshedLesson = await call("GET", firstPath, { token: l.token });
+  const refreshedChecks = refreshedLesson.data.lesson.blocks.filter((b: any) => b.type === "check");
+  assert.deepEqual(refreshedChecks.map((b: any) => b.passed), [true, true], "passed checks survive a page reload");
+  assert.ok(refreshedChecks.every((b: any) => !("correct" in b) && !("explain" in b)), "restoring state must not expose answer keys");
   const tooSoon = await call("POST", firstPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
   assert.equal(tooSoon.status, 409); assert.equal(tooSoon.data.code, "lesson_engagement_required");
   const courseSha = env.DB.raw.prepare("SELECT sha256 FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'").get(COURSE).sha256 as string;
