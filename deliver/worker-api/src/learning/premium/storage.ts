@@ -108,7 +108,6 @@ export async function migratePublishedWorkbookToSupabase(
       headers: {
         ...authHeaders(serviceKey),
         "Content-Type": "application/pdf",
-        "Content-Length": String(sourceBytes.byteLength),
         "x-upsert": "true",
         "Cache-Control": "no-store",
       },
