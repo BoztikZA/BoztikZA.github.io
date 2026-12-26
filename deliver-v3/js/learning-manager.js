@@ -336,7 +336,7 @@ function init() {
       out.replaceChildren(table(["Reference", "Course", "Status", "Access", "Amount", "Refunded", "Reversed", "Learner", "Created"], d.purchases.map((p) => h("tr", { class: "lm-row-link" },
         h("td", {}, h("button", { type: "button", class: "dash-btn", text: p.reference, onclick: () => showPurchase(p.reference) })),
         h("td", { text: p.course_slug }), h("td", { text: p.status }), h("td", { text: p.activation_status }), h("td", { text: money(p.amount_cents) }),
-        h("td", { text: money(p.refunded_cents || 0) }), h("td", { text: money(p.reversed_cents || 0) }), h("td", { text: p.learner_ref || "—" }), h("td", { text: when(p.created_at) })))) );
+        h("td", { text: money(p.refunded_cents || 0) }), h("td", { text: money(p.reversed_cents || 0) }), h("td", { text: p.learner_name ? `${p.learner_name} · ${p.learner_ref || "—"}` : p.learner_ref || "Unlinked" }), h("td", { text: when(p.created_at) })))) );
     }
     function flash(message, isError) { detail.prepend(h("p", { role: "status", class: isError ? "lm-error" : "cc-muted", text: message })); }
     async function showPurchase(ref, notice) {
@@ -354,7 +354,7 @@ function init() {
             ["Course", p.courseSlug], ["Status", p.status], ["Access", p.activationStatus], ["Note", p.note || "—"],
             ["Amount", `${money(p.amountCents)} ${p.currency}`], ["Refunded", money(p.refundedCents || 0)], ["Reversed", money(p.reversedCents || 0)], ["PayPal fee", p.paypalFeeCents == null ? "—" : money(p.paypalFeeCents)],
             ["PayPal environment", p.paypalEnv], ["PayPal order", p.paypalOrderId || "—"], ["PayPal capture", p.paypalCaptureId || "—"],
-            ["Learner", d.learnerRef || "Unlinked (learner deleted)"], ["Created", when(p.createdAt)], ["Completed", when(p.completedAt)], ["Access granted", when(p.activatedAt)],
+            ["Learner name", d.learnerName || "Unavailable (learner deleted)"], ["Learner code", d.learnerRef || "Unlinked (learner deleted)"], ["Created", when(p.createdAt)], ["Completed", when(p.completedAt)], ["Access granted", when(p.activatedAt)],
             ["Last checked", when(p.lastCheckedAt)], ["Reversed at", when(p.reversedAt)], ["Activation error", p.activationError || "—"],
           ].map(([k, v]) => h("tr", {}, h("th", { scope: "row", text: k }), h("td", { text: String(v) })))),
           h("p", {}, recheck),
