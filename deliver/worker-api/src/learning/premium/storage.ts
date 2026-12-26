@@ -5,6 +5,7 @@ import { HttpError } from "../../types";
 import { bytesToHex } from "../../lib/ids";
 import { assertPremiumKeyMatches, type PublishedRow } from "./content";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
+import { PREMIUM_COURSES } from "./catalogue";
 
 export const PREMIUM_WORKBOOK_BUCKET = "premium-workbooks";
 type Fetcher = typeof fetch;
@@ -165,6 +166,175 @@ export async function getPublishedWorkbookBytes(env: Env, row: PublishedRow, fet
   if ((row.storage_provider ?? "r2") === "r2") return readR2Master(env, row);
   if (row.storage_provider === "supabase") return readSupabaseMaster(env, row, fetcher);
   throw new HttpError(503, "workbook_storage_provider_invalid", "The workbook storage location is invalid. Please contact support.");
+}
+
+/**
+ * Read-only inventory of aged, unreferenced Premium workbook objects in the dedicated Supabase bucket.
+ * Uses the Storage list endpoint with deterministic name ordering and bounded offset pagination.
+ * Missing creation timestamps are reported as unknown age, never treated as stale.
+ */
+export async function inventorySupabaseWorkbookOrphans(
+  env: Env,
+  graceDays: number,
+  resultLimit: number,
+  fetcher: Fetcher = fetch,
+): Promise<{
+  storageProvider: "supabase";
+  bucket: typeof PREMIUM_WORKBOOK_BUCKET;
+  graceDays: number;
+  scannedObjects: number;
+  candidateCount: number;
+  unknownAgeCount: number;
+  unknownSizeCount: number;
+  candidates: Array<{ key: string; sizeBytes: number | null; createdAt: number; ageDays: number }>;
+  complete: true;
+  deletionPerformed: false;
+  generatedAt: number;
+}> {
+  if (!Number.isInteger(graceDays) || graceDays < 7 || graceDays > 90 ||
+      !Number.isInteger(resultLimit) || resultLimit < 1 || resultLimit > 100) {
+    throw new HttpError(400, "invalid_inventory_options", "Choose a grace period from 7 to 90 days and a result limit from 1 to 100.");
+  }
+  const { baseUrl, serviceKey } = supabaseConfig(env);
+  await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
+  const prefix = "learning-premium/workbooks/";
+  const pageSize = 500;
+  const maxPages = 100;
+  const cutoff = nowSec() - graceDays * 86400;
+  const firstPointers = await env.DB.prepare(
+    "SELECT r2_key FROM learning_premium_content WHERE kind = 'workbook'",
+  ).all<{ r2_key: string }>();
+  const publishedKeys = new Set((firstPointers.results ?? []).map((row) => row.r2_key));
+  const candidates: Array<{ key: string; sizeBytes: number | null; createdAt: number; ageDays: number }> = [];
+  const seenKeys = new Set<string>();
+  let scannedObjects = 0;
+  let candidateCount = 0;
+  let unknownAgeCount = 0;
+  let unknownSizeCount = 0;
+  let offset = 0;
+  let pages = 0;
+
+  while (true) {
+    let response: Response;
+    try {
+      response = await fetcher(baseUrl + "/storage/v1/object/list/" + PREMIUM_WORKBOOK_BUCKET, {
+        method: "POST",
+        headers: { ...authHeaders(serviceKey), "Content-Type": "application/json", "Cache-Control": "no-store" },
+        body: JSON.stringify({
+          prefix: prefix,
+          limit: pageSize,
+          offset: offset,
+          sortBy: { column: "name", order: "asc" },
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch {
+      throw new HttpError(503, "supabase_inventory_unavailable", "Supabase workbook inventory is temporarily unavailable. No objects were changed.");
+    }
+    if (!response.ok) {
+      throw new HttpError(503, "supabase_inventory_unavailable", "Supabase workbook inventory could not be completed. No objects were changed.");
+    }
+    let payload: unknown;
+    try { payload = await response.json(); } catch {
+      throw new HttpError(503, "supabase_inventory_invalid", "Supabase returned an invalid inventory response. No objects were changed.");
+    }
+    if (!Array.isArray(payload) || payload.length > pageSize) {
+      throw new HttpError(503, "supabase_inventory_invalid", "Supabase returned an unexpected inventory page. No objects were changed.");
+    }
+    pages += 1;
+    for (const entry of payload) {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+        throw new HttpError(503, "supabase_inventory_invalid", "Supabase returned invalid object metadata. No objects were changed.");
+      }
+      const item = entry as { id?: unknown; name?: unknown; created_at?: unknown; metadata?: unknown };
+      if (item.id === null) continue;
+      if (typeof item.id !== "string" || !item.id || typeof item.name !== "string" || !item.name) {
+        throw new HttpError(503, "supabase_inventory_invalid", "Supabase returned invalid file metadata. No objects were changed.");
+      }
+      const key = item.name.startsWith(prefix) ? item.name : prefix + item.name;
+      let validKey = false;
+      for (const course of PREMIUM_COURSES) {
+        try { assertPremiumKeyMatches("workbook", course.slug, key); validKey = true; break; } catch { /* Try the next published course slug. */ }
+      }
+      if (!validKey) {
+        throw new HttpError(503, "supabase_inventory_invalid_key", "Supabase returned an object outside the expected Premium workbook key format. No objects were changed.");
+      }
+      if (seenKeys.has(key)) {
+        throw new HttpError(503, "supabase_inventory_duplicate", "Supabase pagination repeated an object. The inventory is incomplete; no objects were changed.");
+      }
+      seenKeys.add(key);
+      scannedObjects += 1;
+
+      const metadata = item.metadata;
+      let sizeBytes: number | null = null;
+      if (metadata !== null && metadata !== undefined) {
+        if (typeof metadata !== "object" || Array.isArray(metadata)) {
+          throw new HttpError(503, "supabase_inventory_invalid", "Supabase returned invalid file metadata. No objects were changed.");
+        }
+        const rawSize = (metadata as { size?: unknown }).size;
+        if (rawSize !== undefined && rawSize !== null) {
+          const size = typeof rawSize === "number" ? rawSize :
+            typeof rawSize === "string" && /^\d+$/.test(rawSize) ? Number(rawSize) : NaN;
+          if (!Number.isSafeInteger(size) || size < 0) {
+            throw new HttpError(503, "supabase_inventory_invalid", "Supabase returned an invalid file size. No objects were changed.");
+          }
+          sizeBytes = size;
+        }
+      }
+      if (publishedKeys.has(key)) continue;
+      if (item.created_at === null || item.created_at === undefined || item.created_at === "") {
+        unknownAgeCount += 1;
+        if (sizeBytes === null) unknownSizeCount += 1;
+        continue;
+      }
+      if (typeof item.created_at !== "string") {
+        throw new HttpError(503, "supabase_inventory_invalid", "Supabase returned an invalid creation timestamp. No objects were changed.");
+      }
+      const createdMs = Date.parse(item.created_at);
+      if (!Number.isFinite(createdMs)) {
+        throw new HttpError(503, "supabase_inventory_invalid", "Supabase returned an invalid creation timestamp. No objects were changed.");
+      }
+      const createdAt = Math.floor(createdMs / 1000);
+      if (createdAt > cutoff) {
+        if (sizeBytes === null) unknownSizeCount += 1;
+        continue;
+      }
+      candidateCount += 1;
+      if (sizeBytes === null) unknownSizeCount += 1;
+      if (candidates.length < resultLimit) {
+        candidates.push({ key: key, sizeBytes: sizeBytes, createdAt: createdAt, ageDays: Math.floor((nowSec() - createdAt) / 86400) });
+      }
+    }
+    offset += payload.length;
+    if (payload.length < pageSize) break;
+    if (pages >= maxPages) {
+      throw new HttpError(503, "supabase_inventory_limit", "Supabase workbook inventory exceeded its safe scan limit. No objects were changed.");
+    }
+  }
+
+  const finalPointers = await env.DB.prepare(
+    "SELECT r2_key FROM learning_premium_content WHERE kind = 'workbook'",
+  ).all<{ r2_key: string }>();
+  const finalPublished = new Set((finalPointers.results ?? []).map((row) => row.r2_key));
+  const safeCandidates = candidates.filter((item) => !finalPublished.has(item.key));
+  const safeCandidateCount = [...seenKeys].filter((key) => {
+    if (finalPublished.has(key) || publishedKeys.has(key)) return false;
+    return candidates.some((item) => item.key === key);
+  }).length;
+
+  return {
+    storageProvider: "supabase",
+    bucket: PREMIUM_WORKBOOK_BUCKET,
+    graceDays: graceDays,
+    scannedObjects: scannedObjects,
+    candidateCount: safeCandidateCount,
+    unknownAgeCount: unknownAgeCount,
+    unknownSizeCount: unknownSizeCount,
+    candidates: safeCandidates,
+    complete: true,
+    deletionPerformed: false,
+    generatedAt: nowSec(),
+  };
 }
 
 /**
