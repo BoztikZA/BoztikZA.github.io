@@ -25,6 +25,43 @@ function supabaseConfig(env: Env): { baseUrl: string; serviceKey: string } {
   return { baseUrl: url.origin, serviceKey };
 }
 
+async function assertPrivateWorkbookBucket(
+  baseUrl: string,
+  serviceKey: string,
+  fetcher: Fetcher,
+): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetcher(`${baseUrl}/storage/v1/bucket/${PREMIUM_WORKBOOK_BUCKET}`, {
+      method: "GET",
+      headers: { ...authHeaders(serviceKey), "Cache-Control": "no-store" },
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    throw new HttpError(503, "premium_storage_bucket_unavailable", "Private workbook storage could not be verified. No workbook operation was completed.");
+  }
+  if (!response.ok) {
+    throw new HttpError(503, "premium_storage_bucket_unavailable", "The dedicated private workbook bucket is unavailable or has not been created.");
+  }
+  let bucket: unknown;
+  try { bucket = await response.json(); } catch {
+    throw new HttpError(503, "premium_storage_bucket_invalid", "The workbook bucket configuration could not be verified.");
+  }
+  const config = bucket as {
+    id?: unknown;
+    name?: unknown;
+    public?: unknown;
+    file_size_limit?: unknown;
+    allowed_mime_types?: unknown;
+  };
+  const mimeTypes = Array.isArray(config.allowed_mime_types) ? config.allowed_mime_types : [];
+  if (config.id !== PREMIUM_WORKBOOK_BUCKET || config.name !== PREMIUM_WORKBOOK_BUCKET ||
+      config.public !== false || config.file_size_limit !== MAX_PERSONALIZED_WORKBOOK_BYTES ||
+      mimeTypes.length !== 1 || mimeTypes[0] !== "application/pdf") {
+    throw new HttpError(503, "premium_storage_bucket_invalid", "The Premium workbook bucket must be private, limited to 10 MiB, and restricted to PDF files. No workbook operation was completed.");
+  }
+}
+
 function objectUrl(baseUrl: string, key: string): string {
   const encodedKey = key.split("/").map((part) => encodeURIComponent(part)).join("/");
   return `${baseUrl}/storage/v1/object/${PREMIUM_WORKBOOK_BUCKET}/${encodedKey}`;
@@ -63,6 +100,7 @@ async function readSupabaseMaster(env: Env, row: PublishedRow, fetcher: Fetcher)
     throw new HttpError(503, "workbook_size_invalid", "The published workbook has invalid size metadata. No storage operation was completed.");
   }
   const { baseUrl, serviceKey } = supabaseConfig(env);
+  await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
   let response: Response;
   try {
     response = await fetcher(objectUrl(baseUrl, row.r2_key), {
@@ -116,6 +154,7 @@ export async function migratePublishedWorkbookToSupabase(
   if (row.storage_provider !== "r2") throw new HttpError(409, "storage_provider_conflict", "The workbook is not on the expected source provider.");
   const sourceBytes = await readR2Master(env, row);
   const { baseUrl, serviceKey } = supabaseConfig(env);
+  await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
   const url = objectUrl(baseUrl, row.r2_key);
   let uploaded: Response;
   try {
