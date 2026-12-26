@@ -2,6 +2,7 @@
 // Real handlers, real migrations on SQLite, in-memory R2. No network, no PayPal.
 //   npm run test:learning-premium-access
 import assert from "node:assert/strict";
+import { PDFDocument } from "pdf-lib";
 import worker from "../src/index.ts";
 import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
@@ -12,7 +13,10 @@ import { SqliteD1 } from "./lib/sqlite-d1.mts";
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
 const COURSE = PREMIUM_COURSES[0]!.slug, COURSE2 = PREMIUM_COURSES[1]!.slug, COURSE3 = PREMIUM_COURSES[2]!.slug;
 const now = Math.floor(Date.now() / 1000);
-const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, ...new TextEncoder().encode("1.7 fixture workbook body")]);
+const masterPdf = await PDFDocument.create();
+const masterPage = masterPdf.addPage([595.28, 841.89]);
+masterPage.drawText("Fixture master workbook");
+const PDF = await masterPdf.save();
 
 class FakeR2 {
   objects = new Map<string, { bytes: Uint8Array; contentType?: string; customMetadata?: Record<string, string>; checksums?: { sha256?: ArrayBuffer }; uploaded: Date }>();
@@ -388,8 +392,30 @@ await test("workbook: entitled learner gets an attachment with no-store caching,
   assert.equal(r.headers.get("Content-Type"), "application/pdf");
   assert.match(r.headers.get("Content-Disposition") ?? "", /^attachment; filename="/);
   assert.equal(r.headers.get("Cache-Control"), "private, no-store");
-  assert.equal(new Uint8Array(r.data).byteLength, PDF.byteLength);
+  assert.ok(r.headers.get("Content-Disposition")?.includes(l.ref), "the download filename includes this learner's unique code");
+  const delivered = await PDFDocument.load(new Uint8Array(r.data));
+  assert.equal(delivered.getPageCount(), 2, "a learner-specific page is prepended to the unchanged master workbook");
+  assert.equal(delivered.getTitle(), `${PREMIUM_COURSES[0]!.title} | Personal Learner Workbook`);
+  assert.equal(delivered.getSubject(), `Prepared for Downloader · Learner code ${l.ref}`);
+  assert.equal(Number(r.headers.get("Content-Length")), new Uint8Array(r.data).byteLength);
+  const deliveredSha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(r.data)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  assert.equal(r.headers.get("X-Content-SHA256"), deliveredSha, "the checksum identifies the personalised download, not the stored master");
+  const logged = env.DB.raw.prepare("SELECT bytes, sha256 FROM learning_workbook_downloads WHERE learner_id = ?").get(learnerIdOf(l.ref)) as any;
+  assert.equal(logged.bytes, new Uint8Array(r.data).byteLength);
+  assert.equal(logged.sha256, deliveredSha);
+  assert.deepEqual([...bucket.objects.get((await publishedRow(env, COURSE, "workbook"))!.r2_key)!.bytes], [...PDF], "personalisation never changes the private master workbook in R2");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ?").get(learnerIdOf(l.ref)).n, 1);
+});
+
+await test("workbook delivery fails closed for a checksum-valid but malformed PDF and does not log it", async () => {
+  const malformed = new TextEncoder().encode("not a PDF document");
+  await putPremiumObject(env, COURSE, "workbook", malformed, "application/pdf", "admin:test");
+  const l = await signup("Malformed workbook");
+  await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for malformed workbook" });
+  const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
+  assert.equal(r.status, 503);
+  assert.equal(r.data?.code, "workbook_personalisation_failed");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 0);
 });
 
 await test("workbook delivery refuses an R2 object whose size differs from published metadata", async () => {
