@@ -103,19 +103,19 @@ async function readBoundedWorkbookBody(response: Response, expectedBytes: number
     throw new HttpError(503, "workbook_integrity_failed", "The stored workbook was empty or incomplete. No download was completed.");
   }
   const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
+  const bytes = new Uint8Array(expectedBytes);
   let total = 0;
   try {
     while (true) {
       const part = await reader.read();
       if (part.done) break;
       if (!part.value) continue;
-      total += part.value.byteLength;
-      if (total > expectedBytes || total > MAX_PERSONALIZED_WORKBOOK_BYTES) {
+      if (part.value.byteLength > expectedBytes - total || total + part.value.byteLength > MAX_PERSONALIZED_WORKBOOK_BYTES) {
         try { await reader.cancel(); } catch { /* The size limit has already been enforced. */ }
         throw new HttpError(503, "workbook_integrity_failed", "The stored workbook exceeded its published size. No download was completed.");
       }
-      chunks.push(part.value);
+      bytes.set(part.value, total);
+      total += part.value.byteLength;
     }
   } catch (cause) {
     if (cause instanceof HttpError) throw cause;
@@ -125,12 +125,6 @@ async function readBoundedWorkbookBody(response: Response, expectedBytes: number
   }
   if (total !== expectedBytes) {
     throw new HttpError(503, "workbook_integrity_failed", "The stored workbook failed its size check. No download was completed.");
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
   }
   return bytes;
 }
