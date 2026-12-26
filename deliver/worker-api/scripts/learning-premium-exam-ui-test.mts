@@ -474,6 +474,55 @@ await test("a stale course page cannot download a workbook after entitlement rev
   await page.close();
 });
 
+await test("final exam answer choices expose correctly labelled radio and checkbox groups", async () => {
+  const l = await learner("Accessible exam answer groups");
+  const page = await newPage(browser, { ...l, name: "Accessible exam answer groups" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("fieldset.ex-fieldset legend.ex-q-title");
+
+  const visited = new Set<string>();
+  for (let index = 0; index < QUESTIONS.length; index++) {
+    const prompt = (await page.locator("fieldset.ex-fieldset legend").textContent())?.trim() || "";
+    const question = QUESTIONS.find((item) => item.prompt === prompt);
+    assert.ok(question, `the displayed prompt belongs to the fixture question bank: ${prompt}`);
+    assert.equal(visited.has(question.id), false, "the randomized exam does not repeat a question");
+    visited.add(question.id);
+
+    const group = page.locator("fieldset.ex-fieldset");
+    assert.equal(await group.count(), 1, "each question has one semantic answer group");
+    assert.equal((await group.locator("legend").textContent())?.trim(), question.prompt,
+      "the question prompt names its answer group");
+
+    const inputs = group.locator("input");
+    assert.equal(await inputs.count(), question.options.length);
+    const expectedType = question.kind === "multi" ? "checkbox" : "radio";
+    const names = new Set<string>();
+    for (let option = 0; option < question.options.length; option++) {
+      const input = inputs.nth(option);
+      assert.equal(await input.getAttribute("type"), expectedType,
+        "single-answer and multi-answer questions use the appropriate control");
+      names.add((await input.getAttribute("name")) || "");
+      const inputId = await input.getAttribute("id");
+      assert.ok(inputId, "every answer control has a stable label target");
+      const label = group.locator(`label[for="${inputId}"]`);
+      assert.equal(await label.count(), 1, "every answer control has exactly one explicit label");
+      assert.equal((await label.innerText()).trim(), question.options[option],
+        "the visible option text is the control's accessible label");
+    }
+    assert.equal(names.size, 1, "all choices in a question belong to the same control group");
+    assert.ok(!names.has(""), "the answer group has a non-empty shared name");
+
+    if (index < QUESTIONS.length - 1) {
+      await page.getByRole("button", { name: "Next →" }).click();
+      await page.waitForFunction((previous: string) =>
+        document.querySelector("fieldset.ex-fieldset legend")?.textContent?.trim() !== previous, prompt);
+    }
+  }
+  assert.equal(visited.size, QUESTIONS.length, "the accessibility check covers single, true/false, scenario and multi-select items");
+  await page.close();
+});
+
 await test("intro explains the rules and starts an attempt without revealing answers", async () => {
   const l = await learner("Intro");
   const page = await newPage(browser, { ...l, name: "Intro" });
