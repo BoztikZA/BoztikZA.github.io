@@ -6,9 +6,10 @@ import { cleanName, throttleCount, nowSec, type Learner } from "../core";
 import { PREMIUM_COURSES, getPremiumCourse } from "./catalogue";
 import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from "./purchases";
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
-import { bytesToHex } from "../../lib/ids";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES, personaliseWorkbookPdf } from "./workbook-pdf";
-import { assertPremiumKeyMatches, lessonView, loadCourseWithVersion, outlineView, publishedCourseSlugs, publishedRow } from "./content";
+import { bytesToHex } from "../../lib/ids";
+import { lessonView, loadCourseWithVersion, outlineView, publishedCourseSlugs, publishedRow } from "./content";
+import { getPublishedWorkbookBytes } from "./storage";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, premiumLessonProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
 import { claimPremiumCertificate, listPremiumCertificates } from "./certificates";
@@ -141,18 +142,9 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     if (row.size_bytes > MAX_PERSONALIZED_WORKBOOK_BYTES) {
       throw new HttpError(503, "workbook_too_large", "This workbook is too large to prepare as a personalised learner copy. Please contact Boztik support.");
     }
-    assertPremiumKeyMatches("workbook", slug, row.r2_key, row.sha256);
-    const obj = await env.BUCKET.get(row.r2_key);
-    if (!obj) throw new HttpError(503, "workbook_missing", "The workbook is temporarily unavailable.");
-    const storedSha256 = obj.checksums?.sha256 ? bytesToHex(new Uint8Array(obj.checksums.sha256)) : "";
-    if (obj.size !== row.size_bytes || obj.customMetadata?.sizeBytes !== String(row.size_bytes) || obj.customMetadata?.sha256 !== row.sha256 || storedSha256 !== row.sha256) {
-      throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please try again shortly.");
-    }
-    const masterBytes = new Uint8Array(await obj.arrayBuffer());
-    const masterDigest = bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256", masterBytes)));
-    if (masterBytes.byteLength !== row.size_bytes || masterDigest !== row.sha256) {
-      throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please try again shortly.");
-    }
+    // Storage selection is explicit in D1. The helper verifies the master digest before
+    // personalisation and never returns a Supabase URL or credential to the learner.
+    const masterBytes = await getPublishedWorkbookBytes(env, row);
     let personalisedBytes: Uint8Array;
     try {
       personalisedBytes = await personaliseWorkbookPdf(masterBytes, {

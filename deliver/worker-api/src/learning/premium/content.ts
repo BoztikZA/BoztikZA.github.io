@@ -36,7 +36,7 @@ export function assertPremiumKeyMatches(kind: ContentKind, slug: string, key: st
   if (key !== legacy && key !== immutable) throw new Error("premium object key does not match published course content");
 }
 
-export interface PublishedRow { course_slug: string; kind: ContentKind; r2_key: string; sha256: string; size_bytes: number; version: number; published_at: number }
+export interface PublishedRow { course_slug: string; kind: ContentKind; r2_key: string; sha256: string; size_bytes: number; version: number; published_at: number; storage_provider?: "r2" | "supabase" }
 
 export async function publishedRow(env: Env, slug: string, kind: ContentKind): Promise<PublishedRow | null> {
   return env.DB.prepare("SELECT * FROM learning_premium_content WHERE course_slug = ? AND kind = ?").bind(slug, kind).first<PublishedRow>();
@@ -134,7 +134,8 @@ export async function putPremiumObject(env: Env, slug: string, kind: ContentKind
     `INSERT INTO learning_premium_content (course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (course_slug, kind) DO UPDATE SET r2_key = excluded.r2_key, sha256 = excluded.sha256, size_bytes = excluded.size_bytes,
-       version = excluded.version, published_at = excluded.published_at, published_by = excluded.published_by
+       version = excluded.version, published_at = excluded.published_at, published_by = excluded.published_by,
+       storage_provider = 'r2'
      WHERE learning_premium_content.version = ?`,
   ).bind(slug, kind, key, sha256, bytes.byteLength, version, now, actor, expectedVersion).run();
   // Compare-and-swap prevents two administrators publishing from the same old version and silently

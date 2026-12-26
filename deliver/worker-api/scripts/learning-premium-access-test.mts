@@ -8,6 +8,7 @@ import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
 import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, publishedRow } from "../src/learning/premium/content.ts";
+import { getPublishedWorkbookBytes, migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "../src/learning/premium/storage.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -685,6 +686,221 @@ await test("Premium progression: server grades checks, hides answer keys, enforc
   const skip = await call("POST", secondPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
   assert.equal(skip.status, 409); assert.equal(skip.data.code, "previous_lesson_required");
   assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).data.progress.examUnlocked, false);
+});
+
+
+await test("Supabase workbook migration verifies a fresh read-back before switching D1 and retains R2 rollback", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Supabase migration fixture");
+  const bytes = await master.save();
+  await putPremiumObject(env, COURSE, "workbook", bytes, "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  const objects = new Map<string, Uint8Array>();
+  let reads = 0;
+  let bucketChecks = 0;
+  const fakeFetch: typeof fetch = async (_input, init) => {
+    const url = String(_input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      bucketChecks++;
+      return new Response(JSON.stringify({
+        id: "premium-workbooks",
+        name: "premium-workbooks",
+        public: false,
+        file_size_limit: 10 * 1024 * 1024,
+        allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
+    if (init?.method === "POST") {
+      objects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
+      return new Response(null, { status: 200 });
+    }
+    reads++;
+    const saved = objects.get(key);
+    return saved ? new Response(saved.slice().buffer, { status: 200 }) : new Response(null, { status: 404 });
+  };
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const result = await migratePublishedWorkbookToSupabase(env, row, fakeFetch);
+  assert.equal(result.provider, "supabase");
+  assert.equal(result.alreadyMigrated, false);
+  assert.equal(reads, 1, "migration performs a separate authenticated read-back");
+  assert.ok(bucketChecks >= 2, "bucket privacy and restrictions are checked before upload and again before read-back");
+  const current = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(current.storage_provider, "supabase", "D1 switches only after read-back succeeds");
+  assert.ok(bucket.objects.has(row.r2_key), "the original R2 object remains for rollback");
+  assert.deepEqual([...await getPublishedWorkbookBytes(env, current, fakeFetch)], [...bytes]);
+  const retry = await migratePublishedWorkbookToSupabase(env, current, fakeFetch);
+  assert.equal(retry.alreadyMigrated, true, "retries verify and safely recognise an already-migrated object");
+  const rollback = await restorePublishedWorkbookToR2(env, current);
+  assert.equal(rollback.provider, "r2");
+  assert.equal(rollback.alreadyOnR2, false);
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider, "r2");
+  assert.ok(objects.has(row.r2_key), "rollback leaves the Supabase copy intact");
+  await migratePublishedWorkbookToSupabase(env, (await publishedRow(env, COURSE, "workbook"))!, fakeFetch);
+  const replacement = await PDFDocument.create();
+  replacement.addPage([595.28, 841.89]).drawText("Republished workbook fixture");
+  await putPremiumObject(env, COURSE, "workbook", await replacement.save(), "application/pdf", "admin:test");
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider, "r2",
+    "publishing a new master resets its provider to R2 until the new version is migrated and verified");
+});
+
+await test("Supabase read-back corruption fails closed and leaves R2 as the active provider", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Corruption fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  const fakeFetch: typeof fetch = async (_input, init) => {
+    const url = String(_input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (init?.method === "POST") return new Response(null, { status: 200 });
+    return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+  };
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  await assert.rejects(() => migratePublishedWorkbookToSupabase(env, row, fakeFetch));
+  const current = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(current.storage_provider ?? "r2", "r2", "a failed checksum must never advance the provider pointer");
+  assert.ok(bucket.objects.has(row.r2_key), "R2 remains untouched after failed verification");
+});
+
+await test("Supabase workbook reads stop at the published byte limit even when Content-Length is absent", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Bounded stream fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const published = (await publishedRow(env, COURSE, "workbook"))!;
+  const supabaseRow = { ...published, storage_provider: "supabase" as const };
+  // Tests must configure the same server-only settings used by the Supabase adapter.
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  let deliveredBytes = 0;
+  const oversizedFetch: typeof fetch = async (_input) => {
+    const url = String(_input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(published.size_bytes));
+        controller.enqueue(new Uint8Array([1]));
+      },
+      cancel() { deliveredBytes = published.size_bytes + 1; },
+    });
+    return new Response(body, { status: 200 });
+  };
+  await assert.rejects(
+    () => getPublishedWorkbookBytes(env, supabaseRow, oversizedFetch),
+    (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === "workbook_integrity_failed",
+  );
+  assert.ok(deliveredBytes <= published.size_bytes + 1,
+    "the reader rejects immediately after crossing the published byte limit");
+});
+
+await test("Supabase refuses a public or incorrectly restricted Premium bucket before upload", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Unsafe bucket fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  let uploads = 0;
+  const publicBucketFetch: typeof fetch = async (_input, init) => {
+    const url = String(_input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: true,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (init?.method === "POST") uploads++;
+    return new Response(null, { status: 200 });
+  };
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  await assert.rejects(() => migratePublishedWorkbookToSupabase(env, row, publicBucketFetch), /private|10 MiB|PDF/i);
+  assert.equal(uploads, 0, "a public bucket is rejected before any workbook bytes are uploaded");
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider ?? "r2", "r2");
+});
+
+await test("Supabase migration refuses missing credentials and unsafe project URLs without touching D1", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Configuration fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  env.SUPABASE_URL = "http://not-secure.example";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  await assert.rejects(() => migratePublishedWorkbookToSupabase(env, row, async () => new Response(null)));
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider ?? "r2", "r2");
+});
+
+
+await test("admin migration endpoint requires the admin session and records a reasoned audit event", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Admin route migration fixture");
+  const bytes = await master.save();
+  await putPremiumObject(env, COURSE, "workbook", bytes, "application/pdf", "admin:test");
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const objects = new Map<string, Uint8Array>();
+  let publicBucket = false;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: publicBucket,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
+    if (init?.method === "POST") {
+      objects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
+      return new Response(null, { status: 200 });
+    }
+    const saved = objects.get(key);
+    return saved ? new Response(saved.slice().buffer, { status: 200 }) : new Response(null, { status: 404 });
+  }) as typeof fetch;
+  try {
+    const denied = await call("POST", `/api/admin/learning/premium/content/${COURSE}/migrate-workbook`, { token: null, body: { reason: "Approved storage move for workbook" } });
+    assert.equal(denied.status, 401, "migration is protected by the existing admin session");
+    const missingReason = await admin("POST", `premium/content/${COURSE}/migrate-workbook`, { reason: "short" });
+    assert.equal(missingReason.status, 400, "migration requires a meaningful audit reason");
+    publicBucket = true;
+    const rejected = await admin("POST", `premium/content/${COURSE}/migrate-workbook`, { reason: "Test rejected public bucket configuration" });
+    assert.equal(rejected.status, 503, "unsafe bucket settings block migration");
+    assert.ok(auditRows().some((r) => r.action === "premium_workbook_migration_failed"),
+      "failed migration attempts create an operational audit event");
+    publicBucket = false;
+    const result = await admin("POST", `premium/content/${COURSE}/migrate-workbook`, { reason: "Move verified workbook to private Supabase storage" });
+    assert.equal(result.status, 200, JSON.stringify(result.data));
+    assert.equal(result.data.migration.provider, "supabase");
+    assert.equal(result.data.migration.r2RollbackCopyRetained, true);
+    assert.ok(auditRows().some((r) => r.action === "premium_workbook_migrated"), "successful migration is audited");
+    const learner = await signup("Supabase delivery learner");
+    const grant = await admin("POST", "premium/entitlements/grant", {
+      learnerRef: learner.ref, courseSlug: COURSE, reason: "Grant access for private provider delivery test",
+    });
+    assert.equal(grant.status, 200);
+    const delivered = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: learner.token });
+    assert.equal(delivered.status, 200, "entitled learner downloads through the Supabase provider");
+    const deliveredPdf = await PDFDocument.load(new Uint8Array(delivered.data as ArrayBuffer));
+    assert.equal(deliveredPdf.getSubject(), `Prepared for Supabase delivery learner · Learner code ${learner.ref}`);
+    assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 1,
+      "provider-backed personalized download is audited");
+    const rollback = await admin("POST", `premium/content/${COURSE}/restore-r2`, { reason: "Restore verified R2 copy during rollback test" });
+    assert.equal(rollback.status, 200, JSON.stringify(rollback.data));
+    assert.equal(rollback.data.rollback.provider, "r2");
+    assert.equal(rollback.data.rollback.supabaseCopyRetained, true);
+    assert.ok(auditRows().some((r) => r.action === "premium_workbook_restored_r2"), "rollback is audited");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
