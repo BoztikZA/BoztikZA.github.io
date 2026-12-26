@@ -397,3 +397,34 @@
 .lh-premium-bundle__price span{color:var(--text-muted);font-size:.75rem}
 .lh-premium-bundle__price .lh-premium-bundle__saving{color:#baff9a;font-weight:800}
 @media(max-width:680px){.lh-premium-bundle{align-items:stretch;flex-direction:column}.lh-premium-bundle__price{min-width:0;text-align:left}}
+
+
+/* Premium payment receipt */
+.lh-receipt-wrap{display:grid;gap:14px;margin:22px 0}
+.lh-receipt{padding:clamp(20px,4vw,34px);border:1px solid var(--lh-line-neon);border-radius:18px;background:linear-gradient(150deg,rgba(142,255,61,.07),var(--lh-panel) 42%);color:var(--text)}
+.lh-receipt__brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.lh-receipt__paid{display:inline-flex;padding:6px 12px;border:1px solid rgba(142,255,61,.35);border-radius:999px;color:var(--lh-neon);font-size:.82rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.lh-receipt h2{margin-bottom:8px}
+.lh-receipt__details{display:grid;grid-template-columns:1fr;gap:0;margin:22px 0;border-top:1px solid var(--lh-line)}
+.lh-receipt__row{display:grid;grid-template-columns:minmax(110px,.75fr) minmax(0,1.25fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--lh-line)}
+.lh-receipt__row dt{color:var(--text-muted);font-size:.9rem}
+.lh-receipt__row dd{margin:0;overflow-wrap:anywhere;font-weight:700;text-align:right}
+.lh-receipt__footnote{font-size:.84rem;color:var(--text-muted)}
+.lh-purchase-history{display:grid;gap:10px;margin-top:18px}
+.lh-purchase-history__item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--lh-line)}
+.lh-purchase-history__item p{margin:4px 0 0;font-size:.86rem;overflow-wrap:anywhere}
+@media(max-width:640px){.lh-purchase-history__item{grid-template-columns:1fr auto}.lh-purchase-history__item .lh-chip{justify-self:start}.lh-purchase-history__item .lh-btn{grid-column:1/-1;justify-self:start}}
+@media print{
+  body.lh{background:#fff!important;color:#111!important}
+  body.lh header,body.lh footer,body.lh .lh-skip-link,body.lh .lh-receipt__actions,body.lh #app> :not(.lh-panel){display:none!important}
+  body.lh #app{max-width:none!important;padding:0!important}
+  body.lh .lh-panel{max-width:none!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important;box-shadow:none!important}
+  body.lh .lh-panel>h1,body.lh .lh-panel>p:not(.lh-receipt p),body.lh .lh-panel>.lh-btnrow{display:none!important}
+  body.lh .lh-receipt{border:1px solid #bbb!important;border-radius:0!important;background:#fff!important;color:#111!important;max-width:760px;margin:0 auto;padding:32px!important}
+  body.lh .lh-receipt .lh-muted,body.lh .lh-receipt__row dt,body.lh .lh-receipt__footnote{color:#444!important}
+  body.lh .lh-receipt__paid{color:#176b20!important;border-color:#176b20!important}
+  body.lh .lh-receipt__row{border-color:#ddd!important}
+  body.lh .lh-receipt__row dd{color:#111!important}
+  body.lh .lh-receipt__brand .lh-eyebrow{color:#176b20!important}
+  @page{margin:16mm}
+}

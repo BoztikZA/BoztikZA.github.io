@@ -136,7 +136,7 @@ async function test(name: string, fn: () => Promise<void>, envExtra: Record<stri
 async function signup(name = "Thandi Nkosi") {
   const r = await call("POST", "/api/learning/premium/signup", { body: { name } });
   assert.equal(r.status, 201, JSON.stringify(r.data));
-  return r.data as { token: string; ref: string };
+  return r.data as { token: string; ref: string; name: string };
 }
 async function checkout(token: string, slug = COURSE) {
   const r = await call("POST", "/api/learning/premium/checkout", { token, body: { courseSlug: slug } });
@@ -284,6 +284,11 @@ await test("return-page verification: PayPal approved → server captures → ac
   const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
   const v = await verify(l.token, c.reference);
   assert.equal(v.data.purchase.access, "active"); assert.equal(v.data.purchase.status, "completed");
+  assert.equal(v.data.purchase.learnerName, l.name);
+  assert.equal(v.data.purchase.learnerRef, l.ref);
+  assert.equal(v.data.purchase.courseTitle, PREMIUM_COURSES[0]!.title);
+  assert.equal(v.data.purchase.paypalCaptureId, `CAP-${c.orderId}`);
+  assert.ok(v.data.purchase.paidAt, "receipt date must come from the verified capture completion");
   const p = purchase(c.reference);
   assert.equal(p.status, "completed"); assert.equal(p.activation_status, "active"); assert.equal(p.paypal_capture_id, `CAP-${c.orderId}`); assert.equal(p.paypal_fee_cents, 50);
   assert.ok(p.completed_at && p.activated_at);
@@ -295,6 +300,9 @@ await test("return-page verification: PayPal approved → server captures → ac
   const me = await call("GET", "/api/learning/premium/me", { token: l.token });
   assert.deepEqual(me.data.owned.map((o: any) => o.courseSlug), [COURSE]);
   assert.equal(me.data.purchases[0].reference, c.reference);
+  assert.equal(me.data.purchases[0].learnerName, l.name);
+  assert.equal(me.data.purchases[0].learnerRef, l.ref);
+  assert.equal(me.data.purchases[0].access, "active");
 });
 
 await test("another learner cannot verify or read someone else's purchase", async () => {

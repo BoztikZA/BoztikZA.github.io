@@ -358,9 +358,11 @@ export const premiumWebhookHook: PremiumWebhookHook = {
 export interface PublicPurchase {
   reference: string; courseSlug: string; status: PurchaseRow["status"]; access: "active" | "pending" | "failed" | "none";
   amountCents: number; currency: string; createdAt: number; message: string;
+  learnerName: string; learnerRef: string; courseTitle: string;
+  paypalOrderId: string | null; paypalCaptureId: string | null; paidAt: number | null;
 }
 
-export function publicPurchase(p: PurchaseRow, hasAccess: boolean): PublicPurchase {
+export function publicPurchase(p: PurchaseRow, hasAccess: boolean, learner: Pick<Learner, "name" | "public_ref">): PublicPurchase {
   let message = "We are waiting for PayPal to confirm this payment.";
   let access: PublicPurchase["access"] = "pending";
   if (hasAccess) { access = "active"; message = "Payment confirmed. Your access is active."; }
@@ -369,7 +371,12 @@ export function publicPurchase(p: PurchaseRow, hasAccess: boolean): PublicPurcha
   else if (p.note === "payment_reversed_amount_mismatch" || p.status === "review") { access = "none"; message = "This payment needs a manual check. Keep your payment reference and contact us."; }
   else if (p.status === "refunded") { access = "none"; message = "This payment was refunded and access was removed."; }
   else if (p.status === "completed" && p.activation_status === "failed") { access = "pending"; message = "Payment confirmed. Access is being set up and will appear shortly. Keep your payment reference."; }
-  return { reference: p.reference, courseSlug: p.course_slug, status: p.status, access, amountCents: p.amount_cents, currency: p.currency, createdAt: p.created_at, message };
+  return {
+    reference: p.reference, courseSlug: p.course_slug, courseTitle: getPremiumCourse(p.course_slug).title,
+    status: p.status, access, amountCents: p.amount_cents, currency: p.currency, createdAt: p.created_at, message,
+    learnerName: learner.name, learnerRef: learner.public_ref,
+    paypalOrderId: p.paypal_order_id, paypalCaptureId: p.paypal_capture_id, paidAt: p.completed_at,
+  };
 }
 
 export async function verifyPurchaseForLearner(env: Env, learner: Learner, ref: string): Promise<PublicPurchase> {
@@ -381,7 +388,7 @@ export async function verifyPurchaseForLearner(env: Env, learner: Learner, ref: 
     try { p = await reconcilePurchase(env, cfg, p.id, "system:return"); }
     catch (e) { if (!(e instanceof HttpError) || e.status !== 502) throw e; /* PayPal slow: report the stored state */ }
   }
-  return publicPurchase(p, await hasActiveEntitlement(env, learner.id, p.course_slug));
+  return publicPurchase(p, await hasActiveEntitlement(env, learner.id, p.course_slug), learner);
 }
 
 const ABANDON_AFTER_SEC = 7 * 24 * 3600;

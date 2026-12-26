@@ -110,6 +110,23 @@ function certificateWallet(certificates) {
     })));
 }
 
+function purchaseHistory(purchases = []) {
+  if (!purchases.length) return null;
+  return h("section", { class: "lh-panel", style: "margin:24px 0", "aria-labelledby": "premium-purchase-history" },
+    h("h2", { id: "premium-purchase-history", text: "Your Premium purchases" }),
+    h("p", { class: "lh-muted", text: "Your verified payment receipts are available from each completed purchase." }),
+    h("div", { class: "lh-purchase-history" }, purchases.map((p) => {
+      const date = p.createdAt ? new Date(p.createdAt * 1000).toLocaleDateString() : "Date unavailable";
+      const paid = p.status === "completed" && p.access === "active";
+      return h("article", { class: "lh-purchase-history__item" },
+        h("div", {},
+          h("strong", { text: p.courseTitle || p.courseSlug }),
+          h("p", { class: "lh-muted", text: `${date} · ${new Intl.NumberFormat(undefined, { style: "currency", currency: p.currency || "USD" }).format((p.amountCents || 0) / 100)} · ${p.reference}` })),
+        h("span", { class: "lh-chip " + (paid ? "lh-chip--free" : ""), text: paid ? "Paid · access active" : p.status }),
+        h("a", { class: "lh-btn lh-btn--sm", href: `/learning/premium/return/?ref=${encodeURIComponent(p.reference)}`, text: paid ? "View receipt" : "Check payment" }));
+    })));
+}
+
 async function load() {
   clear(app).append(h("p", { class: "lh-muted", text: "Loading Premium courses…" }));
   try {
@@ -133,6 +150,7 @@ async function load() {
         available: available.has(c.slug),
         enabled: Boolean(premium.enabled),
       }))),
+      purchaseHistory(account.purchases),
       certificateWallet(account.certificates));
   } catch (e) {
     clear(app).append(h("div", { class: "lh-panel lh-narrow" }, h("h1", { text: "Premium is unavailable right now" }),
