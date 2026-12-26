@@ -942,7 +942,7 @@ await test("Premium learner deletion revokes access, clears private progress and
     `INSERT INTO learning_certificates
       (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, pass_mark, issued_at, public_details)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-  ).run("delete-lifecycle-cert", "BZL-DELE-1234-ABCD", learnerId, COURSE,
+  ).run("delete-lifecycle-cert", "BZL-DELE-2345-ABCD", learnerId, COURSE,
     "delete-lifecycle-attempt", "Deletion Lifecycle Learner", PREMIUM_COURSES[0]!.title, 90, 70, now);
 
   const eventCountBefore = env.DB.raw.prepare(
@@ -977,9 +977,9 @@ await test("Premium learner deletion revokes access, clears private progress and
 
   const certificate = env.DB.raw.prepare(
     "SELECT public_details FROM learning_certificates WHERE certificate_id = ?",
-  ).get("BZL-DELE-1234-ABCD") as { public_details: number } | undefined;
+  ).get("BZL-DELE-2345-ABCD") as { public_details: number } | undefined;
   assert.equal(certificate?.public_details, 0, "retained certificates stop publicly exposing learner identity");
-  const verification = await call("GET", "/api/learning/verify/BZL-DELE-1234-ABCD");
+  const verification = await call("GET", "/api/learning/verify/BZL-DELE-2345-ABCD");
   assert.equal(verification.status, 200);
   assert.equal(verification.data.valid, true, "the retained certificate remains verifiable");
   assert.equal(verification.data.detailsShared, false);
