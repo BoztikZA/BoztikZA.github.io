@@ -10,7 +10,7 @@ import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, l
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
-const COURSE = PREMIUM_COURSES[0]!.slug, COURSE2 = PREMIUM_COURSES[1]!.slug;
+const COURSE = PREMIUM_COURSES[0]!.slug, COURSE2 = PREMIUM_COURSES[1]!.slug, COURSE3 = PREMIUM_COURSES[2]!.slug;
 const now = Math.floor(Date.now() / 1000);
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, ...new TextEncoder().encode("1.7 fixture workbook body")]);
 
@@ -124,7 +124,7 @@ const auditRows = () => env.DB.raw.prepare("SELECT action, target FROM learning_
 
 let passed = 0, failed = 0;
 async function seedContent() {
-  for (const slug of [COURSE, COURSE2]) await putPremiumObject(env, slug, "course", new TextEncoder().encode(JSON.stringify(fixtureCourse(slug))), "application/json", "admin:test");
+  for (const slug of [COURSE, COURSE2, COURSE3]) await putPremiumObject(env, slug, "course", new TextEncoder().encode(JSON.stringify(fixtureCourse(slug))), "application/json", "admin:test");
 }
 async function test(name: string, fn: () => Promise<void>, { seed = true }: { seed?: boolean } = {}) {
   makeEnv();
@@ -520,6 +520,59 @@ await test("published content is served only to entitled learners even after ano
   await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE2, reason: "Test grant for second course" });
   assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE2}/outline`, { token: l.token })).status, 200);
   assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).status, 402);
+});
+
+await test("one learner can use all three Premium courses without mixing workbooks, lesson checks or progress", async () => {
+  const workbookOne = new Uint8Array([...PDF, 0x31]);
+  const workbookTwo = new Uint8Array([...PDF, 0x32]);
+  const workbookThree = new Uint8Array([...PDF, 0x33]);
+  await putPremiumObject(env, COURSE, "workbook", workbookOne, "application/pdf", "admin:test");
+  await putPremiumObject(env, COURSE2, "workbook", workbookTwo, "application/pdf", "admin:test");
+  await putPremiumObject(env, COURSE3, "workbook", workbookThree, "application/pdf", "admin:test");
+  const l = await signup("Multi-course learner");
+  for (const slug of [COURSE, COURSE2, COURSE3]) {
+    const grant = await admin("POST", "premium/entitlements/grant", {
+      learnerRef: l.ref, courseSlug: slug, reason: "Test grant for multi-course isolation",
+    });
+    assert.equal(grant.status, 200, JSON.stringify(grant.data));
+  }
+  const workbookResponses = await Promise.all([COURSE, COURSE2, COURSE3].map((slug) =>
+    call("GET", `/api/learning/premium/courses/${slug}/workbook`, { token: l.token }),
+  ));
+  assert.deepEqual(workbookResponses.map((r) => r.status), [200, 200, 200]);
+  assert.deepEqual(workbookResponses.map((r) => [...new Uint8Array(r.data as ArrayBuffer)]),
+    [[...workbookOne], [...workbookTwo], [...workbookThree]], "each course serves only its own published workbook bytes");
+  const downloads = env.DB.raw.prepare(
+    "SELECT course_slug, COUNT(*) AS total FROM learning_workbook_downloads WHERE learner_id = ? GROUP BY course_slug ORDER BY course_slug",
+  ).all(learnerIdOf(l.ref)) as any[];
+  assert.deepEqual(downloads.map((r) => [r.course_slug, r.total]), [COURSE, COURSE2, COURSE3].sort().map((slug) => [slug, 1]));
+  for (const slug of [COURSE, COURSE2, COURSE3]) {
+    const lessonPath = `/api/learning/premium/courses/${slug}/lessons/m01-l01`;
+    const lesson = await call("GET", lessonPath, { token: l.token });
+    assert.equal(lesson.status, 200, `${slug} lesson loads`);
+    const first = await call("POST", lessonPath + "/checks/check-1", { token: l.token, body: { answers: [1] } });
+    const second = await call("POST", lessonPath + "/checks/check-2", { token: l.token, body: { answers: [0, 2] } });
+    assert.equal(first.data.correct, true, `${slug} first check is stored`);
+    assert.equal(second.data.correct, true, `${slug} second check is stored`);
+    const courseSha = (await publishedRow(env, slug, "course"))!.sha256;
+    env.DB.raw.prepare(
+      "UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+    ).run(now - 600, learnerIdOf(l.ref), slug, courseSha, "m01-l01");
+    const completed = await call("POST", lessonPath + "/complete", {
+      token: l.token, body: { exerciseAcknowledged: true },
+    });
+    assert.equal(completed.status, 200, `${slug} lesson completion is independent`);
+    assert.equal(completed.data.progress.completedLessons, 1);
+  }
+  const perCourse = env.DB.raw.prepare(
+    "SELECT course_slug, COUNT(*) AS total FROM learning_premium_lesson_completions WHERE learner_id = ? GROUP BY course_slug ORDER BY course_slug",
+  ).all(learnerIdOf(l.ref)) as any[];
+  assert.deepEqual(perCourse.map((r) => [r.course_slug, r.total]), [COURSE, COURSE2, COURSE3].sort().map((slug) => [slug, 1]));
+  for (const slug of [COURSE, COURSE2, COURSE3]) {
+    const outline = await call("GET", `/api/learning/premium/courses/${slug}/outline`, { token: l.token });
+    assert.equal(outline.status, 200);
+    assert.equal(outline.data.progress.completedLessons, 1, `${slug} progress is retained separately`);
+  }
 });
 
 await test("Premium progression: server grades checks, hides answer keys, enforces order and engagement, and keeps the exam locked", async () => {
