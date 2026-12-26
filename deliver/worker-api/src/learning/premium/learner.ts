@@ -78,13 +78,10 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     await throttleCount(env, `premium-lesson:${learner.id}`, 600, 60 * 60);
     const published = await loadCourseWithVersion(env, slug);
     await beginPremiumLessonVisit(env, learner.id, slug, d, published.sha256, published.course as PremiumCourse);
-    const savedChecks = await env.DB.prepare(
-      "SELECT check_id FROM learning_premium_lesson_checks WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
-    ).bind(learner.id, slug, published.sha256, d).all<{ check_id: string }>();
-    const passedCheckIds = new Set((savedChecks.results ?? []).map((row) => row.check_id));
+    const lessonProgress = await premiumLessonProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256, d);
     return json({
-      ok: true, courseSlug: slug, ...lessonView(published.course, d, passedCheckIds),
-      progress: await premiumLessonProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256, d),
+      ok: true, courseSlug: slug, ...lessonView(published.course, d, new Set(lessonProgress.passedCheckIds)),
+      progress: lessonProgress.progress,
     });
   }
 
