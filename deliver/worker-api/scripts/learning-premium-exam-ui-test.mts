@@ -257,7 +257,11 @@ await test("exam attempt history formats dates using the learner's browser local
     new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp * 1000)),
     created.data.startedAt,
   );
-  assert.equal(await page.locator("#app li").first().locator("span").first().textContent(), expected);
+  const history = page.locator("#app section").filter({
+    has: page.getByRole("heading", { name: "Your attempts", exact: true }),
+  });
+  assert.equal(await history.count(), 1, "the attempt history is scoped to its labelled section");
+  assert.equal(await history.locator("ul > li > span").first().textContent(), expected);
   assert.notEqual(expected, new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(created.data.startedAt * 1000)),
     "the fixture date should distinguish the browser locale from the old forced South African locale");
   await page.close();
