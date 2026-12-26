@@ -8,6 +8,7 @@ import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
 import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, publishedRow } from "../src/learning/premium/content.ts";
+import { getPublishedWorkbookBytes, migratePublishedWorkbookToSupabase } from "../src/learning/premium/storage.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -685,6 +686,68 @@ await test("Premium progression: server grades checks, hides answer keys, enforc
   const skip = await call("POST", secondPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
   assert.equal(skip.status, 409); assert.equal(skip.data.code, "previous_lesson_required");
   assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).data.progress.examUnlocked, false);
+});
+
+
+await test("Supabase workbook migration verifies a fresh read-back before switching D1 and retains R2 rollback", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Supabase migration fixture");
+  const bytes = await master.save();
+  await putPremiumObject(env, COURSE, "workbook", bytes, "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  const objects = new Map<string, Uint8Array>();
+  let reads = 0;
+  const fakeFetch: typeof fetch = async (_input, init) => {
+    const url = String(_input);
+    const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
+    if (init?.method === "POST") {
+      objects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
+      return new Response(null, { status: 200 });
+    }
+    reads++;
+    const saved = objects.get(key);
+    return saved ? new Response(saved.slice().buffer, { status: 200 }) : new Response(null, { status: 404 });
+  };
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const result = await migratePublishedWorkbookToSupabase(env, row, fakeFetch);
+  assert.equal(result.provider, "supabase");
+  assert.equal(result.alreadyMigrated, false);
+  assert.equal(reads, 1, "migration performs a separate authenticated read-back");
+  const current = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(current.storage_provider, "supabase", "D1 switches only after read-back succeeds");
+  assert.ok(bucket.objects.has(row.r2_key), "the original R2 object remains for rollback");
+  assert.deepEqual([...await getPublishedWorkbookBytes(env, current, fakeFetch)], [...bytes]);
+  const retry = await migratePublishedWorkbookToSupabase(env, current, fakeFetch);
+  assert.equal(retry.alreadyMigrated, true, "retries verify and safely recognise an already-migrated object");
+});
+
+await test("Supabase read-back corruption fails closed and leaves R2 as the active provider", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Corruption fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  const fakeFetch: typeof fetch = async (_input, init) => {
+    if (init?.method === "POST") return new Response(null, { status: 200 });
+    return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+  };
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  await assert.rejects(() => migratePublishedWorkbookToSupabase(env, row, fakeFetch));
+  const current = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(current.storage_provider ?? "r2", "r2", "a failed checksum must never advance the provider pointer");
+  assert.ok(bucket.objects.has(row.r2_key), "R2 remains untouched after failed verification");
+});
+
+await test("Supabase migration refuses missing credentials and unsafe project URLs without touching D1", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Configuration fixture");
+  await putPremiumObject(env, COURSE, "workbook", await master.save(), "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  env.SUPABASE_URL = "http://not-secure.example";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  await assert.rejects(() => migratePublishedWorkbookToSupabase(env, row, async () => new Response(null)));
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider ?? "r2", "r2");
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
