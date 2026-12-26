@@ -440,31 +440,33 @@ function init() {
         const provider = workbook.provider || "r2";
         storageActions.push(h("p", { class: "cc-muted", text: `Workbook storage: ${provider.toUpperCase()}. ${provider === "supabase" ? "The retained R2 copy is available for audited rollback." : "The published workbook is still served from R2."}` }));
         if (provider === "r2") {
-          storageActions.push(h("button", { type: "button", class: "dash-btn", text: "Verify and migrate workbook to Supabase", onclick: async (event) => {
+          const migrateButton = h("button", { type: "button", class: "dash-btn", text: "Verify and migrate workbook to Supabase", onclick: async () => {
             const reasonText = storageReason.value.trim();
             if (reasonText.length < 10 || reasonText.length > 300) { storageMsg.className = "lm-error"; storageMsg.textContent = "Enter an audit reason between 10 and 300 characters."; return; }
             if (!confirm(`Copy and verify the published workbook for ${title} in the private Supabase bucket, then switch its active pointer? The R2 copy will be retained.`)) return;
-            event.currentTarget.disabled = true;
+            migrateButton.disabled = true;
             storageMsg.className = ""; storageMsg.textContent = "Uploading and verifying a separate read-back…";
             try {
               const d = await api(`premium/content/${slug}/migrate-workbook`, { method: "POST", body: JSON.stringify({ reason: reasonText }) });
               storageMsg.textContent = `Migration verified. Active provider: ${d.migration.provider}. R2 rollback copy retained. Refreshing status…`;
               await premiumView();
-            } catch (e) { storageMsg.className = "lm-error"; storageMsg.textContent = e.message; event.currentTarget.disabled = false; }
-          } }));
+            } catch (e) { storageMsg.className = "lm-error"; storageMsg.textContent = e.message; migrateButton.disabled = false; }
+          } });
+          storageActions.push(migrateButton);
         } else if (provider === "supabase") {
-          storageActions.push(h("button", { type: "button", class: "dash-btn", text: "Restore active workbook to R2", onclick: async (event) => {
+          const restoreButton = h("button", { type: "button", class: "dash-btn", text: "Restore active workbook to R2", onclick: async () => {
             const reasonText = storageReason.value.trim();
             if (reasonText.length < 10 || reasonText.length > 300) { storageMsg.className = "lm-error"; storageMsg.textContent = "Enter an audit reason between 10 and 300 characters."; return; }
             if (!confirm(`Verify the retained R2 workbook and switch ${title} back to R2? The Supabase copy will be retained.`)) return;
-            event.currentTarget.disabled = true;
+            restoreButton.disabled = true;
             storageMsg.className = ""; storageMsg.textContent = "Verifying the retained R2 copy…";
             try {
               const d = await api(`premium/content/${slug}/restore-r2`, { method: "POST", body: JSON.stringify({ reason: reasonText }) });
               storageMsg.textContent = `Rollback verified. Active provider: ${d.rollback.provider}. Supabase copy retained. Refreshing status…`;
               await premiumView();
-            } catch (e) { storageMsg.className = "lm-error"; storageMsg.textContent = e.message; event.currentTarget.disabled = false; }
-          } }));
+            } catch (e) { storageMsg.className = "lm-error"; storageMsg.textContent = e.message; restoreButton.disabled = false; }
+          } });
+          storageActions.push(restoreButton);
         }
         storageActions.push(storageReason, storageMsg);
       }
