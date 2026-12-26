@@ -103,7 +103,7 @@ function certificateWallet(certificates) {
       return h("article", { class: "lh-panel", style: "display:grid;gap:8px" },
         h("div", { class: "lh-btnrow", style: "justify-content:space-between;align-items:center" },
           h("h3", { text: c.courseTitle }),
-          h("span", { class: c.revoked ? "lh-pill lh-pill--danger" : "lh-pill", text: c.revoked ? "Revoked" : "Valid" })),
+          h("span", { class: "lh-muted", text: c.revoked ? "Revoked" : "Valid" })),
         h("p", { class: "lh-muted", text: `Issued to ${c.learnerName} · ${c.scorePercent}% · ${new Date(c.issuedAt * 1000).toLocaleDateString()}` }),
         h("div", { class: "lh-btnrow" }, download,
           h("a", { class: "lh-btn lh-btn--sm", href: c.verifyUrl, target: "_blank", rel: "noopener noreferrer", text: "Verify certificate" })));
