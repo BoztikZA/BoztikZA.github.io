@@ -242,9 +242,14 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
         const body = await readJson(request, 2048);
         const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
         if (reason.length < 5) throw new HttpError(400, "reason_required", "Give a reason (at least 5 characters). It is kept in the audit log.");
-        const res = await env.DB.prepare("UPDATE learning_certificates SET revoked_at = ?, revoked_reason = ? WHERE certificate_id = ? AND revoked_at IS NULL").bind(nowSec(), reason, id).run();
-        if (res.meta?.changes !== 1) throw new HttpError(409, "not_revocable", "Certificate not found or already revoked.");
-        await audit(env, admin, "certificate.revoke", id, { reason });
+        const writes = await env.DB.batch([
+          env.DB.prepare("UPDATE learning_certificates SET revoked_at = ?, revoked_reason = ? WHERE certificate_id = ? AND revoked_at IS NULL").bind(nowSec(), reason, id),
+          env.DB.prepare("INSERT INTO learning_audit (at, actor, action, target, detail) SELECT ?, ?, ?, ?, ? WHERE changes() = 1")
+            .bind(nowSec(), admin, "certificate.revoke", id, JSON.stringify({ reason }).slice(0, 1000)),
+        ]);
+        if (writes[0]?.meta?.changes !== 1 || writes[1]?.meta?.changes !== 1) {
+          throw new HttpError(409, "not_revocable", "Certificate not found or already revoked.");
+        }
         return json({ ok: true, certificateId: id, status: "revoked" });
       }
       if (b && c === "restore" && method === "POST") {
@@ -254,9 +259,14 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
         const body = await readJson(request, 2048);
         const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
         if (reason.length < 5) throw new HttpError(400, "reason_required", "Give a reason (at least 5 characters). It is kept in the audit log.");
-        const res = await env.DB.prepare("UPDATE learning_certificates SET revoked_at = NULL, revoked_reason = NULL WHERE certificate_id = ? AND revoked_at IS NOT NULL").bind(id).run();
-        if (res.meta?.changes !== 1) throw new HttpError(409, "not_restorable", "Certificate not found or is not currently revoked.");
-        await audit(env, admin, "certificate.restore", id, { reason });
+        const writes = await env.DB.batch([
+          env.DB.prepare("UPDATE learning_certificates SET revoked_at = NULL, revoked_reason = NULL WHERE certificate_id = ? AND revoked_at IS NOT NULL").bind(id),
+          env.DB.prepare("INSERT INTO learning_audit (at, actor, action, target, detail) SELECT ?, ?, ?, ?, ? WHERE changes() = 1")
+            .bind(nowSec(), admin, "certificate.restore", id, JSON.stringify({ reason }).slice(0, 1000)),
+        ]);
+        if (writes[0]?.meta?.changes !== 1 || writes[1]?.meta?.changes !== 1) {
+          throw new HttpError(409, "not_restorable", "Certificate not found or is not currently revoked.");
+        }
         return json({ ok: true, certificateId: id, status: "valid" });
       }
     }

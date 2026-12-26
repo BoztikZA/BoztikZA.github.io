@@ -597,6 +597,13 @@ await test("Premium certificate is issued only after a passed current-version ex
   const certificateAdminPath = `certificates/${issued.data.certificate.certificateId}`;
   const shortRevoke = await admin("POST", `${certificateAdminPath}/revoke`, { reason: "no" });
   assert.equal(shortRevoke.status, 400, "certificate revocation requires a meaningful reason");
+  env.DB.raw.exec("CREATE TRIGGER fail_certificate_revoke_audit BEFORE INSERT ON learning_audit WHEN NEW.action = 'certificate.revoke' BEGIN SELECT RAISE(ABORT, 'forced audit failure'); END");
+  const failedRevoke = await admin("POST", `${certificateAdminPath}/revoke`, { reason: "Premium certificate audit failure test" });
+  assert.equal(failedRevoke.status, 500, "an audit-write failure must fail the certificate transition");
+  const afterFailedRevoke = env.DB.raw.prepare("SELECT revoked_at FROM learning_certificates WHERE certificate_id = ?").get(issued.data.certificate.certificateId);
+  assert.equal(afterFailedRevoke.revoked_at, null, "failed audit insertion must roll back certificate revocation");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_audit WHERE target = ? AND action = 'certificate.revoke'").get(issued.data.certificate.certificateId).n, 0);
+  env.DB.raw.exec("DROP TRIGGER fail_certificate_revoke_audit");
   const adminRevoked = await admin("POST", `${certificateAdminPath}/revoke`, { reason: "Premium certificate test revocation" });
   assert.equal(adminRevoked.status, 200);
   const duplicateRevoke = await admin("POST", `${certificateAdminPath}/revoke`, { reason: "Duplicate revoke should fail" });
@@ -612,6 +619,13 @@ await test("Premium certificate is issued only after a passed current-version ex
 
   const shortRestore = await admin("POST", `${certificateAdminPath}/restore`, { reason: "no" });
   assert.equal(shortRestore.status, 400, "certificate restoration also requires a meaningful reason");
+  env.DB.raw.exec("CREATE TRIGGER fail_certificate_restore_audit BEFORE INSERT ON learning_audit WHEN NEW.action = 'certificate.restore' BEGIN SELECT RAISE(ABORT, 'forced audit failure'); END");
+  const failedRestore = await admin("POST", `${certificateAdminPath}/restore`, { reason: "Premium certificate audit failure test" });
+  assert.equal(failedRestore.status, 500, "an audit-write failure must fail the certificate restoration");
+  const afterFailedRestore = env.DB.raw.prepare("SELECT revoked_at FROM learning_certificates WHERE certificate_id = ?").get(issued.data.certificate.certificateId);
+  assert.ok(afterFailedRestore.revoked_at !== null, "failed audit insertion must roll back certificate restoration");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_audit WHERE target = ? AND action = 'certificate.restore'").get(issued.data.certificate.certificateId).n, 0);
+  env.DB.raw.exec("DROP TRIGGER fail_certificate_restore_audit");
   const adminRestored = await admin("POST", `${certificateAdminPath}/restore`, { reason: "Premium certificate test recovery" });
   assert.equal(adminRestored.status, 200);
   const duplicateRestore = await admin("POST", `${certificateAdminPath}/restore`, { reason: "Duplicate restore should fail" });
