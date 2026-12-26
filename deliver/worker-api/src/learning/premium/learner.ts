@@ -6,7 +6,7 @@ import { throttleCount, nowSec, type Learner } from "../core";
 import { PREMIUM_COURSES, getPremiumCourse } from "./catalogue";
 import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from "./purchases";
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
-import { hasPublishedCourse, lessonView, loadCourseWithVersion, outlineView, publishedRow } from "./content";
+import { lessonView, loadCourseWithVersion, outlineView, publishedCourseSlugs, publishedRow } from "./content";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, premiumLessonProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
 import { claimPremiumCertificate, listPremiumCertificates } from "./certificates";
@@ -17,8 +17,7 @@ export async function listLearnerPremium(env: Env, learner: Learner) {
   const owned = new Set((ents.results ?? []).map((e) => e.course_slug));
   const purchases = await env.DB.prepare("SELECT * FROM learning_purchases WHERE learner_id = ? ORDER BY created_at DESC LIMIT 20")
     .bind(learner.id).all<PurchaseRow>();
-  const available = new Set<string>();
-  for (const c of PREMIUM_COURSES) if (await hasPublishedCourse(env, c.slug)) available.add(c.slug);
+  const available = await publishedCourseSlugs(env);
   return {
     owned: (ents.results ?? []).map((e) => ({ courseSlug: e.course_slug, grantedAt: e.granted_at })),
     purchases: (purchases.results ?? []).map((p) => publicPurchase(p, owned.has(p.course_slug) && p.activation_status === "active")),
@@ -29,9 +28,8 @@ export async function listLearnerPremium(env: Env, learner: Learner) {
 
 /** Public: which Premium courses have their paid content published (so the Hub only offers what can be delivered). */
 export async function premiumCatalogueStatus(env: Env) {
-  const courses = [];
-  for (const c of PREMIUM_COURSES) courses.push({ slug: c.slug, available: await hasPublishedCourse(env, c.slug) });
-  return { courses };
+  const available = await publishedCourseSlugs(env);
+  return { courses: PREMIUM_COURSES.map((course) => ({ slug: course.slug, available: available.has(course.slug) })) };
 }
 
 /** Routes under /api/learning/premium/* that need a signed-in learner. `rest` is the path after "premium". */
