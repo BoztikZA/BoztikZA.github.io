@@ -324,11 +324,12 @@ test("homepage search and social metadata describe the full Boztik offer without
   const ogDescription = homepage.match(/<meta property="og:description" content="([^"]+)">/)?.[1] || "";
   const twitterTitle = homepage.match(/<meta name="twitter:title" content="([^"]+)">/)?.[1] || "";
   const twitterDescription = homepage.match(/<meta name="twitter:description" content="([^"]+)">/)?.[1] || "";
-  assert.equal(title, "Boztik | Digital Tools, Creative Services &amp; Learning");
+  assert.equal(title, "Boztik | Digital Tools, Creative Services &amp; Premium Learning");
   assert.equal(ogTitle, title);
   assert.equal(twitterTitle, title);
-  assert.ok(/independent digital platform/i.test(description));
-  assert.ok(/useful software, creative tools, creator discovery and practical learning/i.test(description));
+  assert.ok(/curated digital tools/i.test(description));
+  assert.ok(/nine free courses/i.test(description));
+  assert.ok(/Premium cybersecurity, marketing and AI training/i.test(description));
   assert.ok(/human-led photo editing/i.test(description));
   assert.equal(ogDescription, description);
   assert.equal(twitterDescription, description);
