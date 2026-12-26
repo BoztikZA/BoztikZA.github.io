@@ -7,12 +7,13 @@ export const PREMIUM_CODE = {
 };
 
 export async function fetchPremiumAccount() {
-  if (!session.get()) return { owned: new Set(), certificates: [] };
+  if (!session.get()) return { owned: new Set(), certificates: [], purchases: [] };
   try {
     const me = await api("GET", "premium/me");
     return {
       owned: new Set((me.owned || []).map((o) => o.courseSlug)),
       certificates: Array.isArray(me.certificates) ? me.certificates : [],
+      purchases: Array.isArray(me.purchases) ? me.purchases : [],
     };
   } catch (e) {
     if (e instanceof ApiError && (e.status === 401 || e.code === "invalid_session")) return { owned: new Set(), certificates: [] };
