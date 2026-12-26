@@ -4,6 +4,7 @@ import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { bytesToHex } from "../../lib/ids";
 import { assertPremiumKeyMatches, type PublishedRow } from "./content";
+import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 
 export const PREMIUM_WORKBOOK_BUCKET = "premium-workbooks";
 type Fetcher = typeof fetch;
@@ -39,7 +40,7 @@ async function digest(bytes: Uint8Array): Promise<string> {
 
 async function readR2Master(env: Env, row: PublishedRow): Promise<Uint8Array> {
   assertPremiumKeyMatches("workbook", row.course_slug, row.r2_key, row.sha256);
-  if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 || row.size_bytes > MAX_PERSONALIZED_WORKBOOK_BYTES) {
+  if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 || row.size_bytes > MAX_PERSONALIZED_WORKBOOK_BYTES || !/^[a-f0-9]{64}$/.test(row.sha256)) {
     throw new HttpError(503, "workbook_size_invalid", "The published workbook has invalid size metadata. No storage operation was completed.");
   }
   const obj = await env.BUCKET.get(row.r2_key);
@@ -58,6 +59,9 @@ async function readR2Master(env: Env, row: PublishedRow): Promise<Uint8Array> {
 
 async function readSupabaseMaster(env: Env, row: PublishedRow, fetcher: Fetcher): Promise<Uint8Array> {
   assertPremiumKeyMatches("workbook", row.course_slug, row.r2_key, row.sha256);
+  if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 || row.size_bytes > MAX_PERSONALIZED_WORKBOOK_BYTES || !/^[a-f0-9]{64}$/.test(row.sha256)) {
+    throw new HttpError(503, "workbook_size_invalid", "The published workbook has invalid size metadata. No storage operation was completed.");
+  }
   const { baseUrl, serviceKey } = supabaseConfig(env);
   let response: Response;
   try {
