@@ -299,7 +299,9 @@ await test("Premium progression: server grades checks, hides answer keys, enforc
   assert.equal(right2.status, 200); assert.equal(right2.data.correct, true);
   const tooSoon = await call("POST", firstPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
   assert.equal(tooSoon.status, 409); assert.equal(tooSoon.data.code, "lesson_engagement_required");
-  env.DB.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?").run(now - 600, learnerIdOf(l.ref), COURSE, "m01-l01");
+  const courseSha = env.DB.raw.prepare("SELECT sha256 FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'").get(COURSE).sha256 as string;
+  env.DB.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .run(now - 600, learnerIdOf(l.ref), COURSE, courseSha, "m01-l01");
   const noAck = await call("POST", firstPath + "/complete", { token: l.token, body: { exerciseAcknowledged: false } });
   assert.equal(noAck.status, 409); assert.equal(noAck.data.code, "lesson_exercise_required");
   const done = await call("POST", firstPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
