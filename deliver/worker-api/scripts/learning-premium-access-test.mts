@@ -37,10 +37,22 @@ class FakeR2 {
   }
   async delete(key: string) { this.objects.delete(key); }
   async head(key: string) { const o = this.objects.get(key); return o ? { size: o.bytes.byteLength } : null; }
-  async list(opts: { prefix?: string }) {
-    const objects = [...this.objects.entries()].filter(([k]) => !opts.prefix || k.startsWith(opts.prefix))
+  listPageSize = 1000;
+  repeatListCursor = false;
+  missingListCursor = false;
+  async list(opts: { prefix?: string; limit?: number; cursor?: string }) {
+    const all = [...this.objects.entries()].filter(([k]) => !opts.prefix || k.startsWith(opts.prefix))
       .map(([key, o]) => ({ key, size: o.bytes.byteLength, uploaded: o.uploaded }));
-    return { objects, truncated: false };
+    const start = opts.cursor ? Number(opts.cursor) : 0;
+    const pageSize = Math.min(opts.limit ?? 1000, this.listPageSize);
+    const objects = all.slice(start, start + pageSize);
+    const truncated = start + objects.length < all.length;
+    const next = String(start + objects.length);
+    return {
+      objects,
+      truncated,
+      cursor: truncated ? (this.missingListCursor ? undefined : this.repeatListCursor ? (opts.cursor ?? next) : next) : undefined,
+    };
   }
 }
 
@@ -207,6 +219,28 @@ await test("Premium orphan inventory is read-only, excludes published objects an
   assert.ok(bucket.objects.has(orphanKey), "inventory does not delete candidate objects");
   assert.equal((await admin("GET", "premium/content/orphans?graceDays=6")).status, 400, "too-short grace periods are rejected");
   assert.equal((await call("GET", "/api/admin/learning/premium/content/orphans", { token: null })).status, 401, "inventory requires an admin session");
+
+  const secondOrphan = premiumKey("workbook", COURSE, "b".repeat(64));
+  await bucket.put(secondOrphan, PDF);
+  bucket.objects.get(secondOrphan)!.uploaded = new Date(Date.now() - 12 * 86400 * 1000);
+  bucket.listPageSize = 1;
+  const paged = await admin("GET", "premium/content/orphans?graceDays=7&limit=1");
+  assert.equal(paged.status, 200);
+  assert.equal(paged.data.inventory.complete, true, "inventory completes across multiple R2 pages");
+  assert.equal(paged.data.inventory.candidateCount, 2, "candidate count covers every page even when returned candidates are capped");
+  assert.equal(paged.data.inventory.candidates.length, 1, "result limit caps returned candidates only");
+
+  bucket.repeatListCursor = true;
+  const repeated = await admin("GET", "premium/content/orphans?graceDays=7&limit=10");
+  assert.equal(repeated.status, 503, "a repeated R2 cursor fails closed instead of looping");
+  assert.equal(repeated.data.code, "orphan_scan_cursor_repeated");
+  assert.ok(bucket.objects.has(orphanKey) && bucket.objects.has(secondOrphan), "failed scans never mutate R2 objects");
+
+  bucket.repeatListCursor = false;
+  bucket.missingListCursor = true;
+  const missingCursor = await admin("GET", "premium/content/orphans?graceDays=7&limit=10");
+  assert.equal(missingCursor.status, 503, "a truncated page without a cursor fails closed");
+  assert.equal(missingCursor.data.code, "orphan_scan_incomplete");
 }, { seed: false });
 
 await test("Premium publishing verifies the R2 PUT result before switching the published version", async () => {
