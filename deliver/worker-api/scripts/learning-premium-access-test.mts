@@ -268,12 +268,14 @@ await test("workbook delivery refuses same-size object tampering when the R2 che
   changed[changed.length - 1] = changed[changed.length - 1]! ^ 1;
   const stored = bucket.objects.get(premiumKey("workbook", COURSE))!;
   stored.bytes = changed;
-  // Prove the fixture models an out-of-band replacement: bytes change, but the stored native checksum does not.
+  // Model a replacement upload: R2's native checksum changes with the object bytes,
+  // while the published D1 digest and old custom metadata remain trusted and unchanged.
   assert.ok(stored.checksums?.sha256, "FakeR2 must retain the native SHA-256 checksum from putPremiumObject");
   const originalDigest = new Uint8Array(stored.checksums.sha256);
   const changedDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", changed));
-  assert.notDeepEqual([...originalDigest], [...changedDigest], "the mutated bytes must no longer match the stored native checksum");
-  // Simulate an out-of-band object replacement: the R2 native checksum still describes the original bytes.
+  assert.notDeepEqual([...originalDigest], [...changedDigest], "replacement bytes must produce a different native checksum");
+  stored.checksums = { sha256: changedDigest.buffer };
+  assert.deepEqual([...new Uint8Array(stored.checksums.sha256)], [...changedDigest], "FakeR2 must expose the replacement object's native checksum");
   const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
   assert.equal(r.status, 503, `tampered workbook should fail closed; got HTTP ${r.status} with body ${JSON.stringify(r.data)}`);
   assert.equal(r.data?.code, "workbook_updating");
