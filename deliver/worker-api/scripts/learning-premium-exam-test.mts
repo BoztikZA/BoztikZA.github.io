@@ -231,6 +231,21 @@ await test("if the exam is republished after a start, the old attempt is refused
   assert.equal(r.data.code, "exam_updated");
 });
 
+await test("a republished exam closes the old attempt neutrally and allows a fresh attempt", async () => {
+  const l = await signup("Exam version update");
+  await grant(l.ref);
+  const old = await startExam(l.token);
+  assert.equal(old.status, 201);
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify({ ...exam(), passMark: 80 })), "application/json", "admin:test");
+  const fresh = await startExam(l.token);
+  assert.equal(fresh.status, 201, JSON.stringify(fresh.data));
+  assert.notEqual(fresh.data.attemptId, old.data.attemptId);
+  const previous = await getAttempt(l.token, old.data.attemptId);
+  assert.equal(previous.data.status, "exam_updated");
+  const list = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  assert.equal(list.data.attempts.find((a: any) => a.attemptId === old.data.attemptId).status, "superseded");
+});
+
 await test("revoked access stops a learner from starting or submitting", async () => {
   const l = await signup("Revoked");
   await grant(l.ref);
