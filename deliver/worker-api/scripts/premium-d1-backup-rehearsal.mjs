@@ -75,11 +75,14 @@ function normalizeSqlValue(value) {
   return value;
 }
 
-function snapshotBaselineRows(db, names) {
+function snapshotBaselineRows(db, names, baselineSchema = null) {
   const snapshots = {};
   for (const name of names) {
-    const columns = db.prepare("PRAGMA table_info(" + quoteIdentifier(name) + ")").all().map((column) => column.name);
-    if (!columns.length) fail("baseline table disappeared during rehearsal: " + name);
+    const currentColumns = db.prepare("PRAGMA table_info(" + quoteIdentifier(name) + ")").all().map((column) => column.name);
+    const columns = baselineSchema?.[name]?.columns ?? currentColumns;
+    if (!columns.length || columns.some((column) => !currentColumns.includes(column))) {
+      fail("baseline table or one of its original columns disappeared during rehearsal: " + name);
+    }
     const select = columns.map(quoteIdentifier).join(", ");
     const records = db.prepare("SELECT " + select + " FROM " + quoteIdentifier(name)).all()
       .map((record) => Object.fromEntries(columns.map((column) => [column, normalizeSqlValue(record[column])])));
@@ -161,7 +164,7 @@ export function rehearsePremiumMigrationsAgainstBackup(backupPath, migrationsDir
     checkIntegrity(db, "Premium migration rehearsal");
 
     const after = tableCounts(db, baselineTables);
-    const afterBaselineRows = snapshotBaselineRows(db, baselineTables);
+    const afterBaselineRows = snapshotBaselineRows(db, baselineTables, baselineRows);
     assertBaselineRowsPreserved(baselineRows, afterBaselineRows);
     const changed = [];
     for (const name of baselineTables) {
