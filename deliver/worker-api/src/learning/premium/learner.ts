@@ -6,7 +6,7 @@ import { throttleCount, nowSec, type Learner } from "../core";
 import { PREMIUM_COURSES, getPremiumCourse } from "./catalogue";
 import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from "./purchases";
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
-import { hasPublishedCourse, lessonView, loadCourse, outlineView, publishedRow } from "./content";
+import { hasPublishedCourse, lessonView, loadCourseWithVersion, outlineView, publishedRow } from "./content";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
 
@@ -54,16 +54,22 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
 
   if (a === "courses" && b && c === "outline" && method === "GET") {
     const slug = await requireEntitlement(env, learner.id, b);
-    const course = await loadCourse(env, slug);
-    return json({ ok: true, courseSlug: slug, ...outlineView(course), progress: await premiumCourseProgress(env, learner.id, slug, course as PremiumCourse) });
+    const published = await loadCourseWithVersion(env, slug);
+    return json({
+      ok: true, courseSlug: slug, ...outlineView(published.course),
+      progress: await premiumCourseProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256),
+    });
   }
 
   if (a === "courses" && b && c === "lessons" && d && method === "GET") {
     const slug = await requireEntitlement(env, learner.id, b);
     await throttleCount(env, `premium-lesson:${learner.id}`, 600, 60 * 60);
-    const course = await loadCourse(env, slug);
-    await beginPremiumLessonVisit(env, learner.id, slug, d);
-    return json({ ok: true, courseSlug: slug, ...lessonView(course, d), progress: await premiumCourseProgress(env, learner.id, slug, course as PremiumCourse) });
+    const published = await loadCourseWithVersion(env, slug);
+    await beginPremiumLessonVisit(env, learner.id, slug, d, published.sha256);
+    return json({
+      ok: true, courseSlug: slug, ...lessonView(published.course, d),
+      progress: await premiumCourseProgress(env, learner.id, slug, published.course as PremiumCourse, published.sha256),
+    });
   }
 
   if (a === "courses" && b && c === "lessons" && d && e === "checks" && rest[5] && method === "POST") {
