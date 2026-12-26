@@ -421,7 +421,7 @@
   body.lh header,body.lh footer,body.lh .lh-skip-link,body.lh .lh-receipt__actions,body.lh #app> :not(.lh-panel){display:none!important}
   body.lh #app{max-width:none!important;padding:0!important}
   body.lh .lh-panel{max-width:none!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important;box-shadow:none!important}
-  body.lh .lh-panel>h1,body.lh .lh-panel>p:not(.lh-receipt p),body.lh .lh-panel>.lh-btnrow{display:none!important}
+  body.lh .lh-panel>h1,body.lh .lh-panel>p,body.lh .lh-panel>.lh-btnrow{display:none!important}
   body.lh .lh-receipt{border:1px solid #bbb!important;border-radius:0!important;background:#fff!important;color:#111!important;max-width:760px;margin:0 auto;padding:32px!important}
   body.lh .lh-receipt .lh-muted,body.lh .lh-receipt__row dt,body.lh .lh-receipt__footnote{color:#444!important}
   body.lh .lh-receipt__paid{color:#176b20!important;border-color:#176b20!important}
