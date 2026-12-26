@@ -164,8 +164,8 @@ async function learnerWithoutEntitlement(name: string) {
 const examUrl = (attempt?: string) => `${WEB_ORIGIN}/learning/premium/exam/?course=${COURSE}${attempt ? `&attempt=${attempt}` : ""}`;
 const dbAnswers = (attemptId: string) => JSON.parse(db.raw.prepare("SELECT answers_json FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId)!.answers_json as string);
 
-async function newPage(browser: any, who: { token: string; ref: string; name: string }, viewport = { width: 1280, height: 900 }) {
-  const context = await browser.newContext({ viewport });
+async function newPage(browser: any, who: { token: string; ref: string; name: string }, viewport = { width: 1280, height: 900 }, locale?: string) {
+  const context = await browser.newContext({ viewport, ...(locale ? { locale } : {}) });
   await context.route(/fonts\.(googleapis|gstatic)\.com/, (r: any) => r.abort());
   await context.addInitScript((s: string) => { try { localStorage.setItem("bzl.session.v1", s); } catch { /* ignore */ } }, JSON.stringify(who));
   const page = await context.newPage();
@@ -243,6 +243,23 @@ await test("Premium knowledge checks expose answer choices as a labelled group",
   const feedback = page.locator(".lh-check-q [role='status']");
   assert.equal(await feedback.getAttribute("aria-live"), "polite");
   assert.equal(await feedback.getAttribute("aria-atomic"), "true");
+  await page.close();
+});
+
+await test("exam attempt history formats dates using the learner's browser locale", async () => {
+  const l = await learner("Localised history");
+  const created = await api("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, l.token);
+  assert.equal(created.status, 201, JSON.stringify(created.data));
+  const page = await newPage(browser, { ...l, name: "Localised history" }, { width: 1280, height: 900 }, "de-DE");
+  await page.goto(examUrl());
+  await page.waitForSelector("text=Your attempts");
+  const expected = await page.evaluate((timestamp: number) =>
+    new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp * 1000)),
+    created.data.startedAt,
+  );
+  assert.equal(await page.locator("#app li").first().locator("span").first().textContent(), expected);
+  assert.notEqual(expected, new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(created.data.startedAt * 1000)),
+    "the fixture date should distinguish the browser locale from the old forced South African locale");
   await page.close();
 });
 
