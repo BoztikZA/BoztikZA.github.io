@@ -758,10 +758,18 @@ await test("legacy exam draft metadata survives a failed local-storage migration
   });
   await page.reload();
   await page.waitForSelector("#ex-card");
-  await page.waitForFunction((id) => {
-    const button = document.querySelector(".ex-card button[aria-pressed='true']");
-    return !!button && button.textContent?.includes("Flagged for review") && id.length > 0;
-  }, answer.id);
+  const migrationState = await page.evaluate((attemptId) => {
+    const tabId = sessionStorage.getItem("bzl.exam.tab");
+    return {
+      legacyDraftRetained: localStorage.getItem(`bzl.exam.draft.${attemptId}`) !== null,
+      scopedDraftAbsent: !tabId || localStorage.getItem(`bzl.exam.draft.${attemptId}.${tabId}`) === null,
+    };
+  }, attempt);
+  assert.deepEqual(migrationState, { legacyDraftRetained: true, scopedDraftAbsent: true },
+    "a failed migration must leave the readable legacy draft intact");
+  await page.getByRole("button", { name: "Flagged for review", exact: true }).waitFor({ state: "visible", timeout: 8000 });
+  assert.equal(await page.getByRole("button", { name: "Flagged for review", exact: true }).getAttribute("aria-pressed"), "true",
+    "the legacy review flag remains available in the open tab");
   await page.close();
 });
 
