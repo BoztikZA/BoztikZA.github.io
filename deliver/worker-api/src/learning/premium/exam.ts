@@ -292,13 +292,28 @@ function openView(attempt: AttemptRow, questions: ExamQuestion[], now: number) {
   };
 }
 
-/** Release the detailed answer key only after a pass or when all three rolling 24-hour attempts have been used. */
+/** Release detailed review after a pass or exhaustion of the rolling allowance.
+ * The unlock is durable for this exact exam version: rolling limits may reset, but
+ * learners must not lose review access to an attempt they have already unlocked.
+ */
 async function shouldReleaseAnswerReview(env: Env, learnerId: string, slug: string, examSha: string, passed: boolean, now: number): Promise<boolean> {
   if (passed) return true;
+
+  const existing = await env.DB.prepare(
+    "SELECT 1 AS unlocked FROM learning_premium_exam_review_unlocks WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? LIMIT 1",
+  ).bind(learnerId, slug, examSha).first<{ unlocked: number }>();
+  if (existing) return true;
+
   const recent = await env.DB.prepare(
     "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ?",
   ).bind(learnerId, slug, examSha, now - 24 * 60 * 60).first<{ total: number }>();
-  return (recent?.total ?? 0) >= 3;
+
+  if ((recent?.total ?? 0) < 3) return false;
+
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO learning_premium_exam_review_unlocks (learner_id, course_slug, exam_sha256, unlocked_at) VALUES (?, ?, ?, ?)",
+  ).bind(learnerId, slug, examSha, now).run();
+  return true;
 }
 
 function resultView(attempt: AttemptRow, slug: string, graded: ReturnType<typeof gradeAttempt>, now: number, expired: boolean, orders: Record<string, number[]>, answerReviewAvailable: boolean) {
