@@ -324,11 +324,12 @@ test("homepage search and social metadata describe the full Boztik offer without
   const ogDescription = homepage.match(/<meta property="og:description" content="([^"]+)">/)?.[1] || "";
   const twitterTitle = homepage.match(/<meta name="twitter:title" content="([^"]+)">/)?.[1] || "";
   const twitterDescription = homepage.match(/<meta name="twitter:description" content="([^"]+)">/)?.[1] || "";
-  assert.equal(title, "Boztik | Digital Tools, Creative Services &amp; Learning");
+  assert.equal(title, "Boztik | Digital Tools, Creative Services &amp; Premium Learning");
   assert.equal(ogTitle, title);
   assert.equal(twitterTitle, title);
-  assert.ok(/independent digital platform/i.test(description));
-  assert.ok(/useful software, creative tools, creator discovery and practical learning/i.test(description));
+  assert.ok(/curated digital tools/i.test(description));
+  assert.ok(/nine free courses/i.test(description));
+  assert.ok(/Premium cybersecurity, marketing and AI training/i.test(description));
   assert.ok(/human-led photo editing/i.test(description));
   assert.equal(ogDescription, description);
   assert.equal(twitterDescription, description);
@@ -629,7 +630,7 @@ test("homepage Discover cards preserve editorial context for selected evergreen 
 });
 
 
-console.log(`\n${passed} passed, 0 failed`);
+
 
 test("homepage Creative Toolkit section presents its core capabilities and local processing", () => {
   const homepage = read("index.html");
@@ -670,7 +671,7 @@ test("homepage Learning Hub explains practical outputs for all nine courses", ()
     assert.ok(card.includes('class="home-learning__outcome"'), id + " should explain a practical course outcome");
     assert.ok(card.includes("href="), id + " should retain its course destination");
   }
-  assert.ok(learning.includes("practical exercises, knowledge checks and a final project"));
+  assert.ok(learning.includes("applied exercises, knowledge checks and a final project"));
   assert.ok(learning.includes("non-accredited certificate"));
   const learningCss = read("homepage-learning.css");
   assert.match(learningCss, /home-learning__outcome/);
@@ -690,3 +691,61 @@ test("homepage Discover cards distinguish third-party summaries from Boztik edit
   assert.doesNotMatch(source, /Free\/open-source desktop tool/);
   assert.doesNotMatch(source, /optional in-game purchases/);
 });
+
+test("Learning Hub presents Premium and Free courses as separate, accurately labelled collections", () => {
+  const page = read("learning/index.html");
+  const generator = read("deliver/worker-api/scripts/learning-pages.mts");
+  const premiumStart = page.indexOf('id="premium-courses"');
+  const freeStart = page.indexOf('<section class="lh-section" id="courses">');
+  assert.ok(premiumStart > 0 && freeStart > premiumStart, "Premium collection should appear before the separate Free catalogue");
+  const premium = page.slice(premiumStart, freeStart);
+  for (const [slug, title, outcome] of [
+    ["advanced-cybersecurity-ethical-hacking", "Advanced Cybersecurity and Ethical Hacking", "professional security assessment report"],
+    ["professional-digital-marketing-seo-social-media", "Professional Digital Marketing, SEO and Social Media", "campaign portfolio"],
+    ["practical-ai-business-automation", "Practical AI and Business Automation", "automation prototype"]
+  ]) {
+    const card = premium.split('data-premium-course="' + slug + '"')[1]?.split("</article>")[0] || "";
+    assert.ok(card, slug + " should have a Premium course card");
+    assert.ok(card.includes(title), slug + " should use its course title");
+    assert.ok(card.toLowerCase().includes(outcome.toLowerCase()), slug + " should state a tangible project outcome");
+    assert.ok(card.includes("$5 USD"), slug + " should show the planned price");
+    assert.ok(card.includes("lifetime access"), slug + " should explain the planned access term");
+  }
+  assert.match(premium, /In development · first release/);
+  assert.equal((premium.match(/Planned · coming soon/g) || []).length, 2);
+  assert.match(premium, /No payment is being requested/);
+  assert.match(page, /Every course in this section is free/);
+  assert.match(page, /Explore 9 free courses across practical skill areas/);
+  assert.match(page, /Free Online Courses &amp; Premium Skills Training \| Boztik Learning/);
+  assert.match(generator, /PREMIUM_COURSES\.map\(premiumCard\)/);
+  assert.match(generator, /PREMIUM_PRICE_CENTS/);
+});
+
+test("homepage gives Premium courses a substantive showcase without mislabelling the nine Free courses", () => {
+  const homepage = read("index.html");
+  const premiumStart = homepage.indexOf('<section class="home-premium hm-section"');
+  const freeStart = homepage.indexOf('<section class="home-learning hm-section"');
+  assert.ok(premiumStart > 0 && freeStart > premiumStart, "Premium showcase should appear before the Free course list");
+  const premium = homepage.slice(premiumStart, freeStart);
+  for (const slug of [
+    "advanced-cybersecurity-ethical-hacking",
+    "professional-digital-marketing-seo-social-media",
+    "practical-ai-business-automation"
+  ]) assert.ok(premium.includes('data-premium-course="' + slug + '"'), slug + " should be discoverable on the homepage");
+  assert.match(premium, /authorised approach to security assessment in controlled labs/i);
+  assert.match(premium, /keyword map, content calendar/);
+  assert.match(premium, /human-review checkpoints/);
+  assert.equal((premium.match(/\$5 USD/g) || []).length, 4, "the showcase should state the planned course price and lifetime access policy");
+  assert.match(premium, /Enrolment opens only after the lessons/);
+  assert.match(premium, /href="\/learning\/#premium-courses"/);
+  const free = homepage.slice(freeStart, homepage.indexOf('<section class="home-services hm-section"', freeStart));
+  assert.match(free, /9 FREE, SELF-PACED COURSES/);
+  assert.match(free, /no course fee/);
+  assert.match(free, /Boztik-issued, non-accredited certificate/);
+  assert.match(homepage, /nine free courses, Premium cybersecurity, marketing and AI training/);
+  const css = read("homepage-learning.css");
+  assert.match(css, /home-premium__grid/);
+  assert.match(css, /@media\(max-width:640px\)/);
+});
+
+console.log(`\n${passed} passed, 0 failed`);

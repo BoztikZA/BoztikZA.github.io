@@ -357,3 +357,31 @@
 .lh-feedback-reminder__body{flex:1 1 280px}
 @media(max-width:480px){.lh-feedback .lh-btnrow .lh-btn{width:100%}.lh-feedback-reminder .lh-btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.lh-star{transition:none}}
+
+
+/* Premium course catalogue: visually distinct from the free catalogue without hiding release status. */
+.lh-premium-section{border-block:1px solid rgba(142,255,61,.16);background:linear-gradient(180deg,rgba(142,255,61,.045),transparent 48%)}
+.lh-premium-intro{max-width:82ch;margin-bottom:24px}
+.lh-premium-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:stretch}
+.lh-premium-card{display:flex;min-width:0;flex-direction:column;gap:13px;padding:clamp(18px,2.4vw,24px);border:1px solid rgba(142,255,61,.22);border-radius:18px;background:linear-gradient(155deg,rgba(142,255,61,.075),#0b110d 38%);box-shadow:0 18px 45px rgba(0,0,0,.16)}
+.lh-premium-card__top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.lh-premium-label{color:#8eff3d;font-size:.68rem;font-weight:900;letter-spacing:.13em}
+.lh-premium-status{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#d8e2d9;font-size:.7rem;font-weight:700;line-height:1.25}
+.lh-premium-status--in-development{border-color:rgba(142,255,61,.38);background:rgba(142,255,61,.09);color:#baff9a}
+.lh-premium-status--planned{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.035);color:#c7d0c9}
+.lh-premium-card__category{margin:2px 0 -8px;color:#9fb09f;font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.lh-premium-card h3{margin:0;color:var(--text);font-family:var(--font-heading);font-size:1.28rem;line-height:1.25}
+.lh-premium-card__summary{margin:0;color:#d2ded4;font-size:.94rem;line-height:1.6}
+.lh-premium-card__detail{display:grid;gap:5px}
+.lh-premium-card__detail h4{margin:0;color:#baff9a;font-size:.78rem;letter-spacing:.045em;text-transform:uppercase}
+.lh-premium-card__detail p,.lh-premium-card__outcome p{margin:0;color:var(--text-muted);font-size:.88rem;line-height:1.6}
+.lh-premium-card__outcome{margin-top:2px;padding:13px;border:1px solid rgba(142,255,61,.18);border-radius:12px;background:rgba(142,255,61,.045)}
+.lh-premium-card__outcome strong{display:block;margin-bottom:5px;color:#baff9a;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.lh-premium-card__price{display:grid;gap:3px;margin-top:auto;padding-top:12px;border-top:1px solid var(--lh-line)}
+.lh-premium-card__price strong{color:#8eff3d;font-family:var(--font-heading);font-size:1.35rem}
+.lh-premium-card__price span{color:var(--text-muted);font-size:.78rem}
+.lh-premium-includes{margin-top:22px;padding:clamp(18px,3vw,26px);border:1px solid var(--lh-line);border-radius:18px;background:rgba(255,255,255,.018)}
+.lh-premium-includes h3{margin:0 0 14px;font-size:1.12rem}
+.lh-premium-includes .lh-outcomes{margin:0}
+.lh-premium-release-note{max-width:82ch;margin:16px 0 0;color:var(--text-muted);font-size:.86rem;line-height:1.65}
+@media(max-width:560px){.lh-premium-card{padding:18px}.lh-premium-card__top{align-items:flex-start}.lh-premium-status{max-width:100%}}

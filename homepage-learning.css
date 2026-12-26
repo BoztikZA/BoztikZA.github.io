@@ -30,3 +30,29 @@
   .homepage .home-learning__course:hover, .homepage .home-learning__course:focus-visible { transform:none; }
   .homepage .home-learning__course:hover i, .homepage .home-learning__course:focus-visible i { transform:none; }
 }
+
+
+/* Premium Learning Hub showcase. Kept separate from the nine free course list. */
+.homepage .home-premium{position:relative;border-block:1px solid rgba(142,255,61,.14);background:linear-gradient(180deg,rgba(142,255,61,.035),transparent 72%)}
+.homepage .home-premium__heading{max-width:850px;margin:0 auto 28px;text-align:center}
+.homepage .home-premium__heading .home-eyebrow{color:var(--platform-green)}
+.homepage .home-premium__heading p:not(.home-eyebrow){max-width:76ch;margin:14px auto 0;color:var(--platform-muted);font-size:.96rem;line-height:1.75}
+.homepage .home-premium__heading p strong{color:#d9f8ca}
+.homepage .home-premium__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.homepage .home-premium__card{display:flex;min-width:0;flex-direction:column;gap:13px;padding:clamp(18px,2.2vw,24px);border:1px solid rgba(142,255,61,.22);border-radius:14px;background:linear-gradient(155deg,rgba(142,255,61,.07),rgba(8,15,10,.96) 45%);box-shadow:0 18px 45px rgba(0,0,0,.16)}
+.homepage .home-premium__top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--platform-green);font-size:.65rem;font-weight:900;letter-spacing:.1em}
+.homepage .home-premium__status{display:inline-flex;padding:6px 9px;border:1px solid rgba(255,255,255,.16);border-radius:999px;color:#c9d4cc;font-size:.66rem;font-weight:700;letter-spacing:0}
+.homepage .home-premium__status--active{border-color:rgba(142,255,61,.38);background:rgba(142,255,61,.08);color:#baff9a}
+.homepage .home-premium__card h3{margin:0;color:#f0f6f1;font-family:var(--font-heading);font-size:1.16rem;line-height:1.3}
+.homepage .home-premium__card>p{margin:0;color:#b8c7bc;font-size:.86rem;line-height:1.65}
+.homepage .home-premium__outcome{display:grid;gap:5px;margin-top:auto;padding:12px;border:1px solid rgba(142,255,61,.16);border-radius:10px;background:rgba(142,255,61,.035)}
+.homepage .home-premium__outcome strong{color:#baff9a;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase}
+.homepage .home-premium__outcome span{color:#c7d4ca;font-size:.8rem;line-height:1.55}
+.homepage .home-premium__price{display:grid;gap:2px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1)}
+.homepage .home-premium__price strong{color:var(--platform-green);font-size:1.22rem;font-weight:900}
+.homepage .home-premium__price span{color:#91a397;font-size:.7rem}
+.homepage .home-premium__foot{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:20px;padding:18px 20px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.018)}
+.homepage .home-premium__foot p{max-width:76ch;margin:0;color:#99a99d;font-size:.78rem;line-height:1.65}
+.homepage .home-premium__foot .hm-btn{flex:0 0 auto;min-height:44px}
+@media(max-width:900px){.homepage .home-premium__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.homepage .home-premium__card:last-child{grid-column:1/-1}}
+@media(max-width:640px){.homepage .home-premium__grid{grid-template-columns:minmax(0,1fr)}.homepage .home-premium__card:last-child{grid-column:auto}.homepage .home-premium__foot{align-items:stretch;flex-direction:column}.homepage .home-premium__foot .hm-btn{width:100%;justify-content:center}}
