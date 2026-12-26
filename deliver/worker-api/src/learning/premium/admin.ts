@@ -10,7 +10,7 @@ import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES, MAX_WORKBOOK_BYTES } from "./content-schema";
 import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
-import { inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "./storage";
+import { inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, restorePublishedWorkbookToR2 } from "./storage";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
 export function premiumActor(admin: string): string {
