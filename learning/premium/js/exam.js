@@ -35,6 +35,7 @@ const S = {
   closed: false,
   submitting: false,
   submitFailed: false,
+  closeSubmitModal: null,
   ui: {},
 };
 
@@ -506,24 +507,32 @@ function stopTimer() {
 }
 
 // ---------------------------------------------------------------- Submit
+function closeSubmitDialog() {
+  const close = S.closeSubmitModal;
+  S.closeSubmitModal = null;
+  close?.();
+}
+
 function confirmSubmit() {
-  if (!S.attempt || S.closed) return;
+  if (!S.attempt || S.closed || S.submitting) return;
+  closeSubmitDialog();
   const ids = S.attempt.questions.map((q) => q.id);
   const unanswered = ids.length - countAnswered(S.answers, ids);
   const first = firstUnanswered(S.answers, ids);
   const flagged = ids.filter((id) => S.flagged.has(id)).length;
   const firstFlagged = ids.findIndex((id) => S.flagged.has(id));
-  modal("Submit your exam?", (box, close) => {
+  S.closeSubmitModal = modal("Submit your exam?", (box, close) => {
+    const dismiss = () => { close(); S.closeSubmitModal = null; };
     const actions = [
-      h("button", { class: "lh-btn lh-btn--quiet", type: "button", text: "Keep working", onclick: close }),
+      h("button", { class: "lh-btn lh-btn--quiet", type: "button", text: "Keep working", onclick: dismiss }),
     ];
     if (first >= 0) {
-      actions.push(h("button", { class: "lh-btn", type: "button", text: "Go to first unanswered", onclick: () => { close(); goTo(first); } }));
+      actions.push(h("button", { class: "lh-btn", type: "button", text: "Go to first unanswered", onclick: () => { dismiss(); goTo(first); } }));
     }
     if (firstFlagged >= 0) {
-      actions.push(h("button", { class: "lh-btn", type: "button", text: "Review first flagged question", onclick: () => { close(); goTo(firstFlagged); } }));
+      actions.push(h("button", { class: "lh-btn", type: "button", text: "Review first flagged question", onclick: () => { dismiss(); goTo(firstFlagged); } }));
     }
-    actions.push(h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Submit now", onclick: () => { close(); submitAttempt(); } }));
+    actions.push(h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Submit now", onclick: () => { dismiss(); submitAttempt(); } }));
     box.append(
       h("h2", { text: "Submit your exam?" }),
       h("p", { class: "lh-muted", text: unanswered
@@ -537,6 +546,7 @@ function confirmSubmit() {
 
 async function submitAttempt({ auto = false } = {}) {
   if (S.submitting || S.closed || !S.attempt) return;
+  closeSubmitDialog();
   if (S.draftConflict) {
     showNotice("Resolve the draft conflict above before submitting. Your answers have not been overwritten.");
     return;
@@ -588,9 +598,13 @@ function setSubmitBusy(busy) {
     btn.disabled = busy;
     btn.textContent = busy ? "Submitting…" : "Review and submit";
   }
-  S.ui.card?.querySelectorAll("input").forEach((input) => {
-    input.disabled = busy || !!S.draftConflict;
-  });
+  if (S.ui.card) {
+    S.ui.card.setAttribute("aria-busy", busy ? "true" : "false");
+    S.ui.card.querySelectorAll("input, button").forEach((control) => {
+      control.disabled = busy || (control.matches("input") && !!S.draftConflict);
+    });
+  }
+  S.ui.navGrid?.querySelectorAll("button").forEach((control) => { control.disabled = busy; });
 }
 
 function showNotice(text) {
@@ -610,7 +624,7 @@ window.addEventListener("bzl:session-lost", () => {
   if (!S.closed) { stopTimer(); S.closed = true; message("Open your private link", "Use your private link or recovery code on this device to continue.", []); }
 });
 window.addEventListener("beforeunload", (e) => {
-  if (S.attempt && !S.closed && S.dirty) { e.preventDefault(); e.returnValue = ""; }
+  if (S.attempt && !S.closed && (S.dirty || S.submitting)) { e.preventDefault(); e.returnValue = ""; }
 });
 
 // ---------------------------------------------------------------- Results
