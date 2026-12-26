@@ -287,6 +287,13 @@ await test("Supabase Premium workbook inventory is bounded, audited, read-only a
     throw new Error("unexpected Supabase storage request");
   };
 
+  assert.equal((await call("POST", "/api/admin/learning/premium/content/supabase-orphans", {
+    token: null, body: { graceDays: 7, limit: 10, reason: "Unauthenticated inventory attempt" },
+  })).status, 401, "Supabase inventory requires an admin session");
+  assert.equal((await admin("POST", "premium/content/supabase-orphans", {
+    graceDays: 7, limit: 10,
+  })).status, 400, "inventory requires a written audit reason");
+
   const result = await inventorySupabaseWorkbookOrphans(env, 7, 10, storageFetch);
   assert.equal(result.complete, true);
   assert.equal(result.deletionPerformed, false);
