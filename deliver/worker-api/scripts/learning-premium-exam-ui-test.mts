@@ -185,6 +185,15 @@ await test("question navigation moves focus and announces the new question statu
   await page.locator(".ex-qbtn").first().click();
   await page.waitForFunction(() => document.activeElement?.id === "ex-q-title");
   assert.equal(await page.locator("#ex-announce").textContent(), "Question 1 of 6. Not answered.");
+  const flag = page.locator(".ex-card-actions button");
+  await flag.click();
+  await page.waitForFunction(() => document.activeElement?.textContent === "Flagged for review");
+  assert.equal(await flag.getAttribute("aria-pressed"), "true", "flag state is exposed as pressed");
+  assert.equal(await page.locator("#ex-announce").textContent(), "Question 1 flagged for review.");
+  await flag.click();
+  await page.waitForFunction(() => document.activeElement?.textContent === "Flag for review");
+  assert.equal(await flag.getAttribute("aria-pressed"), "false", "unflagged state is exposed");
+  assert.equal(await page.locator("#ex-announce").textContent(), "Question 1 removed from review flags.");
   await page.close();
 });
 
