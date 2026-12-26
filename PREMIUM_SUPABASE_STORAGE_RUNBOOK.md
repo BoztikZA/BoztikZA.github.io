@@ -12,6 +12,22 @@ This runbook describes the application-level controls for the dedicated private 
 - The Worker changes the D1 provider pointer only after a separate authenticated Supabase read-back passes exact byte-count and SHA-256 checks.
 - A failed upload or read-back leaves R2 active. There is no automatic fallback and no automatic object deletion.
 
+## Read-only readiness preflight
+
+Before attempting a workbook migration, an authenticated Command Centre admin can call:
+
+`GET /api/admin/learning/premium/storage-readiness`
+
+This performs only an authenticated GET of the dedicated bucket configuration. It does not create a bucket, list or download workbook objects, upload files, change D1, or write secrets. The response reports one bounded status:
+
+- `not_configured` — one or both Worker secrets are absent.
+- `invalid_configuration` — the project URL or required configuration is invalid.
+- `bucket_unavailable` — the bucket is missing or Supabase could not be reached/authenticated.
+- `bucket_invalid` — the bucket exists but does not meet the private/10 MiB/PDF-only contract.
+- `ready` — the exact bucket configuration passed validation.
+
+The response never includes the project URL, service-role credential, or raw upstream response. A `ready` result is a point-in-time configuration check, not authorization to migrate a workbook; migration still requires a separate reviewed release and an audited per-course action.
+
 ## Production prerequisites
 
 Before enabling migration in production:
