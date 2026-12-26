@@ -816,6 +816,12 @@ await test("admin migration endpoint requires the admin session and records a re
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input, init) => {
     const url = String(input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
     const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
     if (init?.method === "POST") {
       objects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
