@@ -15,13 +15,15 @@ const now = Math.floor(Date.now() / 1000);
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, ...new TextEncoder().encode("1.7 fixture workbook body")]);
 
 class FakeR2 {
-  objects = new Map<string, { bytes: Uint8Array; contentType?: string }>();
+  objects = new Map<string, { bytes: Uint8Array; contentType?: string; customMetadata?: Record<string, string> }>();
   getCalls = 0;
-  async put(key: string, value: Uint8Array, opts?: { httpMetadata?: { contentType?: string } }) { this.objects.set(key, { bytes: value, contentType: opts?.httpMetadata?.contentType }); }
+  async put(key: string, value: Uint8Array, opts?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> }) {
+    this.objects.set(key, { bytes: value, contentType: opts?.httpMetadata?.contentType, customMetadata: opts?.customMetadata });
+  }
   async get(key: string) {
     this.getCalls++;
     const o = this.objects.get(key); if (!o) return null;
-    return { size: o.bytes.byteLength, body: new Response(o.bytes).body, text: async () => new TextDecoder().decode(o.bytes), arrayBuffer: async () => o.bytes.slice().buffer };
+    return { size: o.bytes.byteLength, customMetadata: o.customMetadata, body: new Response(o.bytes).body, text: async () => new TextDecoder().decode(o.bytes), arrayBuffer: async () => o.bytes.slice().buffer };
   }
   async delete(key: string) { this.objects.delete(key); }
   async head(key: string) { const o = this.objects.get(key); return o ? { size: o.bytes.byteLength } : null; }
@@ -255,6 +257,21 @@ await test("workbook delivery refuses an R2 object whose size differs from publi
   assert.ok(r.status >= 500);
   assert.equal(r.data?.code, "workbook_updating");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 0, "invalid object is not logged as a delivered download");
+});
+
+await test("workbook delivery refuses same-size object tampering when the R2 checksum metadata no longer matches", async () => {
+  await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
+  const l = await signup("Same-size changed workbook");
+  await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for same-size workbook tampering" });
+  const changed = PDF.slice();
+  changed[changed.length - 1] = changed[changed.length - 1]! ^ 1;
+  const stored = bucket.objects.get(premiumKey("workbook", COURSE))!;
+  stored.bytes = changed;
+  stored.customMetadata = { ...stored.customMetadata, sha256: "0".repeat(64) };
+  const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
+  assert.ok(r.status >= 500);
+  assert.equal(r.data?.code, "workbook_updating");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 0, "tampered workbook is not logged as delivered");
 });
 
 await test("exam JSON refuses content that no longer matches its published SHA-256 digest", async () => {
