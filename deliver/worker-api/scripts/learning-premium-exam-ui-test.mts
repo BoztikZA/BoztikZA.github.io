@@ -839,11 +839,14 @@ await test("timer warnings announce only when a running attempt crosses the thre
   assert.equal((await page.textContent("#ex-announce"))?.trim(), "", "loading below a threshold does not trigger a stale warning");
 
   // Reload just above one minute, then let the live timer cross 60 seconds.
-  db.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(now() + 62, attempt);
+  // Leave enough headroom for the browser navigation and app bootstrap; the
+  // previous 62-second window could expire past the threshold before the timer
+  // started on slower CI runners, making this a timing-dependent test.
+  db.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(now() + 90, attempt);
   await page.goto(examUrl(attempt));
   await page.waitForSelector("#ex-timer");
   assert.equal((await page.textContent("#ex-announce"))?.trim(), "");
-  await page.waitForFunction(() => document.querySelector("#ex-announce")?.textContent === "One minute remaining.", null, { timeout: 4000 });
+  await page.waitForFunction(() => document.querySelector("#ex-announce")?.textContent === "One minute remaining.", null, { timeout: 40000 });
   assert.notEqual((await page.textContent("#ex-announce"))?.trim(), "Ten minutes remaining.");
   await page.close();
 });
