@@ -387,6 +387,28 @@ function init() {
       h("div", { class: "lm-toolbar" }, h("button", { class: "dash-btn dash-btn-primary", type: "submit", text: "Apply" })),
       accessMsg);
 
+    // Supabase storage operations are explicit, reasoned and audited. Inventory is read-only.
+    const inventoryReason = h("textarea", { rows: "2", minlength: "10", maxlength: "300", placeholder: "Reason for this inventory review (10–300 characters)", "aria-label": "Supabase inventory audit reason" });
+    const inventoryOutput = h("div", { "aria-live": "polite" });
+    const inventoryButton = h("button", { type: "button", class: "dash-btn", text: "Run read-only inventory", onclick: async () => {
+      const reasonText = inventoryReason.value.trim();
+      if (reasonText.length < 10 || reasonText.length > 300) { inventoryOutput.replaceChildren(h("p", { class: "lm-error", text: "Enter an audit reason between 10 and 300 characters." })); return; }
+      if (!confirm("List aged, unreferenced Premium workbook objects in the private Supabase bucket? This does not delete or change any files.")) return;
+      inventoryButton.disabled = true;
+      inventoryOutput.replaceChildren(h("p", { class: "cc-muted", text: "Scanning Supabase… no objects will be changed." }));
+      try {
+        const d = await api("premium/content/supabase-orphans", { method: "POST", body: JSON.stringify({ graceDays: 7, limit: 50, reason: reasonText }) });
+        const inv = d.inventory;
+        const rows = (inv.candidates || []).map((x) => h("tr", {}, h("td", { text: x.key }), h("td", { text: x.sizeBytes == null ? "Unknown" : bytes(x.sizeBytes) }), h("td", { text: x.ageDays == null ? "Unknown" : `${x.ageDays} days` })));
+        inventoryOutput.replaceChildren(
+          h("p", { class: "cc-muted", text: `Completed read-only scan: ${inv.scannedObjects} objects across ${inv.pages} pages. ${inv.candidateCount} aged unreferenced candidate(s); ${inv.unknownAgeCount} unknown-age object(s); ${inv.unknownSizeCount} unknown-size object(s). No files were deleted.` }),
+          table(["Object key", "Size", "Age"], rows),
+          h("p", { class: "lm-note", text: "Candidates are review-only. This screen provides no delete action; verify every object and current publication pointer independently before any future cleanup." })
+        );
+      } catch (e) { inventoryOutput.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message })); }
+      finally { inventoryButton.disabled = false; }
+    } });
+
     // Content: publish validated course JSON, exam bank and workbook PDF. The server validates and rejects with reasons.
     const contentCards = contentRows.map(({ slug, published, error }) => {
       const title = PREMIUM_COURSES.find(([s]) => s === slug)?.[1] || slug;
@@ -410,13 +432,58 @@ function init() {
           if (x.details?.length) msg.append(h("ul", {}, x.details.slice(0, 20).map((d) => h("li", { text: d }))));
         }
       } });
+      const workbook = have.workbook;
+      const storageReason = h("textarea", { rows: "2", minlength: "10", maxlength: "300", placeholder: "Reason for storage change (10–300 characters)", "aria-label": `Storage change reason for ${title}` });
+      const storageMsg = h("p", { role: "status", "aria-live": "polite" });
+      const storageActions = [];
+      if (workbook) {
+        const provider = workbook.provider || "r2";
+        storageActions.push(h("p", { class: "cc-muted", text: `Workbook storage: ${provider.toUpperCase()}. ${provider === "supabase" ? "The retained R2 copy is available for audited rollback." : "The published workbook is still served from R2."}` }));
+        if (provider === "r2") {
+          const migrateButton = h("button", { type: "button", class: "dash-btn", text: "Verify and migrate workbook to Supabase", onclick: async () => {
+            const reasonText = storageReason.value.trim();
+            if (reasonText.length < 10 || reasonText.length > 300) { storageMsg.className = "lm-error"; storageMsg.textContent = "Enter an audit reason between 10 and 300 characters."; return; }
+            if (!confirm(`Copy and verify the published workbook for ${title} in the private Supabase bucket, then switch its active pointer? The R2 copy will be retained.`)) return;
+            migrateButton.disabled = true;
+            storageMsg.className = ""; storageMsg.textContent = "Uploading and verifying a separate read-back…";
+            try {
+              const d = await api(`premium/content/${slug}/migrate-workbook`, { method: "POST", body: JSON.stringify({ reason: reasonText }) });
+              storageMsg.textContent = `Migration verified. Active provider: ${d.migration.provider}. R2 rollback copy retained. Refreshing status…`;
+              await premiumView();
+            } catch (e) { storageMsg.className = "lm-error"; storageMsg.textContent = e.message; migrateButton.disabled = false; }
+          } });
+          storageActions.push(migrateButton);
+        } else if (provider === "supabase") {
+          const restoreButton = h("button", { type: "button", class: "dash-btn", text: "Restore active workbook to R2", onclick: async () => {
+            const reasonText = storageReason.value.trim();
+            if (reasonText.length < 10 || reasonText.length > 300) { storageMsg.className = "lm-error"; storageMsg.textContent = "Enter an audit reason between 10 and 300 characters."; return; }
+            if (!confirm(`Verify the retained R2 workbook and switch ${title} back to R2? The Supabase copy will be retained.`)) return;
+            restoreButton.disabled = true;
+            storageMsg.className = ""; storageMsg.textContent = "Verifying the retained R2 copy…";
+            try {
+              const d = await api(`premium/content/${slug}/restore-r2`, { method: "POST", body: JSON.stringify({ reason: reasonText }) });
+              storageMsg.textContent = `Rollback verified. Active provider: ${d.rollback.provider}. Supabase copy retained. Refreshing status…`;
+              await premiumView();
+            } catch (e) { storageMsg.className = "lm-error"; storageMsg.textContent = e.message; restoreButton.disabled = false; }
+          } });
+          storageActions.push(restoreButton);
+        }
+        storageActions.push(storageReason, storageMsg);
+      }
       return card(title, h("p", { class: error ? "lm-error" : "cc-muted", text: error ? "Could not read publication status." : kinds }),
-        h("div", { class: "lm-toolbar" }, kindSel, file, send), msg);
+        h("div", { class: "lm-toolbar" }, kindSel, file, send), msg, ...storageActions);
     });
+
+    const storageInventoryCard = card("Supabase workbook storage",
+      h("p", { class: "cc-muted", text: "Inspect the dedicated private bucket, migrate a published workbook only after verified read-back, or restore the active pointer to its retained R2 copy. Every operation requires an audit reason. Inventory is read-only." }),
+      inventoryReason,
+      h("div", { class: "lm-toolbar" }, inventoryButton),
+      inventoryOutput);
 
     body.replaceChildren(
       card("Premium overview", cfgNote, kpis, h("p", { class: "cc-muted", text: r.note })),
       incCard,
+      storageInventoryCard,
       card("Purchases", search, out, detail),
       card("Access (grant, revoke, restore)", h("p", { class: "cc-muted", text: "Grant gives access to a learner who has none. Revoke removes access an admin granted or a purchase gave. Restore undoes only an admin revoke. Refund-based removals are decided by PayPal, not by hand." }), accessForm),
       ...contentCards,
