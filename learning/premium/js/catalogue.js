@@ -121,7 +121,7 @@ function purchaseHistory(purchases = []) {
       const partial = p.status === "partially_refunded";
       const status = partial
         ? (p.access === "active" ? "Partially refunded · access active" : "Partially refunded · access on hold")
-        : paid ? "Paid · access active" : String(p.status || "Payment status unavailable").replaceAll("_", " ");
+        : paid ? "Paid · access active" : String(p.status || "Payment status unavailable").replace(/_/g, " ");
       const amount = new Intl.NumberFormat(undefined, { style: "currency", currency: p.currency || "USD" }).format((p.amountCents || 0) / 100);
       const refund = partial
         ? p.refundAmountKnown
