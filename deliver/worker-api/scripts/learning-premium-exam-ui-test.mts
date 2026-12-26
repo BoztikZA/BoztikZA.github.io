@@ -668,6 +668,36 @@ await test("a network drop keeps answers on screen, shows a warning, and saves o
   await page.close();
 });
 
+await test("blocked browser storage gives an honest offline warning and recovers when the server returns", async () => {
+  const l = await learner("Storage blocked");
+  const page = await newPage(browser, { ...l, name: "Storage blocked" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+
+  // Simulate browser privacy settings or a storage quota failure for exam drafts.
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (String(key).startsWith("bzl.exam.draft.")) throw new DOMException("Storage unavailable", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+  });
+  await page.route(/\/exam\/attempts\/[^/]+\/answers$/, (r: any) => r.abort());
+  const answer = await answerCurrent(page);
+  await page.waitForFunction(() => document.querySelector("#ex-save")?.textContent?.includes("Browser storage is unavailable"), null, { timeout: 8000 });
+  const warning = await page.textContent("#ex-save") || "";
+  assert.match(warning, /keep this tab open/i);
+  assert.doesNotMatch(warning, /kept on this device/i, "the UI must not claim a local recovery copy exists");
+  assert.equal(await page.textContent("#ex-progress"), "1 of 6 answered", "the answer remains visible in the open tab");
+
+  await page.unroute(/\/exam\/attempts\/[^/]+\/answers$/);
+  await waitSaved(page);
+  assert.deepEqual(dbAnswers(attempt), { [answer.id]: answer.chosen }, "the server receives the answer after connectivity returns");
+  await page.close();
+});
+
 await test("a failed attempt gives diagnostic module feedback without implying per-module pass thresholds or revealing locked answers", async () => {
   const l = await learner("Diagnostic module feedback");
   const page = await newPage(browser, { ...l, name: "Diagnostic module feedback" });
