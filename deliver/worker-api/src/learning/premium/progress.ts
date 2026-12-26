@@ -5,7 +5,8 @@ import { nowSec } from "../core";
 import { loadCourse } from "./content";
 
 type Lesson = { id: string; minutes: number; blocks: Array<Record<string, any>> };
-type Course = { modules: Array<{ lessons: Lesson[] }> };
+export type PremiumCourse = { modules: Array<{ lessons: Lesson[] }> };
+type Course = PremiumCourse;
 
 function lessonsOf(course: Course): Lesson[] {
   return (course.modules ?? []).flatMap((m) => m.lessons ?? []);
