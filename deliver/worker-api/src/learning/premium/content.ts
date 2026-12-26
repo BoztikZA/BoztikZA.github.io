@@ -42,18 +42,28 @@ export async function publishedRow(env: Env, slug: string, kind: ContentKind): P
   return env.DB.prepare("SELECT * FROM learning_premium_content WHERE course_slug = ? AND kind = ?").bind(slug, kind).first<PublishedRow>();
 }
 
-export async function hasPublishedCourse(env: Env, slug: string): Promise<boolean> {
-  return Boolean(await publishedRow(env, slug, "course"));
+/**
+ * A course is saleable only when all three learner deliverables are published:
+ * the lesson content, its exam bank, and its PDF workbook. Publishing only the
+ * lesson JSON must never expose a checkout that cannot fulfil the purchase.
+ */
+export async function hasCompletePublishedCourse(env: Env, slug: string): Promise<boolean> {
+  const rows = await env.DB.prepare(
+    "SELECT kind FROM learning_premium_content WHERE course_slug = ? AND kind IN ('course', 'exam', 'workbook')",
+  ).bind(slug).all<{ kind: ContentKind }>();
+  const kinds = new Set((rows.results ?? []).map((row) => row.kind));
+  return kinds.has("course") && kinds.has("exam") && kinds.has("workbook");
 }
 
-/** Read the published-course catalogue in one bounded query instead of one D1 read per course. */
+/** Read the complete, saleable-course catalogue in one bounded query instead of one D1 read per course. */
 export async function publishedCourseSlugs(env: Env): Promise<Set<string>> {
   const slugs = PREMIUM_COURSES.map((course) => course.slug);
   if (!slugs.length) return new Set();
   const placeholders = slugs.map(() => "?").join(", ");
   const rows = await env.DB.prepare(
     `SELECT course_slug FROM learning_premium_content
-      WHERE kind = 'course' AND course_slug IN (${placeholders})`,
+      WHERE kind IN ('course', 'exam', 'workbook') AND course_slug IN (${placeholders})
+      GROUP BY course_slug HAVING COUNT(DISTINCT kind) = 3`,
   ).bind(...slugs).all<{ course_slug: string }>();
   return new Set((rows.results ?? []).map((row) => row.course_slug));
 }
