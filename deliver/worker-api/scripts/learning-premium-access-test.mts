@@ -813,12 +813,13 @@ await test("admin migration endpoint requires the admin session and records a re
   env.SUPABASE_URL = "https://boztik-test.supabase.co";
   env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
   const objects = new Map<string, Uint8Array>();
+  let publicBucket = false;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input, init) => {
     const url = String(input);
     if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
       return new Response(JSON.stringify({
-        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        id: "premium-workbooks", name: "premium-workbooks", public: publicBucket,
         file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
       }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
@@ -835,6 +836,12 @@ await test("admin migration endpoint requires the admin session and records a re
     assert.equal(denied.status, 401, "migration is protected by the existing admin session");
     const missingReason = await admin("POST", `premium/content/${COURSE}/migrate-workbook`, { reason: "short" });
     assert.equal(missingReason.status, 400, "migration requires a meaningful audit reason");
+    publicBucket = true;
+    const rejected = await admin("POST", `premium/content/${COURSE}/migrate-workbook`, { reason: "Test rejected public bucket configuration" });
+    assert.equal(rejected.status, 503, "unsafe bucket settings block migration");
+    assert.ok(auditRows().some((r) => r.action === "premium_workbook_migration_failed"),
+      "failed migration attempts create an operational audit event");
+    publicBucket = false;
     const result = await admin("POST", `premium/content/${COURSE}/migrate-workbook`, { reason: "Move verified workbook to private Supabase storage" });
     assert.equal(result.status, 200, JSON.stringify(result.data));
     assert.equal(result.data.migration.provider, "supabase");
