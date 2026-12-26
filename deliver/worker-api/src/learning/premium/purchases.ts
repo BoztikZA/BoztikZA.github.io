@@ -164,6 +164,13 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
   if (state.customId !== p.reference) {
     if (p.status !== "review") await audit(env, actor, "purchase_reference_mismatch", p.reference, {});
     await set("UPDATE learning_purchases SET status = 'review', note = 'reference_mismatch', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status NOT IN ('refunded')", now, p.id);
+    // The server-stored PayPal order ID still identifies this purchase. If PayPal confirms
+    // its capture was reversed, remove its access even when the returned custom_id is wrong.
+    if (state.captureStatus === "REVERSED" && p.status !== "refunded") {
+      await set("UPDATE learning_purchases SET note = 'payment_reversed_amount_mismatch', reversed_cents = 0, reversed_at = COALESCE(reversed_at, ?1), activation_status = 'revoked', updated_at = ?1 WHERE id = ?2 AND status <> 'refunded'", now, p.id);
+      await revokeForPurchase(env, p, actor, "PayPal payment reversal with reference mismatch", "reversal");
+      await audit(env, actor, "purchase_reversed_reference_mismatch", p.reference, { captureCents: state.captureCents, currency: state.currency });
+    }
     return (await getPurchase(env, p.id))!;
   }
 
@@ -346,7 +353,6 @@ export function publicPurchase(p: PurchaseRow, hasAccess: boolean): PublicPurcha
   let access: PublicPurchase["access"] = "pending";
   if (hasAccess) { access = "active"; message = "Payment confirmed. Your access is active."; }
   else if (p.status === "failed") { access = "failed"; message = "This payment did not go through. Nothing was charged. You can try again."; }
-  else if (p.status === "review") { access = "none"; message = "This payment needs a manual check. Keep your payment reference and contact us."; }
   else if (p.note === "payment_reversed") { access = "none"; message = "PayPal reversed this payment and course access was removed. Your earned certificate remains available; contact support if you believe this is incorrect."; }
   else if (p.note === "payment_reversed_amount_mismatch" || p.status === "review") { access = "none"; message = "This payment needs a manual check. Keep your payment reference and contact us."; }
   else if (p.status === "refunded") { access = "none"; message = "This payment was refunded and access was removed."; }
