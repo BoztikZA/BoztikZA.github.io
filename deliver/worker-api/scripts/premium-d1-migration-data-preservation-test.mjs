@@ -96,6 +96,13 @@ try {
     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL)
   `).run("attempt-new", "learner-fixture", "advanced-cybersecurity",
     "exam-digest-fixture", 70, '["q3","q4"]', 1700000500);
+  db.prepare(`
+    INSERT INTO learning_premium_exam_attempts
+      (id, learner_id, course_slug, exam_sha256, pass_mark, question_ids,
+       started_at, submitted_at, score_percent, passed)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run("attempt-completed", "learner-fixture", "advanced-cybersecurity",
+    "exam-digest-fixture", 70, '["q5"]', 1699999900, 1700000000, 80, 1);
 
   db.prepare(`
     INSERT INTO learning_premium_lesson_visits
@@ -126,6 +133,12 @@ try {
   assert.equal(oldAttempt.passed, null);
   assert.equal(newAttempt.submitted_at, null, "newest attempt must remain open");
   assert.equal(newAttempt.question_ids, '["q3","q4"]');
+  assert.deepEqual(
+    row("SELECT submitted_at, score_percent, passed FROM learning_premium_exam_attempts WHERE id = ?",
+      "attempt-completed"),
+    { submitted_at: 1700000000, score_percent: 80, passed: 1 },
+    "integrity migration must not modify already-submitted attempts"
+  );
   assert.throws(() => db.prepare(`
     INSERT INTO learning_premium_exam_attempts
       (id, learner_id, course_slug, exam_sha256, pass_mark, question_ids, started_at)
@@ -202,6 +215,13 @@ try {
     VALUES ('entitlement-reversal', 'learner-fixture', 'another-course',
       'manual', 'revoked', 'reversal', 1700000900, 1700001000)
   `).run();
+  assert.throws(() => db.prepare(`
+    INSERT INTO learning_entitlements
+      (id, learner_id, course_slug, source, status, granted_at, updated_at)
+    VALUES ('entitlement-duplicate', 'learner-fixture', 'advanced-cybersecurity',
+      'manual', 'active', 1700000900, 1700001000)
+  `).run(), /UNIQUE constraint failed/,
+    "entitlement rebuild must retain one-entitlement-per-learner/course uniqueness");
 
   // The entitlement rebuild must retain both lookup indexes and enforce the expanded enum safely.
   assert.deepEqual(indexColumns("learning_entitlements", "idx_learning_entitlements_course"),
@@ -243,6 +263,37 @@ try {
       'content-digest-fixture', 1024, 1, 1700001100, 'admin-fixture')
   `).run();
   apply("0053_learning_premium_storage_provider.sql");
+
+  // Validate the remaining migration-created uniqueness, lookup indexes and CHECK constraints.
+  assert.deepEqual(indexColumns("learning_certificates", "idx_learning_cert_source_learner"),
+    { unique: false, partial: false, columns: ["certificate_source", "learner_id", "issued_at"] });
+  assert.throws(() => db.prepare(`
+    INSERT INTO learning_certificates
+      (id, learner_id, issued_at, certificate_source)
+    VALUES ('bad-certificate-source', 'learner-fixture', 1700001200, 'unknown')
+  `).run(), /CHECK constraint failed/, "certificate source must remain constrained to supported values");
+
+  assert.deepEqual(primaryKeyColumns("learning_premium_exam_review_unlocks"),
+    ["learner_id", "course_slug", "exam_sha256"]);
+  assert.deepEqual(indexColumns("learning_premium_exam_review_unlocks", "idx_learning_premium_exam_review_unlocks_course"),
+    { unique: false, partial: false, columns: ["course_slug", "exam_sha256"] });
+  db.prepare(`
+    INSERT INTO learning_premium_exam_review_unlocks
+      (learner_id, course_slug, exam_sha256, unlocked_at)
+    VALUES ('learner-fixture', 'advanced-cybersecurity', 'exam-v1', 1700001300)
+  `).run();
+  assert.throws(() => db.prepare(`
+    INSERT INTO learning_premium_exam_review_unlocks
+      (learner_id, course_slug, exam_sha256, unlocked_at)
+    VALUES ('learner-fixture', 'advanced-cybersecurity', 'exam-v1', 1700001301)
+  `).run(), /UNIQUE constraint failed/, "review unlock must be unique per learner/course/exam digest");
+
+  assert.deepEqual(indexColumns("learning_premium_content", "idx_learning_premium_content_provider"),
+    { unique: false, partial: false, columns: ["storage_provider", "kind"] });
+  assert.throws(() => db.prepare(`
+    UPDATE learning_premium_content SET storage_provider = 'unknown'
+    WHERE course_slug = 'advanced-cybersecurity' AND kind = 'course'
+  `).run(), /CHECK constraint failed/, "content storage provider must reject unknown backends");
 
   assert.equal(row("SELECT option_orders_json FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new").option_orders_json, "{}");
   assert.equal(row("SELECT draft_version FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new").draft_version, 0);
