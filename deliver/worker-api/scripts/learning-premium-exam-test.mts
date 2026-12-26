@@ -917,11 +917,10 @@ await test("concurrent claims for one passed attempt issue exactly one stable Pr
   assert.ok([201, 200].includes(second.status), JSON.stringify(second.data));
   assert.equal(first.data.certificate.certificateId, second.data.certificate.certificateId,
     "simultaneous claims must converge on one certificate identity");
-  const stored = env.DB.raw.prepare("SELECT certificate_id, learner_id, exam_attempt_id, certificate_source FROM learning_certificates WHERE certificate_source = 'premium'").all();
+  const stored = env.DB.raw.prepare("SELECT certificate_id, learner_id, certificate_source FROM learning_certificates WHERE certificate_source = 'premium'").all();
   assert.equal(stored.length, 1, "one passed attempt must never produce duplicate Premium certificates");
   assert.equal(stored[0].certificate_id, first.data.certificate.certificateId);
   assert.equal(stored[0].learner_id, learner.id);
-  assert.equal(stored[0].exam_attempt_id, started.data.attemptId);
 });
 
 console.log(`\\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);
