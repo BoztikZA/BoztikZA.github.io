@@ -725,6 +725,12 @@ await test("Supabase workbook migration verifies a fresh read-back before switch
   assert.equal(rollback.alreadyOnR2, false);
   assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider, "r2");
   assert.ok(objects.has(row.r2_key), "rollback leaves the Supabase copy intact");
+  await migratePublishedWorkbookToSupabase(env, (await publishedRow(env, COURSE, "workbook"))!, fakeFetch);
+  const replacement = await PDFDocument.create();
+  replacement.addPage([595.28, 841.89]).drawText("Republished workbook fixture");
+  await putPremiumObject(env, COURSE, "workbook", await replacement.save(), "application/pdf", "admin:test");
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider, "r2",
+    "publishing a new master resets its provider to R2 until the new version is migrated and verified");
 });
 
 await test("Supabase read-back corruption fails closed and leaves R2 as the active provider", async () => {
