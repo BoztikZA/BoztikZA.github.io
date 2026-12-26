@@ -267,7 +267,12 @@ function goTo(index, { focus = true } = {}) {
   S.index = Math.max(0, Math.min(n - 1, index));
   renderQuestion();
   renderNav();
-  if (focus) S.ui.card.querySelector("legend, h2")?.focus?.();
+  if (focus) {
+    S.ui.card.querySelector("legend, h2")?.focus?.();
+    const q = S.attempt.questions[S.index];
+    const answered = (S.answers[q.id] || []).length > 0;
+    S.ui.announce.textContent = `Question ${S.index + 1} of ${n}. ${answered ? "Answered." : "Not answered."}`;
+  }
 }
 
 function renderQuestion() {
