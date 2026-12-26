@@ -342,10 +342,11 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
   if (pastGrace(attempt, now)) {
     const graded = gradeAttempt(ids, byId, parseDraft(attempt));
     const passed = graded.scorePercent >= attempt.pass_mark;
-    if (!(await markAttempt(env, attemptId, parseDraft(attempt), graded.scorePercent, passed, now))) {
+    const expiredAt = expiryOf(attempt);
+    if (!(await markAttempt(env, attemptId, parseDraft(attempt), graded.scorePercent, passed, expiredAt))) {
       throw new HttpError(409, "already_submitted", "This attempt has already been marked.");
     }
-    return resultView({ ...attempt, submitted_at: now, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, true);
+    return resultView({ ...attempt, submitted_at: expiredAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, true);
   }
   return openView(attempt, questions, now);
 }
@@ -396,8 +397,9 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   const answers = late || body.answers === undefined ? parseDraft(attempt) : validateAnswers(body.answers, allowed, byId);
   const graded = gradeAttempt(ids, byId, answers);
   const passed = graded.scorePercent >= attempt.pass_mark;
-  if (!(await markAttempt(env, attemptId, answers, graded.scorePercent, passed, now))) {
+  const submittedAt = late ? expiryOf(attempt) : now;
+  if (!(await markAttempt(env, attemptId, answers, graded.scorePercent, passed, submittedAt))) {
     throw new HttpError(409, "already_submitted", "This attempt has already been marked. Start a new attempt to sit the exam again.");
   }
-  return resultView({ ...attempt, submitted_at: now, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, late);
+  return resultView({ ...attempt, submitted_at: submittedAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, late);
 }
