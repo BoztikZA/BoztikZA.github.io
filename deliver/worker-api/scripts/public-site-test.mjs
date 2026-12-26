@@ -727,7 +727,7 @@ test("Learning Hub presents Premium and Free courses as separate, accurately lab
   assert.match(premium, /No bundle checkout is available before then/);
   const catalogue = read("deliver/worker-api/src/learning/premium/catalogue.ts");
   assert.match(catalogue, /PREMIUM_LAUNCH_BUNDLE_PRICE_CENTS = 1200/);
-  const bundleSlugs = catalogue.match(/PREMIUM_LAUNCH_BUNDLE_COURSE_SLUGS = \[([\\s\\S]*?)\] as const/)?.[1] || "";
+  const bundleSlugs = catalogue.match(/PREMIUM_LAUNCH_BUNDLE_COURSE_SLUGS = \[([\s\S]*?)\] as const/)?.[1] || "";
   assert.deepEqual([...bundleSlugs.matchAll(/"([^"]+)"/g)].map((match) => match[1]), [
     "advanced-cybersecurity-ethical-hacking",
     "professional-digital-marketing-seo-social-media",
