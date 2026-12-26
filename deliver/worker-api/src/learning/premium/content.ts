@@ -55,7 +55,7 @@ export async function putPremiumObject(env: Env, slug: string, kind: ContentKind
   const key = premiumKey(kind, slug);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const sha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  await env.BUCKET.put(key, bytes, { httpMetadata: { contentType }, customMetadata: { sha256, sizeBytes: String(bytes.byteLength) } });
+  await env.BUCKET.put(key, bytes, { httpMetadata: { contentType }, customMetadata: { sha256, sizeBytes: String(bytes.byteLength) }, sha256: digest });
   const prior = await publishedRow(env, slug, kind);
   const version = (prior?.version ?? 0) + 1;
   const now = nowSec();
