@@ -91,7 +91,7 @@ function loadMigrations() {
   // 0033), so prefix uniqueness is not a valid invariant. Require deterministic filename
   // ordering and unique complete filenames instead.
   if (new Set(names).size !== names.length) fail("duplicate migration filename detected");
-  const orderedNames = [...names].sort((left, right) => left.localeCompare(right));
+  const orderedNames = [...names].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
   if (JSON.stringify(names) !== JSON.stringify(orderedNames)) fail("migration filenames are not in deterministic D1 lexical order");
   return names.map((name) => {
     const path = join(MIGRATIONS_DIR, name);
