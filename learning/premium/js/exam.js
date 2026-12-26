@@ -227,7 +227,7 @@ function renderExam() {
   const qs = S.attempt.questions;
   const timer = h("span", { class: "ex-timer", id: "ex-timer", role: "timer", "aria-label": "Time remaining", text: "--:--" });
   const saveStatus = h("span", { class: "ex-save", "aria-live": "polite", id: "ex-save", text: "All answers saved" });
-  const progress = h("span", { class: "ex-progress", id: "ex-progress" });
+  const progress = h("span", { class: "ex-progress", id: "ex-progress", "aria-live": "polite", "aria-atomic": "true", "aria-label": "Exam questions answered" });
   const bar = h("header", { class: "lh-exambar" },
     h("div", {}, h("strong", { text: S.courseTitle }), h("div", { class: "lh-muted", text: "Final exam" })),
     h("div", { class: "ex-bar-mid" }, timer, progress),
