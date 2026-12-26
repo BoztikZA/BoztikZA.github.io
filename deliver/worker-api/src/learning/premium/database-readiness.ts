@@ -98,7 +98,7 @@ export async function inspectPremiumDatabaseReadiness(env: Env): Promise<Premium
         continue;
       }
       // Table identifiers come exclusively from the fixed allow-list above.
-      const info = await env.DB.prepare(`PRAGMA table_info("${table}")`).all<{ name: string }>();
+      const info = await env.DB.prepare("SELECT name FROM pragma_table_info(?)").bind(table).all<{ name: string }>();
       const present = new Set((info.results ?? []).map((column) => column.name));
       const missing = required.filter((column) => !present.has(column));
       if (missing.length) missingColumns.push({ table, columns: missing });
