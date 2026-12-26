@@ -961,6 +961,56 @@ await test("Supabase migration keeps R2 active when upload fails or the read-bac
     "a successful upload response is not enough to switch the active provider");
 });
 
+await test("an upload that succeeds before read-back interruption can be safely retried and completed", async () => {
+  const master = await PDFDocument.create();
+  master.addPage([595.28, 841.89]).drawText("Recoverable interrupted migration");
+  const bytes = await master.save();
+  await putPremiumObject(env, COURSE, "workbook", bytes, "application/pdf", "admin:test");
+  const row = (await publishedRow(env, COURSE, "workbook"))!;
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const objects = new Map<string, Uint8Array>();
+  let failReadBack = true;
+  let uploadCount = 0;
+  const retryableFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    const key = decodeURIComponent(url.split("/premium-workbooks/")[1] ?? "");
+    if (init?.method === "POST") {
+      uploadCount += 1;
+      objects.set(key, new Uint8Array(await new Response(init.body).arrayBuffer()));
+      return new Response(null, { status: 200 });
+    }
+    if (failReadBack) return new Response(null, { status: 503 });
+    const saved = objects.get(key);
+    return saved ? new Response(saved.slice().buffer, { status: 200 }) : new Response(null, { status: 404 });
+  };
+
+  await assert.rejects(
+    () => migratePublishedWorkbookToSupabase(env, row, retryableFetch),
+    (cause: unknown) => cause instanceof Error && "code" in cause && cause.code === "workbook_storage_unavailable",
+  );
+  assert.equal(uploadCount, 1, "the first attempt completed the upload before read-back failed");
+  assert.equal(objects.size, 1, "the uploaded immutable object remains available for a safe retry");
+  assert.equal(((await publishedRow(env, COURSE, "workbook"))!).storage_provider ?? "r2", "r2",
+    "an interrupted verification never switches the active provider");
+
+  failReadBack = false;
+  const retry = await migratePublishedWorkbookToSupabase(env, row, retryableFetch);
+  assert.equal(retry.provider, "supabase");
+  assert.equal(retry.alreadyMigrated, false);
+  assert.equal(uploadCount, 2, "retry safely upserts the same immutable key before independent read-back");
+  assert.deepEqual(objects.get(row.r2_key), bytes, "the retry preserves the exact source bytes");
+  const current = (await publishedRow(env, COURSE, "workbook"))!;
+  assert.equal(current.storage_provider, "supabase", "the provider changes only after the retry verifies the object");
+  assert.equal(current.r2_key, row.r2_key, "the publication identity remains unchanged");
+});
+
 await test("R2 rollback refuses a corrupt retained copy without changing the Supabase provider pointer", async () => {
   const master = await PDFDocument.create();
   master.addPage([595.28, 841.89]).drawText("Rollback integrity fixture");
