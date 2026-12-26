@@ -1,6 +1,7 @@
 // Command Centre: Premium administration. Mounted under /api/admin/learning/premium/* behind the existing admin session.
 // The platform has ONE admin identity and no roles. Every permission decision goes through premiumActor() so that a
 // future role model changes one function. Every change writes an audit row and needs a written justification.
+import { PDFDocument } from "pdf-lib";
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { json, readJson, requireJson, error } from "../../routes/util";
@@ -8,8 +9,9 @@ import { audit, nowSec, newRowId } from "../core";
 import { PREMIUM_COURSES, PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCourse, premiumConfig } from "./catalogue";
 import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
-import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES, MAX_WORKBOOK_BYTES } from "./content-schema";
+import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES } from "./content-schema";
 import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
+import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, restorePublishedWorkbookToR2 } from "./storage";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
@@ -156,7 +158,7 @@ async function grantOrRevoke(env: Env, actor: string, action: "grant" | "revoke"
 async function publishContent(env: Env, actor: string, slugInput: string, kind: string, request: Request) {
   const course = getPremiumCourse(slugInput);
   if (kind !== "course" && kind !== "exam" && kind !== "workbook") throw new HttpError(404, "unknown_content_kind", "Unknown content type.");
-  const maxBytes = kind === "course" ? MAX_COURSE_JSON_BYTES : kind === "exam" ? MAX_EXAM_JSON_BYTES : MAX_WORKBOOK_BYTES;
+  const maxBytes = kind === "course" ? MAX_COURSE_JSON_BYTES : kind === "exam" ? MAX_EXAM_JSON_BYTES : MAX_PERSONALIZED_WORKBOOK_BYTES;
   requireJson_(request, kind);
   const len = Number(request.headers.get("Content-Length") || 0);
   if (len > maxBytes) throw new HttpError(413, "too_large", "File too large.");
@@ -166,6 +168,16 @@ async function publishContent(env: Env, actor: string, slugInput: string, kind: 
   if (kind === "workbook") {
     const magic = String.fromCharCode(...bytes.slice(0, 5));
     if (magic !== "%PDF-") throw new HttpError(400, "not_a_pdf", "The file is not a PDF.");
+    // A header alone is not proof of a usable workbook. Validate the document before
+    // publishing it, otherwise checkout could accept payment for an unreadable PDF.
+    let pageCount = 0;
+    try {
+      const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+      pageCount = pdf.getPageCount();
+    } catch {
+      throw new HttpError(422, "invalid_pdf", "The workbook must be a readable PDF with at least one page.");
+    }
+    if (pageCount < 1) throw new HttpError(422, "invalid_pdf", "The workbook must be a readable PDF with at least one page.");
     const row = await putPremiumObject(env, course.slug, "workbook", bytes, "application/pdf", actor);
     await audit(env, actor, "premium_workbook_published", course.slug, { version: row.version, sha256: row.sha256, bytes: row.size_bytes });
     return row;
