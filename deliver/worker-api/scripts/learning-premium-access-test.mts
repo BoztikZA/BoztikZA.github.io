@@ -120,7 +120,7 @@ await test("published course availability is loaded with one bounded D1 query", 
   const available = await publishedCourseSlugs(env);
   assert.deepEqual([...available], [COURSE]);
   assert.equal(availabilityQueries.length, 1, "availability for all Premium courses uses one D1 read");
-  assert.match(availabilityQueries[0]!, /course_slug IN \\(\\?, \\?, \\?\\)/);
+  assert.ok(availabilityQueries[0]!.includes("course_slug IN (?, ?, ?)"), "the query has one placeholder per Premium course");
 }, { seed: false });
 
 // Seed the admin session hash once (sessionTokenHash is async).
