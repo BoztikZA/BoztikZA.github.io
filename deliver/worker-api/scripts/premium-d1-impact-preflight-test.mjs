@@ -76,8 +76,9 @@ test("refuses when the latest migration is not the expected baseline", () => {
 });
 
 test("refuses if any Premium migration is already applied", () => {
-  const r = fixture({ migrations: ["0041_learning_lesson_engagement.sql", EXPECTED.baseline] });
+  const r = fixture({ migrations: [EXPECTED.baseline, "0041_learning_lesson_engagement.sql"] });
   assert.equal(r.code, 1);
+  assert.ok(r.errors[0].includes("Premium migration records or tables already exist"));
 });
 
 test("refuses if Premium tables exist before the expected migration window", () => {
@@ -97,12 +98,11 @@ test("fails closed when an aggregate query fails", () => {
 });
 
 test("refuses missing account configuration before starting Wrangler", () => {
-  const r = fixture();
-  // A second direct call uses an empty environment and proves no subprocess starts.
+  // An empty environment proves no subprocess starts.
   const calls = [];
   const code = main({ env: {}, runWrangler: (args) => { calls.push(args); return { status: 1, stdout: "" }; }, out() {}, err() {} });
   assert.equal(code, 1);
   assert.equal(calls.length, 0);
 });
 
-console.log(`\\n${passed} Premium D1 impact tests passed`);
+console.log(`\n${passed} Premium D1 impact tests passed`);
