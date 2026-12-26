@@ -134,7 +134,8 @@ export async function putPremiumObject(env: Env, slug: string, kind: ContentKind
     `INSERT INTO learning_premium_content (course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (course_slug, kind) DO UPDATE SET r2_key = excluded.r2_key, sha256 = excluded.sha256, size_bytes = excluded.size_bytes,
-       version = excluded.version, published_at = excluded.published_at, published_by = excluded.published_by
+       version = excluded.version, published_at = excluded.published_at, published_by = excluded.published_by,
+       storage_provider = 'r2'
      WHERE learning_premium_content.version = ?`,
   ).bind(slug, kind, key, sha256, bytes.byteLength, version, now, actor, expectedVersion).run();
   // Compare-and-swap prevents two administrators publishing from the same old version and silently
