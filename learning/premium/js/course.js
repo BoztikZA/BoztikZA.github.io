@@ -10,8 +10,9 @@ function message(title, text, links) {
     h("p", { class: "lh-btnrow" }, links)));
 }
 
-async function downloadWorkbook(btn) {
+async function downloadWorkbook(btn, status) {
   btn.disabled = true;
+  status.textContent = "Preparing your workbook download…";
   try {
     const res = await api("GET", `premium/courses/${slug}/workbook`, undefined, { raw: true });
     const blob = await res.blob();
@@ -19,8 +20,11 @@ async function downloadWorkbook(btn) {
     const a = h("a", { href: url, download: `boztik-${slug}-workbook.pdf` });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
+    status.textContent = "Your workbook download has been prepared. Check your browser downloads if it does not appear.";
   } catch (e) {
-    toast(e.message || "The workbook could not be downloaded. Try again shortly.");
+    const message = e.message || "The workbook could not be downloaded. Try again shortly.";
+    status.textContent = message;
+    toast(message);
   } finally { btn.disabled = false; }
 }
 
@@ -45,7 +49,8 @@ async function load() {
       h("progress", { max: 100, value: o.progress?.percent ?? 0, "aria-label": "Course completion" }),
       h("p", { class: "lh-muted", text: `${o.progress?.completedLessons ?? 0} of ${o.progress?.totalLessons ?? 0} lessons completed.` }));
     const workbookBtn = h("button", { class: "lh-btn", type: "button", text: "Download workbook (PDF)" });
-    workbookBtn.addEventListener("click", () => downloadWorkbook(workbookBtn));
+    const workbookStatus = h("p", { id: "premium-workbook-status", class: "lh-sr", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+    workbookBtn.addEventListener("click", () => downloadWorkbook(workbookBtn, workbookStatus));
     clear(app).append(
       h("section", { class: "lh-panel lh-panel--neon", style: "margin-bottom:24px" },
         h("p", { class: "lh-muted", text: `${o.level} · ${o.estimatedHours}` }),
@@ -53,12 +58,23 @@ async function load() {
         h("div", { class: "lh-btnrow", style: "margin-top:14px" }, workbookBtn,
           resumeAction,
           examAction,
-          h("a", { class: "lh-btn", href: "/learning/premium/", text: "All Premium courses" }))),
+          h("a", { class: "lh-btn", href: "/learning/premium/", text: "All Premium courses" })),
+        workbookStatus),
       progressSummary,
-      ...o.modules.map((m) => h("section", { class: "lh-panel", style: "margin-bottom:16px" },
-        h("h2", { text: m.title }), h("p", { class: "lh-muted", text: m.summary }),
-        h("ol", { style: "margin:10px 0 0 18px;display:grid;gap:8px" }, m.lessons.map((l) => h("li", {},
-          h("a", { href: lessonHref(l.id), "aria-current": l.id === resumeLesson ? "step" : undefined, text: l.title }), h("span", { class: "lh-muted", text: ` · ${l.minutes} min${progressByLesson.get(l.id)?.completed ? " · completed" : l.id === resumeLesson ? " · continue here" : ""}` })))))),
+      ...o.modules.map((m, moduleIndex) => {
+        const headingId = `premium-module-${moduleIndex + 1}`;
+        return h("section", { class: "lh-panel", style: "margin-bottom:16px", "aria-labelledby": headingId },
+          h("h2", { id: headingId, text: m.title }), h("p", { class: "lh-muted", text: m.summary }),
+          h("ol", { style: "margin:10px 0 0 18px;display:grid;gap:8px" }, m.lessons.map((l, lessonIndex) => {
+            const completed = Boolean(progressByLesson.get(l.id)?.completed);
+            const current = l.id === resumeLesson;
+            const statusId = `premium-lesson-status-${moduleIndex + 1}-${lessonIndex + 1}`;
+            const statusText = completed ? "Completed" : current ? "Continue here" : "Not yet completed";
+            return h("li", {},
+              h("a", { href: lessonHref(l.id), "aria-current": current ? "step" : undefined, "aria-describedby": statusId, text: l.title }),
+              h("span", { id: statusId, class: "lh-muted", text: ` · ${l.minutes} min · ${statusText}` }));
+          }));
+      }),
       h("section", { class: "lh-panel", style: "margin-bottom:16px" }, h("h2", { text: "References" }),
         h("ul", { style: "margin-left:18px;display:grid;gap:8px" }, (o.references || []).map((r) => h("li", {},
           h("a", { href: r.url, rel: "noopener noreferrer", target: "_blank", text: r.title }), h("span", { class: "lh-muted", text: ` — ${r.provider}` }))))));
