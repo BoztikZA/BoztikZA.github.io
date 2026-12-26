@@ -6,14 +6,40 @@ const app = $("#app");
 const q = new URLSearchParams(location.search);
 const ref = /^BZP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/.test(q.get("ref") || "") ? q.get("ref") : null;
 
-const panel = (title, text, links = []) => {
+const panel = (title, text, links = [], receipt = null) => {
   clear(app).append(h("div", { class: "lh-panel lh-panel--neon lh-narrow" },
     h("h1", { text: title }), h("p", { class: "lh-muted", style: "margin:12px 0 18px", text }),
+    receipt,
     h("p", { class: "lh-btnrow" }, [
       h("a", { class: "lh-btn lh-btn--primary", href: "/learning/premium/", text: "Premium courses" }),
       ...links,
     ])));
 };
+
+function paymentReceipt(purchase) {
+  if (!purchase || purchase.access !== "active" || purchase.status !== "completed" || !purchase.paidAt) return null;
+  const date = new Date(purchase.paidAt * 1000);
+  const paid = Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" }).format(date);
+  const row = (label, value) => h("div", { class: "lh-receipt__row" }, h("dt", { text: label }), h("dd", { text: value || "—" }));
+  const receipt = h("section", { class: "lh-receipt", "aria-labelledby": "lh-receipt-title" },
+    h("div", { class: "lh-receipt__brand" }, h("span", { class: "lh-eyebrow", text: "Boztik Learning Premium" }), h("span", { class: "lh-receipt__paid", text: "Payment received" })),
+    h("h2", { id: "lh-receipt-title", text: "Payment receipt" }),
+    h("p", { class: "lh-muted", text: "Your payment has been verified with PayPal and your course access is active." }),
+    h("dl", { class: "lh-receipt__details" },
+      row("Learner", purchase.learnerName),
+      row("Learner code", purchase.learnerRef),
+      row("Course", purchase.courseTitle),
+      row("Amount paid", new Intl.NumberFormat(undefined, { style: "currency", currency: purchase.currency || "USD" }).format((purchase.amountCents || 0) / 100)),
+      row("Payment date", paid),
+      row("Payment reference", purchase.reference),
+      row("PayPal capture ID", purchase.paypalCaptureId),
+      row("Payment status", "Completed"),
+      row("Access", "Active — lifetime course access")),
+    h("p", { class: "lh-receipt__footnote", text: "Keep this receipt and your learner code for your records. Boztik does not store card details; payment processing is handled by PayPal." }));
+  const print = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Print / Save receipt as PDF" });
+  print.addEventListener("click", () => window.print());
+  return h("div", { class: "lh-receipt-wrap" }, receipt, h("div", { class: "lh-btnrow lh-receipt__actions" }, print));
+}
 
 function courseLink(slug) {
   return h("a", { class: "lh-btn", href: `/learning/premium/course/?course=${encodeURIComponent(slug)}`, text: "Open course" });
@@ -32,7 +58,7 @@ function courseLink(slug) {
     try {
       const r = await api("POST", `premium/purchases/${ref}/verify`);
       last = r.purchase;
-      if (last.access === "active") return panel("Payment confirmed", last.message, [courseLink(last.courseSlug)]);
+      if (last.access === "active") return panel("Payment confirmed", last.message, [courseLink(last.courseSlug)], paymentReceipt(last));
       if (last.access === "failed" || last.access === "none") return panel("Payment not completed", last.message);
     } catch (e) {
       if (e.status === 404) return panel("Purchase not found", "We could not find this purchase on your session. If you bought from another device, open your private link there.");
