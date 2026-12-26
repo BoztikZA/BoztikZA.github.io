@@ -27,10 +27,12 @@ async function load() {
       next ? link(next, "Next lesson →") : null);
     const currentProgress = () => lesson.progress?.lessons?.find((item) => item.lessonId === lessonId);
     const status = h("div", { class: "lh-panel", style: "margin-top:18px" });
+    const feedback = h("p", { class: "lh-muted", role: "status", "aria-live": "polite", "aria-atomic": "true" });
     const renderStatus = () => {
       const p = currentProgress();
       if (p?.completed) {
         status.replaceChildren(h("strong", { text: "Lesson completed" }), h("p", { class: "lh-muted", text: "Your progress has been saved securely." }));
+        feedback.textContent = "Lesson completed. Your progress has been saved.";
         return;
       }
       status.replaceChildren(
@@ -46,9 +48,12 @@ async function load() {
           const result = await api("POST", "premium/courses/" + slug + "/lessons/" + lessonId + "/complete", { exerciseAcknowledged: exerciseAck.checked });
           lesson.progress = result.progress;
           renderStatus();
+          feedback.textContent = "Lesson progress saved successfully.";
           toast("Lesson progress saved.");
-        } catch (e) { toast(e.message || "The lesson could not be completed yet."); }
-        finally { completeBtn.disabled = false; }
+        } catch (e) {
+          feedback.textContent = e.message || "The lesson could not be completed yet. Check the requirements and try again.";
+          toast(feedback.textContent);
+        } finally { completeBtn.disabled = false; }
       });
       status.append(ackLabel, h("div", { class: "lh-btnrow", style: "margin-top:12px" }, completeBtn));
     };
@@ -67,6 +72,7 @@ async function load() {
       h("h1", { text: lesson.lesson.title }),
       article,
       status,
+      feedback,
       nav);
     renderStatus();
     document.title = `${lesson.lesson.title} — Boztik Learning Premium`;
