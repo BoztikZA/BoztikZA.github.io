@@ -61,7 +61,7 @@ async function overview(env: Env) {
 
 async function inconsistencies(env: Env) {
   const paidNotActive = await env.DB.prepare(
-    "SELECT reference, course_slug, status, activation_status, activation_error FROM learning_purchases WHERE status = 'completed' AND activation_status <> 'active' LIMIT 50",
+    "SELECT reference, course_slug, status, activation_status, activation_error FROM learning_purchases WHERE status = 'completed' AND activation_status NOT IN ('active','revoked') LIMIT 50",
   ).all();
   const activeWithoutAccess = await env.DB.prepare(
     `SELECT p.reference, p.course_slug, p.status, p.activation_status FROM learning_purchases p
