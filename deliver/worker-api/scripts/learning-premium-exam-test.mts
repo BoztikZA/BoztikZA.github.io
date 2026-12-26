@@ -594,8 +594,13 @@ await test("Premium certificate is issued only after a passed current-version ex
   assert.equal(adminFound.status, 200);
   assert.equal(adminFound.data.total, 1);
   assert.equal(adminFound.data.certificates[0].certificate_source, "premium");
-  const adminRevoked = await admin("POST", `certificates/${issued.data.certificate.certificateId}/revoke`, { reason: "Premium certificate test revocation" });
+  const certificateAdminPath = `certificates/${issued.data.certificate.certificateId}`;
+  const shortRevoke = await admin("POST", `${certificateAdminPath}/revoke`, { reason: "no" });
+  assert.equal(shortRevoke.status, 400, "certificate revocation requires a meaningful reason");
+  const adminRevoked = await admin("POST", `${certificateAdminPath}/revoke`, { reason: "Premium certificate test revocation" });
   assert.equal(adminRevoked.status, 200);
+  const duplicateRevoke = await admin("POST", `${certificateAdminPath}/revoke`, { reason: "Duplicate revoke should fail" });
+  assert.equal(duplicateRevoke.status, 409, "a second revoke must not overwrite the original revocation state or reason");
   const revokedVerify = await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`);
   assert.equal(revokedVerify.data.status, "revoked");
   assert.equal(revokedVerify.data.valid, false);
@@ -605,8 +610,17 @@ await test("Premium certificate is issued only after a passed current-version ex
   const revokedWallet = await call("GET", "/api/learning/premium/me", { token: l.token });
   assert.equal(revokedWallet.data.certificates[0].revoked, true, "the learner wallet must show the revoked state");
 
-  const adminRestored = await admin("POST", `certificates/${issued.data.certificate.certificateId}/restore`, { reason: "Premium certificate test recovery" });
+  const shortRestore = await admin("POST", `${certificateAdminPath}/restore`, { reason: "no" });
+  assert.equal(shortRestore.status, 400, "certificate restoration also requires a meaningful reason");
+  const adminRestored = await admin("POST", `${certificateAdminPath}/restore`, { reason: "Premium certificate test recovery" });
   assert.equal(adminRestored.status, 200);
+  const duplicateRestore = await admin("POST", `${certificateAdminPath}/restore`, { reason: "Duplicate restore should fail" });
+  assert.equal(duplicateRestore.status, 409, "a certificate that is already valid cannot be restored again");
+  const audit = (await admin("GET", "audit")).data.entries;
+  const certificateEvents = audit.filter((entry: any) => entry.target === issued.data.certificate.certificateId && /^certificate\\.(revoke|restore)$/.test(entry.action));
+  assert.deepEqual(certificateEvents.map((entry: any) => entry.action), ["certificate.restore", "certificate.revoke"], "both state transitions must be recorded in the audit log");
+  assert.ok(certificateEvents.every((entry: any) => typeof entry.actor === "string" && entry.actor.length > 0), "audit entries must identify the acting admin");
+  assert.ok(certificateEvents.every((entry: any) => typeof entry.detail === "string" && entry.detail.length > 0), "audit entries must retain the supplied justification");
   const restoredVerify = await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`);
   assert.equal(restoredVerify.data.status, "valid");
   assert.equal(restoredVerify.data.valid, true);
