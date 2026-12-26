@@ -23,6 +23,7 @@ const S = {
   draftVersion: 0,        // server-side compare-and-swap revision
   draftConflict: null,    // explicit choice required when another tab saved first
   flagged: new Set(),     // question ids marked for review (kept on this device only)
+  localDraftAvailable: true,
   index: 0,
   dirty: false,           // true while a change has not reached the server
   saving: false,
@@ -48,14 +49,18 @@ const draftKey = (id) => `bzl.exam.draft.${id}.${tabId}`;
 function readLocal(id) {
   try {
     const scoped = localStorage.getItem(draftKey(id));
-    if (scoped) return JSON.parse(scoped);
+    if (scoped) { S.localDraftAvailable = true; return JSON.parse(scoped); }
     const legacyKey = `bzl.exam.draft.${id}`;
     const legacy = localStorage.getItem(legacyKey);
-    if (!legacy) return null;
+    if (!legacy) { S.localDraftAvailable = true; return null; }
     localStorage.setItem(draftKey(id), legacy);
     localStorage.removeItem(legacyKey);
+    S.localDraftAvailable = true;
     return JSON.parse(legacy);
-  } catch { return null; }
+  } catch {
+    S.localDraftAvailable = false;
+    return null;
+  }
 }
 function writeLocal(id, value) {
   try {
@@ -64,7 +69,11 @@ function writeLocal(id, value) {
       localStorage.removeItem(draftKey(id));
       localStorage.removeItem(`bzl.exam.draft.${id}`);
     }
-  } catch { /* private mode: the server copy still works */ }
+    return true;
+  } catch {
+    S.localDraftAvailable = false;
+    return false;
+  }
 }
 function setUrlAttempt(id) {
   try { history.replaceState(null, "", `${examBase}&attempt=${encodeURIComponent(id)}`); } catch { /* ignore */ }
@@ -350,7 +359,7 @@ function onAnswerChanged() {
 
 function persistLocal() {
   if (!S.attempt) return;
-  writeLocal(S.attempt.attemptId, { answers: S.answers, flagged: [...S.flagged], dirty: S.dirty, draftVersion: S.draftVersion });
+  S.localDraftAvailable = writeLocal(S.attempt.attemptId, { answers: S.answers, flagged: [...S.flagged], dirty: S.dirty, draftVersion: S.draftVersion });
 }
 
 function renderDraftConflict() {
@@ -407,11 +416,14 @@ async function refreshDraftConflict(id) {
 function setSaveStatus(state) {
   const el = S.ui.saveStatus;
   if (!el) return;
+  const storageWarning = " Browser storage is unavailable; keep this tab open and do not close or reload it until your answers are saved.";
   const text = {
-    pending: "Saving…",
-    saving: "Saving…",
+    pending: S.localDraftAvailable ? "Saving…" : `Saving…${storageWarning}`,
+    saving: S.localDraftAvailable ? "Saving…" : `Saving…${storageWarning}`,
     saved: "All answers saved",
-    offline: "Not saved yet. Your answers are kept on this device and will be sent when the connection is back.",
+    offline: S.localDraftAvailable
+      ? "Not saved yet. Your answers are kept on this device and will be sent when the connection is back."
+      : "Not saved yet." + storageWarning,
   }[state] || "";
   el.textContent = text;
   el.classList.toggle("is-warn", state === "offline");
