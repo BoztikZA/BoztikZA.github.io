@@ -41,7 +41,7 @@ function run(argv, env, extra = {}) {
     if (extra.wrangler) return extra.wrangler(args, opts);
     if (args[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT, name: "Test account" }] }) };
     if (args[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: EXPECTED.databaseId }) };
-    if (args[2] === "list") return { status: 0, stdout: "pending list\\n" };
+    if (args[2] === "list") return { status: 0, stdout: pendingList };
     return { status: 0, stdout: "" };
   };
   const code = main({ argv, env, runWrangler, out: (s) => outs.push(s), err: (s) => errors.push(s), ...extra.main });
@@ -58,7 +58,7 @@ function refused(name, argv, env, extra) {
 function ok(name, fn) { fn(); console.log(`ok  ${name}`); }
 
 // ---- separate review and apply ceremony ----------------------------------
-const pendingList = "pending list\\n";
+const pendingList = "pending list" + String.fromCharCode(10);
 const pendingListDigest = createHash("sha256").update(pendingList).digest("hex");
 const confirmArgs = [
   "--confirm-database-id", EXPECTED.databaseId,
@@ -114,7 +114,6 @@ for (const [label, text] of [["id swapped", realConfig.replace(EXPECTED.database
 
 // ---- plan review / approval ----------------------------------------------
 refused("plan review digest missing", [], goodEnv({ [ENV.planReviewed]: undefined }));
-refused("plan review digest missing", [], goodEnv({ [ENV.planReviewed]: undefined }));
 const staleDir = join(tmp, "migrations-changed"); mkdirSync(staleDir);
 for (const n of readdirSync(join(ROOT, "migrations"))) copyFileSync(join(ROOT, "migrations", n), join(staleDir, n));
 const target = readdirSync(staleDir).filter((n) => n.startsWith("0053_"))[0];
@@ -124,7 +123,7 @@ ok("digest changes when a migration byte changes, and when a file is added", () 
   writeFileSync(join(staleDir, "0054_new.sql"), "SELECT 1;");
   assert.notEqual(computeReleaseDigest(staleDir), computeReleaseDigest(join(ROOT, "migrations")));
 });
-refused("stale approval after migration edit", [], goodEnv(), { main: { migrationsDir: staleDir } });
+refused("stale plan review after migration edit", [], goodEnv(), { main: { migrationsDir: staleDir } });
 refused("empty migrations directory", [], goodEnv(), { main: { migrationsDir: join(tmp, "empty-" + Date.now()) } });
 
 // ---- backup ---------------------------------------------------------------
