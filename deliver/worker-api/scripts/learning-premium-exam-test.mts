@@ -596,10 +596,24 @@ await test("Premium certificate is issued only after a passed current-version ex
   assert.equal(adminFound.data.certificates[0].certificate_source, "premium");
   const adminRevoked = await admin("POST", `certificates/${issued.data.certificate.certificateId}/revoke`, { reason: "Premium certificate test revocation" });
   assert.equal(adminRevoked.status, 200);
-  assert.equal((await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`)).data.status, "revoked");
+  const revokedVerify = await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`);
+  assert.equal(revokedVerify.data.status, "revoked");
+  assert.equal(revokedVerify.data.valid, false);
+  assert.equal(revokedVerify.data.learnerName, undefined, "revoked verification must not disclose learner identity");
+  const revokedPdf = await call("GET", `/api/learning/certificates/${issued.data.certificate.certificateId}/pdf`, { token: l.token });
+  assert.equal(revokedPdf.status, 410, "a revoked certificate must not be downloadable");
+  const revokedWallet = await call("GET", "/api/learning/premium/me", { token: l.token });
+  assert.equal(revokedWallet.data.certificates[0].revoked, true, "the learner wallet must show the revoked state");
+
   const adminRestored = await admin("POST", `certificates/${issued.data.certificate.certificateId}/restore`, { reason: "Premium certificate test recovery" });
   assert.equal(adminRestored.status, 200);
-  assert.equal((await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`)).data.status, "valid");
+  const restoredVerify = await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`);
+  assert.equal(restoredVerify.data.status, "valid");
+  assert.equal(restoredVerify.data.valid, true);
+  const restoredPdf = await call("GET", `/api/learning/certificates/${issued.data.certificate.certificateId}/pdf`, { token: l.token });
+  assert.equal(restoredPdf.status, 200, "restoring a certificate must restore its PDF download");
+  const restoredWallet = await call("GET", "/api/learning/premium/me", { token: l.token });
+  assert.equal(restoredWallet.data.certificates[0].revoked, false, "the learner wallet must reflect certificate restoration");
 });
 
 await test("Premium certificate cannot be claimed for a failed exam", async () => {
