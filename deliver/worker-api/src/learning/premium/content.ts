@@ -7,11 +7,14 @@ import { PREMIUM_COURSES } from "./catalogue";
 
 export type ContentKind = "course" | "exam" | "workbook";
 export const PREMIUM_R2_PREFIX = "learning-premium/";
-const KEY_RE = /^learning-premium\/(content\/[a-z0-9-]+\/(course|exam)\.json|workbooks\/[a-z0-9-]+\.pdf)$/;
+const KEY_RE = /^learning-premium\\/(content\\/[a-z0-9-]+\\/(course|exam)(?:-[a-f0-9]{64})?\\.json|workbooks\\/[a-z0-9-]+(?:-[a-f0-9]{64})?\\.pdf)$/;
+const SHA256_RE = /^[a-f0-9]{64}$/;
 
-export function premiumKey(kind: ContentKind, slug: string): string {
+export function premiumKey(kind: ContentKind, slug: string, sha256?: string): string {
   if (!PREMIUM_COURSES.some((c) => c.slug === slug)) throw new Error("not a premium slug");
-  const key = kind === "workbook" ? `learning-premium/workbooks/${slug}.pdf` : `learning-premium/content/${slug}/${kind}.json`;
+  if (sha256 !== undefined && !SHA256_RE.test(sha256)) throw new Error("invalid premium content digest");
+  const suffix = sha256 ? `-${sha256}` : "";
+  const key = kind === "workbook" ? `learning-premium/workbooks/${slug}${suffix}.pdf` : `learning-premium/content/${slug}/${kind}${suffix}.json`;
   assertPremiumKey(key);
   return key;
 }
@@ -20,13 +23,16 @@ export function assertPremiumKey(key: string): void {
   if (!KEY_RE.test(key) || key.includes("..")) throw new Error("unsafe premium object key");
 }
 
-/** Ensure a published row points to the object belonging to its own course and content kind. */
-export function assertPremiumKeyMatches(kind: ContentKind, slug: string, key: string): void {
+/** Accept legacy stable keys during rollout, but bind new immutable keys to the published digest. */
+export function assertPremiumKeyMatches(kind: ContentKind, slug: string, key: string, sha256?: string): void {
   assertPremiumKey(key);
-  let expected: string;
-  try { expected = premiumKey(kind, slug); }
-  catch { throw new Error("invalid premium content identity"); }
-  if (key !== expected) throw new Error("premium object key does not match published course content");
+  let legacy: string;
+  let immutable: string | null = null;
+  try {
+    legacy = premiumKey(kind, slug);
+    if (sha256 && SHA256_RE.test(sha256)) immutable = premiumKey(kind, slug, sha256);
+  } catch { throw new Error("invalid premium content identity"); }
+  if (key !== legacy && key !== immutable) throw new Error("premium object key does not match published course content");
 }
 
 export interface PublishedRow { course_slug: string; kind: ContentKind; r2_key: string; sha256: string; size_bytes: number; version: number; published_at: number }
@@ -52,10 +58,19 @@ export async function publishedCourseSlugs(env: Env): Promise<Set<string>> {
 }
 
 export async function putPremiumObject(env: Env, slug: string, kind: ContentKind, bytes: Uint8Array, contentType: string, actor: string): Promise<PublishedRow> {
-  const key = premiumKey(kind, slug);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const sha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  await env.BUCKET.put(key, bytes, { httpMetadata: { contentType }, customMetadata: { sha256, sizeBytes: String(bytes.byteLength) }, sha256: digest });
+  // Content-addressed keys keep the currently published object intact until the new object is verified and D1 is advanced.
+  const key = premiumKey(kind, slug, sha256);
+  const stored = await env.BUCKET.put(key, bytes, { httpMetadata: { contentType }, customMetadata: { sha256, sizeBytes: String(bytes.byteLength) }, sha256: digest });
+  const storedSha256 = stored?.checksums?.sha256
+    ? [...new Uint8Array(stored.checksums.sha256)].map((b) => b.toString(16).padStart(2, "0")).join("")
+    : "";
+  if (!stored || stored.key !== key || stored.size !== bytes.byteLength ||
+      stored.customMetadata?.sha256 !== sha256 || stored.customMetadata?.sizeBytes !== String(bytes.byteLength) ||
+      storedSha256 !== sha256) {
+    throw new HttpError(503, "content_store_unverified", "Premium content was uploaded but its stored copy could not be verified. The previous published version remains active; retry the publish.");
+  }
   const prior = await publishedRow(env, slug, kind);
   const version = (prior?.version ?? 0) + 1;
   const now = nowSec();
@@ -71,7 +86,7 @@ export async function putPremiumObject(env: Env, slug: string, kind: ContentKind
 async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"): Promise<T> {
   const row = await publishedRow(env, slug, kind);
   if (!row) throw new HttpError(503, "content_not_published", "This Premium course is not available yet.");
-  assertPremiumKeyMatches(kind, slug, row.r2_key);
+  assertPremiumKeyMatches(kind, slug, row.r2_key, row.sha256);
   const obj = await env.BUCKET.get(row.r2_key);
   if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
   const bytes = new Uint8Array(await obj.arrayBuffer());
@@ -87,7 +102,7 @@ async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"
 export async function loadCourseWithVersion(env: Env, slug: string): Promise<{ course: Record<string, any>; sha256: string }> {
   const row = await publishedRow(env, slug, "course");
   if (!row) throw new HttpError(503, "content_not_published", "This Premium course is not available yet.");
-  assertPremiumKeyMatches("course", slug, row.r2_key);
+  assertPremiumKeyMatches("course", slug, row.r2_key, row.sha256);
   const obj = await env.BUCKET.get(row.r2_key);
   if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
   const bytes = new Uint8Array(await obj.arrayBuffer());
