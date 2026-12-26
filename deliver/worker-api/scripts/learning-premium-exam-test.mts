@@ -181,6 +181,12 @@ await test("a perfect attempt scores 100, passes, and returns explanations only 
   const repeat = await startExam(l.token);
   assert.equal(repeat.status, 409, "a passed learner cannot start another attempt for the same exam version");
   assert.equal(repeat.data.code, "exam_already_passed");
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify({ ...exam(), passMark: 80 })), "application/json", "admin:test");
+  const updated = await startExam(l.token);
+  assert.equal(updated.status, 201, "a newly published exam version permits a fresh attempt");
+  const history = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  const oldPass = history.data.attempts.find((a: any) => a.attemptId === r.data.attemptId);
+  assert.equal(oldPass.passed, false, "a pass on an older exam version must not lock the current exam");
 });
 
 await test("scoring: 3 of 4 passes at 70, 2 of 4 fails, and a partial multi-answer is wrong", async () => {
