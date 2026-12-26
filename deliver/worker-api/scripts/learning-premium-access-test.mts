@@ -6,7 +6,7 @@ import worker from "../src/index.ts";
 import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
-import { putPremiumObject, premiumKey, assertPremiumKey } from "../src/learning/premium/content.ts";
+import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs } from "../src/learning/premium/content.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -108,6 +108,20 @@ async function test(name: string, fn: () => Promise<void>, { seed = true }: { se
   try { await fn(); passed++; console.log(`  ok  ${name}`); }
   catch (e) { failed++; console.log(`  FAIL ${name}\n       ${String((e as Error).stack ?? e).split("\n").slice(0, 6).join("\n       ")}`); }
 }
+
+await test("published course availability is loaded with one bounded D1 query", async () => {
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(fixtureCourse(COURSE))), "application/json", "admin:test");
+  const originalPrepare = env.DB.prepare.bind(env.DB);
+  const availabilityQueries: string[] = [];
+  env.DB.prepare = (sql: string) => {
+    if (/FROM learning_premium_content/i.test(sql)) availabilityQueries.push(sql);
+    return originalPrepare(sql);
+  };
+  const available = await publishedCourseSlugs(env);
+  assert.deepEqual([...available], [COURSE]);
+  assert.equal(availabilityQueries.length, 1, "availability for all Premium courses uses one D1 read");
+  assert.match(availabilityQueries[0]!, /course_slug IN \\(\\?, \\?, \\?\\)/);
+}, { seed: false });
 
 // Seed the admin session hash once (sessionTokenHash is async).
 adminHash = await sessionTokenHash(ADMIN, SALT);
