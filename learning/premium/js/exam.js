@@ -597,9 +597,9 @@ function premiumCertificatePanel(result) {
   const panel = h("section", { class: "lh-panel", style: "margin-top:16px" },
     h("h2", { text: "Your Premium certificate" }),
     h("p", { class: "lh-muted", text: "You passed this published exam. Claim your certificate when you are ready. The public verification page confirms certificate status; your name and course details stay hidden unless you explicitly choose to share them." }));
-  const name = h("input", { type: "text", maxlength: "80", autocomplete: "name", placeholder: "Name to print (leave blank to use your learning profile)" });
-  const consent = h("input", { type: "checkbox" });
-  const consentLabel = h("label", { class: "lh-check", style: "margin:12px 0" }, consent,
+  const name = h("input", { id: "ex-certificate-name", type: "text", maxlength: "80", autocomplete: "name", placeholder: "Name to print (leave blank to use your learning profile)" });
+  const consent = h("input", { id: "ex-certificate-public-consent", type: "checkbox" });
+  const consentLabel = h("label", { class: "lh-check", for: "ex-certificate-public-consent", style: "margin:12px 0" }, consent,
     h("span", { text: "I agree to show my name and course title on the public certificate verification page." }));
   const claim = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Claim my certificate" });
   const status = h("p", { class: "lh-muted", role: "status", "aria-live": "polite" });
@@ -626,7 +626,7 @@ function premiumCertificatePanel(result) {
     }
   });
   panel.append(
-    h("div", { class: "lh-field" }, h("label", { text: "Certificate name" }), name),
+    h("div", { class: "lh-field" }, h("label", { for: "ex-certificate-name", text: "Certificate name" }), name),
     consentLabel,
     h("p", { class: "lh-muted", text: "Public details are off by default. This choice affects the public verification page, not your private certificate PDF." }),
     status,
@@ -644,15 +644,15 @@ function renderResults(r) {
     return h("div", { class: `lh-modbar${pct < r.passMark ? " weak" : ""}` },
       h("span", { class: "t", text: `Module ${Number(m.slice(1))}` }),
       h("b", { text: `${v.correct}/${v.total}` }),
-      h("div", { class: "lh-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": `Module ${Number(m.slice(1))} score` }, h("span", { style: `width:${pct}%` })));
+      h("div", { class: "lh-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuetext": `${v.correct} of ${v.total} correct (${pct}%)`, "aria-label": `Module ${Number(m.slice(1))} score` }, h("span", { style: `width:${pct}%` })));
   });
   const review = (resultsAvailable && answerReviewAvailable ? r.results || [] : []).map((q, i) => {
     const chosen = q.chosen || [];
     const correctSet = new Set(q.correctIndexes || []);
     const youWereRight = !!q.correct;
-    return h("article", { class: "lh-q ex-review" },
+    return h("article", { class: "lh-q ex-review", "aria-labelledby": `ex-review-title-${i + 1}` },
       h("p", { class: "lh-muted", text: `Question ${i + 1} · ${youWereRight ? "Correct" : "Not correct"}` }),
-      h("h3", { class: "ex-q-title" }, inline(q.prompt)),
+      h("h3", { class: "ex-q-title", id: `ex-review-title-${i + 1}` }, inline(q.prompt)),
       h("div", { class: "lh-opts" }, q.options.map((text, idx) => {
         const cls = correctSet.has(idx) ? "is-right" : chosen.includes(idx) ? "is-wrong" : "";
         const tag = correctSet.has(idx) ? "Correct answer" : chosen.includes(idx) ? "Your answer" : "";
@@ -661,10 +661,11 @@ function renderResults(r) {
       h("div", { class: "lh-callout lh-callout--tip", role: "note" }, h("strong", { class: "t", text: "Why" }), h("div", {}, inline(q.explain))));
   });
   clear(app).append(
-    h("section", { class: `lh-panel ex-score ${passed ? "is-pass" : "is-fail"}` },
+    h("section", { class: `lh-panel ex-score ${passed ? "is-pass" : "is-fail"}`, "aria-labelledby": "ex-result-title" },
       h("p", { class: "lh-muted", text: `${S.courseTitle} · Final exam result` }),
+      h("h1", { id: "ex-result-title", tabindex: "-1", text: "Final exam result" }),
       h("p", { class: "ex-score-num", "aria-label": `Score ${r.scorePercent} percent` }, `${r.scorePercent ?? 0}%`),
-      h("p", { class: "ex-score-label", text: resultLabel(passed) }),
+      h("p", { class: "ex-score-label", role: "status", "aria-live": "polite", text: resultLabel(passed) }),
       h("p", { class: "lh-muted", text: resultsAvailable
         ? `You answered ${r.correctCount} of ${r.total} correctly. The pass mark is ${r.passMark}%.`
         : `The exam was updated after this attempt, so question-by-question results are no longer available. Your recorded score is ${r.scorePercent ?? 0}%.` }),
@@ -678,6 +679,7 @@ function renderResults(r) {
       : resultsAvailable ? h("section", { class: "lh-panel", style: "margin-top:24px" }, h("h2", { text: "Detailed answer review is not available yet" }), h("p", { class: "lh-muted", text: "To protect exam integrity, correct options and explanations are released after you pass or use all three available attempts within the rolling 24-hour window. Your score and module-level feedback are available above." })) : null);
   document.title = `Final exam result — ${S.courseTitle}`;
   window.scrollTo?.(0, 0);
+  document.getElementById("ex-result-title")?.focus?.();
 }
 
 start();
