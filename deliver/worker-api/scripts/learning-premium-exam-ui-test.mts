@@ -712,8 +712,8 @@ await test("submission failure does not claim answers are stored locally when br
       return original.call(this, key, value);
     };
   });
-  await page.route(/\\/exam\\/attempts\\/[^/]+\\/answers$/, (r: any) => r.abort());
-  await page.route(/\\/exam\\/attempts\\/[^/]+\\/submit$/, (r: any) => r.abort());
+  await page.route(new RegExp("/exam/attempts/[^/]+/answers$"), (r: any) => r.abort());
+  await page.route(new RegExp("/exam/attempts/[^/]+/submit$"), (r: any) => r.abort());
   await answerCurrent(page);
   await page.click("#ex-submit");
   await page.getByRole("button", { name: "Submit now" }).click();
@@ -723,8 +723,8 @@ await test("submission failure does not claim answers are stored locally when br
   assert.match(notice, /do not close or reload/i);
   assert.doesNotMatch(notice, /answers are saved on this device/i);
 
-  await page.unroute(/\\/exam\\/attempts\\/[^/]+\\/submit$/);
-  await page.unroute(/\\/exam\\/attempts\\/[^/]+\\/answers$/);
+  await page.unroute(new RegExp("/exam/attempts/[^/]+/submit$"));
+  await page.unroute(new RegExp("/exam/attempts/[^/]+/answers$"));
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await page.waitForSelector("#ex-result-title", { timeout: 15000 });
   await page.close();
