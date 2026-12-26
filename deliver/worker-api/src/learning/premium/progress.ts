@@ -92,6 +92,35 @@ export async function premiumCourseProgress(
   };
 }
 
+/** Minimal progress for the currently open lesson; avoid scanning every progress row in the course. */
+export async function premiumLessonProgress(
+  env: Env, learnerId: string, slug: string, course: Course, sha256: string, lessonId: string,
+) {
+  const lesson = lessonsOf(course).find((item) => item.id === lessonId);
+  if (!lesson) throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
+  const [done, checkRows, visit] = await Promise.all([
+    env.DB.prepare("SELECT 1 AS found FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+      .bind(learnerId, slug, sha256, lessonId).first<{ found: number }>(),
+    env.DB.prepare("SELECT check_id FROM learning_premium_lesson_checks WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+      .bind(learnerId, slug, sha256, lessonId).all<{ check_id: string }>(),
+    env.DB.prepare("SELECT started_at FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+      .bind(learnerId, slug, sha256, lessonId).first<{ started_at: number }>(),
+  ]);
+  const passed = new Set((checkRows.results ?? []).map((row) => row.check_id));
+  const requiredChecks = checksOf(lesson);
+  return {
+    lessons: [{
+      lessonId,
+      completed: Boolean(done),
+      checksPassed: requiredChecks.filter((check) => passed.has(check.id)).length,
+      checksTotal: requiredChecks.length,
+      minimumEngagementSec: minimumLessonEngagementSec(lesson.minutes),
+      visitStartedAt: visit?.started_at ?? null,
+      exerciseRequired: (lesson.blocks ?? []).some((block) => block?.type === "exercise"),
+    }],
+  };
+}
+
 export async function submitPremiumLessonCheck(
   env: Env, learnerId: string, slug: string, lessonId: string, checkId: string, input: unknown,
 ) {
@@ -117,7 +146,7 @@ export async function submitPremiumLessonCheck(
   return {
     correct: passed,
     explanation: check.explain,
-    progress: await premiumCourseProgress(env, learnerId, slug, course, sha256),
+    progress: await premiumLessonProgress(env, learnerId, slug, course, sha256, lessonId),
   };
 }
 
