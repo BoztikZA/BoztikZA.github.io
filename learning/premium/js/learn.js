@@ -1,5 +1,5 @@
 // Premium lesson player. Fetches ONE lesson at a time from the server (entitlement checked there).
-import { api, h, $, clear, ApiError } from "../../js/core.js";
+import { api, h, $, clear, toast, ApiError } from "../../js/core.js";
 import { renderBlocks } from "./render-blocks.js";
 import { slugParam, lessonParam } from "./api-helpers.js";
 
