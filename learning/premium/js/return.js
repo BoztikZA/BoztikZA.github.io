@@ -17,7 +17,7 @@ const panel = (title, text, links = [], receipt = null) => {
 };
 
 function paymentReceipt(purchase) {
-  if (!purchase || purchase.access !== "active" || purchase.status !== "completed" || !purchase.paidAt) return null;
+  if (!purchase || purchase.status !== "completed" || !purchase.paidAt) return null;
   const date = new Date(purchase.paidAt * 1000);
   const paid = Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" }).format(date);
   const row = (label, value) => h("div", { class: "lh-receipt__row" }, h("dt", { text: label }), h("dd", { text: value || "—" }));
@@ -32,9 +32,11 @@ function paymentReceipt(purchase) {
       row("Amount paid", new Intl.NumberFormat(undefined, { style: "currency", currency: purchase.currency || "USD" }).format((purchase.amountCents || 0) / 100)),
       row("Payment date", paid),
       row("Payment reference", purchase.reference),
+      row("Payment provider", "PayPal"),
+      row("PayPal order ID", purchase.paypalOrderId),
       row("PayPal capture ID", purchase.paypalCaptureId),
       row("Payment status", "Completed"),
-      row("Access", "Active — lifetime course access")),
+      row("Course access", purchase.access === "active" ? "Active — lifetime course access" : "Being activated — return to Premium to check status")),
     h("p", { class: "lh-receipt__footnote", text: "Keep this receipt and your learner code for your records. Boztik does not store card details; payment processing is handled by PayPal." }));
   const print = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Print / Save receipt as PDF" });
   print.addEventListener("click", () => window.print());
