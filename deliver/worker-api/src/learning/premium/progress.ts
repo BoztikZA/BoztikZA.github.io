@@ -152,15 +152,61 @@ export async function completePremiumLesson(
   if (!requiredChecks.every((c) => checked.has(c.id))) {
     throw new HttpError(409, "lesson_checks_required", "Complete every knowledge check correctly before finishing this lesson.");
   }
-  if ((lesson.blocks ?? []).some((b) => b?.type === "exercise") && exerciseAcknowledged !== true) {
+  const hasExercise = (lesson.blocks ?? []).some((block) => block?.type === "exercise");
+  if (hasExercise && exerciseAcknowledged !== true) {
     throw new HttpError(409, "lesson_exercise_required", "Confirm that you have completed the practical exercise before finishing this lesson.");
   }
-  await env.DB.prepare(
-    "INSERT OR IGNORE INTO learning_premium_lesson_completions (learner_id, course_slug, course_sha256, lesson_id, completed_at) VALUES (?, ?, ?, ?, ?)",
-  ).bind(learnerId, slug, sha256, lessonId, nowSec()).run();
-  await env.DB.prepare(
-    "DELETE FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
-  ).bind(learnerId, slug, sha256, lessonId).run();
+  // Re-check every persisted prerequisite inside the same D1 batch as the completion write.
+  // This closes the gap between the earlier, learner-friendly validation reads and the final state change.
+  const conditions = [
+    `EXISTS (
+      SELECT 1 FROM learning_premium_lesson_visits
+       WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?
+         AND started_at <= ?
+    )`,
+  ];
+  const binds: unknown[] = [
+    learnerId, slug, sha256, lessonId, nowSec() - requiredSeconds,
+  ];
+  if (index > 0) {
+    conditions.push(`EXISTS (
+      SELECT 1 FROM learning_premium_lesson_completions
+       WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?
+    )`);
+    binds.push(learnerId, slug, sha256, lessons[index - 1]!.id);
+  }
+  conditions.push(`(
+    SELECT COUNT(DISTINCT check_id) FROM learning_premium_lesson_checks
+     WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?
+       AND check_id IN (${requiredChecks.map(() => "?").join(", ")})
+  ) = ?`);
+  binds.push(learnerId, slug, sha256, lessonId, ...requiredChecks.map((check) => check.id), requiredChecks.length);
+  conditions.push("? = 1");
+  binds.push(hasExercise ? (exerciseAcknowledged === true ? 1 : 0) : 1);
+
+  const completedAt = nowSec();
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO learning_premium_lesson_completions
+        (learner_id, course_slug, course_sha256, lesson_id, completed_at)
+       SELECT ?, ?, ?, ?, ?
+        WHERE ${conditions.join(" AND ")}`,
+    ).bind(learnerId, slug, sha256, lessonId, completedAt, ...binds),
+    env.DB.prepare(
+      `DELETE FROM learning_premium_lesson_visits
+        WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?
+          AND EXISTS (
+            SELECT 1 FROM learning_premium_lesson_completions
+             WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?
+          )`,
+    ).bind(learnerId, slug, sha256, lessonId, learnerId, slug, sha256, lessonId),
+  ]);
+  const stored = await env.DB.prepare(
+    "SELECT 1 AS found FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+  ).bind(learnerId, slug, sha256, lessonId).first();
+  if (!stored) {
+    throw new HttpError(409, "lesson_requirements_changed", "Your lesson requirements changed before completion could be saved. Refresh your progress and try again.");
+  }
   return { completed: true, progress: await premiumCourseProgress(env, learnerId, slug, course, sha256) };
 }
 
