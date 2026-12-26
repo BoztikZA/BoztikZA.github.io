@@ -3,6 +3,7 @@
 // localhost:8124, and Chromium drives the exam. Nothing touches PayPal or production.
 //   npm run test:learning-premium-exam-ui
 import assert from "node:assert/strict";
+import { PDFDocument } from "pdf-lib";
 import http from "node:http";
 import { readFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -75,7 +76,11 @@ const env: any = {
 };
 db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(await sessionTokenHash(ADMIN, SALT), "admin@example.test", now(), now() + 36000);
 await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(COURSE_FIXTURE)), "application/json", "admin:test");
+const masterWorkbook = await PDFDocument.create();
+masterWorkbook.addPage([595.28, 841.89]).drawText("Private master workbook fixture");
+const MASTER_WORKBOOK_PDF = await masterWorkbook.save();
 await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(EXAM)), "application/json", "admin:test");
+await putPremiumObject(env, COURSE, "workbook", MASTER_WORKBOOK_PDF, "application/pdf", "admin:test");
 
 // ---------------------------------------------------------------- Servers
 const apiServer = http.createServer(async (req, res) => {
@@ -309,6 +314,373 @@ await test("a learner completes the course journey from first lesson to an unloc
   assert.equal(attempt?.score_percent, 100);
   assert.equal(attempt?.passed, 1);
   assert.ok(attempt?.submitted_at);
+  await page.close();
+});
+
+await test("learner downloads a personalised workbook from the course outline", async () => {
+  const l = await learner("Workbook Browser Learner");
+  const page = await newPage(browser, { ...l, name: "Workbook Browser Learner" });
+  await page.goto(`${WEB_ORIGIN}/learning/premium/course/?course=${COURSE}`);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  const status = page.locator("#premium-workbook-status");
+  assert.equal(await status.getAttribute("aria-live"), "polite");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download workbook (PDF)" }).click(),
+  ]);
+  assert.equal(download.suggestedFilename(), `boztik-${COURSE}-workbook-${l.ref}.pdf`);
+  await page.waitForFunction(() => document.querySelector("#premium-workbook-status")?.textContent?.includes("download has been prepared") === true);
+  const downloadedPath = await download.path();
+  assert.ok(downloadedPath, "the browser must receive a completed PDF download");
+  const downloadedBytes = await readFile(downloadedPath);
+  const delivered = await PDFDocument.load(downloadedBytes);
+  assert.equal(delivered.getPageCount(), 2, "the learner cover page is prepended to the master workbook");
+  assert.equal(delivered.getTitle(), "Premium exam UI fixture | Personal Learner Workbook");
+  assert.equal(delivered.getSubject(), `Prepared for Workbook Browser Learner · Learner code ${l.ref}`);
+  const log = db.raw.prepare("SELECT bytes, sha256 FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?").get(l.id, COURSE) as { bytes: number; sha256: string } | undefined;
+  assert.ok(log, "successful browser delivery is recorded");
+  assert.equal(log.bytes, downloadedBytes.byteLength);
+  assert.equal(log.sha256, Buffer.from(await crypto.subtle.digest("SHA-256", downloadedBytes)).toString("hex"));
+  const stored = db.raw.prepare("SELECT r2_key FROM learning_premium_content WHERE course_slug = ? AND kind = 'workbook'").get(COURSE) as { r2_key: string };
+  assert.deepEqual([...(env.BUCKET as FakeR2).objects.get(stored.r2_key)!.bytes], [...MASTER_WORKBOOK_PDF],
+    "the learner-specific download never overwrites the private master");
+  await page.close();
+});
+
+await test("workbook download failure is announced and does not create a download record", async () => {
+  const l = await learner("Workbook Retry Learner");
+  const page = await newPage(browser, { ...l, name: "Workbook Retry Learner" });
+  await page.goto(`${WEB_ORIGIN}/learning/premium/course/?course=${COURSE}`);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  await page.route(new RegExp(`/api/learning/premium/courses/${COURSE}/workbook// Boztik Learning Premium: learner exam page, end to end in a real browser.
+// The real Worker runs on localhost:8787 (SQLite D1 + in-memory R2), the learning pages are served from the repo on
+// localhost:8124, and Chromium drives the exam. Nothing touches PayPal or production.
+//   npm run test:learning-premium-exam-ui
+import assert from "node:assert/strict";
+import { PDFDocument } from "pdf-lib";
+import http from "node:http";
+import { readFile, mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import worker from "../src/index.ts";
+import { sessionTokenHash } from "../src/lib/auth.ts";
+import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
+import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.ts";
+import { putPremiumObject } from "../src/learning/premium/content.ts";
+import { SqliteD1 } from "./lib/sqlite-d1.mts";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright") as typeof import("playwright");
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(HERE, "../../..");
+const SCRATCH = process.env.EXAM_UI_SCREENSHOTS ?? "";
+const API_PORT = 8787, WEB_PORT = 8124, WEB_ORIGIN = `http://localhost:${WEB_PORT}`;
+const SALT = "premium-exam-ui-salt", ADMIN = "admin-token";
+const COURSE = PREMIUM_COURSES[0]!.slug;
+const now = () => Math.floor(Date.now() / 1000);
+const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
+
+// ---------------------------------------------------------------- Fixture exam (answers known to this test only)
+type Fx = { id: string; module: string; kind: string; prompt: string; options: string[]; correct: number[]; explain: string };
+const QUESTIONS: Fx[] = [
+  { id: "q1", module: "m01", kind: "single", prompt: "Pick B for the UI test.", options: ["A", "B", "C"], correct: [1], explain: "B is correct in the UI fixture. A and C are plausible mistakes." },
+  { id: "q2", module: "m01", kind: "truefalse", prompt: "Is the UI fixture true?", options: ["True", "False"], correct: [0], explain: "True is correct in the UI fixture. False is the plausible error." },
+  { id: "q3", module: "m01", kind: "multi", prompt: "Pick both correct options.", options: ["Yes one", "No", "Yes two", "No again"], correct: [0, 2], explain: "Both correct options are needed in the UI fixture. A partial answer is wrong." },
+  { id: "q4", module: "m02", kind: "scenario", prompt: "Choose Right for the UI scenario.", options: ["Wrong", "Right", "Also wrong"], correct: [1], explain: "Right is the answer in this UI fixture scenario. The others are plausible errors." },
+  { id: "q5", module: "m02", kind: "single", prompt: "Module two picks C.", options: ["A", "B", "C"], correct: [2], explain: "C is correct for module two in the UI fixture." },
+  { id: "q6", module: "m02", kind: "truefalse", prompt: "Module two statement is false.", options: ["True", "False"], correct: [1], explain: "False is correct for this UI fixture statement." },
+];
+const EXAM = { passMark: 70, questionsPerAttempt: 6, questions: QUESTIONS };
+// Minimal published course fixture satisfies the server-side progression gate.
+// These tests focus on the exam UI, so each learner is seeded as having completed this lesson.
+const COURSE_FIXTURE = {
+  title: "Premium exam UI fixture",
+  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [{ type: "check", id: "fixture-check", kind: "single", prompt: "Which option demonstrates a properly labelled answer group?", options: ["A labelled group", "An unlabelled list"], correct: [0], explain: "A labelled group gives assistive technology a meaningful name for the answer choices.", passed: false }] }] }],
+};
+const answerFor = (prompt: string) => QUESTIONS.find((q) => q.prompt === prompt)!;
+
+// ---------------------------------------------------------------- Environment
+class FakeR2 {
+  objects = new Map<string, { bytes: Uint8Array }>();
+  async put(key: string, value: Uint8Array, options: { customMetadata?: Record<string, string>; sha256?: ArrayBuffer } = {}) {
+    this.objects.set(key, { bytes: value });
+    const digest = options.sha256 ?? await crypto.subtle.digest("SHA-256", value);
+    return { key, size: value.byteLength, customMetadata: options.customMetadata, checksums: { sha256: digest } };
+  }
+  async get(key: string) { const o = this.objects.get(key); if (!o) return null; return { size: o.bytes.byteLength, body: new Response(o.bytes).body, text: async () => new TextDecoder().decode(o.bytes), arrayBuffer: async () => o.bytes.slice().buffer }; }
+  async delete(key: string) { this.objects.delete(key); }
+  async head(key: string) { const o = this.objects.get(key); return o ? { size: o.bytes.byteLength } : null; }
+  async list(opts: { prefix?: string }) { return { objects: [...this.objects.entries()].filter(([k]) => !opts.prefix || k.startsWith(opts.prefix)).map(([key, o]) => ({ key, size: o.bytes.byteLength, uploaded: new Date() })), truncated: false }; }
+}
+
+const db = new SqliteD1();
+// The browser fixture exercises normal learner flows against a fully migrated
+// Premium schema. Missing-ledger behavior is covered separately by readiness tests.
+db.raw.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+const insertMigration = db.raw.prepare("INSERT INTO d1_migrations (name) VALUES (?)");
+for (const name of PREMIUM_MIGRATIONS) insertMigration.run(name);
+const env: any = {
+  DB: db as any, BUCKET: new FakeR2() as any, AUTH_TOKEN_SALT: SALT, ALLOWED_ORIGINS: WEB_ORIGIN, PUBLIC_ORIGIN: WEB_ORIGIN,
+  RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", LEARNING_PREMIUM_ENABLED: "1", PAYPAL_CLIENT_ID: "c", PAYPAL_CLIENT_SECRET: "s", PAYPAL_WEBHOOK_ID: "w",
+  ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x", STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0", MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12",
+  DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "",
+};
+db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(await sessionTokenHash(ADMIN, SALT), "admin@example.test", now(), now() + 36000);
+await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(COURSE_FIXTURE)), "application/json", "admin:test");
+const masterWorkbook = await PDFDocument.create();
+masterWorkbook.addPage([595.28, 841.89]).drawText("Private master workbook fixture");
+const MASTER_WORKBOOK_PDF = await masterWorkbook.save();
+await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(EXAM)), "application/json", "admin:test");
+await putPremiumObject(env, COURSE, "workbook", MASTER_WORKBOOK_PDF, "application/pdf", "admin:test");
+
+// ---------------------------------------------------------------- Servers
+const apiServer = http.createServer(async (req, res) => {
+  const chunks: Buffer[] = [];
+  for await (const c of req) chunks.push(c as Buffer);
+  const body = chunks.length ? Buffer.concat(chunks) : undefined;
+  const headers: Record<string, string> = {};
+  for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers[k] = v;
+  const response = await worker.fetch(new Request(`http://localhost:${API_PORT}${req.url}`, { method: req.method, headers, body: body && req.method !== "GET" ? body : undefined }), env, ctx);
+  const out: Record<string, string> = {};
+  response.headers.forEach((v, k) => { out[k] = v; });
+  res.writeHead(response.status, out);
+  res.end(Buffer.from(await response.arrayBuffer()));
+});
+const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon" };
+const webServer = http.createServer(async (req, res) => {
+  let p = decodeURIComponent((req.url || "/").split("?")[0]!);
+  if (p.endsWith("/")) p += "index.html";
+  const file = path.join(REPO, p);
+  if (!file.startsWith(REPO) || !existsSync(file)) { res.writeHead(404).end("not found"); return; }
+  res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+  res.end(await readFile(file));
+});
+await new Promise<void>((r) => apiServer.listen(API_PORT, r));
+await new Promise<void>((r) => webServer.listen(WEB_PORT, r));
+
+// ---------------------------------------------------------------- Helpers
+async function api(method: string, p: string, token?: string, body?: unknown, testClientIp?: string) {
+  const headers: Record<string, string> = { Origin: WEB_ORIGIN };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (testClientIp) headers["CF-Connecting-IP"] = testClientIp;
+  const res = await fetch(`http://localhost:${API_PORT}${p}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  return { status: res.status, data: await res.json().catch(() => null) as any };
+}
+const admin = (method: string, p: string, body?: unknown) => api(method, `/api/admin/learning/${p}`, ADMIN, body);
+let learnerIpSequence = 0;
+async function learner(name: string) {
+  // Signup is correctly capped at 12 enrolments per source IP per hour. Give each
+  // isolated test learner its own documentation-range IP so the suite does not
+  // exhaust the real production protection merely by running many scenarios.
+  const testClientIp = `192.0.2.${++learnerIpSequence}`;
+  const r = await api("POST", "/api/learning/premium/signup", undefined, { name }, testClientIp);
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  await admin("POST", "premium/entitlements/grant", { learnerRef: r.data.ref, courseSlug: COURSE, reason: "UI test grant" });
+  const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
+  // The exam UI suite isolates exam behaviour; seed the required completed lesson rather than
+  // bypassing the production gate or repeating the full lesson workflow in every browser test.
+  const courseSha = db.raw.prepare("SELECT sha256 FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'").get(COURSE).sha256 as string;
+  db.raw.prepare("INSERT INTO learning_premium_lesson_completions (learner_id, course_slug, course_sha256, lesson_id, completed_at) VALUES (?, ?, ?, ?, ?)")
+    .run(id, COURSE, courseSha, "m01-l01", now());
+  return { token: r.data.token as string, ref: r.data.ref as string, id };
+}
+async function learnerWithoutProgress(name: string) {
+  const testClientIp = "192.0.2." + (++learnerIpSequence);
+  const r = await api("POST", "/api/learning/premium/signup", undefined, { name }, testClientIp);
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  await admin("POST", "premium/entitlements/grant", { learnerRef: r.data.ref, courseSlug: COURSE, reason: "Full learner journey UI test grant" });
+  const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
+  return { token: r.data.token as string, ref: r.data.ref as string, id };
+}
+const examUrl = (attempt?: string) => `${WEB_ORIGIN}/learning/premium/exam/?course=${COURSE}${attempt ? `&attempt=${attempt}` : ""}`;
+const dbAnswers = (attemptId: string) => JSON.parse(db.raw.prepare("SELECT answers_json FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId)!.answers_json as string);
+
+async function newPage(browser: any, who: { token: string; ref: string; name: string }, viewport = { width: 1280, height: 900 }) {
+  const context = await browser.newContext({ viewport });
+  await context.route(/fonts\.(googleapis|gstatic)\.com/, (r: any) => r.abort());
+  await context.addInitScript((s: string) => { try { localStorage.setItem("bzl.session.v1", s); } catch { /* ignore */ } }, JSON.stringify(who));
+  const page = await context.newPage();
+  page.on("pageerror", (e: Error) => { pageErrors.push(e.message); });
+  return page;
+}
+
+/** Answers the question on screen with its correct option(s). Questions are drawn at random, so the id comes from the page. */
+async function answerCurrent(page: any): Promise<{ id: string; chosen: number[] }> {
+  const prompt = (await page.textContent(".ex-q-title"))!.trim();
+  const q = answerFor(prompt);
+  const displayed = await page.locator(".lh-opt span").allTextContents();
+  for (const canonicalIndex of q.correct) {
+    const optionText = q.options[canonicalIndex]!;
+    const displayedIndex = displayed.findIndex((value) => value.trim() === optionText);
+    assert.ok(displayedIndex >= 0, "the randomized option list must retain every original option");
+    await page.locator(`.ex-card input[value="${displayedIndex}"]`).check();
+  }
+  // The server persists canonical answer indexes, independent of the displayed order.
+  return { id: q.id, chosen: [...q.correct] };
+}
+async function waitSaved(page: any) { await page.waitForFunction(() => document.querySelector("#ex-save")?.textContent === "All answers saved", null, { timeout: 8000 }); }
+
+// ---------------------------------------------------------------- Tests
+let passed = 0;
+const pageErrors: string[] = [];
+const browser = await chromium.launch();
+async function test(name: string, fn: () => Promise<void>) {
+  try { await fn(); passed++; console.log(`ok   ${name}`); }
+  catch (e) { process.exitCode = 1; console.log(`FAIL ${name}\n     ${(e as Error).message.split("\n").slice(0, 8).join("\n     ")}`); }
+}
+
+await test("Premium course outline exposes module and lesson progress to assistive technology", async () => {
+  const l = await learner("Accessible course outline");
+  const page = await newPage(browser, { ...l, name: "Accessible course outline" });
+  await page.goto(`${WEB_ORIGIN}/learning/premium/course/?course=${COURSE}`);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  const module = page.locator("#app section[aria-labelledby]");
+  assert.equal(await module.count(), 1, "each module is a named section");
+  const headingId = await module.first().getAttribute("aria-labelledby");
+  assert.equal(await page.locator(`#${headingId}`).textContent(), "Fixture module");
+  const lesson = page.locator("#app ol a").first();
+  const statusId = await lesson.getAttribute("aria-describedby");
+  assert.ok(statusId, "lesson link describes its progress state");
+  assert.match((await page.locator(`#${statusId}`).textContent()) || "", /completed/i);
+  const workbookStatus = page.locator("#premium-workbook-status");
+  assert.equal(await workbookStatus.getAttribute("role"), "status");
+  assert.equal(await workbookStatus.getAttribute("aria-live"), "polite");
+  assert.equal(await workbookStatus.getAttribute("aria-atomic"), "true");
+  await page.close();
+});
+
+await test("Premium lesson completion status is announced to assistive technology", async () => {
+  const l = await learner("Accessible lesson completion");
+  const page = await newPage(browser, { ...l, name: "Accessible lesson completion" });
+  await page.goto(`${WEB_ORIGIN}/learning/premium/learn/?course=${COURSE}&lesson=m01-l01`);
+  await page.waitForSelector("text=Lesson completed");
+  const feedback = page.locator("#app .lh-muted[role='status'][aria-live='polite']");
+  assert.equal(await feedback.count(), 1, "lesson feedback has one polite live region");
+  assert.equal(await feedback.getAttribute("aria-atomic"), "true");
+  assert.match((await feedback.textContent()) || "", /lesson completed/i);
+  await page.close();
+});
+
+await test("Premium knowledge checks expose answer choices as a labelled group", async () => {
+  const l = await learner("Accessible knowledge check");
+  const page = await newPage(browser, { ...l, name: "Accessible knowledge check" });
+  await page.goto(`${WEB_ORIGIN}/learning/premium/learn/?course=${COURSE}&lesson=m01-l01`);
+  await page.waitForSelector("fieldset legend");
+  const group = page.locator("#app fieldset");
+  assert.equal(await group.count(), 1);
+  assert.equal((await group.locator("legend").textContent())?.trim(), "Which option demonstrates a properly labelled answer group?");
+  assert.equal(await group.locator("input[type='radio']").count(), 2);
+  assert.equal(await group.locator("input[type='radio']").first().getAttribute("name"), await group.locator("input[type='radio']").nth(1).getAttribute("name"));
+  const feedback = page.locator(".lh-check-q [role='status']");
+  assert.equal(await feedback.getAttribute("aria-live"), "polite");
+  assert.equal(await feedback.getAttribute("aria-atomic"), "true");
+  await page.close();
+});
+
+await test("a learner completes the course journey from first lesson to an unlocked final exam", async () => {
+  const l = await learnerWithoutProgress("Complete learner journey");
+  const courseUrl = WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE;
+  const lessonUrl = WEB_ORIGIN + "/learning/premium/learn/?course=" + COURSE + "&lesson=m01-l01";
+  const page = await newPage(browser, { ...l, name: "Complete learner journey" });
+
+  // A newly entitled learner starts at zero, with the exam correctly locked.
+  await page.goto(courseUrl);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  assert.equal(await page.locator("text=0% complete").count(), 1);
+  assert.equal(await page.locator("a[href^='/learning/premium/exam/']").count(), 0);
+  assert.match((await page.locator("#app").innerText()) || "", /Start learning/);
+
+  // Open the lesson and pass its server-graded knowledge check.
+  await page.goto(lessonUrl);
+  await page.waitForSelector("fieldset legend");
+  await page.locator(".lh-check-q input[value='0']").check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.waitForFunction(() => document.querySelector(".lh-check-q [role='status']")?.textContent?.includes("Correct.") === true);
+  assert.match((await page.locator(".lh-check-q [role='status']").innerText()) || "", /labelled group/i);
+
+  // Simulate the minimum study interval without making the browser suite wait 90 seconds.
+  // The production completion endpoint still evaluates its real persisted visit timestamp.
+  const visit = db.raw.prepare("SELECT started_at FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .get(l.id, COURSE, "m01-l01") as { started_at: number } | undefined;
+  assert.ok(visit, "opening the lesson must create a server-side visit");
+  db.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .run(now() - 120, l.id, COURSE, "m01-l01");
+
+  await page.getByRole("button", { name: "Mark lesson complete" }).click();
+  await page.waitForSelector("text=Lesson completed");
+  assert.match((await page.locator("#app").innerText()) || "", /progress has been saved securely/i);
+
+  // The course outline must now reflect server-recorded completion and unlock the exam.
+  await page.goto(courseUrl);
+  await page.waitForSelector("text=100% complete");
+  const examLink = page.getByRole("link", { name: "Final exam" });
+  assert.equal(await examLink.count(), 1);
+  await examLink.click();
+  await page.waitForSelector("text=Start the final exam");
+  await page.getByRole("button", { name: "Start the final exam" }).click();
+  await page.waitForSelector("text=Question 1 of 6");
+  assert.equal(await page.locator(".ex-qbtn").count(), 6);
+  const attemptId = new URL(page.url()).searchParams.get("attempt");
+  assert.ok(attemptId, "the learner should have a persisted exam attempt");
+
+  // Finish the attempt through the real exam UI and wait for every answer to be saved.
+  for (let i = 0; i < 6; i++) {
+    await answerCurrent(page);
+    if (i < 5) await page.click("text=Next →");
+  }
+  await waitSaved(page);
+  await page.click("#ex-submit");
+  await page.waitForSelector("text=Submit your exam?");
+  await page.click("text=Submit now");
+  await page.waitForSelector(".ex-score-num");
+  assert.equal(await page.textContent(".ex-score-num"), "100%");
+  assert.equal(await page.textContent(".ex-score-label"), "Passed");
+
+  // A reload must retain the server-issued pass and allow a single certificate claim.
+  await page.reload();
+  await page.waitForSelector(".ex-score-num");
+  assert.equal(await page.textContent(".ex-score-num"), "100%");
+  await page.waitForSelector("text=Claim my certificate");
+  assert.equal(await page.locator("#ex-certificate-public-consent").isChecked(), false);
+  await page.click("text=Claim my certificate");
+  await page.waitForSelector("text=Certificate issued");
+  assert.equal(await page.locator("text=Download certificate (PDF)").count(), 1);
+  assert.equal(await page.locator("text=View verification page").count(), 1);
+
+  const certificate = db.raw.prepare(
+    "SELECT certificate_id, certificate_source, public_details, score_percent FROM learning_certificates WHERE learner_id = ? AND certificate_source = 'premium'",
+  ).get(l.id) as { certificate_id: string; certificate_source: string; public_details: number; score_percent: number } | undefined;
+  assert.ok(certificate?.certificate_id, "the completed learner should receive a persisted certificate");
+  assert.equal(certificate.certificate_source, "premium");
+  assert.equal(certificate.public_details, 0, "public identity remains opt-in");
+  assert.equal(certificate.score_percent, 100);
+
+  // The Premium hub must expose the newly issued certificate in the learner's private wallet.
+  await page.goto(WEB_ORIGIN + "/learning/premium/");
+  await page.waitForSelector("text=Your Premium certificates");
+  assert.equal(await page.locator("text=Download PDF").count(), 1);
+  assert.equal(await page.locator("text=Verify certificate").count(), 1);
+  const attempt = db.raw.prepare("SELECT score_percent, passed, submitted_at FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId) as { score_percent: number; passed: number; submitted_at: number } | undefined;
+  assert.equal(attempt?.score_percent, 100);
+  assert.equal(attempt?.passed, 1);
+  assert.ok(attempt?.submitted_at);
+  await page.close();
+});
+
+), (route: any) => route.abort());
+  await page.getByRole("button", { name: "Download workbook (PDF)" }).click();
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#premium-workbook-status")?.textContent || "";
+    return text.length > 0 && !text.includes("Preparing your workbook");
+  });
+  assert.equal(await db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?").get(l.id, COURSE).n, 0,
+    "a failed browser download is not logged as delivered");
+  assert.equal(await page.getByRole("button", { name: "Download workbook (PDF)" }).isEnabled(), true,
+    "the learner can retry after a failed request");
   await page.close();
 });
 
