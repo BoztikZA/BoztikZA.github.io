@@ -50,13 +50,14 @@ function exercise(b, storageKey) {
   return box;
 }
 
-// Knowledge checks are self-checks for the learner. They are not graded and do not count toward anything.
+// Knowledge checks are graded by the Worker; only the passed flag is returned to the learner.
 function check(b, onCheck) {
   const multi = b.kind === "multi";
   const name = "chk-" + b.id;
   const fb = h("p", { class: "lh-feedback", role: "status" });
-  const opts = b.options.map((o, i) => h("label", { class: "lh-opt" }, h("input", { type: multi ? "checkbox" : "radio", name, value: String(i) }), h("span", {}, inline(o))));
-  const btn = h("button", { class: "lh-btn lh-btn--sm", type: "button", text: "Check answer" });
+  const opts = b.options.map((o, i) => h("label", { class: "lh-opt" }, h("input", { type: multi ? "checkbox" : "radio", name, value: String(i), disabled: Boolean(b.passed) }), h("span", {}, inline(o))));
+  const btn = h("button", { class: "lh-btn lh-btn--sm", type: "button", text: b.passed ? "Passed" : "Check answer", disabled: Boolean(b.passed) });
+  if (b.passed) fb.textContent = "Previously passed. Your result is saved securely.";
   btn.addEventListener("click", async () => {
     const picked = opts.map((l, i) => (l.querySelector("input").checked ? i : -1)).filter((i) => i >= 0);
     if (!picked.length) { fb.textContent = "Choose an answer first."; return; }
@@ -70,8 +71,13 @@ function check(b, onCheck) {
         l.classList.toggle("is-wrong", !result.correct && picked.includes(i));
       });
       fb.replaceChildren(h("strong", { text: result.correct ? "Correct. " : "Not quite. " }), inline(result.explanation || ""));
+      if (result.correct) {
+        b.passed = true;
+        opts.forEach((label) => { label.querySelector("input").disabled = true; });
+        btn.textContent = "Passed";
+      }
     } catch (e) { fb.textContent = e?.message || "Your answer could not be checked. Please try again."; }
-    finally { btn.disabled = false; }
+    finally { btn.disabled = Boolean(b.passed); }
   });
   return h("section", { class: "lh-check-q", "aria-label": "Knowledge check" },
     h("strong", { text: "Check your understanding" }),
