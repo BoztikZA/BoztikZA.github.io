@@ -7,7 +7,7 @@ import { getPremiumCourse } from "./catalogue";
 
 export interface Entitlement {
   id: string; learner_id: string; course_slug: string; source: "purchase" | "manual"; purchase_id: string | null;
-  status: "active" | "revoked"; revoke_source: "refund" | "admin" | null; email_hash: string | null;
+  status: "active" | "revoked"; revoke_source: "refund" | "admin" | "reversal" | null; email_hash: string | null;
   granted_at: number; revoked_at: number | null; updated_at: number;
 }
 
@@ -16,8 +16,8 @@ export interface PurchaseRow {
   paypal_order_id: string | null; paypal_capture_id: string | null; paypal_env: string;
   status: "pending" | "approved" | "completed" | "failed" | "review" | "refunded" | "partially_refunded";
   activation_status: "none" | "active" | "failed" | "revoked"; note: string | null; activation_error: string | null;
-  paypal_fee_cents: number | null; refunded_cents: number; created_at: number; updated_at: number;
-  completed_at: number | null; activated_at: number | null; refunded_at: number | null; last_checked_at: number | null;
+  paypal_fee_cents: number | null; refunded_cents: number; reversed_cents: number; created_at: number; updated_at: number;
+  completed_at: number | null; activated_at: number | null; refunded_at: number | null; reversed_at: number | null; last_checked_at: number | null;
 }
 
 export async function getEntitlement(env: Env, learnerId: string, slug: string): Promise<Entitlement | null> {
@@ -79,12 +79,12 @@ export async function activateFromPurchase(env: Env, p: PurchaseRow, actor: stri
 }
 
 /** Removes access that was granted by this purchase (full refund or reversal). Leaves other entitlements alone. */
-export async function revokeForPurchase(env: Env, p: PurchaseRow, actor: string, reason: string): Promise<boolean> {
+export async function revokeForPurchase(env: Env, p: PurchaseRow, actor: string, reason: string, source: "refund" | "reversal" = "refund"): Promise<boolean> {
   if (!p.learner_id) return false;
   const now = nowSec();
   const res = await env.DB.prepare(
-    "UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'refund', revoked_at = ?1, updated_at = ?1 WHERE purchase_id = ?2 AND status = 'active'",
-  ).bind(now, p.id).run();
+    "UPDATE learning_entitlements SET status = 'revoked', revoke_source = ?3, revoked_at = ?1, updated_at = ?1 WHERE purchase_id = ?2 AND status = 'active'",
+  ).bind(now, p.id, source).run();
   if (!res.meta?.changes) return false;
   await env.DB.batch([
     logEntitlementEventStmt(env, { learnerId: p.learner_id, slug: p.course_slug, purchaseId: p.id, actor, action: "revoke", reason }),

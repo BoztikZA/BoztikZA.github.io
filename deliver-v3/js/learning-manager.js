@@ -310,9 +310,10 @@ function init() {
     const kpis = h("div", { class: "cc-kpis" },
       kpi("Gross captured", money(r.grossCents), "Every captured payment, including ones whose activation needs attention."),
       kpi("Refunded", money(r.refundedCents), "Money returned to buyers."),
-      kpi("Net (gross − refunded)", money(r.netCents), "Before PayPal fees. Fees are shown separately."),
+      kpi("Reversed", money(r.reversedCents || 0), "Captured payments taken back by PayPal or the payment provider."),
+      kpi("Net (gross − refunds − reversals)", money(r.netCents), "Before PayPal fees. Fees are shown separately."),
       kpi("PayPal fees (reported)", money(r.paypalFeesCents), "Only fees PayPal reported for captures."),
-      kpi("Paid orders", String(r.paidOrders), "Completed, refunded or partially refunded."),
+      kpi("Paid orders", String(r.paidOrders), "Captured orders, including those later refunded or reversed."),
       kpi("Needs attention", String(attention.paidNotActive + attention.inReview), `${attention.paidNotActive} paid but not active · ${attention.inReview} in review`, attention.paidNotActive + attention.inReview ? "bad" : ""));
 
     // Inconsistencies: money and access that disagree. Read these before anything else.
@@ -331,10 +332,10 @@ function init() {
     async function loadPurchases() {
       const qs = new URLSearchParams({ q: q.value.trim(), status: st.value });
       const d = await api(`premium/purchases?${qs}`);
-      out.replaceChildren(table(["Reference", "Course", "Status", "Access", "Amount", "Refunded", "Learner", "Created"], d.purchases.map((p) => h("tr", { class: "lm-row-link" },
+      out.replaceChildren(table(["Reference", "Course", "Status", "Access", "Amount", "Refunded", "Reversed", "Learner", "Created"], d.purchases.map((p) => h("tr", { class: "lm-row-link" },
         h("td", {}, h("button", { type: "button", class: "dash-btn", text: p.reference, onclick: () => showPurchase(p.reference) })),
         h("td", { text: p.course_slug }), h("td", { text: p.status }), h("td", { text: p.activation_status }), h("td", { text: money(p.amount_cents) }),
-        h("td", { text: money(p.refunded_cents || 0) }), h("td", { text: p.learner_ref || "—" }), h("td", { text: when(p.created_at) })))) );
+        h("td", { text: money(p.refunded_cents || 0) }), h("td", { text: money(p.reversed_cents || 0) }), h("td", { text: p.learner_ref || "—" }), h("td", { text: when(p.created_at) })))) );
     }
     function flash(message, isError) { detail.prepend(h("p", { role: "status", class: isError ? "lm-error" : "cc-muted", text: message })); }
     async function showPurchase(ref, notice) {
@@ -350,10 +351,10 @@ function init() {
         detail.replaceChildren(card(`Purchase ${ref}`,
           table(["Field", "Value"], [
             ["Course", p.courseSlug], ["Status", p.status], ["Access", p.activationStatus], ["Note", p.note || "—"],
-            ["Amount", `${money(p.amountCents)} ${p.currency}`], ["Refunded", money(p.refundedCents || 0)], ["PayPal fee", p.paypalFeeCents == null ? "—" : money(p.paypalFeeCents)],
+            ["Amount", `${money(p.amountCents)} ${p.currency}`], ["Refunded", money(p.refundedCents || 0)], ["Reversed", money(p.reversedCents || 0)], ["PayPal fee", p.paypalFeeCents == null ? "—" : money(p.paypalFeeCents)],
             ["PayPal environment", p.paypalEnv], ["PayPal order", p.paypalOrderId || "—"], ["PayPal capture", p.paypalCaptureId || "—"],
             ["Learner", d.learnerRef || "Unlinked (learner deleted)"], ["Created", when(p.createdAt)], ["Completed", when(p.completedAt)], ["Access granted", when(p.activatedAt)],
-            ["Last checked", when(p.lastCheckedAt)], ["Activation error", p.activationError || "—"],
+            ["Last checked", when(p.lastCheckedAt)], ["Reversed at", when(p.reversedAt)], ["Activation error", p.activationError || "—"],
           ].map(([k, v]) => h("tr", {}, h("th", { scope: "row", text: k }), h("td", { text: String(v) })))),
           h("p", {}, recheck),
           h("h4", { text: "History" }),
