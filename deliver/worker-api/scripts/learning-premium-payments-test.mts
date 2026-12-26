@@ -531,6 +531,25 @@ await test("partial refund: recorded and flagged, access kept for a human decisi
   const p = purchase(c.reference);
   assert.equal(p.status, "partially_refunded"); assert.equal(p.refunded_cents, 200); assert.equal(p.note, "partial_refund");
   assert.equal(entitlements()[0].status, "active");
+  const learnerView = await verify(l.token, c.reference);
+  assert.equal(learnerView.data.purchase.status, "partially_refunded");
+  assert.equal(learnerView.data.purchase.refundedCents, 200);
+  assert.equal(learnerView.data.purchase.refundAmountKnown, true);
+  assert.match(learnerView.data.purchase.message, /partial refund/i);
+});
+
+await test("partial refund amount confidence recovers when PayPal later supplies the exact amount", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); await verify(l.token, c.reference);
+  const order = pp.orders.get(c.orderId)!;
+  order.capture!.status = "PARTIALLY_REFUNDED";
+  const uncertain = await verify(l.token, c.reference);
+  assert.equal(uncertain.data.purchase.refundAmountKnown, false);
+  assert.equal(purchase(c.reference).note, "partial_refund_amount_unknown");
+  order.refunds.push({ value: "0.01", status: "COMPLETED" });
+  const confirmed = await verify(l.token, c.reference);
+  assert.equal(confirmed.data.purchase.refundAmountKnown, true);
+  assert.equal(confirmed.data.purchase.refundedCents, 1);
+  assert.equal(purchase(c.reference).note, "partial_refund");
 });
 
 await test("learner deleted before activation: failure is recorded, nothing is granted to a ghost", async () => {

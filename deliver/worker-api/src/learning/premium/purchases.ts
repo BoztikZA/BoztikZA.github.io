@@ -257,7 +257,11 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
         auditAction: "purchase_refunded",
         auditDetail: { refundedCents: state.refundedCents },
       });
-    } else if (!full && (p.status !== "partially_refunded" || p.refunded_cents !== state.refundedCents)) {
+    } else if (!full && (
+      p.status !== "partially_refunded" ||
+      p.refunded_cents !== state.refundedCents ||
+      p.note !== (state.refundAmountUnknown ? "partial_refund_amount_unknown" : "partial_refund")
+    )) {
       await set("UPDATE learning_purchases SET status = 'partially_refunded', refunded_cents = ?1, note = ?2, updated_at = ?3 WHERE id = ?4 AND status NOT IN ('refunded')", state.refundedCents, state.refundAmountUnknown ? "partial_refund_amount_unknown" : "partial_refund", now, p.id);
       await audit(env, actor, "purchase_partial_refund", p.reference, { refundedCents: state.refundedCents });
     }
@@ -357,7 +361,7 @@ export const premiumWebhookHook: PremiumWebhookHook = {
 // ---------------------------------------------------------------------------
 export interface PublicPurchase {
   reference: string; courseSlug: string; status: PurchaseRow["status"]; access: "active" | "pending" | "failed" | "none";
-  amountCents: number; currency: string; createdAt: number; message: string;
+  amountCents: number; refundedCents: number; refundAmountKnown: boolean; currency: string; createdAt: number; message: string;
   learnerName: string; learnerRef: string; courseTitle: string;
   paypalOrderId: string | null; paypalCaptureId: string | null; paidAt: number | null;
 }
@@ -365,7 +369,12 @@ export interface PublicPurchase {
 export function publicPurchase(p: PurchaseRow, hasAccess: boolean, learner: Pick<Learner, "name" | "public_ref">): PublicPurchase {
   let message = "We are waiting for PayPal to confirm this payment.";
   let access: PublicPurchase["access"] = "pending";
-  if (hasAccess) { access = "active"; message = "Payment confirmed. Your access is active."; }
+  if (p.status === "partially_refunded") {
+    access = hasAccess ? "active" : "none";
+    message = hasAccess
+      ? "PayPal recorded a partial refund. Your course access remains active while the payment is reviewed. The receipt shows the refund information available to Boztik."
+      : "PayPal recorded a partial refund before course access was activated. Access is not available while this payment is reviewed. Keep your reference and contact Boztik support.";
+  } else if (hasAccess) { access = "active"; message = "Payment confirmed. Your access is active."; }
   else if (p.status === "failed") { access = "failed"; message = "This payment did not go through. Nothing was charged. You can try again."; }
   else if (p.note === "payment_reversed") { access = "none"; message = "PayPal reversed this payment and course access was removed. Your earned certificate remains available; contact support if you believe this is incorrect."; }
   else if (p.note === "payment_reversed_amount_mismatch" || p.status === "review") { access = "none"; message = "This payment needs a manual check. Keep your payment reference and contact us."; }
@@ -373,7 +382,8 @@ export function publicPurchase(p: PurchaseRow, hasAccess: boolean, learner: Pick
   else if (p.status === "completed" && p.activation_status === "failed") { access = "pending"; message = "Payment confirmed. Access is being set up and will appear shortly. Keep your payment reference."; }
   return {
     reference: p.reference, courseSlug: p.course_slug, courseTitle: getPremiumCourse(p.course_slug).title,
-    status: p.status, access, amountCents: p.amount_cents, currency: p.currency, createdAt: p.created_at, message,
+    status: p.status, access, amountCents: p.amount_cents, refundedCents: p.refunded_cents,
+    refundAmountKnown: p.note !== "partial_refund_amount_unknown", currency: p.currency, createdAt: p.created_at, message,
     learnerName: learner.name, learnerRef: learner.public_ref,
     paypalOrderId: p.paypal_order_id, paypalCaptureId: p.paypal_capture_id, paidAt: p.completed_at,
   };
