@@ -12,10 +12,11 @@ function apply(name) {
   db.exec(readFileSync(join(MIGRATIONS, name), "utf8"));
 }
 function row(sql, ...params) {
-  return db.prepare(sql).get(...params);
+  const result = db.prepare(sql).get(...params);
+  return result === undefined ? undefined : { ...result };
 }
 function rows(sql, ...params) {
-  return db.prepare(sql).all(...params);
+  return db.prepare(sql).all(...params).map((result) => ({ ...result }));
 }
 
 try {
