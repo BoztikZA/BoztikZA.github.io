@@ -7,12 +7,6 @@ import { paypalConfig, type PaypalConfig } from "../paypal";
 
 export const PREMIUM_PRICE_CENTS = 500;
 export const PREMIUM_CURRENCY = "USD" as const;
-export const PREMIUM_LAUNCH_BUNDLE_COURSE_SLUGS = [
-  "advanced-cybersecurity-ethical-hacking",
-  "professional-digital-marketing-seo-social-media",
-  "practical-ai-business-automation",
-] as const;
-export const PREMIUM_LAUNCH_BUNDLE_PRICE_CENTS = 1200;
 export const PURCHASE_REF_RE = /^BZP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 
 export interface PremiumCourse {
