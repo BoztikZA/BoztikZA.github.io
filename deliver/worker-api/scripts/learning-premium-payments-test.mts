@@ -342,14 +342,23 @@ await test("duplicate payment for the same course: second is held for refund, fi
   assert.equal(entitlements()[0].status, "active", "refunding the duplicate must not revoke the first purchase's access");
 });
 
-await test("full refund revokes access and a late 'completed' event cannot restore it", async () => {
+await test("full refund revokes access but preserves an already-earned certificate", async () => {
   const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); await verify(l.token, c.reference);
+  const learnerId = purchase(c.reference).learner_id;
+  const certId = "BZL-FULL-REFUND-TEST-1234";
+  env.DB.raw.prepare(
+    `INSERT INTO learning_certificates
+      (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, pass_mark, issued_at, certificate_source)
+     VALUES ('CERT-REFUND', ?, ?, ?, 'premium:00000000-0000-4000-8000-000000000002', 'Thandi Nkosi', 'Premium Test Course', 90, 70, ?, 'premium')`,
+  ).run(certId, learnerId, COURSE, Math.floor(Date.now() / 1000));
   pp.refund(c.orderId, "5.00", true);
   assert.equal((await hook("EV-REF", "PAYMENT.CAPTURE.REFUNDED", c.orderId)).status, 200);
   const p = purchase(c.reference);
   assert.equal(p.status, "refunded"); assert.equal(p.refunded_cents, 500); assert.equal(p.activation_status, "revoked"); assert.ok(p.refunded_at);
   assert.equal(entitlements()[0].status, "revoked");
   assert.equal(entitlements()[0].revoke_source, "refund");
+  const cert = env.DB.raw.prepare("SELECT revoked_at FROM learning_certificates WHERE certificate_id = ?").get(certId) as any;
+  assert.equal(cert.revoked_at, null, "a completed refund removes course access, not an already-earned certificate");
   assert.ok(events().some((e) => e.action === "revoke"));
   await hook("EV-LATE", "PAYMENT.CAPTURE.COMPLETED", c.orderId, { custom_id: c.reference });
   await verify(l.token, c.reference);
