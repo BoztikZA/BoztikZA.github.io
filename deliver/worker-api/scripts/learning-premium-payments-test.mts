@@ -531,6 +531,11 @@ await test("partial refund: recorded and flagged, access kept for a human decisi
   const p = purchase(c.reference);
   assert.equal(p.status, "partially_refunded"); assert.equal(p.refunded_cents, 200); assert.equal(p.note, "partial_refund");
   assert.equal(entitlements()[0].status, "active");
+  const learnerView = await verify(l.token, c.reference);
+  assert.equal(learnerView.data.purchase.status, "partially_refunded");
+  assert.equal(learnerView.data.purchase.refundedCents, 200);
+  assert.equal(learnerView.data.purchase.refundAmountKnown, true);
+  assert.match(learnerView.data.purchase.message, /partial refund/i);
 });
 
 await test("learner deleted before activation: failure is recorded, nothing is granted to a ghost", async () => {
