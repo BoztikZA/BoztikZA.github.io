@@ -78,16 +78,41 @@ export async function activateFromPurchase(env: Env, p: PurchaseRow, actor: stri
   return "already";
 }
 
-/** Removes access that was granted by this purchase (full refund or reversal). Leaves other entitlements alone. */
-export async function revokeForPurchase(env: Env, p: PurchaseRow, actor: string, reason: string, source: "refund" | "reversal" = "refund"): Promise<boolean> {
-  if (!p.learner_id) return false;
+/** Removes access granted by this purchase. The purchase transition, its audit row, the
+ * entitlement transition and its history row are committed together so a failed ledger write
+ * cannot leave money state and learner access disagreeing. Other entitlements are untouched. */
+export async function revokeForPurchase(
+  env: Env,
+  p: PurchaseRow,
+  actor: string,
+  reason: string,
+  source: "refund" | "reversal" = "refund",
+  transition?: { sql: string; binds: unknown[]; auditAction: string; auditDetail: Record<string, unknown> },
+): Promise<boolean> {
+  if (!p.learner_id && !transition) return false;
   const now = nowSec();
-  const res = await env.DB.prepare(
-    "UPDATE learning_entitlements SET status = 'revoked', revoke_source = ?3, revoked_at = ?1, updated_at = ?1 WHERE purchase_id = ?2 AND status = 'active'",
-  ).bind(now, p.id, source).run();
-  if (!res.meta?.changes) return false;
-  await env.DB.batch([
-    logEntitlementEventStmt(env, { learnerId: p.learner_id, slug: p.course_slug, purchaseId: p.id, actor, action: "revoke", reason }),
-  ]);
-  return true;
+  const statements = [];
+  if (transition) {
+    statements.push(env.DB.prepare(transition.sql).bind(...transition.binds));
+    statements.push(
+      env.DB.prepare("INSERT INTO learning_audit (at, actor, action, target, detail) SELECT ?, ?, ?, ?, ? WHERE changes() = 1")
+        .bind(now, actor, transition.auditAction, p.reference, JSON.stringify(transition.auditDetail).slice(0, 1000)),
+    );
+  }
+  let entitlementIndex = -1;
+  if (p.learner_id) {
+    entitlementIndex = statements.length;
+    statements.push(
+      env.DB.prepare(
+        "UPDATE learning_entitlements SET status = 'revoked', revoke_source = ?3, revoked_at = ?1, updated_at = ?1 WHERE purchase_id = ?2 AND status = 'active'",
+      ).bind(now, p.id, source),
+    );
+    statements.push(
+      env.DB.prepare(
+        "INSERT INTO learning_entitlement_events (at, learner_id, course_slug, purchase_id, actor, action, reason) SELECT ?, ?, ?, ?, ?, 'revoke', ? WHERE changes() = 1",
+      ).bind(now, p.learner_id, p.course_slug, p.id, actor, reason.slice(0, 300)),
+    );
+  }
+  const results = await env.DB.batch(statements);
+  return entitlementIndex >= 0 && (results[entitlementIndex]?.meta?.changes ?? 0) === 1;
 }

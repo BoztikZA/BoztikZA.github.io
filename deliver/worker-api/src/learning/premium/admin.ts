@@ -6,7 +6,7 @@ import { HttpError } from "../../types";
 import { json, readJson, requireJson, error } from "../../routes/util";
 import { audit, nowSec, newRowId } from "../core";
 import { PREMIUM_COURSES, PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCourse, premiumConfig } from "./catalogue";
-import { getEntitlement, logEntitlementEventStmt, type PurchaseRow } from "./entitlements";
+import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES, MAX_WORKBOOK_BYTES } from "./content-schema";
 import { loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
@@ -113,34 +113,45 @@ async function grantOrRevoke(env: Env, actor: string, action: "grant" | "revoke"
   const ent = await getEntitlement(env, learner.id, course.slug);
   const now = nowSec();
   const target = `${learner.public_ref}:${course.slug}`;
+  const auditStmt = () => env.DB.prepare(
+    "INSERT INTO learning_audit (at, actor, action, target, detail) SELECT ?, ?, ?, ?, ? WHERE changes() = 1",
+  ).bind(now, actor, `premium_${action}`, target, JSON.stringify({ reason }).slice(0, 1000));
+  const eventStmt = (purchaseId: string | null, eventAction: string) => env.DB.prepare(
+    "INSERT INTO learning_entitlement_events (at, learner_id, course_slug, purchase_id, actor, action, reason) SELECT ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1",
+  ).bind(now, learner.id, course.slug, purchaseId, actor, eventAction, reason.slice(0, 300));
 
+  let writes;
   if (action === "grant") {
     if (ent?.status === "active") throw new HttpError(409, "already_active", "This learner already has access.");
     if (ent) throw new HttpError(409, "use_restore", "This learner had access removed. Use restore instead, or a PayPal-verified purchase.");
-    await env.DB.batch([
+    writes = await env.DB.batch([
       env.DB.prepare("INSERT INTO learning_entitlements (id, learner_id, course_slug, source, purchase_id, status, granted_at, updated_at) VALUES (?, ?, ?, 'manual', NULL, 'active', ?, ?)")
         .bind(newRowId(), learner.id, course.slug, now, now),
-      logEntitlementEventStmt(env, { learnerId: learner.id, slug: course.slug, purchaseId: null, actor, action: "grant", reason }),
+      eventStmt(null, "grant"),
+      auditStmt(),
     ]);
   } else if (action === "revoke") {
     if (!ent || ent.status !== "active") throw new HttpError(409, "not_active", "This learner has no active access to remove.");
-    await env.DB.batch([
-      env.DB.prepare("UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'admin', revoked_at = ?1, updated_at = ?1 WHERE id = ?2").bind(now, ent.id),
-      logEntitlementEventStmt(env, { learnerId: learner.id, slug: course.slug, purchaseId: ent.purchase_id, actor, action: "revoke", reason }),
+    writes = await env.DB.batch([
+      env.DB.prepare("UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'admin', revoked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status = 'active'").bind(now, ent.id),
+      eventStmt(ent.purchase_id, "revoke"),
+      auditStmt(),
     ]);
   } else {
     // Restore only undoes an ADMIN removal. Refund-based removals are decided by PayPal state, never by hand.
     if (!ent || ent.status !== "revoked") throw new HttpError(409, "not_revoked", "This learner has no removed access to restore.");
     if (ent.revoke_source !== "admin") throw new HttpError(409, "refund_revocation", "Access was removed after a refund. It is restored only if PayPal later shows the payment as valid, through purchase reconciliation.");
-    await env.DB.batch([
-      env.DB.prepare("UPDATE learning_entitlements SET status = 'active', revoke_source = NULL, revoked_at = NULL, updated_at = ?1 WHERE id = ?2").bind(now, ent.id),
-      logEntitlementEventStmt(env, { learnerId: learner.id, slug: course.slug, purchaseId: ent.purchase_id, actor, action: "restore", reason }),
+    writes = await env.DB.batch([
+      env.DB.prepare("UPDATE learning_entitlements SET status = 'active', revoke_source = NULL, revoked_at = NULL, updated_at = ?1 WHERE id = ?2 AND status = 'revoked' AND revoke_source = 'admin'").bind(now, ent.id),
+      eventStmt(ent.purchase_id, "restore"),
+      auditStmt(),
     ]);
   }
-  await audit(env, actor, `premium_${action}`, target, { reason });
+  if ((writes[0]?.meta?.changes ?? 0) !== 1 || (writes[1]?.meta?.changes ?? 0) !== 1 || (writes[2]?.meta?.changes ?? 0) !== 1) {
+    throw new HttpError(409, "entitlement_changed", "Access changed while this request was being processed. Refresh and try again.");
+  }
   return { learnerRef: learner.public_ref, courseSlug: course.slug, action };
 }
-
 async function publishContent(env: Env, actor: string, slugInput: string, kind: string, request: Request) {
   const course = getPremiumCourse(slugInput);
   if (kind !== "course" && kind !== "exam" && kind !== "workbook") throw new HttpError(404, "unknown_content_kind", "Unknown content type.");

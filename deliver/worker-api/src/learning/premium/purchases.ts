@@ -162,15 +162,23 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
 
   let state = await fetchOrder(env, cfg, p.paypal_order_id);
   if (state.customId !== p.reference) {
-    if (p.status !== "review") await audit(env, actor, "purchase_reference_mismatch", p.reference, {});
-    await set("UPDATE learning_purchases SET status = 'review', note = 'reference_mismatch', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status NOT IN ('refunded')", now, p.id);
-    // The server-stored PayPal order ID still identifies this purchase. If PayPal confirms
-    // its capture was reversed, remove its access even when the returned custom_id is wrong.
+    // The server-stored PayPal order ID still identifies this purchase. A verified reversal
+    // removes access even if PayPal's custom_id is inconsistent; the amount is not credited
+    // to the reversal ledger because the reference mismatch requires manual review.
     if (state.captureStatus === "REVERSED" && p.status !== "refunded") {
-      const reversalChanged = p.note !== "payment_reversed_amount_mismatch" || p.activation_status !== "revoked";
-      await set("UPDATE learning_purchases SET note = 'payment_reversed_amount_mismatch', reversed_cents = 0, reversed_at = COALESCE(reversed_at, ?1), activation_status = 'revoked', updated_at = ?1 WHERE id = ?2 AND status <> 'refunded'", now, p.id);
-      await revokeForPurchase(env, p, actor, "PayPal payment reversal with reference mismatch", "reversal");
-      if (reversalChanged) await audit(env, actor, "purchase_reversed_reference_mismatch", p.reference, { captureCents: state.captureCents, currency: state.currency });
+      await revokeForPurchase(env, p, actor, "PayPal payment reversal with reference mismatch", "reversal", {
+        sql: `UPDATE learning_purchases
+                 SET status = 'review', note = 'payment_reversed_amount_mismatch', reversed_cents = 0,
+                     reversed_at = COALESCE(reversed_at, ?1), activation_status = 'revoked',
+                     last_checked_at = ?1, updated_at = ?1
+               WHERE id = ?2 AND status <> 'refunded'`,
+        binds: [now, p.id],
+        auditAction: "purchase_reversed_reference_mismatch",
+        auditDetail: { captureCents: state.captureCents, currency: state.currency },
+      });
+    } else {
+      if (p.status !== "review") await audit(env, actor, "purchase_reference_mismatch", p.reference, {});
+      await set("UPDATE learning_purchases SET status = 'review', note = 'reference_mismatch', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status <> 'refunded'", now, p.id);
     }
     return (await getPurchase(env, p.id))!;
   }
@@ -220,22 +228,19 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
     const exactReversal = state.currency === p.currency && state.captureCents === p.amount_cents;
     const reversedCents = exactReversal ? p.amount_cents : 0;
     const reversalNote = exactReversal ? "payment_reversed" : "payment_reversed_amount_mismatch";
-    const changed = p.note !== reversalNote || p.reversed_cents !== reversedCents || p.activation_status !== "revoked";
-    await set(
-      `UPDATE learning_purchases
-          SET status = CASE
-                WHEN ?1 = 0 THEN 'review'
-                WHEN status IN ('pending','approved','failed') THEN 'completed'
-                ELSE status
-              END,
-              note = ?2, reversed_cents = ?3, reversed_at = COALESCE(reversed_at, ?4),
-              activation_status = 'revoked', updated_at = ?4
-        WHERE id = ?5 AND status <> 'refunded'`,
-      exactReversal ? 1 : 0, reversalNote, reversedCents, now, p.id,
-    );
-    await revokeForPurchase(env, p, actor, "PayPal payment reversal", "reversal");
-    if (changed) await audit(env, actor, exactReversal ? "purchase_reversed" : "purchase_reversed_amount_mismatch", p.reference, {
-      reversedCents, captureCents: state.captureCents, currency: state.currency,
+    await revokeForPurchase(env, p, actor, "PayPal payment reversal", "reversal", {
+      sql: `UPDATE learning_purchases
+               SET status = CASE
+                     WHEN ?1 = 0 THEN 'review'
+                     WHEN status IN ('pending','approved','failed') THEN 'completed'
+                     ELSE status
+                   END,
+                   note = ?2, reversed_cents = ?3, reversed_at = COALESCE(reversed_at, ?4),
+                   activation_status = 'revoked', updated_at = ?4
+             WHERE id = ?5 AND status <> 'refunded'`,
+      binds: [exactReversal ? 1 : 0, reversalNote, reversedCents, now, p.id],
+      auditAction: exactReversal ? "purchase_reversed" : "purchase_reversed_amount_mismatch",
+      auditDetail: { reversedCents, captureCents: state.captureCents, currency: state.currency },
     });
     return (await getPurchase(env, p.id))!;
   }
@@ -243,9 +248,12 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
   if (state.refundedCents > 0) {
     const full = state.refundedCents >= p.amount_cents;
     if (full && p.status !== "refunded") {
-      await set("UPDATE learning_purchases SET status = 'refunded', refunded_cents = ?1, refunded_at = COALESCE(refunded_at, ?2), activation_status = CASE WHEN activation_status = 'active' THEN 'revoked' ELSE activation_status END, updated_at = ?2 WHERE id = ?3", state.refundedCents, now, p.id);
-      await revokeForPurchase(env, p, actor, "full refund");
-      await audit(env, actor, "purchase_refunded", p.reference, { refundedCents: state.refundedCents });
+      await revokeForPurchase(env, p, actor, "full refund", "refund", {
+        sql: "UPDATE learning_purchases SET status = 'refunded', refunded_cents = ?1, refunded_at = COALESCE(refunded_at, ?2), activation_status = CASE WHEN activation_status = 'active' THEN 'revoked' ELSE activation_status END, updated_at = ?2 WHERE id = ?3 AND status <> 'refunded'",
+        binds: [state.refundedCents, now, p.id],
+        auditAction: "purchase_refunded",
+        auditDetail: { refundedCents: state.refundedCents },
+      });
     } else if (!full && (p.status !== "partially_refunded" || p.refunded_cents !== state.refundedCents)) {
       await set("UPDATE learning_purchases SET status = 'partially_refunded', refunded_cents = ?1, note = ?2, updated_at = ?3 WHERE id = ?4 AND status NOT IN ('refunded')", state.refundedCents, state.refundAmountUnknown ? "partial_refund_amount_unknown" : "partial_refund", now, p.id);
       await audit(env, actor, "purchase_partial_refund", p.reference, { refundedCents: state.refundedCents });
