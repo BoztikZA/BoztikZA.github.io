@@ -16,7 +16,7 @@ export async function fetchPremiumAccount() {
       purchases: Array.isArray(me.purchases) ? me.purchases : [],
     };
   } catch (e) {
-    if (e instanceof ApiError && (e.status === 401 || e.code === "invalid_session")) return { owned: new Set(), certificates: [] };
+    if (e instanceof ApiError && (e.status === 401 || e.code === "invalid_session")) return { owned: new Set(), certificates: [], purchases: [] };
     throw e;
   }
 }
