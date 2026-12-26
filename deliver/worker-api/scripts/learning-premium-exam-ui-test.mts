@@ -187,6 +187,32 @@ await test("answers save as you go, a reload resumes the same attempt, and the s
   await page.close();
 });
 
+await test("stale tab saves are rejected and the learner must choose which draft to keep", async () => {
+  const l = await learner("Two tabs");
+  const firstTab = await newPage(browser, { ...l, name: "Two tabs" });
+  await firstTab.goto(examUrl());
+  await firstTab.click("text=Start the final exam");
+  await firstTab.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(firstTab.url()).searchParams.get("attempt")!;
+
+  const secondTab = await firstTab.context().newPage();
+  await secondTab.goto(examUrl(attempt));
+  await secondTab.waitForSelector("text=Question 1 of 6");
+  await secondTab.click("text=Next →");
+
+  const firstAnswer = await answerCurrent(firstTab);
+  await waitSaved(firstTab);
+  const secondAnswer = await answerCurrent(secondTab);
+  await secondTab.waitForSelector("text=This exam was updated in another tab", { timeout: 8000 });
+  assert.equal(await secondTab.locator("text=Keep this tab's answers").count(), 1);
+  await secondTab.click("text=Use latest saved answers");
+  assert.deepEqual(dbAnswers(attempt), { [firstAnswer.id]: firstAnswer.chosen }, "the older tab cannot silently replace the newer server draft");
+  assert.equal(await secondTab.textContent("#ex-progress"), "1 of 6 answered");
+  assert.notEqual(firstAnswer.id, secondAnswer.id);
+  await firstTab.close();
+  await secondTab.close();
+});
+
 await test("a network drop keeps answers on screen, shows a warning, and saves once the connection returns", async () => {
   const l = await learner("Offline");
   const page = await newPage(browser, { ...l, name: "Offline" });
