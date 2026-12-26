@@ -11,8 +11,8 @@ WITH ranked_open_attempts AS (
 )
 UPDATE learning_premium_exam_attempts
 SET submitted_at = CAST(strftime('%s', 'now') AS INTEGER),
-    score_percent = COALESCE(score_percent, 0),
-    passed = 0
+    score_percent = NULL,
+    passed = NULL
 WHERE id IN (SELECT id FROM ranked_open_attempts WHERE attempt_rank > 1);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_learning_premium_one_open_attempt
