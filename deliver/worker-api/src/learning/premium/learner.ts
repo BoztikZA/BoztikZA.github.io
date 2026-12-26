@@ -8,6 +8,7 @@ import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from 
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
 import { hasPublishedCourse, lessonView, loadCourse, outlineView, publishedRow } from "./content";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
+import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck } from "./progress";
 
 export async function listLearnerPremium(env: Env, learner: Learner) {
   const ents = await env.DB.prepare("SELECT course_slug, granted_at FROM learning_entitlements WHERE learner_id = ? AND status = 'active'")
@@ -53,13 +54,31 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
 
   if (a === "courses" && b && c === "outline" && method === "GET") {
     const slug = await requireEntitlement(env, learner.id, b);
-    return json({ ok: true, courseSlug: slug, ...outlineView(await loadCourse(env, slug)) });
+    const course = await loadCourse(env, slug);
+    return json({ ok: true, courseSlug: slug, ...outlineView(course), progress: await premiumCourseProgress(env, learner.id, slug, course) });
   }
 
   if (a === "courses" && b && c === "lessons" && d && method === "GET") {
     const slug = await requireEntitlement(env, learner.id, b);
     await throttleCount(env, `premium-lesson:${learner.id}`, 600, 60 * 60);
-    return json({ ok: true, courseSlug: slug, ...lessonView(await loadCourse(env, slug), d) });
+    const course = await loadCourse(env, slug);
+    await beginPremiumLessonVisit(env, learner.id, slug, d);
+    return json({ ok: true, courseSlug: slug, ...lessonView(course, d), progress: await premiumCourseProgress(env, learner.id, slug, course) });
+  }
+
+  if (a === "courses" && b && c === "lessons" && d && e === "checks" && rest[5] && method === "POST") {
+    requireJson(request);
+    await throttleCount(env, `premium-lesson-check:${learner.id}`, 120, 60 * 60);
+    const body = await readJson(request, 2048);
+    const slug = await requireEntitlement(env, learner.id, b);
+    return json({ ok: true, ...(await submitPremiumLessonCheck(env, learner.id, slug, d, rest[5], body.answers)) });
+  }
+
+  if (a === "courses" && b && c === "lessons" && d && e === "complete" && !rest[5] && method === "POST") {
+    requireJson(request);
+    const body = await readJson(request, 1024);
+    const slug = await requireEntitlement(env, learner.id, b);
+    return json({ ok: true, ...(await completePremiumLesson(env, learner.id, slug, d, body.exerciseAcknowledged)) });
   }
 
   if (a === "courses" && b && c === "exam" && d === "attempts" && !e && method === "GET") {
