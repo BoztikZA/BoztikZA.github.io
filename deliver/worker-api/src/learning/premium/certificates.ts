@@ -4,7 +4,7 @@ import { HttpError } from "../../types";
 import { cleanName, newCertificateId, newRowId, nowSec, type Learner } from "../core";
 import { verifyUrlFor, type CertificateSummary } from "../certificates";
 import { loadCourseWithVersion, publishedRow } from "./content";
-import { premiumCourseProgress } from "./progress";
+import { premiumCourseProgress, type PremiumCourse } from "./progress";
 import { getPremiumCourse } from "./catalogue";
 
 type PremiumAttempt = {
@@ -83,11 +83,12 @@ export async function claimPremiumCertificate(
   if (!examRow || examRow.sha256 !== attempt.exam_sha256) {
     throw new HttpError(409, "exam_version_changed", "The final exam has been updated. A certificate can only be issued for the current published exam version.");
   }
-  const lessonIds = lessonIdsOf(published.course);
+  const course = published.course as PremiumCourse;
+  const lessonIds = lessonIdsOf(course);
   if (lessonIds.length === 0 || new Set(lessonIds).size !== lessonIds.length) {
     throw new HttpError(503, "course_content_invalid", "The published course structure is not valid for certificate issuance.");
   }
-  const progress = await premiumCourseProgress(env, learner.id, courseMeta.slug, published.course, published.sha256);
+  const progress = await premiumCourseProgress(env, learner.id, courseMeta.slug, course, published.sha256);
   if (!progress.examUnlocked) {
     throw new HttpError(409, "course_incomplete", "Complete every lesson in the current version of this Premium course before claiming its certificate.", {
       completed: progress.completedLessons, required: progress.totalLessons,
