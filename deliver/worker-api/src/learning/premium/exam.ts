@@ -453,7 +453,9 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
       return { status: "submitted" as const, attemptId, courseSlug: slug, passMark: attempt.pass_mark, scorePercent: attempt.score_percent, passed: attempt.passed === 1, resultsAvailable: false, serverTime: now };
     }
     const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, attempt.passed === 1, now);
-    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt)), now, false, optionOrdersOf(attempt, byId), answerReviewAvailable);
+    // Expiry-driven marking stores the scheduled expiry timestamp; preserve that state on retries.
+    const expired = attempt.submitted_at === expiryOf(attempt);
+    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt)), now, expired, optionOrdersOf(attempt, byId), answerReviewAvailable);
   }
 
   if (!sameExam) {
