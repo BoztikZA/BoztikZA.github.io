@@ -265,7 +265,9 @@ await test("workbook delivery refuses same-size object tampering when the R2 che
   await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for same-size workbook tampering" });
   const changed = PDF.slice();
   changed[changed.length - 1] = changed[changed.length - 1]! ^ 1;
-  bucket.objects.get(premiumKey("workbook", COURSE))!.bytes = changed;
+  const stored = bucket.objects.get(premiumKey("workbook", COURSE))!;
+  stored.bytes = changed;
+  stored.customMetadata = { ...stored.customMetadata, sha256: "0".repeat(64) };
   const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
   assert.ok(r.status >= 500);
   assert.equal(r.data?.code, "workbook_updating");
