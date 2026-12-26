@@ -34,6 +34,16 @@ async function load() {
     const examAction = o.progress?.examUnlocked
       ? h("a", { class: "lh-btn lh-btn--primary", href: `/learning/premium/exam/?course=${encodeURIComponent(slug)}`, text: "Final exam" })
       : h("p", { class: "lh-muted", text: `Final exam unlocks after all lessons are completed · ${o.progress?.completedLessons ?? 0}/${o.progress?.totalLessons ?? 0} complete.` });
+    const resumeLesson = o.progress?.resumeLessonId;
+    const resumeAction = resumeLesson
+      ? h("a", { class: "lh-btn lh-btn--primary", href: lessonHref(resumeLesson), text: o.progress?.completedLessons ? "Continue learning" : "Start learning" })
+      : null;
+    const progressSummary = h("section", { class: "lh-panel", style: "margin-bottom:16px" },
+      h("div", { class: "lh-btnrow", style: "justify-content:space-between;align-items:center" },
+        h("h2", { text: "Your progress" }),
+        h("strong", { text: `${o.progress?.percent ?? 0}% complete` })),
+      h("progress", { max: 100, value: o.progress?.percent ?? 0, "aria-label": "Course completion" }),
+      h("p", { class: "lh-muted", text: `${o.progress?.completedLessons ?? 0} of ${o.progress?.totalLessons ?? 0} lessons completed.` }));
     const workbookBtn = h("button", { class: "lh-btn", type: "button", text: "Download workbook (PDF)" });
     workbookBtn.addEventListener("click", () => downloadWorkbook(workbookBtn));
     clear(app).append(
@@ -41,12 +51,14 @@ async function load() {
         h("p", { class: "lh-muted", text: `${o.level} · ${o.estimatedHours}` }),
         h("h1", { text: o.title }), h("p", { text: o.subtitle }),
         h("div", { class: "lh-btnrow", style: "margin-top:14px" }, workbookBtn,
+          resumeAction,
           examAction,
           h("a", { class: "lh-btn", href: "/learning/premium/", text: "All Premium courses" }))),
+      progressSummary,
       ...o.modules.map((m) => h("section", { class: "lh-panel", style: "margin-bottom:16px" },
         h("h2", { text: m.title }), h("p", { class: "lh-muted", text: m.summary }),
         h("ol", { style: "margin:10px 0 0 18px;display:grid;gap:8px" }, m.lessons.map((l) => h("li", {},
-          h("a", { href: lessonHref(l.id), text: l.title }), h("span", { class: "lh-muted", text: ` · ${l.minutes} min${progressByLesson.get(l.id)?.completed ? " · completed" : ""}` })))))),
+          h("a", { href: lessonHref(l.id), "aria-current": l.id === resumeLesson ? "step" : undefined, text: l.title }), h("span", { class: "lh-muted", text: ` · ${l.minutes} min${progressByLesson.get(l.id)?.completed ? " · completed" : l.id === resumeLesson ? " · continue here" : ""}` })))))),
       h("section", { class: "lh-panel", style: "margin-bottom:16px" }, h("h2", { text: "References" }),
         h("ul", { style: "margin-left:18px;display:grid;gap:8px" }, (o.references || []).map((r) => h("li", {},
           h("a", { href: r.url, rel: "noopener noreferrer", target: "_blank", text: r.title }), h("span", { class: "lh-muted", text: ` — ${r.provider}` }))))));

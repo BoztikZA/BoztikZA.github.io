@@ -80,6 +80,8 @@ export async function premiumCourseProgress(
     totalLessons: lessons.length,
     percent: lessons.length ? Math.round(100 * completedLessons / lessons.length) : 0,
     examUnlocked: lessons.length > 0 && completedLessons === lessons.length,
+    // The first unfinished lesson is the deterministic resume point for this course version.
+    resumeLessonId: lessonProgress.find((lesson) => !lesson.completed)?.lessonId ?? null,
     lessons: lessonProgress,
   };
 }

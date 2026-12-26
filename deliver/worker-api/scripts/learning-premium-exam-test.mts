@@ -122,6 +122,10 @@ await test("lesson visits, checks and completions are written against the publis
   const published = await loadCourseWithVersion(env, COURSE);
   assert.ok(published.sha256);
 
+  const initialProgress = await premiumCourseProgress(env, l.id, COURSE, published.course as any, published.sha256);
+  assert.equal(initialProgress.resumeLessonId, "m01-l01", "an untouched course resumes at its first lesson");
+  assert.equal(initialProgress.percent, 0);
+
   await beginPremiumLessonVisit(env, l.id, COURSE, "m01-l01", published.sha256);
   const visit = env.DB.raw.prepare("SELECT course_sha256 FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
     .get(l.id, COURSE, "m01-l01");
@@ -140,6 +144,11 @@ await test("lesson visits, checks and completions are written against the publis
   const completion = env.DB.raw.prepare("SELECT course_sha256 FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
     .get(l.id, COURSE, "m01-l01");
   assert.equal(completion.course_sha256, published.sha256);
+
+  const finishedProgress = await premiumCourseProgress(env, l.id, COURSE, published.course as any, published.sha256);
+  assert.equal(finishedProgress.resumeLessonId, null, "a fully completed course has no unfinished lesson to resume");
+  assert.equal(finishedProgress.percent, 100);
+  assert.equal(finishedProgress.examUnlocked, true);
 
   await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture("writer-republish"))), "application/json", "admin:test");
   const afterRepublish = await premiumCourseProgress(env, l.id, COURSE);
