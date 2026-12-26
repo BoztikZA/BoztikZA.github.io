@@ -857,6 +857,50 @@ await test("Premium certificate claim requires active entitlement", async () => 
   assert.deepEqual(validateAnswers({ x1: [1, 1, 0] }, new Set(["x1"]), qmap), { x1: [0, 1] }, "duplicates removed and sorted");
   passed++;
   console.log("ok   answer normalisation removes duplicates and sorts");
+
+  const realBankShape = Array.from({ length: 52 }, (_, i) => ({
+    id: `course-q${i + 1}`,
+    module: `m${String(Math.floor(i / 13) + 1).padStart(2, "0")}`,
+    kind: "single", prompt: "p", options: ["a", "b"], correct: [0], explain: "e",
+  }));
+  for (let run = 0; run < 25; run++) {
+    const sample = pickQuestionIds(realBankShape as any, 30);
+    assert.equal(sample.length, 30, "a 30-question attempt must contain exactly 30 questions");
+    assert.equal(new Set(sample).size, 30, "a sample must never repeat a question");
+    const counts = new Map<string, number>();
+    for (const id of sample) {
+      const module = realBankShape.find((q) => q.id === id)!.module;
+      counts.set(module, (counts.get(module) ?? 0) + 1);
+    }
+    assert.deepEqual([...counts.values()].sort((a, b) => a - b), [7, 7, 8, 8],
+      `the 52-question, four-module blueprint must allocate 7/8 questions per module: ${JSON.stringify([...counts.entries()])}`);
+  }
+  assert.equal(pickQuestionIds(realBankShape as any, 999).length, 52,
+    "requesting more questions than exist must return the complete bank without duplicates");
+  assert.deepEqual(pickQuestionIds(realBankShape as any, 0), [],
+    "a zero-question request must return an empty sample");
+  assert.throws(() => pickQuestionIds(realBankShape as any, -1), RangeError,
+    "negative question counts must be rejected");
+  assert.throws(() => pickQuestionIds(realBankShape as any, 1.5), RangeError,
+    "fractional question counts must be rejected");
+  passed++;
+  console.log("ok   52-question course blueprint: repeated 30-question samples remain balanced and unique");
+
+  const multi = {
+    id: "multi-exact-set", module: "m01", kind: "multi", prompt: "Choose both controls.",
+    options: ["MFA", "Disable logging", "Least privilege", "Share credentials"],
+    correct: [0, 2], explain: "Both MFA and least privilege are required.",
+  } as any;
+  assert.equal(isAnswerCorrect(multi, [0, 2]), true, "the exact correct set passes");
+  assert.equal(isAnswerCorrect(multi, [2, 0]), true, "selection order does not affect correctness");
+  assert.equal(isAnswerCorrect(multi, [0]), false, "a partial multi-select answer fails");
+  assert.equal(isAnswerCorrect(multi, [0, 1, 2]), false, "an extra incorrect selection fails");
+  assert.equal(isAnswerCorrect(multi, []), false, "an unanswered multi-select question fails");
+  assert.deepEqual(validateAnswers({ "multi-exact-set": [2, 0, 2] },
+    new Set(["multi-exact-set"]), new Map([[multi.id, multi]])),
+    { "multi-exact-set": [0, 2] }, "duplicate selections normalise to the exact canonical set");
+  passed++;
+  console.log("ok   multi-select grading: exact-set semantics reject partial and extra selections");
 }
 
 
