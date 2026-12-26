@@ -295,10 +295,11 @@ function init() {
   }
 
   async function premiumView() {
-    const [ov, inc, purchases, contentRows] = await Promise.all([
+    const [ov, inc, purchases, databaseReadiness, contentRows] = await Promise.all([
       api("premium/overview"),
       api("premium/inconsistencies"),
       api("premium/purchases"),
+      api("premium/database-readiness").catch(() => null),
       Promise.all(PREMIUM_COURSES.map(([slug]) => api(`premium/content/${slug}`).then((d) => ({ slug, published: d.published })).catch(() => ({ slug, published: [], error: true })))),
     ]);
     const r = ov.revenue;
@@ -498,6 +499,44 @@ function init() {
         h("div", { class: "lm-toolbar" }, kindSel, file, send), msg, ...storageActions);
     });
 
+    const dbReadiness = databaseReadiness?.readiness || null;
+    const dbStatusText = !dbReadiness
+      ? "Database readiness could not be retrieved. Treat the Premium database as not ready until the check succeeds."
+      : dbReadiness.status === "ready"
+        ? "Ready — all required Premium migration records and critical database tables/columns are present."
+        : dbReadiness.status === "blocked"
+          ? "Blocked — one or more required Premium migrations or database schema elements are missing."
+          : "Unavailable — migration tracking or schema inspection failed. This check fails closed; do not enable checkout.";
+    const dbDetails = dbReadiness ? [
+      h("p", { class: "cc-muted", text: `Migration records: ${dbReadiness.appliedMigrationCount} of ${dbReadiness.expectedMigrationCount} required.` }),
+      dbReadiness.missingMigrations?.length
+        ? h("p", { class: "lm-error", text: "Missing migration records: " + dbReadiness.missingMigrations.join(", ") })
+        : null,
+      dbReadiness.missingTables?.length
+        ? h("p", { class: "lm-error", text: "Missing tables: " + dbReadiness.missingTables.join(", ") })
+        : null,
+      ...(dbReadiness.missingColumns || []).map((row) =>
+        h("p", { class: "lm-error", text: `Missing columns in ${row.table}: ${row.columns.join(", ")}` })
+      ),
+    ] : [];
+    const databaseReadinessCard = card("Production Premium database readiness",
+      h("p", { class: dbReadiness?.ready ? "lm-note" : "lm-error", role: "status", text: dbStatusText }),
+      ...dbDetails,
+      h("p", { class: "cc-muted", text: "Read-only check of the production D1 migration ledger and actual schema. It never applies migrations, changes learner data, or modifies production settings. A green result is a schema preflight only, not permission to publish or open checkout." }),
+      h("div", { class: "lm-toolbar" }, h("button", { type: "button", class: "dash-btn", text: "Re-check database readiness", onclick: async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+          const d = await api("premium/database-readiness");
+          const state = d.readiness;
+          const status = state.status === "ready" ? "Ready" : state.status === "blocked" ? "Blocked" : "Unavailable";
+          alert(`${status}: ${state.appliedMigrationCount}/${state.expectedMigrationCount} migration records present. Refresh the Premium tab to view full details.`);
+          await premiumView();
+        } catch (e) { alert(e.message); }
+        finally { button.disabled = false; }
+      } }))
+    );
+
     const storageInventoryCard = card("Supabase workbook storage",
       h("p", { class: "cc-muted", text: "Check the dedicated private bucket configuration before any migration. Workbook migration and rollback remain separate, audited actions; inventory is read-only." }),
       h("div", { class: "lm-toolbar" }, readinessButton),
@@ -509,6 +548,7 @@ function init() {
     body.replaceChildren(
       card("Premium overview", cfgNote, kpis, h("p", { class: "cc-muted", text: r.note })),
       incCard,
+      databaseReadinessCard,
       storageInventoryCard,
       card("Purchases", search, out, detail),
       card("Access (grant, revoke, restore)", h("p", { class: "cc-muted", text: "Grant gives access to a learner who has none. Revoke removes access an admin granted or a purchase gave. Restore undoes only an admin revoke. Refund-based removals are decided by PayPal, not by hand." }), accessForm),

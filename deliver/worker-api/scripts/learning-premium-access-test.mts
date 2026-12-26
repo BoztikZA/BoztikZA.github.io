@@ -9,6 +9,7 @@ import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
 import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, publishedRow } from "../src/learning/premium/content.ts";
 import { getPublishedWorkbookBytes, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "../src/learning/premium/storage.ts";
+import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -156,6 +157,22 @@ await test("published course availability is loaded with one bounded D1 query", 
 
 // Seed the admin session hash once (sessionTokenHash is async).
 adminHash = await sessionTokenHash(ADMIN, SALT);
+
+await test("database readiness endpoint is admin-only and checks migration records plus real schema", async () => {
+  env.DB.raw.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+  const insert = env.DB.raw.prepare("INSERT INTO d1_migrations (name) VALUES (?)");
+  for (const name of PREMIUM_MIGRATIONS) insert.run(name);
+  const anonymous = await call("GET", "/api/admin/learning/premium/database-readiness", { token: null });
+  assert.equal(anonymous.status, 401);
+  const result = await admin("GET", "premium/database-readiness");
+  assert.equal(result.status, 200);
+  assert.equal(result.data.readiness.status, "ready");
+  assert.equal(result.data.readiness.ready, true);
+  assert.equal(result.data.readiness.appliedMigrationCount, 13);
+  assert.deepEqual(result.data.readiness.missingMigrations, []);
+  assert.deepEqual(result.data.readiness.missingTables, []);
+  assert.deepEqual(result.data.readiness.missingColumns, []);
+}, { seed: false });
 
 console.log("Learning Premium access and Command Centre");
 
