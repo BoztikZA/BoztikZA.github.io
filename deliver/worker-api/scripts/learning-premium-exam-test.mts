@@ -76,6 +76,7 @@ const startExam = async (token: string) => {
 };
 const submit = (token: string, attemptId: string, answers: unknown) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, { token, body: { answers } });
 const correctAnswers = () => Object.fromEntries(QUESTIONS.map((q) => [q.id, q.correct]));
+const getAttempt = (token: string, attemptId: string) => call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
 
 let passed = 0;
 async function test(name: string, fn: () => Promise<void>) {
@@ -269,7 +270,6 @@ await test("deleting the account removes exam attempts", async () => {
 });
 
 const saveDraft = (token: string, attemptId: string, answers: unknown) => call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers } });
-const getAttempt = (token: string, attemptId: string) => call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
 const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(expiresAt, attemptId);
 const pickedAnswers = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, correctAnswers()[id] ?? []]));
 
