@@ -287,9 +287,11 @@ await test("Premium purchase history links back to the matching payment receipt"
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, owned: [], purchases: [purchase], certificates: [] }) }));
   await page.goto(WEB_ORIGIN + "/learning/premium/");
   await page.waitForSelector("#premium-purchase-history");
-  assert.equal(await page.getByRole("heading", { name: "Advanced Cybersecurity & Ethical Hacking" }).count(), 1);
-  assert.equal(await page.getByText(purchase.reference).count(), 1);
-  assert.equal(await page.getByRole("link", { name: "View receipt" }).getAttribute("href"),
+  const historyItem = page.locator(".lh-purchase-history__item");
+  assert.equal(await historyItem.count(), 1, "the learner should see one purchase-history entry");
+  assert.equal((await historyItem.locator("strong").innerText()).trim(), purchase.courseTitle);
+  assert.match(await historyItem.innerText(), new RegExp(purchase.reference));
+  assert.equal(await historyItem.getByRole("link", { name: "View receipt" }).getAttribute("href"),
     "/learning/premium/return/?ref=" + purchase.reference);
   await page.close();
 });
