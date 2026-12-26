@@ -140,6 +140,8 @@ async function test(name: string, fn: () => Promise<void>, { seed = true }: { se
 
 await test("published course availability is loaded with one bounded D1 query", async () => {
   await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(fixtureCourse(COURSE))), "application/json", "admin:test");
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode("{}"), "application/json", "admin:test");
+  await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
   const originalPrepare = env.DB.prepare.bind(env.DB);
   const availabilityQueries: string[] = [];
   env.DB.prepare = (sql: string) => {
