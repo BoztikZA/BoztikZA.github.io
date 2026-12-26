@@ -139,7 +139,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     assertPremiumKeyMatches("workbook", slug, row.r2_key);
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "workbook_missing", "The workbook is temporarily unavailable.");
-    if (obj.size !== row.size_bytes) {
+    if (obj.size !== row.size_bytes || obj.customMetadata?.sha256 !== row.sha256) {
       throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please try again shortly.");
     }
     await env.DB.prepare("INSERT INTO learning_workbook_downloads (at, learner_id, course_slug, bytes, sha256) VALUES (?, ?, ?, ?, ?)")
