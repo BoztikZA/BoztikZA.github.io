@@ -291,7 +291,14 @@ await test("draft answers are saved, a reload resumes the same attempt, and open
   const open = await getAttempt(l.token, s.data.attemptId);
   assert.equal(open.status, 200);
   assert.equal(open.data.status, "open");
+  assert.deepEqual(open.data.questions, s.data.questions, "resume must preserve the same randomized option order");
   assert.deepEqual(open.data.savedAnswers, { [ids[0]!]: [0] });
+  const storedOrders = JSON.parse(env.DB.raw.prepare("SELECT option_orders_json FROM learning_premium_exam_attempts WHERE id = ?").get(s.data.attemptId).option_orders_json as string);
+  for (const q of s.data.questions) {
+    const order = storedOrders[q.id];
+    assert.equal(order.length, q.options.length);
+    assert.deepEqual([...order].sort((a: number, b: number) => a - b), q.options.map((_: string, i: number) => i), "stored order must be a complete permutation");
+  }
   const raw = JSON.stringify(open.data);
   assert.ok(!raw.includes('"explain"') && !raw.includes('"correct"') && !raw.includes('"correctIndexes"'), "open attempt must not expose answers or explanations");
   const again = await startExam(l.token);
@@ -333,6 +340,7 @@ await test("a submitted attempt returns the same results on reload and cannot be
   assert.equal(reload.data.scorePercent, 100);
   assert.equal(reload.data.expired, false);
   assert.ok(reload.data.results.every((r: { explain: string }) => r.explain.length > 0), "explanations are returned after submission");
+  assert.deepEqual(reload.data.results.map((q: any) => q.options), s.data.questions.map((q: any) => q.options), "review must use the same option order as the attempt");
   assert.equal((await submit(l.token, s.data.attemptId, pickedAnswers(s.data.questions))).data.code, "already_submitted");
   const list = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
   assert.equal(list.status, 200);
