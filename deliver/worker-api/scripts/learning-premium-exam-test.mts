@@ -689,7 +689,7 @@ await test("a save or submit without an answers field never wipes the saved draf
   assert.equal(bad.status, 400, "a save without answers is refused");
   const afterBadSave = await getAttempt(l.token, s.data.attemptId);
   assert.deepEqual(afterBadSave.data.savedAnswers, beforeBadSave.data.savedAnswers, "a rejected save must leave the exact persisted draft unchanged");
-  const done = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/submit`, { token: l.token, body: {} });
+  const done = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/submit`, { token: l.token, body: { draftVersion: 1 } });
   assert.equal(done.status, 200, JSON.stringify(done.data));
   assert.equal(done.data.correctCount, 1, "the submit is marked from the saved draft");
   passed++;
