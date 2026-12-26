@@ -8,7 +8,7 @@ import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from 
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
 import { hasPublishedCourse, lessonView, loadCourse, outlineView, publishedRow } from "./content";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
-import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck } from "./progress";
+import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
 
 export async function listLearnerPremium(env: Env, learner: Learner) {
   const ents = await env.DB.prepare("SELECT course_slug, granted_at FROM learning_entitlements WHERE learner_id = ? AND status = 'active'")
@@ -55,7 +55,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
   if (a === "courses" && b && c === "outline" && method === "GET") {
     const slug = await requireEntitlement(env, learner.id, b);
     const course = await loadCourse(env, slug);
-    return json({ ok: true, courseSlug: slug, ...outlineView(course), progress: await premiumCourseProgress(env, learner.id, slug, course) });
+    return json({ ok: true, courseSlug: slug, ...outlineView(course), progress: await premiumCourseProgress(env, learner.id, slug, course as PremiumCourse) });
   }
 
   if (a === "courses" && b && c === "lessons" && d && method === "GET") {
