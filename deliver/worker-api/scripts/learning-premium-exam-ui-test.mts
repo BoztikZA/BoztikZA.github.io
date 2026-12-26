@@ -167,6 +167,8 @@ await test("intro explains the rules and starts an attempt without revealing ans
   assert.deepEqual(leaked, [], "no explanation text is in the page before submit");
   assert.ok(!html.includes('"correctIndexes"') && !html.includes("correctIndexes"), "no answer key in the page");
   assert.equal(await page.locator(".ex-qbtn").count(), 6);
+  assert.equal(await page.locator("#ex-progress").getAttribute("aria-live"), "polite", "screen readers should announce answer-count changes");
+  assert.equal(await page.locator("#ex-progress").getAttribute("aria-atomic"), "true", "the complete progress count should be announced");
   await page.close();
 });
 
