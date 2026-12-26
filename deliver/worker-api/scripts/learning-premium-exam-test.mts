@@ -419,9 +419,13 @@ await test("a save or submit without an answers field never wipes the saved draf
   const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
   const right = { [ids[0]!]: answersForView(s.data.questions)[ids[0]!] ?? [] };
   assert.equal((await saveDraft(l.token, s.data.attemptId, right)).status, 200);
+  const beforeBadSave = await getAttempt(l.token, s.data.attemptId);
+  assert.equal(beforeBadSave.status, 200);
+  assert.equal(Object.values(beforeBadSave.data.savedAnswers).filter((v: any) => v.length > 0).length, 1, "one answer must be saved before the invalid request");
   const bad = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/answers`, { token: l.token, body: {} });
   assert.equal(bad.status, 400, "a save without answers is refused");
-  assert.deepEqual((await getAttempt(l.token, s.data.attemptId)).data.savedAnswers, right, "the draft is untouched");
+  const afterBadSave = await getAttempt(l.token, s.data.attemptId);
+  assert.deepEqual(afterBadSave.data.savedAnswers, beforeBadSave.data.savedAnswers, "a rejected save must leave the exact persisted draft unchanged");
   const done = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/submit`, { token: l.token, body: {} });
   assert.equal(done.status, 200, JSON.stringify(done.data));
   assert.equal(done.data.correctCount, 1, "the submit is marked from the saved draft");
