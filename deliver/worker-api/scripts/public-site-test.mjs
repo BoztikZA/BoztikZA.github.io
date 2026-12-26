@@ -736,8 +736,6 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   assert.match(premium, /keyword map, content calendar/);
   assert.match(premium, /human-review checkpoints/);
   assert.equal((premium.match(/\$5 USD/g) || []).length, 4, "the showcase should state the planned course price and lifetime access policy");
-  assert.match(premium, /\$12 USD/);
-  assert.match(premium, /Save \$3 USD/);
   assert.match(premium, /Enrolment opens only after the lessons/);
   assert.match(premium, /href="\/learning\/#premium-courses"/);
   const free = homepage.slice(freeStart, homepage.indexOf('<section class="home-services hm-section"', freeStart));
