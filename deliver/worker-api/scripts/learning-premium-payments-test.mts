@@ -149,6 +149,44 @@ const entitlements = () => env.DB.raw.prepare("SELECT * FROM learning_entitlemen
 const events = () => env.DB.raw.prepare("SELECT * FROM learning_entitlement_events ORDER BY id").all() as any[];
 const verify = (token: string, ref: string) => call("POST", `/api/learning/premium/purchases/${ref}/verify`, { token });
 
+await test("concurrent verification is idempotent and competing same-course payments cannot create duplicate access", async () => {
+  const learner = await signup();
+  const first = await checkout(learner.token);
+  // Multiple checkout sessions can already exist before the first one is verified.
+  const second = await checkout(learner.token);
+  const third = await checkout(learner.token);
+  pp.approve(first.orderId);
+  pp.approve(second.orderId);
+  pp.approve(third.orderId);
+
+  // Two return-page/webhook-style verifications may arrive before either activation finishes.
+  const samePurchase = await Promise.all([
+    verify(learner.token, first.reference),
+    verify(learner.token, first.reference),
+  ]);
+  assert.ok(samePurchase.every((result) => result.status === 200));
+  assert.equal(purchase(first.reference).activation_status, "active");
+  assert.equal(entitlements().filter((entry) => entry.status === "active").length, 1);
+  assert.equal(events().filter((entry) => entry.action === "activate" || entry.action === "restore").length, 1,
+    "repeated verification of one payment must create only one activation event");
+
+  // Two already-created paid orders for the same learner/course can now race. Neither may
+  // replace the first purchase's entitlement; both must be held for review/refund.
+  const competing = await Promise.all([
+    verify(learner.token, second.reference),
+    verify(learner.token, third.reference),
+  ]);
+  assert.ok(competing.every((result) => result.status === 200));
+  const purchases = [purchase(second.reference), purchase(third.reference)];
+  assert.equal(purchases.filter((entry) => entry.activation_status === "active").length, 0,
+    "a later competing payment must not silently replace an existing entitlement");
+  assert.equal(purchases.filter((entry) => entry.note === "duplicate_payment" || entry.status === "review").length, 2,
+    "both competing payments must be safely held when the learner already owns the course");
+  const active = entitlements().filter((entry) => entry.status === "active");
+  assert.equal(active.length, 1);
+  assert.equal(active[0].purchase_id, first.id, "the original entitlement owner must remain unchanged");
+});
+
 console.log("Learning Premium payments");
 
 await test("catalogue and checkout require lesson content, exam bank and workbook before a course is saleable", async () => {
