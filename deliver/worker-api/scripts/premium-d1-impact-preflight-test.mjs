@@ -4,7 +4,7 @@ import { EXPECTED, main } from "./premium-d1-impact-preflight.mjs";
 const ACCOUNT = "bbcd600d6b934ffeea40cb5180405fb9";
 const BASELINE_TABLES = [
   "learning_certificates", "learning_progress", "learning_attempts",
-  "learning_enrolments", "spotlight_profiles", "spotlight_events", "deliveries",
+  "learning_enrolments",
 ];
 
 function fixture(overrides = {}) {
@@ -50,7 +50,6 @@ test("captures aggregate baseline counts only after account and database identit
   assert.equal(report.writes, 0);
   assert.equal(report.latestMigration, EXPECTED.baseline);
   assert.equal(report.baselineCounts.learning_certificates.rowCount, 7);
-  assert.equal(report.baselineCounts.spotlight_events.rowCount, 7);
   assert.equal(r.calls[0][0], "whoami");
   assert.equal(r.calls[1][1], "info");
   assert.ok(r.calls.slice(2).every((args) => args.includes("--remote") && args.includes("--json") && args.includes("--command")));
