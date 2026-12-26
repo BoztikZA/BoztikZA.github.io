@@ -909,6 +909,83 @@ await test("Premium lesson checks, completion and resume progress are isolated b
   assert.equal(bobOutline.data.progress.examUnlocked, false, "another learner's completion cannot unlock Bob's exam");
 });
 
+await test("Premium learner deletion revokes access, clears private progress and preserves certificate verification without public identity", async () => {
+  const learner = await signup("Deletion Lifecycle Learner");
+  const grant = await admin("POST", "premium/entitlements/grant", {
+    learnerRef: learner.ref, courseSlug: COURSE, reason: "Test grant for learner deletion lifecycle",
+  });
+  assert.equal(grant.status, 200);
+
+  const lessonPath = `/api/learning/premium/courses/${COURSE}/lessons/m01-l01`;
+  assert.equal((await call("GET", lessonPath, { token: learner.token })).status, 200);
+  assert.equal((await call("POST", lessonPath + "/checks/check-1", {
+    token: learner.token, body: { answers: [1] },
+  })).data.correct, true);
+  assert.equal((await call("POST", lessonPath + "/checks/check-2", {
+    token: learner.token, body: { answers: [0, 2] },
+  })).data.correct, true);
+
+  const learnerId = learnerIdOf(learner.ref);
+  const courseSha = env.DB.raw.prepare(
+    "SELECT sha256 FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'",
+  ).get(COURSE).sha256 as string;
+  env.DB.raw.prepare(
+    "UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+  ).run(now - 600, learnerId, COURSE, courseSha, "m01-l01");
+  const completed = await call("POST", lessonPath + "/complete", {
+    token: learner.token, body: { exerciseAcknowledged: true },
+  });
+  assert.equal(completed.status, 200);
+  assert.equal(completed.data.progress.completedLessons, 1);
+
+  env.DB.raw.prepare(
+    `INSERT INTO learning_certificates
+      (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, pass_mark, issued_at, public_details)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+  ).run("delete-lifecycle-cert", "BZL-DELE-1234-ABCD", learnerId, COURSE,
+    "delete-lifecycle-attempt", "Deletion Lifecycle Learner", PREMIUM_COURSES[0]!.title, 90, 70, now);
+
+  const eventCountBefore = env.DB.raw.prepare(
+    "SELECT COUNT(*) AS n FROM learning_entitlement_events WHERE learner_id = ?",
+  ).get(learnerId).n as number;
+  assert.ok(eventCountBefore > 0, "the entitlement grant creates retained operational history");
+
+  const deletion = await call("DELETE", "/api/learning/me", {
+    token: learner.token, body: { confirm: true },
+  });
+  assert.equal(deletion.status, 200);
+  assert.equal(deletion.data.deleted, true);
+  assert.equal(deletion.data.certificatesDeleted, false);
+
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, {
+    token: learner.token,
+  })).status, 401, "the deleted private session can no longer access Premium content");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_learners WHERE id = ?").get(learnerId).n, 0);
+  for (const table of [
+    "learning_entitlements", "learning_premium_lesson_visits",
+    "learning_premium_lesson_checks", "learning_premium_lesson_completions",
+    "learning_premium_exam_attempts",
+  ]) {
+    assert.equal(env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE learner_id = ?`).get(learnerId).n, 0,
+      `${table} no longer retains the deleted learner's private records`);
+  }
+
+  const retainedEvents = env.DB.raw.prepare(
+    "SELECT COUNT(*) AS n FROM learning_entitlement_events WHERE learner_id IS NULL",
+  ).get().n as number;
+  assert.ok(retainedEvents >= eventCountBefore, "entitlement audit history is retained without the deleted learner link");
+
+  const certificate = env.DB.raw.prepare(
+    "SELECT public_details FROM learning_certificates WHERE certificate_id = ?",
+  ).get("BZL-DELE-1234-ABCD") as { public_details: number } | undefined;
+  assert.equal(certificate?.public_details, 0, "retained certificates stop publicly exposing learner identity");
+  const verification = await call("GET", "/api/learning/verify/BZL-DELE-1234-ABCD");
+  assert.equal(verification.status, 200);
+  assert.equal(verification.data.valid, true, "the retained certificate remains verifiable");
+  assert.equal(verification.data.detailsShared, false);
+  assert.equal(verification.data.learnerName, undefined, "verification no longer exposes the deleted learner's name");
+}, { seed: true });
+
 await test("Supabase workbook migration verifies a fresh read-back before switching D1 and retains R2 rollback", async () => {
   const master = await PDFDocument.create();
   master.addPage([595.28, 841.89]).drawText("Supabase migration fixture");
