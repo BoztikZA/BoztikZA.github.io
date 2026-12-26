@@ -228,7 +228,7 @@ await test("Premium exam: completed learners get a private resumable attempt wit
 
   await assert.rejects(
     () => startPremiumExam(env, learnerId, COURSE2),
-    (error: any) => error?.code === "entitlement_required",
+    (error: any) => error?.code === "premium_access_required",
     "a learner cannot start an exam for a course without its entitlement",
   );
 
