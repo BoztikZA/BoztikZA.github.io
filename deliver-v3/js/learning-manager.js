@@ -388,10 +388,18 @@ function init() {
       accessMsg);
 
     // Content: publish validated course JSON, exam bank and workbook PDF. The server validates and rejects with reasons.
+    const formatPublishedStatus = (rows) => {
+      const have = Object.fromEntries((rows || []).map((x) => [x.kind, x]));
+      return ["course", "exam", "workbook"].map((kind) => {
+        const item = have[kind];
+        if (!item) return `${kind}: not published`;
+        const digest = typeof item.sha256 === "string" ? ` · SHA-256 ${item.sha256.slice(0, 12)}…` : "";
+        return `${kind} v${item.version} (${bytes(item.bytes)}) · ${when(item.publishedAt)}${digest}`;
+      }).join(" · ");
+    };
     const contentCards = contentRows.map(({ slug, published, error }) => {
       const title = PREMIUM_COURSES.find(([s]) => s === slug)?.[1] || slug;
-      const have = Object.fromEntries((published || []).map((x) => [x.kind, x]));
-      const kinds = ["course", "exam", "workbook"].map((k) => have[k] ? `${k} v${have[k].version} (${bytes(have[k].bytes)})` : `${k}: not published`).join(" · ");
+      const statusLine = h("p", { class: error ? "lm-error" : "cc-muted", text: error ? "Could not read publication status." : formatPublishedStatus(published) });
       const file = h("input", { type: "file", accept: ".json,.pdf,application/json,application/pdf", "aria-label": `File for ${title}` });
       const kindSel = h("select", { "aria-label": "Content type" }, [["course", "Course JSON"], ["exam", "Exam bank JSON"], ["workbook", "Workbook PDF"]].map(([v, t]) => h("option", { value: v, text: t })));
       const msg = h("p", { role: "status" });
@@ -399,26 +407,62 @@ function init() {
         const f = file.files?.[0];
         if (!f) { msg.className = "lm-error"; msg.textContent = "Choose a file first."; return; }
         if (!confirm(`Publish ${f.name} as ${kindSel.value} for ${title}? Learners will see it immediately.`)) return;
+        send.disabled = true;
         msg.className = ""; msg.textContent = "Checking and uploading…";
         try {
           const isPdf = kindSel.value === "workbook";
           await upload(`premium/content/${slug}/${kindSel.value}`, f, isPdf ? "application/pdf" : "application/json");
-          msg.textContent = "Published. The previous version stays in the audit history.";
+          const refreshed = await api(`premium/content/${slug}`);
+          statusLine.textContent = formatPublishedStatus(refreshed.published);
+          statusLine.className = "cc-muted";
+          msg.textContent = "Published and publication status refreshed. The previous immutable version remains available for recovery.";
+          file.value = "";
         } catch (x) {
           msg.className = "lm-error";
           msg.textContent = x.message;
           if (x.details?.length) msg.append(h("ul", {}, x.details.slice(0, 20).map((d) => h("li", { text: d }))));
-        }
+        } finally { send.disabled = false; }
       } });
-      return card(title, h("p", { class: error ? "lm-error" : "cc-muted", text: error ? "Could not read publication status." : kinds }),
-        h("div", { class: "lm-toolbar" }, kindSel, file, send), msg);
+      return card(title, statusLine, h("div", { class: "lm-toolbar" }, kindSel, file, send), msg);
     });
+
+    // The inventory is intentionally a preview only: no delete action is exposed in the Command Centre.
+    const grace = h("select", { "aria-label": "Orphan inventory grace period" }, [7, 14, 30, 60, 90].map((days) => h("option", { value: days, text: `${days} days` })));
+    const inventoryOut = h("div");
+    const inventoryStatus = h("p", { class: "cc-muted", role: "status", "aria-live": "polite", text: "Inventory has not been scanned in this session." });
+    const scan = h("button", { type: "button", class: "dash-btn", text: "Scan storage", onclick: loadInventory });
+    async function loadInventory() {
+      scan.disabled = true;
+      inventoryStatus.className = "cc-muted";
+      inventoryStatus.textContent = "Scanning Premium storage… no objects will be changed.";
+      inventoryOut.replaceChildren();
+      try {
+        const d = await api(`premium/content/orphans?graceDays=${encodeURIComponent(grace.value)}&limit=50`);
+        const inv = d.inventory;
+        inventoryStatus.textContent = `Complete scan: ${inv.scannedObjects} Premium objects checked; ${inv.candidateCount} aged, unreferenced candidate(s). Read-only — no objects were deleted or changed.`;
+        if (!inv.candidates.length) {
+          inventoryOut.replaceChildren(h("p", { class: "cc-muted", text: "No aged orphan candidates were found." }));
+        } else {
+          inventoryOut.replaceChildren(table(["R2 object key", "Size", "Uploaded", "Age"], inv.candidates.map((item) => h("tr", {},
+            h("td", { text: item.key }), h("td", { text: bytes(item.sizeBytes) }), h("td", { text: when(item.uploadedAt) }), h("td", { text: `${item.ageDays} days` })))));
+          if (inv.candidateCount > inv.candidates.length) inventoryOut.append(h("p", { class: "cc-muted", text: `Showing ${inv.candidates.length} of ${inv.candidateCount} candidates. Increase the result limit through a reviewed admin workflow if a fuller listing is required.` }));
+        }
+      } catch (e) {
+        inventoryStatus.className = "lm-error";
+        inventoryStatus.textContent = `Inventory unavailable: ${e.message}. No objects were changed.`;
+      } finally { scan.disabled = false; }
+    }
+    const inventoryCard = card("Premium storage inventory (read-only)",
+      h("p", { class: "cc-muted", text: "Find aged, unreferenced Premium R2 objects for review. Published objects are excluded. This screen cannot delete storage objects; cleanup requires a separate concurrency-safe design." }),
+      h("div", { class: "lm-toolbar" }, h("label", { class: "lm-label" }, "Minimum age ", grace), scan),
+      inventoryStatus, inventoryOut);
 
     body.replaceChildren(
       card("Premium overview", cfgNote, kpis, h("p", { class: "cc-muted", text: r.note })),
       incCard,
       card("Purchases", search, out, detail),
       card("Access (grant, revoke, restore)", h("p", { class: "cc-muted", text: "Grant gives access to a learner who has none. Revoke removes access an admin granted or a purchase gave. Restore undoes only an admin revoke. Refund-based removals are decided by PayPal, not by hand." }), accessForm),
+      inventoryCard,
       ...contentCards,
     );
   }
