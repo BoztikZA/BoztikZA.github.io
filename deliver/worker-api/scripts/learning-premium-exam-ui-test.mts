@@ -265,6 +265,50 @@ await test("a learner completes the course journey from first lesson to an unloc
   await page.getByRole("button", { name: "Start the final exam" }).click();
   await page.waitForSelector("text=Question 1 of 6");
   assert.equal(await page.locator(".ex-qbtn").count(), 6);
+  const attemptId = new URL(page.url()).searchParams.get("attempt");
+  assert.ok(attemptId, "the learner should have a persisted exam attempt");
+
+  // Finish the attempt through the real exam UI and wait for every answer to be saved.
+  for (let i = 0; i < 6; i++) {
+    await answerCurrent(page);
+    if (i < 5) await page.click("text=Next →");
+  }
+  await waitSaved(page);
+  await page.click("#ex-submit");
+  await page.waitForSelector("text=Submit your exam?");
+  await page.click("text=Submit now");
+  await page.waitForSelector(".ex-score-num");
+  assert.equal(await page.textContent(".ex-score-num"), "100%");
+  assert.equal(await page.textContent(".ex-score-label"), "Passed");
+
+  // A reload must retain the server-issued pass and allow a single certificate claim.
+  await page.reload();
+  await page.waitForSelector(".ex-score-num");
+  assert.equal(await page.textContent(".ex-score-num"), "100%");
+  await page.waitForSelector("text=Claim my certificate");
+  assert.equal(await page.locator("#ex-certificate-public-consent").isChecked(), false);
+  await page.click("text=Claim my certificate");
+  await page.waitForSelector("text=Certificate issued");
+  assert.equal(await page.locator("text=Download certificate (PDF)").count(), 1);
+  assert.equal(await page.locator("text=View verification page").count(), 1);
+
+  const certificate = db.raw.prepare(
+    "SELECT certificate_id, certificate_source, public_details, score_percent FROM learning_certificates WHERE learner_id = ? AND certificate_source = 'premium'",
+  ).get(l.id) as { certificate_id: string; certificate_source: string; public_details: number; score_percent: number } | undefined;
+  assert.ok(certificate?.certificate_id, "the completed learner should receive a persisted certificate");
+  assert.equal(certificate.certificate_source, "premium");
+  assert.equal(certificate.public_details, 0, "public identity remains opt-in");
+  assert.equal(certificate.score_percent, 100);
+
+  // The Premium hub must expose the newly issued certificate in the learner's private wallet.
+  await page.goto(WEB_ORIGIN + "/learning/premium/");
+  await page.waitForSelector("text=Your Premium certificates");
+  assert.equal(await page.locator("text=Download PDF").count(), 1);
+  assert.equal(await page.locator("text=Verify certificate").count(), 1);
+  const attempt = db.raw.prepare("SELECT score_percent, passed, submitted_at FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId) as { score_percent: number; passed: number; submitted_at: number } | undefined;
+  assert.equal(attempt?.score_percent, 100);
+  assert.equal(attempt?.passed, 1);
+  assert.ok(attempt?.submitted_at);
   await page.close();
 });
 
