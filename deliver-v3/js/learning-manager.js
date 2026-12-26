@@ -313,7 +313,7 @@ function init() {
       kpi("Reversed", money(r.reversedCents || 0), "Captured payments taken back by PayPal or the payment provider."),
       kpi("Net (gross − refunds − reversals)", money(r.netCents), "Before PayPal fees. Fees are shown separately."),
       kpi("PayPal fees (reported)", money(r.paypalFeesCents), "Only fees PayPal reported for captures."),
-      kpi("Paid orders", String(r.paidOrders), "Completed, refunded or partially refunded."),
+      kpi("Paid orders", String(r.paidOrders), "Captured orders, including those later refunded or reversed."),
       kpi("Needs attention", String(attention.paidNotActive + attention.inReview), `${attention.paidNotActive} paid but not active · ${attention.inReview} in review`, attention.paidNotActive + attention.inReview ? "bad" : ""));
 
     // Inconsistencies: money and access that disagree. Read these before anything else.
