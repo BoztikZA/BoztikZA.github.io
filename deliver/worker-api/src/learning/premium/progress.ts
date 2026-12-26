@@ -109,15 +109,18 @@ export async function premiumLessonProgress(
   const passed = new Set((checkRows.results ?? []).map((row) => row.check_id));
   const requiredChecks = checksOf(lesson);
   return {
-    lessons: [{
-      lessonId,
-      completed: Boolean(done),
-      checksPassed: requiredChecks.filter((check) => passed.has(check.id)).length,
-      checksTotal: requiredChecks.length,
-      minimumEngagementSec: minimumLessonEngagementSec(lesson.minutes),
-      visitStartedAt: visit?.started_at ?? null,
-      exerciseRequired: (lesson.blocks ?? []).some((block) => block?.type === "exercise"),
-    }],
+    progress: {
+      lessons: [{
+        lessonId,
+        completed: Boolean(done),
+        checksPassed: requiredChecks.filter((check) => passed.has(check.id)).length,
+        checksTotal: requiredChecks.length,
+        minimumEngagementSec: minimumLessonEngagementSec(lesson.minutes),
+        visitStartedAt: visit?.started_at ?? null,
+        exerciseRequired: (lesson.blocks ?? []).some((block) => block?.type === "exercise"),
+      }],
+    },
+    passedCheckIds: [...passed],
   };
 }
 
@@ -146,7 +149,7 @@ export async function submitPremiumLessonCheck(
   return {
     correct: passed,
     explanation: check.explain,
-    progress: await premiumLessonProgress(env, learnerId, slug, course, sha256, lessonId),
+    progress: (await premiumLessonProgress(env, learnerId, slug, course, sha256, lessonId)).progress,
   };
 }
 
