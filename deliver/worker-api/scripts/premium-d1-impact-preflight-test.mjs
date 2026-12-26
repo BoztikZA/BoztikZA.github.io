@@ -12,7 +12,7 @@ function fixture(overrides = {}) {
   const env = { CLOUDFLARE_ACCOUNT_ID: ACCOUNT };
   const runWrangler = (args) => {
     calls.push([...args]);
-    if (args[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: overrides.accountId ?? ACCOUNT }] }) };
+    if (args[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: overrides.loggedIn ?? true, accounts: [{ id: overrides.accountId ?? ACCOUNT }] }) };
     if (args[0] === "d1" && args[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: overrides.databaseId ?? EXPECTED.databaseId }) };
     if (args[0] === "d1" && args[1] === "execute") {
       const sql = args[args.indexOf("--command") + 1];
@@ -60,6 +60,12 @@ test("refuses when the expected Cloudflare account is not authenticated", () => 
   const r = fixture({ accountId: "11111111111111111111111111111111" });
   assert.equal(r.code, 1);
   assert.equal(r.calls.length, 1, "no D1 request follows an account mismatch");
+});
+
+test("refuses when Wrangler does not explicitly report a logged-in state", () => {
+  const r = fixture({ loggedIn: false });
+  assert.equal(r.code, 1);
+  assert.equal(r.calls.length, 1, "no D1 request follows an unverified login state");
 });
 
 test("refuses when Wrangler resolves a different D1 database", () => {
