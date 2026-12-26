@@ -228,7 +228,6 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
     const exactReversal = state.currency === p.currency && state.captureCents === p.amount_cents;
     const reversedCents = exactReversal ? p.amount_cents : 0;
     const reversalNote = exactReversal ? "payment_reversed" : "payment_reversed_amount_mismatch";
-    const changed = p.note !== reversalNote || p.reversed_cents !== reversedCents || p.activation_status !== "revoked";
     await revokeForPurchase(env, p, actor, "PayPal payment reversal", "reversal", {
       sql: `UPDATE learning_purchases
                SET status = CASE
