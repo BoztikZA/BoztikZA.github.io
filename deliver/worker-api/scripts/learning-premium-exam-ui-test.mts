@@ -568,6 +568,42 @@ await test("question navigation moves focus and announces the new question statu
   await page.close();
 });
 
+await test("submission review summarizes unanswered and flagged questions and offers direct review", async () => {
+  const l = await learner("Submission review");
+  const page = await newPage(browser, { ...l, name: "Submission review" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+
+  await answerCurrent(page);
+  await waitSaved(page);
+  await page.locator(".ex-qbtn").nth(2).click();
+  await page.locator(".ex-card-actions button").click();
+  await page.locator(".ex-qbtn").nth(4).click();
+  await page.locator(".ex-card-actions button").click();
+
+  await page.locator("#ex-submit").click();
+  const dialog = page.getByRole("dialog", { name: "Submit your exam?" });
+  await dialog.waitFor();
+  assert.equal(await dialog.getAttribute("aria-modal"), "true");
+  const summary = (await dialog.innerText()).replace(/\s+/g, " ");
+  assert.match(summary, /answered 1 of 6 questions/i);
+  assert.match(summary, /5 are still unanswered/i);
+  assert.match(summary, /2 questions for review/i);
+  assert.equal(await dialog.getByRole("button", { name: "Go to first unanswered" }).count(), 1);
+  assert.equal(await dialog.getByRole("button", { name: "Review first flagged question" }).count(), 1);
+
+  await dialog.getByRole("button", { name: "Review first flagged question" }).click();
+  await page.waitForFunction(() => document.activeElement?.id === "ex-q-title");
+  assert.match(await page.textContent(".ex-meta") || "", /Question 3 of 6/);
+
+  await page.locator("#ex-submit").click();
+  await page.getByRole("dialog", { name: "Submit your exam?" }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement?.id === "ex-submit");
+  await page.close();
+});
+
 await test("answers save as you go, a reload resumes the same attempt, and the saved answer is restored", async () => {
   const l = await learner("Reload");
   const page = await newPage(browser, { ...l, name: "Reload" });
@@ -803,11 +839,14 @@ await test("timer warnings announce only when a running attempt crosses the thre
   assert.equal((await page.textContent("#ex-announce"))?.trim(), "", "loading below a threshold does not trigger a stale warning");
 
   // Reload just above one minute, then let the live timer cross 60 seconds.
-  db.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(now() + 62, attempt);
+  // Leave enough headroom for the browser navigation and app bootstrap; the
+  // previous 62-second window could expire past the threshold before the timer
+  // started on slower CI runners, making this a timing-dependent test.
+  db.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(now() + 90, attempt);
   await page.goto(examUrl(attempt));
   await page.waitForSelector("#ex-timer");
   assert.equal((await page.textContent("#ex-announce"))?.trim(), "");
-  await page.waitForFunction(() => document.querySelector("#ex-announce")?.textContent === "One minute remaining.", null, { timeout: 4000 });
+  await page.waitForFunction(() => document.querySelector("#ex-announce")?.textContent === "One minute remaining.", null, { timeout: 40000 });
   assert.notEqual((await page.textContent("#ex-announce"))?.trim(), "Ten minutes remaining.");
   await page.close();
 });
