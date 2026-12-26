@@ -3,6 +3,7 @@
 // localhost:8124, and Chromium drives the exam. Nothing touches PayPal or production.
 //   npm run test:learning-premium-exam-ui
 import assert from "node:assert/strict";
+import { PDFDocument } from "pdf-lib";
 import http from "node:http";
 import { readFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -49,13 +50,24 @@ const answerFor = (prompt: string) => QUESTIONS.find((q) => q.prompt === prompt)
 
 // ---------------------------------------------------------------- Environment
 class FakeR2 {
-  objects = new Map<string, { bytes: Uint8Array }>();
+  objects = new Map<string, { bytes: Uint8Array; customMetadata?: Record<string, string>; checksums: { sha256: ArrayBuffer } }>();
   async put(key: string, value: Uint8Array, options: { customMetadata?: Record<string, string>; sha256?: ArrayBuffer } = {}) {
-    this.objects.set(key, { bytes: value });
     const digest = options.sha256 ?? await crypto.subtle.digest("SHA-256", value);
+    this.objects.set(key, { bytes: value.slice(), customMetadata: options.customMetadata, checksums: { sha256: digest } });
     return { key, size: value.byteLength, customMetadata: options.customMetadata, checksums: { sha256: digest } };
   }
-  async get(key: string) { const o = this.objects.get(key); if (!o) return null; return { size: o.bytes.byteLength, body: new Response(o.bytes).body, text: async () => new TextDecoder().decode(o.bytes), arrayBuffer: async () => o.bytes.slice().buffer }; }
+  async get(key: string) {
+    const o = this.objects.get(key);
+    if (!o) return null;
+    return {
+      size: o.bytes.byteLength,
+      customMetadata: o.customMetadata,
+      checksums: o.checksums,
+      body: new Response(o.bytes).body,
+      text: async () => new TextDecoder().decode(o.bytes),
+      arrayBuffer: async () => o.bytes.slice().buffer,
+    };
+  }
   async delete(key: string) { this.objects.delete(key); }
   async head(key: string) { const o = this.objects.get(key); return o ? { size: o.bytes.byteLength } : null; }
   async list(opts: { prefix?: string }) { return { objects: [...this.objects.entries()].filter(([k]) => !opts.prefix || k.startsWith(opts.prefix)).map(([key, o]) => ({ key, size: o.bytes.byteLength, uploaded: new Date() })), truncated: false }; }
@@ -75,7 +87,11 @@ const env: any = {
 };
 db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(await sessionTokenHash(ADMIN, SALT), "admin@example.test", now(), now() + 36000);
 await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(COURSE_FIXTURE)), "application/json", "admin:test");
+const masterWorkbook = await PDFDocument.create();
+masterWorkbook.addPage([595.28, 841.89]).drawText("Private master workbook fixture");
+const MASTER_WORKBOOK_PDF = await masterWorkbook.save();
 await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(EXAM)), "application/json", "admin:test");
+await putPremiumObject(env, COURSE, "workbook", MASTER_WORKBOOK_PDF, "application/pdf", "admin:test");
 
 // ---------------------------------------------------------------- Servers
 const apiServer = http.createServer(async (req, res) => {
@@ -309,6 +325,54 @@ await test("a learner completes the course journey from first lesson to an unloc
   assert.equal(attempt?.score_percent, 100);
   assert.equal(attempt?.passed, 1);
   assert.ok(attempt?.submitted_at);
+  await page.close();
+});
+
+await test("learner downloads a personalised workbook from the course outline", async () => {
+  const l = await learner("Workbook Browser Learner");
+  const page = await newPage(browser, { ...l, name: "Workbook Browser Learner" });
+  await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  const status = page.locator("#premium-workbook-status");
+  assert.equal(await status.getAttribute("aria-live"), "polite");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download workbook (PDF)" }).click(),
+  ]);
+  assert.equal(download.suggestedFilename(), "boztik-" + COURSE + "-workbook.pdf");
+  await page.waitForFunction(() => document.querySelector("#premium-workbook-status")?.textContent?.includes("download has been prepared") === true);
+  const downloadedPath = await download.path();
+  assert.ok(downloadedPath, "the browser must receive a completed PDF download");
+  const downloadedBytes = await readFile(downloadedPath);
+  const delivered = await PDFDocument.load(downloadedBytes);
+  assert.equal(delivered.getPageCount(), 2, "the learner cover page is prepended to the master workbook");
+  assert.equal(delivered.getTitle(), "Advanced Cybersecurity and Ethical Hacking | Personal Learner Workbook");
+  assert.equal(delivered.getSubject(), "Prepared for Workbook Browser Learner · Learner code " + l.ref);
+  const log = db.raw.prepare("SELECT bytes, sha256 FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?").get(l.id, COURSE) as { bytes: number; sha256: string } | undefined;
+  assert.ok(log, "successful browser delivery is recorded");
+  assert.equal(log.bytes, downloadedBytes.byteLength);
+  assert.equal(log.sha256, Buffer.from(await crypto.subtle.digest("SHA-256", downloadedBytes)).toString("hex"));
+  const stored = db.raw.prepare("SELECT r2_key FROM learning_premium_content WHERE course_slug = ? AND kind = 'workbook'").get(COURSE) as { r2_key: string };
+  assert.deepEqual([...(env.BUCKET as FakeR2).objects.get(stored.r2_key)!.bytes], [...MASTER_WORKBOOK_PDF],
+    "the learner-specific download never overwrites the private master");
+  await page.close();
+});
+
+await test("workbook download failure is announced and does not create a download record", async () => {
+  const l = await learner("Workbook Retry Learner");
+  const page = await newPage(browser, { ...l, name: "Workbook Retry Learner" });
+  await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  await page.route(new RegExp("/api/learning/premium/courses/" + COURSE + "/workbook$"), (route: any) => route.abort());
+  await page.getByRole("button", { name: "Download workbook (PDF)" }).click();
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#premium-workbook-status")?.textContent || "";
+    return text.length > 0 && !text.includes("Preparing your workbook");
+  });
+  const count = db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ? AND course_slug = ?").get(l.id, COURSE) as { n: number };
+  assert.equal(count.n, 0, "a failed browser download is not logged as delivered");
+  assert.equal(await page.getByRole("button", { name: "Download workbook (PDF)" }).isEnabled(), true,
+    "the learner can retry after a failed request");
   await page.close();
 });
 
