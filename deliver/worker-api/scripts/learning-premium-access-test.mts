@@ -1674,8 +1674,6 @@ await test("a workbook request uses one verified provider snapshot even when the
   assert.equal(current.r2_key, supabaseSnapshot.r2_key, "both provider snapshots refer to the same immutable publication");
 });
 
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
 
 
 await test("Premium exam expiry marks only the last saved draft and enforces the retake cooldown", async () => {
@@ -1849,3 +1847,6 @@ await test("publishing a new exam version supersedes open attempts without gradi
   assert.equal(oldHistory?.passed, null);
   assert.equal(newHistory?.status, "open");
 });
+
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
