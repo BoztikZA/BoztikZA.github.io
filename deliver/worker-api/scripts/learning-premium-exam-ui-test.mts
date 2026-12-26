@@ -220,7 +220,7 @@ await test("verified Premium payment receipt shows learner identity and prints c
   const l = await learner("Receipt Test Learner");
   const purchase = receiptFixture();
   const page = await newPage(browser, { ...l, name: "Receipt Test Learner" });
-  await page.route(/\\/api\\/learning\\/premium\\/purchases\\/[^/]+\\/verify$/, (route: any) =>
+  await page.route(/\/api\/learning\/premium\/purchases\/[^/]+\/verify$/, (route: any) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
   await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
   await page.waitForSelector(".lh-receipt");
@@ -245,7 +245,7 @@ await test("verified payment receipt remains available while paid course access 
     message: "Payment confirmed. Access is being set up and will appear shortly.",
   });
   const page = await newPage(browser, { ...l, name: "Receipt Activation Recovery" });
-  await page.route(/\\/api\\/learning\\/premium\\/purchases\\/[^/]+\\/verify$/, (route: any) =>
+  await page.route(/\/api\/learning\/premium\/purchases\/[^/]+\/verify$/, (route: any) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
   await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
   await page.waitForSelector(".lh-receipt");
@@ -262,7 +262,7 @@ await test("Premium purchase history links back to the matching payment receipt"
   const l = await learner("Receipt History Learner");
   const purchase = receiptFixture({ learnerName: "Receipt History Learner", learnerRef: l.ref });
   const page = await newPage(browser, { ...l, name: "Receipt History Learner" });
-  await page.route(/\\/api\\/learning\\/premium\\/me$/, (route: any) =>
+  await page.route(/\/api\/learning\/premium\/me$/, (route: any) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, owned: [], purchases: [purchase], certificates: [] }) }));
   await page.goto(WEB_ORIGIN + "/learning/premium/");
   await page.waitForSelector("#premium-purchase-history");
