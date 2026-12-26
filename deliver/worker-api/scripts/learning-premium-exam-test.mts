@@ -6,7 +6,7 @@ import worker from "../src/index.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
 import { loadCourseWithVersion, publishedRow, putPremiumObject } from "../src/learning/premium/content.ts";
-import { premiumCourseProgress } from "../src/learning/premium/progress.ts";
+import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck } from "../src/learning/premium/progress.ts";
 import { isAnswerCorrect, pickQuestionIds, validateAnswers } from "../src/learning/premium/exam.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
@@ -106,6 +106,36 @@ await test("entitlement gate: no access means no exam, and the start is refused 
   const l = await signup("No Access");
   const r = await startExam(l.token);
   assert.equal(r.status, 402);
+});
+
+await test("lesson visits, checks and completions are written against the published course digest", async () => {
+  const l = await signup("Progress writer");
+  const published = await publishedRow(env, COURSE, "course");
+  assert.ok(published?.sha256);
+
+  await beginPremiumLessonVisit(env, l.id, COURSE, "m01-l01", published.sha256);
+  const visit = env.DB.raw.prepare("SELECT course_sha256 FROM learning_premium_lesson_visits WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .get(l.id, COURSE, "m01-l01");
+  assert.equal(visit.course_sha256, published.sha256);
+  env.DB.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?")
+    .run(Math.floor(Date.now() / 1000) - 180, l.id, COURSE, published.sha256, "m01-l01");
+
+  const checked = await submitPremiumLessonCheck(env, l.id, COURSE, "m01-l01", "ck1", [1]);
+  assert.equal(checked.correct, true);
+  const checkRow = env.DB.raw.prepare("SELECT course_sha256 FROM learning_premium_lesson_checks WHERE learner_id = ? AND course_slug = ? AND lesson_id = ? AND check_id = ?")
+    .get(l.id, COURSE, "m01-l01", "ck1");
+  assert.equal(checkRow.course_sha256, published.sha256);
+
+  const completed = await completePremiumLesson(env, l.id, COURSE, "m01-l01", false);
+  assert.equal(completed.completed, true);
+  const completion = env.DB.raw.prepare("SELECT course_sha256 FROM learning_premium_lesson_completions WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
+    .get(l.id, COURSE, "m01-l01");
+  assert.equal(completion.course_sha256, published.sha256);
+
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(courseFixture("writer-republish"))), "application/json", "admin:test");
+  const afterRepublish = await premiumCourseProgress(env, l.id, COURSE);
+  assert.equal(afterRepublish.examUnlocked, false);
+  assert.equal(afterRepublish.lessons[0]?.checksPassed, 0);
 });
 
 await test("versioned course loader rejects an R2 object that does not match its published digest", async () => {
