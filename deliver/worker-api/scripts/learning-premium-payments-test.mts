@@ -98,6 +98,10 @@ class FakePayPal {
     const o = this.orders.get(orderId)!; o.refunds.push({ value, status: "COMPLETED" });
     if (o.capture) o.capture.status = full ? "REFUNDED" : "PARTIALLY_REFUNDED";
   }
+  reverse(orderId: string) {
+    const o = this.orders.get(orderId)!;
+    if (o.capture) o.capture.status = "REVERSED";
+  }
 }
 
 const HDR = { "paypal-auth-algo": "a", "paypal-cert-url": "https://api.paypal.com/cert", "paypal-transmission-id": "t", "paypal-transmission-sig": "s", "paypal-transmission-time": "2026-12-25T10:00:00Z" };
@@ -351,6 +355,35 @@ await test("full refund revokes access and a late 'completed' event cannot resto
   await verify(l.token, c.reference);
   assert.equal(entitlements()[0].status, "revoked");
   assert.equal(((await call("GET", "/api/learning/premium/me", { token: l.token })).data.owned).length, 0);
+});
+
+await test("PayPal capture reversal removes access, is reported separately, and leaves an earned certificate valid", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); await verify(l.token, c.reference);
+  const learnerId = purchase(c.reference).learner_id;
+  const certId = "BZL-REVERSAL-TEST-1234";
+  env.DB.raw.prepare(
+    `INSERT INTO learning_certificates
+      (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent, pass_mark, issued_at, certificate_source)
+     VALUES ('CERT-REV', ?, ?, ?, 'premium:00000000-0000-4000-8000-000000000001', 'Thandi Nkosi', 'Premium Test Course', 90, 70, ?, 'premium')`,
+  ).run(certId, learnerId, COURSE, Math.floor(Date.now() / 1000));
+  pp.reverse(c.orderId);
+  assert.equal((await hook("EV-REV", "PAYMENT.CAPTURE.REVERSED", c.orderId)).status, 200);
+  const p = purchase(c.reference);
+  assert.equal(p.status, "completed", "the captured payment remains recorded as gross captured");
+  assert.equal(p.note, "payment_reversed");
+  assert.equal(p.reversed_cents, 500); assert.ok(p.reversed_at);
+  assert.equal(p.activation_status, "revoked");
+  assert.equal(entitlements()[0].status, "revoked");
+  assert.equal(entitlements()[0].revoke_source, "reversal");
+  assert.ok(events().some((e) => e.action === "revoke" && /reversal/i.test(e.reason)));
+  const cert = env.DB.raw.prepare("SELECT revoked_at, certificate_source FROM learning_certificates WHERE certificate_id = ?").get(certId) as any;
+  assert.equal(cert.revoked_at, null, "payment reversal does not erase an earned academic achievement");
+  assert.equal(cert.certificate_source, "premium");
+  const status = await verify(l.token, c.reference);
+  assert.equal(status.data.purchase.access, "none");
+  assert.equal(((await call("GET", "/api/learning/premium/me", { token: l.token })).data.owned).length, 0);
+  await hook("EV-REV-DUP", "PAYMENT.CAPTURE.REVERSED", c.orderId);
+  assert.equal(events().filter((e) => e.action === "revoke").length, 1, "duplicate reversal is idempotent");
 });
 
 await test("partial refund: recorded and flagged, access kept for a human decision", async () => {
