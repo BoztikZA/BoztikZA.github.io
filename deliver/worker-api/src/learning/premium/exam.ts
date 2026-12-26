@@ -20,6 +20,7 @@ type AttemptRow = {
   expires_at: number | null;
   answers_json: string | null;
   answers_saved_at: number | null;
+  draft_version: number;
   submitted_at: number | null;
   score_percent: number | null;
   passed: number | null;
@@ -222,10 +223,10 @@ async function findOpenAttempt(env: Env, learnerId: string, slug: string, now: n
  * Marks an attempt once. The WHERE clause makes marking a one-time event even if two submissions arrive together.
  * Returns false when another request already marked it.
  */
-async function markAttempt(env: Env, attemptId: string, answers: Answers, scorePercent: number, passed: boolean, now: number): Promise<boolean> {
+async function markAttempt(env: Env, attemptId: string, answers: Answers, scorePercent: number, passed: boolean, now: number, expectedDraftVersion: number): Promise<boolean> {
   const update = await env.DB.prepare(
-    "UPDATE learning_premium_exam_attempts SET submitted_at = ?, score_percent = ?, passed = ?, answers_json = ?, answers_saved_at = ? WHERE id = ? AND submitted_at IS NULL",
-  ).bind(now, scorePercent, passed ? 1 : 0, JSON.stringify(answers), now, attemptId).run();
+    "UPDATE learning_premium_exam_attempts SET submitted_at = ?, score_percent = ?, passed = ?, answers_json = ?, answers_saved_at = ?, draft_version = draft_version + 1 WHERE id = ? AND submitted_at IS NULL AND draft_version = ?",
+  ).bind(now, scorePercent, passed ? 1 : 0, JSON.stringify(answers), now, attemptId, expectedDraftVersion).run();
   const changes = (update as { meta?: { changes?: number } }).meta?.changes;
   return changes !== 0;
 }
@@ -241,7 +242,7 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
     if (attempt.exam_sha256 === currentExamSha) {
       const answers = parseDraft(attempt);
       const graded = gradeAttempt(JSON.parse(attempt.question_ids) as string[], byId, answers);
-      await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt));
+      await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt), attempt.draft_version);
     } else {
       // The original question bank is no longer published, so it cannot be fairly regraded.
       await env.DB.prepare(
@@ -287,6 +288,7 @@ function openView(attempt: AttemptRow, questions: ExamQuestion[], now: number) {
     startedAt: attempt.started_at,
     expiresAt: expiryOf(attempt),
     serverTime: now,
+    draftVersion: attempt.draft_version,
     savedAnswers: answersToDisplay(parseDraft(attempt), orders),
     questions: ids.map((id) => examQuestionView(byId.get(id)!, orders[id])),
   };
@@ -391,16 +393,26 @@ export async function saveExamDraft(env: Env, learnerId: string, slugInput: unkn
   const byId = questionMap((exam.questions ?? []) as ExamQuestion[]);
   const allowed = new Set((JSON.parse(attempt.question_ids) as string[]));
   // A save must say what the answers are. A missing field is a bad request, never an instruction to clear the draft.
+  const expectedDraftVersion = body.draftVersion;
+  if (!Number.isInteger(expectedDraftVersion) || (expectedDraftVersion as number) < 0) {
+    throw new HttpError(400, "draft_version_required", "Reload this attempt before saving your answers.");
+  }
+  if (expectedDraftVersion !== attempt.draft_version) {
+    throw new HttpError(409, "draft_conflict", "This exam was updated in another tab. Reload the latest saved answers before continuing.");
+  }
   const answers = answersToCanonical(body.answers, allowed, byId, optionOrdersOf(attempt, byId));
   const update = await env.DB.prepare(
-    "UPDATE learning_premium_exam_attempts SET answers_json = ?, answers_saved_at = ? WHERE id = ? AND submitted_at IS NULL",
-  ).bind(JSON.stringify(answers), now, attemptId).run();
+    "UPDATE learning_premium_exam_attempts SET answers_json = ?, answers_saved_at = ?, draft_version = draft_version + 1 WHERE id = ? AND submitted_at IS NULL AND draft_version = ?",
+  ).bind(JSON.stringify(answers), now, attemptId, expectedDraftVersion).run();
   if ((update as { meta?: { changes?: number } }).meta?.changes === 0) {
-    throw new HttpError(409, "already_submitted", "This attempt has already been marked. Start a new attempt to sit the exam again.");
+    const current = await loadAttempt(env, learnerId, slug, attemptId);
+    if (current.submitted_at !== null) throw new HttpError(409, "already_submitted", "This attempt has already been marked.");
+    throw new HttpError(409, "draft_conflict", "This exam was updated in another tab. Reload the latest saved answers before continuing.");
   }
   return {
     attemptId,
     savedAt: now,
+    draftVersion: (expectedDraftVersion as number) + 1,
     answered: Object.values(answers).filter((v) => v.length > 0).length,
     expiresAt: expiryOf(attempt),
     serverTime: now,
@@ -440,8 +452,11 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     const graded = gradeAttempt(ids, byId, parseDraft(attempt));
     const passed = graded.scorePercent >= attempt.pass_mark;
     const expiredAt = expiryOf(attempt);
-    if (!(await markAttempt(env, attemptId, parseDraft(attempt), graded.scorePercent, passed, expiredAt))) {
-      throw new HttpError(409, "already_submitted", "This attempt has already been marked.");
+    if (!(await markAttempt(env, attemptId, parseDraft(attempt), graded.scorePercent, passed, expiredAt, attempt.draft_version))) {
+      const current = await loadAttempt(env, learnerId, slug, attemptId);
+      if (current.submitted_at !== null) return getPremiumAttempt(env, learnerId, slug, attemptId);
+      if (current.draft_version !== attempt.draft_version) return openView(current, questions, now);
+      throw new HttpError(409, "already_submitted", "This attempt could not be marked. Refresh the attempt and try again.");
     }
     const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, passed, now);
     return resultView({ ...attempt, submitted_at: expiredAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, true, optionOrdersOf(attempt, byId), answerReviewAvailable);
@@ -490,6 +505,13 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   const byId = questionMap((exam.questions ?? []) as ExamQuestion[]);
   const ids = JSON.parse(attempt.question_ids) as string[];
   const allowed = new Set(ids);
+  const expectedDraftVersion = body.draftVersion;
+  if (!Number.isInteger(expectedDraftVersion) || (expectedDraftVersion as number) < 0) {
+    throw new HttpError(400, "draft_version_required", "Reload this attempt before submitting your answers.");
+  }
+  if (expectedDraftVersion !== attempt.draft_version) {
+    throw new HttpError(409, "draft_conflict", "Your saved answers changed in another tab. Reload the latest answers before submitting.");
+  }
   const now = nowSec();
 
   // Late submissions are marked from the last saved draft, never from a body sent after the window closed.
@@ -500,11 +522,12 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   const graded = gradeAttempt(ids, byId, answers);
   const passed = graded.scorePercent >= attempt.pass_mark;
   const submittedAt = late ? expiryOf(attempt) : now;
-  if (!(await markAttempt(env, attemptId, answers, graded.scorePercent, passed, submittedAt))) {
+  if (!(await markAttempt(env, attemptId, answers, graded.scorePercent, passed, submittedAt, expectedDraftVersion as number))) {
     // Another request may have won the one-time mark. Recover its committed result instead of
     // turning a normal duplicate/network retry into a dead end for the learner.
     const current = await loadAttempt(env, learnerId, slug, attemptId);
     if (current.submitted_at !== null) return getPremiumAttempt(env, learnerId, slug, attemptId);
+    if (current.draft_version !== expectedDraftVersion) throw new HttpError(409, "draft_conflict", "Your saved answers changed in another tab. Reload the latest answers before submitting.");
     throw new HttpError(409, "already_submitted", "This attempt could not be marked. Refresh the attempt and try again.");
   }
   const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, passed, now);
