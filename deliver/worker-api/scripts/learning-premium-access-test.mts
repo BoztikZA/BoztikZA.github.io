@@ -268,9 +268,14 @@ await test("workbook delivery refuses same-size object tampering when the R2 che
   changed[changed.length - 1] = changed[changed.length - 1]! ^ 1;
   const stored = bucket.objects.get(premiumKey("workbook", COURSE))!;
   stored.bytes = changed;
+  // Prove the fixture models an out-of-band replacement: bytes change, but the stored native checksum does not.
+  assert.ok(stored.checksums?.sha256, "FakeR2 must retain the native SHA-256 checksum from putPremiumObject");
+  const originalDigest = new Uint8Array(stored.checksums.sha256);
+  const changedDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", changed));
+  assert.notDeepEqual([...originalDigest], [...changedDigest], "the mutated bytes must no longer match the stored native checksum");
   // Simulate an out-of-band object replacement: the R2 native checksum still describes the original bytes.
   const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
-  assert.ok(r.status >= 500);
+  assert.equal(r.status, 503, `tampered workbook should fail closed; got HTTP ${r.status} with body ${JSON.stringify(r.data)}`);
   assert.equal(r.data?.code, "workbook_updating");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 0, "tampered workbook is not logged as delivered");
 });
