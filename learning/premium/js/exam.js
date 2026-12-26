@@ -212,8 +212,7 @@ function enterAttempt(r) {
   setUrlAttempt(r.attemptId);
   renderExam();
   startTimer();
-  if (S.draftConflict) renderDraftConflict();
-  else if (S.dirty) queueSave(0);
+  if (!S.draftConflict && S.dirty) queueSave(0);
 }
 
 function closeLocal(id) {
@@ -382,11 +381,15 @@ async function refreshDraftConflict(id) {
     const latest = await api("GET", `premium/courses/${slug}/exam/attempts/${id}`);
     if (latest.status === "open") {
       enterAttempt(latest);
+    } else if (latest.status === "exam_updated") {
+      closeLocal(id);
+      message("The exam was updated", closedMessage("exam_updated"), [courseLink()]);
     } else {
       closeLocal(id);
       renderResults(latest);
     }
   } catch (e) {
+    if (handleClosed(e)) return;
     setSaveStatus("offline");
     showNotice("Your answers were not overwritten. Reconnect and reload this attempt to resolve the draft conflict.");
   }
