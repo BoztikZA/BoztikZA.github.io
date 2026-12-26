@@ -184,6 +184,7 @@ export async function inventorySupabaseWorkbookOrphans(
   graceDays: number;
   scannedObjects: number;
   candidateCount: number;
+  pages: number;
   unknownAgeCount: number;
   unknownSizeCount: number;
   candidates: Array<{ key: string; sizeBytes: number | null; createdAt: number; ageDays: number }>;
@@ -207,6 +208,7 @@ export async function inventorySupabaseWorkbookOrphans(
   const publishedKeys = new Set((firstPointers.results ?? []).map((row) => row.r2_key));
   const candidates: Array<{ key: string; sizeBytes: number | null; createdAt: number; ageDays: number }> = [];
   const seenKeys = new Set<string>();
+  const candidateKeys = new Set<string>();
   let scannedObjects = 0;
   let candidateCount = 0;
   let unknownAgeCount = 0;
@@ -300,6 +302,7 @@ export async function inventorySupabaseWorkbookOrphans(
         continue;
       }
       candidateCount += 1;
+      candidateKeys.add(key);
       if (sizeBytes === null) unknownSizeCount += 1;
       if (candidates.length < resultLimit) {
         candidates.push({ key: key, sizeBytes: sizeBytes, createdAt: createdAt, ageDays: Math.floor((nowSec() - createdAt) / 86400) });
@@ -317,10 +320,7 @@ export async function inventorySupabaseWorkbookOrphans(
   ).all<{ r2_key: string }>();
   const finalPublished = new Set((finalPointers.results ?? []).map((row) => row.r2_key));
   const safeCandidates = candidates.filter((item) => !finalPublished.has(item.key));
-  const safeCandidateCount = [...seenKeys].filter((key) => {
-    if (finalPublished.has(key) || publishedKeys.has(key)) return false;
-    return candidates.some((item) => item.key === key);
-  }).length;
+  const safeCandidateCount = [...candidateKeys].filter((key) => !finalPublished.has(key)).length;
 
   return {
     storageProvider: "supabase",
@@ -328,6 +328,7 @@ export async function inventorySupabaseWorkbookOrphans(
     graceDays: graceDays,
     scannedObjects: scannedObjects,
     candidateCount: safeCandidateCount,
+    pages: pages,
     unknownAgeCount: unknownAgeCount,
     unknownSizeCount: unknownSizeCount,
     candidates: safeCandidates,
