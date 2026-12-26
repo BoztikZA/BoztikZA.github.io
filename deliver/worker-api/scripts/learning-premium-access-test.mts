@@ -297,8 +297,8 @@ await test("concurrent Premium publications use compare-and-swap and cannot over
             await gate;
             return row;
           },
-        };      }
-      return statement;
+        };
+      }      return statement;
     },
     batch: realDb.batch.bind(realDb),
   };
@@ -596,9 +596,9 @@ await test("one learner can use all three Premium courses without mixing workboo
   ));
   assert.deepEqual(workbookResponses.map((r) => r.status), [200, 200, 200]);
   const deliveredPdfs = await Promise.all(workbookResponses.map((r) =>
-    PDFDocument.load(new Uint8Array(r.data as ArrayBuffer)),  ));
-  const expectedCourses = [COURSE, COURSE2, COURSE3];
-  for (let index = 0; index < expectedCourses.length; index++) {
+    PDFDocument.load(new Uint8Array(r.data as ArrayBuffer)),
+  ));
+  const expectedCourses = [COURSE, COURSE2, COURSE3];  for (let index = 0; index < expectedCourses.length; index++) {
     const slug = expectedCourses[index]!;
     assert.equal(deliveredPdfs[index]!.getTitle(), `${PREMIUM_COURSES.find((course) => course.slug === slug)!.title} | Personal Learner Workbook`,
       `${slug} receives its own course-specific personalised workbook`);
@@ -895,10 +895,10 @@ await test("admin migration endpoint requires the admin session and records a re
     assert.equal(rollback.status, 200, JSON.stringify(rollback.data));
     assert.equal(rollback.data.rollback.provider, "r2");
     assert.equal(rollback.data.rollback.supabaseCopyRetained, true);
-    assert.ok(auditRows().some((r) => r.action === "premium_workbook_restored_r2"), "rollback is audited");  } finally {
+    assert.ok(auditRows().some((r) => r.action === "premium_workbook_restored_r2"), "rollback is audited");
+  } finally {
     globalThis.fetch = originalFetch;
-  }
-});
+  }});
 
 
 await test("Supabase workbook reads fail closed on malformed Content-Length and upstream timeouts", async () => {
