@@ -73,7 +73,7 @@ async function load() {
             return h("li", {},
               h("a", { href: lessonHref(l.id), "aria-current": current ? "step" : undefined, "aria-describedby": statusId, text: l.title }),
               h("span", { id: statusId, class: "lh-muted", text: ` · ${l.minutes} min · ${statusText}` }));
-          }));
+          })));
       }),
       h("section", { class: "lh-panel", style: "margin-bottom:16px" }, h("h2", { text: "References" }),
         h("ul", { style: "margin-left:18px;display:grid;gap:8px" }, (o.references || []).map((r) => h("li", {},
