@@ -197,6 +197,11 @@ await test("admin content: exam is refused before its course; workbook must be a
   assert.equal(examFirst.data.code, "course_first");
   const notPdf = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: new TextEncoder().encode("hello world"), type: "application/pdf" });
   assert.equal(notPdf.status, 400);
+  const malformedPdf = new TextEncoder().encode("%PDF-1.7\\nnot a real PDF document\\n%%EOF");
+  const malformed = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: malformedPdf, type: "application/pdf" });
+  assert.equal(malformed.status, 422, "a PDF header without a readable document must not be published");
+  assert.equal(malformed.data.code, "invalid_pdf");
+  assert.equal(await publishedRow(env, COURSE, "workbook"), null, "malformed PDFs never become published assets");
   const wrongType = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "text/plain" });
   assert.equal(wrongType.status, 415);
   const ok = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "application/pdf" });
