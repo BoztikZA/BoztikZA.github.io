@@ -18,7 +18,7 @@ const PP = { PAYPAL_CLIENT_ID: "cid-premium-test", PAYPAL_CLIENT_SECRET: "sec", 
 
 function makeEnv(extra: Record<string, string> = {}) {
   return {
-    DB: new SqliteD1() as any, BUCKET: { put: async () => {}, get: async () => null } as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
+    DB: new SqliteD1() as any, BUCKET: { put: async (key: string, value: Uint8Array, options: any) => ({ key, size: value.byteLength, customMetadata: options.customMetadata, checksums: { sha256: options.sha256 } }), get: async () => null } as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
     MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
     RATE_LIMIT_PUBLIC_PER_MINUTE: "1000000", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x",
     AUTH_TOKEN_SALT: "premium-test-salt", LEARNING_EMAIL_HMAC_KEY: "test-learning-email-hmac-key-that-is-long-enough", ...extra,

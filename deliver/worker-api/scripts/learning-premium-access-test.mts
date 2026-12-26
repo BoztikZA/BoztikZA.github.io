@@ -6,7 +6,7 @@ import worker from "../src/index.ts";
 import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
-import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam } from "../src/learning/premium/content.ts";
+import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, publishedRow } from "../src/learning/premium/content.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -17,9 +17,18 @@ const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, ...new TextEncoder().e
 class FakeR2 {
   objects = new Map<string, { bytes: Uint8Array; contentType?: string; customMetadata?: Record<string, string>; checksums?: { sha256?: ArrayBuffer } }>();
   getCalls = 0;
+  putResultMode: "normal" | "missing-checksum" | "wrong-checksum" | "wrong-size" | "wrong-key" = "normal";
   async put(key: string, value: Uint8Array, opts?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string>; sha256?: ArrayBuffer | string }) {
     const sha256 = typeof opts?.sha256 === "string" ? Uint8Array.from(opts.sha256.match(/.{2}/g) ?? [], (v) => parseInt(v, 16)).buffer : opts?.sha256?.slice(0);
-    this.objects.set(key, { bytes: value, contentType: opts?.httpMetadata?.contentType, customMetadata: opts?.customMetadata, checksums: sha256 ? { sha256 } : undefined });
+    const object = { bytes: value, contentType: opts?.httpMetadata?.contentType, customMetadata: opts?.customMetadata, checksums: sha256 ? { sha256 } : undefined };
+    this.objects.set(key, object);
+    const wrongSha = new Uint8Array(32).buffer;
+    return {
+      key: this.putResultMode === "wrong-key" ? "unexpected-key" : key,
+      size: this.putResultMode === "wrong-size" ? value.byteLength + 1 : value.byteLength,
+      customMetadata: opts?.customMetadata,
+      checksums: this.putResultMode === "missing-checksum" ? undefined : { sha256: this.putResultMode === "wrong-checksum" ? wrongSha : sha256 },
+    };
   }
   async get(key: string) {
     this.getCalls++;
@@ -134,6 +143,8 @@ console.log("Learning Premium access and Command Centre");
 await test("key guard: only the premium content and workbook paths are accepted; free and traversal keys are refused", async () => {
   assert.equal(premiumKey("course", COURSE), `learning-premium/content/${COURSE}/course.json`);
   assert.equal(premiumKey("workbook", COURSE), `learning-premium/workbooks/${COURSE}.pdf`);
+  assert.match(premiumKey("workbook", COURSE, "a".repeat(64)), /-[a-f0-9]{64}\.pdf$/);
+  assert.throws(() => premiumKey("workbook", COURSE, "not-a-sha256"));
   for (const bad of ["deliveries/x", "learning-premium/../deliveries/x", "learning-premium/content/../course.json", "learning-premium/workbooks/a.pdf/../../x", "learning-premium/content/A/course.json"]) {
     assert.throws(() => assertPremiumKey(bad), undefined, bad);
   }
@@ -171,11 +182,37 @@ await test("admin content: exam is refused before its course; workbook must be a
   assert.equal(wrongType.status, 415);
   const ok = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "application/pdf" });
   assert.equal(ok.status, 201);
-  assert.ok(bucket.objects.has(`learning-premium/workbooks/${COURSE}.pdf`));
+  const publishedWorkbook = await publishedRow(env, COURSE, "workbook");
+  assert.ok(publishedWorkbook?.r2_key && bucket.objects.has(publishedWorkbook.r2_key), "the published workbook uses its immutable digest key");
   assert.ok(auditRows().some((r) => r.action === "premium_workbook_published"));
   const meta = await admin("GET", `premium/content/${COURSE}`);
   assert.equal(meta.data.published[0].kind, "workbook");
 }, { seed: false });
+
+
+await test("Premium publishing verifies the R2 PUT result before switching the published version", async () => {
+  const original = await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
+  const originalKey = original.r2_key;
+  const originalVersion = original.version;
+  bucket.putResultMode = "wrong-checksum";
+  const replacement = new Uint8Array([...PDF, 0x20]);
+  const response = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: replacement, type: "application/pdf" });
+  assert.equal(response.status, 503);
+  assert.equal(response.data?.code, "content_store_unverified");
+  const stillPublished = await publishedRow(env, COURSE, "workbook");
+  assert.equal(stillPublished?.r2_key, originalKey, "failed R2 verification must not change the published object pointer");
+  assert.equal(stillPublished?.version, originalVersion, "failed R2 verification must not increment the published version");
+  assert.ok(bucket.objects.has(originalKey), "the previous immutable workbook remains stored");
+  assert.ok(!auditRows().some((row) => row.action === "premium_workbook_published"), "failed verification is not audited as a successful publication");
+});
+
+await test("Premium publishing fails closed when R2 omits the native SHA-256 checksum", async () => {
+  bucket.putResultMode = "missing-checksum";
+  const response = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "application/pdf" });
+  assert.equal(response.status, 503);
+  assert.equal(response.data?.code, "content_store_unverified");
+  assert.equal((await publishedRow(env, COURSE, "workbook")), null, "content without verified R2 checksum must not become published");
+});
 
 await test("checkout is refused until the course content is published (never sell what cannot be delivered)", async () => {
   const l = await signup("Early Buyer");
@@ -253,7 +290,7 @@ await test("workbook delivery refuses an R2 object whose size differs from publi
   await putPremiumObject(env, COURSE, "workbook", PDF, "application/pdf", "admin:test");
   const l = await signup("Changed workbook object");
   await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for changed workbook object" });
-  bucket.objects.get(premiumKey("workbook", COURSE))!.bytes = new Uint8Array([...PDF, 0x20]);
+  bucket.objects.get((await publishedRow(env, COURSE, "workbook"))!.r2_key)!.bytes = new Uint8Array([...PDF, 0x20]);
   const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
   assert.ok(r.status >= 500);
   assert.equal(r.data?.code, "workbook_updating");
@@ -266,7 +303,7 @@ await test("workbook delivery refuses same-size object tampering when the R2 che
   await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for same-size workbook tampering" });
   const changed = PDF.slice();
   changed[changed.length - 1] = changed[changed.length - 1]! ^ 1;
-  const stored = bucket.objects.get(premiumKey("workbook", COURSE))!;
+  const stored = bucket.objects.get((await publishedRow(env, COURSE, "workbook"))!.r2_key)!;
   stored.bytes = changed;
   // Model a replacement upload: R2's native checksum changes with the object bytes,
   // while the published D1 digest and old custom metadata remain trusted and unchanged.
@@ -285,7 +322,7 @@ await test("workbook delivery refuses same-size object tampering when the R2 che
 await test("exam JSON refuses content that no longer matches its published SHA-256 digest", async () => {
   const exam = { passMark: 70, questions: [{ id: "q1", prompt: "Fixture?", options: ["A", "B"], correct: [0] }] };
   await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(exam)), "application/json", "admin:test");
-  const key = premiumKey("exam", COURSE);
+  const key = (await publishedRow(env, COURSE, "exam"))!.r2_key;
   bucket.objects.get(key)!.bytes = new TextEncoder().encode(JSON.stringify({ ...exam, passMark: 10 }));
   await assert.rejects(() => loadExam(env, COURSE), /This Premium course is being updated/);
 });
