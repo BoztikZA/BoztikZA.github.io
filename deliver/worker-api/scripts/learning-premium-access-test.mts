@@ -34,10 +34,25 @@ const fixtureCourse = (slug: string) => ({
   slug, title: "Fixture course", subtitle: "s", level: "Intermediate", estimatedHours: "10 hours", outcomes: ["a", "b", "c"], prerequisites: "none",
   modules: [
     { id: "m01", title: "Module one", summary: "Summary one", objectives: ["o1", "o2"], lessons: [
-      { id: "m01-l01", title: "Lesson one", minutes: 20, blocks: [{ type: "p", text: "Secret lesson body for m01-l01." }] },
-      { id: "m01-l02", title: "Lesson two", minutes: 25, blocks: [{ type: "p", text: "Secret lesson body for m01-l02." }] }] },
+      { id: "m01-l01", title: "Lesson one", minutes: 20, blocks: [
+        { type: "p", text: "Secret lesson body for m01-l01." },
+        { type: "check", id: "check-1", kind: "single", prompt: "Choose the correct answer.", options: ["Wrong", "Right"], correct: [1], explain: "The second option is correct because this is the validated fixture answer." },
+        { type: "check", id: "check-2", kind: "multi", prompt: "Choose both correct answers.", options: ["First", "Wrong", "Third", "Wrong again"], correct: [0, 2], explain: "The first and third options are the complete correct set in this fixture." },
+        { type: "exercise", title: "Practical task", intro: "Complete the task.", tasks: ["Task one", "Task two"], reflection: "What did you learn?" },
+      ] },
+      { id: "m01-l02", title: "Lesson two", minutes: 25, blocks: [
+        { type: "p", text: "Secret lesson body for m01-l02." },
+        { type: "check", id: "check-1", kind: "single", prompt: "Choose the correct answer.", options: ["Wrong", "Right"], correct: [1], explain: "The second option is correct because this is the validated fixture answer." },
+        { type: "check", id: "check-2", kind: "multi", prompt: "Choose both correct answers.", options: ["First", "Wrong", "Third", "Wrong again"], correct: [0, 2], explain: "The first and third options are the complete correct set in this fixture." },
+        { type: "exercise", title: "Practical task", intro: "Complete the task.", tasks: ["Task one", "Task two"], reflection: "What did you learn?" },
+      ] } ] },
     { id: "m02", title: "Module two", summary: "Summary two", objectives: ["o3", "o4"], lessons: [
-      { id: "m02-l01", title: "Lesson three", minutes: 30, blocks: [{ type: "p", text: "Secret lesson body for m02-l01." }] }] },
+      { id: "m02-l01", title: "Lesson three", minutes: 30, blocks: [
+        { type: "p", text: "Secret lesson body for m02-l01." },
+        { type: "check", id: "check-1", kind: "single", prompt: "Choose the correct answer.", options: ["Wrong", "Right"], correct: [1], explain: "The second option is correct because this is the validated fixture answer." },
+        { type: "check", id: "check-2", kind: "multi", prompt: "Choose both correct answers.", options: ["First", "Wrong", "Third", "Wrong again"], correct: [0, 2], explain: "The first and third options are the complete correct set in this fixture." },
+        { type: "exercise", title: "Practical task", intro: "Complete the task.", tasks: ["Task one", "Task two"], reflection: "What did you learn?" },
+      ] } ] },
   ],
   finalProject: { title: "Project", brief: "Brief", deliverables: ["d1", "d2", "d3", "d4"], criteria: ["c1", "c2", "c3", "c4"] },
   references: [], furtherLearning: ["x", "y", "z"],
@@ -264,6 +279,36 @@ await test("published content is served only to entitled learners even after ano
   await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE2, reason: "Test grant for second course" });
   assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE2}/outline`, { token: l.token })).status, 200);
   assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).status, 402);
+});
+
+await test("Premium progression: server grades checks, hides answer keys, enforces order and engagement, and keeps the exam locked", async () => {
+  const l = await signup("Progress learner");
+  await admin("POST", "premium/entitlements/grant", { learnerRef: l.ref, courseSlug: COURSE, reason: "Test grant for progression" });
+  const outline = await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token });
+  assert.equal(outline.status, 200); assert.equal(outline.data.progress.completedLessons, 0); assert.equal(outline.data.progress.examUnlocked, false);
+  const firstPath = `/api/learning/premium/courses/${COURSE}/lessons/m01-l01`;
+  const lesson = await call("GET", firstPath, { token: l.token });
+  assert.equal(lesson.status, 200);
+  const checks = lesson.data.lesson.blocks.filter((b: any) => b.type === "check");
+  assert.equal(checks.length, 2); assert.ok(checks.every((b: any) => !("correct" in b) && !("explain" in b)), "answer keys and explanations must stay server-side");
+  const wrong = await call("POST", firstPath + "/checks/check-1", { token: l.token, body: { answers: [0] } });
+  assert.equal(wrong.status, 200); assert.equal(wrong.data.correct, false);
+  const right1 = await call("POST", firstPath + "/checks/check-1", { token: l.token, body: { answers: [1] } });
+  assert.equal(right1.status, 200); assert.equal(right1.data.correct, true);
+  const right2 = await call("POST", firstPath + "/checks/check-2", { token: l.token, body: { answers: [2, 0] } });
+  assert.equal(right2.status, 200); assert.equal(right2.data.correct, true);
+  const tooSoon = await call("POST", firstPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
+  assert.equal(tooSoon.status, 409); assert.equal(tooSoon.data.code, "lesson_engagement_required");
+  env.DB.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?").run(now - 600, learnerIdOf(l.ref), COURSE, "m01-l01");
+  const noAck = await call("POST", firstPath + "/complete", { token: l.token, body: { exerciseAcknowledged: false } });
+  assert.equal(noAck.status, 409); assert.equal(noAck.data.code, "lesson_exercise_required");
+  const done = await call("POST", firstPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
+  assert.equal(done.status, 200); assert.equal(done.data.progress.completedLessons, 1);
+  const secondPath = `/api/learning/premium/courses/${COURSE}/lessons/m01-l02`;
+  await call("GET", secondPath, { token: l.token });
+  const skip = await call("POST", secondPath + "/complete", { token: l.token, body: { exerciseAcknowledged: true } });
+  assert.equal(skip.status, 409); assert.equal(skip.data.code, "previous_lesson_required");
+  assert.equal((await call("GET", `/api/learning/premium/courses/${COURSE}/outline`, { token: l.token })).data.progress.examUnlocked, false);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
