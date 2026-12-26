@@ -40,11 +40,13 @@ The bucket must remain private. Browser clients must not receive a service-role 
 ### Phase 2 — controlled copy
 
 - [x] Add the admin-only endpoint `POST /api/admin/learning/premium/content/{courseSlug}/migrate-workbook`; it requires the existing admin session and a written reason for the audit log.
+- [x] Add explicit rollback endpoint `POST /api/admin/learning/premium/content/{courseSlug}/restore-r2`; it verifies the retained R2 master before switching the D1 pointer and keeps the Supabase copy.
 - [x] Copy one published workbook at a time from R2 to Supabase using the private Storage API.
 - [x] Verify the uploaded object's size and SHA-256 with a separate authenticated read-back.
 - [x] Only after read-back verification, update that workbook's provider pointer in D1 using a compare-and-swap against object key, digest, size, and publication version.
 - [x] If any step fails, leave the D1 pointer on R2 and retain both copies for investigation.
 - [x] Make retries idempotent and verify an already-migrated object before reporting success.
+- [x] Ensure a newly published workbook always returns to R2 as its provider until that new version is migrated and verified.
 - [ ] Run the migration against the real private bucket after bucket setup, secret configuration, tests, and explicit release approval.
 
 ### Phase 3 — learner delivery
