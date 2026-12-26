@@ -220,8 +220,8 @@ async function findOpenAttempt(env: Env, learnerId: string, slug: string, now: n
 }
 
 /**
- * Marks an attempt once. The WHERE clause makes marking a one-time event even if two submissions arrive together.
- * Returns false when another request already marked it.
+ * Marks an attempt once and only against the draft revision the caller observed.
+ * Returns false when another request saved a newer draft or already marked the attempt.
  */
 async function markAttempt(env: Env, attemptId: string, answers: Answers, scorePercent: number, passed: boolean, now: number, expectedDraftVersion: number): Promise<boolean> {
   const update = await env.DB.prepare(
