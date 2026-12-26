@@ -742,8 +742,13 @@ await test("Command Centre API: existing admin auth only; metrics, definitions, 
   assert.equal((await call("POST", `/api/admin/learning/certificates/${cert.certificateId}/revoke`, { token: admin.token, body: { reason: "Issued in error (test)" } })).status, 409);
   assert.equal((await call("GET", `/api/learning/verify/${cert.certificateId}`, { origin: null })).data.status, "revoked");
   assert.equal((await call("GET", `/api/learning/certificates/${cert.certificateId}/pdf`, { token: l.token })).status, 410);
+  assert.equal((await call("POST", `/api/admin/learning/certificates/${cert.certificateId}/restore`, { token: admin.token, body: {} })).status, 400);
+  assert.equal((await call("POST", `/api/admin/learning/certificates/${cert.certificateId}/restore`, { token: admin.token, body: { reason: "Revocation error corrected" } })).status, 200);
+  assert.equal((await call("GET", `/api/learning/verify/${cert.certificateId}`, { origin: null })).data.status, "valid");
+  assert.equal((await call("GET", `/api/learning/certificates/${cert.certificateId}/pdf`, { token: l.token })).status, 200);
   const audit = (await call("GET", "/api/admin/learning/audit", { token: admin.token })).data.entries;
-  assert.equal(audit[0].action, "certificate.revoke");
+  assert.equal(audit[0].action, "certificate.restore");
+  assert.equal(audit[1].action, "certificate.revoke");
   // learner session admin
   assert.equal((await call("POST", `/api/admin/learning/learners/${l.ref}/revoke`, { token: admin.token, body: { reason: "Abuse report (test)" } })).status, 200);
   assert.equal((await call("GET", "/api/learning/me", { token: l.token })).status, 401);
