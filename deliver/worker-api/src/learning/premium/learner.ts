@@ -136,7 +136,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     await throttleCount(env, `premium-workbook-ip:${ip}`, 60, 60 * 60);
     const row = await publishedRow(env, slug, "workbook");
     if (!row) throw new HttpError(503, "workbook_not_published", "The workbook for this course is not available yet.");
-    assertPremiumKeyMatches("workbook", slug, row.r2_key);
+    assertPremiumKeyMatches("workbook", slug, row.r2_key, row.sha256);
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "workbook_missing", "The workbook is temporarily unavailable.");
     const storedSha256 = obj.checksums?.sha256
