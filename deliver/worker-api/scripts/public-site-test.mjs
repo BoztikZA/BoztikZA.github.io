@@ -742,7 +742,7 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   assert.match(free, /9 FREE, SELF-PACED COURSES/);
   assert.match(free, /no course fee/);
   assert.match(free, /Boztik-issued, non-accredited certificate/);
-  assert.match(homepage, /nine free online courses and upcoming Premium training/);
+  assert.match(homepage, /nine free courses, Premium cybersecurity, marketing and AI training/);
   const css = read("homepage-learning.css");
   assert.match(css, /home-premium__grid/);
   assert.match(css, /@media\(max-width:640px\)/);
