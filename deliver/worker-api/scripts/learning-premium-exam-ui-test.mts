@@ -258,6 +258,24 @@ await test("verified payment receipt remains available while paid course access 
   await page.close();
 });
 
+await test("a payment held for review is not labelled failed or given a paid receipt", async () => {
+  const l = await learner("Payment Review State");
+  const purchase = receiptFixture({
+    status: "review",
+    access: "none",
+    paidAt: null,
+    message: "This payment needs a manual check. Keep your payment reference and contact us.",
+  });
+  const page = await newPage(browser, { ...l, name: "Payment Review State" });
+  await page.route(/\\/api\\/learning\\/premium\\/purchases\\/[^/]+\\/verify$/, (route: any) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, purchase }) }));
+  await page.goto(WEB_ORIGIN + "/learning/premium/return/?ref=" + purchase.reference);
+  await page.waitForSelector("h1");
+  assert.equal(await page.locator("h1").innerText(), "Payment needs review");
+  assert.equal(await page.locator(".lh-receipt").count(), 0, "review-held payments must not show a successful receipt");
+  await page.close();
+});
+
 await test("Premium purchase history links back to the matching payment receipt", async () => {
   const l = await learner("Receipt History Learner");
   const purchase = receiptFixture({ learnerName: "Receipt History Learner", learnerRef: l.ref });
