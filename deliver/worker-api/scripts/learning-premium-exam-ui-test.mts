@@ -731,6 +731,53 @@ await test("desktop layout shows the navigator beside the question", async () =>
   await page.close();
 });
 
+
+await test("workbook download rechecks a learner session that expires after the course page loads", async () => {
+  const l = await learner("Expired workbook session");
+  const page = await newPage(browser, { ...l, name: "Expired workbook session" });
+  await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  await page.evaluate(() => localStorage.removeItem("bzl.session.v1"));
+  const button = page.getByRole("button", { name: "Download workbook (PDF)" });
+  const responsePromise = page.waitForResponse((response: any) =>
+    response.url().includes("/api/learning/premium/courses/" + COURSE + "/workbook"));
+  await button.click();
+  const response = await responsePromise;
+  assert.equal(response.status(), 401, "a stale page cannot use a session that has been removed");
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#premium-workbook-status")?.textContent || "";
+    return text.length > 0 && !text.includes("Preparing your workbook");
+  });
+  assert.equal(await button.isEnabled(), true, "the control remains usable after the session error");
+  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id = ?").get(l.id)!.n, 0,
+    "an unauthenticated request creates no delivery audit");
+  await page.close();
+});
+
+await test("workbook download follows the current session identity, not the identity from a stale page", async () => {
+  const owner = await learner("Workbook page owner");
+  const other = await learnerWithoutProgress("Different learner without entitlement");
+  const page = await newPage(browser, { ...owner, name: "Workbook page owner" });
+  await page.goto(WEB_ORIGIN + "/learning/premium/course/?course=" + COURSE);
+  await page.waitForSelector("h1:has-text('Premium exam UI fixture')");
+  await page.evaluate((session: string) => localStorage.setItem("bzl.session.v1", session),
+    JSON.stringify({ token: other.token, ref: other.ref, name: "Different learner without entitlement" }));
+  const button = page.getByRole("button", { name: "Download workbook (PDF)" });
+  const responsePromise = page.waitForResponse((response: any) =>
+    response.url().includes("/api/learning/premium/courses/" + COURSE + "/workbook"));
+  await button.click();
+  const response = await responsePromise;
+  assert.equal(response.status(), 402, "the current learner's missing entitlement is enforced at download time");
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#premium-workbook-status")?.textContent || "";
+    return text.length > 0 && !text.includes("Preparing your workbook");
+  });
+  assert.equal(await button.isEnabled(), true, "the learner can retry after obtaining access");
+  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads WHERE learner_id IN (?, ?)")
+    .get(owner.id, other.id)!.n, 0, "neither the stale page owner nor the current unentitled learner gets a delivery audit");
+  await page.close();
+});
+
 await browser.close();
 if (pageErrors.length) { process.exitCode = 1; console.log(`FAIL uncaught page errors:\n     ${pageErrors.join("\n     ")}`); }
 apiServer.close();
