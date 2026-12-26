@@ -46,6 +46,7 @@ The bucket must remain private. Browser clients must not receive a service-role 
 - [x] Only after read-back verification, update that workbook's provider pointer in D1 using a compare-and-swap against object key, digest, size, and publication version.
 - [x] If any step fails, leave the D1 pointer on R2 and retain both copies for investigation.
 - [x] Make retries idempotent and verify an already-migrated object before reporting success.
+- [x] Record failed migration and rollback outcomes in the admin audit log with course, publication version, provider, bounded error code, and operator reason; never log service credentials or raw upstream response bodies.
 - [x] Ensure a newly published workbook always returns to R2 as its provider until that new version is migrated and verified.
 - [ ] Run the migration against the real private bucket after bucket setup, secret configuration, tests, and explicit release approval.
 
