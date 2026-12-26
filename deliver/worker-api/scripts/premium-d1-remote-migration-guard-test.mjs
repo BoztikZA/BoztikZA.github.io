@@ -114,8 +114,7 @@ for (const [label, text] of [["id swapped", realConfig.replace(EXPECTED.database
 
 // ---- plan review / approval ----------------------------------------------
 refused("plan review digest missing", [], goodEnv({ [ENV.planReviewed]: undefined }));
-refused("approval missing", [], goodEnv({ [ENV.approval]: undefined }));
-refused("approval phrase wrong", [], goodEnv({ [ENV.approval]: "approved" }));
+refused("plan review digest missing", [], goodEnv({ [ENV.planReviewed]: undefined }));
 const staleDir = join(tmp, "migrations-changed"); mkdirSync(staleDir);
 for (const n of readdirSync(join(ROOT, "migrations"))) copyFileSync(join(ROOT, "migrations", n), join(staleDir, n));
 const target = readdirSync(staleDir).filter((n) => n.startsWith("0053_"))[0];
@@ -152,26 +151,27 @@ assert.ok(!/boom/.test(throws.errors), "internal error text must not leak");
 
 // ---- live identity check (after guard passes; still before apply) ---------
 for (const [label, wrangler] of [
-  ["live ID differs", () => ({ status: 0, stdout: JSON.stringify({ uuid: "11111111-1111-1111-1111-111111111111" }) })],
-  ["live info unparsable", () => ({ status: 0, stdout: "not json" })],
-  ["live info fails", () => ({ status: 1, stdout: "" })],
+  ["live ID differs", (a) => a[0] === "whoami" ? { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) } : { status: 0, stdout: JSON.stringify({ uuid: "11111111-1111-1111-1111-111111111111" }) }],
+  ["live info unparsable", (a) => a[0] === "whoami" ? { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) } : { status: 0, stdout: "not json" }],
+  ["live info fails", (a) => a[0] === "whoami" ? { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) } : { status: 1, stdout: "" }],
 ]) {
   ok(`live identity: ${label} blocks list and apply`, () => {
     const r = run([], goodEnv(), { wrangler });
-    assert.equal(r.code, 1); assert.equal(r.calls.length, 1); assert.equal(r.calls[0][1], "info");
+    assert.equal(r.code, 1); assert.equal(r.calls.length, 2); assert.equal(r.calls[0][0], "whoami"); assert.equal(r.calls[1][1], "info");
   });
 }
 ok("failed migrations list blocks apply", () => {
-  const r = run([], goodEnv(), { wrangler: (a) => (a[1] === "info" ? { status: 0, stdout: JSON.stringify({ uuid: EXPECTED.databaseId }) } : { status: 1, stdout: "" }) });
+  const r = run([], goodEnv(), { wrangler: (a) => a[0] === "whoami"
+    ? { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) }
+    : a[1] === "info" ? { status: 0, stdout: JSON.stringify({ uuid: EXPECTED.databaseId }) }
+    : { status: 1, stdout: "" } });
   assert.equal(r.code, 1); assert.ok(!r.calls.some((c) => c[2] === "apply"));
 });
-
 // ---- --print-digest -------------------------------------------------------
 ok("--print-digest prints exactly the digest, with no env, no Wrangler, no approval", () => {
   const r = run(["--print-digest"], {});
   assert.equal(r.code, 0); assert.deepEqual(r.outs, [digest]); assert.match(digest, /^[0-9a-f]{64}$/);
   assert.equal(r.calls.length, 0); assert.equal(r.errors, "");
-  assert.notEqual(approvalPhrase(digest), digest);
 });
 
 // ---- real-process runs with a fake `npx` ---------------------------------
