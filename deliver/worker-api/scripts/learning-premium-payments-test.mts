@@ -5,6 +5,7 @@
 //   npm run test:learning-premium
 import assert from "node:assert/strict";
 import worker from "../src/index.ts";
+import { sessionTokenHash } from "../src/lib/auth.ts";
 import { COURSE_RULES } from "../src/learning/manifest.generated.ts";
 import { PREMIUM_COURSES, PREMIUM_PRICE_CENTS, PURCHASE_REF_RE } from "../src/learning/premium/catalogue.ts";
 import { reconcileOutstandingPurchases } from "../src/learning/premium/purchases.ts";
@@ -13,6 +14,7 @@ import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.t
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com";
+const ADMIN = "premium-admin-test-token";
 const COURSE = PREMIUM_COURSES[0]!.slug;
 const COURSE2 = PREMIUM_COURSES[1]!.slug;
 const PP = { PAYPAL_CLIENT_ID: "cid-premium-test", PAYPAL_CLIENT_SECRET: "sec", PAYPAL_WEBHOOK_ID: "WHID", LEARNING_PREMIUM_ENABLED: "1" };
@@ -148,6 +150,12 @@ const purchase = (ref: string) => env.DB.raw.prepare("SELECT * FROM learning_pur
 const entitlements = () => env.DB.raw.prepare("SELECT * FROM learning_entitlements").all() as any[];
 const events = () => env.DB.raw.prepare("SELECT * FROM learning_entitlement_events ORDER BY id").all() as any[];
 const verify = (token: string, ref: string) => call("POST", `/api/learning/premium/purchases/${ref}/verify`, { token });
+async function seedAdminSession() {
+  const createdAt = Math.floor(Date.now() / 1000);
+  const tokenHash = await sessionTokenHash(ADMIN, "premium-test-salt");
+  env.DB.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)")
+    .run(tokenHash, "admin@example.test", createdAt, createdAt + 36000);
+}
 
 await test("concurrent verification is idempotent and competing same-course payments cannot create duplicate access", async () => {
   const learner = await signup();
@@ -303,6 +311,25 @@ await test("return-page verification: PayPal approved → server captures → ac
   assert.equal(me.data.purchases[0].learnerName, l.name);
   assert.equal(me.data.purchases[0].learnerRef, l.ref);
   assert.equal(me.data.purchases[0].access, "active");
+});
+
+await test("Command Centre can search Premium payments by learner name and see learner identity in detail", async () => {
+  await seedAdminSession();
+  const l = await signup("Receipt Search Learner");
+  const c = await checkout(l.token);
+  pp.approve(c.orderId);
+  assert.equal((await verify(l.token, c.reference)).data.purchase.access, "active");
+
+  const list = await call("GET", `/api/admin/learning/premium/purchases?q=${encodeURIComponent(l.name)}`, { token: ADMIN });
+  assert.equal(list.status, 200, JSON.stringify(list.data));
+  assert.equal(list.data.purchases.length, 1);
+  assert.equal(list.data.purchases[0].learner_name, l.name);
+  assert.equal(list.data.purchases[0].learner_ref, l.ref);
+
+  const detail = await call("GET", `/api/admin/learning/premium/purchases/${c.reference}`, { token: ADMIN });
+  assert.equal(detail.status, 200, JSON.stringify(detail.data));
+  assert.equal(detail.data.learnerName, l.name);
+  assert.equal(detail.data.learnerRef, l.ref);
 });
 
 await test("another learner cannot verify or read someone else's purchase", async () => {
