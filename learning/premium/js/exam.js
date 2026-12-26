@@ -455,17 +455,22 @@ async function flushSave() {
 // ---------------------------------------------------------------- Timer
 function startTimer() {
   stopTimer();
+  // Announce a warning only when this running page crosses its threshold.
+  // Loading or reloading an attempt that already has less time must not announce
+  // that ten minutes (or one minute) remain when that is no longer true.
+  let previousLeft = secondsLeft(S.attempt.expiresAt, S.attempt.serverTime, Date.now(), S.fetchedAt);
   const tick = () => {
     if (S.closed || !S.attempt) return stopTimer();
     const left = secondsLeft(S.attempt.expiresAt, S.attempt.serverTime, Date.now(), S.fetchedAt);
     S.ui.timer.textContent = formatRemaining(left);
     S.ui.timer.classList.toggle("is-warn", left <= 300);
     for (const mark of [600, 60]) {
-      if (left <= mark && !S.warned.has(mark)) {
+      if (previousLeft > mark && left <= mark && !S.warned.has(mark)) {
         S.warned.add(mark);
         S.ui.announce.textContent = mark === 600 ? "Ten minutes remaining." : "One minute remaining.";
       }
     }
+    previousLeft = left;
     if (left <= 0) {
       stopTimer();
       S.ui.announce.textContent = "Time is up. Your answers are being submitted.";
