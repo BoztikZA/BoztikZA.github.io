@@ -235,6 +235,8 @@ await test("verified Premium payment receipt shows learner identity and prints c
   assert.equal(await page.locator("header").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
   assert.equal(await page.locator("footer").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
   assert.equal(await page.locator(".lh-receipt").evaluate((el: HTMLElement) => getComputedStyle(el).display), "block");
+  assert.equal(await page.locator(".lh-receipt h2").evaluate((el: HTMLElement) => getComputedStyle(el).display), "block");
+  assert.equal(await page.locator("#app > .lh-panel > h1").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
   assert.equal(await page.locator(".lh-receipt__actions").evaluate((el: HTMLElement) => getComputedStyle(el).display), "none");
   await page.close();
 });
