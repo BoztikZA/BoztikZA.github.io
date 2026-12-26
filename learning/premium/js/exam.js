@@ -151,7 +151,8 @@ function renderIntro(list) {
       h("li", { text: `Time limit: ${minutes} minutes. The clock is kept on our server and keeps running if you leave the page.` }),
       h("li", { text: "You get one submission per attempt. Once you submit, your answers are locked." }),
       h("li", { text: "Your score and module feedback appear after submission. Detailed correct answers and explanations are released after you pass or use all three available attempts within 24 hours." }),
-      h("li", { text: "If your connection drops, your answers are kept on this device and sent when you are back online." })),
+      h("li", { text: "If your connection drops, your answers are kept on this device and sent when you are back online." }),
+      h("li", { text: "Use one exam tab where possible. If another tab saves first, you will be asked which draft to keep; older answers will never silently replace newer saved answers." })),
     passed && !open ? h("p", { class: "lh-note", style: "margin-top:14px", text: "You have passed this published exam version. Your result is final; a new attempt will become available if the exam is updated." }) : null,
     h("div", { class: "lh-btnrow", style: "margin-top:18px" }, startBtn, courseLink()),
     history));
