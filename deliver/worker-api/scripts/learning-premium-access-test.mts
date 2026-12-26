@@ -573,9 +573,14 @@ await test("published content is served only to entitled learners even after ano
 });
 
 await test("one learner can use all three Premium courses without mixing workbooks, lesson checks or progress", async () => {
-  const workbookOne = new Uint8Array([...PDF, 0x31]);
-  const workbookTwo = new Uint8Array([...PDF, 0x32]);
-  const workbookThree = new Uint8Array([...PDF, 0x33]);
+  const makeWorkbook = async (label: string) => {
+    const doc = await PDFDocument.create();
+    doc.addPage([595.28, 841.89]).drawText(label);
+    return doc.save();
+  };
+  const workbookOne = await makeWorkbook("Course one master workbook");
+  const workbookTwo = await makeWorkbook("Course two master workbook");
+  const workbookThree = await makeWorkbook("Course three master workbook");
   await putPremiumObject(env, COURSE, "workbook", workbookOne, "application/pdf", "admin:test");
   await putPremiumObject(env, COURSE2, "workbook", workbookTwo, "application/pdf", "admin:test");
   await putPremiumObject(env, COURSE3, "workbook", workbookThree, "application/pdf", "admin:test");
@@ -590,8 +595,22 @@ await test("one learner can use all three Premium courses without mixing workboo
     call("GET", `/api/learning/premium/courses/${slug}/workbook`, { token: l.token }),
   ));
   assert.deepEqual(workbookResponses.map((r) => r.status), [200, 200, 200]);
-  assert.deepEqual(workbookResponses.map((r) => [...new Uint8Array(r.data as ArrayBuffer)]),
-    [[...workbookOne], [...workbookTwo], [...workbookThree]], "each course serves only its own published workbook bytes");
+  const deliveredPdfs = await Promise.all(workbookResponses.map((r) =>
+    PDFDocument.load(new Uint8Array(r.data as ArrayBuffer)),
+  ));
+  const expectedCourses = [COURSE, COURSE2, COURSE3];
+  for (let index = 0; index < expectedCourses.length; index++) {
+    const slug = expectedCourses[index]!;
+    assert.equal(deliveredPdfs[index]!.getTitle(), `${getPremiumCourse(slug).title} | Personal Learner Workbook`,
+      `${slug} receives its own course-specific personalised workbook`);
+    assert.equal(deliveredPdfs[index]!.getSubject(), `Prepared for Multi-course learner · Learner code ${l.ref}`);
+    const master = (await publishedRow(env, slug, "workbook"))!;
+    const stored = bucket.objects.get(master.r2_key)!;
+    assert.deepEqual([...stored.bytes], [...[workbookOne, workbookTwo, workbookThree][index]!],
+      `${slug} keeps its own unchanged master workbook in private R2`);
+  }
+  assert.equal(new Set(workbookResponses.map((r) => r.headers.get("X-Content-SHA256"))).size, 3,
+    "the three course-specific learner copies have distinct checksums");
   const downloads = env.DB.raw.prepare(
     "SELECT course_slug, COUNT(*) AS total FROM learning_workbook_downloads WHERE learner_id = ? GROUP BY course_slug ORDER BY course_slug",
   ).all(learnerIdOf(l.ref)) as any[];
