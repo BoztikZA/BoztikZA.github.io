@@ -601,7 +601,7 @@ await test("one learner can use all three Premium courses without mixing workboo
   const expectedCourses = [COURSE, COURSE2, COURSE3];
   for (let index = 0; index < expectedCourses.length; index++) {
     const slug = expectedCourses[index]!;
-    assert.equal(deliveredPdfs[index]!.getTitle(), `${getPremiumCourse(slug).title} | Personal Learner Workbook`,
+    assert.equal(deliveredPdfs[index]!.getTitle(), `${PREMIUM_COURSES.find((course) => course.slug === slug)!.title} | Personal Learner Workbook`,
       `${slug} receives its own course-specific personalised workbook`);
     assert.equal(deliveredPdfs[index]!.getSubject(), `Prepared for Multi-course learner · Learner code ${l.ref}`);
     const master = (await publishedRow(env, slug, "workbook"))!;
