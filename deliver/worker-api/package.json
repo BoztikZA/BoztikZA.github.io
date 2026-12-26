@@ -75,7 +75,7 @@
     "db:premium:verify-backup": "node scripts/premium-d1-migration-preflight.mjs --verify-backup",
     "test:premium-migration-guard": "node scripts/premium-d1-remote-migration-guard-test.mjs",
     "db:premium:rehearse-backup": "node scripts/premium-d1-backup-rehearsal.mjs",
-    "test:premium-d1-backup-rehearsal": "node scripts/premium-d1-backup-rehearsal-test.mjs"
+    "test:premium-d1-backup-rehearsal": "node scripts/premium-d1-backup-rehearsal-test.mjs && node scripts/premium-d1-migration-data-preservation-test.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260901.0",
