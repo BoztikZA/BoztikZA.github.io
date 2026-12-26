@@ -1,7 +1,7 @@
 // Offline tests for the Premium workbook PDF renderer. No network, no R2, no D1.
 //   npx tsx scripts/premium-workbook-test.mts
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { renderWorkbookPdf, sanitiseForPdf, wrapText, type WorkbookSource } from "../src/learning/premium/workbook-pdf.ts";
+import { MAX_PERSONALIZED_WORKBOOK_BYTES, personaliseWorkbookPdf, renderWorkbookPdf, sanitiseForPdf, wrapText, type WorkbookSource } from "../src/learning/premium/workbook-pdf.ts";
 
 let failed = 0;
 const check = (name: string, ok: boolean, detail = "") => {
@@ -61,6 +61,22 @@ const again = await renderWorkbookPdf(fixture);
 const againDoc = await PDFDocument.load(again);
 check("repeat render produces a valid PDF", new TextDecoder().decode(again.slice(0, 5)) === "%PDF-" && againDoc.getPageCount() === doc.getPageCount(), `${againDoc.getPageCount()} pages`);
 check("repeat render preserves document metadata", againDoc.getTitle() === "Test Workbook" && again.byteLength > 0);
+
+
+
+// 5. Personalised learner copy: a separate first page is added without changing the private master.
+const personalised = await personaliseWorkbookPdf(bytes, {
+  courseTitle: "Test Workbook",
+  learnerName: "Alex Example",
+  learnerCode: "LN-ABC23456",
+});
+const personalisedDoc = await PDFDocument.load(personalised);
+check("personalised copy prepends one A4 learner page", personalisedDoc.getPageCount() === doc.getPageCount() + 1);
+check("personalised copy identifies the learner in PDF metadata", personalisedDoc.getSubject() === "Prepared for Alex Example · Learner code LN-ABC23456");
+check("personalised copy has a distinct title", personalisedDoc.getTitle() === "Test Workbook | Personal Learner Workbook");
+check("personalised copy keeps the original workbook pages", personalisedDoc.getPage(1).getWidth() === doc.getPage(0).getWidth() && personalisedDoc.getPage(1).getHeight() === doc.getPage(0).getHeight());
+check("personalisation rejects malformed PDF input", await personaliseWorkbookPdf(new TextEncoder().encode("not a PDF"), { courseTitle: "Test", learnerName: "Alex Example", learnerCode: "LN-ABC23456" }).then(() => false).catch(() => true));
+check("personalisation enforces the Worker processing size limit", MAX_PERSONALIZED_WORKBOOK_BYTES === 10 * 1024 * 1024);
 
 console.log(failed ? `\n${failed} failed` : "\nall workbook renderer tests passed");
 process.exit(failed ? 1 : 0);

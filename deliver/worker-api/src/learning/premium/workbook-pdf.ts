@@ -301,3 +301,80 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
 
   return doc.save({ useObjectStreams: true });
 }
+
+
+/** Upper bound for dynamic per-learner PDF processing in the Worker. */
+export const MAX_PERSONALIZED_WORKBOOK_BYTES = 10 * 1024 * 1024;
+
+export interface WorkbookPersonalisation {
+  courseTitle: string;
+  learnerName: string;
+  learnerCode: string;
+}
+
+/**
+ * Prepends a private learner-copy page to the verified master workbook.
+ * The master remains unchanged in R2; the personalised bytes exist only for this response.
+ */
+export async function personaliseWorkbookPdf(masterBytes: Uint8Array, details: WorkbookPersonalisation): Promise<Uint8Array> {
+  if (!(masterBytes instanceof Uint8Array) || masterBytes.byteLength < 8 || masterBytes.byteLength > MAX_PERSONALIZED_WORKBOOK_BYTES) {
+    throw new Error("workbook_size_invalid");
+  }
+  const learnerName = sanitiseForPdf(details.learnerName.trim().slice(0, 80));
+  const learnerCode = details.learnerCode.replace(/[^A-Za-z0-9-]/g, "").slice(0, 32);
+  const courseTitle = sanitiseForPdf(details.courseTitle.trim().slice(0, 120));
+  if (!learnerName || !learnerCode || !courseTitle) throw new Error("workbook_personalisation_invalid");
+
+  const doc = await PDFDocument.load(masterBytes, { updateMetadata: false });
+  if (doc.getPageCount() < 1 || doc.getPageCount() > 120) throw new Error("workbook_page_count_invalid");
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const page = doc.insertPage(0, [PAGE_W, PAGE_H]);
+
+  page.drawRectangle({ x: 0, y: 0, width: PAGE_W, height: PAGE_H, color: rgb(0.985, 0.99, 0.985) });
+  page.drawRectangle({ x: 0, y: PAGE_H - 245, width: PAGE_W, height: 245, color: rgb(0.025, 0.04, 0.03) });
+  page.drawRectangle({ x: 0, y: PAGE_H - 249, width: PAGE_W, height: 4, color: rgb(0.557, 1, 0.239) });
+  page.drawText("BOZTIK LEARNING PREMIUM", { x: MARGIN, y: PAGE_H - 66, size: 10, font: bold, color: rgb(0.557, 1, 0.239) });
+  page.drawText("PERSONALISED LEARNER COPY", { x: MARGIN, y: PAGE_H - 112, size: 11, font: bold, color: rgb(0.82, 0.9, 0.84) });
+
+  let y = PAGE_H - 160;
+  for (const line of wrapText(courseTitle, bold, 23, CONTENT_W)) {
+    page.drawText(line, { x: MARGIN, y, size: 23, font: bold, color: rgb(1, 1, 1) });
+    y -= 29;
+  }
+
+  y = PAGE_H - 315;
+  page.drawText("PREPARED FOR", { x: MARGIN, y, size: 9, font: bold, color: GREEN });
+  y -= 34;
+  for (const line of wrapText(learnerName, bold, 19, CONTENT_W)) {
+    page.drawText(line, { x: MARGIN, y, size: 19, font: bold, color: INK });
+    y -= 25;
+  }
+  y -= 22;
+  page.drawLine({ start: { x: MARGIN, y }, end: { x: PAGE_W - MARGIN, y }, thickness: 0.8, color: RULE });
+  y -= 28;
+  page.drawText("UNIQUE LEARNER CODE", { x: MARGIN, y, size: 9, font: bold, color: MUTED });
+  y -= 24;
+  page.drawText(learnerCode, { x: MARGIN, y, size: 15, font: bold, color: INK });
+
+  y -= 62;
+  const note = [
+    "This personalised copy is issued for the named learner's individual study and includes the published course workbook that follows.",
+    "Your learner code identifies your learning profile. It is not a password, sign-in link or proof of payment.",
+    "Your course access is governed by your Boztik Learning account and entitlement. Do not share or redistribute this workbook.",
+  ];
+  for (const paragraphText of note) {
+    for (const line of wrapText(paragraphText, regular, 10, CONTENT_W)) {
+      page.drawText(line, { x: MARGIN, y, size: 10, font: regular, color: MUTED });
+      y -= 15;
+    }
+    y -= 9;
+  }
+  page.drawText("The original course workbook begins on the next page.", { x: MARGIN, y: 82, size: 9, font: bold, color: GREEN });
+
+  doc.setTitle(`${courseTitle} | Personal Learner Workbook`);
+  doc.setAuthor("Boztik Learning");
+  doc.setSubject(`Prepared for ${learnerName} · Learner code ${learnerCode}`);
+  doc.setProducer("Boztik Learning Premium");
+  return doc.save({ useObjectStreams: true });
+}

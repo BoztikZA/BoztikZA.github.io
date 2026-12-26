@@ -4,6 +4,7 @@ import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { nowSec } from "../core";
 import { PREMIUM_COURSES } from "./catalogue";
+import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 
 export type ContentKind = "course" | "exam" | "workbook";
 export const PREMIUM_R2_PREFIX = "learning-premium/";
@@ -109,6 +110,9 @@ export async function inventoryPremiumOrphans(env: Env, graceDays: number, resul
 }
 
 export async function putPremiumObject(env: Env, slug: string, kind: ContentKind, bytes: Uint8Array, contentType: string, actor: string): Promise<PublishedRow> {
+  if (kind === "workbook" && bytes.byteLength > MAX_PERSONALIZED_WORKBOOK_BYTES) {
+    throw new HttpError(413, "workbook_too_large", "Premium workbooks must be 10 MiB or smaller so they can be prepared safely for each learner.");
+  }
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const sha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
   // Content-addressed keys keep the currently published object intact until the new object is verified and D1 is advanced.
