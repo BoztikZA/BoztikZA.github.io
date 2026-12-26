@@ -72,14 +72,22 @@ export async function putPremiumObject(env: Env, slug: string, kind: ContentKind
     throw new HttpError(503, "content_store_unverified", "Premium content was uploaded but its stored copy could not be verified. The previous published version remains active; retry the publish.");
   }
   const prior = await publishedRow(env, slug, kind);
-  const version = (prior?.version ?? 0) + 1;
+  const expectedVersion = prior?.version ?? 0;
+  const version = expectedVersion + 1;
   const now = nowSec();
-  await env.DB.prepare(
+  const published = await env.DB.prepare(
     `INSERT INTO learning_premium_content (course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (course_slug, kind) DO UPDATE SET r2_key = excluded.r2_key, sha256 = excluded.sha256, size_bytes = excluded.size_bytes,
-       version = excluded.version, published_at = excluded.published_at, published_by = excluded.published_by`,
-  ).bind(slug, kind, key, sha256, bytes.byteLength, version, now, actor).run();
+       version = excluded.version, published_at = excluded.published_at, published_by = excluded.published_by
+     WHERE learning_premium_content.version = ?`,
+  ).bind(slug, kind, key, sha256, bytes.byteLength, version, now, actor, expectedVersion).run();
+  // Compare-and-swap prevents two administrators publishing from the same old version and silently
+  // overwriting each other's version number or publication pointer. The losing upload remains an
+  // unreferenced, digest-addressed R2 object and can be cleaned up by a separate retention process.
+  if ((published.meta?.changes ?? 0) !== 1) {
+    throw new HttpError(409, "content_publish_conflict", "Another administrator published this content at the same time. Refresh the content list and retry your publication.");
+  }
   return { course_slug: slug, kind, r2_key: key, sha256, size_bytes: bytes.byteLength, version, published_at: now };
 }
 
