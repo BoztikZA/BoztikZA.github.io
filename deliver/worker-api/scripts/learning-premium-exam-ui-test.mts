@@ -38,6 +38,12 @@ const QUESTIONS: Fx[] = [
   { id: "q6", module: "m02", kind: "truefalse", prompt: "Module two statement is false.", options: ["True", "False"], correct: [1], explain: "False is correct for this UI fixture statement." },
 ];
 const EXAM = { passMark: 70, questionsPerAttempt: 6, questions: QUESTIONS };
+// Minimal published course fixture satisfies the server-side progression gate.
+// These tests focus on the exam UI, so each learner is seeded as having completed this lesson.
+const COURSE_FIXTURE = {
+  title: "Premium exam UI fixture",
+  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [] }] }],
+};
 const answerFor = (prompt: string) => QUESTIONS.find((q) => q.prompt === prompt)!;
 
 // ---------------------------------------------------------------- Environment
@@ -58,6 +64,7 @@ const env: any = {
   DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "",
 };
 db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(await sessionTokenHash(ADMIN, SALT), "admin@example.test", now(), now() + 36000);
+await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify(COURSE_FIXTURE)), "application/json", "admin:test");
 await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(EXAM)), "application/json", "admin:test");
 
 // ---------------------------------------------------------------- Servers
@@ -99,6 +106,8 @@ async function learner(name: string) {
   assert.equal(r.status, 201, JSON.stringify(r.data));
   await admin("POST", "premium/entitlements/grant", { learnerRef: r.data.ref, courseSlug: COURSE, reason: "UI test grant" });
   const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
+  // Seed the required completed lesson without bypassing the production exam gate.
+  db.raw.prepare("INSERT INTO learning_premium_lesson_completions (learner_id, course_slug, lesson_id, completed_at) VALUES (?, ?, ?, ?)").run(id, COURSE, "m01-l01", now());
   return { token: r.data.token as string, ref: r.data.ref as string, id };
 }
 const examUrl = (attempt?: string) => `${WEB_ORIGIN}/learning/premium/exam/?course=${COURSE}${attempt ? `&attempt=${attempt}` : ""}`;
