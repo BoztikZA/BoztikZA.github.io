@@ -23,7 +23,7 @@ export async function listLearnerPremium(env: Env, learner: Learner) {
   const available = await publishedCourseSlugs(env);
   return {
     owned: (ents.results ?? []).map((e) => ({ courseSlug: e.course_slug, grantedAt: e.granted_at })),
-    purchases: (purchases.results ?? []).map((p) => publicPurchase(p, owned.has(p.course_slug) && p.activation_status === "active")),
+    purchases: (purchases.results ?? []).map((p) => publicPurchase(p, owned.has(p.course_slug) && p.activation_status === "active", learner)),
     certificates: await listPremiumCertificates(env, learner),
     catalogue: PREMIUM_COURSES.map((c) => ({ slug: c.slug, title: c.title, owned: owned.has(c.slug), available: available.has(c.slug) })),
   };
