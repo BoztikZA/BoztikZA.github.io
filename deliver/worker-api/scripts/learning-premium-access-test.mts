@@ -10,6 +10,7 @@ import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
 import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, publishedRow } from "../src/learning/premium/content.ts";
 import { getPublishedWorkbookBytes, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "../src/learning/premium/storage.ts";
 import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.ts";
+import { startPremiumExam, saveExamDraft, getPremiumAttempt, listPremiumAttempts, submitPremiumExam } from "../src/learning/premium/exam.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -183,6 +184,132 @@ await test("database readiness endpoint is admin-only and checks migration recor
   assert.deepEqual(result.data.readiness.missingTables, []);
   assert.deepEqual(result.data.readiness.missingColumns, []);
 }, { seed: false });
+
+await test("Premium exam: completed learners get a private resumable attempt with versioned drafts and one immutable server-graded result", async () => {
+  const learner = await signup("Exam Integrity Learner");
+  const learnerId = learnerIdOf(learner.ref);
+  const grant = await admin("POST", "premium/entitlements/grant", {
+    learnerRef: learner.ref, courseSlug: COURSE, reason: "Test grant for exam attempt integrity",
+  });
+  assert.equal(grant.status, 200);
+
+  const lessonIds = ["m01-l01", "m01-l02", "m02-l01"];
+  for (const lessonId of lessonIds) {
+    const lessonPath = `/api/learning/premium/courses/${COURSE}/lessons/${lessonId}`;
+    assert.equal((await call("GET", lessonPath, { token: learner.token })).status, 200);
+    assert.equal((await call("POST", lessonPath + "/checks/check-1", {
+      token: learner.token, body: { answers: [1] },
+    })).data.correct, true);
+    assert.equal((await call("POST", lessonPath + "/checks/check-2", {
+      token: learner.token, body: { answers: [0, 2] },
+    })).data.correct, true);
+    const courseSha = (await publishedRow(env, COURSE, "course"))!.sha256;
+    env.DB.raw.prepare(
+      "UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ? AND lesson_id = ?",
+    ).run(now - 600, learnerId, COURSE, courseSha, lessonId);
+    const complete = await call("POST", lessonPath + "/complete", {
+      token: learner.token, body: { exerciseAcknowledged: true },
+    });
+    assert.equal(complete.status, 200, `${lessonId} completion unlocks the final exam`);
+  }
+
+  const questions = Array.from({ length: 8 }, (_, index) => {
+    const id = `q${index + 1}`;
+    return {
+      id, module: index < 4 ? "m01" : "m02", kind: "single",
+      prompt: `Choose the verified answer for ${id}.`,
+      options: [`Wrong A ${id}`, `Correct ${id}`, `Wrong B ${id}`],
+      correct: [1], explain: `The verified answer for ${id} is the second option.`,
+    };
+  });
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify({
+    passMark: 75, questionsPerAttempt: 4, questions,
+  })), "application/json", "admin:test");
+
+  await assert.rejects(
+    () => startPremiumExam(env, learnerId, COURSE2),
+    (error: any) => error?.code === "premium_access_required",
+    "a learner cannot start an exam for a course without its entitlement",
+  );
+
+  const started = await startPremiumExam(env, learnerId, COURSE);
+  assert.equal(started.status, "open");
+  assert.equal(started.resumed, false);
+  assert.equal(started.questionCount, 4);
+  assert.equal(started.questions.length, 4);
+  assert.ok(started.questions.every((q: any) =>
+    !("correct" in q) && !("explain" in q) && !("correctIndexes" in q)),
+  "the live exam never exposes its answer key or explanations");
+  assert.equal(started.passMark, 75);
+  assert.ok(started.expiresAt > started.startedAt, "the server sets an absolute attempt expiry");
+
+  const bob = await signup("Exam Ownership Bob");
+  await admin("POST", "premium/entitlements/grant", {
+    learnerRef: bob.ref, courseSlug: COURSE, reason: "Test grant for exam ownership isolation",
+  });
+  await assert.rejects(
+    () => getPremiumAttempt(env, learnerIdOf(bob.ref), COURSE, started.attemptId),
+    (error: any) => error?.code === "attempt_not_found",
+    "an attempt ID cannot be used to read another learner's exam",
+  );
+
+  const resumed = await startPremiumExam(env, learnerId, COURSE);
+  assert.equal(resumed.resumed, true);
+  assert.equal(resumed.attemptId, started.attemptId, "a second start resumes the same open attempt instead of consuming another attempt");
+
+  const firstQuestion = started.questions[0]!;
+  const firstCorrectDisplayIndex = firstQuestion.options.indexOf(`Correct ${firstQuestion.id}`);
+  assert.ok(firstCorrectDisplayIndex >= 0, "the displayed option permutation retains the correct answer");
+  const partialAnswers = { [firstQuestion.id]: [firstCorrectDisplayIndex] };
+  const saved = await saveExamDraft(env, learnerId, COURSE, started.attemptId, {
+    draftVersion: 0, answers: partialAnswers,
+  });
+  assert.equal(saved.draftVersion, 1);
+  assert.equal(saved.answered, 1);
+  await assert.rejects(
+    () => saveExamDraft(env, learnerId, COURSE, started.attemptId, { draftVersion: 0, answers: {} }),
+    (error: any) => error?.code === "draft_conflict",
+    "a stale tab cannot overwrite a newer saved draft",
+  );
+
+  const reopened = await getPremiumAttempt(env, learnerId, COURSE, started.attemptId);
+  assert.equal(reopened.status, "open");
+  assert.equal(reopened.draftVersion, 1);
+  assert.deepEqual(reopened.savedAnswers, partialAnswers, "saved answers are restored using the learner's displayed option order");
+
+  const allCorrect = Object.fromEntries(started.questions.map((question: any) => {
+    const index = question.options.indexOf(`Correct ${question.id}`);
+    assert.ok(index >= 0);
+    return [question.id, [index]];
+  }));
+  const submitted = await submitPremiumExam(env, learnerId, COURSE, started.attemptId, {
+    draftVersion: 1, answers: allCorrect,
+  });
+  assert.equal(submitted.status, "submitted");
+  assert.equal(submitted.scorePercent, 100);
+  assert.equal(submitted.passed, true);
+  assert.equal(submitted.answerReviewAvailable, true);
+  assert.equal(submitted.results.length, 4);
+  assert.ok(submitted.results.every((result: any) => result.correct && result.explain),
+    "answer explanations are available after the attempt is submitted");
+
+  const retried = await submitPremiumExam(env, learnerId, COURSE, started.attemptId, {
+    draftVersion: 1, answers: {},
+  });
+  assert.equal(retried.status, "submitted");
+  assert.equal(retried.scorePercent, 100);
+  assert.equal(retried.passed, true, "a duplicate submission returns the committed result and cannot overwrite it");
+
+  const attempts = await listPremiumAttempts(env, learnerId, COURSE);
+  assert.equal(attempts.attempts.length, 1);
+  assert.equal(attempts.attempts[0]!.status, "submitted");
+  assert.equal(attempts.attempts[0]!.passed, true);
+  await assert.rejects(
+    () => startPremiumExam(env, learnerId, COURSE),
+    (error: any) => error?.code === "exam_already_passed",
+    "a passed exam version cannot be retaken to improve or replace its result",
+  );
+});
 
 console.log("Learning Premium access and Command Centre");
 
