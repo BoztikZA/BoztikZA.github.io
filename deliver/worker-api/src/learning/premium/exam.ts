@@ -437,6 +437,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
 /** Recent attempts for one course, newest first. Used to offer resume and past results. */
 export async function listPremiumAttempts(env: Env, learnerId: string, slugInput: unknown) {
   const slug = await requireEntitlement(env, learnerId, slugInput);
+  const currentExam = await publishedRow(env, slug, "exam");
   const now = nowSec();
   const rows = await env.DB.prepare(
     "SELECT * FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? ORDER BY started_at DESC LIMIT 10",
@@ -453,7 +454,7 @@ export async function listPremiumAttempts(env: Env, learnerId: string, slugInput
         ? a.score_percent === null && a.passed === null ? "superseded" : "submitted"
         : pastGrace(a, now) ? "expired" : "open",
       scorePercent: a.score_percent,
-      passed: a.passed === null ? null : a.passed === 1,
+      passed: a.passed === null ? null : a.passed === 1 && a.exam_sha256 === currentExam?.sha256,
       passMark: a.pass_mark,
     })),
     serverTime: now,
