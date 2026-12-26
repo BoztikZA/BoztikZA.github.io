@@ -189,16 +189,16 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
   }
 }
 
-async function enforceRetakePolicy(env: Env, learnerId: string, slug: string, now: number): Promise<void> {
+async function enforceRetakePolicy(env: Env, learnerId: string, slug: string, examSha: string, now: number): Promise<void> {
   const recent = await env.DB.prepare(
-    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND started_at >= ?",
-  ).bind(learnerId, slug, now - 24 * 60 * 60).first<{ total: number }>();
+    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ?",
+  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60).first<{ total: number }>();
   if ((recent?.total ?? 0) >= 3) {
     throw new HttpError(429, "exam_attempt_limit", "You have used the three available exam attempts in the last 24 hours. Please try again when the 24-hour window has passed.");
   }
   const lastFailure = await env.DB.prepare(
-    "SELECT submitted_at FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND submitted_at IS NOT NULL AND passed = 0 ORDER BY submitted_at DESC LIMIT 1",
-  ).bind(learnerId, slug).first<{ submitted_at: number }>();
+    "SELECT submitted_at FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND submitted_at IS NOT NULL AND passed = 0 ORDER BY submitted_at DESC LIMIT 1",
+  ).bind(learnerId, slug, examSha).first<{ submitted_at: number }>();
   if (lastFailure?.submitted_at && now - lastFailure.submitted_at < 30 * 60) {
     const minutes = Math.ceil((30 * 60 - (now - lastFailure.submitted_at)) / 60);
     throw new HttpError(429, "exam_retake_cooldown", `Please review your results and wait about ${minutes} minute(s) before your next attempt.`);
@@ -257,7 +257,7 @@ export async function startPremiumExam(env: Env, learnerId: string, slugInput: u
   const open = await findOpenAttempt(env, learnerId, slug, now);
   if (open && open.exam_sha256 === row.sha256) return { resumed: true, ...openView(open, questions, now) };
 
-  await enforceRetakePolicy(env, learnerId, slug, now);
+  await enforceRetakePolicy(env, learnerId, slug, row.sha256, now);
 
   const count = Math.min(Number(exam.questionsPerAttempt) || questions.length, questions.length);
   const ids = pickQuestionIds(questions, count);
@@ -268,7 +268,8 @@ export async function startPremiumExam(env: Env, learnerId: string, slugInput: u
       "INSERT INTO learning_premium_exam_attempts (id, learner_id, course_slug, exam_sha256, pass_mark, question_ids, started_at, expires_at, answers_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
     ).bind(attemptId, learnerId, slug, row.sha256, Number(exam.passMark), JSON.stringify(ids), now, expiresAt, "{}").run();
   } catch (error) {
-    // A concurrent start may win the unique open-attempt index. Resume that attempt rather than creating a duplicate.
+    // Only recover from the partial unique index. Other database errors must remain visible.
+    if (!String(error).includes("UNIQUE constraint failed")) throw error;
     const raced = await findOpenAttempt(env, learnerId, slug, now);
     if (raced && raced.exam_sha256 === row.sha256) return { resumed: true, ...openView(raced, questions, now) };
     throw error;
