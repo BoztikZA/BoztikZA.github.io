@@ -240,9 +240,20 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
   for (const attempt of rows.results ?? []) {
     if (!pastGrace(attempt, now) && attempt.exam_sha256 === currentExamSha) continue;
     if (attempt.exam_sha256 === currentExamSha) {
+      const ids = JSON.parse(attempt.question_ids) as string[];
       const answers = parseDraft(attempt);
-      const graded = gradeAttempt(JSON.parse(attempt.question_ids) as string[], byId, answers);
-      await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt), attempt.draft_version);
+      const graded = gradeAttempt(ids, byId, answers);
+      const marked = await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt), attempt.draft_version);
+      if (!marked) {
+        // A save that began just before expiry may finish after this scan. Reload its revision and
+        // mark that latest persisted draft rather than leaving a stale open row behind.
+        const current = await loadAttempt(env, learnerId, slug, attempt.id);
+        if (current.submitted_at === null) {
+          const latestAnswers = parseDraft(current);
+          const latestGraded = gradeAttempt(ids, byId, latestAnswers);
+          await markAttempt(env, attempt.id, latestAnswers, latestGraded.scorePercent, latestGraded.scorePercent >= current.pass_mark, expiryOf(current), current.draft_version);
+        }
+      }
     } else {
       // The original question bank is no longer published, so it cannot be fairly regraded.
       await env.DB.prepare(
