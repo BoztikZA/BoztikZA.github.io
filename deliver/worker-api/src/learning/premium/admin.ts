@@ -10,7 +10,7 @@ import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES, MAX_WORKBOOK_BYTES } from "./content-schema";
 import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
-import { migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "./storage";
+import { inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, restorePublishedWorkbookToR2 } from "./storage";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
 export function premiumActor(admin: string): string {
@@ -228,6 +228,28 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
       throw new HttpError(400, "invalid_result_limit", "Choose a result limit from 1 to 100.");
     }
     return json({ ok: true, inventory: await inventoryPremiumOrphans(env, graceRaw, limitRaw) });
+  }
+  if (a === "content" && b === "supabase-orphans" && !c && method === "POST") {
+    requireJson(request);
+    const body = await readJson(request, 2048);
+    const reason = reasonOf(body);
+    const graceDays = body.graceDays === undefined ? 7 : Number(body.graceDays);
+    const limit = body.limit === undefined ? 50 : Number(body.limit);
+    try {
+      const inventory = await inventorySupabaseWorkbookOrphans(env, graceDays, limit);
+      await audit(env, actor, "premium_supabase_orphan_inventory", PREMIUM_WORKBOOK_BUCKET, {
+        graceDays, scannedObjects: inventory.scannedObjects, candidateCount: inventory.candidateCount,
+        unknownAgeCount: inventory.unknownAgeCount, reason,
+      });
+      return json({ ok: true, inventory });
+    } catch (cause) {
+      try {
+        await audit(env, actor, "premium_supabase_orphan_inventory_failed", PREMIUM_WORKBOOK_BUCKET, {
+          graceDays, limit, errorCode: cause instanceof HttpError ? cause.code : "unexpected_error", reason,
+        });
+      } catch { /* Preserve the original inventory failure if the audit store is also unavailable. */ }
+      throw cause;
+    }
   }
   if (a === "content" && b && c === "migrate-workbook" && method === "POST") {
     requireJson(request);
