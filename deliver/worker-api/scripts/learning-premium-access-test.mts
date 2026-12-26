@@ -8,7 +8,7 @@ import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
 import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, publishedRow } from "../src/learning/premium/content.ts";
-import { getPublishedWorkbookBytes, migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "../src/learning/premium/storage.ts";
+import { getPublishedWorkbookBytes, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "../src/learning/premium/storage.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-access-salt", ADMIN = "admin-token";
@@ -315,6 +315,42 @@ await test("Supabase Premium workbook inventory is bounded, audited, read-only a
   assert.equal(failed.data.code, "supabase_inventory_invalid");
   assert.ok(auditRows().some((row) => row.action === "premium_supabase_orphan_inventory_failed"), "failed inventory is audited without raw upstream data");
   assert.equal(deleteCalls, 0);
+}, { seed: false });
+
+await test("Supabase Premium workbook inventory paginates by stable name order and counts beyond the display cap", async () => {
+  env.SUPABASE_URL = "https://boztik-test.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+  const objects = Array.from({ length: 501 }, (_, index) => ({
+    id: "page-" + index,
+    name: premiumKey("workbook", COURSE2, index.toString(16).padStart(64, "0")),
+    created_at: new Date(Date.now() - 14 * 86400 * 1000).toISOString(),
+    metadata: { size: "1234" },
+  }));
+  let listCalls = 0;
+  const storageFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) {
+      return new Response(JSON.stringify({
+        id: "premium-workbooks", name: "premium-workbooks", public: false,
+        file_size_limit: 10 * 1024 * 1024, allowed_mime_types: ["application/pdf"],
+      }), { status: 200 });
+    }
+    if (url.endsWith("/storage/v1/object/list/premium-workbooks")) {
+      const body = JSON.parse(String(init?.body ?? "{}"));
+      assert.equal(body.sortBy.order, "asc");
+      listCalls += 1;
+      return new Response(JSON.stringify(objects.slice(body.offset, body.offset + body.limit)), { status: 200 });
+    }
+    throw new Error("unexpected Supabase storage request");
+  };
+  const inventory = await inventorySupabaseWorkbookOrphans(env, 7, 3, storageFetch);
+  assert.equal(listCalls, 2, "a full first page is followed by a second bounded page");
+  assert.equal(inventory.pages, 2);
+  assert.equal(inventory.scannedObjects, 501);
+  assert.equal(inventory.candidateCount, 501, "candidate totals are independent of the display limit");
+  assert.equal(inventory.candidates.length, 3, "only the requested number of candidate details are returned");
+  assert.equal(inventory.complete, true);
+  assert.equal(inventory.deletionPerformed, false);
 }, { seed: false });
 
 await test("Premium publishing verifies the R2 PUT result before switching the published version", async () => {
