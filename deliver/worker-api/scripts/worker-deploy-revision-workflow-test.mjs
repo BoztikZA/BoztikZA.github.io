@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const workflow = readFileSync(new URL("../../.github/workflows/deploy-worker.yml", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../../../.github/workflows/deploy-worker.yml", import.meta.url), "utf8");
 const verifyStart = workflow.indexOf("      - name: Verify deployed Worker revision");
 const verifyEnd = workflow.indexOf("      - name: Verify public Premium API contract", verifyStart);
 assert.ok(verifyStart >= 0 && verifyEnd > verifyStart, "revision verification step must exist");
