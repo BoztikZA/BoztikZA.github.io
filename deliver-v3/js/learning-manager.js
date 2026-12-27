@@ -521,8 +521,8 @@ function init() {
           } });
           storageActions.push(restoreButton);
         }
-        storageActions.push(storageReason, storageMsg);
       }
+      if (storageActions.length) storageActions.push(storageReason, storageMsg);
       return card(title, h("p", { class: error ? "lm-error" : "cc-muted", text: error ? "Could not read publication status." : kinds }),
         h("div", { class: "lm-toolbar" }, kindSel, file, send), msg, ...storageActions);
     });
