@@ -26,7 +26,7 @@ function makeEnv(extra: Record<string, string> = {}) {
   seedAllTestExamBanks(DB.raw);
   return {
     DB: DB as any, BUCKET: {} as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
-    MAX_FILES_PER_DELIVERY: "20", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
+    MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
     RATE_LIMIT_PUBLIC_PER_MINUTE: "1000000", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x",
     AUTH_TOKEN_SALT: "learning-test-salt", LEARNING_EMAIL_HMAC_KEY: "test-learning-email-hmac-key-that-is-long-enough", ...extra,
   } as any;
