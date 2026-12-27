@@ -6,11 +6,11 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFile, mkdir, open, realpath } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const execFileAsync = promisify(execFile);
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PUBLIC_REPO_ROOT = resolve(HERE, "../..");
+const PUBLIC_REPO_ROOT = resolve(HERE, "../../..");
 const COURSES = {
   "advanced-workplace-productivity": 64,
   "career-launch-professional-readiness": 60,
@@ -142,6 +142,6 @@ async function main() {
   console.log(JSON.stringify({ privateCommit: head, total: result.total, banks: result.banks, output: output, bytes: Buffer.byteLength(result.sql) }, null, 2));
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch((error) => { console.error(error.message); process.exitCode = 1; });
 }
