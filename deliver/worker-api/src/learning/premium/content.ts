@@ -178,12 +178,13 @@ async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"
   } else {
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
+    const maxBytes = row.kind === "exam" ? MAX_EXAM_JSON_BYTES : MAX_COURSE_JSON_BYTES;
     if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 ||
-        row.size_bytes > MAX_COURSE_JSON_BYTES || obj.size !== row.size_bytes) {
+        row.size_bytes > maxBytes || obj.size !== row.size_bytes) {
       throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
     }
     try {
-      bytes = await readBoundedStream(obj.body, MAX_COURSE_JSON_BYTES, row.size_bytes);
+      bytes = await readBoundedStream(obj.body, maxBytes, row.size_bytes);
     } catch (cause) {
       const detail = cause instanceof BoundedStreamError ? cause.reason : "read_failed";
       throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.", { detail });
