@@ -161,15 +161,15 @@ export async function verifySignature(env: Env, cfg: PaypalConfig, request: Requ
 
 /** Lets the Premium module claim webhook events that belong to its purchases without paypal.ts importing it. */
 export interface PremiumWebhookHook {
-  enabled(env: Env): boolean;
   owns(env: Env, event: PaypalWebhookEvent): Promise<boolean>;
   handle(env: Env, cfg: PaypalConfig, event: PaypalWebhookEvent): Promise<{ handled: boolean; reason?: string }>;
 }
 
 export async function handlePaypalWebhook(env: Env, request: Request, premium?: PremiumWebhookHook): Promise<{ handled: boolean; reason?: string }> {
   const cfg = paypalConfig(env);
-  const premiumOn = premium?.enabled(env) ?? false;
-  if (!cfg.enabled && !premiumOn) throw new HttpError(503, "contributions_unavailable", "Contributions are not enabled.");
+  if (cfg.missing.some((item) => item !== "LEARNING_CONTRIBUTIONS_ENABLED=1")) {
+    throw new HttpError(503, "paypal_webhook_unavailable", "PayPal webhook verification is not configured.");
+  }
   const raw = await request.text();
   if (raw.length > 256 * 1024) throw new HttpError(413, "body_too_large", "Too large.");
   let event: PaypalWebhookEvent;
@@ -181,7 +181,6 @@ export async function handlePaypalWebhook(env: Env, request: Request, premium?: 
 
   // Premium purchases have their own processed-state table and are re-verified against PayPal's API.
   if (premium && (await premium.owns(env, event))) return premium.handle(env, cfg, event);
-  if (!cfg.enabled) throw new HttpError(503, "contributions_unavailable", "Contributions are not enabled.");
 
   // Idempotency: record the event id first; a duplicate delivery is acknowledged without re-processing.
   const ins = await env.DB.prepare("INSERT OR IGNORE INTO learning_webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)").bind(event.id, event.event_type, nowSec()).run();

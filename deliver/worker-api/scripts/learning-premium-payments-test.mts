@@ -198,6 +198,17 @@ await test("concurrent verification is idempotent and competing same-course paym
 
 console.log("Learning Premium payments");
 
+await test("public Premium config and catalogue routes do not require learner authentication", async () => {
+  env = makeEnv({ ...PP, LEARNING_PREMIUM_ENABLED: "0" });
+  const config = await call("GET", "/api/learning/config");
+  assert.equal(config.status, 200);
+  assert.equal(config.data.premium.enabled, false, "the server feature flag still controls checkout");
+  assert.equal(config.data.premium.priceCents, PREMIUM_PRICE_CENTS);
+  const catalogue = await call("GET", "/api/learning/premium/catalogue");
+  assert.equal(catalogue.status, 200, "the public catalogue is available without a learner token");
+  assert.equal(catalogue.data.courses.length, PREMIUM_COURSES.length);
+});
+
 await test("catalogue and checkout require lesson content, exam bank and workbook before a course is saleable", async () => {
   const l = await signup();
   for (const kind of ["course", "exam", "workbook"] as const) {
@@ -378,6 +389,21 @@ await test("webhook security: unsigned and badly signed calls change nothing", a
   pp.sigValid = false;
   assert.equal((await hook("E2", "PAYMENT.CAPTURE.COMPLETED", c.orderId, { custom_id: c.reference })).status, 401, "PayPal rejects the signature");
   assert.equal(purchase(c.reference).status, "pending"); assert.equal(entitlements().length, 0);
+});
+
+await test("verified Premium refund webhooks continue after checkout switches are disabled", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  assert.equal((await verify(l.token, c.reference)).status, 200);
+  env.LEARNING_PREMIUM_ENABLED = "0";
+  env.LEARNING_CONTRIBUTIONS_ENABLED = "0";
+  pp.refund(c.orderId, "5.00", true);
+  const result = await hook("EV-FLAGS-OFF", "PAYMENT.CAPTURE.REFUNDED", c.orderId);
+  assert.equal(result.status, 200, "checkout feature flags do not block a signed, existing purchase event");
+  assert.equal(purchase(c.reference).status, "refunded");
+  assert.equal(purchase(c.reference).activation_status, "revoked");
+  assert.equal(entitlements()[0].status, "revoked");
+  assert.equal((await call("POST", "/api/learning/premium/checkout", { token: l.token, body: { courseSlug: COURSE } })).status, 503,
+    "disabled feature flags still prevent new checkout");
 });
 
 await test("a forged-but-signed claim of payment cannot grant access: PayPal's own order state decides", async () => {
@@ -594,7 +620,8 @@ await test("deleting a learner session keeps the financial record (unlinked) and
 });
 
 await test("unknown orders and unrelated event types are acknowledged without effect; contributions keep working", async () => {
-  assert.equal((await hook("EV-U", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS")).status, 503, "not a premium order and contributions are off");
+  assert.equal((await hook("EV-U", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS")).status, 200,
+    "a verified event is acknowledged even when no checkout feature is enabled");
   env = makeEnv({ ...PP, LEARNING_CONTRIBUTIONS_ENABLED: "1" });
   for (const c of PREMIUM_COURSES.slice(0, 2)) await publishFixtureRelease(c.slug);
   const u = await hook("EV-U2", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS");

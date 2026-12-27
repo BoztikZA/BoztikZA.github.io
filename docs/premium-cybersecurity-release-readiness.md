@@ -2,7 +2,7 @@
 
 **Assessment: NOT READY for checkout or learner-content release.** This is a repository and public-read-only assessment, not approval to launch. No production settings, data, assets, or deployments were changed.
 
-## Public production behavior observed
+## Public production behavior and Worker mismatch
 
 Unauthenticated GET requests returned:
 
@@ -13,36 +13,72 @@ Unauthenticated GET requests returned:
 | `/api/learning/config` | HTTP 200, but the response has no `premium` configuration object |
 | `/api/learning/premium/catalogue` | HTTP 401 with `code: "invalid_session"` |
 
-The live catalogue page consequently replaces its public course previews with a private-link error. The tracked Worker source instead serves the catalogue before learner authentication and includes the public Premium configuration. The live API and repository source therefore do not currently agree. The frontend change in this branch keeps marketing previews available when readiness APIs fail, but disables checkout; it does not update the live site or Worker.
+The tracked Worker serves the catalogue before learner authentication and includes a Premium config object even when Premium checkout is disabled. Focused Worker tests now verify both routes remain public with checkout disabled. The live response shape and 401 therefore do not match this source; they indicate a stale/different Worker bundle or routing/configuration, not just the Premium feature flag. The repository has a Worker CI workflow that tests and runs `wrangler deploy --dry-run`, but no Worker deployment workflow. The public health route exposes no deployed revision, so the exact deployed Worker version and Cloudflare-side cause cannot be established without deployment metadata. No production correction was attempted.
+
+The GitHub Pages workflow deploys only on pushes to `main` or manual dispatch; PR quality workflows are read-only. Cloudflare's official documentation confirms a `[CF-Pages-Skip]` commit-message directive skips that Pages build, while the repository's GitHub Actions checks still run. The connected Cloudflare Pages project settings were not accessible here, so the branch-level deployment configuration itself is unverified.
 
 ## Public/private boundary
 
-- The Pages workflow stages Premium files through an explicit allowlist: public catalogue HTML, marketing-only JSON, and application shells/client scripts. The staged-artifact test rejects unexpected Premium files and checks that course JSON contains only approved marketing fields.
-- No Premium lesson, exam, workbook JSON, or PDF files were found under the repository's `learning/premium/` tree. This does not establish whether complete private materials exist in an approved authoring location or private storage.
-- The Worker route serves the public catalogue without learner authentication. Learner routes first require a learner session; lesson outline, lesson, check, completion, and workbook routes require an active course entitlement.
-- Formative answers and explanations are stripped from learner-facing lesson data and evaluated by the Worker. Exam attempts and grading are handled server-side. Workbook delivery checks entitlement, reads a published master through the configured private-storage provider, personalizes the PDF, and returns the file through the Worker rather than exposing a storage URL.
-- Digital Marketing and AI remain Coming Soon in the public UI. The Worker purchase allowlist contains only the Cybersecurity course; checkout also requires the server feature flag, PayPal configuration, and complete published course, exam, and workbook records.
+- The Pages workflow uses an explicit allowlist for Premium files: public catalogue HTML, marketing-only JSON, and noindex application shells/client scripts. The exact-artifact regression test rejects unexpected Premium files and checks that course JSON contains only approved marketing fields.
+- No Premium lesson, exam, workbook JSON, or PDF is present in the repository's public Premium tree. No recovered source files were copied into the repository.
+- The Worker serves the public catalogue without learner authentication. Learner routes require a valid learner session; lesson outline, lesson, check, completion, exam, and workbook routes require an active course entitlement.
+- Formative answers and explanations are stripped from learner-facing lesson data and evaluated by the Worker. Exam attempts and grading are server-side. Workbook delivery checks entitlement, reads a published master from the configured private-storage provider, personalizes the PDF, and returns it through the Worker rather than exposing a storage URL.
+- Digital Marketing and AI remain Coming Soon. The Worker purchase allowlist contains only Cybersecurity; checkout also requires its server feature flag, PayPal configuration, and published course, exam, and workbook records.
 
 These are source and automated-test findings. No production R2/Supabase inventory, D1 inspection, or private-file review was performed.
+
+## Recovered Cybersecurity source materials
+
+Three source-package ZIPs were found in the local Downloads directory. The base ZIP and its `(1)` copy are byte-identical (SHA-256 `3DF9E2927CF763C667A9A9C0FDFF2D1356D22A2DBCF46626795DA19F849C0F1A`). Rev 2 differs in the course JSON's two `tone` fields; the other package files match. Review/extraction was kept in a temporary directory outside the repository.
+
+- The recovered course JSON passes the repository validator: 4 modules, 10 lessons, 23,776 words, 0 schema errors.
+- The recovered exam JSON passes the repository validator: 52 unique questions (13 per module), 30 questions per attempt, 70% pass mark, 0 schema errors.
+- The package's `COURSE_ASSESSMENT_ALIGNMENT.md` is Revision 1.7 and maps only q01–q48. It does not map q49–q52 and describes a 48-item bank. This conflicts with the 52-question Revision 2.1/2.2 QA reports. Do not treat complete question-to-lesson traceability as verified.
+- The required editable `advanced-cybersecurity-ethical-hacking.workbook.json` was not present in the package and was not found in the searched local authoring directories/worktrees. The existing content validator reports it missing. Do not fabricate it or substitute the PDF for the required source JSON.
+- The master workbook PDF is 138,358 bytes, SHA-256 `C598144051DCD757E68E12143C8B7918CC6BAC953614D5FFED0D47FB96D82D97`, 33 pages, unencrypted. `pdf-lib` and strict `pypdf` parsing both read it; text was extracted from all 33 pages. `pypdf` emitted an xref-index correction warning, so a clean re-export/review is still advisable.
+- The separate addendum PDF is 32,002 bytes, SHA-256 `CCF74ABF27066F88589384286FA35A358A2FBE09817B49D78D959D91769C4FC4`, 2 pages, unencrypted, with text on both pages. It is not a duplicate of the master’s final two pages: the master contains simplified 1C/4G worksheets but not the addendum’s detailed seven-phase evidence register or its detailed telemetry-source review. Package notes that all addendum content is in the master are therefore too broad.
+- Package QA describes the PDF as an editorial/structural pass, not independent SME, legal, accessibility, psychometric, or pilot approval. Visual rendering/print quality and full source-to-workbook alignment have not been independently established.
+
+These files are review materials only. None were published, uploaded, imported, or added to Git.
+
+## PayPal webhook flow and change
+
+The existing webhook remains the single authoritative purchase lifecycle. `handlePaypalWebhook` checks PayPal configuration, parses the raw event, verifies PayPal's signature using its transmission headers, configured webhook ID, and environment-specific verification endpoint, then routes known Premium orders to `premiumWebhookHook`. Premium reconciliation re-fetches the order from PayPal; event claims or browser redirects alone cannot grant access. Stored PayPal environment, custom reference, capture amount and currency are checked before activation.
+
+Premium handles `CHECKOUT.ORDER.APPROVED`, capture completed/pending/denied/declined, refunded, and reversed events. Event IDs and processed state are stored separately for Premium; failures remain retryable. Full refunds/reversals revoke purchase-derived access, partial refunds are recorded for review, and an earned certificate is preserved. Contributions use the existing separate idempotency table and handle approved, completed, denied/declined, refunded, and reversed events. Tests cover signature rejection, idempotency, amount/currency mismatches, sandbox/live isolation, PayPal API failure/retry, refunds, reversals, entitlement changes, and duplicate capture.
+
+**Verified gap fixed in this branch:** the shared webhook handler previously rejected a callback before signature verification whenever both contribution and Premium checkout flags were off. That also blocked refunds/reversals for already-paid Premium purchases. The handler now requires valid PayPal verification configuration but does not gate reconciliation of existing records on checkout flags. Signature validation, environment checks, PayPal order re-fetch, and entitlement controls remain unchanged; the flags still prevent new checkout. A regression test completes a purchase, disables both checkout switches, processes a signed full refund, verifies access is revoked, and confirms new checkout remains disabled.
 
 ## Release gates
 
 Before enabling checkout or releasing learner content:
 
-1. Deploy and verify the matching Worker and Pages revisions through the approved release process. Without credentials, confirm config and catalogue both return HTTP 200; verify Cybersecurity readiness is accurate and Marketing/AI are unavailable. Confirm the public preview renders even if either readiness endpoint is unavailable.
-2. Verify private outline, lesson, exam, and workbook routes reject unauthenticated and unentitled learners. Confirm an entitled learner can resume lessons and exam attempts, receive server-graded results, and download a personalized workbook without any public storage URL.
-3. In an approved private environment, validate the complete Cybersecurity lesson, exam, and workbook source with `premium-content-check.mts`. Separately review workbook completeness and rendered PDF quality. Synthetic test fixtures do not prove production materials exist or are complete.
-4. Reconcile D1 migrations, published-content metadata, and private object keys/digests using the approved preflight and backup procedures. Do not infer production readiness from local migration tests.
-5. Complete a PayPal Sandbox purchase, webhook replay/idempotency, verification, refund/reversal, and recovery exercise. Automated tests use mocks and are not a real payment test.
-6. Keep the Premium feature flag, checkout, content publication, migrations, uploads, and production deployments disabled until the above checks are reviewed and explicitly approved.
+1. Use the approved process to verify and align the deployed Worker and Pages revisions. The anonymous production config/catalogue mismatch remains unresolved; verify the public config and catalogue both return HTTP 200 and that the public catalogue data is accurate.
+2. In an approved private environment, recover the editable workbook JSON, reconcile the 52-question traceability document, and reconcile the separate addendum with the master PDF. Re-export the PDF with a clean cross-reference structure, then review rendered/printed pages and content alignment.
+3. Complete independent cybersecurity SME, legal/privacy, accessibility, and psychometric review. Verify the actual exam runtime's question sampling, option shuffling, exact-set multi-select scoring, timers, retries, and feedback.
+4. Verify private outline, lesson, exam, and workbook routes reject unauthenticated and unentitled learners. Confirm an entitled learner can resume lessons and exam attempts, receive server-graded results, and download a personalized workbook without a public storage URL.
+5. Reconcile D1 migrations, published-content metadata, and private object keys/digests using approved preflight and backup procedures. Do not infer production readiness from local migration tests.
+6. Complete a PayPal Sandbox purchase, signed webhook replay/idempotency, verification, refund/reversal, and recovery exercise. Automated tests use mocks and are not a real payment test.
+7. Keep the Premium feature flag, checkout, content publication, migrations, uploads, and production deployments disabled until the above checks are reviewed and explicitly approved.
 
-## Validation performed for this assessment
+## Validation performed
 
-- Premium preview UI regression tests, including legacy-Worker 401 and incomplete catalogue cases.
-- Worker TypeScript typecheck.
-- Premium payment, access, exam/UI, workbook, storage-readiness, and database-readiness test suites.
-- Free Learning API/content/resource tests and generated-page checks.
-- Pages artifact test against a temporary local staging directory built from the workflow's Learning allowlist. It verified the homepage, Premium preview, catalogue dependencies, all nine free course URLs, and private-content exclusions.
-- Public production GET checks only. No credentials were sent.
+- Public, unauthenticated production GET checks only; no credentials were sent.
+- `npm run test:learning-premium`: 39 passed, 0 failed, including public config/catalogue and verified refund after both checkout flags are disabled.
+- Worker `npm run typecheck`: passed.
+- `npm run test:learning-premium-access`: 51 passed, 0 failed.
+- `npm run test:learning-premium-preview`: 10 passed.
+- `npm run test:learning-premium-exam`: 44 passed, 0 failed.
+- `npm run test:learning-premium-exam-ui`: 38 passed, 0 failed.
+- `npm run test:premium-workbook`: passed, including PDF parsing and personalization checks.
+- `npm run test:premium-storage-readiness`: passed.
+- `npm run test:premium-database-readiness`: 6 passed.
+- `npm run learning:check`: passed.
+- `npm run test:pages-artifact`: passed for 56 sitemap URLs. The workflow-allowlisted Learning files were also staged into a temporary `_site`-equivalent directory and the exact-artifact mode passed: homepage, direct Premium preview, catalogue dependencies, all nine Free course routes, and private-content exclusions returned the expected results.
+- `npm run test:learning-content`: 396 checks passed across all nine Free Learning courses.
+- `npm run test:learning-resources`: 5 articles and related metadata/canonical/schema/link/sitemap checks passed.
+- `npm run test:learning`: 46 passed, 0 failed.
+- Recovered authoring validation: course and exam passed; validator correctly reported the missing workbook JSON.
+- PDF parsing: both files parsed with `pdf-lib` and `pypdf`; all pages yielded text. No visual rendering check was performed.
 
-No real PayPal transaction, production database query or migration, private-storage inventory, feature-flag change, checkout activation, content import, upload, Worker/Pages deployment, merge, or PR preview was performed. Cloudflare Pages preview suppression has not been verified; do not push or open a PR until that deployment risk is resolved or explicitly approved.
+No real PayPal transaction, production database query or migration, private-storage inventory, feature-flag change, checkout activation, content import, upload, Worker/Pages deployment, merge, or PR preview was performed.
