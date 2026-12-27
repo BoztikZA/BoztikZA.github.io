@@ -13,7 +13,11 @@ This runbook is the release source of truth for Course 1. It is not permission t
 - The production Worker was observed running a version from 23 December 2026, before the Premium implementation merged.
 - The production D1 migration ledger was observed at `0040_spotlight_cleanup_retries.sql`; Premium migrations `0041`–`0053` were not applied at that inspection.
 - The public Premium preview exists, but the live public config did not advertise Premium readiness. The current “server could not confirm course readiness” message is therefore a real backend readiness failure, not just a cosmetic frontend issue.
-- Course content, exam and workbook masters exist in the private working Library. The latest editorial/structural QA material describes Revision 2.2 and a 33-page workbook master, but explicitly leaves independent SME, legal, accessibility, psychometric/pilot and final publication approvals outstanding.
+- The private Library contains two competing Course 1 archive snapshots, not one reconciled release bundle:
+  - `Boztik-Premium-Cybersecurity-Source-Package-Rev2.zip` (uploaded later) contains a course JSON, a 52-question exam JSON, QA_REPORT(5), the alignment review and a 33-page workbook PDF, but its README-FIRST explicitly says the editable workbook JSON was not found.
+  - `course1-revision-2.2-final-review-package.zip` contains a course JSON, workbook JSON, 33-page workbook PDF and Revision 2.2 QA, but does not contain the exam JSON.
+  - The two course JSON files have different SHA-256 hashes, and the two 33-page PDFs also have different SHA-256 hashes. They must not be silently combined or treated as interchangeable. Resolve the authoritative exact course, exam, workbook JSON and PDF versions into one signed-off release manifest before publication.
+- The latest editorial/structural QA material explicitly leaves independent SME, legal, accessibility, psychometric/pilot and final publication approvals outstanding.
 - No production Worker deployment, D1 migration, R2 upload, Supabase change or live payment has been performed as part of this investigation.
 
 Re-check every live state immediately before release; the observations above are not a substitute for a fresh preflight.
@@ -25,6 +29,7 @@ A gate is complete only when its evidence is recorded against the exact content/
 ### A. Content and instructional approval
 
 - [ ] Identify the single authoritative Course 1 course JSON, exam JSON, workbook JSON and final combined PDF. Preserve source originals and backups unchanged.
+- [ ] Reconcile the two Library archive snapshots described above. Record which archive supplied each approved file, why that revision was selected, and the exact SHA-256 of each file; do not assume the latest upload contains every latest source.
 - [ ] Record SHA-256 hashes, content revision, exam revision, workbook revision and PDF page count.
 - [ ] Run `scripts/premium-content-check.mts` against the authoritative private authoring directory. All course, exam and workbook schema checks must pass.
 - [ ] Confirm the course/exam/workbook are aligned: every outcome is taught, assessed and supported by workbook activity; all 52 question-to-lesson mappings resolve.
