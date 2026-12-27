@@ -8,34 +8,6 @@ import { buildPractical, markPractical } from "./practical-data";
 import type { CourseRules, ExamQuestion } from "./types";
 import { loadExamBank } from "./exam-bank-store";
 
-// Static imports keep the banks inside the Worker bundle (no dynamic import, no public URL).
-import * as aiExam from "./exams/practical-ai-productivity";
-import * as cyberExam from "./exams/cybersecurity-digital-safety";
-import * as dataExam from "./exams/data-analysis-spreadsheets";
-import * as workplaceExam from "./exams/advanced-workplace-productivity";
-import * as marketingExam from "./exams/digital-marketing-social-media";
-import * as projectExam from "./exams/project-management-coordination";
-import * as addedExam1 from "./exams/graphic-design-fundamentals";
-import * as addedExam2 from "./exams/small-business-entrepreneurship";
-import * as addedExam3 from "./exams/career-launch-professional-readiness";
-
-const BANKS: Record<string, ExamQuestion[]> = {
-  "practical-ai-productivity": aiExam.questions,
-  "cybersecurity-digital-safety": cyberExam.questions,
-  "data-analysis-spreadsheets": dataExam.questions,
-  "advanced-workplace-productivity": workplaceExam.questions,
-  "digital-marketing-social-media": marketingExam.questions,
-  "project-management-coordination": projectExam.questions,
-  "graphic-design-fundamentals": addedExam1.questions,
-  "small-business-entrepreneurship": addedExam2.questions,
-  "career-launch-professional-readiness": addedExam3.questions,
-};
-export function bankFor(slug: string): ExamQuestion[] {
-  const bank = BANKS[slug];
-  if (!bank) throw new HttpError(404, "exam_not_found", "This course has no assessment yet.");
-  return bank;
-}
-
 // ---------------------------------------------------------------------------
 // Seeded shuffle (deterministic given the stored seed, so a refresh shows the same order)
 // ---------------------------------------------------------------------------
@@ -89,14 +61,24 @@ async function lessonsRemaining(env: Env, learnerId: string, course: CourseRules
   return course.lessonIds.length - n;
 }
 
+function checkedOptionOrder(q: ExamQuestion, optionOrders: Record<string, number[]>): number[] {
+  const perm = optionOrders[q.id] ?? q.options.map((_, i) => i);
+  if (perm.length !== q.options.length || new Set(perm).size !== q.options.length ||
+      perm.some((i) => !Number.isInteger(i) || i < 0 || i >= q.options.length)) {
+    throw new HttpError(409, "exam_bank_version_unavailable", "This assessment attempt cannot be safely resumed. Please contact Boztik support.");
+  }
+  return perm;
+}
+
 async function viewOf(env: Env, row: AttemptRow, course: CourseRules): Promise<AttemptView> {
-  const source = row.bank_version ? await loadExamBank(env, course.slug, row.bank_version) : null;
-  const bank = new Map((source?.questions ?? bankFor(course.slug)).map((q) => [q.id, q]));
+  const source = await loadExamBank(env, course.slug, row.bank_version ?? undefined);
+  const bank = new Map(source.questions.map((q) => [q.id, q]));
   const order = JSON.parse(row.question_order) as string[];
   const optionOrders = JSON.parse(row.option_orders) as Record<string, number[]>;
   const questions = order.map((id) => {
-    const q = bank.get(id)!;
-    const perm = optionOrders[id] ?? q.options.map((_, i) => i);
+    const q = bank.get(id);
+    if (!q) throw new HttpError(409, "exam_bank_version_unavailable", "This assessment attempt cannot be safely resumed. Please contact Boztik support.");
+    const perm = checkedOptionOrder(q, optionOrders);
     return { id, kind: q.kind, prompt: q.prompt, options: perm.map((i) => q.options[i]!), multi: q.correct.length > 1 };
   });
   let practical: AttemptView["practical"] = null;
@@ -137,9 +119,9 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
   }
   // Only load the active private bank after enrolment/unlock checks and after confirming
   // there is no existing attempt to resume. This avoids unnecessary sensitive reads.
-  const activeBank = env.LEARNING_EXAM_BANKS_D1?.trim() === "1" ? await loadExamBank(env, slug) : null;
-  const bankVersion = activeBank?.version ?? null;
-  const bank = activeBank?.questions ?? bankFor(slug);
+  const activeBank = await loadExamBank(env, slug);
+  const bankVersion = activeBank.version;
+  const bank = activeBank.questions;
   if (verifiedEmailHash) {
     const otherOpen = await env.DB.prepare(
       `SELECT a.learner_id FROM learning_exam_ledger l
@@ -351,7 +333,7 @@ export async function submitAttempt(env: Env, learner: Learner, attemptId: strin
     await env.DB.prepare("UPDATE learning_attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'").bind(row.id).run();
     throw new HttpError(410, "attempt_expired", "This attempt timed out. Start a new one.");
   }
-  const bank = row.bank_version ? (await loadExamBank(env, course.slug, row.bank_version)).questions : bankFor(course.slug);
+  const bank = (await loadExamBank(env, course.slug, row.bank_version ?? undefined)).questions;
   // A minimum server-measured duration blocks instant/replayed submissions without trusting a client timer.
   // Three seconds per delivered question, with a 60-second floor, is a conservative baseline.
   const minimumDurationSec = Math.max(60, JSON.parse(row.question_order).length * 3);
@@ -365,6 +347,11 @@ export async function submitAttempt(env: Env, learner: Learner, attemptId: strin
   const byId = new Map(bank.map((q) => [q.id, q]));
   const order = JSON.parse(row.question_order) as string[];
   const optionOrders = JSON.parse(row.option_orders) as Record<string, number[]>;
+  for (const id of order) {
+    const question = byId.get(id);
+    if (!question) throw new HttpError(409, "exam_bank_version_unavailable", "This assessment attempt cannot be safely graded. Please contact Boztik support.");
+    checkedOptionOrder(question, optionOrders);
+  }
   const optionCounts = new Map(order.map((id) => [id, byId.get(id)!.options.length]));
   const answers = parseAnswers(body.answers, optionCounts);
 
