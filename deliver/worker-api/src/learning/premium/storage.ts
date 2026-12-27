@@ -58,9 +58,9 @@ async function assertPrivateWorkbookBucket(
   };
   const mimeTypes = Array.isArray(config.allowed_mime_types) ? config.allowed_mime_types : [];
   if (config.id !== PREMIUM_WORKBOOK_BUCKET || config.name !== PREMIUM_WORKBOOK_BUCKET ||
-      config.public !== false || config.file_size_limit !== MAX_PERSONALIZED_WORKBOOK_BYTES ||
+      config.public !== false || !Number.isSafeInteger(config.file_size_limit) || (config.file_size_limit as number) < MAX_PERSONALIZED_WORKBOOK_BYTES ||
       mimeTypes.length !== 1 || mimeTypes[0] !== "application/pdf") {
-    throw new HttpError(503, "premium_storage_bucket_invalid", "The Premium workbook bucket must be private, limited to 10 MiB, and restricted to PDF files. No workbook operation was completed.");
+    throw new HttpError(503, "premium_storage_bucket_invalid", "The Premium workbook bucket must be private, allow at least 10 MiB, and be restricted to PDF files. The Worker independently enforces the 10 MiB application limit.");
   }
 }
 
