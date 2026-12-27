@@ -68,8 +68,14 @@ A gate is complete only when its evidence is recorded against the exact content/
 
 ### D. Private workbook and storage
 
-- [ ] Confirm the chosen production storage provider is the existing approved private Cloudflare R2 path. Do not create or migrate to Supabase as part of this release without a separately reviewed and approved architecture plan.
+- [ ] Confirm the storage split explicitly. Course/exam JSON currently publish to R2; only workbook PDFs can be migrated to Supabase by the current Worker implementation.
+- [ ] If using Supabase for the workbook, resolve the current readiness blockers: configure the Worker-side Supabase URL/service-role secret, change the existing private `premium-workbooks` bucket limit from 50 MiB to the Worker-required 10 MiB, then verify the Worker reports the bucket as ready. Never expose the service-role secret to the browser or repository.
+- [ ] If the requirement remains that course JSON, exam JSON and workbook PDFs all live in Supabase, do not proceed with the current R2-only course/exam publisher; first implement and review the missing provider support in a separate PR.
 - [ ] Confirm the R2 bucket remains private: no public bucket, public custom domain, or direct browser credentials.
+- [ ] Current read-only Supabase inspection found the Boztik Deliver project is `ACTIVE_HEALTHY` and a `premium-workbooks` bucket exists, but it is private with PDF-only MIME restriction and a 50 MiB size limit. The Worker requires exactly 10 MiB for this bucket, so the current bucket configuration does not pass its readiness check.
+- [ ] The `premium-workbooks` bucket currently has no objects. The existing `deliveries` bucket has 145 objects; those are not Premium course assets.
+- [ ] The live Worker settings did not list `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, or `LEARNING_PREMIUM_ENABLED` bindings. Secret values were not read. The Premium workbook Supabase adapter and the Premium feature switch therefore still need deliberate configuration and verification.
+- [ ] Current R2 inventory returned 88 objects, all under the existing `deliveries/` and `spotlight/` prefixes; none under `learning-premium/`. No Premium course, exam or workbook objects are published there yet.
 - [ ] Verify the exact expected object keys, file sizes, SHA-256 hashes, MIME types and version metadata before upload.
 - [ ] Verify publication metadata points to the exact approved course/exam/workbook digests.
 - [ ] Verify only a learner with an active entitlement can request a workbook.
