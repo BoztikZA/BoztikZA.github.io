@@ -46,7 +46,7 @@ test("generated SQL imports complete banks, activates them and pins matching leg
  const banks=fixture();
  const db=new DatabaseSync(":memory:");
  try {
-  db.exec(readFileSync(new URL("../migrations/0043_learning_exam_bank_storage.sql",import.meta.url),"utf8"));
+  db.exec(readFileSync(new URL("../migrations/0055_learning_exam_bank_storage.sql",import.meta.url),"utf8"));
   db.exec("CREATE TABLE learning_attempts (id TEXT PRIMARY KEY, course_slug TEXT NOT NULL, status TEXT NOT NULL, question_order TEXT NOT NULL, bank_version TEXT)");
   for (const bank of banks) {
    db.prepare("INSERT INTO learning_attempts (id,course_slug,status,question_order,bank_version) VALUES (?,?,?,?,NULL)")
@@ -113,7 +113,7 @@ test("atomic activation rolls back all pointers and legacy pinning on failure, p
  const v1=buildExamBankImportSql(v1Banks,1000);
  const db=new DatabaseSync(":memory:");
  try {
-  db.exec(readFileSync(new URL("../migrations/0043_learning_exam_bank_storage.sql",import.meta.url),"utf8"));
+  db.exec(readFileSync(new URL("../migrations/0055_learning_exam_bank_storage.sql",import.meta.url),"utf8"));
   db.exec("CREATE TABLE learning_attempts (id TEXT PRIMARY KEY, course_slug TEXT NOT NULL, status TEXT NOT NULL, question_order TEXT NOT NULL, bank_version TEXT)");
   db.exec(v1.sql);
   activateExamBankRelease(db,v1.banks,1000);
