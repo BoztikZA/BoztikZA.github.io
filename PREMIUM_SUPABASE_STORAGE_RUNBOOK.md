@@ -1,145 +1,60 @@
-# Premium Supabase workbook storage runbook
+# Premium Supabase Storage runbook
 
-This runbook covers the application controls and the separately gated operator steps for the dedicated private Supabase Storage bucket used for Premium workbook PDFs.
+The authoritative Premium Course 1 release checklist is [docs/premium-course1-release-runbook.md](docs/premium-course1-release-runbook.md). This document summarises the storage contract and the operational safeguards.
 
-## Current safety model
+## Storage layout
 
-- The bucket name is fixed in the Worker as `premium-workbooks`.
-- The Worker verifies that the bucket exists, is private, has an exact 10 MiB (10,485,760-byte) file-size limit, and allows only the `application/pdf` MIME type.
-- The Supabase service-role credential is read only by the Worker. It must never be exposed to browser code, generated pages, source control, logs, screenshots, or support messages.
-- D1 is the source of truth for the active provider and immutable workbook key.
-- R2 remains the rollback copy after migration. Migration does not delete the R2 object.
-- The Worker changes the D1 provider pointer only after a separate authenticated Supabase read-back passes exact byte-count and SHA-256 checks.
-- A failed upload or read-back leaves R2 active. There is no automatic fallback and no automatic object deletion.
-- The existing `deliveries` bucket is unrelated and must not be reused for Premium workbooks.
+All three Premium learner deliverables use private Supabase Storage:
 
-## Read-only readiness preflight
+| Asset | Private bucket | Allowed MIME | Bucket limit |
+|---|---|---|---:|
+| Course JSON | `premium-course-content` | `application/json` only | exactly 3 MiB |
+| Exam JSON | `premium-course-content` | `application/json` only | exactly 3 MiB |
+| Workbook PDF | `premium-workbooks` | `application/pdf` only | at least 10 MiB |
 
-An authenticated Command Centre admin can use **Check Supabase setup**, which calls:
+The Worker enforces its own lower per-asset limits. In particular, the workbook application limit is 10 MiB even if the private bucket permits 50 MiB. The existing 50 MiB workbook bucket configuration is therefore compatible with the Worker.
 
-`GET /api/admin/learning/premium/storage-readiness`
+The Worker is the only component that uses `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Never expose the service-role secret in browser code, public configuration, Pages assets, Git, logs, screenshots or support messages.
 
-This performs only an authenticated GET of the dedicated bucket configuration. It does not create a bucket, list or download workbook objects, upload files, change D1, or write secrets. The response reports one bounded status:
+## Publication and recovery model
 
-- `not_configured` — one or both Worker secrets are absent.
-- `invalid_configuration` — the project URL or required configuration is invalid.
-- `bucket_unavailable` — the bucket is missing or Supabase could not be reached/authenticated.
-- `bucket_invalid` — the bucket exists but does not meet the private/10 MiB/PDF-only contract.
-- `ready` — the exact bucket configuration passed validation.
+- D1 is the source of truth for the active provider, immutable object key, SHA-256 digest, byte size and publication version.
+- Course/exam JSON is uploaded to the private `premium-course-content` bucket and read back through an authenticated Worker request. The Worker also retains a verified R2 recovery copy before advancing the D1 pointer to Supabase.
+- Workbook PDFs are copied from R2 to the private `premium-workbooks` bucket. The Worker performs a separate authenticated read-back and verifies exact byte count and SHA-256 before switching the D1 provider pointer.
+- A failed upload or read-back does not advance D1 to the new publication. Previously published content remains active.
+- R2 recovery copies are retained. No automatic fallback or automatic object deletion is performed.
+- Authenticated administrators can use the audited restore action to switch a Supabase-backed course, exam or workbook to its verified R2 recovery copy. The Supabase object is retained.
 
-The response never includes the project URL, service-role credential, or raw upstream response. A `ready` result is a point-in-time configuration check only. It does **not** verify object listing, upload, download, read-back integrity, or migration readiness end-to-end, and it is not authorization to migrate a workbook.
+## Readiness endpoints
 
-## Production setup checklist — do not perform without explicit approval
+The Command Centre's **Check Supabase setup** action calls both authenticated, read-only checks:
 
-These are manual production changes, separate from application code and pull-request checks. Do not infer approval to perform them from a passing PR or a successful preview deployment.
+- `GET /api/admin/learning/premium/content-storage-readiness` — validates the private JSON bucket.
+- `GET /api/admin/learning/premium/storage-readiness` — validates the private PDF bucket.
 
-### 1. Create the dedicated bucket in Supabase
+Both must report `ready`. These checks inspect bucket configuration only. They do not upload, download, migrate, delete, or modify objects, D1, or Worker secrets. They are not proof of a complete end-to-end learner flow.
 
-In the correct Supabase project (**Boztik Deliver**, project ref `hwcxxotgtqchcriascti`):
+## Production setup — separate approval required
 
-1. Open **Storage** in the Supabase Dashboard.
-2. Create a new bucket named exactly `premium-workbooks`.
-3. Keep **Public bucket** disabled.
-4. Set the file-size limit to exactly **10 MiB** (10,485,760 bytes).
-5. Set allowed MIME types to exactly one entry: `application/pdf`.
-6. Save and verify the bucket details in the Dashboard.
+Do not create buckets, configure Worker secrets, publish production assets, migrate production records, run D1 migrations, deploy the Worker, or enable checkout based only on a passing PR.
 
-Do not create it in another project, change the existing `deliveries` bucket, or make the Premium bucket public. Do not create or modify bucket metadata using direct SQL; use the Supabase Storage Dashboard/API.
+After explicit approval, an operator must:
 
-### 2. Configure Worker secrets
+1. In the correct Boztik Deliver Supabase project, create or verify `premium-course-content` as private, exactly 3 MiB, JSON-only.
+2. Verify `premium-workbooks` is private, allows at least 10 MiB, and is PDF-only.
+3. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as Worker-only secrets through the approved Cloudflare secret-management process.
+4. Deploy the reviewed Worker version through the separately approved release process.
+5. Run both read-only readiness checks and require both to report `ready`.
+6. Publish the independently approved course JSON, exam JSON and final workbook PDF. Verify their D1 digests, byte counts, provider values and publication versions.
+7. Test an authorized learner's outline, lesson, exam, progress, certificate and personalised workbook flows. Confirm unauthenticated and unentitled access is rejected.
+8. Verify rollback to R2 using the audited admin controls and confirm the Supabase copies remain retained.
 
-Only after the bucket has been reviewed and created:
+## Important safeguards
 
-1. Open the Cloudflare dashboard for the Worker that serves `deliver-api.boztik.com`.
-2. Under the Worker’s **Settings → Variables and Secrets**, add:
-   - `SUPABASE_URL`: the HTTPS project URL for the approved Boztik Deliver Supabase project (origin only; no path, query, or trailing custom endpoint).
-   - `SUPABASE_SERVICE_ROLE_KEY`: the project’s service-role secret.
-3. Store both as encrypted secrets where the dashboard offers that option. Never add them to Pages build variables, public environment files, D1, GitHub, client-side JavaScript, or a commit.
-4. Save the settings and follow Cloudflare’s required deployment/restart procedure for the Worker environment.
-5. Do not paste either secret into this runbook, a chat message, a screenshot, a test fixture, or a support ticket.
-
-The service-role key is highly privileged. Restrict dashboard access to trusted operators. If it is exposed, rotate it in Supabase and update the Worker secret immediately.
-
-### 3. Verify configuration without moving content
-
-1. Sign in to the deployed Command Centre with an authorized admin account.
-2. Open the Premium Supabase storage section and select **Check Supabase setup**.
-3. Continue only if the result is `ready`.
-4. If the result is not `ready`, stop. Correct the project/bucket/secret configuration and repeat the read-only check. Do not work around a failed check or weaken the bucket contract.
-5. Record the date, operator, result, and non-sensitive reference to the change. Never record secret values.
-
-This preflight confirms only that the Worker can authenticate and read the bucket’s configuration. It does not prove that a workbook can be uploaded or downloaded.
-
-## Controlled workbook migration — separate approval required
-
-Do not migrate any production workbook until the course master PDF, publication metadata, learner entitlement/download path, personalized PDF output, rollback procedure, and production release have been reviewed. A passing CI run or `ready` preflight is not sufficient approval.
-
-Use the authenticated Command Centre action, which calls:
-
-`POST /api/admin/learning/premium/content/{courseSlug}/migrate-workbook`
-
-The JSON body must include a meaningful `reason` of 10–300 characters. For each individually approved course, the Worker:
-
-1. Verifies the currently published R2 master against its size and SHA-256 metadata.
-2. Uploads to the matching immutable key in the dedicated bucket.
-3. Reads the object back in a separate request and verifies exact bytes and SHA-256.
-4. Changes the D1 provider pointer with compare-and-swap only if the publication has not changed.
-5. Retains the R2 object and writes an audit event.
-
-Migrate one course at a time. After each approved migration, verify the active provider in the Command Centre and test the learner download using an authorized test enrolment. Confirm the downloaded personalized PDF contains the expected learner name and unique learner code, opens correctly, and does not expose the master object URL or service-role credential. Do not use a real learner’s personal data for a test unless that use is authorized.
-
-If upload succeeds but read-back fails, D1 remains on R2. Correct the underlying availability/configuration issue and retry the same migration route. The retry uses the same immutable key and verifies the object again before switching the pointer.
-
-## Restore the active workbook to R2
-
-Use the authenticated Command Centre restore action, which calls:
-
-`POST /api/admin/learning/premium/content/{courseSlug}/restore-r2`
-
-Include a meaningful audit `reason`. The Worker verifies the retained R2 object and uses compare-and-swap before changing the active provider pointer. The Supabase copy is retained. A concurrent republish causes a conflict instead of restoring a stale pointer.
-
-After a restore, verify that the active provider is R2 and that an authorized learner download succeeds. Do not delete the Supabase copy as part of recovery.
-
-## Read-only Supabase orphan inventory
-
-Use:
-
-`POST /api/admin/learning/premium/content/supabase-orphans`
-
-Example body:
-
-```json
-{
-  "graceDays": 7,
-  "limit": 50,
-  "reason": "Review aged unreferenced Premium workbook objects"
-}
-```
-
-The route requires the existing admin session and a written audit reason. It:
-
-- Lists only under `learning-premium/workbooks/` in the fixed `premium-workbooks` bucket.
-- Uses name-sorted, bounded pages and rejects malformed, repeated, or unexpected object entries.
-- Compares object keys with the published D1 workbook pointers before and after the remote scan.
-- Reports only objects older than the selected 7–90 day grace period as candidates.
-- Reports missing creation timestamps as unknown age; unknown-age objects are not classified as stale.
-- Caps the displayed candidate list while reporting the complete candidate count.
-- Writes success/failure audit events without recording credentials or raw upstream responses.
-
-**An inventory candidate is not authorization to delete it.** The route is read-only and never deletes objects. Any future cleanup operation must be separately designed with explicit review, a second current-pointer check, retention protections, and its own approval/audit trail.
-
-## Recovery and incident handling
-
-- **Bucket missing or public/misconfigured:** do not migrate. Correct the bucket settings, then rerun the read-only readiness check.
-- **Readiness check says unavailable:** check the project URL, Worker secret presence, Supabase availability, and service-role credential validity without exposing secret values. Do not migrate.
-- **Upload failure:** R2 remains active. Review availability and retry only after the cause is understood.
-- **Read-back failure after upload:** R2 remains active; retry is safe because the immutable object key is reused and read-back is repeated.
-- **Publication changed during migration:** refresh the publication state and retry only against the current row. Do not force a provider pointer.
-- **Supabase download failure after migration:** use the explicit audited R2 restore route after verifying the retained R2 copy. Do not add automatic fallback.
-- **Inventory is incomplete or malformed:** treat the result as unavailable, not as an empty inventory. Do not delete anything based on a failed or partial scan.
-- **Object age is unknown:** leave it unclassified and retained until trustworthy age evidence exists.
-- **Service-role credential exposure:** stop storage operations, rotate the credential in Supabase, update the Worker secret through the approved secret-management process, and review access/audit records.
-
-## Scope and approval gates
-
-This runbook is operational guidance only. It does not create the production bucket, configure Worker secrets, migrate production objects, deploy production code, or merge pull requests. Each of those is a separate action requiring explicit review and approval. Keep R2 intact until the Supabase path has been proven and the rollback path remains available.
+- Do not make either Premium bucket public.
+- Do not add broad Storage RLS policies for browser access. The Worker uses a server-side service-role secret and the private bucket; the secret must remain server-only.
+- Do not expose Supabase object URLs, signed URLs, or service credentials to learners.
+- Do not use the unrelated `deliveries` bucket for Premium course content.
+- Do not delete R2 or Supabase objects as part of normal publication or rollback.
+- Treat a missing bucket, invalid MIME/size setting, failed read-back, digest mismatch, or incomplete readiness response as a hard blocker.
+- A passing automated test or PR check is not production approval and does not replace independent cybersecurity SME, legal/privacy, assessment-validity, accessibility, pilot and PayPal sandbox review.
