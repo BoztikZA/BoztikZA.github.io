@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildImportSql } from "./prepare-learning-check-import.mjs";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
 
 function fixture() {
   const courses = [];
@@ -59,4 +61,19 @@ test("rejects a partial release before generating any SQL", () => {
   const { manifest, entries } = fixture();
   entries.pop();
   assert.throws(() => buildImportSql(manifest, entries), /Every manifest course must have a matching source file/);
+});
+
+test("generated SQL applies to SQLite and activates only the complete release", () => {
+  const { manifest, entries } = fixture();
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(readFileSync(new URL("../migrations/0042_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
+    db.exec(buildImportSql(manifest, entries, 1234));
+    const active = db.prepare("SELECT active_release_id, activated_at FROM learning_knowledge_check_release WHERE id = 1").get();
+    assert.equal(active.active_release_id, manifest.source_commit);
+    assert.equal(active.activated_at, 1234);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_knowledge_check_keys WHERE release_id = ?").get(manifest.source_commit).n, 9);
+  } finally {
+    db.close();
+  }
 });
