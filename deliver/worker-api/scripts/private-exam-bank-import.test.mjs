@@ -15,8 +15,10 @@ function fixture() {
     "project-management-coordination":64,
     "small-business-entrepreneurship":60
   })) {
+    const modules = count === 64 ? 8 : 10;
+    const perModule = count / modules;
     const questions = Array.from({length:count},(_,i)=>({
-      id:slug+"-"+i,module:"m01",kind:"single",prompt:"A sufficiently detailed assessment question "+i,
+      id:slug+"-"+i,module:"m"+String(Math.floor(i/perModule)+1).padStart(2,"0"),kind:"single",prompt:"A sufficiently detailed assessment question "+i,
       options:["Option A","Option B"],correct:[1],
       explain:"The second option is correct because it best satisfies the stated requirement and avoids the risks described in the question while preserving the intended outcome for the learner."
     }));
@@ -50,6 +52,12 @@ test("rejects invalid answer indexes, question kinds and explanation depth",()=>
  assert.throws(()=>buildExamBankImportSql(kinds,1234),/Invalid question kind/);
  const explanations=fixture(); explanations[0].questions[0].explain="Too short";
  assert.throws(()=>buildExamBankImportSql(explanations,1234),/missing or too short/);
+});
+
+test("rejects a course bank with missing module coverage",()=>{
+ const banks=fixture();
+ banks[0].questions[0].module="m02";
+ assert.throws(()=>buildExamBankImportSql(banks,1234),/Module question distribution mismatch/);
 });
 
 test("same source produces deterministic immutable bank versions",()=>{
