@@ -719,7 +719,10 @@ await test("sandbox/live environment isolation blocks reconciling a purchase aga
   const res = await call("POST", `/api/learning/premium/purchases/${c.reference}/verify`, { token: l.token });
   assert.equal(res.status, 409);
   assert.equal(res.data.code, "paypal_env_mismatch");
-  assert.equal(purchase(c.reference).activation_status, "pending");
+  const pMismatch = purchase(c.reference);
+  assert.equal(pMismatch.status, "pending");
+  assert.equal(pMismatch.activation_status, "none");
+  assert.equal(entitlements().length, 0);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
