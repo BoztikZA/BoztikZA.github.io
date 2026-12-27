@@ -231,7 +231,7 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
   // A PayPal capture reversal (for example, a chargeback) is not a refund. Revoke only
   // the entitlement created by this purchase, record the reversed amount separately,
   // and never silently reactivate it if a later webhook repeats the original capture.
-  if (state.captureStatus === "REVERSED" && p.status !== "refunded") {
+  if (isReversedState(state) && p.status !== "refunded") {
     const exactReversal = state.currency === p.currency && state.captureCents === p.amount_cents;
     const reversedCents = exactReversal ? p.amount_cents : 0;
     const reversalNote = exactReversal ? "payment_reversed" : "payment_reversed_amount_mismatch";
