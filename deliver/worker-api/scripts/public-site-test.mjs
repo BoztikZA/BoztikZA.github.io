@@ -719,20 +719,12 @@ test("Learning Hub presents Premium and Free courses as separate, accurately lab
   assert.match(page, /Free Online Courses &amp; Premium Skills Training \| Boztik Learning/);
   assert.match(generator, /PREMIUM_COURSES\.map\(premiumCard\)/);
   assert.match(generator, /PREMIUM_PRICE_CENTS/);
-  assert.match(generator, /PREMIUM_LAUNCH_BUNDLE_PRICE_CENTS/);
-  assert.match(premium, /LIMITED THREE-COURSE BUNDLE/);
-  assert.match(premium, /\$12 USD/);
-  assert.match(premium, /Save \$3 USD/);
-  assert.match(premium, /future Premium courses are not included/);
-  assert.match(premium, /No bundle checkout is available before then/);
-  const catalogue = read("deliver/worker-api/src/learning/premium/catalogue.ts");
-  assert.match(catalogue, /PREMIUM_LAUNCH_BUNDLE_PRICE_CENTS = 1200/);
-  const bundleSlugs = catalogue.match(/PREMIUM_LAUNCH_BUNDLE_COURSE_SLUGS = \[([\s\S]*?)\] as const/)?.[1] || "";
-  assert.deepEqual([...bundleSlugs.matchAll(/"([^"]+)"/g)].map((match) => match[1]), [
-    "advanced-cybersecurity-ethical-hacking",
-    "professional-digital-marketing-seo-social-media",
-    "practical-ai-business-automation"
-  ], "the launch bundle must contain exactly the three named launch courses");
+  assert.doesNotMatch(generator, /PREMIUM_LAUNCH_BUNDLE_PRICE_CENTS|launchBundleCourses|premiumBundlePanel/,
+    "the public Learning page generator must not advertise an unapproved bundle");
+  assert.doesNotMatch(premium, /LIMITED THREE-COURSE BUNDLE|\$12 USD|Save \$3 USD|launch bundle/i,
+    "the public Premium catalogue must not advertise an unapproved bundle");
+  assert.match(premium, /Each course is planned at \$5 USD as a one-time payment/);
+  assert.match(premium, /Planned · coming soon/);
 });
 
 test("homepage gives Premium courses a substantive showcase without mislabelling the nine Free courses", () => {
@@ -749,13 +741,12 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   assert.match(premium, /authorised approach to security assessment in controlled labs/i);
   assert.match(premium, /keyword map, content calendar/);
   assert.match(premium, /human-review checkpoints/);
-  assert.equal((premium.match(/\$5 USD/g) || []).length, 4, "the showcase should state the planned course price and lifetime access policy");
-  assert.match(premium, /\$12 USD/);
-  assert.match(premium, /Save \$3 USD/);
-  assert.match(premium, /these three courses only/);
-  assert.match(premium, /No bundle checkout is available yet/);
+  assert.ok((premium.match(/\$5 USD/g) || []).length >= 4, "the showcase should state the course price and lifetime access policy");
+  assert.doesNotMatch(premium, /\$12 USD|Save \$3 USD|launch bundle/i, "no unapproved three-course bundle should be advertised");
+  assert.match(premium, /Launch pending · \$5 USD/);
+  assert.match(premium, /View course preview/);
   assert.match(premium, /Enrolment opens only after the lessons/);
-  assert.match(premium, /href="\/learning\/#premium-courses"/);
+  assert.match(premium, /href="\/learning\/premium\/course\/\?slug=advanced-cybersecurity-ethical-hacking"/);
   const free = homepage.slice(freeStart, homepage.indexOf('<section class="home-services hm-section"', freeStart));
   assert.match(free, /9 FREE, SELF-PACED COURSES/);
   assert.match(free, /no course fee/);
@@ -764,6 +755,7 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   const css = read("homepage-learning.css");
   assert.match(css, /home-premium__grid/);
   assert.match(css, /@media\(max-width:640px\)/);
+  assert.match(css, /FIRST RELEASE/);
 });
 
 console.log(`\n${passed} passed, 0 failed`);
