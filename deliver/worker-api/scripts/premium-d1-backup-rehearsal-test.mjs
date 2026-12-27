@@ -12,22 +12,34 @@ const dir = mkdtempSync(join(tmpdir(), "boztik-premium-d1-rehearsal-"));
 const backup = join(dir, "baseline.sql");
 const wrongBaseline = join(dir, "wrong-baseline.sql");
 const corruptMigrations = join(dir, "corrupt-migrations");
-const fixture = `
-PRAGMA foreign_keys = OFF;
-CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-INSERT INTO d1_migrations (id, name) VALUES (40, '0040_spotlight_cleanup_retries.sql');
-CREATE TABLE learning_learners (id TEXT PRIMARY KEY);
-INSERT INTO learning_learners (id) VALUES ('learner-fixture');
-CREATE TABLE learning_certificates (
-  id TEXT PRIMARY KEY,
-  learner_id TEXT NOT NULL,
-  issued_at INTEGER NOT NULL
-);
-INSERT INTO learning_certificates (id, learner_id, issued_at) VALUES ('cert-fixture', 'learner-fixture', 1700000000);
-CREATE TABLE deliveries (id TEXT PRIMARY KEY, status TEXT NOT NULL);
-INSERT INTO deliveries (id, status) VALUES ('delivery-fixture', 'ready');
-PRAGMA foreign_keys = ON;
-`;
+const baselineMigrations = readdirSync(migrations)
+  .filter((name) => /^\d{4}_.+\.sql$/.test(name) && name <= "0040_spotlight_cleanup_retries.sql")
+  .sort();
+assert.equal(baselineMigrations.at(-1), "0040_spotlight_cleanup_retries.sql");
+const fixture = [
+  "PRAGMA foreign_keys = OFF;",
+  ...baselineMigrations.map((name) => readFileSync(join(migrations, name), "utf8")),
+  "CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, applied_at TEXT DEFAULT CURRENT_TIMESTAMP);",
+  ...baselineMigrations.map((name) => `INSERT INTO d1_migrations (name) VALUES ('${name}');`),
+  `INSERT INTO learning_learners
+    (id, public_ref, token_hash, recovery_hash, name, created_at, last_seen_at)
+    VALUES ('learner-fixture', 'LN-FIXTURE01', '${"a".repeat(64)}', '${"b".repeat(64)}', 'Fixture Learner', 1700000000, 1700000000);`,
+  `INSERT INTO learning_enrolments (learner_id, course_slug, enrolled_at, last_activity_at)
+    VALUES ('learner-fixture', 'cybersecurity-digital-safety', 1700000000, 1700000000);`,
+  `INSERT INTO learning_attempts
+    (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at,
+     submitted_at, written_correct, written_total, written_percent, passed)
+    VALUES ('attempt-fixture', 'learner-fixture', 'cybersecurity-digital-safety', 'submitted',
+      'seed-fixture', '["q1","q2"]', '{"q1":[0,1]}', 1700000000, 1700003600,
+      1700001800, 2, 2, 100, 1);`,
+  `INSERT INTO learning_certificates
+    (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title,
+     score_percent, pass_mark, issued_at)
+    VALUES ('cert-fixture', 'BZL-FIXTURE-0001', 'learner-fixture', 'cybersecurity-digital-safety',
+      'attempt-fixture', 'Fixture Learner', 'Cybersecurity', 100, 70, 1700001800);`,
+  "INSERT INTO deliveries (id, created_at, expires_at) VALUES ('delivery-fixture', 1700000000, 1700003600);",
+  "PRAGMA foreign_keys = ON;",
+].join("\n");
 try {
   writeFileSync(backup, fixture, { mode: 0o600 });
   const beforeHash = createHash("sha256").update(readFileSync(backup)).digest("hex");
@@ -44,6 +56,8 @@ try {
   assert.match(report.baselineTableRowSnapshots.deliveries.sha256, /^[a-f0-9]{64}$/);
   assert.equal(report.baselineTableCounts.learning_certificates, 1);
   assert.equal(report.baselineTableCounts.deliveries, 1);
+  assert.equal(report.baselineTableCounts.learning_attempts, 1);
+  assert.equal(report.baselineTableCounts.learning_enrolments, 1);
   assert.deepEqual(report.existingCertificates, { before: 1, after: 1, allRemainFree: true });
   assert.equal(Object.values(report.newPremiumTableCounts).every((count) => count === 0), true);
   assert.equal(report.integrity, "ok");
@@ -51,7 +65,10 @@ try {
   assert.equal(report.originalBackupModified, false);
   assert.equal(beforeHash, afterHash, "the original backup file is never modified");
 
-  writeFileSync(wrongBaseline, fixture.replace("0040_spotlight_cleanup_retries.sql", "0039_spotlight_retention_queue_index.sql"), { mode: 0o600 });
+  writeFileSync(wrongBaseline, fixture.replace(
+    "'0040_spotlight_cleanup_retries.sql');",
+    "'0040_wrong_baseline.sql');",
+  ), { mode: 0o600 });
   assert.throws(() => rehearsePremiumMigrationsAgainstBackup(wrongBaseline, migrations), /expected 0040 pre-Premium baseline/);
 
   // Prove the rehearsal detects a silent value mutation even when row counts stay unchanged.
@@ -64,7 +81,7 @@ try {
   const firstMigration = join(corruptMigrations, "0041_learning_lesson_engagement.sql");
   writeFileSync(firstMigration, readFileSync(firstMigration, "utf8") +
     `
-UPDATE deliveries SET status = 'corrupted' WHERE id = 'delivery-fixture';
+UPDATE deliveries SET created_at = created_at + 1 WHERE id = 'delivery-fixture';
 `);
   assert.throws(
     () => rehearsePremiumMigrationsAgainstBackup(backup, corruptMigrations),
