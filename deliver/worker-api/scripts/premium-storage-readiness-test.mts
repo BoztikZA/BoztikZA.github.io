@@ -17,7 +17,7 @@ const validBucket = {
   id: PREMIUM_WORKBOOK_BUCKET,
   name: PREMIUM_WORKBOOK_BUCKET,
   public: false,
-  file_size_limit: 10 * 1024 * 1024,
+  file_size_limit: 50 * 1024 * 1024,
   allowed_mime_types: ["application/pdf"],
 };
 const response = (body: unknown, status = 200) =>
@@ -44,8 +44,8 @@ const missingBucket = await inspectPremiumStorageReadiness(env(), (async () => r
 check("missing bucket reports bucket_unavailable", missingBucket.status === "bucket_unavailable");
 const publicBucket = await inspectPremiumStorageReadiness(env(), (async () => response({ ...validBucket, public: true })) as typeof fetch);
 check("public bucket fails closed", publicBucket.status === "bucket_invalid");
-const wrongLimit = await inspectPremiumStorageReadiness(env(), (async () => response({ ...validBucket, file_size_limit: 50 * 1024 * 1024 })) as typeof fetch);
-check("incorrect size limit fails closed", wrongLimit.status === "bucket_invalid");
+const wrongLimit = await inspectPremiumStorageReadiness(env(), (async () => response({ ...validBucket, file_size_limit: 5 * 1024 * 1024 })) as typeof fetch);
+check("bucket limits below the Worker application cap fail closed", wrongLimit.status === "bucket_invalid");
 const wrongMime = await inspectPremiumStorageReadiness(env(), (async () => response({ ...validBucket, allowed_mime_types: ["application/pdf", "image/png"] })) as typeof fetch);
 check("additional MIME types fail closed", wrongMime.status === "bucket_invalid");
 const unavailable = await inspectPremiumStorageReadiness(env(), (async () => { throw new Error("network details must not escape"); }) as typeof fetch);

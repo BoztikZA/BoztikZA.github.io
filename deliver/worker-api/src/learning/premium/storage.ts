@@ -3,7 +3,7 @@
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { bytesToHex } from "../../lib/ids";
-import { assertPremiumKeyMatches, premiumKey, type PublishedRow } from "./content";
+import { assertPremiumKeyMatches, premiumKey, publishedRow, type PublishedRow } from "./content";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { PREMIUM_COURSES } from "./catalogue";
 import { nowSec } from "../core";
@@ -58,9 +58,9 @@ async function assertPrivateWorkbookBucket(
   };
   const mimeTypes = Array.isArray(config.allowed_mime_types) ? config.allowed_mime_types : [];
   if (config.id !== PREMIUM_WORKBOOK_BUCKET || config.name !== PREMIUM_WORKBOOK_BUCKET ||
-      config.public !== false || config.file_size_limit !== MAX_PERSONALIZED_WORKBOOK_BYTES ||
+      config.public !== false || typeof config.file_size_limit !== "number" || !Number.isSafeInteger(config.file_size_limit) || config.file_size_limit < MAX_PERSONALIZED_WORKBOOK_BYTES ||
       mimeTypes.length !== 1 || mimeTypes[0] !== "application/pdf") {
-    throw new HttpError(503, "premium_storage_bucket_invalid", "The Premium workbook bucket must be private, limited to 10 MiB, and restricted to PDF files. No workbook operation was completed.");
+    throw new HttpError(503, "premium_storage_bucket_invalid", "The Premium workbook bucket must be private, allow at least 10 MiB, and be restricted to PDF files. The Worker independently enforces the 10 MiB application limit.");
   }
 }
 
@@ -388,6 +388,83 @@ export async function inventorySupabaseWorkbookOrphans(
     deletionPerformed: false,
     generatedAt: nowSec(),
   };
+}
+
+/**
+ * Publish a new workbook without changing the D1 pointer until both the R2
+ * recovery copy and private Supabase copy have passed independent verification.
+ */
+export async function putPremiumWorkbookToSupabase(
+  env: Env,
+  slug: string,
+  bytes: Uint8Array,
+  actor: string,
+  fetcher: Fetcher = fetch,
+): Promise<PublishedRow> {
+  if (bytes.byteLength < 1 || bytes.byteLength > MAX_PERSONALIZED_WORKBOOK_BYTES) {
+    throw new HttpError(413, "workbook_too_large", "Premium workbooks must be between 1 byte and 10 MiB.");
+  }
+  const sha256 = await digest(bytes);
+  const key = premiumKey("workbook", slug, sha256);
+  const checksum = await crypto.subtle.digest("SHA-256", bytes);
+  const { baseUrl, serviceKey } = supabaseConfig(env);
+  await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
+
+  const backup = await env.BUCKET.put(key, bytes, {
+    httpMetadata: { contentType: "application/pdf" },
+    customMetadata: { sha256, sizeBytes: String(bytes.byteLength) },
+    sha256: checksum,
+  });
+  const backupSha = backup?.checksums?.sha256 ? bytesToHex(new Uint8Array(backup.checksums.sha256)) : "";
+  if (!backup || backup.key !== key || backup.size !== bytes.byteLength ||
+      backup.customMetadata?.sha256 !== sha256 || backup.customMetadata?.sizeBytes !== String(bytes.byteLength) ||
+      backupSha !== sha256) {
+    throw new HttpError(503, "workbook_backup_unverified", "The R2 recovery copy could not be verified. The previous workbook publication remains active.");
+  }
+
+  let uploaded: Response;
+  try {
+    uploaded = await fetcher(objectUrl(baseUrl, key), {
+      method: "POST",
+      headers: {
+        ...authHeaders(serviceKey),
+        "Content-Type": "application/pdf",
+        "Cache-Control": "no-store",
+        "x-upsert": "false",
+      },
+      body: bytes,
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch {
+    throw new HttpError(503, "workbook_migration_upload_failed", "The private Supabase workbook copy could not be uploaded. The previous publication remains active.");
+  }
+  if (!uploaded.ok && uploaded.status !== 409) {
+    throw new HttpError(503, "workbook_migration_upload_failed", "The private Supabase workbook copy could not be uploaded. The previous publication remains active.");
+  }
+
+  const prior = await publishedRow(env, slug, "workbook");
+  const expectedVersion = prior?.version ?? 0;
+  const version = expectedVersion + 1;
+  const now = nowSec();
+  const staged: PublishedRow = {
+    course_slug: slug, kind: "workbook", r2_key: key, sha256,
+    size_bytes: bytes.byteLength, version, published_at: now, storage_provider: "supabase",
+  };
+  // A separate authenticated GET verifies the destination before D1 changes.
+  await readSupabaseMaster(env, staged, fetcher);
+
+  const result = await env.DB.prepare(
+    `INSERT INTO learning_premium_content (course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by, storage_provider)
+     VALUES (?, 'workbook', ?, ?, ?, ?, ?, ?, 'supabase')
+     ON CONFLICT (course_slug, kind) DO UPDATE SET r2_key = excluded.r2_key, sha256 = excluded.sha256,
+       size_bytes = excluded.size_bytes, version = excluded.version, published_at = excluded.published_at,
+       published_by = excluded.published_by, storage_provider = 'supabase'
+     WHERE learning_premium_content.version = ?`,
+  ).bind(slug, key, sha256, bytes.byteLength, version, now, actor, expectedVersion).run();
+  if ((result.meta?.changes ?? 0) !== 1) {
+    throw new HttpError(409, "workbook_publish_conflict", "Another administrator published this workbook at the same time. Refresh the content list and retry.");
+  }
+  return { ...staged };
 }
 
 /**

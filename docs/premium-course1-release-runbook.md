@@ -5,7 +5,7 @@
 **Release style:** staged, fail-closed, private-content-first  
 **Status at last review:** NOT READY FOR PUBLIC SALE
 
-This runbook is the release source of truth for Course 1. It is not permission to perform production operations. Production D1 migrations, Worker deployment, private R2 publication, payment configuration, feature activation and live charges each require a separate explicit release approval after their gates are evidenced.
+This runbook is the release source of truth for Course 1. It is not permission to perform production operations. Production D1 migrations, Worker deployment, private Supabase/R2 asset publication, payment configuration, feature activation and live charges each require a separate explicit release approval after their gates are evidenced.
 
 ## 1. Current known position
 
@@ -68,13 +68,15 @@ A gate is complete only when its evidence is recorded against the exact content/
 
 ### D. Private workbook and storage
 
-- [ ] Confirm the storage split explicitly. Course/exam JSON currently publish to R2; only workbook PDFs can be migrated to Supabase by the current Worker implementation.
-- [ ] If using Supabase for the workbook, resolve the current readiness blockers: configure the Worker-side Supabase URL/service-role secret, change the existing private `premium-workbooks` bucket limit from 50 MiB to the Worker-required 10 MiB, then verify the Worker reports the bucket as ready. Never expose the service-role secret to the browser or repository.
-- [ ] If the requirement remains that course JSON, exam JSON and workbook PDFs all live in Supabase, do not proceed with the current R2-only course/exam publisher; first implement and review the missing provider support in a separate PR.
+- [ ] The Worker now supports private Supabase Storage for all three Premium deliverables: course JSON and exam JSON in `premium-course-content`; workbook PDFs in `premium-workbooks`. D1 records the provider per published asset. Existing R2-backed records remain readable for compatibility and recovery.
+- [ ] Create/verify `premium-course-content` as a private bucket, exactly 3 MiB maximum, with only `application/json` allowed. The Worker exposes a read-only `GET /api/admin/learning/premium/content-storage-readiness` preflight; it must report `ready`.
+- [ ] Verify `premium-workbooks` is private, allows at least 10 MiB, and permits only `application/pdf`. The Worker enforces a stricter 10 MiB application limit regardless of a larger bucket-level ceiling; the current 50 MiB bucket limit is therefore acceptable.
+- [ ] Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as Worker secrets only. Never expose the service-role secret to the browser, commit it to the repository, or paste it into chat.
+- [ ] New course/exam publication uploads to the private JSON bucket and performs an authenticated read-back size/SHA-256 verification before D1 points at the new immutable object. Workbook publication similarly verifies the private PDF copy before switching the D1 provider pointer. The retained R2 copy is not automatically deleted.
 - [ ] Confirm the R2 bucket remains private: no public bucket, public custom domain, or direct browser credentials.
-- [ ] Current read-only Supabase inspection found the Boztik Deliver project is `ACTIVE_HEALTHY` and a `premium-workbooks` bucket exists, but it is private with PDF-only MIME restriction and a 50 MiB size limit. The Worker requires exactly 10 MiB for this bucket, so the current bucket configuration does not pass its readiness check.
+- [ ] Previous read-only inspection found the Boztik Deliver project is `ACTIVE_HEALTHY`, `premium-workbooks` exists as a private PDF-only bucket with a 50 MiB limit, and it had no Premium objects. The new `premium-course-content` bucket and Worker secrets still require separate configuration and readiness verification.
 - [ ] The `premium-workbooks` bucket currently has no objects. The existing `deliveries` bucket has 145 objects; those are not Premium course assets.
-- [ ] The live Worker settings did not list `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, or `LEARNING_PREMIUM_ENABLED` bindings. Secret values were not read. The Premium workbook Supabase adapter and the Premium feature switch therefore still need deliberate configuration and verification.
+- [ ] The live Worker settings did not list `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, or `LEARNING_PREMIUM_ENABLED` bindings. Secret values were not read. The Premium Supabase Storage adapters and the Premium feature switch therefore still need deliberate configuration and verification.
 - [ ] Current R2 inventory returned 88 objects, all under the existing `deliveries/` and `spotlight/` prefixes; none under `learning-premium/`. No Premium course, exam or workbook objects are published there yet.
 - [ ] Verify the exact expected object keys, file sizes, SHA-256 hashes, MIME types and version metadata before upload.
 - [ ] Verify publication metadata points to the exact approved course/exam/workbook digests.
@@ -115,6 +117,7 @@ npm run test:learning-premium-exam
 npm run test:learning-premium-exam-ui
 npm run test:premium-workbook
 npm run test:premium-storage-readiness
+npm run test:premium-content-storage
 npm run test:premium-database-readiness
 npx wrangler deploy --dry-run
 ```
@@ -201,7 +204,7 @@ Record these values in the release issue/PR or an access-controlled operations r
 | Reviewed remote pending-list digest | Pending |
 | D1 migration result | Not performed |
 | Worker deployment/version | Not performed |
-| R2 publication manifest | Not performed |
+| Private asset publication manifest (Supabase primary / R2 recovery) | Not performed |
 | PayPal sandbox result | Pending |
 | Live payment approval | Not granted |
 | Course activation approval | Not granted |

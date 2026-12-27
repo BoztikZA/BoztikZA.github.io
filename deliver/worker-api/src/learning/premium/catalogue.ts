@@ -1,6 +1,6 @@
 // Boztik Learning Premium: server-side catalogue. Prices and slugs live HERE, never in the browser.
 // Only public marketing metadata is kept in this file (the repository is public). Lesson bodies, exam banks and
-// workbooks are private and live in R2 (see content.ts).
+// workbooks live in private Supabase Storage; verified R2 copies are retained for recovery.
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { paypalConfig, type PaypalConfig } from "../paypal";

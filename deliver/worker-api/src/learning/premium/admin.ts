@@ -10,9 +10,10 @@ import { PREMIUM_COURSES, PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCours
 import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES } from "./content-schema";
-import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
+import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, restorePublishedContentToR2, type ContentKind } from "./content";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
-import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, restorePublishedWorkbookToR2 } from "./storage";
+import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, putPremiumWorkbookToSupabase, restorePublishedWorkbookToR2 } from "./storage";
+import { inspectPremiumContentStorageReadiness } from "./supabase-content-storage";
 import { inspectPremiumDatabaseReadiness } from "./database-readiness";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
@@ -180,7 +181,7 @@ async function publishContent(env: Env, actor: string, slugInput: string, kind: 
       throw new HttpError(422, "invalid_pdf", "The workbook must be a readable PDF with at least one page.");
     }
     if (pageCount < 1) throw new HttpError(422, "invalid_pdf", "The workbook must be a readable PDF with at least one page.");
-    const row = await putPremiumObject(env, course.slug, "workbook", bytes, "application/pdf", actor);
+    const row = await putPremiumWorkbookToSupabase(env, course.slug, bytes, actor);
     await audit(env, actor, "premium_workbook_published", course.slug, { version: row.version, sha256: row.sha256, bytes: row.size_bytes });
     return row;
   }
@@ -196,7 +197,7 @@ async function publishContent(env: Env, actor: string, slugInput: string, kind: 
     const errors = validateExamBank(parsed, courseModuleIds(courseDoc));
     if (errors.length) throw new HttpError(422, "content_invalid", "The exam bank failed validation.", { errors: errors.slice(0, 40) });
   }
-  const row = await putPremiumObject(env, course.slug, kind as ContentKind, bytes, "application/json", actor);
+  const row = await putPremiumObject(env, course.slug, kind as ContentKind, bytes, "application/json", actor, "supabase");
   await audit(env, actor, `premium_${kind}_published`, course.slug, { version: row.version, sha256: row.sha256, bytes: row.size_bytes });
   return row;
 }
@@ -225,6 +226,7 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
   }
 
   if (a === "storage-readiness" && !b && method === "GET") return json({ ok: true, readiness: await inspectPremiumStorageReadiness(env) });
+  if (a === "content-storage-readiness" && !b && method === "GET") return json({ ok: true, readiness: await inspectPremiumContentStorageReadiness(env) });
   if (a === "database-readiness" && !b && method === "GET") {
     const readiness = await inspectPremiumDatabaseReadiness(env);
     return json({ ok: true, readiness });
@@ -314,26 +316,32 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
     const body = await readJson(request, 2048);
     const reason = reasonOf(body);
     const course = getPremiumCourse(b);
-    const row = await publishedRow(env, course.slug, "workbook");
-    if (!row) throw new HttpError(404, "workbook_not_published", "There is no published workbook to restore.");
-    let result: Awaited<ReturnType<typeof restorePublishedWorkbookToR2>>;
+    const kind = body.kind === undefined ? "workbook" : body.kind;
+    if (kind !== "workbook" && kind !== "course" && kind !== "exam") {
+      throw new HttpError(400, "content_kind_invalid", "Choose workbook, course or exam content to restore.");
+    }
+    const row = await publishedRow(env, course.slug, kind);
+    if (!row) throw new HttpError(404, "content_not_published", "There is no published content of that type to restore.");
+    let result: { provider: "r2"; alreadyOnR2: boolean; bytes: number; sha256: string };
     try {
-      result = await restorePublishedWorkbookToR2(env, row);
+      result = kind === "workbook"
+        ? await restorePublishedWorkbookToR2(env, row)
+        : await restorePublishedContentToR2(env, row);
     } catch (cause) {
       try {
-        await audit(env, actor, "premium_workbook_rollback_failed", course.slug, {
+        await audit(env, actor, `premium_${kind}_rollback_failed`, course.slug, {
           version: row.version, provider: row.storage_provider ?? "r2",
           errorCode: cause instanceof HttpError ? cause.code : "unexpected_error", reason,
         });
       } catch { /* Preserve the original storage failure if the audit store is also unavailable. */ }
       throw cause;
     }
-    await audit(env, actor, "premium_workbook_restored_r2", course.slug, {
+    await audit(env, actor, `premium_${kind}_restored_r2`, course.slug, {
       provider: result.provider, bytes: result.bytes, sha256: result.sha256,
       alreadyOnR2: result.alreadyOnR2, reason,
     });
     return json({ ok: true, rollback: {
-      courseSlug: course.slug, provider: result.provider, alreadyOnR2: result.alreadyOnR2,
+      courseSlug: course.slug, kind, provider: result.provider, alreadyOnR2: result.alreadyOnR2,
       bytes: result.bytes, sha256: result.sha256, supabaseCopyRetained: true,
     } });
   }
