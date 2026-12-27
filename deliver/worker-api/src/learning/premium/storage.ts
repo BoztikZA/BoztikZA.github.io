@@ -7,6 +7,7 @@ import { assertPremiumKeyMatches, premiumKey, publishedRow, type PublishedRow } 
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { PREMIUM_COURSES } from "./catalogue";
 import { nowSec } from "../core";
+import { BoundedStreamError, readBoundedStream } from "./bounded-stream";
 
 export const PREMIUM_WORKBOOK_BUCKET = "premium-workbooks";
 type Fetcher = typeof fetch;
@@ -128,7 +129,13 @@ async function readR2Master(env: Env, row: PublishedRow): Promise<Uint8Array> {
       obj.customMetadata?.sha256 !== row.sha256 || storedSha256 !== row.sha256) {
     throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please reload in a moment.");
   }
-  const bytes = new Uint8Array(await obj.arrayBuffer());
+  let bytes: Uint8Array;
+  try {
+    bytes = await readBoundedStream(obj.body, MAX_PERSONALIZED_WORKBOOK_BYTES, row.size_bytes);
+  } catch (cause) {
+    const detail = cause instanceof BoundedStreamError ? cause.reason : "read_failed";
+    throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please reload in a moment.", { detail });
+  }
   if (bytes.byteLength !== row.size_bytes || await digest(bytes) !== row.sha256) {
     throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please reload in a moment.");
   }

@@ -15,6 +15,7 @@ import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, putPremiumWorkbookToSupabase, restorePublishedWorkbookToR2 } from "./storage";
 import { inspectPremiumContentStorageReadiness } from "./supabase-content-storage";
 import { inspectPremiumDatabaseReadiness } from "./database-readiness";
+import { BoundedStreamError, readBoundedStream } from "./bounded-stream";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
 export function premiumActor(admin: string): string {
@@ -163,9 +164,24 @@ async function publishContent(env: Env, actor: string, slugInput: string, kind: 
   if (kind !== "course" && kind !== "exam" && kind !== "workbook") throw new HttpError(404, "unknown_content_kind", "Unknown content type.");
   const maxBytes = kind === "course" ? MAX_COURSE_JSON_BYTES : kind === "exam" ? MAX_EXAM_JSON_BYTES : MAX_PERSONALIZED_WORKBOOK_BYTES;
   requireJson_(request, kind);
-  const len = Number(request.headers.get("Content-Length") || 0);
-  if (len > maxBytes) throw new HttpError(413, "too_large", "File too large.");
-  const bytes = new Uint8Array(await request.arrayBuffer());
+  const rawLength = request.headers.get("Content-Length");
+  let expectedLength: number | undefined;
+  if (rawLength !== null) {
+    if (!/^\d+$/.test(rawLength)) throw new HttpError(400, "invalid_content_length", "The upload size header is invalid.");
+    expectedLength = Number(rawLength);
+    if (!Number.isSafeInteger(expectedLength) || expectedLength > maxBytes) {
+      throw new HttpError(413, "too_large", "File too large.");
+    }
+  }
+  let bytes: Uint8Array;
+  try {
+    bytes = await readBoundedStream(request.body, maxBytes, expectedLength);
+  } catch (cause) {
+    if (cause instanceof BoundedStreamError && cause.reason === "too_large") {
+      throw new HttpError(413, "too_large", "File too large.");
+    }
+    throw new HttpError(400, "upload_body_invalid", "The upload body could not be read completely.");
+  }
   if (bytes.byteLength === 0 || bytes.byteLength > maxBytes) throw new HttpError(413, "too_large", "File too large or empty.");
 
   if (kind === "workbook") {

@@ -10,7 +10,7 @@ import {
 } from "../src/learning/premium/supabase-content-storage.ts";
 import type { Env } from "../src/types.ts";
 import { loadExam, putPremiumObject, restorePublishedContentToR2 } from "../src/learning/premium/content.ts";
-import { putPremiumWorkbookToSupabase } from "../src/learning/premium/storage.ts";
+import { getPublishedWorkbookBytes, putPremiumWorkbookToSupabase } from "../src/learning/premium/storage.ts";
 
 const key = "learning-premium/content/advanced-cybersecurity-ethical-hacking/course-" + "a".repeat(64) + ".json";
 const bytes = new TextEncoder().encode(JSON.stringify({ title: "Private course fixture" }));
@@ -151,6 +151,7 @@ await test("publication records Supabase as provider and learner-side content re
     },
   };
   const r2Objects = new Map<string, Uint8Array>();
+  let r2BodyOverride: Uint8Array | null = null;
   const r2 = {
     async put(objectKey: string, value: Uint8Array, options: any) {
       r2Objects.set(objectKey, value.slice());
@@ -158,7 +159,7 @@ await test("publication records Supabase as provider and learner-side content re
     },
     async get(objectKey: string) {
       const value = r2Objects.get(objectKey);
-      return value ? { arrayBuffer: async () => value.slice().buffer } : null;
+      return value ? { size: value.byteLength, body: new Response(r2BodyOverride ?? value).body, arrayBuffer: async () => value.slice().buffer } : null;
     },
   };
   const testEnv = { ...env(), DB: db as any, BUCKET: r2 as any };
@@ -178,6 +179,13 @@ await test("publication records Supabase as provider and learner-side content re
     assert.equal(rollback.alreadyOnR2, false);
     assert.equal(published.storage_provider, "r2", "the provider pointer switches only after the retained R2 bytes pass SHA-256 verification");
     assert.deepEqual(await loadExam(testEnv, "advanced-cybersecurity-ethical-hacking"), exam, "the content remains readable after rollback");
+    r2BodyOverride = new Uint8Array(r2Objects.get(row.r2_key)!.byteLength + 1);
+    await assert.rejects(
+      () => loadExam(testEnv, "advanced-cybersecurity-ethical-hacking"),
+      (error: any) => error?.code === "content_updating",
+      "legacy R2 content reads reject a body larger than the published size even when object metadata claims the expected size",
+    );
+    r2BodyOverride = null;
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -247,6 +255,34 @@ await test("workbook publication keeps the old D1 pointer until both private Sup
     (error: any) => error?.code === "workbook_storage_unavailable",
   );
   assert.equal(publishedWorkbook, null, "failed Supabase read-back never advances the D1 publication pointer");
+});
+
+await test("legacy R2 workbook reads are bounded by published size", async () => {
+  const pdf = new TextEncoder().encode("%PDF-1.7\\nR2 fixture");
+  const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", pdf))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const row = {
+    course_slug: "advanced-cybersecurity-ethical-hacking",
+    kind: "workbook" as const,
+    r2_key: "learning-premium/workbooks/advanced-cybersecurity-ethical-hacking-" + sha + ".pdf",
+    sha256: sha, size_bytes: pdf.byteLength, version: 1, published_at: 1, storage_provider: "r2" as const,
+  };
+  const r2Env = {
+    ...env(),
+    BUCKET: {
+      async get() {
+        return {
+          size: pdf.byteLength,
+          body: new Response(new Uint8Array(pdf.byteLength + 1)).body,
+          customMetadata: { sizeBytes: String(pdf.byteLength), sha256: sha },
+          checksums: { sha256: await crypto.subtle.digest("SHA-256", pdf) },
+        };
+      },
+    },
+  } as unknown as Env;
+  await assert.rejects(
+    () => getPublishedWorkbookBytes(r2Env, row),
+    (error: any) => error?.code === "workbook_updating",
+  );
 });
 
 console.log(`\\n${passed} Premium private content storage tests passed`);
