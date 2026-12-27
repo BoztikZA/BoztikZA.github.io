@@ -3,6 +3,8 @@ export interface Env {
   BUCKET: R2Bucket;
 
   // Vars (wrangler.toml [vars])
+  /** Exact Git commit deployed by the gated production workflow. */
+  WORKER_BUILD_SHA?: string;
   PUBLIC_ORIGIN: string;
   ALLOWED_ORIGINS: string;
   STORAGE_LIMIT_BYTES: string;

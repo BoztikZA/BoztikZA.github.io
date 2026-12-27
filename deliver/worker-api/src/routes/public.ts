@@ -6,6 +6,7 @@ import { HttpError } from "../types";
 import { optionalSession } from "../lib/auth";
 import { getDelivery, getDeliveryFile, getDeliveryFiles, iso, nowSec, parseJson, recordDownload, recordPageView, recordShare, recordToolkitInstallClick, TOOLKIT_BROWSERS, TOOLKIT_STORES, TOOLKIT_PLACEMENTS, TOOLKIT_SOURCES, recordTrafficSourceVisit, recordView } from "../lib/db";
 import { timingSafeEqual } from "../lib/ids";
+import { workerBuildSha } from "../lib/build-info";
 import { validateTrafficSourceVisit } from "../lib/traffic-sources";
 import { signFileAccess, verifyFileAccess } from "../lib/sign";
 import {
@@ -23,7 +24,7 @@ export function handlePublic(request: Request, path: string, env: Env, ctx: Exec
     const seg = segments(path);
     switch (seg[0]) {
       case "health":
-        return json({ status: "ok", service: "boztik-deliver-api", time: new Date().toISOString() });
+        return json({ status: "ok", service: "boztik-deliver-api", buildSha: workerBuildSha(env), time: new Date().toISOString() });
       case "delivery":
         return routeDelivery(request, seg, env, ctx);
       case "blob":

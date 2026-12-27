@@ -42,6 +42,10 @@ jobs:
         with:
           ref: main
 
+      - name: Capture exact checked-out Worker revision
+        shell: bash
+        run: echo "WORKER_BUILD_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -81,16 +85,31 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Validate production Worker bundle (dry run)
-        run: npx wrangler deploy --dry-run
+        run: npx wrangler deploy --dry-run --var "WORKER_BUILD_SHA:${WORKER_BUILD_SHA}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deploy Worker to production
-        run: npx wrangler deploy
+        run: npx wrangler deploy --var "WORKER_BUILD_SHA:${WORKER_BUILD_SHA}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Verify deployed Worker revision
+        shell: bash
+        env:
+          EXPECTED_WORKER_BUILD_SHA: ${{ env.WORKER_BUILD_SHA }}
+        run: |
+          node --input-type=module <<'NODE'
+          const response = await fetch("https://deliver-api.boztik.com/api/health", { headers: { accept: "application/json" } });
+          if (!response.ok) throw new Error("Worker health returned HTTP " + response.status);
+          const health = await response.json();
+          if (health.status !== "ok" || health.buildSha !== process.env.EXPECTED_WORKER_BUILD_SHA) {
+            throw new Error("Deployed Worker revision mismatch: expected " + process.env.EXPECTED_WORKER_BUILD_SHA + ", received " + (health.buildSha || "missing"));
+          }
+          console.log("Production Worker reports the exact checked-out commit:", health.buildSha);
+          NODE
 
       - name: Verify public Premium API contract
         working-directory: .
