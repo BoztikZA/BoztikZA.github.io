@@ -1,0 +1,340 @@
+// Boztik Learning Premium: final exam start, grading, explanations, one-time submission and revocation.
+// Real handlers, real migrations on SQLite, in-memory R2. No network, no PayPal.
+//   npm run test:learning-premium-exam
+import assert from "node:assert/strict";
+import worker from "../src/index.ts";
+import { sessionTokenHash } from "../src/lib/auth.ts";
+import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
+import { putPremiumObject } from "../src/learning/premium/content.ts";
+import { isAnswerCorrect, pickQuestionIds, validateAnswers } from "../src/learning/premium/exam.ts";
+import { SqliteD1 } from "./lib/sqlite-d1.mts";
+
+const ORIGIN = "https://www.boztik.com", SALT = "premium-exam-salt", ADMIN = "admin-token";
+const COURSE = PREMIUM_COURSES[0]!.slug;
+const now = Math.floor(Date.now() / 1000);
+const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
+
+class FakeR2 {
+  objects = new Map<string, { bytes: Uint8Array }>();
+  async put(key: string, value: Uint8Array) { this.objects.set(key, { bytes: value }); }
+  async get(key: string) { const o = this.objects.get(key); if (!o) return null; return { size: o.bytes.byteLength, body: new Response(o.bytes).body, text: async () => new TextDecoder().decode(o.bytes), arrayBuffer: async () => o.bytes.slice().buffer }; }
+  async delete(key: string) { this.objects.delete(key); }
+  async head(key: string) { const o = this.objects.get(key); return o ? { size: o.bytes.byteLength } : null; }
+  async list(opts: { prefix?: string }) { return { objects: [...this.objects.entries()].filter(([k]) => !opts.prefix || k.startsWith(opts.prefix)).map(([key, o]) => ({ key, size: o.bytes.byteLength, uploaded: new Date() })), truncated: false }; }
+}
+
+// Fixture exam: two modules, four questions per module, a mix of kinds. Correct answers are known to the test.
+const QUESTIONS = [
+  { id: "q1", module: "m01", kind: "single", prompt: "Pick B.", options: ["A", "B", "C"], correct: [1], explain: "B is correct because the fixture says so. A and C are wrong by design." },
+  { id: "q2", module: "m01", kind: "truefalse", prompt: "Is this true?", options: ["True", "False"], correct: [0], explain: "True is correct in this fixture. False is the plausible mistake to avoid." },
+  { id: "q3", module: "m01", kind: "scenario", prompt: "A scenario with one answer.", options: ["Wrong", "Right", "Also wrong", "Still wrong"], correct: [1], explain: "Right is the only answer that matches the scenario in this fixture. The others are plausible errors." },
+  { id: "q4", module: "m01", kind: "multi", prompt: "Pick the two correct.", options: ["Yes one", "No", "Yes two", "No again"], correct: [0, 2], explain: "Both correct options are needed, and a partial selection is still wrong for a multi-answer question." },
+  { id: "q5", module: "m02", kind: "single", prompt: "Module two, pick C.", options: ["A", "B", "C"], correct: [2], explain: "C is the answer for module two in this fixture. The others are wrong." },
+  { id: "q6", module: "m02", kind: "truefalse", prompt: "Module two false statement?", options: ["True", "False"], correct: [1], explain: "False is correct for this statement. True would be the common mistake." },
+  { id: "q7", module: "m02", kind: "scenario", prompt: "Module two scenario.", options: ["First", "Second", "Third"], correct: [0], explain: "First is correct for this scenario. Second and third are plausible mistakes." },
+  { id: "q8", module: "m02", kind: "single", prompt: "Module two last question.", options: ["A", "B"], correct: [1], explain: "B is correct for the last question. A is the plausible mistake." },
+];
+const exam = (questionsPerAttempt = 4) => ({ passMark: 70, questionsPerAttempt, questions: QUESTIONS });
+
+let bucket = new FakeR2();
+let env: any;
+let adminHash = "";
+async function freshEnv() {
+  bucket = new FakeR2();
+  const db = new SqliteD1();
+  db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(adminHash, "admin@example.test", now, now + 3600);
+  env = { DB: db as any, BUCKET: bucket as any, AUTH_TOKEN_SALT: SALT, ALLOWED_ORIGINS: ORIGIN, PUBLIC_ORIGIN: ORIGIN, RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", LEARNING_PREMIUM_ENABLED: "1", PAYPAL_CLIENT_ID: "c", PAYPAL_CLIENT_SECRET: "s", PAYPAL_WEBHOOK_ID: "w", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x", STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0", MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "" };
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(exam())), "application/json", "admin:test");
+  return env;
+}
+
+async function call(method: string, path: string, o: { token?: string | null; body?: unknown } = {}) {
+  const headers: Record<string, string> = { Origin: ORIGIN };
+  if (o.token) headers.Authorization = `Bearer ${o.token}`;
+  let body: BodyInit | undefined;
+  if (o.body !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(o.body); }
+  const res = await worker.fetch(new Request(`https://deliver-api.boztik.com${path}`, { method, headers, body }), env, ctx);
+  return { status: res.status, data: (res.headers.get("Content-Type") || "").includes("json") ? await res.json() as any : null };
+}
+const admin = (method: string, path: string, body?: unknown) => call(method, `/api/admin/learning/${path}`, { token: ADMIN, body });
+async function signup(name: string) {
+  const r = await call("POST", "/api/learning/premium/signup", { body: { name } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  return { token: r.data.token as string, ref: r.data.ref as string, id: env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)?.id as string };
+}
+const grant = async (ref: string) => { const r = await admin("POST", "premium/entitlements/grant", { learnerRef: ref, courseSlug: COURSE, reason: "Exam test grant" }); assert.equal(r.status, 200, JSON.stringify(r.data)); };
+const startExam = (token: string) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token });
+const submit = (token: string, attemptId: string, answers: unknown) => call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, { token, body: { answers } });
+const correctAnswers = () => Object.fromEntries(QUESTIONS.map((q) => [q.id, q.correct]));
+
+let passed = 0;
+async function test(name: string, fn: () => Promise<void>) {
+  await freshEnv();
+  adminHash = adminHash || "";
+  try { await fn(); passed++; console.log(`ok   ${name}`); }
+  catch (e) { console.log(`FAIL ${name}\n     ${(e as Error).message.split("\n").slice(0, 6).join("\n     ")}`); process.exitCode = 1; }
+}
+
+adminHash = await sessionTokenHash(ADMIN, SALT);
+
+await test("entitlement gate: no access means no exam, and the start is refused with 402", async () => {
+  const l = await signup("No Access");
+  const r = await startExam(l.token);
+  assert.equal(r.status, 402);
+});
+
+await test("start returns a sample with no answers or explanations, balanced across modules", async () => {
+  const l = await signup("Starter");
+  await grant(l.ref);
+  const r = await startExam(l.token);
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const text = JSON.stringify(r.data);
+  assert.ok(!text.includes('"correct"'), "correct answers must not be sent before submission");
+  assert.ok(!text.includes('"explain"'), "explanations must not be sent before submission");
+  assert.equal(r.data.questions.length, 4);
+  const mods = new Set(r.data.questions.map((q: any) => q.module));
+  assert.equal(mods.size, 2, "both modules should be represented");
+  assert.equal(r.data.passMark, 70);
+});
+
+await test("a perfect attempt scores 100, passes, and returns explanations only after submission", async () => {
+  const l = await signup("Perfect");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  const answers = Object.fromEntries(started.data.questions.map((q: any) => [q.id, correctAnswers()[q.id]]));
+  const r = await submit(l.token, started.data.attemptId, answers);
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.scorePercent, 100);
+  assert.equal(r.data.passed, true);
+  assert.equal(r.data.correctCount, 4);
+  assert.ok(r.data.results.every((x: any) => x.correct && typeof x.explain === "string" && x.explain.length > 20));
+});
+
+await test("scoring: 3 of 4 passes at 70, 2 of 4 fails, and a partial multi-answer is wrong", async () => {
+  const l = await signup("Scorer");
+  await grant(l.ref);
+  const s1 = await startExam(l.token);
+  const ids = s1.data.questions.map((q: any) => q.id) as string[];
+  const correct = correctAnswers();
+  const wrongFor = (id: string) => (id === "q1" ? [0] : correct[id]!.length > 1 ? [0] : [(correct[id]![0]! + 1) % QUESTIONS.find((q) => q.id === id)!.options.length]);
+  const threeRight = Object.fromEntries(ids.map((id, i) => [id, i === 0 ? wrongFor(id) : correct[id]]));
+  const r1 = await submit(l.token, s1.data.attemptId, threeRight);
+  assert.equal(r1.data.scorePercent, 75);
+  assert.equal(r1.data.passed, true);
+
+  const l2 = await signup("Failer");
+  await grant(l2.ref);
+  const s2 = await startExam(l2.token);
+  const twoRight = Object.fromEntries(s2.data.questions.map((q: any, i: number) => [q.id, i < 2 ? correct[q.id] : wrongFor(q.id)]));
+  const r2 = await submit(l2.token, s2.data.attemptId, twoRight);
+  assert.equal(r2.data.scorePercent, 50);
+  assert.equal(r2.data.passed, false);
+
+  assert.equal(isAnswerCorrect(QUESTIONS[3]!, [0]), false, "partial selection of a multi-answer question is wrong");
+  assert.equal(isAnswerCorrect(QUESTIONS[3]!, [2, 0]), true, "order does not matter");
+});
+
+await test("an attempt can be marked only once; a second submission is refused", async () => {
+  const l = await signup("Once");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  const answers = Object.fromEntries(s.data.questions.map((q: any) => [q.id, correctAnswers()[q.id]]));
+  assert.equal((await submit(l.token, s.data.attemptId, answers)).status, 200);
+  const again = await submit(l.token, s.data.attemptId, answers);
+  assert.equal(again.status, 409);
+  assert.equal(again.data.code, "already_submitted");
+});
+
+await test("answers must belong to the attempt and point at real options", async () => {
+  const l = await signup("Validator");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  const id = s.data.questions[0].id;
+  const other = QUESTIONS.find((q) => !s.data.questions.some((x: any) => x.id === q.id))!;
+  assert.equal((await submit(l.token, s.data.attemptId, { [other.id]: [0] })).data.code, "unknown_question");
+  assert.equal((await submit(l.token, s.data.attemptId, { [id]: [9] })).data.code, "invalid_answer");
+  assert.equal((await submit(l.token, s.data.attemptId, "not an object")).data.code, "answers_required");
+  assert.equal((await submit(l.token, s.data.attemptId, { [id]: "1" })).data.code, "invalid_answer");
+});
+
+await test("another learner cannot submit or read someone else's attempt", async () => {
+  const owner = await signup("Owner");
+  await grant(owner.ref);
+  const s = await startExam(owner.token);
+  const intruder = await signup("Intruder");
+  await grant(intruder.ref);
+  const r = await submit(intruder.token, s.data.attemptId, {});
+  assert.equal(r.status, 404);
+});
+
+await test("if the exam is republished after a start, the old attempt is refused with a clear reason", async () => {
+  const l = await signup("Republished");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify({ ...exam(), passMark: 80 })), "application/json", "admin:test");
+  const r = await submit(l.token, s.data.attemptId, {});
+  assert.equal(r.status, 409);
+  assert.equal(r.data.code, "exam_updated");
+});
+
+await test("revoked access stops a learner from starting or submitting", async () => {
+  const l = await signup("Revoked");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  const rv = await admin("POST", "premium/entitlements/revoke", { learnerRef: l.ref, courseSlug: COURSE, reason: "Exam revocation test" });
+  assert.equal(rv.status, 200, JSON.stringify(rv.data));
+  assert.equal((await startExam(l.token)).status, 402);
+  assert.equal((await submit(l.token, s.data.attemptId, {})).status, 402);
+});
+
+await test("deleting the account removes exam attempts", async () => {
+  const l = await signup("Leaver");
+  await grant(l.ref);
+  await startExam(l.token);
+  const before = env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_exam_attempts WHERE learner_id = ?").get(l.id).n;
+  assert.equal(before, 1);
+  const del = await call("DELETE", "/api/learning/me", { token: l.token, body: { confirm: true } });
+  assert.equal(del.status, 200, JSON.stringify(del.data));
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_exam_attempts WHERE learner_id = ?").get(l.id).n, 0);
+});
+
+const saveDraft = (token: string, attemptId: string, answers: unknown) => call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers } });
+const getAttempt = (token: string, attemptId: string) => call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}`, { token });
+const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(expiresAt, attemptId);
+const pickedAnswers = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, correctAnswers()[id] ?? []]));
+
+await test("draft answers are saved, a reload resumes the same attempt, and open attempts never show answers", async () => {
+  const l = await signup("Drafter");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  assert.equal(s.status, 201);
+  const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
+  const first = await saveDraft(l.token, s.data.attemptId, { [ids[0]!]: [0] });
+  assert.equal(first.status, 200, JSON.stringify(first.data));
+  assert.equal(first.data.answered, 1);
+  const open = await getAttempt(l.token, s.data.attemptId);
+  assert.equal(open.status, 200);
+  assert.equal(open.data.status, "open");
+  assert.deepEqual(open.data.savedAnswers, { [ids[0]!]: [0] });
+  const raw = JSON.stringify(open.data);
+  assert.ok(!raw.includes('"explain"') && !raw.includes('"correct"') && !raw.includes('"correctIndexes"'), "open attempt must not expose answers or explanations");
+  const again = await startExam(l.token);
+  assert.equal(again.status, 200, "a second start while one is open resumes it");
+  assert.equal(again.data.attemptId, s.data.attemptId);
+  assert.equal(again.data.resumed, undefined, "internal flag must not leak");
+  passed++;
+});
+
+await test("draft saves reject invalid answers, other learners, and marked attempts", async () => {
+  const owner = await signup("Owner");
+  const other = await signup("Other");
+  await grant(owner.ref);
+  await grant(other.ref);
+  const s = await startExam(owner.token);
+  const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
+  assert.equal((await saveDraft(owner.token, s.data.attemptId, { [ids[0]!]: [99] })).data.code, "invalid_answer");
+  assert.equal((await saveDraft(owner.token, s.data.attemptId, { notInAttempt: [0] })).data.code, "unknown_question");
+  assert.equal((await saveDraft(other.token, s.data.attemptId, {})).status, 404);
+  assert.equal((await getAttempt(other.token, s.data.attemptId)).status, 404);
+  assert.equal((await submit(owner.token, s.data.attemptId, pickedAnswers(ids))).status, 200);
+  const late = await saveDraft(owner.token, s.data.attemptId, { [ids[0]!]: [0] });
+  assert.equal(late.status, 409);
+  assert.equal(late.data.code, "already_submitted");
+  passed++;
+});
+
+await test("a submitted attempt returns the same results on reload and cannot be marked twice", async () => {
+  const l = await signup("Reviewer");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
+  const done = await submit(l.token, s.data.attemptId, pickedAnswers(ids));
+  assert.equal(done.status, 200);
+  assert.equal(done.data.scorePercent, 100);
+  const reload = await getAttempt(l.token, s.data.attemptId);
+  assert.equal(reload.status, 200);
+  assert.equal(reload.data.status, "submitted");
+  assert.equal(reload.data.scorePercent, 100);
+  assert.equal(reload.data.expired, false);
+  assert.ok(reload.data.results.every((r: { explain: string }) => r.explain.length > 0), "explanations are returned after submission");
+  assert.equal((await submit(l.token, s.data.attemptId, pickedAnswers(ids))).data.code, "already_submitted");
+  const list = await call("GET", `/api/learning/premium/courses/${COURSE}/exam/attempts`, { token: l.token });
+  assert.equal(list.status, 200);
+  assert.equal(list.data.attempts[0].status, "submitted");
+  assert.equal(list.data.attempts[0].passed, true);
+  passed++;
+});
+
+await test("time limit: a submit just after the deadline still counts; far past it, the saved draft is marked", async () => {
+  const within = await signup("Within grace");
+  await grant(within.ref);
+  const w = await startExam(within.token);
+  const wIds: string[] = w.data.questions.map((q: { id: string }) => q.id);
+  setAttemptExpiry(w.data.attemptId, now - 10);
+  const late = await submit(within.token, w.data.attemptId, pickedAnswers(wIds));
+  assert.equal(late.status, 200, JSON.stringify(late.data));
+  assert.equal(late.data.expired, false, "inside the 30 second grace the learner's own answers count");
+  assert.equal(late.data.scorePercent, 100);
+
+  const past = await signup("Past grace");
+  await grant(past.ref);
+  const p = await startExam(past.token);
+  const pIds: string[] = p.data.questions.map((q: { id: string }) => q.id);
+  assert.equal((await saveDraft(past.token, p.data.attemptId, pickedAnswers(pIds))).status, 200);
+  setAttemptExpiry(p.data.attemptId, now - 600);
+  assert.equal((await saveDraft(past.token, p.data.attemptId, {})).data.code, "attempt_expired");
+  const reloaded = await getAttempt(past.token, p.data.attemptId);
+  assert.equal(reloaded.data.status, "submitted", "opening an expired attempt marks it from the saved draft");
+  assert.equal(reloaded.data.expired, true);
+  assert.equal(reloaded.data.scorePercent, 100, "the saved draft, not an empty body, is what gets marked");
+  assert.equal((await submit(past.token, p.data.attemptId, {})).data.code, "already_submitted");
+  passed++;
+});
+
+await test("a late submit cannot replace the saved draft with a body sent after the window closed", async () => {
+  const l = await signup("Late body");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
+  setAttemptExpiry(s.data.attemptId, now - 600);
+  const res = await submit(l.token, s.data.attemptId, pickedAnswers(ids));
+  assert.equal(res.status, 200, JSON.stringify(res.data));
+  assert.equal(res.data.expired, true);
+  assert.equal(res.data.scorePercent, 0, "nothing was saved, so the late body is ignored");
+  passed++;
+});
+
+await test("a save or submit without an answers field never wipes the saved draft", async () => {
+  const l = await signup("Missing answers");
+  await grant(l.ref);
+  const s = await startExam(l.token);
+  const ids: string[] = s.data.questions.map((q: { id: string }) => q.id);
+  const right = { [ids[0]!]: correctAnswers()[ids[0]!] ?? [] };
+  assert.equal((await saveDraft(l.token, s.data.attemptId, right)).status, 200);
+  const bad = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/answers`, { token: l.token, body: {} });
+  assert.equal(bad.status, 400, "a save without answers is refused");
+  assert.deepEqual((await getAttempt(l.token, s.data.attemptId)).data.savedAnswers, right, "the draft is untouched");
+  const done = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${s.data.attemptId}/submit`, { token: l.token, body: {} });
+  assert.equal(done.status, 200, JSON.stringify(done.data));
+  assert.equal(done.data.correctCount, 1, "the submit is marked from the saved draft");
+  passed++;
+});
+
+// Pure functions: sampling and validation without HTTP.
+{
+  const bank = Array.from({ length: 48 }, (_, i) => ({ id: `x${i}`, module: `m0${(i % 4) + 1}`, kind: "single", prompt: "p", options: ["a", "b"], correct: [0], explain: "e" }));
+  const picked = pickQuestionIds(bank as any, 30);
+  assert.equal(picked.length, 30);
+  assert.equal(new Set(picked).size, 30, "no duplicates");
+  const perModule = new Map<string, number>();
+  for (const id of picked) { const m = bank.find((q) => q.id === id)!.module; perModule.set(m, (perModule.get(m) ?? 0) + 1); }
+  assert.ok([...perModule.values()].every((n) => n >= 7 && n <= 8), `balanced: ${JSON.stringify([...perModule.entries()])}`);
+  passed++;
+  console.log("ok   sampling: 30 of 48 is balanced across four modules with no duplicates");
+  const qmap = new Map(bank.map((q) => [q.id, q as any]));
+  assert.deepEqual(validateAnswers({ x1: [1, 1, 0] }, new Set(["x1"]), qmap), { x1: [0, 1] }, "duplicates removed and sorted");
+  passed++;
+  console.log("ok   answer normalisation removes duplicates and sorts");
+}
+
+console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);

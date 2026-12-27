@@ -1,0 +1,364 @@
+// Boztik Learning Premium: checkout, server-side payment verification, activation, refunds and reconciliation.
+//
+// Safety properties (do not weaken):
+//  * The price comes from the server catalogue. The browser never sends an amount.
+//  * Nothing in a redirect, a query string or a webhook BODY is treated as proof of payment. Every path that can grant
+//    access (webhook, return page, cron, admin "re-check") calls reconcilePurchase(), which asks PayPal's API for the order.
+//  * Access is granted only when PayPal reports a COMPLETED capture whose amount and currency equal the stored purchase
+//    and whose custom_id equals our payment reference. Anything else goes to status "review" with no access.
+//  * reconcilePurchase is idempotent. Duplicate webhooks, a return-page refresh and the cron may all run it concurrently.
+//  * "Paid but not activated" is a recorded, visible, retried state (activation_status = 'failed'), never silent.
+import type { Env } from "../../types";
+import { HttpError } from "../../types";
+import { audit, newRowId, nowSec, randomCode, type Learner } from "../core";
+import { siteOrigin } from "../certificates";
+import { PAYPAL_HOSTS, accessToken, centsToValue, paypalFetch, type PaypalConfig, type PaypalWebhookEvent, type PremiumWebhookHook } from "../paypal";
+import { PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCourse, premiumConfig } from "./catalogue";
+import { hasPublishedCourse } from "./content";
+import { activateFromPurchase, hasActiveEntitlement, revokeForPurchase, type PurchaseRow } from "./entitlements";
+
+export const newPurchaseReference = (): string => `BZP-${randomCode(4)}-${randomCode(4)}-${randomCode(4)}`;
+
+export async function getPurchase(env: Env, id: string): Promise<PurchaseRow | null> {
+  return env.DB.prepare("SELECT * FROM learning_purchases WHERE id = ?").bind(id).first<PurchaseRow>();
+}
+export async function getPurchaseByReference(env: Env, ref: string): Promise<PurchaseRow | null> {
+  return env.DB.prepare("SELECT * FROM learning_purchases WHERE reference = ?").bind(ref).first<PurchaseRow>();
+}
+
+// ---------------------------------------------------------------------------
+// Checkout
+// ---------------------------------------------------------------------------
+export async function createPremiumCheckout(env: Env, learner: Learner, slugInput: unknown): Promise<{ reference: string; approveUrl: string }> {
+  const cfg = premiumConfig(env);
+  if (!cfg.enabled) throw new HttpError(503, "premium_unavailable", "Premium courses are not available to buy yet.");
+  const course = getPremiumCourse(slugInput);
+  if (await hasActiveEntitlement(env, learner.id, course.slug)) throw new HttpError(409, "already_owned", "You already have access to this course.");
+  // Never sell a course whose paid material is not published: a payment must always lead to something the learner can open.
+  if (!(await hasPublishedCourse(env, course.slug))) throw new HttpError(503, "course_not_published", "This Premium course is not available to buy yet.");
+
+  const id = newRowId();
+  const reference = newPurchaseReference();
+  const now = nowSec();
+  // Record the purchase BEFORE calling PayPal so an approved order can never exist without a row to match it.
+  await env.DB.prepare(
+    `INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?8)`,
+  ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now).run();
+
+  const origin = siteOrigin(env);
+  const fail = async (note: string) => {
+    await env.DB.prepare("UPDATE learning_purchases SET status = 'failed', note = ?, updated_at = ? WHERE id = ? AND status = 'pending'").bind(note, nowSec(), id).run();
+  };
+  let res: Response;
+  try {
+    const token = await accessToken(env, cfg);
+    res = await paypalFetch(`${cfg.base}/v2/checkout/orders`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `bzp-create-${id}` },
+      body: JSON.stringify({
+        intent: "CAPTURE",
+        purchase_units: [{
+          custom_id: reference, invoice_id: reference, description: `Boztik Learning Premium: ${course.title}`.slice(0, 127),
+          amount: { currency_code: PREMIUM_CURRENCY, value: centsToValue(PREMIUM_PRICE_CENTS) },
+        }],
+        payment_source: {
+          paypal: {
+            experience_context: {
+              brand_name: "Boztik Learning", user_action: "PAY_NOW", shipping_preference: "NO_SHIPPING", landing_page: "LOGIN",
+              return_url: `${origin}/learning/premium/return/?ref=${reference}`, cancel_url: `${origin}/learning/premium/return/?ref=${reference}&cancelled=1`,
+            },
+          },
+        },
+      }),
+    });
+  } catch (e) { await fail("create_unavailable"); throw e; }
+  if (!res.ok) { console.error("paypal premium create order failed", res.status); await fail("create_failed"); throw new HttpError(502, "paypal_unavailable", "PayPal could not start the checkout. Nothing was charged."); }
+  const order = (await res.json()) as { id?: string; links?: { rel: string; href: string }[] };
+  const link = order.links?.find((l) => l.rel === "payer-action" || l.rel === "approve")?.href;
+  let host = "";
+  try { host = new URL(link ?? "").hostname; } catch { /* handled below */ }
+  if (!order.id || !link || !PAYPAL_HOSTS.has(host)) { console.error("paypal premium order response unexpected"); await fail("create_unexpected"); throw new HttpError(502, "paypal_unavailable", "PayPal returned an unexpected response. Nothing was charged."); }
+  await env.DB.prepare("UPDATE learning_purchases SET paypal_order_id = ?, updated_at = ? WHERE id = ?").bind(order.id, nowSec(), id).run();
+  return { reference, approveUrl: link };
+}
+
+// ---------------------------------------------------------------------------
+// Server-side order verification
+// ---------------------------------------------------------------------------
+export interface OrderState {
+  orderStatus: string; customId: string | null; captureId: string | null; captureStatus: string | null;
+  captureCents: number | null; currency: string | null; feeCents: number | null; refundedCents: number; refundAmountUnknown: boolean;
+}
+
+export function moneyToCents(v: unknown): number | null {
+  if (typeof v !== "string" || !/^\d{1,7}(\.\d{1,2})?$/.test(v)) return null;
+  const [w, f = ""] = v.split(".");
+  return Number(w) * 100 + Number(f.padEnd(2, "0"));
+}
+
+interface PpMoney { value?: string; currency_code?: string }
+interface PpOrder {
+  status?: string;
+  purchase_units?: {
+    custom_id?: string; amount?: PpMoney;
+    payments?: {
+      captures?: { id?: string; status?: string; amount?: PpMoney; seller_receivable_breakdown?: { paypal_fee?: PpMoney } }[];
+      refunds?: { status?: string; amount?: PpMoney }[];
+    };
+  }[];
+}
+
+export function normaliseOrder(o: PpOrder): OrderState {
+  const unit = o.purchase_units?.[0];
+  const cap = unit?.payments?.captures?.[0];
+  let refunded = 0;
+  for (const r of unit?.payments?.refunds ?? []) if (r.status === "COMPLETED") refunded += moneyToCents(r.amount?.value) ?? 0;
+  const captureCents = cap ? moneyToCents(cap.amount?.value) : null;
+  let refundAmountUnknown = false;
+  if (cap?.status === "REFUNDED" && refunded === 0 && captureCents) refunded = captureCents;
+  if (cap?.status === "PARTIALLY_REFUNDED" && refunded === 0) { refunded = 1; refundAmountUnknown = true; }
+  return {
+    orderStatus: String(o.status ?? ""), customId: unit?.custom_id ?? null, captureId: cap?.id ?? null, captureStatus: cap?.status ?? null,
+    captureCents, currency: cap?.amount?.currency_code ?? null, feeCents: moneyToCents(cap?.seller_receivable_breakdown?.paypal_fee?.value),
+    refundedCents: refunded, refundAmountUnknown,
+  };
+}
+
+async function fetchOrder(env: Env, cfg: PaypalConfig, orderId: string): Promise<OrderState> {
+  const token = await accessToken(env, cfg);
+  const res = await paypalFetch(`${cfg.base}/v2/checkout/orders/${encodeURIComponent(orderId)}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) { console.error("paypal order lookup failed", res.status); throw new HttpError(502, "paypal_unavailable", "Could not confirm the payment with PayPal yet. Try again in a minute."); }
+  return normaliseOrder((await res.json()) as PpOrder);
+}
+
+async function captureOrder(env: Env, cfg: PaypalConfig, p: PurchaseRow): Promise<"ok" | "declined"> {
+  const token = await accessToken(env, cfg);
+  const res = await paypalFetch(`${cfg.base}/v2/checkout/orders/${encodeURIComponent(p.paypal_order_id!)}/capture`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `bzp-capture-${p.id}` }, body: "{}",
+  });
+  if (res.ok) return "ok";
+  let issues: string[] = [];
+  if (res.status === 422) {
+    try { issues = (((await res.json()) as { details?: { issue?: unknown }[] }).details ?? []).map((d) => String(d?.issue ?? "")); } catch { /* ignore */ }
+  }
+  if (issues.includes("ORDER_ALREADY_CAPTURED")) return "ok";
+  if (issues.includes("INSTRUMENT_DECLINED")) return "declined";
+  console.error("paypal premium capture failed", res.status, issues.join(",").slice(0, 200));
+  throw new HttpError(502, "paypal_unavailable", "Could not complete the capture yet; it will be retried.");
+}
+
+// ---------------------------------------------------------------------------
+// reconcilePurchase: the single path that can change money state or grant access.
+// ---------------------------------------------------------------------------
+const OPEN = new Set(["pending", "approved"]);
+
+export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId: string, actor = "system:reconcile"): Promise<PurchaseRow> {
+  let p = await getPurchase(env, purchaseId);
+  if (!p) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
+  if (!p.paypal_order_id) return p; // checkout never reached PayPal; nothing to verify
+  const now = nowSec();
+  const set = async (sql: string, ...args: unknown[]) => { await env.DB.prepare(sql).bind(...args).run(); };
+
+  let state = await fetchOrder(env, cfg, p.paypal_order_id);
+  if (state.customId !== p.reference) {
+    if (p.status !== "review") await audit(env, actor, "purchase_reference_mismatch", p.reference, {});
+    await set("UPDATE learning_purchases SET status = 'review', note = 'reference_mismatch', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status NOT IN ('refunded')", now, p.id);
+    return (await getPurchase(env, p.id))!;
+  }
+
+  if (state.orderStatus === "APPROVED" && (OPEN.has(p.status))) {
+    await set("UPDATE learning_purchases SET status = 'approved', updated_at = ? WHERE id = ? AND status = 'pending'", now, p.id);
+    if ((await captureOrder(env, cfg, p)) === "declined") {
+      await set("UPDATE learning_purchases SET status = 'failed', note = 'instrument_declined', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved')", now, p.id);
+      return (await getPurchase(env, p.id))!;
+    }
+    state = await fetchOrder(env, cfg, p.paypal_order_id);
+  }
+
+  const cap = state.captureStatus;
+  if (cap === null) {
+    if (state.orderStatus === "VOIDED") await set("UPDATE learning_purchases SET status = 'failed', note = 'order_voided', updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved')", now, p.id);
+    await set("UPDATE learning_purchases SET last_checked_at = ? WHERE id = ?", now, p.id);
+    return (await getPurchase(env, p.id))!;
+  }
+  if (cap === "DECLINED" || cap === "FAILED") {
+    await set("UPDATE learning_purchases SET status = 'failed', note = 'capture_' || lower(?1), last_checked_at = ?2, updated_at = ?2 WHERE id = ?3 AND status IN ('pending','approved')", cap, now, p.id);
+    return (await getPurchase(env, p.id))!;
+  }
+  if (cap === "PENDING") {
+    await set("UPDATE learning_purchases SET status = 'approved', note = 'payment_pending', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved')", now, p.id);
+    return (await getPurchase(env, p.id))!;
+  }
+
+  // COMPLETED, PARTIALLY_REFUNDED or REFUNDED: money was captured.
+  const exact = state.currency === p.currency && state.captureCents === p.amount_cents;
+  if (!exact && ["pending", "approved", "failed"].includes(p.status)) {
+    console.error("paypal premium amount mismatch", p.reference);
+    await audit(env, actor, "purchase_amount_mismatch", p.reference, { paidCents: state.captureCents, currency: state.currency });
+    await set("UPDATE learning_purchases SET status = 'review', note = 'amount_mismatch', paypal_capture_id = ?1, last_checked_at = ?2, updated_at = ?2 WHERE id = ?3", state.captureId, now, p.id);
+    return (await getPurchase(env, p.id))!;
+  }
+  await set(
+    "UPDATE learning_purchases SET paypal_capture_id = COALESCE(paypal_capture_id, ?1), paypal_fee_cents = COALESCE(?2, paypal_fee_cents), completed_at = COALESCE(completed_at, ?3), last_checked_at = ?3, updated_at = ?3 WHERE id = ?4",
+    state.captureId, state.feeCents, now, p.id,
+  );
+  p = (await getPurchase(env, p.id))!;
+
+  if (state.refundedCents > 0) {
+    const full = state.refundedCents >= p.amount_cents;
+    if (full && p.status !== "refunded") {
+      await set("UPDATE learning_purchases SET status = 'refunded', refunded_cents = ?1, refunded_at = COALESCE(refunded_at, ?2), activation_status = CASE WHEN activation_status = 'active' THEN 'revoked' ELSE activation_status END, updated_at = ?2 WHERE id = ?3", state.refundedCents, now, p.id);
+      await revokeForPurchase(env, p, actor, "full refund");
+      await audit(env, actor, "purchase_refunded", p.reference, { refundedCents: state.refundedCents });
+    } else if (!full && (p.status !== "partially_refunded" || p.refunded_cents !== state.refundedCents)) {
+      await set("UPDATE learning_purchases SET status = 'partially_refunded', refunded_cents = ?1, note = ?2, updated_at = ?3 WHERE id = ?4 AND status NOT IN ('refunded')", state.refundedCents, state.refundAmountUnknown ? "partial_refund_amount_unknown" : "partial_refund", now, p.id);
+      await audit(env, actor, "purchase_partial_refund", p.reference, { refundedCents: state.refundedCents });
+    }
+    return (await getPurchase(env, p.id))!;
+  }
+
+  if (["pending", "approved", "failed"].includes(p.status)) {
+    await set("UPDATE learning_purchases SET status = 'completed', note = NULL, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved','failed')", now, p.id);
+    p = (await getPurchase(env, p.id))!;
+  }
+  if (p.status === "completed" && (p.activation_status === "none" || p.activation_status === "failed")) {
+    try {
+      const result = await activateFromPurchase(env, p, actor);
+      if (result === "duplicate") {
+        await set("UPDATE learning_purchases SET status = 'review', note = 'duplicate_payment', updated_at = ?1 WHERE id = ?2", now, p.id);
+        await audit(env, actor, "purchase_duplicate_payment", p.reference, {});
+      } else if (result === "blocked") {
+        await set("UPDATE learning_purchases SET activation_status = 'revoked', updated_at = ?1 WHERE id = ?2", now, p.id);
+      }
+    } catch (e) {
+      const msg = String((e as Error)?.message ?? e).slice(0, 200);
+      console.error("premium activation failed", p.reference, msg);
+      await set("UPDATE learning_purchases SET activation_status = 'failed', activation_error = ?1, updated_at = ?2 WHERE id = ?3", msg, now, p.id);
+    }
+    p = (await getPurchase(env, p.id))!;
+  }
+  return p;
+}
+
+// ---------------------------------------------------------------------------
+// Webhook integration
+// ---------------------------------------------------------------------------
+const HANDLED_TYPES = new Set([
+  "CHECKOUT.ORDER.APPROVED", "PAYMENT.CAPTURE.COMPLETED", "PAYMENT.CAPTURE.PENDING", "PAYMENT.CAPTURE.DENIED", "PAYMENT.CAPTURE.DECLINED",
+  "PAYMENT.CAPTURE.REFUNDED", "PAYMENT.CAPTURE.REVERSED",
+]);
+
+function eventOrderId(e: PaypalWebhookEvent): string | undefined {
+  return e.event_type?.startsWith("CHECKOUT.ORDER.") ? e.resource?.id : e.resource?.supplementary_data?.related_ids?.order_id;
+}
+function eventCustomId(e: PaypalWebhookEvent): string | undefined {
+  return e.resource?.custom_id ?? e.resource?.purchase_units?.[0]?.custom_id;
+}
+
+async function findPurchaseForEvent(env: Env, e: PaypalWebhookEvent): Promise<PurchaseRow | null> {
+  const orderId = eventOrderId(e);
+  if (orderId) {
+    const byOrder = await env.DB.prepare("SELECT * FROM learning_purchases WHERE paypal_order_id = ?").bind(orderId).first<PurchaseRow>();
+    if (byOrder) return byOrder;
+  }
+  const custom = eventCustomId(e);
+  if (custom && custom.startsWith("BZP-")) return getPurchaseByReference(env, custom);
+  return null;
+}
+
+export const premiumWebhookHook: PremiumWebhookHook = {
+  enabled: (env) => premiumConfig(env).enabled,
+  async owns(env, event) {
+    if (eventCustomId(event)?.startsWith("BZP-")) return true;
+    const orderId = eventOrderId(event);
+    if (!orderId) return false;
+    return Boolean(await env.DB.prepare("SELECT 1 AS x FROM learning_purchases WHERE paypal_order_id = ?").bind(orderId).first());
+  },
+  async handle(env, cfg, event) {
+    const now = nowSec();
+    const ins = await env.DB.prepare("INSERT OR IGNORE INTO learning_premium_events (event_id, event_type, order_id, received_at) VALUES (?, ?, ?, ?)")
+      .bind(event.id, event.event_type, eventOrderId(event) ?? null, now).run();
+    if (ins.meta?.changes === 0) {
+      const prior = await env.DB.prepare("SELECT processed_at FROM learning_premium_events WHERE event_id = ?").bind(event.id).first<{ processed_at: number | null }>();
+      if (prior?.processed_at) return { handled: false, reason: "duplicate" };
+      await env.DB.prepare("UPDATE learning_premium_events SET attempts = attempts + 1 WHERE event_id = ?").bind(event.id).run();
+    }
+    try {
+      let outcome: { handled: boolean; reason?: string };
+      if (!HANDLED_TYPES.has(String(event.event_type))) outcome = { handled: false, reason: "ignored_event_type" };
+      else {
+        const p = await findPurchaseForEvent(env, event);
+        if (!p) outcome = { handled: false, reason: "unknown_order" };
+        else {
+          const after = await reconcilePurchase(env, cfg, p.id, "system:paypal");
+          // Paid but not activated: do not mark the event processed, so PayPal redelivers and the cron also retries.
+          if (after.activation_status === "failed") throw new HttpError(500, "activation_failed", "Payment verified but activation failed; will retry.");
+          outcome = { handled: true };
+        }
+      }
+      await env.DB.prepare("UPDATE learning_premium_events SET processed_at = ?, last_error = NULL WHERE event_id = ?").bind(nowSec(), event.id).run();
+      return outcome;
+    } catch (e) {
+      await env.DB.prepare("UPDATE learning_premium_events SET last_error = ? WHERE event_id = ?").bind(String((e as Error)?.message ?? e).slice(0, 200), event.id).run();
+      throw e;
+    }
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Learner-facing verification (return page) and cron reconciliation
+// ---------------------------------------------------------------------------
+export interface PublicPurchase {
+  reference: string; courseSlug: string; status: PurchaseRow["status"]; access: "active" | "pending" | "failed" | "none";
+  amountCents: number; currency: string; createdAt: number; message: string;
+}
+
+export function publicPurchase(p: PurchaseRow, hasAccess: boolean): PublicPurchase {
+  let message = "We are waiting for PayPal to confirm this payment.";
+  let access: PublicPurchase["access"] = "pending";
+  if (hasAccess) { access = "active"; message = "Payment confirmed. Your access is active."; }
+  else if (p.status === "failed") { access = "failed"; message = "This payment did not go through. Nothing was charged. You can try again."; }
+  else if (p.status === "review") { access = "none"; message = "This payment needs a manual check. Keep your payment reference and contact us."; }
+  else if (p.status === "refunded") { access = "none"; message = "This payment was refunded and access was removed."; }
+  else if (p.status === "completed" && p.activation_status === "failed") { access = "pending"; message = "Payment confirmed. Access is being set up and will appear shortly. Keep your payment reference."; }
+  return { reference: p.reference, courseSlug: p.course_slug, status: p.status, access, amountCents: p.amount_cents, currency: p.currency, createdAt: p.created_at, message };
+}
+
+export async function verifyPurchaseForLearner(env: Env, learner: Learner, ref: string): Promise<PublicPurchase> {
+  const row = await getPurchaseByReference(env, ref);
+  if (!row || row.learner_id !== learner.id) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
+  const cfg = premiumConfig(env);
+  let p = row;
+  if (cfg.enabled && p.paypal_order_id) {
+    try { p = await reconcilePurchase(env, cfg, p.id, "system:return"); }
+    catch (e) { if (!(e instanceof HttpError) || e.status !== 502) throw e; /* PayPal slow: report the stored state */ }
+  }
+  return publicPurchase(p, await hasActiveEntitlement(env, learner.id, p.course_slug));
+}
+
+const ABANDON_AFTER_SEC = 7 * 24 * 3600;
+const RECHECK_AFTER_SEC = 5 * 60;
+
+/** Cron: re-verify stale open purchases and retry paid-but-not-activated ones. Bounded work per tick. */
+export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promise<{ checked: number; abandoned: number }> {
+  const cfg = premiumConfig(env);
+  if (!cfg.enabled) return { checked: 0, abandoned: 0 };
+  const now = nowSec();
+  const ab = await env.DB.prepare(
+    "UPDATE learning_purchases SET status = 'failed', note = CASE WHEN paypal_order_id IS NULL THEN 'create_failed' ELSE 'abandoned' END, updated_at = ?1 WHERE status = 'pending' AND created_at < ?2 AND (paypal_order_id IS NULL OR created_at < ?3)",
+  ).bind(now, now - 3600, now - ABANDON_AFTER_SEC).run();
+  const rows = await env.DB.prepare(
+    `SELECT id FROM learning_purchases
+      WHERE paypal_order_id IS NOT NULL AND COALESCE(last_checked_at, 0) < ?1
+        AND ((status IN ('pending','approved') AND created_at > ?2 AND created_at < ?3)
+          OR (status = 'completed' AND activation_status IN ('none','failed')))
+      ORDER BY COALESCE(last_checked_at, 0) LIMIT ?4`,
+  ).bind(now - RECHECK_AFTER_SEC, now - ABANDON_AFTER_SEC, now - RECHECK_AFTER_SEC, limit).all<{ id: string }>();
+  let checked = 0;
+  for (const r of rows.results ?? []) {
+    try { await reconcilePurchase(env, cfg, r.id, "system:reconcile"); checked++; }
+    catch (e) { console.error("premium reconcile failed", String((e as Error)?.message ?? e).slice(0, 120)); }
+  }
+  return { checked, abandoned: ab.meta?.changes ?? 0 };
+}

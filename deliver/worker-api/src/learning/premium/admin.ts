@@ -1,0 +1,218 @@
+// Command Centre: Premium administration. Mounted under /api/admin/learning/premium/* behind the existing admin session.
+// The platform has ONE admin identity and no roles. Every permission decision goes through premiumActor() so that a
+// future role model changes one function. Every change writes an audit row and needs a written justification.
+import type { Env } from "../../types";
+import { HttpError } from "../../types";
+import { json, readJson, requireJson, error } from "../../routes/util";
+import { audit, nowSec, newRowId } from "../core";
+import { PREMIUM_COURSES, PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCourse, premiumConfig } from "./catalogue";
+import { getEntitlement, logEntitlementEventStmt, type PurchaseRow } from "./entitlements";
+import { getPurchase, reconcilePurchase } from "./purchases";
+import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES, MAX_WORKBOOK_BYTES } from "./content-schema";
+import { loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
+
+/** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
+export function premiumActor(admin: string): string {
+  if (!admin || typeof admin !== "string") throw new HttpError(401, "unauthorised", "Authentication required");
+  return `admin:${admin}`;
+}
+
+function reasonOf(body: Record<string, unknown>): string {
+  const r = typeof body.reason === "string" ? body.reason.trim() : "";
+  if (r.length < 10 || r.length > 300) throw new HttpError(400, "reason_required", "Give a justification of 10–300 characters. It is written to the audit log.");
+  return r;
+}
+
+async function learnerByRef(env: Env, ref: unknown): Promise<{ id: string; public_ref: string }> {
+  if (typeof ref !== "string" || !/^LN-[A-Z0-9-]{4,20}$/i.test(ref)) throw new HttpError(400, "invalid_learner_ref", "Enter a valid learner reference (LN-…).");
+  const row = await env.DB.prepare("SELECT id, public_ref FROM learning_learners WHERE public_ref = ?").bind(ref.toUpperCase()).first<{ id: string; public_ref: string }>();
+  if (!row) throw new HttpError(404, "learner_not_found", "No learner has that reference.");
+  return row;
+}
+
+async function overview(env: Env) {
+  const rev = await env.DB.prepare(
+    `SELECT COALESCE(SUM(CASE WHEN status IN ('completed','refunded','partially_refunded') THEN amount_cents END), 0) AS gross_cents,
+            COALESCE(SUM(refunded_cents), 0) AS refunded_cents,
+            COALESCE(SUM(paypal_fee_cents), 0) AS fee_cents,
+            COUNT(CASE WHEN status IN ('completed','refunded','partially_refunded') THEN 1 END) AS paid_count
+       FROM learning_purchases`,
+  ).first<Record<string, number>>();
+  const byStatus = await env.DB.prepare("SELECT status, COUNT(*) AS n FROM learning_purchases GROUP BY status").all<{ status: string; n: number }>();
+  const attention = await env.DB.prepare(
+    `SELECT SUM(CASE WHEN status = 'completed' AND activation_status <> 'active' THEN 1 ELSE 0 END) AS paid_not_active,
+            SUM(CASE WHEN status = 'review' THEN 1 ELSE 0 END) AS in_review,
+            SUM(CASE WHEN status IN ('pending','approved') THEN 1 ELSE 0 END) AS open_checkouts
+       FROM learning_purchases`,
+  ).first<Record<string, number>>();
+  const gross = rev?.gross_cents ?? 0, refunded = rev?.refunded_cents ?? 0;
+  return {
+    config: { enabled: premiumConfig(env).enabled, missing: premiumConfig(env).missing, priceCents: PREMIUM_PRICE_CENTS, currency: PREMIUM_CURRENCY },
+    revenue: {
+      grossCents: gross, refundedCents: refunded, netCents: gross - refunded, paypalFeesCents: rev?.fee_cents ?? 0,
+      paidOrders: rev?.paid_count ?? 0,
+      note: "Gross is every captured payment. Refunded is money returned. Net is gross minus refunded. PayPal fees are reported separately and are not deducted here.",
+    },
+    statusCounts: Object.fromEntries((byStatus.results ?? []).map((r) => [r.status, r.n])),
+    attention: { paidNotActive: attention?.paid_not_active ?? 0, inReview: attention?.in_review ?? 0, openCheckouts: attention?.open_checkouts ?? 0 },
+  };
+}
+
+async function inconsistencies(env: Env) {
+  const paidNotActive = await env.DB.prepare(
+    "SELECT reference, course_slug, status, activation_status, activation_error FROM learning_purchases WHERE status = 'completed' AND activation_status <> 'active' LIMIT 50",
+  ).all();
+  const activeWithoutAccess = await env.DB.prepare(
+    `SELECT p.reference, p.course_slug, p.status, p.activation_status FROM learning_purchases p
+      WHERE p.activation_status = 'active' AND p.learner_id IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM learning_entitlements e WHERE e.learner_id = p.learner_id AND e.course_slug = p.course_slug AND e.status = 'active')
+      LIMIT 50`,
+  ).all();
+  return { paidNotActive: paidNotActive.results ?? [], activeWithoutAccess: activeWithoutAccess.results ?? [] };
+}
+
+async function purchaseList(env: Env, url: URL) {
+  const q = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
+  const status = url.searchParams.get("status") ?? "";
+  const rows = await env.DB.prepare(
+    `SELECT p.reference, p.course_slug, p.status, p.activation_status, p.note, p.amount_cents, p.currency, p.refunded_cents,
+            p.paypal_order_id, p.created_at, p.completed_at, p.activated_at, p.refunded_at, p.activation_error,
+            l.public_ref AS learner_ref
+       FROM learning_purchases p LEFT JOIN learning_learners l ON l.id = p.learner_id
+      WHERE (?1 = '' OR p.reference = ?1 OR p.paypal_order_id = ?1 OR l.public_ref = ?1)
+        AND (?2 = '' OR p.status = ?2)
+      ORDER BY p.created_at DESC LIMIT 100`,
+  ).bind(q.toUpperCase(), status).all();
+  return rows.results ?? [];
+}
+
+async function purchaseDetail(env: Env, ref: string) {
+  const p = await env.DB.prepare("SELECT * FROM learning_purchases WHERE reference = ?").bind(ref).first<PurchaseRow>();
+  if (!p) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
+  const learner = p.learner_id ? await env.DB.prepare("SELECT public_ref FROM learning_learners WHERE id = ?").bind(p.learner_id).first<{ public_ref: string }>() : null;
+  const events = p.learner_id
+    ? await env.DB.prepare("SELECT at, actor, action, reason FROM learning_entitlement_events WHERE purchase_id = ? OR (learner_id = ? AND course_slug = ?) ORDER BY id DESC LIMIT 50")
+        .bind(p.id, p.learner_id, p.course_slug).all()
+    : { results: [] };
+  // Deliberately omits the payer's details and the raw PayPal payload: neither is stored.
+  return {
+    purchase: { reference: p.reference, courseSlug: p.course_slug, status: p.status, activationStatus: p.activation_status, note: p.note,
+      amountCents: p.amount_cents, currency: p.currency, refundedCents: p.refunded_cents, paypalOrderId: p.paypal_order_id,
+      paypalCaptureId: p.paypal_capture_id, paypalFeeCents: p.paypal_fee_cents, paypalEnv: p.paypal_env, activationError: p.activation_error,
+      createdAt: p.created_at, completedAt: p.completed_at, activatedAt: p.activated_at, refundedAt: p.refunded_at, lastCheckedAt: p.last_checked_at },
+    learnerRef: learner?.public_ref ?? null,
+    events: events.results ?? [],
+  };
+}
+
+async function grantOrRevoke(env: Env, actor: string, action: "grant" | "revoke" | "restore", body: Record<string, unknown>) {
+  const learner = await learnerByRef(env, body.learnerRef);
+  const course = getPremiumCourse(body.courseSlug);
+  const reason = reasonOf(body);
+  const ent = await getEntitlement(env, learner.id, course.slug);
+  const now = nowSec();
+  const target = `${learner.public_ref}:${course.slug}`;
+
+  if (action === "grant") {
+    if (ent?.status === "active") throw new HttpError(409, "already_active", "This learner already has access.");
+    if (ent) throw new HttpError(409, "use_restore", "This learner had access removed. Use restore instead, or a PayPal-verified purchase.");
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO learning_entitlements (id, learner_id, course_slug, source, purchase_id, status, granted_at, updated_at) VALUES (?, ?, ?, 'manual', NULL, 'active', ?, ?)")
+        .bind(newRowId(), learner.id, course.slug, now, now),
+      logEntitlementEventStmt(env, { learnerId: learner.id, slug: course.slug, purchaseId: null, actor, action: "grant", reason }),
+    ]);
+  } else if (action === "revoke") {
+    if (!ent || ent.status !== "active") throw new HttpError(409, "not_active", "This learner has no active access to remove.");
+    await env.DB.batch([
+      env.DB.prepare("UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'admin', revoked_at = ?1, updated_at = ?1 WHERE id = ?2").bind(now, ent.id),
+      logEntitlementEventStmt(env, { learnerId: learner.id, slug: course.slug, purchaseId: ent.purchase_id, actor, action: "revoke", reason }),
+    ]);
+  } else {
+    // Restore only undoes an ADMIN removal. Refund-based removals are decided by PayPal state, never by hand.
+    if (!ent || ent.status !== "revoked") throw new HttpError(409, "not_revoked", "This learner has no removed access to restore.");
+    if (ent.revoke_source !== "admin") throw new HttpError(409, "refund_revocation", "Access was removed after a refund. It is restored only if PayPal later shows the payment as valid, through purchase reconciliation.");
+    await env.DB.batch([
+      env.DB.prepare("UPDATE learning_entitlements SET status = 'active', revoke_source = NULL, revoked_at = NULL, updated_at = ?1 WHERE id = ?2").bind(now, ent.id),
+      logEntitlementEventStmt(env, { learnerId: learner.id, slug: course.slug, purchaseId: ent.purchase_id, actor, action: "restore", reason }),
+    ]);
+  }
+  await audit(env, actor, `premium_${action}`, target, { reason });
+  return { learnerRef: learner.public_ref, courseSlug: course.slug, action };
+}
+
+async function publishContent(env: Env, actor: string, slugInput: string, kind: string, request: Request) {
+  const course = getPremiumCourse(slugInput);
+  if (kind !== "course" && kind !== "exam" && kind !== "workbook") throw new HttpError(404, "unknown_content_kind", "Unknown content type.");
+  const maxBytes = kind === "course" ? MAX_COURSE_JSON_BYTES : kind === "exam" ? MAX_EXAM_JSON_BYTES : MAX_WORKBOOK_BYTES;
+  requireJson_(request, kind);
+  const len = Number(request.headers.get("Content-Length") || 0);
+  if (len > maxBytes) throw new HttpError(413, "too_large", "File too large.");
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.byteLength === 0 || bytes.byteLength > maxBytes) throw new HttpError(413, "too_large", "File too large or empty.");
+
+  if (kind === "workbook") {
+    const magic = String.fromCharCode(...bytes.slice(0, 5));
+    if (magic !== "%PDF-") throw new HttpError(400, "not_a_pdf", "The file is not a PDF.");
+    const row = await putPremiumObject(env, course.slug, "workbook", bytes, "application/pdf", actor);
+    await audit(env, actor, "premium_workbook_published", course.slug, { version: row.version, sha256: row.sha256, bytes: row.size_bytes });
+    return row;
+  }
+
+  let parsed: unknown;
+  try { parsed = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new HttpError(400, "invalid_json", "The file is not valid JSON."); }
+  if (kind === "course") {
+    const errors = validateCourseContent(parsed, course.slug);
+    if (errors.length) throw new HttpError(422, "content_invalid", "The course content failed validation.", { errors: errors.slice(0, 40) });
+  } else {
+    const courseDoc = await loadCourse(env, course.slug).catch(() => null);
+    if (!courseDoc) throw new HttpError(409, "course_first", "Publish the course content before its exam bank.");
+    const errors = validateExamBank(parsed, courseModuleIds(courseDoc));
+    if (errors.length) throw new HttpError(422, "content_invalid", "The exam bank failed validation.", { errors: errors.slice(0, 40) });
+  }
+  const row = await putPremiumObject(env, course.slug, kind as ContentKind, bytes, "application/json", actor);
+  await audit(env, actor, `premium_${kind}_published`, course.slug, { version: row.version, sha256: row.sha256, bytes: row.size_bytes });
+  return row;
+}
+
+function requireJson_(request: Request, kind: string) {
+  const type = (request.headers.get("Content-Type") || "").toLowerCase();
+  const want = kind === "workbook" ? "application/pdf" : "application/json";
+  if (!type.includes(want)) throw new HttpError(415, "unsupported_media_type", `Content-Type must be ${want}.`);
+}
+
+export async function handlePremiumAdmin(request: Request, seg: string[], env: Env, adminEmail: string): Promise<Response | null> {
+  if (seg[0] !== "premium") return null;
+  const [, a, b, c] = seg;
+  const method = request.method;
+  const url = new URL(request.url);
+  const actor = premiumActor(adminEmail);
+
+  if (a === "overview" && method === "GET") return json({ ok: true, ...(await overview(env)), courses: PREMIUM_COURSES.map((x) => x.slug) });
+  if (a === "inconsistencies" && method === "GET") return json({ ok: true, ...(await inconsistencies(env)) });
+  if (a === "purchases" && !b && method === "GET") return json({ ok: true, purchases: await purchaseList(env, url) });
+  if (a === "purchases" && b && !c && method === "GET") return json({ ok: true, ...(await purchaseDetail(env, b)) });
+  if (a === "purchases" && b && c === "reconcile" && method === "POST") {
+    const cfg = premiumConfig(env);
+    if (!cfg.enabled) throw new HttpError(503, "premium_disabled", "Premium is not enabled, so PayPal cannot be checked.");
+    const p = await getPurchase(env, (await env.DB.prepare("SELECT id FROM learning_purchases WHERE reference = ?").bind(b).first<{ id: string }>())?.id ?? "");
+    if (!p) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
+    const after = await reconcilePurchase(env, cfg, p.id, actor);
+    await audit(env, actor, "premium_reconciled", b, { status: after.status, activation: after.activation_status });
+    return json({ ok: true, reference: after.reference, status: after.status, activationStatus: after.activation_status });
+  }
+  if (a === "entitlements" && (b === "grant" || b === "revoke" || b === "restore") && !c && method === "POST") {
+    requireJson(request);
+    const body = await readJson(request, 4096);
+    return json({ ok: true, ...(await grantOrRevoke(env, actor, b, body)) });
+  }
+  if (a === "content" && b && c && method === "POST") {
+    const row = await publishContent(env, actor, b, c, request);
+    return json({ ok: true, published: { courseSlug: row.course_slug, kind: row.kind, version: row.version, sha256: row.sha256, bytes: row.size_bytes } }, 201);
+  }
+  if (a === "content" && b && method === "GET") {
+    getPremiumCourse(b);
+    const rows = await Promise.all((["course", "exam", "workbook"] as ContentKind[]).map((k) => publishedRow(env, b, k)));
+    return json({ ok: true, courseSlug: b, published: rows.filter(Boolean).map((r) => ({ kind: r!.kind, version: r!.version, sha256: r!.sha256, bytes: r!.size_bytes, publishedAt: r!.published_at })) });
+  }
+  return error("Not found", 404);
+}

@@ -1,0 +1,93 @@
+// Boztik Learning Premium: who may open which paid course.
+// An entitlement is per learner and per course, lifetime, and every change leaves a row in learning_entitlement_events.
+import type { Env } from "../../types";
+import { HttpError } from "../../types";
+import { newRowId, nowSec } from "../core";
+import { getPremiumCourse } from "./catalogue";
+
+export interface Entitlement {
+  id: string; learner_id: string; course_slug: string; source: "purchase" | "manual"; purchase_id: string | null;
+  status: "active" | "revoked"; revoke_source: "refund" | "admin" | null; email_hash: string | null;
+  granted_at: number; revoked_at: number | null; updated_at: number;
+}
+
+export interface PurchaseRow {
+  id: string; reference: string; learner_id: string | null; course_slug: string; amount_cents: number; currency: string;
+  paypal_order_id: string | null; paypal_capture_id: string | null; paypal_env: string;
+  status: "pending" | "approved" | "completed" | "failed" | "review" | "refunded" | "partially_refunded";
+  activation_status: "none" | "active" | "failed" | "revoked"; note: string | null; activation_error: string | null;
+  paypal_fee_cents: number | null; refunded_cents: number; created_at: number; updated_at: number;
+  completed_at: number | null; activated_at: number | null; refunded_at: number | null; last_checked_at: number | null;
+}
+
+export async function getEntitlement(env: Env, learnerId: string, slug: string): Promise<Entitlement | null> {
+  return env.DB.prepare("SELECT * FROM learning_entitlements WHERE learner_id = ? AND course_slug = ?").bind(learnerId, slug).first<Entitlement>();
+}
+
+export async function hasActiveEntitlement(env: Env, learnerId: string, slug: string): Promise<boolean> {
+  const row = await env.DB.prepare("SELECT 1 AS x FROM learning_entitlements WHERE learner_id = ? AND course_slug = ? AND status = 'active'")
+    .bind(learnerId, slug).first();
+  return Boolean(row);
+}
+
+/** Server-side gate used by every premium endpoint. Never trusts anything the browser says about ownership. */
+export async function requireEntitlement(env: Env, learnerId: string, slug: unknown): Promise<string> {
+  const course = getPremiumCourse(slug);
+  if (!(await hasActiveEntitlement(env, learnerId, course.slug))) {
+    throw new HttpError(402, "premium_access_required", "You need access to this Premium course to open this.");
+  }
+  return course.slug;
+}
+
+export function logEntitlementEventStmt(env: Env, e: { learnerId: string | null; slug: string; purchaseId: string | null; actor: string; action: string; reason?: string | null }) {
+  return env.DB.prepare("INSERT INTO learning_entitlement_events (at, learner_id, course_slug, purchase_id, actor, action, reason) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(nowSec(), e.learnerId, e.slug, e.purchaseId, e.actor, e.action, e.reason ? e.reason.slice(0, 300) : null);
+}
+
+async function learnerEmailHash(env: Env, learnerId: string): Promise<string | null> {
+  const row = await env.DB.prepare("SELECT email_hash FROM learning_learner_emails WHERE learner_id = ? LIMIT 1").bind(learnerId).first<{ email_hash: string }>();
+  return row?.email_hash ?? null;
+}
+
+export type ActivationResult = "activated" | "already" | "duplicate" | "blocked";
+
+/** Turns a verified, completed purchase into access. Idempotent. Throws if the learner is gone or the database fails,
+ *  so the caller can record "paid but not activated" and retry. */
+export async function activateFromPurchase(env: Env, p: PurchaseRow, actor: string): Promise<ActivationResult> {
+  if (!p.learner_id) throw new Error("learner_missing");
+  const learner = await env.DB.prepare("SELECT 1 AS x FROM learning_learners WHERE id = ?").bind(p.learner_id).first();
+  if (!learner) throw new Error("learner_missing");
+  const now = nowSec();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ent = await getEntitlement(env, p.learner_id, p.course_slug);
+    if (ent?.status === "active") return ent.purchase_id === p.id ? "already" : "duplicate";
+    if (ent && ent.purchase_id === p.id) return "blocked"; // revoked for THIS purchase (refund or admin): never silently restored
+    const emailHash = await learnerEmailHash(env, p.learner_id);
+    const stmts = [
+      ent
+        ? env.DB.prepare("UPDATE learning_entitlements SET source = 'purchase', purchase_id = ?, status = 'active', revoke_source = NULL, revoked_at = NULL, email_hash = ?, updated_at = ? WHERE id = ?")
+            .bind(p.id, emailHash, now, ent.id)
+        : env.DB.prepare("INSERT INTO learning_entitlements (id, learner_id, course_slug, source, purchase_id, status, email_hash, granted_at, updated_at) VALUES (?, ?, ?, 'purchase', ?, 'active', ?, ?, ?)")
+            .bind(newRowId(), p.learner_id, p.course_slug, p.id, emailHash, now, now),
+      logEntitlementEventStmt(env, { learnerId: p.learner_id, slug: p.course_slug, purchaseId: p.id, actor, action: ent ? "restore" : "activate", reason: `purchase ${p.reference}` }),
+      env.DB.prepare("UPDATE learning_purchases SET activation_status = 'active', activation_error = NULL, activated_at = COALESCE(activated_at, ?1), updated_at = ?1 WHERE id = ?2").bind(now, p.id),
+    ];
+    try { await env.DB.batch(stmts); return "activated"; }
+    catch (e) { if (attempt === 1) throw e; /* a concurrent activation won the unique index: re-read and decide */ }
+  }
+  return "already";
+}
+
+/** Removes access that was granted by this purchase (full refund or reversal). Leaves other entitlements alone. */
+export async function revokeForPurchase(env: Env, p: PurchaseRow, actor: string, reason: string): Promise<boolean> {
+  if (!p.learner_id) return false;
+  const now = nowSec();
+  const res = await env.DB.prepare(
+    "UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'refund', revoked_at = ?1, updated_at = ?1 WHERE purchase_id = ?2 AND status = 'active'",
+  ).bind(now, p.id).run();
+  if (!res.meta?.changes) return false;
+  await env.DB.batch([
+    logEntitlementEventStmt(env, { learnerId: p.learner_id, slug: p.course_slug, purchaseId: p.id, actor, action: "revoke", reason }),
+  ]);
+  return true;
+}

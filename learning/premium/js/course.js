@@ -1,0 +1,55 @@
+// Premium course outline. The server decides who may see it; this page only renders what it is given.
+import { api, h, $, clear, toast, ApiError } from "../../js/core.js";
+import { slugParam } from "./api-helpers.js";
+
+const app = $("#app");
+const slug = slugParam(new URLSearchParams(location.search).get("course"));
+
+function message(title, text, links) {
+  clear(app).append(h("div", { class: "lh-panel lh-narrow" }, h("h1", { text: title }), h("p", { class: "lh-muted", style: "margin:12px 0 18px", text }),
+    h("p", { class: "lh-btnrow" }, links)));
+}
+
+async function downloadWorkbook(btn) {
+  btn.disabled = true;
+  try {
+    const res = await api("GET", `premium/courses/${slug}/workbook`, undefined, { raw: true });
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = h("a", { href: url, download: `boztik-${slug}-workbook.pdf` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch (e) {
+    toast(e.message || "The workbook could not be downloaded. Try again shortly.");
+  } finally { btn.disabled = false; }
+}
+
+async function load() {
+  if (!slug) return message("Course not found", "Open the course from the Premium courses page.", [h("a", { class: "lh-btn lh-btn--primary", href: "/learning/premium/", text: "Premium courses" })]);
+  clear(app).append(h("p", { class: "lh-muted", text: "Loading course…" }));
+  try {
+    const o = await api("GET", `premium/courses/${slug}/outline`);
+    const lessonHref = (lessonId) => `/learning/premium/learn/?course=${encodeURIComponent(slug)}&lesson=${encodeURIComponent(lessonId)}`;
+    const workbookBtn = h("button", { class: "lh-btn", type: "button", text: "Download workbook (PDF)" });
+    workbookBtn.addEventListener("click", () => downloadWorkbook(workbookBtn));
+    clear(app).append(
+      h("section", { class: "lh-panel lh-panel--neon", style: "margin-bottom:24px" },
+        h("p", { class: "lh-muted", text: `${o.level} · ${o.estimatedHours}` }),
+        h("h1", { text: o.title }), h("p", { text: o.subtitle }),
+        h("div", { class: "lh-btnrow", style: "margin-top:14px" }, workbookBtn,
+          h("a", { class: "lh-btn lh-btn--primary", href: `/learning/premium/exam/?course=${encodeURIComponent(slug)}`, text: "Final exam" }),
+          h("a", { class: "lh-btn", href: "/learning/premium/", text: "All Premium courses" }))),
+      ...o.modules.map((m) => h("section", { class: "lh-panel", style: "margin-bottom:16px" },
+        h("h2", { text: m.title }), h("p", { class: "lh-muted", text: m.summary }),
+        h("ol", { style: "margin:10px 0 0 18px;display:grid;gap:8px" }, m.lessons.map((l) => h("li", {},
+          h("a", { href: lessonHref(l.id), text: l.title }), h("span", { class: "lh-muted", text: ` · ${l.minutes} min` })))))),
+      h("section", { class: "lh-panel", style: "margin-bottom:16px" }, h("h2", { text: "References" }),
+        h("ul", { style: "margin-left:18px;display:grid;gap:8px" }, (o.references || []).map((r) => h("li", {},
+          h("a", { href: r.url, rel: "noopener noreferrer", target: "_blank", text: r.title }), h("span", { class: "lh-muted", text: ` — ${r.provider}` }))))));
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 402) return message("You do not have access to this course yet", "Purchase it once to open every lesson and the workbook.", [h("a", { class: "lh-btn lh-btn--primary", href: "/learning/premium/", text: "See Premium courses" })]);
+    if (e instanceof ApiError && e.status === 401) return message("Open your private link", "Use your private link or recovery code on this device to see your courses.", []);
+    message("This course is unavailable", e.message || "Please try again shortly.", [h("a", { class: "lh-btn", href: "/learning/premium/", text: "Premium courses" })]);
+  }
+}
+load();

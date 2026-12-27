@@ -1,0 +1,316 @@
+// Boztik Learning Premium: learner exam page, end to end in a real browser.
+// The real Worker runs on localhost:8787 (SQLite D1 + in-memory R2), the learning pages are served from the repo on
+// localhost:8124, and Chromium drives the exam. Nothing touches PayPal or production.
+//   npm run test:learning-premium-exam-ui
+import assert from "node:assert/strict";
+import http from "node:http";
+import { readFile, mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import worker from "../src/index.ts";
+import { sessionTokenHash } from "../src/lib/auth.ts";
+import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
+import { putPremiumObject } from "../src/learning/premium/content.ts";
+import { SqliteD1 } from "./lib/sqlite-d1.mts";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright") as typeof import("playwright");
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(HERE, "../../..");
+const SCRATCH = process.env.EXAM_UI_SCREENSHOTS ?? "";
+const API_PORT = 8787, WEB_PORT = 8124, WEB_ORIGIN = `http://localhost:${WEB_PORT}`;
+const SALT = "premium-exam-ui-salt", ADMIN = "admin-token";
+const COURSE = PREMIUM_COURSES[0]!.slug;
+const now = () => Math.floor(Date.now() / 1000);
+const ctx = { waitUntil() {}, passThroughOnException() {} } as any;
+
+// ---------------------------------------------------------------- Fixture exam (answers known to this test only)
+type Fx = { id: string; module: string; kind: string; prompt: string; options: string[]; correct: number[]; explain: string };
+const QUESTIONS: Fx[] = [
+  { id: "q1", module: "m01", kind: "single", prompt: "Pick B for the UI test.", options: ["A", "B", "C"], correct: [1], explain: "B is correct in the UI fixture. A and C are plausible mistakes." },
+  { id: "q2", module: "m01", kind: "truefalse", prompt: "Is the UI fixture true?", options: ["True", "False"], correct: [0], explain: "True is correct in the UI fixture. False is the plausible error." },
+  { id: "q3", module: "m01", kind: "multi", prompt: "Pick both correct options.", options: ["Yes one", "No", "Yes two", "No again"], correct: [0, 2], explain: "Both correct options are needed in the UI fixture. A partial answer is wrong." },
+  { id: "q4", module: "m02", kind: "scenario", prompt: "Choose Right for the UI scenario.", options: ["Wrong", "Right", "Also wrong"], correct: [1], explain: "Right is the answer in this UI fixture scenario. The others are plausible errors." },
+  { id: "q5", module: "m02", kind: "single", prompt: "Module two picks C.", options: ["A", "B", "C"], correct: [2], explain: "C is correct for module two in the UI fixture." },
+  { id: "q6", module: "m02", kind: "truefalse", prompt: "Module two statement is false.", options: ["True", "False"], correct: [1], explain: "False is correct for this UI fixture statement." },
+];
+const EXAM = { passMark: 70, questionsPerAttempt: 6, questions: QUESTIONS };
+const answerFor = (prompt: string) => QUESTIONS.find((q) => q.prompt === prompt)!;
+
+// ---------------------------------------------------------------- Environment
+class FakeR2 {
+  objects = new Map<string, { bytes: Uint8Array }>();
+  async put(key: string, value: Uint8Array) { this.objects.set(key, { bytes: value }); }
+  async get(key: string) { const o = this.objects.get(key); if (!o) return null; return { size: o.bytes.byteLength, body: new Response(o.bytes).body, text: async () => new TextDecoder().decode(o.bytes), arrayBuffer: async () => o.bytes.slice().buffer }; }
+  async delete(key: string) { this.objects.delete(key); }
+  async head(key: string) { const o = this.objects.get(key); return o ? { size: o.bytes.byteLength } : null; }
+  async list(opts: { prefix?: string }) { return { objects: [...this.objects.entries()].filter(([k]) => !opts.prefix || k.startsWith(opts.prefix)).map(([key, o]) => ({ key, size: o.bytes.byteLength, uploaded: new Date() })), truncated: false }; }
+}
+
+const db = new SqliteD1();
+const env: any = {
+  DB: db as any, BUCKET: new FakeR2() as any, AUTH_TOKEN_SALT: SALT, ALLOWED_ORIGINS: WEB_ORIGIN, PUBLIC_ORIGIN: WEB_ORIGIN,
+  RATE_LIMIT_PUBLIC_PER_MINUTE: "100000", LEARNING_PREMIUM_ENABLED: "1", PAYPAL_CLIENT_ID: "c", PAYPAL_CLIENT_SECRET: "s", PAYPAL_WEBHOOK_ID: "w",
+  ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x", STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0", MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12",
+  DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "",
+};
+db.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").run(await sessionTokenHash(ADMIN, SALT), "admin@example.test", now(), now() + 36000);
+await putPremiumObject(env, COURSE, "exam", new TextEncoder().encode(JSON.stringify(EXAM)), "application/json", "admin:test");
+
+// ---------------------------------------------------------------- Servers
+const apiServer = http.createServer(async (req, res) => {
+  const chunks: Buffer[] = [];
+  for await (const c of req) chunks.push(c as Buffer);
+  const body = chunks.length ? Buffer.concat(chunks) : undefined;
+  const headers: Record<string, string> = {};
+  for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers[k] = v;
+  const response = await worker.fetch(new Request(`http://localhost:${API_PORT}${req.url}`, { method: req.method, headers, body: body && req.method !== "GET" ? body : undefined }), env, ctx);
+  const out: Record<string, string> = {};
+  response.headers.forEach((v, k) => { out[k] = v; });
+  res.writeHead(response.status, out);
+  res.end(Buffer.from(await response.arrayBuffer()));
+});
+const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon" };
+const webServer = http.createServer(async (req, res) => {
+  let p = decodeURIComponent((req.url || "/").split("?")[0]!);
+  if (p.endsWith("/")) p += "index.html";
+  const file = path.join(REPO, p);
+  if (!file.startsWith(REPO) || !existsSync(file)) { res.writeHead(404).end("not found"); return; }
+  res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+  res.end(await readFile(file));
+});
+await new Promise<void>((r) => apiServer.listen(API_PORT, r));
+await new Promise<void>((r) => webServer.listen(WEB_PORT, r));
+
+// ---------------------------------------------------------------- Helpers
+async function api(method: string, p: string, token?: string, body?: unknown) {
+  const headers: Record<string, string> = { Origin: WEB_ORIGIN };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(`http://localhost:${API_PORT}${p}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  return { status: res.status, data: await res.json().catch(() => null) as any };
+}
+const admin = (method: string, p: string, body?: unknown) => api(method, `/api/admin/learning/${p}`, ADMIN, body);
+async function learner(name: string) {
+  const r = await api("POST", "/api/learning/premium/signup", undefined, { name });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  await admin("POST", "premium/entitlements/grant", { learnerRef: r.data.ref, courseSlug: COURSE, reason: "UI test grant" });
+  const id = db.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(r.data.ref)!.id as string;
+  return { token: r.data.token as string, ref: r.data.ref as string, id };
+}
+const examUrl = (attempt?: string) => `${WEB_ORIGIN}/learning/premium/exam/?course=${COURSE}${attempt ? `&attempt=${attempt}` : ""}`;
+const dbAnswers = (attemptId: string) => JSON.parse(db.raw.prepare("SELECT answers_json FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId)!.answers_json as string);
+
+async function newPage(browser: any, who: { token: string; ref: string; name: string }, viewport = { width: 1280, height: 900 }) {
+  const context = await browser.newContext({ viewport });
+  await context.route(/fonts\.(googleapis|gstatic)\.com/, (r: any) => r.abort());
+  await context.addInitScript((s: string) => { try { localStorage.setItem("bzl.session.v1", s); } catch { /* ignore */ } }, JSON.stringify(who));
+  const page = await context.newPage();
+  page.on("pageerror", (e: Error) => { pageErrors.push(e.message); });
+  return page;
+}
+
+/** Answers the question on screen with its correct option(s). Questions are drawn at random, so the id comes from the page. */
+async function answerCurrent(page: any): Promise<{ id: string; chosen: number[] }> {
+  const prompt = (await page.textContent(".ex-q-title"))!.trim();
+  const q = answerFor(prompt);
+  for (const idx of q.correct) await page.locator(`.ex-card input[value="${idx}"]`).check();
+  return { id: q.id, chosen: [...q.correct] };
+}
+async function waitSaved(page: any) { await page.waitForFunction(() => document.querySelector("#ex-save")?.textContent === "All answers saved", null, { timeout: 8000 }); }
+
+// ---------------------------------------------------------------- Tests
+let passed = 0;
+const pageErrors: string[] = [];
+const browser = await chromium.launch();
+async function test(name: string, fn: () => Promise<void>) {
+  try { await fn(); passed++; console.log(`ok   ${name}`); }
+  catch (e) { process.exitCode = 1; console.log(`FAIL ${name}\n     ${(e as Error).message.split("\n").slice(0, 8).join("\n     ")}`); }
+}
+
+await test("intro explains the rules and starts an attempt without revealing answers", async () => {
+  const l = await learner("Intro");
+  const page = await newPage(browser, { ...l, name: "Intro" });
+  await page.goto(examUrl());
+  await page.waitForSelector("text=Final exam");
+  assert.equal(await page.locator("text=You get one submission").count(), 1);
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const html = await page.content();
+  const leaked = QUESTIONS.filter((q) => html.includes(q.explain)).map((q) => q.id);
+  assert.deepEqual(leaked, [], "no explanation text is in the page before submit");
+  assert.ok(!html.includes('"correctIndexes"') && !html.includes("correctIndexes"), "no answer key in the page");
+  assert.equal(await page.locator(".ex-qbtn").count(), 6);
+  await page.close();
+});
+
+await test("answers save as you go, a reload resumes the same attempt, and the saved answer is restored", async () => {
+  const l = await learner("Reload");
+  const page = await newPage(browser, { ...l, name: "Reload" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+  assert.ok(attempt, "attempt id is in the address bar so a reload resumes it");
+  const first = await answerCurrent(page);
+  await waitSaved(page);
+  assert.deepEqual(dbAnswers(attempt), { [first.id]: first.chosen });
+  await page.reload();
+  await page.waitForSelector("text=Question 2 of 6");
+  assert.equal(await page.textContent("#ex-progress"), "1 of 6 answered");
+  await page.goto(examUrl());
+  await page.click("text=Resume your attempt");
+  await page.waitForSelector("text=1 of 6 answered");
+  assert.equal(await page.locator(".ex-qbtn").first().getAttribute("aria-label"), "Question 1, answered");
+  await page.close();
+});
+
+await test("a network drop keeps answers on screen, shows a warning, and saves once the connection returns", async () => {
+  const l = await learner("Offline");
+  const page = await newPage(browser, { ...l, name: "Offline" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+  await page.route(/\/exam\/attempts\/[^/]+\/answers$/, (r: any) => r.abort());
+  const offline = await answerCurrent(page);
+  await page.waitForSelector("text=Not saved yet", { timeout: 8000 });
+  assert.equal(await page.textContent("#ex-progress"), "1 of 6 answered", "the answer stays on screen");
+  await page.unroute(/\/exam\/attempts\/[^/]+\/answers$/);
+  await waitSaved(page);
+  assert.deepEqual(dbAnswers(attempt), { [offline.id]: offline.chosen });
+  await page.close();
+});
+
+await test("a full attempt is submitted once, scored, explained, and still shows the same result after a reload", async () => {
+  const l = await learner("Full");
+  const page = await newPage(browser, { ...l, name: "Full" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+  for (let i = 0; i < 6; i++) {
+    await answerCurrent(page);
+    if (i < 5) await page.click("text=Next →");
+  }
+  await waitSaved(page);
+  await page.click("#ex-submit");
+  await page.waitForSelector("text=Submit your exam?");
+  await page.click("text=Submit now");
+  await page.waitForSelector(".ex-score-num");
+  assert.equal(await page.textContent(".ex-score-num"), "100%");
+  assert.equal(await page.textContent(".ex-score-label"), "Passed");
+  assert.ok((await page.content()).includes("in the UI fixture"), "explanations appear after submission");
+  await page.reload();
+  await page.waitForSelector(".ex-score-num");
+  assert.equal(await page.textContent(".ex-score-num"), "100%");
+  const row = db.raw.prepare("SELECT submitted_at, score_percent FROM learning_premium_exam_attempts WHERE id = ?").get(attempt);
+  assert.equal(row.score_percent, 100);
+  await page.close();
+});
+
+await test("submit that fails on the network can be retried without marking twice", async () => {
+  const l = await learner("Retry");
+  const page = await newPage(browser, { ...l, name: "Retry" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+  await answerCurrent(page);
+  await waitSaved(page);
+  let aborted = false;
+  await page.route(/\/exam\/attempts\/[^/]+\/submit$/, (r: any) => { if (!aborted) { aborted = true; return r.abort(); } return r.continue(); });
+  await page.click("#ex-submit");
+  await page.click("text=Submit now");
+  await page.waitForSelector("text=We could not submit", { timeout: 8000 });
+  await page.unroute(/\/exam\/attempts\/[^/]+\/submit$/);
+  await page.click("#ex-submit");
+  await page.click("text=Submit now");
+  await page.waitForSelector(".ex-score-num");
+  const row = db.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_exam_attempts WHERE id = ? AND submitted_at IS NOT NULL").get(attempt);
+  assert.equal(row.n, 1);
+  await page.close();
+});
+
+await test("revoked access stops the exam with a clear message and nothing is shown", async () => {
+  const l = await learner("Revoked mid exam");
+  const page = await newPage(browser, { ...l, name: "Revoked" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const rv = await admin("POST", "premium/entitlements/revoke", { learnerRef: l.ref, courseSlug: COURSE, reason: "UI test revoke" });
+  assert.equal(rv.status, 200, JSON.stringify(rv.data));
+  await answerCurrent(page);
+  await page.waitForSelector("text=Your access to this course is not active", { timeout: 8000 });
+  assert.equal(await page.locator(".ex-card").count(), 0, "question view is gone");
+  await page.close();
+});
+
+await test("an expired attempt is marked from its saved answers when it is opened", async () => {
+  const l = await learner("Expired");
+  const page = await newPage(browser, { ...l, name: "Expired" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+  await answerCurrent(page);
+  await waitSaved(page);
+  db.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(now() - 900, attempt);
+  await page.goto(examUrl(attempt));
+  await page.waitForSelector(".ex-score-num");
+  assert.ok((await page.content()).includes("Time ran out"), "the expiry note is shown");
+  await page.close();
+});
+
+await test("when the clock runs out the page submits the saved answers on its own", async () => {
+  const l = await learner("Timer");
+  const page = await newPage(browser, { ...l, name: "Timer" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const attempt = new URL(page.url()).searchParams.get("attempt")!;
+  await answerCurrent(page);
+  await waitSaved(page);
+  db.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(now() + 3, attempt);
+  await page.reload();
+  await page.waitForSelector(".ex-score-num", { timeout: 15000 });
+  assert.equal(await page.textContent(".ex-score-num"), "17%", "one of six answered correctly");
+  await page.close();
+});
+
+await test("the exam fits a phone screen without sideways scrolling", async () => {
+  const l = await learner("Phone");
+  const page = await newPage(browser, { ...l, name: "Phone" }, { width: 390, height: 844 });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 0, `page scrolls sideways by ${overflow}px`);
+  if (SCRATCH) { await mkdir(SCRATCH, { recursive: true }); await page.screenshot({ path: path.join(SCRATCH, "exam-phone.png"), fullPage: false }); }
+  await page.close();
+});
+
+await test("desktop layout shows the navigator beside the question", async () => {
+  const l = await learner("Desk");
+  const page = await newPage(browser, { ...l, name: "Desk" });
+  await page.goto(examUrl());
+  await page.click("text=Start the final exam");
+  await page.waitForSelector("text=Question 1 of 6");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 0, `page scrolls sideways by ${overflow}px`);
+  const navBox = await page.locator(".ex-nav").boundingBox();
+  const cardBox = await page.locator(".ex-card").boundingBox();
+  assert.ok(navBox && cardBox && navBox.x < cardBox.x, "navigator sits to the left of the question on desktop");
+  assert.ok(cardBox && cardBox.width >= 600, `question card should fill its column on desktop, got ${cardBox?.width}px`);
+  if (SCRATCH) { await page.screenshot({ path: path.join(SCRATCH, "exam-desktop.png"), fullPage: false }); }
+  await page.close();
+});
+
+await browser.close();
+if (pageErrors.length) { process.exitCode = 1; console.log(`FAIL uncaught page errors:\n     ${pageErrors.join("\n     ")}`); }
+apiServer.close();
+webServer.close();
+console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);

@@ -1,0 +1,82 @@
+// Boztik Learning Premium: private content store (R2 under learning-premium/) and the only readers of it.
+// Nothing here is reachable without an entitlement check in the caller. Keys are built here, never from user input.
+import type { Env } from "../../types";
+import { HttpError } from "../../types";
+import { nowSec } from "../core";
+import { PREMIUM_COURSES } from "./catalogue";
+
+export type ContentKind = "course" | "exam" | "workbook";
+export const PREMIUM_R2_PREFIX = "learning-premium/";
+const KEY_RE = /^learning-premium\/(content\/[a-z0-9-]+\/(course|exam)\.json|workbooks\/[a-z0-9-]+\.pdf)$/;
+
+export function premiumKey(kind: ContentKind, slug: string): string {
+  if (!PREMIUM_COURSES.some((c) => c.slug === slug)) throw new Error("not a premium slug");
+  const key = kind === "workbook" ? `learning-premium/workbooks/${slug}.pdf` : `learning-premium/content/${slug}/${kind}.json`;
+  assertPremiumKey(key);
+  return key;
+}
+
+export function assertPremiumKey(key: string): void {
+  if (!KEY_RE.test(key) || key.includes("..")) throw new Error("unsafe premium object key");
+}
+
+export interface PublishedRow { course_slug: string; kind: ContentKind; r2_key: string; sha256: string; size_bytes: number; version: number; published_at: number }
+
+export async function publishedRow(env: Env, slug: string, kind: ContentKind): Promise<PublishedRow | null> {
+  return env.DB.prepare("SELECT * FROM learning_premium_content WHERE course_slug = ? AND kind = ?").bind(slug, kind).first<PublishedRow>();
+}
+
+export async function hasPublishedCourse(env: Env, slug: string): Promise<boolean> {
+  return Boolean(await publishedRow(env, slug, "course"));
+}
+
+export async function putPremiumObject(env: Env, slug: string, kind: ContentKind, bytes: Uint8Array, contentType: string, actor: string): Promise<PublishedRow> {
+  const key = premiumKey(kind, slug);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const sha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  await env.BUCKET.put(key, bytes, { httpMetadata: { contentType } });
+  const prior = await publishedRow(env, slug, kind);
+  const version = (prior?.version ?? 0) + 1;
+  const now = nowSec();
+  await env.DB.prepare(
+    `INSERT INTO learning_premium_content (course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (course_slug, kind) DO UPDATE SET r2_key = excluded.r2_key, sha256 = excluded.sha256, size_bytes = excluded.size_bytes,
+       version = excluded.version, published_at = excluded.published_at, published_by = excluded.published_by`,
+  ).bind(slug, kind, key, sha256, bytes.byteLength, version, now, actor).run();
+  return { course_slug: slug, kind, r2_key: key, sha256, size_bytes: bytes.byteLength, version, published_at: now };
+}
+
+async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"): Promise<T> {
+  const row = await publishedRow(env, slug, kind);
+  if (!row) throw new HttpError(503, "content_not_published", "This Premium course is not available yet.");
+  assertPremiumKey(row.r2_key);
+  const obj = await env.BUCKET.get(row.r2_key);
+  if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
+  return JSON.parse(await obj.text()) as T;
+}
+
+export const loadCourse = (env: Env, slug: string) => readJsonObject<Record<string, any>>(env, slug, "course");
+export const loadExam = (env: Env, slug: string) => readJsonObject<Record<string, any>>(env, slug, "exam");
+
+/** Lesson view for an entitled learner. Only one lesson's blocks are returned per call. */
+export function lessonView(course: Record<string, any>, lessonId: string) {
+  for (const m of course.modules ?? []) {
+    const l = (m.lessons ?? []).find((x: Record<string, any>) => x.id === lessonId);
+    if (l) return { module: { id: m.id, title: m.title }, lesson: { id: l.id, title: l.title, minutes: l.minutes, blocks: l.blocks } };
+  }
+  throw new HttpError(404, "lesson_not_found", "That lesson does not exist in this course.");
+}
+
+/** Course outline without lesson bodies. Still paid material (objectives, project, references): only call after the entitlement check. */
+export function outlineView(course: Record<string, any>) {
+  return {
+    title: course.title, subtitle: course.subtitle, level: course.level, estimatedHours: course.estimatedHours,
+    outcomes: course.outcomes, prerequisites: course.prerequisites,
+    modules: (course.modules ?? []).map((m: Record<string, any>) => ({
+      id: m.id, title: m.title, summary: m.summary, objectives: m.objectives,
+      lessons: (m.lessons ?? []).map((l: Record<string, any>) => ({ id: l.id, title: l.title, minutes: l.minutes })),
+    })),
+    finalProject: course.finalProject, references: course.references, furtherLearning: course.furtherLearning,
+  };
+}

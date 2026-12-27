@@ -28,11 +28,11 @@ function init() {
     return d;
   }
 
-  const views = { overview, courses, certificates, learners, reapplications, reviews, courseRequests, money: contributionsAndStorage };
+  const views = { overview, courses, certificates, learners, reapplications, reviews, courseRequests, money: contributionsAndStorage, premium: premiumView };
   const nav = h("div", { class: "lm-nav", role: "tablist", "aria-label": "Learning sections" });
   const body = h("div", { class: "lm-body", "aria-live": "polite" });
   let active = "overview", signedIn = false;
-  [["overview", "Overview"], ["courses", "Courses"], ["certificates", "Certificates"], ["learners", "Learner sessions"], ["reapplications", "Reapplications"], ["reviews", "Reviews & testimonials"], ["courseRequests", "Course ideas"], ["money", "Contributions & storage"]].forEach(([id, label]) =>
+  [["overview", "Overview"], ["courses", "Courses"], ["certificates", "Certificates"], ["learners", "Learner sessions"], ["reapplications", "Reapplications"], ["reviews", "Reviews & testimonials"], ["courseRequests", "Course ideas"], ["premium", "Premium"], ["money", "Contributions & storage"]].forEach(([id, label]) =>
     nav.append(h("button", { type: "button", class: "dash-btn lm-tab", role: "tab", "data-v": id, "aria-selected": id === active ? "true" : "false", onclick: () => go(id), text: label })));
   for (const id of ["reviews", "courseRequests"]) { const tab = nav.querySelector(`[data-v="${id}"]`); if (tab) tab.hidden = true; }
   root.replaceChildren(nav, body);
@@ -272,5 +272,150 @@ function init() {
       card("Contributions", h("p", { class: "cc-muted", text: c.paypal.enabled ? `PayPal ${c.paypal.env} mode is on.` : `PayPal is off (missing: ${c.paypal.missing.join(", ")}).` }),
         table(["Created", "Course", "Amount", "Mode", "Status"], c.contributions.map((x) => h("tr", {}, h("td", { text: when(x.created_at) }), h("td", { text: x.course_slug || "" }), h("td", { text: money(x.amount_cents) }), h("td", { text: x.paypal_env === "live" ? "Live" : "Sandbox (test)" }), h("td", { text: x.status }))))),
       card("Audit log (latest 100)", table(["When", "Admin", "Action", "Target", "Detail"], a.entries.map((e) => h("tr", {}, h("td", { text: when(e.at) }), h("td", { text: e.actor }), h("td", { text: e.action }), h("td", { text: e.target || "" }), h("td", { text: e.detail || "" }))))));
+  }
+
+  // ---------------------------------------------------------------- Premium
+  const PREMIUM_COURSES = [
+    ["advanced-cybersecurity-ethical-hacking", "Advanced Cybersecurity and Ethical Hacking"],
+    ["professional-digital-marketing-seo-social-media", "Professional Digital Marketing, SEO and Social Media"],
+    ["practical-ai-business-automation", "Practical AI and Business Automation"],
+  ];
+  const STATUS_OPTIONS = ["", "pending", "approved", "completed", "failed", "review", "refunded", "partially_refunded"];
+  const labelFor = (text) => h("label", { class: "lm-label", text });
+
+  // Upload helper: content and PDFs are sent as raw bodies, so this does not go through api() (which sends JSON).
+  async function upload(path, file, type) {
+    const r = await fetch(`${config.apiBaseUrl}/api/admin/learning/${path}`, { method: "POST", headers: { ...authHeaders(), "Content-Type": type }, body: file });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.error || `Upload failed (${r.status})`); e.details = d.errors || []; throw e; }
+    return d;
+  }
+
+  async function premiumView() {
+    const [ov, inc, purchases, contentRows] = await Promise.all([
+      api("premium/overview"),
+      api("premium/inconsistencies"),
+      api("premium/purchases"),
+      Promise.all(PREMIUM_COURSES.map(([slug]) => api(`premium/content/${slug}`).then((d) => ({ slug, published: d.published })).catch(() => ({ slug, published: [], error: true })))),
+    ]);
+    const r = ov.revenue;
+    const attention = ov.attention;
+    const cfgNote = ov.config.enabled
+      ? h("p", { class: "cc-muted", text: "Premium is on. PayPal is configured." })
+      : h("p", { class: "lm-error", role: "status", text: `Premium is off. Missing: ${ov.config.missing.join(", ")}.` });
+
+    const kpis = h("div", { class: "cc-kpis" },
+      kpi("Gross captured", money(r.grossCents), "Every captured payment, including ones whose activation needs attention."),
+      kpi("Refunded", money(r.refundedCents), "Money returned to buyers."),
+      kpi("Net (gross − refunded)", money(r.netCents), "Before PayPal fees. Fees are shown separately."),
+      kpi("PayPal fees (reported)", money(r.paypalFeesCents), "Only fees PayPal reported for captures."),
+      kpi("Paid orders", String(r.paidOrders), "Completed, refunded or partially refunded."),
+      kpi("Needs attention", String(attention.paidNotActive + attention.inReview), `${attention.paidNotActive} paid but not active · ${attention.inReview} in review`, attention.paidNotActive + attention.inReview ? "bad" : ""));
+
+    // Inconsistencies: money and access that disagree. Read these before anything else.
+    const incCard = card("Inconsistencies",
+      h("p", { class: "cc-muted", text: "Paid but access not active, and active access with no matching entitlement. Use Re-check with PayPal first; grant or restore only with a justification." }),
+      inc.paidNotActive.length
+        ? table(["Reference", "Course", "Status", "Access", "Error"], inc.paidNotActive.map((x) => h("tr", {}, h("td", { text: x.reference }), h("td", { text: x.course_slug }), h("td", { text: x.status }), h("td", { text: x.activation_status }), h("td", { text: x.activation_error || "" }))))
+        : h("p", { text: "No paid-but-inactive purchases." }),
+      inc.activeWithoutAccess.length ? table(["Reference", "Course", "Status", "Access"], inc.activeWithoutAccess.map((x) => h("tr", {}, h("td", { text: x.reference }), h("td", { text: x.course_slug }), h("td", { text: x.status }), h("td", { text: x.activation_status })))) : null);
+
+    // Purchases: search by reference, PayPal order id or learner reference; click a row to see its history.
+    const detail = h("div", { "aria-live": "polite" });
+    const out = h("div");
+    const q = h("input", { type: "search", name: "q", placeholder: "Reference, PayPal order or LN- learner ref", maxlength: "80", "aria-label": "Search purchases" });
+    const st = h("select", { name: "status", "aria-label": "Filter by status" }, STATUS_OPTIONS.map((s) => h("option", { value: s, text: s || "All statuses" })));
+    async function loadPurchases() {
+      const qs = new URLSearchParams({ q: q.value.trim(), status: st.value });
+      const d = await api(`premium/purchases?${qs}`);
+      out.replaceChildren(table(["Reference", "Course", "Status", "Access", "Amount", "Refunded", "Learner", "Created"], d.purchases.map((p) => h("tr", { class: "lm-row-link" },
+        h("td", {}, h("button", { type: "button", class: "dash-btn", text: p.reference, onclick: () => showPurchase(p.reference) })),
+        h("td", { text: p.course_slug }), h("td", { text: p.status }), h("td", { text: p.activation_status }), h("td", { text: money(p.amount_cents) }),
+        h("td", { text: money(p.refunded_cents || 0) }), h("td", { text: p.learner_ref || "—" }), h("td", { text: when(p.created_at) })))) );
+    }
+    function flash(message, isError) { detail.prepend(h("p", { role: "status", class: isError ? "lm-error" : "cc-muted", text: message })); }
+    async function showPurchase(ref, notice) {
+      detail.replaceChildren(h("p", { class: "cc-muted", text: "Loading…" }));
+      try {
+        const d = await api(`premium/purchases/${encodeURIComponent(ref)}`);
+        const p = d.purchase;
+        const recheck = h("button", { type: "button", class: "dash-btn", text: "Re-check with PayPal", onclick: async () => {
+          recheck.disabled = true;
+          try { const x = await api(`premium/purchases/${encodeURIComponent(ref)}/reconcile`, { method: "POST" }); await showPurchase(ref, `Re-checked with PayPal: ${x.status}, access ${x.activationStatus}.`); }
+          catch (e) { recheck.disabled = false; flash(e.message, true); }
+        } });
+        detail.replaceChildren(card(`Purchase ${ref}`,
+          table(["Field", "Value"], [
+            ["Course", p.courseSlug], ["Status", p.status], ["Access", p.activationStatus], ["Note", p.note || "—"],
+            ["Amount", `${money(p.amountCents)} ${p.currency}`], ["Refunded", money(p.refundedCents || 0)], ["PayPal fee", p.paypalFeeCents == null ? "—" : money(p.paypalFeeCents)],
+            ["PayPal environment", p.paypalEnv], ["PayPal order", p.paypalOrderId || "—"], ["PayPal capture", p.paypalCaptureId || "—"],
+            ["Learner", d.learnerRef || "Unlinked (learner deleted)"], ["Created", when(p.createdAt)], ["Completed", when(p.completedAt)], ["Access granted", when(p.activatedAt)],
+            ["Last checked", when(p.lastCheckedAt)], ["Activation error", p.activationError || "—"],
+          ].map(([k, v]) => h("tr", {}, h("th", { scope: "row", text: k }), h("td", { text: String(v) })))),
+          h("p", {}, recheck),
+          h("h4", { text: "History" }),
+          table(["When", "Actor", "Action", "Reason"], d.events.map((e) => h("tr", {}, h("td", { text: when(e.at) }), h("td", { text: e.actor }), h("td", { text: e.action }), h("td", { text: e.reason || "" }))))));
+        if (notice) flash(notice);
+      } catch (e) { detail.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message })); }
+    }
+    const search = h("form", { class: "lm-toolbar", onsubmit: (e) => { e.preventDefault(); loadPurchases().catch((x) => out.replaceChildren(h("p", { class: "lm-error", text: x.message }))); } },
+      q, st, h("button", { class: "dash-btn dash-btn-primary", type: "submit", text: "Search" }));
+    loadPurchases().catch((e) => out.replaceChildren(h("p", { class: "lm-error", text: e.message })));
+
+    // Access: grant, revoke or restore. Every action needs a justification and is written to the audit log.
+    const learnerRef = h("input", { type: "text", name: "learnerRef", required: "", pattern: "LN-[A-Za-z0-9-]{4,20}", placeholder: "LN-XXXXXXXX", "aria-label": "Learner reference" });
+    const course = h("select", { name: "courseSlug", "aria-label": "Course" }, PREMIUM_COURSES.map(([slug, title]) => h("option", { value: slug, text: title })));
+    const action = h("select", { name: "action", "aria-label": "Action" }, [["grant", "Grant access"], ["revoke", "Revoke access"], ["restore", "Restore access (after an admin revoke)"]].map(([v, t]) => h("option", { value: v, text: t })));
+    const reason = h("textarea", { name: "reason", required: "", minlength: "10", maxlength: "300", rows: "3", placeholder: "Why? For example: support case 123, or chargeback closed in our favour.", "aria-label": "Justification" });
+    const accessMsg = h("p", { role: "status", "aria-live": "polite" });
+    const accessForm = h("form", { class: "lm-toolbar", style: "flex-direction:column;align-items:stretch", onsubmit: async (e) => {
+      e.preventDefault();
+      if (reason.value.trim().length < 10) { accessMsg.className = "lm-error"; accessMsg.textContent = "Write a justification of at least 10 characters."; return; }
+      if (!confirm(`${action.options[action.selectedIndex].text} for ${learnerRef.value} on ${course.value}? This is written to the audit log.`)) return;
+      accessMsg.className = ""; accessMsg.textContent = "Saving…";
+      try {
+        await api(`premium/entitlements/${action.value}`, { method: "POST", body: JSON.stringify({ learnerRef: learnerRef.value.trim(), courseSlug: course.value, reason: reason.value.trim() }) });
+        accessMsg.textContent = "Done. The change is in the audit log."; reason.value = "";
+      } catch (x) { accessMsg.className = "lm-error"; accessMsg.textContent = x.message; }
+    } },
+      h("div", { class: "lm-toolbar" }, h("label", { class: "lm-label" }, "Learner ", learnerRef), h("label", { class: "lm-label" }, "Course ", course), h("label", { class: "lm-label" }, "Action ", action)),
+      h("div", {}, labelFor("Justification"), reason),
+      h("div", { class: "lm-toolbar" }, h("button", { class: "dash-btn dash-btn-primary", type: "submit", text: "Apply" })),
+      accessMsg);
+
+    // Content: publish validated course JSON, exam bank and workbook PDF. The server validates and rejects with reasons.
+    const contentCards = contentRows.map(({ slug, published, error }) => {
+      const title = PREMIUM_COURSES.find(([s]) => s === slug)?.[1] || slug;
+      const have = Object.fromEntries((published || []).map((x) => [x.kind, x]));
+      const kinds = ["course", "exam", "workbook"].map((k) => have[k] ? `${k} v${have[k].version} (${bytes(have[k].bytes)})` : `${k}: not published`).join(" · ");
+      const file = h("input", { type: "file", accept: ".json,.pdf,application/json,application/pdf", "aria-label": `File for ${title}` });
+      const kindSel = h("select", { "aria-label": "Content type" }, [["course", "Course JSON"], ["exam", "Exam bank JSON"], ["workbook", "Workbook PDF"]].map(([v, t]) => h("option", { value: v, text: t })));
+      const msg = h("p", { role: "status" });
+      const send = h("button", { type: "button", class: "dash-btn", text: "Publish file", onclick: async () => {
+        const f = file.files?.[0];
+        if (!f) { msg.className = "lm-error"; msg.textContent = "Choose a file first."; return; }
+        if (!confirm(`Publish ${f.name} as ${kindSel.value} for ${title}? Learners will see it immediately.`)) return;
+        msg.className = ""; msg.textContent = "Checking and uploading…";
+        try {
+          const isPdf = kindSel.value === "workbook";
+          await upload(`premium/content/${slug}/${kindSel.value}`, f, isPdf ? "application/pdf" : "application/json");
+          msg.textContent = "Published. The previous version stays in the audit history.";
+        } catch (x) {
+          msg.className = "lm-error";
+          msg.textContent = x.message;
+          if (x.details?.length) msg.append(h("ul", {}, x.details.slice(0, 20).map((d) => h("li", { text: d }))));
+        }
+      } });
+      return card(title, h("p", { class: error ? "lm-error" : "cc-muted", text: error ? "Could not read publication status." : kinds }),
+        h("div", { class: "lm-toolbar" }, kindSel, file, send), msg);
+    });
+
+    body.replaceChildren(
+      card("Premium overview", cfgNote, kpis, h("p", { class: "cc-muted", text: r.note })),
+      incCard,
+      card("Purchases", search, out, detail),
+      card("Access (grant, revoke, restore)", h("p", { class: "cc-muted", text: "Grant gives access to a learner who has none. Revoke removes access an admin granted or a purchase gave. Restore undoes only an admin revoke. Refund-based removals are decided by PayPal, not by hand." }), accessForm),
+      ...contentCards,
+    );
   }
 }

@@ -8,6 +8,7 @@ import { ACTIVE_SESSION_WINDOW_SEC, CERT_ID_RE, PUBLIC_REF_RE, audit, listCourse
 import { getUsage } from "./usage";
 import { paypalConfig } from "./paypal";
 import { handleLearningFeedbackAdmin } from "./feedback";
+import { handlePremiumAdmin } from "./premium/admin";
 
 /** Plain-language definitions shown next to every number in the Command Centre, so no figure is ambiguous. */
 export const DEFINITIONS = {
@@ -144,6 +145,8 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
     const [a, b, c] = seg;
     const feedbackResponse = await handleLearningFeedbackAdmin(request, path, env, admin);
     if (feedbackResponse) return feedbackResponse;
+    const premiumResponse = await handlePremiumAdmin(request, seg, env, admin);
+    if (premiumResponse) return premiumResponse;
 
     if (a === "summary" && method === "GET") return json({ ok: true, learners: await learnerSummary(env) });
     if (a === "overview" && method === "GET") return json({ ok: true, ...(await overview(env)) });
