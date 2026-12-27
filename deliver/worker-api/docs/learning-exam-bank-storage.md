@@ -16,12 +16,12 @@ Importers must insert a complete version and all its questions, independently ve
 
 ## Runtime requirements
 
-- Resolve the active version by exact course slug.
+- Resolve the active version by exact course slug. D1-backed attempt creation is gated by the Worker variable `LEARNING_EXAM_BANKS_D1=1`; it must remain unset until the private import has been reconciled and the cutover is approved.
 - Load only that version's questions.
 - Verify the loaded row count matches version metadata before starting or grading an attempt.
 - Fail closed if there is no active version, the count differs, JSON is malformed, or any answer index is outside the option array.
 - Keep answer keys and explanations out of every learner-facing response and logs.
-- Preserve attempt question IDs and option-order mappings so an in-progress attempt is graded against the exact bank version used at start. The runtime integration must therefore persist the selected bank version on each attempt before old versions can be retired.
+- Preserve attempt question IDs and option-order mappings so an in-progress attempt is graded against the exact bank version used at start. Migration `0044_learning_attempt_bank_version.sql` pins the selected immutable version on each new attempt. Legacy attempts with a NULL version continue using the bundled bank during the transition.
 - Never add a public endpoint for full bank retrieval.
 
 ## Release sequence
