@@ -140,27 +140,43 @@ function check(b) {
   const opts = b.options.map((o, i) => h("label", { class: "lh-opt" },
     h("input", { type: multi ? "checkbox" : "radio", name, value: i }),
     h("span", {}, inline(o))));
+  const inputs = opts.map((label) => label.querySelector("input"));
   const btn = h("button", { class: "lh-btn lh-btn--sm", type: "button", text: "Check answer" });
   btn.addEventListener("click", async () => {
-    const picked = opts.map((label, i) => (label.querySelector("input").checked ? i : -1)).filter((i) => i >= 0);
+    const picked = inputs.map((input, i) => (input.checked ? i : -1)).filter((i) => i >= 0);
     if (!picked.length) { fb.textContent = "Choose an answer first."; return; }
+    inputs.forEach((input) => { input.disabled = true; });
     btn.disabled = true;
     fb.textContent = "Checking your answer…";
     try {
       const result = await api("POST", `courses/${slug}/lessons/${current}/checks/${b.id}/answer`, { selectedIndexes: picked });
-      if (result.correct === true) {
-        opts.forEach((label) => { label.querySelector("input").disabled = true; });
+      if (!btn.isConnected) return;
+      if (result?.correct === true) {
         btn.textContent = "Answer checked";
         fb.textContent = "Correct. Well done — you can continue with the lesson.";
-      } else if (result.correct === false) {
-        fb.textContent = "Not quite. Review this part of the lesson and try again.";
+      } else if (result?.correct === false) {
+        inputs.forEach((input) => { input.disabled = false; });
         btn.disabled = false;
+        fb.textContent = "Not quite. Review this part of the lesson and try again.";
       } else {
         throw new Error("We could not verify that answer. Please try again.");
       }
     } catch (e) {
+      if (!btn.isConnected) return;
       fb.textContent = e.message || "We could not check your answer. Please try again.";
-      btn.disabled = e.status === 429;
+      const retryAfter = Number(e.details?.retry_after);
+      if (e.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0) {
+        btn.textContent = "Try again later";
+        window.setTimeout(() => {
+          if (!btn.isConnected) return;
+          inputs.forEach((input) => { input.disabled = false; });
+          btn.disabled = false;
+          btn.textContent = "Check answer";
+        }, Math.min(retryAfter, 24 * 60 * 60) * 1000);
+      } else {
+        inputs.forEach((input) => { input.disabled = false; });
+        btn.disabled = false;
+      }
     }
   });
   return h("section", { class: "lh-check-q", "aria-label": "Knowledge check" },
