@@ -106,7 +106,7 @@ export async function api(method, path, body, { auth = true, raw = false } = {})
   if (raw && res.ok) return res;
   let data = null; try { data = await res.json(); } catch { /* not json */ }
   if (!res.ok) {
-    if (res.status === 401 && data?.code === "invalid_session") { session.clear(); window.dispatchEvent(new CustomEvent("bzl:session-lost")); }
+    if (res.status === 401 && data?.code === "invalid_session" && headers.Authorization) { session.clear(); window.dispatchEvent(new CustomEvent("bzl:session-lost")); }
     throw new ApiError(res.status, data?.code || "error", data?.error || "Something went wrong. Please try again.", data || {});
   }
   return data;
