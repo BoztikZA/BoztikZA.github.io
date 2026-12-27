@@ -6,8 +6,8 @@ import { getCourse, throttleCount, type Learner } from "./core";
 
 const LESSON_ID_RE = /^m\d{2}-l\d{2}$/;
 const CHECK_ID_RE = /^m\d{2}-l\d{2}-c[1-9]\d*$/;
-const MAX_CHECK_ATTEMPTS = 12;
-const CHECK_WINDOW_SEC = 10 * 60;
+const MAX_CHECK_ATTEMPTS = 3;
+const CHECK_WINDOW_SEC = 24 * 60 * 60;
 
 interface PrivateCheckKey {
   kind: "single" | "multi" | "truefalse";
