@@ -238,11 +238,11 @@ const liveCats = new Set(catalogue.map((c) => c.category));
 add({
   path: "/learning/",
   title: "Free Online Courses & Premium Skills Training | Boztik Learning",
-  description: `Explore ${catalogue.length} free online courses in AI, cybersecurity, data, design, business and career skills, plus upcoming Premium training starting with Advanced Cybersecurity & Ethical Hacking ($5 USD).`,
+  description: `Explore ${catalogue.length} free online courses in AI, cybersecurity, data, design, business and career skills, plus separate paid Premium programmes, with Cybersecurity as the first planned release.`,
   script: "/learning/js/home.js",
   analytics: true,
   jsonld: [
-    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: `${catalogue.length} free, self-paced Boztik courses across ${LEARNING_CATEGORIES.filter((id) => liveCats.has(id)).length} skill categories, alongside upcoming Premium training starting with Advanced Cybersecurity & Ethical Hacking ($5 USD) and planned marketing and AI automation programmes.`, isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: `${catalogue.length} free, self-paced Boztik courses across ${LEARNING_CATEGORIES.filter((id) => liveCats.has(id)).length} skill categories. Premium Learning is separate paid training, with Cybersecurity as the first planned release and Digital Marketing and AI Automation coming soon.`, isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Boztik", item: `${ORIGIN}/` },
       { "@type": "ListItem", position: 2, name: "Learning Hub", item: `${ORIGIN}/learning/` } ] },
@@ -268,7 +268,7 @@ add({
       <div class="lh-wrap">
         <span class="lh-eyebrow">Premium learning · Professional development</span>
         <h2 class="bz-section-title" id="premium-courses-title" style="margin:10px 0 8px">Premium courses built around real work</h2>
-        <p class="lh-lead lh-premium-intro">The Premium collection is being developed for learners who want more depth than a short introduction: structured teaching, course-specific workbooks, applied practice, rigorous assessments and a clear project outcome. Each course is planned at $5 USD as a one-time payment with lifetime access after release.</p>
+        <p class="lh-lead lh-premium-intro">Free Learning offers nine free courses. Premium Learning is a separate paid collection in development for learners who want more depth than a short introduction: structured teaching, course-specific workbooks, applied practice, rigorous assessments and a clear project outcome. Cybersecurity is the first planned release; Digital Marketing and AI Automation are Coming Soon. Each Premium course is planned at $5 USD as a one-time payment with lifetime access after release.</p>
         <div class="lh-premium-grid">
           ${PREMIUM_COURSES.map(premiumCard).join("\n          ")}
         </div>
@@ -294,7 +294,7 @@ add({
               <span class="lh-eyebrow">Keep learning open</span>
               <h2 class="bz-section-title" id="learning-support-title" style="margin:10px 0 12px">Help keep practical learning free for everyone.</h2>
               <p class="lh-contrib__lead">Boztik Learning is free to use. If these courses or resources have been useful, you can optionally help cover hosting, improve existing lessons and develop new courses.</p>
-              <p class="lh-contrib__free">Every course, assessment and certificate stays free. Supporting Boztik is never a requirement.</p>
+              <p class="lh-contrib__free">All nine Free Learning courses, assessments and certificates stay free. Premium Learning programmes are separate paid courses. Supporting Boztik is never a requirement.</p>
               <p class="lh-contrib__fine">This is a voluntary contribution, not a charitable donation or a purchase. PayPal handles payment securely; Boztik never receives or stores your card details.</p>
             </div>
             <div>
@@ -437,7 +437,7 @@ add({
           <ul class="lh-outcomes" style="margin:18px 0;grid-template-columns:1fr">
             <li>Printed and downloadable as a PDF</li>
             <li>Anyone can verify it by ID — and it shows only what you consent to share</li>
-            <li>Never locked behind a payment</li>
+            <li>Free Learning course certificates are never locked behind a payment</li>
           </ul>
           <div class="lh-note lh-note--warn"><strong>Please read: </strong>Boztik courses are independently developed and not formally accredited. Certificates are certificates of completion or achievement, not academic qualifications or professional certifications.</div>
         </div>
@@ -451,9 +451,9 @@ add({
     <section class="lh-section" style="padding-top:0">
       <div class="lh-wrap lh-split">
         <div class="lh-panel">
-          <span class="lh-eyebrow">Courses are free</span>
+          <span class="lh-eyebrow">Free Learning courses</span>
           <h2 style="margin:10px 0 12px">Learn for free. Support if you like.</h2>
-          <p class="lh-muted">Every course, assessment and certificate is free. After you pass a course you will see an optional way to contribute — $5, $10, $15, $20 or an amount of your choice — to help maintain the Learning Hub and develop new courses. It is entirely voluntary, never required, and has no effect on your result or certificate. These are not charitable donations.</p>
+          <p class="lh-muted">All nine Free Learning courses, their assessments and certificates are free. Premium Learning is separate paid training. After you pass a Free Learning course you will see an optional way to contribute — $5, $10, $15, $20 or an amount of your choice — to help maintain the Learning Hub and develop new courses. It is entirely voluntary, never required, and has no effect on your result or certificate. These are not charitable donations.</p>
         </div>
         <div class="lh-panel lh-faq">
           <h3 style="margin-bottom:12px">Good to know</h3>
@@ -464,6 +464,18 @@ add({
         </div>
       </div>
     </section>`,
+});
+
+// The Premium catalogue is a separately maintained public static page. Include it in
+// the sitemap while keeping its private learner shells out of the generated page list.
+const premiumMarketingCourses = JSON.parse(readFileSync(join(ROOT, "learning/premium/data/courses.json"), "utf8")).courses;
+const premiumCataloguePath = "/learning/premium/";
+const premiumCatalogueDescription = "Public previews for paid Premium Learning programmes. Cybersecurity is the first planned release; Digital Marketing and AI Automation are coming soon.";
+sitemap.push({
+  loc: `${ORIGIN}${premiumCataloguePath}`,
+  priority: "0.7",
+  changefreq: "monthly",
+  lastmod: lastmods.resolve(premiumCataloguePath, "Premium courses — Boztik Learning", premiumCatalogueDescription, JSON.stringify(premiumMarketingCourses)),
 });
 
 // ---------------------------------------------------------------------------- Course pages

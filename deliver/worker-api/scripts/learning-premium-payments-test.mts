@@ -17,6 +17,7 @@ const ORIGIN = "https://www.boztik.com";
 const ADMIN = "premium-admin-test-token";
 const COURSE = PREMIUM_COURSES[0]!.slug;
 const COURSE2 = PREMIUM_COURSES[1]!.slug;
+const COURSE3 = PREMIUM_COURSES[2]!.slug;
 const PP = { PAYPAL_CLIENT_ID: "cid-premium-test", PAYPAL_CLIENT_SECRET: "sec", PAYPAL_WEBHOOK_ID: "WHID", LEARNING_PREMIUM_ENABLED: "1" };
 
 function makeEnv(extra: Record<string, string> = {}) {
@@ -213,6 +214,25 @@ await test("catalogue and checkout require lesson content, exam bank and workboo
   assert.equal(ready.data.courses.find((c: any) => c.slug === COURSE).available, true);
   const c = await checkout(l.token);
   assert.ok(c.orderId);
+});
+
+await test("Marketing and AI stay Coming Soon and cannot be purchased even if complete content is published", async () => {
+  const learner = await signup();
+  const beforeOrders = pp.calls.filter((c) => c.method === "POST" && c.url.endsWith("/v2/checkout/orders")).length;
+  const catalogue = await call("GET", "/api/learning/premium/catalogue");
+  const account = await call("GET", "/api/learning/premium/me", { token: learner.token });
+  for (const slug of [COURSE2, COURSE3]) {
+    assert.equal(catalogue.data.courses.find((c: any) => c.slug === slug).available, false, `${slug} stays Coming Soon`);
+    assert.equal(account.data.catalogue.find((c: any) => c.slug === slug).available, false, `${slug} stays unavailable in the learner account too`);
+    const attempt = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: slug } });
+    assert.equal(attempt.status, 503);
+    assert.equal(attempt.data.code, "course_not_available");
+  }
+  assert.equal(
+    pp.calls.filter((c) => c.method === "POST" && c.url.endsWith("/v2/checkout/orders")).length,
+    beforeOrders,
+    "no PayPal order is created for Coming Soon courses",
+  );
 });
 
 await test("checkout fails closed when a required production migration is missing", async () => {
@@ -424,7 +444,7 @@ await test("paid but activation failed: recorded, event stays retryable, recover
   assert.ok((env.DB.raw.prepare("SELECT processed_at, attempts FROM learning_premium_events WHERE event_id = 'EV-A'").get() as any).processed_at);
 
   // Same failure, recovered by the cron instead of a redelivery.
-  const l2 = await signup("Second Learner"); const c2 = await checkout(l2.token, COURSE2); pp.approve(c2.orderId);
+  const l2 = await signup("Second Learner"); const c2 = await checkout(l2.token, COURSE); pp.approve(c2.orderId);
   env.DB.raw.exec("ALTER TABLE learning_entitlements RENAME TO learning_entitlements_hidden");
   await verify(l2.token, c2.reference);
   assert.equal(purchase(c2.reference).activation_status, "failed");
@@ -593,7 +613,7 @@ await test("unknown orders and unrelated event types are acknowledged without ef
 });
 
 await test("cron: stale approved purchases are re-verified and old unpaid ones are abandoned (not deleted)", async () => {
-  const l = await signup(); const paid = await checkout(l.token); const stale = await checkout(l.token, COURSE2);
+  const l = await signup(); const paid = await checkout(l.token); const stale = await checkout(l.token, COURSE);
   pp.approve(paid.orderId);
   const old = Math.floor(Date.now() / 1000) - 8 * 24 * 3600;
   env.DB.raw.prepare("UPDATE learning_purchases SET created_at = ? WHERE reference = ?").run(old, stale.reference);
@@ -656,7 +676,7 @@ await test("activateFromPurchase refuses to grant or restore access for refunded
   assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pRow.id) as any).status, "revoked");
 
   // Mark purchase as reversed in DB while passing a stale completed PurchaseRow
-  const c2 = await checkout(l.token, COURSE2);
+  const c2 = await checkout(l.token, COURSE);
   pp.approve(c2.orderId);
   assert.equal((await call("POST", `/api/learning/premium/purchases/${c2.reference}/verify`, { token: l.token })).status, 200);
   const pRow2 = purchase(c2.reference);
