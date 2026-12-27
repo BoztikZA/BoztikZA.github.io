@@ -5,8 +5,8 @@ import vm from "node:vm";
 const sourcePath = new URL("../../../learning/js/core.js", import.meta.url);
 let source = readFileSync(sourcePath, "utf8");
 source = source.replace('import { API_BASE, SITE_ORIGIN } from "./config.js";', 'const API_BASE = "https://api.example.test"; const SITE_ORIGIN = "https://www.example.test";');
-source = source.replace(/\\bexport\\s+(?=(?:async\\s+)?(?:function|class|const|let)\\b)/g, "");
-source += "\\nglobalThis.__learningTest = { api, session, ApiError };";
+source = source.replace(/\bexport\s+(?=(?:async\s+)?(?:function|class|const|let)\b)/g, "");
+source += "\nglobalThis.__learningTest = { api, session, ApiError };";
 
 const values = new Map();
 const listeners = new Map();
@@ -20,7 +20,7 @@ const window = {
   dispatchEvent(event) { for (const listener of listeners.get(event.type) ?? []) listener(event); return true; },
 };
 class TestCustomEvent { constructor(type) { this.type = type; } }
-const context = { localStorage, window, CustomEvent: TestCustomEvent, fetch: null, URL, console, setTimeout, clearTimeout };
+const context = { localStorage, window, CustomEvent: TestCustomEvent, fetch: null, URL, Response, console, setTimeout, clearTimeout };
 vm.runInNewContext(source, context, { filename: "learning/js/core.js" });
 const { api, session, ApiError } = context.__learningTest;
 let lostEvents = 0;
@@ -71,4 +71,4 @@ assert.equal(lostEvents, 1);
 assert.ok(ApiError);
 console.log("  ok  non-session API errors retain existing error handling and learner session");
 
-console.log("\\nlearning-client-session: 5 checks passed");
+console.log("\nlearning-client-session: 5 checks passed");
