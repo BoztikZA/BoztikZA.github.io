@@ -47,16 +47,17 @@ Old release rows are retained so a previous release can be reactivated if requir
 ## Preparing a private import
 
 1. Clone `BoztikZA/boztik-assessment-source` privately, outside the public website repository.
-2. Ensure the private source branch containing the lesson mapping has been merged and checked out.
-3. From the Worker directory, run the preparation script with the private repository path and an output path outside the public repository:
+2. Ensure the private source branch containing the lesson mapping has been merged and checked out. Review the private source commit, then record its full SHA with `git -C /path/to/boztik-assessment-source rev-parse HEAD`. The checkout must have the expected GitHub origin and a clean working tree.
+3. From the Worker directory, run the preparation script with the private repository path, the reviewed private commit SHA and a **new** output path outside the public repository:
 
 ```sh
 node scripts/prepare-learning-check-import.mjs \
   --source-root /path/to/boztik-assessment-source \
+  --expected-private-commit <reviewed-private-commit-sha> \
   --output /secure/location/learning-check-keys.sql
 ```
 
-The script validates the nine-course manifest, every check ID and lesson mapping, answer indexes, kind cardinality, per-course and per-lesson counts, then writes a mode-restricted SQL file. It does not connect to Cloudflare or execute SQL.
+The script verifies that the private checkout is at the exact reviewed commit, has no modified or untracked files, and has origin `BoztikZA/boztik-assessment-source`. It resolves the source and output directories to prevent symlink-based placement inside the public repository. It validates the nine-course manifest, every check ID and lesson mapping, answer indexes, kind cardinality, per-course and per-lesson counts, then creates a new mode-restricted SQL file without overwriting an existing file. It does not connect to Cloudflare or execute SQL.
 
 **The generated SQL contains the answer keys and explanations.** Keep it outside the public repository, do not attach it to public issues or PRs, do not commit it, and remove it securely when no longer needed.
 
