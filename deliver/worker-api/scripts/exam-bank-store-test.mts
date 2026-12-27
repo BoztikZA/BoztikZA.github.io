@@ -3,7 +3,7 @@ import test from "node:test";
 import { createHash } from "node:crypto";
 import { loadExamBank } from "../src/learning/exam-bank-store.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
-import { buildExamBankImportSql } from "./prepare-private-exam-bank-import.mjs";
+import { activateExamBankRelease, buildExamBankImportSql } from "./prepare-private-exam-bank-import.mjs";
 
 const slug = "sample-course";
 const questions = [
@@ -95,6 +95,8 @@ test("private importer SQL activates all nine banks and runtime verifies the imp
  try {
   DB.raw.exec(generated.sql);
   assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_questions").get().n,552);
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_active").get().n,0);
+  activateExamBankRelease(DB.raw,generated.banks,1234);
   assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_active").get().n,9);
   const loaded=await loadExamBank({DB} as any,"practical-ai-productivity");
   assert.equal(loaded.version,generated.banks.find(x=>x.courseSlug==="practical-ai-productivity")!.version);

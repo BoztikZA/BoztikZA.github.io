@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import { buildExamBankImportSql } from "./prepare-private-exam-bank-import.mjs";
+import { activateExamBankRelease, buildExamBankImportSql, verifyExamBankRelease } from "./prepare-private-exam-bank-import.mjs";
 
 function fixture() {
   const banks = [];
@@ -41,10 +41,10 @@ test("builds a versioned private import for all 552 questions",()=>{
  assert.equal(result.total,552);
  assert.equal(result.banks.length,9);
  assert.equal((result.sql.match(/INSERT OR IGNORE INTO learning_exam_bank_questions/g)||[]).length,552);
- assert.equal((result.sql.match(/INSERT INTO learning_exam_bank_active/g)||[]).length,9);
- assert.equal((result.sql.match(/UPDATE learning_attempts SET bank_version/g)||[]).length,9);
- assert.ok(result.sql.includes("json_each(learning_attempts.question_order)"));
- assert.ok(result.sql.includes("unpinned_legacy_attempts"));
+ assert.equal((result.sql.match(/INSERT INTO learning_exam_bank_active/g)||[]).length,0);
+ assert.equal((result.activationSql.match(/INSERT INTO learning_exam_bank_active/g)||[]).length,9);
+ assert.equal((result.activationSql.match(/UPDATE learning_attempts SET bank_version/g)||[]).length,9);
+ assert.ok(result.activationSql.includes("json_each(learning_attempts.question_order)"));
  assert.match(result.sql,/-- PRIVATE EXAM ANSWER DATA/);
  assert.ok(result.sql.includes("correct_indexes_json"));
 });
@@ -61,8 +61,10 @@ test("generated SQL imports complete banks, activates them and pins matching leg
   }
   const result=buildExamBankImportSql(banks,1234);
   db.exec(result.sql);
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_active").get().n,9);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_active").get().n,0);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_questions").get().n,552);
+  activateExamBankRelease(db,result.banks,1234);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_active").get().n,9);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_attempts WHERE bank_version IS NOT NULL").get().n,9);
   for (const bank of result.banks) {
    const active=db.prepare("SELECT bank_version FROM learning_exam_bank_active WHERE course_slug=?").get(bank.courseSlug);
@@ -120,4 +122,48 @@ test("rejects multi-answer cardinality errors and duplicate question IDs",()=>{
  const duplicate=fixture();
  duplicate[0].questions[1].id=duplicate[0].questions[0].id;
  assert.throws(()=>buildExamBankImportSql(duplicate,1234),/Missing or duplicate question ID/);
+});
+
+test("atomic activation rolls back all pointers and legacy pinning on failure, preserves existing active versions, and succeeds on retry",()=>{
+ const v1Banks=fixture();
+ const v1=buildExamBankImportSql(v1Banks,1000);
+ const db=new DatabaseSync(":memory:");
+ try {
+  db.exec(readFileSync(new URL("../migrations/0043_learning_exam_bank_storage.sql",import.meta.url),"utf8"));
+  db.exec("CREATE TABLE learning_attempts (id TEXT PRIMARY KEY, course_slug TEXT NOT NULL, status TEXT NOT NULL, question_order TEXT NOT NULL, bank_version TEXT)");
+  db.exec(v1.sql);
+  activateExamBankRelease(db,v1.banks,1000);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_active").get().n,9);
+
+  // Add a legacy NULL attempt and attempt a v2 release where one course is missing/corrupted
+  db.prepare("INSERT INTO learning_attempts (id,course_slug,status,question_order,bank_version) VALUES (?,?,?,?,NULL)")
+    .run("legacy-1",v1Banks[0].courseSlug,"in_progress",JSON.stringify(v1Banks[0].questions.slice(0,2).map(q=>q.id)));
+
+  const v2Banks=fixture();
+  v2Banks[4].questions[0].prompt="Updated sufficiently detailed assessment question 0";
+  const v2=buildExamBankImportSql(v2Banks,2000);
+  // Import only 8 of 9 courses (simulate interrupted import by omitting last course's version/questions)
+  const partialBanks=v2.banks.slice(0,8);
+  assert.throws(()=>activateExamBankRelease(db,partialBanks,2000),/requires all 9 expected course banks/);
+
+  // Simulate a mismatched version in expected list after full v2 import
+  db.exec(v2.sql);
+  const mismatched=v2.banks.map((b,i)=>i===8?{...b,version:"0".repeat(64)}:b);
+  assert.throws(()=>activateExamBankRelease(db,mismatched,2000));
+
+  // Existing v1 active pointers must be completely preserved, and legacy attempt must remain unpinned
+  for (const b of v1.banks) {
+   const active=db.prepare("SELECT bank_version FROM learning_exam_bank_active WHERE course_slug=?").get(b.courseSlug);
+   assert.equal(active.bank_version,b.version);
+  }
+  assert.equal(db.prepare("SELECT bank_version FROM learning_attempts WHERE id='legacy-1'").get().bank_version,null);
+
+  // Subsequent valid retry succeeds atomically
+  activateExamBankRelease(db,v2.banks,2000);
+  for (const b of v2.banks) {
+   const active=db.prepare("SELECT bank_version FROM learning_exam_bank_active WHERE course_slug=?").get(b.courseSlug);
+   assert.equal(active.bank_version,b.version);
+  }
+  assert.equal(db.prepare("SELECT bank_version FROM learning_attempts WHERE id='legacy-1'").get().bank_version,v2.banks[0].version);
+ } finally { db.close(); }
 });
