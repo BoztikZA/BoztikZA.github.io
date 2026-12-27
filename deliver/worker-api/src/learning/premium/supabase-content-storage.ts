@@ -126,7 +126,9 @@ export async function readPrivatePremiumContentObject(
       !/^[a-f0-9]{64}$/.test(expectedSha256)) {
     throw new HttpError(503, "premium_content_metadata_invalid", "The published Premium content metadata is invalid.");
   }
-  await assertPrivatePremiumContentBucket(env, fetcher);
+  // Do not fetch bucket metadata on every learner request. The read-only readiness
+  // endpoint checks bucket policy; each content read itself remains authenticated
+  // with the Worker-only secret and is verified against the D1 size/digest pointer.
   const { baseUrl, serviceKey } = config(env);
   let response: Response;
   try {
