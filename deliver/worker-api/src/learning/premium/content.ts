@@ -178,7 +178,16 @@ async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"
   } else {
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
-    bytes = new Uint8Array(await obj.arrayBuffer());
+    if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 ||
+        row.size_bytes > MAX_COURSE_JSON_BYTES || obj.size !== row.size_bytes) {
+      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
+    }
+    try {
+      bytes = await readBoundedStream(obj.body, MAX_COURSE_JSON_BYTES, row.size_bytes);
+    } catch (cause) {
+      const detail = cause instanceof BoundedStreamError ? cause.reason : "read_failed";
+      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.", { detail });
+    }
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     const actualSha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
     if (bytes.byteLength !== row.size_bytes || actualSha256 !== row.sha256) {
@@ -199,7 +208,16 @@ export async function loadCourseWithVersion(env: Env, slug: string): Promise<{ c
   } else {
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
-    bytes = new Uint8Array(await obj.arrayBuffer());
+    if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 ||
+        row.size_bytes > MAX_COURSE_JSON_BYTES || obj.size !== row.size_bytes) {
+      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
+    }
+    try {
+      bytes = await readBoundedStream(obj.body, MAX_COURSE_JSON_BYTES, row.size_bytes);
+    } catch (cause) {
+      const detail = cause instanceof BoundedStreamError ? cause.reason : "read_failed";
+      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.", { detail });
+    }
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     const actualSha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
     if (bytes.byteLength !== row.size_bytes || actualSha256 !== row.sha256) {
