@@ -4,7 +4,7 @@
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || "playwright");
 import assert from "node:assert/strict";
-import { bankFor } from "../src/learning/exam.ts";
+import { testBankFor } from "./learning-test-bank.mts";
 import { COURSE_RULES } from "../src/learning/manifest.generated.ts";
 import { db, start } from "./learning-devserver.mts";
 
@@ -66,7 +66,7 @@ try {
   assert.equal(await page.locator(".lh-q").count(), 30);
   // answer from the server-side shuffle (test-only DB access)
   const row = db.raw.prepare("SELECT * FROM learning_attempts ORDER BY started_at DESC LIMIT 1").get() as any;
-  const bank = new Map(bankFor(slug).map((q) => [q.id, q])); const perms = JSON.parse(row.option_orders);
+  const bank = new Map(testBankFor(slug).map((q) => [q.id, q])); const perms = JSON.parse(row.option_orders);
   let wrongLeft = 8; // 22/30 correct = 73% → pass at 70
   for (const id of JSON.parse(row.question_order) as string[]) {
     const q = bank.get(id)!; const perm: number[] = perms[id];
@@ -121,7 +121,7 @@ try {
   for (const id of COURSE_RULES.find((c) => c.slug === dslug)!.lessonIds) await fetch(`http://localhost:8787/api/learning/courses/${dslug}/lessons/${id}/complete`, { method: "POST", headers: { Authorization: `Bearer ${ds.token}`, "Content-Type": "application/json", Origin: SITE }, body: "{}" });
   await d.goto(`${SITE}/learning/exam/?c=${dslug}`); await d.click("#begin"); await d.waitForSelector(".lh-q");
   const drow = db.raw.prepare("SELECT * FROM learning_attempts WHERE course_slug = ? ORDER BY started_at DESC LIMIT 1").get(dslug) as any;
-  const dbank = new Map(bankFor(dslug).map((q) => [q.id, q])); const dperms = JSON.parse(drow.option_orders);
+  const dbank = new Map(testBankFor(dslug).map((q) => [q.id, q])); const dperms = JSON.parse(drow.option_orders);
   for (const id of JSON.parse(drow.question_order) as string[]) { const q = dbank.get(id)!; for (const dd of (dperms[id] as number[]).map((o, i) => (q.correct.includes(o) ? i : -1)).filter((i) => i >= 0)) await d.locator(`input[name="q-${id}"][value="${dd}"]`).check(); }
   const { buildPractical } = await import("../src/learning/practical-data.ts");
   const ans = buildPractical(drow.practical_seed).answers;

@@ -61,7 +61,9 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
       throw new Error("Schema or question count mismatch: " + bank.courseSlug);
     }
     const ids = new Set();
+    const promptKeys = new Set();
     const moduleCounts = new Map();
+    const kindCounts = { single: 0, scenario: 0, multi: 0, truefalse: 0 };
     for (const [index, q] of bank.questions.entries()) {
       const where = bank.courseSlug + " question " + (index + 1);
       if (!q || typeof q.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(q.id) || ids.has(q.id)) throw new Error("Missing or duplicate question ID: " + where);
@@ -70,13 +72,22 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
       moduleCounts.set(q.module, (moduleCounts.get(q.module) || 0) + 1);
       if (!["single", "scenario", "multi", "truefalse"].includes(q.kind)) throw new Error("Invalid question kind: " + where);
       if (typeof q.prompt !== "string" || q.prompt.trim().length < 12) throw new Error("Invalid prompt: " + where);
+      const promptKey = q.prompt.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+      if (promptKeys.has(promptKey)) throw new Error("Duplicate question prompt: " + where);
+      promptKeys.add(promptKey);
+      kindCounts[q.kind]++;
       if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 20 || q.options.some((x) => typeof x !== "string" || !x.trim())) throw new Error("Invalid options: " + where);
       if (!Array.isArray(q.correct) || q.correct.length < 1 || new Set(q.correct).size !== q.correct.length || q.correct.some((x) => !Number.isInteger(x) || x < 0 || x >= q.options.length)) throw new Error("Invalid correct indexes: " + where);
       if (q.kind !== "multi" && q.correct.length !== 1) throw new Error("Single-answer kind must have exactly one answer: " + where);
-      if (q.kind === "multi" && q.correct.length < 2) throw new Error("Multi kind must have at least two answers: " + where);
+      if (q.kind === "multi" && (q.correct.length < 2 || q.correct.length > 3)) throw new Error("Multi kind must have two or three answers: " + where);
       if (typeof q.explain !== "string" || q.explain.trim().length < 20) throw new Error("Explanation is missing or too short: " + where);
     }
 
+    const kindRanges = { single: [0.45, 0.65], scenario: [0.15, 0.25], multi: [0.05, 0.20], truefalse: [0.05, 0.20] };
+    for (const [kind, [min, max]] of Object.entries(kindRanges)) {
+      const share = kindCounts[kind] / expectedCount;
+      if (share < min || share > max) throw new Error("Question kind distribution is outside the approved range: " + bank.courseSlug + " / " + kind);
+    }
     const expectedPerModule = expectedCount / courseRules.modules;
     for (let moduleNumber = 1; moduleNumber <= courseRules.modules; moduleNumber++) {
       const moduleId = "m" + String(moduleNumber).padStart(2, "0");
@@ -101,6 +112,9 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
     total += expectedCount;
   }
   if (seen.size !== 9 || total !== 552) throw new Error("Nine-course release total does not reconcile.");
+  // Surface any legacy in-progress attempts that could not be pinned by question ID.
+  // Source removal must wait until this result is empty after manual reconciliation/expiry.
+  statements.push("SELECT course_slug, COUNT(*) AS unpinned_legacy_attempts FROM learning_attempts WHERE status='in_progress' AND bank_version IS NULL GROUP BY course_slug;");
   return {
     sql: "-- PRIVATE EXAM ANSWER DATA. Keep this file outside the public repository.\n" +
       "-- Contains 552 questions across nine courses. Never publish or commit this artifact.\n" +

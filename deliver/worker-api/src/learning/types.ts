@@ -1,7 +1,6 @@
 // Boztik Learning Hub — shared types for the Worker side of the Learning Hub.
 //
-// Exam banks (src/learning/exams/*.ts) are the ONLY place correct answers live.
-// They are bundled into the Worker and never served to a browser.
+// Complete exam banks and answer keys are stored in protected D1 tables and never served to a browser.
 
 export type QuestionKind = "single" | "scenario" | "multi" | "truefalse";
 
