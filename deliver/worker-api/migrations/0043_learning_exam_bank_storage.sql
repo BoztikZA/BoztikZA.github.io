@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS learning_exam_bank_questions (
   course_slug          TEXT NOT NULL,
   bank_version         TEXT NOT NULL,
   question_id          TEXT NOT NULL,
+  question_position    INTEGER NOT NULL CHECK (question_position BETWEEN 0 AND 999),
   module_id            TEXT NOT NULL CHECK (module_id GLOB 'm[0-9][0-9]'),
   kind                 TEXT NOT NULL CHECK (kind IN ('single', 'scenario', 'multi', 'truefalse')),
   prompt               TEXT NOT NULL CHECK (length(trim(prompt)) >= 12),
@@ -32,6 +33,7 @@ CREATE TABLE IF NOT EXISTS learning_exam_bank_questions (
   ),
   explanation          TEXT NOT NULL CHECK (length(trim(explanation)) >= 20),
   PRIMARY KEY (course_slug, bank_version, question_id),
+  UNIQUE (course_slug, bank_version, question_position),
   FOREIGN KEY (course_slug, bank_version)
     REFERENCES learning_exam_bank_versions(course_slug, bank_version)
 );
