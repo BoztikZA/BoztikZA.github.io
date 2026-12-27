@@ -158,7 +158,7 @@ await test("publication records Supabase as provider and learner-side content re
     },
     async get(objectKey: string) {
       const value = r2Objects.get(objectKey);
-      return value ? { arrayBuffer: async () => value.slice().buffer } : null;
+      return value ? { size: value.byteLength, body: new Response(value).body, arrayBuffer: async () => value.slice().buffer } : null;
     },
   };
   const testEnv = { ...env(), DB: db as any, BUCKET: r2 as any };
