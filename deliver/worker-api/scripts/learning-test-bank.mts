@@ -14,13 +14,16 @@ export function testBankFor(slug: string): ExamQuestion[] {
     const moduleId = modules[moduleIndex]!;
     const count = base + (moduleIndex < remainder ? 1 : 0);
     for (let i = 0; i < count; i++) {
+      const kind = i % 13 === 0 ? "truefalse" : i % 11 === 0 ? "multi" : i % 7 === 0 ? "scenario" : "single";
+      const options = kind === "truefalse" ? ["True", "False"] : ["Synthetic option A", "Synthetic option B", "Synthetic option C", "Synthetic option D"];
+      const correct = kind === "multi" ? [0, 2] : kind === "truefalse" ? [i % 2] : [i % 4];
       questions.push({
         id: `test-${slug}-${moduleId}-${i + 1}`,
         module: moduleId,
-        kind: "single",
+        kind,
         prompt: `Synthetic test-only assessment prompt for ${slug}, ${moduleId}, item ${i + 1}: choose the best option.`,
-        options: ["Synthetic option A", "Synthetic option B", "Synthetic option C", "Synthetic option D"],
-        correct: [i % 4],
+        options,
+        correct,
         explain: "This synthetic explanation exists only to exercise automated grading and response filtering; it is not course content and must never be used in a learner-facing production assessment."
       });
     }
