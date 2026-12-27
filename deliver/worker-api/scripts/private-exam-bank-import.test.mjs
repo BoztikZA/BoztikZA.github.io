@@ -82,7 +82,7 @@ test("rejects partial, duplicate or unexpected course banks",()=>{
 
 test("rejects invalid answer indexes, question kinds and explanation depth",()=>{
  const banks=fixture();
- banks[0].questions[0].correct=[2];
+ banks[0].questions[0].correct=[4];
  assert.throws(()=>buildExamBankImportSql(banks,1234),/Invalid correct indexes/);
  const kinds=fixture(); kinds[0].questions[0].kind="unknown";
  assert.throws(()=>buildExamBankImportSql(kinds,1234),/Invalid question kind/);
@@ -116,7 +116,7 @@ test("same source produces deterministic immutable bank versions",()=>{
 test("rejects multi-answer cardinality errors and duplicate question IDs",()=>{
  const banks=fixture();
  banks[0].questions[0].kind="multi";
- assert.throws(()=>buildExamBankImportSql(banks,1234),/Multi kind must have at least two/);
+ assert.throws(()=>buildExamBankImportSql(banks,1234),/Multi kind must have two or three answers/);
  const duplicate=fixture();
  duplicate[0].questions[1].id=duplicate[0].questions[0].id;
  assert.throws(()=>buildExamBankImportSql(duplicate,1234),/Missing or duplicate question ID/);
