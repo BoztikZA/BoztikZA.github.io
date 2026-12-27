@@ -116,11 +116,21 @@ export function normaliseOrder(o: PpOrder): OrderState {
   const unit = o.purchase_units?.[0];
   const cap = unit?.payments?.captures?.[0];
   let refunded = 0;
-  for (const r of unit?.payments?.refunds ?? []) if (r.status === "COMPLETED") refunded += moneyToCents(r.amount?.value) ?? 0;
-  const captureCents = cap ? moneyToCents(cap.amount?.value) : null;
   let refundAmountUnknown = false;
+  const capCurrency = cap?.amount?.currency_code ?? null;
+  for (const r of unit?.payments?.refunds ?? []) {
+    if (r.status !== "COMPLETED") continue;
+    const cents = moneyToCents(r.amount?.value);
+    if (cents === null || (capCurrency && r.amount?.currency_code && r.amount.currency_code !== capCurrency)) {
+      refundAmountUnknown = true;
+    } else {
+      refunded += cents;
+    }
+  }
+  const captureCents = cap ? moneyToCents(cap.amount?.value) : null;
   if (cap?.status === "REFUNDED" && refunded === 0 && captureCents) refunded = captureCents;
   if (cap?.status === "PARTIALLY_REFUNDED" && refunded === 0) { refunded = 1; refundAmountUnknown = true; }
+  if (captureCents !== null && refunded > captureCents) refundAmountUnknown = true;
   return {
     orderStatus: String(o.status ?? ""), customId: unit?.custom_id ?? null, captureId: cap?.id ?? null, captureStatus: cap?.status ?? null,
     captureReason: cap?.status_details?.reason ? String(cap.status_details.reason) : null,
@@ -164,6 +174,10 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
   let p = await getPurchase(env, purchaseId);
   if (!p) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
   if (!p.paypal_order_id) return p; // checkout never reached PayPal; nothing to verify
+  if (p.paypal_env && p.paypal_env !== cfg.env) {
+    await audit(env, actor, "purchase_env_mismatch", p.reference, { storedEnv: p.paypal_env, activeEnv: cfg.env });
+    throw new HttpError(409, "paypal_env_mismatch", "This purchase belongs to a different PayPal environment.");
+  }
   const now = nowSec();
   const set = async (sql: string, ...args: unknown[]) => { await env.DB.prepare(sql).bind(...args).run(); };
 

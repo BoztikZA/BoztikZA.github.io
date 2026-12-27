@@ -667,5 +667,60 @@ await test("activateFromPurchase refuses to grant or restore access for refunded
   assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pRow2.id) as any).status, "revoked");
 });
 
+await test("refund accounting flags currency mismatch, malformed amounts, and totals exceeding capture", async () => {
+  const { normaliseOrder } = await import("../src/learning/premium/purchases.ts");
+  const curMismatch = normaliseOrder({
+    status: "COMPLETED",
+    purchase_units: [{
+      custom_id: "REF-1",
+      payments: {
+        captures: [{ id: "C1", status: "COMPLETED", amount: { value: "5.00", currency_code: "USD" } }],
+        refunds: [{ status: "COMPLETED", amount: { value: "2.00", currency_code: "EUR" } }],
+      },
+    }],
+  });
+  assert.equal(curMismatch.refundAmountUnknown, true);
+
+  const malformed = normaliseOrder({
+    status: "COMPLETED",
+    purchase_units: [{
+      custom_id: "REF-2",
+      payments: {
+        captures: [{ id: "C2", status: "COMPLETED", amount: { value: "5.00", currency_code: "USD" } }],
+        refunds: [{ status: "COMPLETED", amount: { value: "bad", currency_code: "USD" } }],
+      },
+    }],
+  });
+  assert.equal(malformed.refundAmountUnknown, true);
+
+  const exceeded = normaliseOrder({
+    status: "COMPLETED",
+    purchase_units: [{
+      custom_id: "REF-3",
+      payments: {
+        captures: [{ id: "C3", status: "COMPLETED", amount: { value: "5.00", currency_code: "USD" } }],
+        refunds: [
+          { status: "COMPLETED", amount: { value: "3.00", currency_code: "USD" } },
+          { status: "COMPLETED", amount: { value: "3.00", currency_code: "USD" } },
+          { status: "PENDING", amount: { value: "5.00", currency_code: "USD" } },
+        ],
+      },
+    }],
+  });
+  assert.equal(exceeded.refundedCents, 600);
+  assert.equal(exceeded.refundAmountUnknown, true);
+});
+
+await test("sandbox/live environment isolation blocks reconciling a purchase against the wrong PayPal environment", async () => {
+  const l = await signup();
+  const c = await checkout(l.token);
+  pp.approve(c.orderId);
+  env.DB.raw.prepare("UPDATE learning_purchases SET paypal_env = 'live' WHERE reference = ?").run(c.reference);
+  const res = await call("POST", `/api/learning/premium/purchases/${c.reference}/verify`, { token: l.token });
+  assert.equal(res.status, 409);
+  assert.equal(res.data.code, "paypal_env_mismatch");
+  assert.equal(purchase(c.reference).activation_status, "pending");
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
