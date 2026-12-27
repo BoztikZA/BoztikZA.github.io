@@ -94,7 +94,7 @@ class FakePayPal {
       purchase_units: [{
         custom_id: o.customId, amount: { currency_code: o.currency, value: o.value },
         payments: o.capture ? {
-          captures: [{ id: o.capture.id, status: o.capture.status, amount: { currency_code: o.capture.currency, value: o.capture.value }, seller_receivable_breakdown: { paypal_fee: { value: o.capture.fee, currency_code: "USD" } } }],
+          captures: [{ id: o.capture.id, status: o.capture.status, status_details: (o.capture as any).reason ? { reason: (o.capture as any).reason } : undefined, amount: { currency_code: o.capture.currency, value: o.capture.value }, seller_receivable_breakdown: { paypal_fee: { value: o.capture.fee, currency_code: "USD" } } }],
           refunds: o.refunds.map((r) => ({ status: r.status, amount: { currency_code: "USD", value: r.value } })),
         } : undefined,
       }],
@@ -608,6 +608,136 @@ await test("cron: stale approved purchases are re-verified and old unpaid ones a
 await test("purchase rows carry the minimum: no payer name, email, address or card data columns exist", async () => {
   const cols = (env.DB.raw.prepare("PRAGMA table_info(learning_purchases)").all() as any[]).map((c) => c.name);
   for (const forbidden of ["payer_email", "payer_name", "email", "address", "card", "raw_payload"]) assert.ok(!cols.includes(forbidden), forbidden);
+});
+
+await test("documented PayPal PENDING + CHARGEBACK status_details revokes entitlement and blocks reactivation", async () => {
+  const l = await signup();
+  const c = await checkout(l.token);
+  pp.approve(c.orderId);
+  assert.equal((await call("POST", `/api/learning/premium/purchases/${c.reference}/verify`, { token: l.token })).status, 200);
+  assert.equal(purchase(c.reference).activation_status, "active");
+
+  // Simulate documented PayPal chargeback capture state: PENDING with status_details.reason = CHARGEBACK
+  const order = pp.orders.get(c.orderId)!;
+  order.capture!.status = "PENDING";
+  (order.capture as any).reason = "CHARGEBACK";
+
+  // Trigger actual reconciliation via signed PAYMENT.CAPTURE.REVERSED webhook
+  assert.equal((await hook("EV-CB-1", "PAYMENT.CAPTURE.REVERSED", c.orderId)).status, 200);
+  const pAfter = purchase(c.reference);
+  assert.equal(pAfter.activation_status, "revoked");
+  assert.equal(pAfter.note, "payment_reversed");
+  assert.equal(pAfter.reversed_cents, 500);
+  assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pAfter.id) as any).status, "revoked");
+
+  // Repeated chargeback event is idempotent and keeps access revoked
+  assert.equal((await hook("EV-CB-2", "PAYMENT.CAPTURE.REVERSED", c.orderId)).status, 200);
+  assert.equal(purchase(c.reference).activation_status, "revoked");
+
+  // Out-of-order PAYMENT.CAPTURE.COMPLETED after reversal cannot restore access
+  assert.equal((await hook("EV-CB-3", "PAYMENT.CAPTURE.COMPLETED", c.orderId)).status, 200);
+  assert.equal(purchase(c.reference).activation_status, "revoked");
+  assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pAfter.id) as any).status, "revoked");
+});
+
+await test("activateFromPurchase refuses to grant or restore access for refunded or reversed purchases", async () => {
+  const { activateFromPurchase } = await import("../src/learning/premium/entitlements.ts");
+  const l = await signup();
+  const c = await checkout(l.token);
+  pp.approve(c.orderId);
+  assert.equal((await call("POST", `/api/learning/premium/purchases/${c.reference}/verify`, { token: l.token })).status, 200);
+  const pRow = purchase(c.reference);
+
+  // Mark purchase as refunded in DB while passing a stale completed PurchaseRow
+  env.DB.raw.prepare("UPDATE learning_purchases SET status = 'refunded', refunded_cents = 500, refunded_at = 12345, activation_status = 'revoked' WHERE id = ?").run(pRow.id);
+  env.DB.raw.prepare("UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'refund' WHERE purchase_id = ?").run(pRow.id);
+  const resRefund = await activateFromPurchase(env, pRow, "test-race");
+  assert.equal(resRefund, "blocked");
+  assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pRow.id) as any).status, "revoked");
+
+  // Mark purchase as reversed in DB while passing a stale completed PurchaseRow
+  const c2 = await checkout(l.token, COURSE2);
+  pp.approve(c2.orderId);
+  assert.equal((await call("POST", `/api/learning/premium/purchases/${c2.reference}/verify`, { token: l.token })).status, 200);
+  const pRow2 = purchase(c2.reference);
+  env.DB.raw.prepare("UPDATE learning_purchases SET note = 'payment_reversed', reversed_cents = 500, reversed_at = 12345, activation_status = 'revoked' WHERE id = ?").run(pRow2.id);
+  env.DB.raw.prepare("UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'reversal' WHERE purchase_id = ?").run(pRow2.id);
+  const resRev = await activateFromPurchase(env, pRow2, "test-race");
+  assert.equal(resRev, "blocked");
+  assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pRow2.id) as any).status, "revoked");
+});
+
+await test("refund accounting flags currency mismatch, malformed amounts, and totals exceeding capture", async () => {
+  const { normaliseOrder } = await import("../src/learning/premium/purchases.ts");
+  const curMismatch = normaliseOrder({
+    status: "COMPLETED",
+    purchase_units: [{
+      custom_id: "REF-1",
+      payments: {
+        captures: [{ id: "C1", status: "COMPLETED", amount: { value: "5.00", currency_code: "USD" } }],
+        refunds: [{ status: "COMPLETED", amount: { value: "2.00", currency_code: "EUR" } }],
+      },
+    }],
+  });
+  assert.equal(curMismatch.refundAmountUnknown, true);
+
+  const malformed = normaliseOrder({
+    status: "COMPLETED",
+    purchase_units: [{
+      custom_id: "REF-2",
+      payments: {
+        captures: [{ id: "C2", status: "COMPLETED", amount: { value: "5.00", currency_code: "USD" } }],
+        refunds: [{ status: "COMPLETED", amount: { value: "bad", currency_code: "USD" } }],
+      },
+    }],
+  });
+  assert.equal(malformed.refundAmountUnknown, true);
+
+  const exceeded = normaliseOrder({
+    status: "COMPLETED",
+    purchase_units: [{
+      custom_id: "REF-3",
+      payments: {
+        captures: [{ id: "C3", status: "COMPLETED", amount: { value: "5.00", currency_code: "USD" } }],
+        refunds: [
+          { status: "COMPLETED", amount: { value: "3.00", currency_code: "USD" } },
+          { status: "COMPLETED", amount: { value: "3.00", currency_code: "USD" } },
+          { status: "PENDING", amount: { value: "5.00", currency_code: "USD" } },
+        ],
+      },
+    }],
+  });
+  assert.equal(exceeded.refundedCents, 600);
+  assert.equal(exceeded.refundAmountUnknown, true);
+});
+
+await test("sandbox/live environment isolation blocks reconciling a purchase against the wrong PayPal environment", async () => {
+  const l = await signup();
+  const c = await checkout(l.token);
+  pp.approve(c.orderId);
+  env.DB.raw.prepare("UPDATE learning_purchases SET paypal_env = 'live' WHERE reference = ?").run(c.reference);
+  const res = await call("POST", `/api/learning/premium/purchases/${c.reference}/verify`, { token: l.token });
+  assert.equal(res.status, 409);
+  assert.equal(res.data.code, "paypal_env_mismatch");
+  const pMismatch = purchase(c.reference);
+  assert.equal(pMismatch.status, "pending");
+  assert.equal(pMismatch.activation_status, "none");
+  assert.equal(entitlements().length, 0);
+});
+
+await test("PAYPAL_ENV validation: explicit sandbox/live, unset defaults to sandbox, invalid fails closed, and LEARNING_PREMIUM_ENABLED=1 required", async () => {
+  const { paypalConfig } = await import("../src/learning/paypal.ts");
+  const { premiumConfig } = await import("../src/learning/premium/catalogue.ts");
+  const baseEnv = { PAYPAL_CLIENT_ID: "id", PAYPAL_CLIENT_SECRET: "sec", PAYPAL_WEBHOOK_ID: "wh", LEARNING_PREMIUM_ENABLED: "1" } as any;
+
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "sandbox" }).enabled, true);
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "sandbox" }).base, "https://api-m.sandbox.paypal.com");
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "live" }).enabled, true);
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "live" }).base, "https://api-m.paypal.com");
+  assert.equal(premiumConfig({ ...baseEnv }).env, "sandbox");
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "sandbx" }).enabled, false);
+  assert.ok(paypalConfig({ ...baseEnv, PAYPAL_ENV: "sandbx" }).missing.includes("PAYPAL_ENV(invalid)"));
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "sandbox", LEARNING_PREMIUM_ENABLED: "0" }).enabled, false);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

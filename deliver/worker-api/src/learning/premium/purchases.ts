@@ -90,7 +90,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
 // Server-side order verification
 // ---------------------------------------------------------------------------
 export interface OrderState {
-  orderStatus: string; customId: string | null; captureId: string | null; captureStatus: string | null;
+  orderStatus: string; customId: string | null; captureId: string | null; captureStatus: string | null; captureReason: string | null;
   captureCents: number | null; currency: string | null; feeCents: number | null; refundedCents: number; refundAmountUnknown: boolean;
 }
 
@@ -106,7 +106,7 @@ interface PpOrder {
   purchase_units?: {
     custom_id?: string; amount?: PpMoney;
     payments?: {
-      captures?: { id?: string; status?: string; amount?: PpMoney; seller_receivable_breakdown?: { paypal_fee?: PpMoney } }[];
+      captures?: { id?: string; status?: string; status_details?: { reason?: string }; amount?: PpMoney; seller_receivable_breakdown?: { paypal_fee?: PpMoney } }[];
       refunds?: { status?: string; amount?: PpMoney }[];
     };
   }[];
@@ -116,17 +116,31 @@ export function normaliseOrder(o: PpOrder): OrderState {
   const unit = o.purchase_units?.[0];
   const cap = unit?.payments?.captures?.[0];
   let refunded = 0;
-  for (const r of unit?.payments?.refunds ?? []) if (r.status === "COMPLETED") refunded += moneyToCents(r.amount?.value) ?? 0;
-  const captureCents = cap ? moneyToCents(cap.amount?.value) : null;
   let refundAmountUnknown = false;
+  const capCurrency = cap?.amount?.currency_code ?? null;
+  for (const r of unit?.payments?.refunds ?? []) {
+    if (r.status !== "COMPLETED") continue;
+    const cents = moneyToCents(r.amount?.value);
+    if (cents === null || (capCurrency && r.amount?.currency_code && r.amount.currency_code !== capCurrency)) {
+      refundAmountUnknown = true;
+    } else {
+      refunded += cents;
+    }
+  }
+  const captureCents = cap ? moneyToCents(cap.amount?.value) : null;
   if (cap?.status === "REFUNDED" && refunded === 0 && captureCents) refunded = captureCents;
   if (cap?.status === "PARTIALLY_REFUNDED" && refunded === 0) { refunded = 1; refundAmountUnknown = true; }
+  if (captureCents !== null && refunded > captureCents) refundAmountUnknown = true;
   return {
     orderStatus: String(o.status ?? ""), customId: unit?.custom_id ?? null, captureId: cap?.id ?? null, captureStatus: cap?.status ?? null,
+    captureReason: cap?.status_details?.reason ? String(cap.status_details.reason) : null,
     captureCents, currency: cap?.amount?.currency_code ?? null, feeCents: moneyToCents(cap?.seller_receivable_breakdown?.paypal_fee?.value),
     refundedCents: refunded, refundAmountUnknown,
   };
 }
+
+const isReversedState = (s: OrderState): boolean =>
+  s.captureStatus === "REVERSED" || (s.captureStatus === "PENDING" && s.captureReason === "CHARGEBACK");
 
 async function fetchOrder(env: Env, cfg: PaypalConfig, orderId: string): Promise<OrderState> {
   const token = await accessToken(env, cfg);
@@ -160,6 +174,10 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
   let p = await getPurchase(env, purchaseId);
   if (!p) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
   if (!p.paypal_order_id) return p; // checkout never reached PayPal; nothing to verify
+  if (p.paypal_env && p.paypal_env !== cfg.env) {
+    await audit(env, actor, "purchase_env_mismatch", p.reference, { storedEnv: p.paypal_env, activeEnv: cfg.env });
+    throw new HttpError(409, "paypal_env_mismatch", "This purchase belongs to a different PayPal environment.");
+  }
   const now = nowSec();
   const set = async (sql: string, ...args: unknown[]) => { await env.DB.prepare(sql).bind(...args).run(); };
 
@@ -168,7 +186,7 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
     // The server-stored PayPal order ID still identifies this purchase. A verified reversal
     // removes access even if PayPal's custom_id is inconsistent; the amount is not credited
     // to the reversal ledger because the reference mismatch requires manual review.
-    if (state.captureStatus === "REVERSED" && p.status !== "refunded") {
+    if (isReversedState(state) && p.status !== "refunded") {
       await revokeForPurchase(env, p, actor, "PayPal payment reversal with reference mismatch", "reversal", {
         sql: `UPDATE learning_purchases
                  SET status = 'review', note = 'payment_reversed_amount_mismatch', reversed_cents = 0,
@@ -205,7 +223,7 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
     await set("UPDATE learning_purchases SET status = 'failed', note = 'capture_' || lower(?1), last_checked_at = ?2, updated_at = ?2 WHERE id = ?3 AND status IN ('pending','approved')", cap, now, p.id);
     return (await getPurchase(env, p.id))!;
   }
-  if (cap === "PENDING") {
+  if (cap === "PENDING" && !isReversedState(state)) {
     await set("UPDATE learning_purchases SET status = 'approved', note = 'payment_pending', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved')", now, p.id);
     return (await getPurchase(env, p.id))!;
   }
@@ -227,7 +245,7 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
   // A PayPal capture reversal (for example, a chargeback) is not a refund. Revoke only
   // the entitlement created by this purchase, record the reversed amount separately,
   // and never silently reactivate it if a later webhook repeats the original capture.
-  if (state.captureStatus === "REVERSED" && p.status !== "refunded") {
+  if (isReversedState(state) && p.status !== "refunded") {
     const exactReversal = state.currency === p.currency && state.captureCents === p.amount_cents;
     const reversedCents = exactReversal ? p.amount_cents : 0;
     const reversalNote = exactReversal ? "payment_reversed" : "payment_reversed_amount_mismatch";

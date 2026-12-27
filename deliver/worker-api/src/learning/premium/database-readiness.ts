@@ -84,19 +84,14 @@ export async function inspectPremiumDatabaseReadiness(env: Env): Promise<Premium
   }
 
   try {
-    // Table-valued SQLite PRAGMA functions let us inspect the fixed allow-list in one
-    // read. Names are authored constants, never request input. This keeps checkout's
-    // fail-closed preflight bounded to two D1 reads total.
-    const columnQuery = Object.keys(REQUIRED_COLUMNS).map((table) =>
-      `SELECT '${table}' AS table_name, name FROM pragma_table_info('${table}')`
-    ).join(" UNION ALL ");
-    const columnRows = await env.DB.prepare(columnQuery).all<{ table_name: string; name: string }>();
+    const tables = Object.keys(REQUIRED_COLUMNS);
+    const columnResults = await Promise.all(
+      tables.map((table) => env.DB.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>()),
+    );
     const columnsByTable = new Map<string, Set<string>>();
-    for (const row of columnRows.results ?? []) {
-      const columns = columnsByTable.get(row.table_name) ?? new Set<string>();
-      columns.add(row.name);
-      columnsByTable.set(row.table_name, columns);
-    }
+    tables.forEach((table, index) => {
+      columnsByTable.set(table, new Set((columnResults[index]?.results ?? []).map((r) => r.name)));
+    });
 
     const missingTables: string[] = [];
     const missingColumns: Array<{ table: string; columns: string[] }> = [];
