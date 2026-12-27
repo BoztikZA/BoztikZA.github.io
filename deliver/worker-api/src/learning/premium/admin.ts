@@ -167,7 +167,7 @@ async function publishContent(env: Env, actor: string, slugInput: string, kind: 
   const rawLength = request.headers.get("Content-Length");
   let expectedLength: number | undefined;
   if (rawLength !== null) {
-    if (!/^\\d+$/.test(rawLength)) throw new HttpError(400, "invalid_content_length", "The upload size header is invalid.");
+    if (!/^\d+$/.test(rawLength)) throw new HttpError(400, "invalid_content_length", "The upload size header is invalid.");
     expectedLength = Number(rawLength);
     if (!Number.isSafeInteger(expectedLength) || expectedLength > maxBytes) {
       throw new HttpError(413, "too_large", "File too large.");
