@@ -65,7 +65,7 @@ function exercise(b, storageKey) {
   });
   const box = h("section", { class: "lh-exercise", "aria-label": "Exercise" },
     h("strong", { text: `Exercise: ${b.title}` }), h("p", {}, inline(b.intro)),
-    h("p", { class: "lh-muted", role: "note", text: "Your checklist ticks are saved on this device only. Your lesson completion and course progress are saved securely to your account." }),
+    h("p", { class: "lh-muted", role: "note", text: "When browser storage is available, your checklist ticks are saved on this device only. Your lesson completion and course progress are saved securely to your account." }),
     storageWarning,
     h("ul", {}, items),
     h("p", { class: "lh-muted", style: "margin-top:10px" }, h("em", {}, inline(`Reflect: ${b.reflection}`))));
