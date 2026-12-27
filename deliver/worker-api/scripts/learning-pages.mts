@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GLOBAL_DISCLAIMER } from "../src/learning/certificate-pdf.ts";
 import { LEARNING_CATEGORIES } from "../src/learning/types.ts";
-import { PREMIUM_COURSES, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, PREMIUM_LAUNCH_BUNDLE_COURSE_SLUGS, PREMIUM_LAUNCH_BUNDLE_PRICE_CENTS } from "../src/learning/premium/catalogue.ts";
+import { PREMIUM_COURSES, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY } from "../src/learning/premium/catalogue.ts";
 import { LEARNING_RESOURCES } from "./learning-resources.mts";
 import { openLastmodLedger } from "./lib/sitemap-lastmod.mts";
 
@@ -79,23 +79,6 @@ const PREMIUM_DETAILS: Record<string, { status: "in-development" | "planned"; st
     outcome: "A documented workflow map, tested automation prototype, human-review checkpoints and a before-and-after time-saved measure.",
   },
 };
-const launchBundleCourses = PREMIUM_LAUNCH_BUNDLE_COURSE_SLUGS.map((slug) => {
-  const course = PREMIUM_COURSES.find((item) => item.slug === slug);
-  if (!course) throw new Error(`Launch bundle references an unknown Premium course: ${slug}`);
-  return course;
-});
-if (launchBundleCourses.length !== 3 || new Set(PREMIUM_LAUNCH_BUNDLE_COURSE_SLUGS).size !== 3) {
-  throw new Error("The Premium launch bundle must contain exactly three distinct courses.");
-}
-const launchBundlePrice = "$" + (PREMIUM_LAUNCH_BUNDLE_PRICE_CENTS / 100).toFixed(0) + " " + PREMIUM_CURRENCY;
-const launchBundleSaving = "$" + ((PREMIUM_PRICE_CENTS * launchBundleCourses.length - PREMIUM_LAUNCH_BUNDLE_PRICE_CENTS) / 100).toFixed(0) + " " + PREMIUM_CURRENCY;
-const premiumBundlePanel = `<aside class="lh-premium-bundle" aria-labelledby="premium-bundle-title">
-  <div><span class="lh-premium-label">LIMITED THREE-COURSE BUNDLE</span><h3 id="premium-bundle-title">Get all three launch Premium courses</h3>
-  <p>One bundle covering Advanced Cybersecurity and Ethical Hacking, Professional Digital Marketing, SEO and Social Media, and Practical AI and Business Automation. This offer applies to these three courses only; future Premium courses are not included.</p>
-  <p class="lh-premium-bundle__availability">Available only after all three courses have been completed, checked and released. No bundle checkout is available before then.</p></div>
-  <div class="lh-premium-bundle__price"><strong>${launchBundlePrice}</strong><span>one-time payment · lifetime access to all three courses</span><span class="lh-premium-bundle__saving">Save ${launchBundleSaving} versus three separate purchases</span></div>
-</aside>`;
-
 const premiumCard = (course: typeof PREMIUM_COURSES[number]) => {
   const detail = PREMIUM_DETAILS[course.slug];
   if (!detail) throw new Error(`Missing Premium marketing detail for ${course.slug}`);
@@ -108,7 +91,8 @@ const premiumCard = (course: typeof PREMIUM_COURSES[number]) => {
         <div class="lh-premium-card__detail"><h4>Who it is for</h4><p>${esc(detail.audience)}</p></div>
         <div class="lh-premium-card__detail"><h4>What the course covers</h4><p>${esc(detail.focus)}</p></div>
         <div class="lh-premium-card__outcome"><strong>Practical outcome</strong><p>${esc(detail.outcome)}</p></div>
-        <div class="lh-premium-card__price"><strong>${price}</strong><span>planned one-time price · lifetime access</span></div>
+        <div class="lh-premium-card__price"><strong>${price}</strong><span>planned one-time price · lifetime access after release</span></div>
+        ${course.slug === "advanced-cybersecurity-ethical-hacking" ? `<div class="lh-premium-card__actions"><a class="lh-btn lh-btn--primary" href="/learning/premium/course/?slug=${encodeURIComponent(course.slug)}">View course preview</a></div>` : `<p class="lh-premium-card__coming-note">Course details and enrolment will be announced when this programme is ready.</p>`}
       </article>`;
 };
 
