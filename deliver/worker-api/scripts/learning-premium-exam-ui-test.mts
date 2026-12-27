@@ -450,7 +450,7 @@ await test("a learner completes the course journey from first lesson to an unloc
   await page.waitForSelector("fieldset legend");
   const exercises = page.locator(".lh-exercise");
   assert.equal(await exercises.count(), 2, "the fixture includes two exercises with the same title");
-  assert.equal(await page.getByText("Your checklist ticks are saved on this device only. Your lesson completion and course progress are saved securely to your account.").count(), 2,
+  assert.equal(await page.getByText("When browser storage is available, your checklist ticks are saved on this device only. Your lesson completion and course progress are saved securely to your account.").count(), 2,
     "each exercise must disclose that its checklist is device-local while course progress is server-saved");
   await exercises.nth(0).locator("input[type='checkbox']").check();
   await page.reload();
