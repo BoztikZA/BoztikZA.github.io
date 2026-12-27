@@ -60,6 +60,7 @@ const code = main({
   out: (value) => out.push(value),
   err: (value) => errors.push(value),
 });
+if (code !== 0 || errors.length) console.error("preflight diagnostic:", JSON.stringify({ code, errors, out, commandLog }, null, 2));
 check("read-only live preflight accepts complete remote state", code === 0 && errors.length === 0);
 check("preflight performs only read-only D1 queries and schema inspection", commandLog.every((args) =>
   !(args[0] === "d1" && args[1] === "migrations" && args[2] === "apply") &&
