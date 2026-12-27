@@ -715,6 +715,10 @@ test("Learning Hub presents Premium and Free courses as separate, accurately lab
   assert.equal((premium.match(/Planned · coming soon/g) || []).length, 2);
   assert.match(premium, /No payment is being requested/);
   assert.match(page, /Every course in this section is free/);
+  assert.match(page, /All nine Free Learning courses, their assessments and certificates are free/);
+  assert.match(page, /Premium Learning is separate paid training/);
+  assert.doesNotMatch(page, /Every course, assessment and certificate is free/);
+  assert.match(premium, /Cybersecurity is the first planned release; Digital Marketing and AI Automation are Coming Soon/);
   assert.match(page, /Explore 9 free courses across practical skill areas/);
   assert.match(page, /Free Online Courses &amp; Premium Skills Training \| Boztik Learning/);
   assert.match(generator, /PREMIUM_COURSES\.map\(premiumCard\)/);
@@ -723,7 +727,7 @@ test("Learning Hub presents Premium and Free courses as separate, accurately lab
     "the public Learning page generator must not advertise an unapproved bundle");
   assert.doesNotMatch(premium, /LIMITED THREE-COURSE BUNDLE|\$12 USD|Save \$3 USD|launch bundle/i,
     "the public Premium catalogue must not advertise an unapproved bundle");
-  assert.match(premium, /Each course is planned at \$5 USD as a one-time payment/);
+  assert.match(premium, /Each Premium course is planned at \$5 USD as a one-time payment/);
   assert.match(premium, /Planned · coming soon/);
 });
 
@@ -748,11 +752,15 @@ test("every public Premium preview link opens the public catalogue at the course
   // Site-wide: apart from the Premium app itself, no page may send visitors to the private course route.
   const offenders = allHtmlFiles()
     .map((f) => f.replace(/\\/g, "/"))
-    .filter((f) => !f.startsWith("learning/premium/") && read(f).includes("/learning/premium/course/"));
+    .filter((f) => !f.startsWith("learning/premium/")
+      && !f.startsWith("_site/learning/premium/")
+      && read(f).includes("/learning/premium/course/"));
   assert.deepEqual(offenders, [], "public pages must not link to /learning/premium/course/");
   assert.doesNotMatch(read("sitemap.xml"), /learning\/premium\/(?:course|learn|exam|return)\//, "private learner pages stay out of the sitemap");
   for (const page of ["course", "learn", "exam", "return"]) {
-    assert.match(read(`learning/premium/${page}/index.html`), /<meta name="robots" content="noindex, nofollow">/, `private ${page} page stays noindex`);
+    const shell = read(`learning/premium/${page}/index.html`);
+    assert.match(shell, /<meta name="robots" content="noindex, nofollow">/, `private ${page} page stays noindex`);
+    assert.match(shell, /nine free, practical courses and separate paid Premium programmes/, `private ${page} page distinguishes Free and Premium`);
   }
 });
 

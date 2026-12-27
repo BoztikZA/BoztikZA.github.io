@@ -16,6 +16,12 @@ export const PREMIUM_LAUNCH_BUNDLE_COURSE_SLUGS = [
 export const PREMIUM_LAUNCH_BUNDLE_PRICE_CENTS = 1200;
 export const PURCHASE_REF_RE = /^BZP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 
+// Only the first planned release can become saleable. Add another slug here only
+// after its course is intentionally released; complete content alone is not enough.
+export const PREMIUM_PURCHASABLE_COURSE_SLUGS: ReadonlySet<string> = new Set([
+  "advanced-cybersecurity-ethical-hacking",
+]);
+
 export interface PremiumCourse {
   slug: string;
   title: string;

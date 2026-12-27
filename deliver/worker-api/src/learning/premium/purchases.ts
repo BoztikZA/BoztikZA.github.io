@@ -13,7 +13,7 @@ import { HttpError } from "../../types";
 import { audit, newRowId, nowSec, randomCode, type Learner } from "../core";
 import { siteOrigin } from "../certificates";
 import { PAYPAL_HOSTS, accessToken, centsToValue, paypalFetch, type PaypalConfig, type PaypalWebhookEvent, type PremiumWebhookHook } from "../paypal";
-import { PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCourse, premiumConfig } from "./catalogue";
+import { PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, PREMIUM_PURCHASABLE_COURSE_SLUGS, getPremiumCourse, premiumConfig } from "./catalogue";
 import { hasCompletePublishedCourse } from "./content";
 import { inspectPremiumDatabaseReadiness } from "./database-readiness";
 import { activateFromPurchase, hasActiveEntitlement, revokeForPurchase, type PurchaseRow } from "./entitlements";
@@ -34,6 +34,9 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   const cfg = premiumConfig(env);
   if (!cfg.enabled) throw new HttpError(503, "premium_unavailable", "Premium courses are not available to buy yet.");
   const course = getPremiumCourse(slugInput);
+  if (!PREMIUM_PURCHASABLE_COURSE_SLUGS.has(course.slug)) {
+    throw new HttpError(503, "course_not_available", "This Premium course is coming soon and is not available to purchase yet.");
+  }
   const databaseReadiness = await inspectPremiumDatabaseReadiness(env);
   if (!databaseReadiness.ready) throw new HttpError(503, "premium_database_not_ready", "Premium checkout is temporarily unavailable while the course database is being prepared.");
   if (await hasActiveEntitlement(env, learner.id, course.slug)) throw new HttpError(409, "already_owned", "You already have access to this course.");

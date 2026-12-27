@@ -3,7 +3,7 @@ import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { error, json, readJson, requireJson } from "../../routes/util";
 import { cleanName, throttleCount, nowSec, type Learner } from "../core";
-import { PREMIUM_COURSES, getPremiumCourse } from "./catalogue";
+import { PREMIUM_COURSES, PREMIUM_PURCHASABLE_COURSE_SLUGS, getPremiumCourse } from "./catalogue";
 import { createPremiumCheckout, publicPurchase, verifyPurchaseForLearner } from "./purchases";
 import { requireEntitlement, type PurchaseRow } from "./entitlements";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES, personaliseWorkbookPdf } from "./workbook-pdf";
@@ -25,14 +25,24 @@ export async function listLearnerPremium(env: Env, learner: Learner) {
     owned: (ents.results ?? []).map((e) => ({ courseSlug: e.course_slug, grantedAt: e.granted_at })),
     purchases: (purchases.results ?? []).map((p) => publicPurchase(p, owned.has(p.course_slug) && p.activation_status === "active", learner)),
     certificates: await listPremiumCertificates(env, learner),
-    catalogue: PREMIUM_COURSES.map((c) => ({ slug: c.slug, title: c.title, owned: owned.has(c.slug), available: available.has(c.slug) })),
+    catalogue: PREMIUM_COURSES.map((c) => ({
+      slug: c.slug,
+      title: c.title,
+      owned: owned.has(c.slug),
+      available: PREMIUM_PURCHASABLE_COURSE_SLUGS.has(c.slug) && available.has(c.slug),
+    })),
   };
 }
 
 /** Public: which Premium courses have their paid content published (so the Hub only offers what can be delivered). */
 export async function premiumCatalogueStatus(env: Env) {
   const available = await publishedCourseSlugs(env);
-  return { courses: PREMIUM_COURSES.map((course) => ({ slug: course.slug, available: available.has(course.slug) })) };
+  return {
+    courses: PREMIUM_COURSES.map((course) => ({
+      slug: course.slug,
+      available: PREMIUM_PURCHASABLE_COURSE_SLUGS.has(course.slug) && available.has(course.slug),
+    })),
+  };
 }
 
 /** Routes under /api/learning/premium/* that need a signed-in learner. `rest` is the path after "premium". */
