@@ -19,7 +19,7 @@ function fixture() {
       version: "1.0.0",
       items: [{
         type: "check", id: "m01-l01-c1", lesson_id: "m01-l01", kind: "single",
-        prompt: "Choose one.", options: ["A", "B"], correct: [1], explain: "The second option is the correct choice."
+        prompt: "Choose one.", options: ["A", "B"], correct: [1], explain: "The second option is correct because it best satisfies the stated requirement and avoids the risks described in the question while preserving the intended outcome for the learner."
       }]
     };
     courses.push(course);
@@ -36,7 +36,7 @@ test("generates versioned private key inserts and a guarded final activation sta
   const output = buildImportSql(manifest, entries, 1234);
   assert.equal((output.match(/INSERT OR IGNORE INTO learning_knowledge_check_keys/g) || []).length, 9);
   assert.ok(output.includes("correct_indexes_json"));
-  assert.ok(output.includes("The second option is the correct choice."));
+  assert.ok(output.includes("The second option is correct because it best satisfies the stated requirement"));
   assert.ok(output.includes("COUNT(DISTINCT course_slug)"));
   assert.ok(output.includes("ON CONFLICT(id) DO UPDATE"));
   assert.match(output, /-- Release [a-f0-9]{64};/);
@@ -140,4 +140,11 @@ test("private importer requires the exact reviewed private repository commit and
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+
+test("rejects explanations that do not meet the learner-feedback quality threshold", () => {
+  const { manifest, entries } = fixture();
+  entries[0].source.items[0].explain = "The second option is correct.";
+  assert.throws(() => buildImportSql(manifest, entries), /at least 20 words/);
 });
