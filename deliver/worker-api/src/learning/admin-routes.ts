@@ -8,6 +8,7 @@ import { ACTIVE_SESSION_WINDOW_SEC, CERT_ID_RE, PUBLIC_REF_RE, audit, listCourse
 import { getUsage } from "./usage";
 import { paypalConfig } from "./paypal";
 import { handleLearningFeedbackAdmin } from "./feedback";
+import { handlePremiumAdmin } from "./premium/admin";
 
 /** Plain-language definitions shown next to every number in the Command Centre, so no figure is ambiguous. */
 export const DEFINITIONS = {
@@ -144,6 +145,8 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
     const [a, b, c] = seg;
     const feedbackResponse = await handleLearningFeedbackAdmin(request, path, env, admin);
     if (feedbackResponse) return feedbackResponse;
+    const premiumResponse = await handlePremiumAdmin(request, seg, env, admin);
+    if (premiumResponse) return premiumResponse;
 
     if (a === "summary" && method === "GET") return json({ ok: true, learners: await learnerSummary(env) });
     if (a === "overview" && method === "GET") return json({ ok: true, ...(await overview(env)) });
@@ -217,7 +220,7 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
         const where: string[] = []; const binds: unknown[] = [];
         if (q) { where.push("(certificate_id LIKE ? ESCAPE '\\' OR learner_name LIKE ? ESCAPE '\\' OR course_title LIKE ? ESCAPE '\\')"); const like = `%${escapeLike(q)}%`; binds.push(like, like, like); }
         if (status === "valid") where.push("revoked_at IS NULL"); else if (status === "revoked") where.push("revoked_at IS NOT NULL");
-        const sql = `SELECT certificate_id, learner_name, course_slug, course_title, score_percent, practical_percent, pass_mark, issued_at, public_details, revoked_at, revoked_reason, download_count, verify_count
+        const sql = `SELECT certificate_id, learner_name, course_slug, course_title, certificate_source, score_percent, practical_percent, pass_mark, issued_at, public_details, revoked_at, revoked_reason, download_count, verify_count
                        FROM learning_certificates ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY issued_at DESC LIMIT ? OFFSET ?`;
         const rows = await env.DB.prepare(sql).bind(...binds, limit, offset).all();
         const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM learning_certificates ${where.length ? "WHERE " + where.join(" AND ") : ""}`).bind(...binds).first<{ n: number }>();
@@ -227,7 +230,7 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
         const id = b.toUpperCase();
         if (!CERT_ID_RE.test(id)) throw new HttpError(404, "certificate_not_found", "Certificate not found.");
         const row = await env.DB.prepare(
-          `SELECT certificate_id, learner_name, course_slug, course_title, score_percent, practical_percent, pass_mark, issued_at, public_details, revoked_at, revoked_reason, download_count, verify_count
+          `SELECT certificate_id, learner_name, course_slug, course_title, certificate_source, score_percent, practical_percent, pass_mark, issued_at, public_details, revoked_at, revoked_reason, download_count, verify_count
              FROM learning_certificates WHERE certificate_id = ?`).bind(id).first<Record<string, unknown>>();
         if (!row) throw new HttpError(404, "certificate_not_found", "Certificate not found.");
         return json({ ok: true, certificate: { ...row, status: row.revoked_at ? "revoked" : "valid" } });
@@ -239,10 +242,32 @@ export async function handleLearningAdmin(request: Request, path: string, env: E
         const body = await readJson(request, 2048);
         const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
         if (reason.length < 5) throw new HttpError(400, "reason_required", "Give a reason (at least 5 characters). It is kept in the audit log.");
-        const res = await env.DB.prepare("UPDATE learning_certificates SET revoked_at = ?, revoked_reason = ? WHERE certificate_id = ? AND revoked_at IS NULL").bind(nowSec(), reason, id).run();
-        if (res.meta?.changes !== 1) throw new HttpError(409, "not_revocable", "Certificate not found or already revoked.");
-        await audit(env, admin, "certificate.revoke", id, { reason });
+        const writes = await env.DB.batch([
+          env.DB.prepare("UPDATE learning_certificates SET revoked_at = ?, revoked_reason = ? WHERE certificate_id = ? AND revoked_at IS NULL").bind(nowSec(), reason, id),
+          env.DB.prepare("INSERT INTO learning_audit (at, actor, action, target, detail) SELECT ?, ?, ?, ?, ? WHERE changes() = 1")
+            .bind(nowSec(), admin, "certificate.revoke", id, JSON.stringify({ reason }).slice(0, 1000)),
+        ]);
+        if (writes[0]?.meta?.changes !== 1 || writes[1]?.meta?.changes !== 1) {
+          throw new HttpError(409, "not_revocable", "Certificate not found or already revoked.");
+        }
         return json({ ok: true, certificateId: id, status: "revoked" });
+      }
+      if (b && c === "restore" && method === "POST") {
+        requireJson(request);
+        const id = b.toUpperCase();
+        if (!CERT_ID_RE.test(id)) throw new HttpError(404, "certificate_not_found", "Certificate not found.");
+        const body = await readJson(request, 2048);
+        const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
+        if (reason.length < 5) throw new HttpError(400, "reason_required", "Give a reason (at least 5 characters). It is kept in the audit log.");
+        const writes = await env.DB.batch([
+          env.DB.prepare("UPDATE learning_certificates SET revoked_at = NULL, revoked_reason = NULL WHERE certificate_id = ? AND revoked_at IS NOT NULL").bind(id),
+          env.DB.prepare("INSERT INTO learning_audit (at, actor, action, target, detail) SELECT ?, ?, ?, ?, ? WHERE changes() = 1")
+            .bind(nowSec(), admin, "certificate.restore", id, JSON.stringify({ reason }).slice(0, 1000)),
+        ]);
+        if (writes[0]?.meta?.changes !== 1 || writes[1]?.meta?.changes !== 1) {
+          throw new HttpError(409, "not_restorable", "Certificate not found or is not currently revoked.");
+        }
+        return json({ ok: true, certificateId: id, status: "valid" });
       }
     }
 

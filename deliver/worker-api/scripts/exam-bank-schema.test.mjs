@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
-const migration = readFileSync(new URL("../migrations/0043_learning_exam_bank_storage.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../migrations/0055_learning_exam_bank_storage.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");

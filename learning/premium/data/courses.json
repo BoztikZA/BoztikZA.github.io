@@ -1,0 +1,56 @@
+{
+  "_note": "Public marketing copy for Boztik Learning Premium. Only what is listed here is shown to visitors. Lesson bodies, exam banks and workbook files are NOT in this repository; they are served privately after purchase. Draft copy: confirm each line against the finished course before a course is offered for sale.",
+  "courses": [
+    {
+      "slug": "advanced-cybersecurity-ethical-hacking",
+      "title": "Advanced Cybersecurity and Ethical Hacking",
+      "category": "Cybersecurity",
+      "level": "Intermediate to advanced",
+      "summary": "Authorised, controlled-lab security testing built on OWASP, NIST and CISA guidance, from reconnaissance to a professional report.",
+      "targetLearner": "IT and security staff, developers who want to test their own applications, and small-business owners who need a defensible view of their own systems.",
+      "outcomes": [
+        "Plan a security test with written scope, authorisation and rules of engagement",
+        "Build an isolated lab and test deliberately vulnerable applications safely",
+        "Recognise common web application weaknesses and explain how to fix them",
+        "Write a professional test report that a client or manager can act on"
+      ],
+      "skills": ["Authorised testing", "Web application security", "Vulnerability triage", "Secure configuration", "Report writing"],
+      "modules": ["Authorised testing foundations", "Reconnaissance and vulnerability assessment", "Web application security", "Defence, detection, response and reporting"],
+      "notFor": "Anyone who wants to test systems they do not own or have written permission to test. The course does not teach attacks on real systems."
+    },
+    {
+      "slug": "professional-digital-marketing-seo-social-media",
+      "title": "Professional Digital Marketing, SEO and Social Media",
+      "category": "Marketing",
+      "level": "Intermediate",
+      "summary": "Plan, run and measure search, social and email marketing for a real business, with a working campaign as your final project.",
+      "targetLearner": "Small-business owners, marketers moving into digital, and freelancers who manage marketing for clients.",
+      "outcomes": [
+        "Set goals and a measurement plan that connects marketing to business results",
+        "Audit a website for search visibility and prioritise the fixes",
+        "Plan a four-week content calendar and a small paid campaign",
+        "Report results honestly, within the limits of attribution"
+      ],
+      "skills": ["Marketing strategy", "SEO", "Social media planning", "Email sequences", "Analytics and reporting", "Compliance"],
+      "modules": ["Strategy and measurement", "Search engine optimisation", "Social media, content and email", "Optimisation, reporting and compliance"],
+      "notFor": "Anyone looking for guaranteed results or income. The course teaches method; outcomes depend on the business and the work put in."
+    },
+    {
+      "slug": "practical-ai-business-automation",
+      "title": "Practical AI and Business Automation",
+      "category": "AI and automation",
+      "level": "Intermediate",
+      "summary": "Find the repetitive work in a business, automate it safely with AI and no-code tools, and prove the time saved.",
+      "targetLearner": "Business owners, operations staff and administrators who want repeatable, reviewed workflows rather than one-off experiments.",
+      "outcomes": [
+        "Choose which work is worth automating, and which should stay manual",
+        "Use language models reliably, with structure, checks and human review",
+        "Build a workflow with error handling, logging and a rollback plan",
+        "Measure the real time saved and document each automation for others to run"
+      ],
+      "skills": ["Process mapping", "Prompt specification", "Evaluation", "No-code automation", "Risk and governance"],
+      "modules": ["Finding work worth automating", "Using language models reliably", "Building automations", "Governance, security and rollout"],
+      "notFor": "Anyone who wants to automate decisions that affect people without human review, or who would paste confidential client data into a tool without checking its terms."
+    }
+  ]
+}
