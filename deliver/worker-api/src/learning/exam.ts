@@ -6,6 +6,7 @@ import { HttpError } from "../types";
 import { ATTEMPT_TIME_LIMIT_SEC, MAX_SUBMITTED_ATTEMPTS_PER_DAY, getCourse, hashLearningEmail, newRowId, nowSec, randomCode, type Learner } from "./core";
 import { buildPractical, markPractical } from "./practical-data";
 import type { CourseRules, ExamQuestion } from "./types";
+import { loadExamBank } from "./exam-bank-store";
 
 // Static imports keep the banks inside the Worker bundle (no dynamic import, no public URL).
 import * as aiExam from "./exams/practical-ai-productivity";
@@ -61,7 +62,7 @@ export function shuffled<T>(items: readonly T[], rand: () => number): T[] {
 }
 
 interface AttemptRow {
-  id: string; learner_id: string; course_slug: string; status: "in_progress" | "submitted" | "expired";
+  id: string; learner_id: string; course_slug: string; bank_version: string | null; status: "in_progress" | "submitted" | "expired";
   seed: string; question_order: string; option_orders: string; started_at: number; expires_at: number;
   submitted_at: number | null; written_correct: number | null; written_total: number | null; written_percent: number | null;
   module_breakdown: string | null; practical_seed: string | null; practical_correct: number | null; practical_total: number | null;
@@ -131,7 +132,7 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
   const open = await env.DB.prepare("SELECT * FROM learning_attempts WHERE learner_id = ? AND course_slug = ? AND status = 'in_progress' ORDER BY started_at DESC LIMIT 1")
     .bind(learner.id, slug).first<AttemptRow>();
   if (open) {
-    if (open.expires_at + 15 * 60 > now) return viewOf(open, course);
+    if (open.expires_at + 15 * 60 > now) return await viewOf(env, open, course);
     await env.DB.prepare("UPDATE learning_attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'").bind(open.id).run();
   }
   if (verifiedEmailHash) {
@@ -197,20 +198,20 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
             )`,
       ).bind(now, verifiedEmailHash, slug),
       env.DB.prepare(
-        `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
-         SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9
-         WHERE (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?10 AND course_slug = ?3)
-               < ?11 + COALESCE((SELECT SUM(extra_attempts) FROM learning_exam_allowances WHERE email_hash = ?10 AND course_slug = ?3), 0)
-           AND EXISTS (SELECT 1 FROM learning_learner_emails WHERE learner_id = ?12 AND email_hash = ?10)
+        `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed, bank_version)
+         SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9, ?10
+         WHERE (SELECT COUNT(*) FROM learning_exam_ledger WHERE email_hash = ?11 AND course_slug = ?3)
+               < ?12 + COALESCE((SELECT SUM(extra_attempts) FROM learning_exam_allowances WHERE email_hash = ?11 AND course_slug = ?3), 0)
+           AND EXISTS (SELECT 1 FROM learning_learner_emails WHERE learner_id = ?13 AND email_hash = ?11)
            AND (SELECT COUNT(*) FROM learning_attempts
-                 WHERE learner_id = ?12 AND course_slug = ?3 AND started_at > ?7 AND status <> 'expired') < ?13
+                 WHERE learner_id = ?13 AND course_slug = ?3 AND started_at > ?7 AND status <> 'expired') < ?14
            AND NOT EXISTS (
              SELECT 1 FROM learning_exam_ledger l
                JOIN learning_attempts a ON a.id = l.attempt_id
-              WHERE l.email_hash = ?10 AND l.course_slug = ?3
+              WHERE l.email_hash = ?11 AND l.course_slug = ?3
                 AND a.status = 'in_progress' AND a.expires_at + 15 * 60 > ?7
            )`,
-      ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, verifiedEmailHash, course.attemptPolicy.maxAttempts, learner.id, MAX_SUBMITTED_ATTEMPTS_PER_DAY),
+      ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, bankVersion, verifiedEmailHash, course.attemptPolicy.maxAttempts, learner.id, MAX_SUBMITTED_ATTEMPTS_PER_DAY),
       env.DB.prepare(
         `INSERT INTO learning_exam_ledger (email_hash, course_slug, attempt_id, started_at)
          SELECT ?1, ?2, ?3, ?4
@@ -233,7 +234,7 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
             AND a.expires_at + 15 * 60 > ? LIMIT 1`,
       ).bind(verifiedEmailHash, slug, now).first<AttemptRow>();
       if (active) {
-        if (active.learner_id === learner.id) return viewOf(active, course);
+        if (active.learner_id === learner.id) return await viewOf(env, active, course);
         throw new HttpError(409, "assessment_in_progress_elsewhere", "An assessment is already in progress for this verified email in another private session. Resume it there or wait for it to expire.");
       }
       throw new HttpError(429, "attempt_limit", "You have used all " + course.attemptPolicy.maxAttempts + " assessment attempts allowed for this course with this verified email. Please contact Boztik if you believe this is an error.");
@@ -249,16 +250,16 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
             AND expires_at + 15 * 60 <= ?`,
       ).bind(learner.id, slug, now),
       env.DB.prepare(
-        `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed)
-         SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9
+        `INSERT INTO learning_attempts (id, learner_id, course_slug, status, seed, question_order, option_orders, started_at, expires_at, practical_seed, bank_version)
+         SELECT ?1, ?2, ?3, 'in_progress', ?4, ?5, ?6, ?7, ?8, ?9, ?10
           WHERE NOT EXISTS (
             SELECT 1 FROM learning_attempts
              WHERE learner_id = ?2 AND course_slug = ?3 AND status = 'in_progress'
                AND expires_at + 15 * 60 > ?7
           )
             AND (SELECT COUNT(*) FROM learning_attempts
-                  WHERE learner_id = ?2 AND course_slug = ?3 AND started_at > ?7 AND status <> 'expired') < ?10`,
-      ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, MAX_SUBMITTED_ATTEMPTS_PER_DAY),
+                  WHERE learner_id = ?2 AND course_slug = ?3 AND started_at > ?7 AND status <> 'expired') < ?11`,
+      ).bind(id, learner.id, slug, seed, JSON.stringify(order), JSON.stringify(optionOrders), now, now + ATTEMPT_TIME_LIMIT_SEC, practicalSeed, bankVersion, MAX_SUBMITTED_ATTEMPTS_PER_DAY),
     ]);
     if ((writes[1]?.meta?.changes ?? 0) !== 1) {
       // A concurrent tab may have created the attempt after our initial read.
@@ -267,7 +268,7 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
           WHERE learner_id = ? AND course_slug = ? AND status = 'in_progress'
             AND expires_at + 15 * 60 > ? ORDER BY started_at DESC LIMIT 1`,
       ).bind(learner.id, slug, now).first<AttemptRow>();
-      if (active) return viewOf(active, course);
+      if (active) return await viewOf(env, active, course);
       const recentCount = await env.DB.prepare(
         "SELECT COUNT(*) AS n FROM learning_attempts WHERE learner_id = ? AND course_slug = ? AND started_at > ? AND status <> 'expired'",
       ).bind(learner.id, slug, now - 86400).first<{ n: number }>();
@@ -278,7 +279,7 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
     }
   }
   const row = await env.DB.prepare("SELECT * FROM learning_attempts WHERE id = ?").bind(id).first<AttemptRow>();
-  return viewOf(row!, course);
+  return await viewOf(env, row!, course);
 }
 
 export async function getOpenAttempt(env: Env, learner: Learner, attemptId: string): Promise<AttemptView> {
@@ -291,7 +292,7 @@ export async function getOpenAttempt(env: Env, learner: Learner, attemptId: stri
       .bind(row.id).run();
     throw new HttpError(410, "attempt_expired", "This attempt timed out. Start a new one.");
   }
-  return viewOf(row, getCourse(row.course_slug));
+  return await viewOf(env, row, getCourse(row.course_slug));
 }
 
 async function ownedAttempt(env: Env, learner: Learner, attemptId: string): Promise<AttemptRow> {
