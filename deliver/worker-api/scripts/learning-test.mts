@@ -1,7 +1,7 @@
 // Boztik Learning Hub — API tests. Runs the real migrations on node:sqlite and drives the real Worker entry point.
 //   npm run test:learning
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import worker from "../src/index.ts";
@@ -1147,6 +1147,23 @@ await test("exam answers are not present anywhere in the public site tree", asyn
   for (const slug of [AI, "cybersecurity-digital-safety", DATA, WORKPLACE, MARKETING, PROJECT]) for (const q of testBankFor(slug)) assert.ok(!blob.includes(q.prompt), `exam prompt leaked publicly: ${q.id}`);
 });
 
+
+await test("public Worker source contains no bundled answer banks", async () => {
+  const source = readFileSync(join(here, "../src/learning/exam.ts"), "utf8");
+  assert.equal(source.includes('from "./exams/'), false);
+  const bankDirectory = join(here, "../src/learning/exams");
+  if (existsSync(bankDirectory)) {
+    assert.equal(readdirSync(bankDirectory).filter((name) => name.endsWith(".ts")).length, 0);
+  }
+});
+
+await test("D1-only exam delivery fails closed when a course bank is not active", async () => {
+  const learner = await enrol(AI);
+  env.DB.raw.prepare("DELETE FROM learning_exam_bank_active WHERE course_slug = ?").run(AI);
+  const start = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: learner.token });
+  assert.equal(start.status, 503);
+  assert.equal(start.data.code, "exam_bank_unavailable");
+});
 
 await test("course ideas are private, separate from reviews, and manageable by admins", async () => {
   const config = await call("GET", "/api/learning/config");
