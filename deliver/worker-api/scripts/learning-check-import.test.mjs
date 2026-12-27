@@ -9,7 +9,7 @@ function fixture() {
   const entries = [];
   for (let i = 0; i < 9; i++) {
     const slug = "course-" + (i + 1);
-    const course = { course_slug: slug, total: 1, lesson_count: 1, lesson_counts: { "m01-l01": 1 } };
+    const course = { course_slug: slug, destination_path: `free-courses/${slug}/knowledge-checks.json`, total: 1, single: 1, multi: 0, truefalse: 0, lesson_count: 1, lesson_counts: { "m01-l01": 1 } };
     const source = {
       course_slug: slug,
       version: "1.0.0",
@@ -72,7 +72,7 @@ test("generated SQL applies to SQLite and activates only the complete release", 
     const active = db.prepare("SELECT active_release_id, activated_at FROM learning_knowledge_check_release WHERE id = 1").get();
     assert.match(active.active_release_id, /^[a-f0-9]{64}$/);
     assert.equal(active.activated_at, 1234);
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_knowledge_check_keys WHERE release_id = ?").get(manifest.source_commit).n, 9);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_knowledge_check_keys WHERE release_id = ?").get(active.active_release_id).n, 9);
   } finally {
     db.close();
   }
