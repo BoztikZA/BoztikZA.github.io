@@ -193,8 +193,8 @@ await test("formative knowledge-check retries are rate limited per learner and q
       token: learner.token, body: { selectedIndexes: [0] }, headers: { "CF-Connecting-IP": `10.0.1.${i + 1}` }
     })).status);
   }
-  assert.equal(statuses.filter((status) => status === 200).length, 12);
-  assert.equal(statuses[12], 429);
+  assert.equal(statuses.filter((status) => status === 200).length, 3);
+  assert.ok(statuses.slice(3).every((status) => status === 429), "all submissions after the three-attempt allowance must be throttled");
 });
 
 await test("parallel lesson visits cannot bypass sequential completion pacing", async () => {
