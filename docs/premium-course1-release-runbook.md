@@ -94,7 +94,7 @@ npm run test:learning-premium-access
 npm run test:learning-premium-preview
 npm run test:learning-premium-exam
 npm run test:learning-premium-exam-ui
-npm run test:learning-premium-payments
+npm run test:learning-premium
 npm run test:premium-workbook
 npm run test:premium-storage-readiness
 npm run test:premium-database-readiness
