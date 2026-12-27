@@ -17,26 +17,17 @@ These are enforced by the Worker and covered by dedicated regression tests and t
 - **PhotoshopBattles:** single JPG/PNG only, enforced server side incl. magic-byte check.
 - Files are stored as `deliveries/<id>/<fileId>-<name>`; downloads use short-lived HMAC-signed Worker URLs.
 
-## First-time deploy (manual steps)
-```bash
-cd deliver/worker-api
-npm ci
-npx wrangler login
-npx wrangler d1 list                      # copy the id of `boztik-deliver` into wrangler.toml (database_id)
-npx wrangler d1 migrations list boztik-deliver --remote  # inspect migration history first
-# Back up an existing database and confirm its migration history before applying anything.
-npm run db:migrate:remote                 # applies every migration still pending, in order
-node scripts/hash-password.mjs            # prompts for a >=12 char password, prints ADMIN_PASSWORD_HASH
-node scripts/hash-password.mjs --salt     # prints AUTH_TOKEN_SALT
-npx wrangler secret put ADMIN_USERNAME
-npx wrangler secret put ADMIN_PASSWORD_HASH
-npx wrangler secret put AUTH_TOKEN_SALT
-npx wrangler deploy
-curl https://deliver-api.boztik.com/api/health
-```
-`deliver-api.boztik.com` is a Custom Domain; the `boztik.com` zone must be on Cloudflare. If you would rather
-test first on `*.workers.dev`, remember browser calls from www.boztik.com are still CORS-restricted to
-`ALLOWED_ORIGINS`.
+## Production release safety
+
+Do not use generic first-time deployment instructions for an existing production account. This Worker already has production D1, R2, secrets and dashboard-managed variables. Never regenerate administrator secrets or apply all pending migrations as a routine deployment.
+
+- `npm run db:migrate:remote` is a guarded operation. With no arguments it performs a read-only review of the remote migration list; it does not apply migrations.
+- Premium D1 migrations require a fresh verified backup, offline migration rehearsal, reviewed migration digest, explicit database/account confirmation and a second invocation matching the exact pending-list digest.
+- Worker deployment and D1 migration are separate production operations. A successful GitHub Pages deployment or Worker CI dry-run does not deploy the Worker.
+- Keep dashboard-managed variables and secrets. The current `wrangler.toml` uses `keep_vars = true`.
+- Follow [the Premium Course 1 release runbook](../../docs/premium-course1-release-runbook.md) for the controlled release sequence. Do not follow the historical Discover procedure below for Premium or for a current production release.
+
+For a fresh, isolated development environment only, use the project setup instructions appropriate to that environment. Do not use this README to reset or rotate production credentials.
 
 ### Admin password: which value is live
 
@@ -74,33 +65,11 @@ To configure it without a terminal:
 The hash uses the same `pbkdf2$100000$<saltHex>$<digestHex>` format as `ADMIN_PASSWORD_HASH`.
 The master password remains inactive until this Worker secret is configured. Rotating it means generating a new hash and replacing the secret in the Cloudflare Dashboard.
 
-## Discover staged production release
+## Historical Discover release notes (obsolete)
 
-Discover must be released in two Worker/database stages, followed by the Pages merge. Do not merge this feature branch before Release B is live, because the Pages deployment publishes the Discover frontend and it depends on the Discover API.
+The staged Discover procedure formerly documented here is retained in Git history only. Its migration baseline and branch/PR sequence are obsolete. Do not execute those historical commands against production. Use the current feature-specific release runbook and require a fresh backup, current migration inventory, reviewed plan and explicit release approval.
 
-### Preflight
-
-1. Confirm the production D1 database is backed up and record a recovery point in Cloudflare.
-2. In the Cloudflare Worker dashboard, record the existing non-secret environment variable names and values as a recovery reference. The reviewed Discover branch sets keep_vars = true. Release A runs from main, which does not yet contain that setting, so use the --keep-vars deploy flag for Release A. Never copy secrets into Git or chat; confirm the required secret names are still configured.
-3. From main, run npx wrangler d1 migrations list boztik-deliver --remote and confirm the production migration history before proceeding. The expected production baseline for this staged release is migration 0027.
-
-### Release A — current main Worker and migration 0028
-
-1. Check out and update main only: git switch main, then git pull --ff-only.
-2. From deliver/worker-api, install the committed dependencies with npm ci and review the remote migration list again.
-3. Apply the pending migrations available on main with npm run db:migrate:remote. At this stage, main contains migration 0028 but not Discover migration 0029.
-4. Deploy the current main Worker with npx wrangler deploy --keep-vars so existing dashboard-managed variables are preserved.
-5. Verify the Worker health endpoint and the existing Learning Hub/Spotlight functions before proceeding.
-
-### Release B — Discover Worker and migration 0029
-
-1. Check out feat/boztik-discover and fast-forward it to the reviewed PR head.
-2. Confirm the remote migration list shows 0028 applied and 0029 pending.
-3. Apply migration 0029 with npm run db:migrate:remote, then deploy the Discover Worker with npm run deploy.
-4. Verify Worker health, the Discover public API, the Discover admin overview, and source collection before publishing the frontend.
-5. Only after Release B is healthy should PR #116 be merged to main. The Pages deployment then publishes the Discover frontend against the ready API.
-
-If any migration history differs from the expected sequence, stop and inspect it rather than forcing or faking a migration. Do not run the E2E suite against production.
+Premium Course 1 release instructions are maintained in [the Premium Course 1 release runbook](../../docs/premium-course1-release-runbook.md).
 
 ## Analytics summary
 
