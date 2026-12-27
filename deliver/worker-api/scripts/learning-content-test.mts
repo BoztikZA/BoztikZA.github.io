@@ -720,10 +720,10 @@ for (const slug of slugs) {
 
   await test("Graphic Design knowledge-check prompts remain present and distinct", () => {
     if (slug !== "graphic-design-fundamentals") return;
-    for (const module of course.modules) for (const lesson of module.lessons) {
-      for (const check of lesson.blocks.filter((b: any) => b.type === "check")) {
-      }
-    }
+    const prompts = course.modules.flatMap((module: any) =>
+      module.lessons.flatMap((lesson: any) => lesson.blocks.filter((block: any) => block.type === "check").map((check: any) => norm(check.prompt))));
+    assert.equal(prompts.length, 40, "Graphic Design Fundamentals must retain 40 formative prompts");
+    assert.equal(new Set(prompts).size, prompts.length, "Graphic Design formative prompts must remain distinct");
   });
 
   await test("no banned filler phrases, no HTML, no emoji, no markdown links", () => {
