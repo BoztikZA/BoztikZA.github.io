@@ -142,22 +142,28 @@ function check(b) {
   btn.addEventListener("click", async () => {
     const picked = opts.map((label, i) => (label.querySelector("input").checked ? i : -1)).filter((i) => i >= 0);
     if (!picked.length) { fb.textContent = "Choose an answer first."; return; }
+    const inputs = opts.map((label) => label.querySelector("input"));
+    inputs.forEach((input) => { input.disabled = true; });
     btn.disabled = true;
     btn.textContent = "Checking…";
     fb.textContent = "";
     try {
       const result = await api("POST", `courses/${slug}/lessons/${current}/checks/${b.id}/answer`, { selectedIndexes: picked });
+      if (!btn.isConnected) return;
       if (result?.correct === true) {
         picked.forEach((index) => opts[index].classList.add("is-right"));
         opts.forEach((label) => { label.querySelector("input").disabled = true; });
         btn.textContent = "Correct";
         fb.textContent = "Correct. Well done.";
       } else {
+        inputs.forEach((input) => { input.disabled = false; });
         btn.disabled = false;
         btn.textContent = "Check answer";
         fb.textContent = "Not quite. Review the lesson and try again.";
       }
     } catch (error) {
+      if (!btn.isConnected) return;
+      inputs.forEach((input) => { input.disabled = false; });
       btn.disabled = false;
       btn.textContent = "Check answer";
       fb.textContent = error.message || "We could not check that answer. Please try again.";
