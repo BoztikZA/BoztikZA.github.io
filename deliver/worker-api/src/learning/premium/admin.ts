@@ -10,7 +10,7 @@ import { PREMIUM_COURSES, PREMIUM_CURRENCY, PREMIUM_PRICE_CENTS, getPremiumCours
 import { getEntitlement, type PurchaseRow } from "./entitlements";
 import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES } from "./content-schema";
-import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
+import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, restorePublishedContentToR2, type ContentKind } from "./content";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, restorePublishedWorkbookToR2 } from "./storage";
 import { inspectPremiumContentStorageReadiness } from "./supabase-content-storage";
@@ -318,26 +318,32 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
     const body = await readJson(request, 2048);
     const reason = reasonOf(body);
     const course = getPremiumCourse(b);
-    const row = await publishedRow(env, course.slug, "workbook");
-    if (!row) throw new HttpError(404, "workbook_not_published", "There is no published workbook to restore.");
-    let result: Awaited<ReturnType<typeof restorePublishedWorkbookToR2>>;
+    const kind = body.kind === undefined ? "workbook" : body.kind;
+    if (kind !== "workbook" && kind !== "course" && kind !== "exam") {
+      throw new HttpError(400, "content_kind_invalid", "Choose workbook, course or exam content to restore.");
+    }
+    const row = await publishedRow(env, course.slug, kind);
+    if (!row) throw new HttpError(404, "content_not_published", "There is no published content of that type to restore.");
+    let result: { provider: "r2"; alreadyOnR2: boolean; bytes: number; sha256: string };
     try {
-      result = await restorePublishedWorkbookToR2(env, row);
+      result = kind === "workbook"
+        ? await restorePublishedWorkbookToR2(env, row)
+        : await restorePublishedContentToR2(env, row);
     } catch (cause) {
       try {
-        await audit(env, actor, "premium_workbook_rollback_failed", course.slug, {
+        await audit(env, actor, `premium_${kind}_rollback_failed`, course.slug, {
           version: row.version, provider: row.storage_provider ?? "r2",
           errorCode: cause instanceof HttpError ? cause.code : "unexpected_error", reason,
         });
       } catch { /* Preserve the original storage failure if the audit store is also unavailable. */ }
       throw cause;
     }
-    await audit(env, actor, "premium_workbook_restored_r2", course.slug, {
+    await audit(env, actor, `premium_${kind}_restored_r2`, course.slug, {
       provider: result.provider, bytes: result.bytes, sha256: result.sha256,
       alreadyOnR2: result.alreadyOnR2, reason,
     });
     return json({ ok: true, rollback: {
-      courseSlug: course.slug, provider: result.provider, alreadyOnR2: result.alreadyOnR2,
+      courseSlug: course.slug, kind, provider: result.provider, alreadyOnR2: result.alreadyOnR2,
       bytes: result.bytes, sha256: result.sha256, supabaseCopyRetained: true,
     } });
   }
