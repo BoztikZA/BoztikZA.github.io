@@ -63,6 +63,8 @@ jobs:
           cache-dependency-path: deliver/worker-api/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Install Chromium for browser regression tests
+        run: npx playwright install --with-deps chromium
       - name: Build course catalogue and Worker manifest
         run: npm run learning:build
       - name: Regenerate static Learning Hub pages

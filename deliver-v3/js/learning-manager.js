@@ -28,11 +28,11 @@ function init() {
     return d;
   }
 
-  const views = { overview, courses, certificates, learners, reapplications, reviews, courseRequests, money: contributionsAndStorage };
+  const views = { overview, courses, certificates, learners, reapplications, reviews, courseRequests, money: contributionsAndStorage, premium: premiumView };
   const nav = h("div", { class: "lm-nav", role: "tablist", "aria-label": "Learning sections" });
   const body = h("div", { class: "lm-body", "aria-live": "polite" });
   let active = "overview", signedIn = false;
-  [["overview", "Overview"], ["courses", "Courses"], ["certificates", "Certificates"], ["learners", "Learner sessions"], ["reapplications", "Reapplications"], ["reviews", "Reviews & testimonials"], ["courseRequests", "Course ideas"], ["money", "Contributions & storage"]].forEach(([id, label]) =>
+  [["overview", "Overview"], ["courses", "Courses"], ["certificates", "Certificates"], ["learners", "Learner sessions"], ["reapplications", "Reapplications"], ["reviews", "Reviews & testimonials"], ["courseRequests", "Course ideas"], ["premium", "Premium"], ["money", "Contributions & storage"]].forEach(([id, label]) =>
     nav.append(h("button", { type: "button", class: "dash-btn lm-tab", role: "tab", "data-v": id, "aria-selected": id === active ? "true" : "false", onclick: () => go(id), text: label })));
   for (const id of ["reviews", "courseRequests"]) { const tab = nav.querySelector(`[data-v="${id}"]`); if (tab) tab.hidden = true; }
   root.replaceChildren(nav, body);
@@ -112,13 +112,16 @@ function init() {
     const out = h("div"), detail = h("div");
     const load = async () => {
       const d = await api(`certificates?q=${encodeURIComponent(q.value)}&status=${st.value}`);
-      out.replaceChildren(h("p", { class: "cc-muted", text: `${d.total} certificate${d.total === 1 ? "" : "s"}` }), table(["ID", "Name", "Course", "Score", "Issued", "Status", "PDF / checks", ""], d.certificates.map((c) => h("tr", {},
-        h("td", { text: c.certificate_id }), h("td", { text: c.learner_name }), h("td", { text: c.course_title }), h("td", { text: `${c.score_percent}%${c.practical_percent != null ? ` / ${c.practical_percent}%` : ""}` }), h("td", { text: when(c.issued_at) }),
-        h("td", {}, h("span", { class: `lm-pill ${c.revoked_at ? "bad" : "ok"}`, text: c.revoked_at ? "Revoked" : "Valid" })), h("td", { text: `${c.download_count} / ${c.verify_count}` }),
-        h("td", {}, h("button", { class: "dash-btn dash-compact", type: "button", text: "Verify", onclick: () => verify(c.certificate_id) }), " ", c.revoked_at ? null : h("button", { class: "dash-btn dash-compact lm-danger", type: "button", text: "Revoke", onclick: () => revoke(c.certificate_id) }))))));
+      out.replaceChildren(h("p", { class: "cc-muted", text: d.total + " certificate" + (d.total === 1 ? "" : "s") }), table(["ID", "Name", "Course", "Type", "Score", "Issued", "Status", "PDF / checks", ""], d.certificates.map((c) => h("tr", {},
+        h("td", { text: c.certificate_id }), h("td", { text: c.learner_name }), h("td", { text: c.course_title }), h("td", { text: c.certificate_source === "premium" ? "Premium" : "Free" }), h("td", { text: c.score_percent + "%" + (c.practical_percent != null ? " / " + c.practical_percent + "%" : "") }), h("td", { text: when(c.issued_at) }),
+        h("td", {}, h("span", { class: "lm-pill " + (c.revoked_at ? "bad" : "ok"), text: c.revoked_at ? "Revoked" : "Valid" })), h("td", { text: c.download_count + " / " + c.verify_count }),
+        h("td", {}, h("button", { class: "dash-btn dash-compact", type: "button", text: "Verify", onclick: () => verify(c.certificate_id) }), " ", c.revoked_at
+          ? h("button", { class: "dash-btn dash-compact", type: "button", text: "Restore", onclick: () => restore(c.certificate_id) })
+          : h("button", { class: "dash-btn dash-compact lm-danger", type: "button", text: "Revoke", onclick: () => revoke(c.certificate_id) }))))));
     };
-    const verify = async (id) => { let c; try { ({ certificate: c } = await api(`certificates/${encodeURIComponent(id)}`)); } catch (e) { detail.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message })); return; } detail.replaceChildren(card(`Certificate ${c.certificate_id}`, h("dl", { class: "lm-defs" }, [["Status", c.status], ["Awarded to", c.learner_name], ["Course", c.course_title], ["Written score", `${c.score_percent}% (pass ${c.pass_mark}%)`], ["Practical", c.practical_percent == null ? "n/a" : `${c.practical_percent}%`], ["Issued", when(c.issued_at)], ["Learner shows name publicly", c.public_details ? "Yes" : "No"], ["Revoked", c.revoked_at ? `${when(c.revoked_at)} — ${c.revoked_reason}` : "No"]].map(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })])))); };
-    const revoke = async (id) => { const reason = prompt(`Revoke ${id}? Give a reason (kept in the audit log):`); if (!reason) return; try { await api(`certificates/${encodeURIComponent(id)}/revoke`, { method: "POST", body: JSON.stringify({ reason }) }); await load(); } catch (e) { alert(e.message); } };
+    const verify = async (id) => { let c; try { ({ certificate: c } = await api(`certificates/${encodeURIComponent(id)}`)); } catch (e) { detail.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message })); return; } detail.replaceChildren(card(`Certificate ${c.certificate_id}`, h("dl", { class: "lm-defs" }, [["Status", c.status], ["Certificate type", c.certificate_source === "premium" ? "Premium" : "Free"], ["Awarded to", c.learner_name], ["Course", c.course_title], ["Written score", `${c.score_percent}% (pass ${c.pass_mark}%)`], ["Practical", c.practical_percent == null ? "n/a" : `${c.practical_percent}%`], ["Issued", when(c.issued_at)], ["Learner shows name publicly", c.public_details ? "Yes" : "No"], ["Revoked", c.revoked_at ? `${when(c.revoked_at)} — ${c.revoked_reason}` : "No"]].map(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })])))); };
+    const revoke = async (id) => { const reason = prompt("Revoke " + id + "? Give a reason (kept in the audit log):"); if (!reason) return; try { await api("certificates/" + encodeURIComponent(id) + "/revoke", { method: "POST", body: JSON.stringify({ reason }) }); await load(); } catch (e) { alert(e.message); } };
+    const restore = async (id) => { const reason = prompt("Restore " + id + "? Give a reason (kept in the audit log):"); if (!reason) return; try { await api("certificates/" + encodeURIComponent(id) + "/restore", { method: "POST", body: JSON.stringify({ reason }) }); await load(); } catch (e) { alert(e.message); } };
     const f = h("form", { class: "lm-toolbar", onsubmit: (e) => { e.preventDefault(); load().catch((x) => out.replaceChildren(h("p", { class: "lm-error", text: x.message }))); } }, q, st, h("button", { class: "dash-btn dash-btn-primary", type: "submit", text: "Search" }));
     body.replaceChildren(card("Certificates", f, out), detail); await load();
   }
@@ -272,5 +275,284 @@ function init() {
       card("Contributions", h("p", { class: "cc-muted", text: c.paypal.enabled ? `PayPal ${c.paypal.env} mode is on.` : `PayPal is off (missing: ${c.paypal.missing.join(", ")}).` }),
         table(["Created", "Course", "Amount", "Mode", "Status"], c.contributions.map((x) => h("tr", {}, h("td", { text: when(x.created_at) }), h("td", { text: x.course_slug || "" }), h("td", { text: money(x.amount_cents) }), h("td", { text: x.paypal_env === "live" ? "Live" : "Sandbox (test)" }), h("td", { text: x.status }))))),
       card("Audit log (latest 100)", table(["When", "Admin", "Action", "Target", "Detail"], a.entries.map((e) => h("tr", {}, h("td", { text: when(e.at) }), h("td", { text: e.actor }), h("td", { text: e.action }), h("td", { text: e.target || "" }), h("td", { text: e.detail || "" }))))));
+  }
+
+  // ---------------------------------------------------------------- Premium
+  const PREMIUM_COURSES = [
+    ["advanced-cybersecurity-ethical-hacking", "Advanced Cybersecurity and Ethical Hacking"],
+    ["professional-digital-marketing-seo-social-media", "Professional Digital Marketing, SEO and Social Media"],
+    ["practical-ai-business-automation", "Practical AI and Business Automation"],
+  ];
+  const STATUS_OPTIONS = ["", "pending", "approved", "completed", "failed", "review", "refunded", "partially_refunded"];
+  const labelFor = (text) => h("label", { class: "lm-label", text });
+
+  // Upload helper: content and PDFs are sent as raw bodies, so this does not go through api() (which sends JSON).
+  async function upload(path, file, type) {
+    const r = await fetch(`${config.apiBaseUrl}/api/admin/learning/${path}`, { method: "POST", headers: { ...authHeaders(), "Content-Type": type }, body: file });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.error || `Upload failed (${r.status})`); e.details = d.errors || []; throw e; }
+    return d;
+  }
+
+  async function premiumView() {
+    const [ov, inc, purchases, databaseReadiness, contentRows] = await Promise.all([
+      api("premium/overview"),
+      api("premium/inconsistencies"),
+      api("premium/purchases"),
+      api("premium/database-readiness").catch(() => null),
+      Promise.all(PREMIUM_COURSES.map(([slug]) => api(`premium/content/${slug}`).then((d) => ({ slug, published: d.published })).catch(() => ({ slug, published: [], error: true })))),
+    ]);
+    const r = ov.revenue;
+    const attention = ov.attention;
+    const cfgNote = ov.config.enabled
+      ? h("p", { class: "cc-muted", text: "Premium is on. PayPal is configured." })
+      : h("p", { class: "lm-error", role: "status", text: `Premium is off. Missing: ${ov.config.missing.join(", ")}.` });
+
+    const kpis = h("div", { class: "cc-kpis" },
+      kpi("Gross captured", money(r.grossCents), "Every captured payment, including ones whose activation needs attention."),
+      kpi("Refunded", money(r.refundedCents), "Money returned to buyers."),
+      kpi("Reversed", money(r.reversedCents || 0), "Captured payments taken back by PayPal or the payment provider."),
+      kpi("Net (gross − refunds − reversals)", money(r.netCents), "Before PayPal fees. Fees are shown separately."),
+      kpi("PayPal fees (reported)", money(r.paypalFeesCents), "Only fees PayPal reported for captures."),
+      kpi("Paid orders", String(r.paidOrders), "Captured orders, including those later refunded or reversed."),
+      kpi("Needs attention", String(attention.paidNotActive + attention.inReview), `${attention.paidNotActive} paid but not active · ${attention.inReview} in review`, attention.paidNotActive + attention.inReview ? "bad" : ""));
+
+    // Inconsistencies: money and access that disagree. Read these before anything else.
+    const incCard = card("Inconsistencies",
+      h("p", { class: "cc-muted", text: "Paid but access not active, and active access with no matching entitlement. Use Re-check with PayPal first; grant or restore only with a justification." }),
+      inc.paidNotActive.length
+        ? table(["Reference", "Course", "Status", "Access", "Error"], inc.paidNotActive.map((x) => h("tr", {}, h("td", { text: x.reference }), h("td", { text: x.course_slug }), h("td", { text: x.status }), h("td", { text: x.activation_status }), h("td", { text: x.activation_error || "" }))))
+        : h("p", { text: "No paid-but-inactive purchases." }),
+      inc.activeWithoutAccess.length ? table(["Reference", "Course", "Status", "Access"], inc.activeWithoutAccess.map((x) => h("tr", {}, h("td", { text: x.reference }), h("td", { text: x.course_slug }), h("td", { text: x.status }), h("td", { text: x.activation_status })))) : null);
+
+    // Purchases: search by reference, PayPal order id or learner reference; click a row to see its history.
+    const detail = h("div", { "aria-live": "polite" });
+    const out = h("div");
+    const q = h("input", { type: "search", name: "q", placeholder: "Reference, PayPal order, learner name or LN- code", maxlength: "80", "aria-label": "Search purchases" });
+    const st = h("select", { name: "status", "aria-label": "Filter by status" }, STATUS_OPTIONS.map((s) => h("option", { value: s, text: s || "All statuses" })));
+    async function loadPurchases() {
+      const qs = new URLSearchParams({ q: q.value.trim(), status: st.value });
+      const d = await api(`premium/purchases?${qs}`);
+      out.replaceChildren(table(["Reference", "Course", "Status", "Access", "Amount", "Refunded", "Reversed", "Learner", "Created"], d.purchases.map((p) => h("tr", { class: "lm-row-link" },
+        h("td", {}, h("button", { type: "button", class: "dash-btn", text: p.reference, onclick: () => showPurchase(p.reference) })),
+        h("td", { text: p.course_slug }), h("td", { text: p.status }), h("td", { text: p.activation_status }), h("td", { text: money(p.amount_cents) }),
+        h("td", { text: money(p.refunded_cents || 0) }), h("td", { text: money(p.reversed_cents || 0) }), h("td", { text: p.learner_name ? `${p.learner_name} · ${p.learner_ref || "—"}` : p.learner_ref || "Unlinked" }), h("td", { text: when(p.created_at) })))) );
+    }
+    function flash(message, isError) { detail.prepend(h("p", { role: "status", class: isError ? "lm-error" : "cc-muted", text: message })); }
+    async function showPurchase(ref, notice) {
+      detail.replaceChildren(h("p", { class: "cc-muted", text: "Loading…" }));
+      try {
+        const d = await api(`premium/purchases/${encodeURIComponent(ref)}`);
+        const p = d.purchase;
+        const recheck = h("button", { type: "button", class: "dash-btn", text: "Re-check with PayPal", onclick: async () => {
+          recheck.disabled = true;
+          try { const x = await api(`premium/purchases/${encodeURIComponent(ref)}/reconcile`, { method: "POST" }); await showPurchase(ref, `Re-checked with PayPal: ${x.status}, access ${x.activationStatus}.`); }
+          catch (e) { recheck.disabled = false; flash(e.message, true); }
+        } });
+        detail.replaceChildren(card(`Purchase ${ref}`,
+          table(["Field", "Value"], [
+            ["Course", p.courseSlug], ["Status", p.status], ["Access", p.activationStatus], ["Note", p.note || "—"],
+            ["Amount", `${money(p.amountCents)} ${p.currency}`], ["Refunded", money(p.refundedCents || 0)], ["Reversed", money(p.reversedCents || 0)], ["PayPal fee", p.paypalFeeCents == null ? "—" : money(p.paypalFeeCents)],
+            ["PayPal environment", p.paypalEnv], ["PayPal order", p.paypalOrderId || "—"], ["PayPal capture", p.paypalCaptureId || "—"],
+            ["Learner name", d.learnerName || "Unavailable (learner deleted)"], ["Learner code", d.learnerRef || "Unlinked (learner deleted)"], ["Created", when(p.createdAt)], ["Completed", when(p.completedAt)], ["Access granted", when(p.activatedAt)],
+            ["Last checked", when(p.lastCheckedAt)], ["Reversed at", when(p.reversedAt)], ["Activation error", p.activationError || "—"],
+          ].map(([k, v]) => h("tr", {}, h("th", { scope: "row", text: k }), h("td", { text: String(v) })))),
+          h("p", {}, recheck),
+          h("h4", { text: "History" }),
+          table(["When", "Actor", "Action", "Reason"], d.events.map((e) => h("tr", {}, h("td", { text: when(e.at) }), h("td", { text: e.actor }), h("td", { text: e.action }), h("td", { text: e.reason || "" }))))));
+        if (notice) flash(notice);
+      } catch (e) { detail.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message })); }
+    }
+    const search = h("form", { class: "lm-toolbar", onsubmit: (e) => { e.preventDefault(); loadPurchases().catch((x) => out.replaceChildren(h("p", { class: "lm-error", text: x.message }))); } },
+      q, st, h("button", { class: "dash-btn dash-btn-primary", type: "submit", text: "Search" }));
+    loadPurchases().catch((e) => out.replaceChildren(h("p", { class: "lm-error", text: e.message })));
+
+    // Access: grant, revoke or restore. Every action needs a justification and is written to the audit log.
+    const learnerRef = h("input", { type: "text", name: "learnerRef", required: "", pattern: "LN-[A-Za-z0-9-]{4,20}", placeholder: "LN-XXXXXXXX", "aria-label": "Learner reference" });
+    const course = h("select", { name: "courseSlug", "aria-label": "Course" }, PREMIUM_COURSES.map(([slug, title]) => h("option", { value: slug, text: title })));
+    const action = h("select", { name: "action", "aria-label": "Action" }, [["grant", "Grant access"], ["revoke", "Revoke access"], ["restore", "Restore access (after an admin revoke)"]].map(([v, t]) => h("option", { value: v, text: t })));
+    const reason = h("textarea", { name: "reason", required: "", minlength: "10", maxlength: "300", rows: "3", placeholder: "Why? For example: support case 123, or chargeback closed in our favour.", "aria-label": "Justification" });
+    const accessMsg = h("p", { role: "status", "aria-live": "polite" });
+    const accessForm = h("form", { class: "lm-toolbar", style: "flex-direction:column;align-items:stretch", onsubmit: async (e) => {
+      e.preventDefault();
+      if (reason.value.trim().length < 10) { accessMsg.className = "lm-error"; accessMsg.textContent = "Write a justification of at least 10 characters."; return; }
+      if (!confirm(`${action.options[action.selectedIndex].text} for ${learnerRef.value} on ${course.value}? This is written to the audit log.`)) return;
+      accessMsg.className = ""; accessMsg.textContent = "Saving…";
+      try {
+        await api(`premium/entitlements/${action.value}`, { method: "POST", body: JSON.stringify({ learnerRef: learnerRef.value.trim(), courseSlug: course.value, reason: reason.value.trim() }) });
+        accessMsg.textContent = "Done. The change is in the audit log."; reason.value = "";
+      } catch (x) { accessMsg.className = "lm-error"; accessMsg.textContent = x.message; }
+    } },
+      h("div", { class: "lm-toolbar" }, h("label", { class: "lm-label" }, "Learner ", learnerRef), h("label", { class: "lm-label" }, "Course ", course), h("label", { class: "lm-label" }, "Action ", action)),
+      h("div", {}, labelFor("Justification"), reason),
+      h("div", { class: "lm-toolbar" }, h("button", { class: "dash-btn dash-btn-primary", type: "submit", text: "Apply" })),
+      accessMsg);
+
+    // Supabase storage operations are explicit, reasoned and audited. Inventory is read-only.
+    const readinessOutput = h("div", { "aria-live": "polite" });
+    const readinessButton = h("button", { type: "button", class: "dash-btn", text: "Check Supabase setup", onclick: async () => {
+      readinessButton.disabled = true;
+      readinessOutput.replaceChildren(h("p", { class: "cc-muted", text: "Checking Worker configuration and the dedicated bucket… no files or settings will be changed." }));
+      try {
+        const d = await api("premium/storage-readiness");
+        const state = d.readiness || {};
+        const labels = {
+          ready: "Ready — the dedicated bucket passed the private PDF-only configuration checks.",
+          not_configured: "Not configured — the required Worker Supabase secrets are missing.",
+          invalid_configuration: "Invalid configuration — check the Supabase project URL and Worker secret configuration.",
+          bucket_unavailable: "Bucket unavailable — the private premium-workbooks bucket could not be verified.",
+          bucket_invalid: "Bucket policy invalid — expected a private bucket with a 10 MiB limit and PDF-only MIME type."
+        };
+        const good = state.status === "ready";
+        readinessOutput.replaceChildren(
+          h("p", { class: good ? "lm-note" : "lm-error", role: "status", text: labels[state.status] || "Readiness could not be determined." }),
+          h("p", { class: "cc-muted", text: `Bucket: ${state.bucket || "premium-workbooks"} · Configuration present: ${state.configured ? "yes" : "no"}` }),
+          h("p", { class: "cc-muted", text: good ? "This is a point-in-time configuration check only. Each workbook migration still requires a separate audited action." : "No bucket, workbook, secret, or publication pointer was changed by this check." })
+        );
+      } catch (e) {
+        readinessOutput.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message }));
+      } finally { readinessButton.disabled = false; }
+    } });
+    const inventoryReason = h("textarea", { rows: "2", minlength: "10", maxlength: "300", placeholder: "Reason for this inventory review (10–300 characters)", "aria-label": "Supabase inventory audit reason" });
+    const inventoryOutput = h("div", { "aria-live": "polite" });
+    const inventoryButton = h("button", { type: "button", class: "dash-btn", text: "Run read-only inventory", onclick: async () => {
+      const reasonText = inventoryReason.value.trim();
+      if (reasonText.length < 10 || reasonText.length > 300) { inventoryOutput.replaceChildren(h("p", { class: "lm-error", text: "Enter an audit reason between 10 and 300 characters." })); return; }
+      if (!confirm("List aged, unreferenced Premium workbook objects in the private Supabase bucket? This does not delete or change any files.")) return;
+      inventoryButton.disabled = true;
+      inventoryOutput.replaceChildren(h("p", { class: "cc-muted", text: "Scanning Supabase… no objects will be changed." }));
+      try {
+        const d = await api("premium/content/supabase-orphans", { method: "POST", body: JSON.stringify({ graceDays: 7, limit: 50, reason: reasonText }) });
+        const inv = d.inventory;
+        const rows = (inv.candidates || []).map((x) => h("tr", {}, h("td", { text: x.key }), h("td", { text: x.sizeBytes == null ? "Unknown" : bytes(x.sizeBytes) }), h("td", { text: x.ageDays == null ? "Unknown" : `${x.ageDays} days` })));
+        inventoryOutput.replaceChildren(
+          h("p", { class: "cc-muted", text: `Completed read-only scan: ${inv.scannedObjects} objects across ${inv.pages} pages. ${inv.candidateCount} aged unreferenced candidate(s); ${inv.unknownAgeCount} unknown-age object(s); ${inv.unknownSizeCount} unknown-size object(s). No files were deleted.` }),
+          table(["Object key", "Size", "Age"], rows),
+          h("p", { class: "lm-note", text: "Candidates are review-only. This screen provides no delete action; verify every object and current publication pointer independently before any future cleanup." })
+        );
+      } catch (e) { inventoryOutput.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message })); }
+      finally { inventoryButton.disabled = false; }
+    } });
+
+    // Content: publish validated course JSON, exam bank and workbook PDF. The server validates and rejects with reasons.
+    const contentCards = contentRows.map(({ slug, published, error }) => {
+      const title = PREMIUM_COURSES.find(([s]) => s === slug)?.[1] || slug;
+      const have = Object.fromEntries((published || []).map((x) => [x.kind, x]));
+      const kinds = ["course", "exam", "workbook"].map((k) => have[k] ? `${k} v${have[k].version} (${bytes(have[k].bytes)})` : `${k}: not published`).join(" · ");
+      const file = h("input", { type: "file", accept: ".json,.pdf,application/json,application/pdf", "aria-label": `File for ${title}` });
+      const kindSel = h("select", { "aria-label": "Content type" }, [["course", "Course JSON"], ["exam", "Exam bank JSON"], ["workbook", "Workbook PDF"]].map(([v, t]) => h("option", { value: v, text: t })));
+      const msg = h("p", { role: "status" });
+      const send = h("button", { type: "button", class: "dash-btn", text: "Publish file", onclick: async () => {
+        const f = file.files?.[0];
+        if (!f) { msg.className = "lm-error"; msg.textContent = "Choose a file first."; return; }
+        if (!confirm(`Publish ${f.name} as ${kindSel.value} for ${title}? Learners will see it immediately.`)) return;
+        msg.className = ""; msg.textContent = "Checking and uploading…";
+        try {
+          const isPdf = kindSel.value === "workbook";
+          await upload(`premium/content/${slug}/${kindSel.value}`, f, isPdf ? "application/pdf" : "application/json");
+          msg.textContent = "Published. The previous version stays in the audit history.";
+        } catch (x) {
+          msg.className = "lm-error";
+          msg.textContent = x.message;
+          if (x.details?.length) msg.append(h("ul", {}, x.details.slice(0, 20).map((d) => h("li", { text: d }))));
+        }
+      } });
+      const workbook = have.workbook;
+      const storageReason = h("textarea", { rows: "2", minlength: "10", maxlength: "300", placeholder: "Reason for storage change (10–300 characters)", "aria-label": `Storage change reason for ${title}` });
+      const storageMsg = h("p", { role: "status", "aria-live": "polite" });
+      const storageActions = [];
+      if (workbook) {
+        const provider = workbook.provider || "r2";
+        storageActions.push(h("p", { class: "cc-muted", text: `Workbook storage: ${provider.toUpperCase()}. ${provider === "supabase" ? "The retained R2 copy is available for audited rollback." : "The published workbook is still served from R2."}` }));
+        if (provider === "r2") {
+          const migrateButton = h("button", { type: "button", class: "dash-btn", text: "Verify and migrate workbook to Supabase", onclick: async () => {
+            const reasonText = storageReason.value.trim();
+            if (reasonText.length < 10 || reasonText.length > 300) { storageMsg.className = "lm-error"; storageMsg.textContent = "Enter an audit reason between 10 and 300 characters."; return; }
+            if (!confirm(`Copy and verify the published workbook for ${title} in the private Supabase bucket, then switch its active pointer? The R2 copy will be retained.`)) return;
+            migrateButton.disabled = true;
+            storageMsg.className = ""; storageMsg.textContent = "Uploading and verifying a separate read-back…";
+            try {
+              const d = await api(`premium/content/${slug}/migrate-workbook`, { method: "POST", body: JSON.stringify({ reason: reasonText }) });
+              storageMsg.textContent = `Migration verified. Active provider: ${d.migration.provider}. R2 rollback copy retained. Refreshing status…`;
+              await premiumView();
+            } catch (e) { storageMsg.className = "lm-error"; storageMsg.textContent = e.message; migrateButton.disabled = false; }
+          } });
+          storageActions.push(migrateButton);
+        } else if (provider === "supabase") {
+          const restoreButton = h("button", { type: "button", class: "dash-btn", text: "Restore active workbook to R2", onclick: async () => {
+            const reasonText = storageReason.value.trim();
+            if (reasonText.length < 10 || reasonText.length > 300) { storageMsg.className = "lm-error"; storageMsg.textContent = "Enter an audit reason between 10 and 300 characters."; return; }
+            if (!confirm(`Verify the retained R2 workbook and switch ${title} back to R2? The Supabase copy will be retained.`)) return;
+            restoreButton.disabled = true;
+            storageMsg.className = ""; storageMsg.textContent = "Verifying the retained R2 copy…";
+            try {
+              const d = await api(`premium/content/${slug}/restore-r2`, { method: "POST", body: JSON.stringify({ reason: reasonText }) });
+              storageMsg.textContent = `Rollback verified. Active provider: ${d.rollback.provider}. Supabase copy retained. Refreshing status…`;
+              await premiumView();
+            } catch (e) { storageMsg.className = "lm-error"; storageMsg.textContent = e.message; restoreButton.disabled = false; }
+          } });
+          storageActions.push(restoreButton);
+        }
+        storageActions.push(storageReason, storageMsg);
+      }
+      return card(title, h("p", { class: error ? "lm-error" : "cc-muted", text: error ? "Could not read publication status." : kinds }),
+        h("div", { class: "lm-toolbar" }, kindSel, file, send), msg, ...storageActions);
+    });
+
+    const dbReadiness = databaseReadiness?.readiness || null;
+    const dbStatusText = !dbReadiness
+      ? "Database readiness could not be retrieved. Treat the Premium database as not ready until the check succeeds."
+      : dbReadiness.status === "ready"
+        ? "Ready — all required Premium migration records and critical database tables/columns are present."
+        : dbReadiness.status === "blocked"
+          ? "Blocked — one or more required Premium migrations or database schema elements are missing."
+          : "Unavailable — migration tracking or schema inspection failed. This check fails closed; do not enable checkout.";
+    const dbDetails = dbReadiness ? [
+      h("p", { class: "cc-muted", text: `Migration records: ${dbReadiness.appliedMigrationCount} of ${dbReadiness.expectedMigrationCount} required.` }),
+      dbReadiness.missingMigrations?.length
+        ? h("p", { class: "lm-error", text: "Missing migration records: " + dbReadiness.missingMigrations.join(", ") })
+        : null,
+      dbReadiness.missingTables?.length
+        ? h("p", { class: "lm-error", text: "Missing tables: " + dbReadiness.missingTables.join(", ") })
+        : null,
+      ...(dbReadiness.missingColumns || []).map((row) =>
+        h("p", { class: "lm-error", text: `Missing columns in ${row.table}: ${row.columns.join(", ")}` })
+      ),
+    ] : [];
+    const databaseReadinessCard = card("Production Premium database readiness",
+      h("p", { class: dbReadiness?.ready ? "lm-note" : "lm-error", role: "status", text: dbStatusText }),
+      ...dbDetails,
+      h("p", { class: "cc-muted", text: "Read-only check of the production D1 migration ledger and actual schema. It never applies migrations, changes learner data, or modifies production settings. A green result is a schema preflight only, not permission to publish or open checkout." }),
+      h("div", { class: "lm-toolbar" }, h("button", { type: "button", class: "dash-btn", text: "Re-check database readiness", onclick: async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+          const d = await api("premium/database-readiness");
+          const state = d.readiness;
+          const status = state.status === "ready" ? "Ready" : state.status === "blocked" ? "Blocked" : "Unavailable";
+          alert(`${status}: ${state.appliedMigrationCount}/${state.expectedMigrationCount} migration records present. Refresh the Premium tab to view full details.`);
+          await premiumView();
+        } catch (e) { alert(e.message); }
+        finally { button.disabled = false; }
+      } }))
+    );
+
+    const storageInventoryCard = card("Supabase workbook storage",
+      h("p", { class: "cc-muted", text: "Check the dedicated private bucket configuration before any migration. Workbook migration and rollback remain separate, audited actions; inventory is read-only." }),
+      h("div", { class: "lm-toolbar" }, readinessButton),
+      readinessOutput,
+      inventoryReason,
+      h("div", { class: "lm-toolbar" }, inventoryButton),
+      inventoryOutput);
+
+    body.replaceChildren(
+      card("Premium overview", cfgNote, kpis, h("p", { class: "cc-muted", text: r.note })),
+      incCard,
+      databaseReadinessCard,
+      storageInventoryCard,
+      card("Purchases", search, out, detail),
+      card("Access (grant, revoke, restore)", h("p", { class: "cc-muted", text: "Grant gives access to a learner who has none. Revoke removes access an admin granted or a purchase gave. Restore undoes only an admin revoke. Refund-based removals are decided by PayPal, not by hand." }), accessForm),
+      ...contentCards,
+    );
   }
 }
