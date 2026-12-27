@@ -431,3 +431,11 @@
   body.lh .lh-receipt__logo{width:56px;height:56px}
   @page{margin:16mm}
 }
+
+
+/* Premium first-release hierarchy and clear non-purchasable upcoming states. */
+.lh-premium-card[data-premium-course="advanced-cybersecurity-ethical-hacking"]{border-color:rgba(142,255,61,.72);background:linear-gradient(155deg,rgba(142,255,61,.13),#0b110d 44%);box-shadow:0 20px 52px rgba(0,0,0,.28),0 0 0 1px rgba(142,255,61,.2)}
+.lh-premium-card__actions{display:flex;margin-top:2px}
+.lh-premium-card__actions .lh-btn{width:100%;justify-content:center;min-height:44px}
+.lh-premium-card__coming-note{margin:0;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:var(--text-muted);font-size:.8rem;line-height:1.5}
+.lh-premium-card__actions .lh-btn:focus-visible{outline:2px solid #8eff3d;outline-offset:3px}
