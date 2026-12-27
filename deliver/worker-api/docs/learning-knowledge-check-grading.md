@@ -32,7 +32,7 @@ The Worker verifies:
 - that a complete private answer-key release is active;
 - that the selection matches the stored question kind and option count.
 
-Attempts are rate-limited to 3 submissions per learner/check per 24 hours. The existing per-IP Learning API rate limit also applies.
+Attempts are rate-limited to 12 submissions per learner/check per 10 minutes. This permits normal retry behaviour while limiting rapid answer harvesting. The existing per-IP Learning API rate limit also applies.
 
 ## Private D1 schema
 
