@@ -34,6 +34,38 @@ export const REQUIRED_TABLES = Object.freeze([
   "learning_premium_exam_attempts",
   "learning_certificates",
 ]);
+export const REQUIRED_COLUMNS = Object.freeze({
+  learning_purchases: Object.freeze([
+    "id", "reference", "learner_id", "course_slug", "amount_cents", "currency", "paypal_order_id",
+    "paypal_capture_id", "paypal_env", "status", "activation_status", "refunded_cents", "reversed_cents",
+    "reversed_at", "refunded_at", "updated_at",
+  ]),
+  learning_entitlements: Object.freeze([
+    "id", "learner_id", "course_slug", "source", "purchase_id", "status", "revoke_source",
+    "email_hash", "granted_at", "revoked_at", "updated_at",
+  ]),
+  learning_premium_content: Object.freeze([
+    "course_slug", "kind", "r2_key", "sha256", "size_bytes", "version", "published_at",
+    "published_by", "storage_provider",
+  ]),
+  learning_premium_exam_attempts: Object.freeze([
+    "id", "learner_id", "course_slug", "exam_sha256", "pass_mark", "question_ids", "option_orders_json",
+    "started_at", "expires_at", "answers_json", "answers_saved_at", "draft_version",
+    "submitted_at", "score_percent", "passed",
+  ]),
+  learning_certificates: Object.freeze([
+    "id", "certificate_id", "learner_id", "course_slug", "attempt_id", "certificate_source",
+    "course_sha256", "exam_sha256",
+  ]),
+});
+export const REQUIRED_INDEXES = Object.freeze([
+  {
+    name: "uq_learning_premium_one_open_attempt",
+    table: "learning_premium_exam_attempts",
+    // This partial unique index is the database-level guard against concurrent open attempts.
+    pattern: /create unique index(?: if not exists)? uq_learning_premium_one_open_attempt on learning_premium_exam_attempts\s*\(\s*learner_id\s*,\s*course_slug\s*\)\s*where\s+submitted_at\s+is\s+null/i,
+  },
+]);
 export const REQUIRED_SECRETS = Object.freeze([
   "ADMIN_USERNAME",
   "ADMIN_PASSWORD_HASH",
@@ -60,7 +92,7 @@ function namesFromSecretList(value) {
   if (!Array.isArray(value)) throw new Error("Wrangler secret list did not return a JSON array");
   return value.map((item) => item?.name).filter((name) => typeof name === "string");
 }
-export function evaluateProductionPreflight({ accountId, whoami, databaseInfo, migrationRows, tableRows, secretList }) {
+export function evaluateProductionPreflight({ accountId, whoami, databaseInfo, migrationRows, tableRows, columnRows, indexRows, secretList }) {
   const failures = [];
   if (!/^[0-9a-f]{32}$/.test(accountId || "")) failures.push("CLOUDFLARE_ACCOUNT_ID is missing or invalid");
   const accounts = Array.isArray(whoami?.accounts) ? whoami.accounts.map((item) => item?.id) : [];
@@ -72,6 +104,27 @@ export function evaluateProductionPreflight({ accountId, whoami, databaseInfo, m
   const tables = new Set(tableRows.map((row) => row?.name).filter((name) => typeof name === "string"));
   const missingTables = REQUIRED_TABLES.filter((name) => !tables.has(name));
   if (missingTables.length) failures.push(`Premium D1 tables are missing: ${missingTables.join(", ")}`);
+  const columnsByTable = new Map();
+  for (const row of columnRows) {
+    if (typeof row?.table_name !== "string" || typeof row?.name !== "string") continue;
+    if (!columnsByTable.has(row.table_name)) columnsByTable.set(row.table_name, new Set());
+    columnsByTable.get(row.table_name).add(row.name);
+  }
+  const missingColumns = [];
+  for (const [table, required] of Object.entries(REQUIRED_COLUMNS)) {
+    const actual = columnsByTable.get(table) ?? new Set();
+    for (const column of required) if (!actual.has(column)) missingColumns.push(`${table}.${column}`);
+  }
+  if (missingColumns.length) failures.push(`Premium D1 columns are missing: ${missingColumns.join(", ")}`);
+  const indexesByName = new Map(indexRows.filter((row) => typeof row?.name === "string").map((row) => [row.name, row]));
+  for (const required of REQUIRED_INDEXES) {
+    const actual = indexesByName.get(required.name);
+    if (!actual) {
+      failures.push(`Required Premium D1 index is missing: ${required.name}`);
+    } else if (actual.tbl_name !== required.table || typeof actual.sql !== "string" || !required.pattern.test(actual.sql)) {
+      failures.push(`Required Premium D1 index has an unexpected definition: ${required.name}`);
+    }
+  }
   const secrets = new Set(namesFromSecretList(secretList));
   const missingSecrets = REQUIRED_SECRETS.filter((name) => !secrets.has(name));
   if (missingSecrets.length) failures.push(`Required Worker secret names are missing: ${missingSecrets.join(", ")}`);
@@ -104,14 +157,28 @@ export function main({ env = process.env, cwd = process.cwd(), spawn = spawnSync
       "SELECT name FROM sqlite_master WHERE type = 'table'", "--config", "wrangler.toml",
     ], cwd, spawn), "D1 schema query");
     const tableRows = rowsFromD1(tableResult);
+    const columnRows = [];
+    for (const table of Object.keys(REQUIRED_COLUMNS)) {
+      const result = parseJson(runWrangler([
+        "d1", "execute", EXPECTED_DATABASE.name, "--remote", "--json", "--command",
+        `PRAGMA table_info(${table})`, "--config", "wrangler.toml",
+      ], cwd, spawn), `D1 columns for ${table}`);
+      columnRows.push(...rowsFromD1(result).map((row) => ({ ...row, table_name: table })));
+    }
+    const indexResult = parseJson(runWrangler([
+      "d1", "execute", EXPECTED_DATABASE.name, "--remote", "--json", "--command",
+      "SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND name = 'uq_learning_premium_one_open_attempt'",
+      "--config", "wrangler.toml",
+    ], cwd, spawn), "D1 critical index query");
+    const indexRows = rowsFromD1(indexResult);
     const secretList = parseJson(runWrangler(["secret", "list", "--format", "json", "--config", "wrangler.toml"], cwd, spawn), "Worker secret list");
-    const result = evaluateProductionPreflight({ accountId, whoami, databaseInfo, migrationRows, tableRows, secretList });
+    const result = evaluateProductionPreflight({ accountId, whoami, databaseInfo, migrationRows, tableRows, columnRows, indexRows, secretList });
     if (!result.ok) {
       err("REFUSED: production Worker deployment preflight failed:");
       for (const failure of result.failures) err(` - ${failure}`);
       return 1;
     }
-    out("Production Worker preflight passed: authenticated account, D1 identity, all Premium migrations/schema tables, and required Worker secret names are present. Secret values were not read.");
+    out("Production Worker preflight passed: authenticated account, D1 identity, all Premium migrations, required tables/columns, the concurrent-attempt integrity index, and required Worker secret names are present. Secret values were not read.");
     return 0;
   } catch (error) {
     err(`REFUSED: production Worker preflight could not verify live state: ${error instanceof Error ? error.message : "unknown error"}`);
