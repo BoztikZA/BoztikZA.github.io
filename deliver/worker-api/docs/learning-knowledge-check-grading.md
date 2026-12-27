@@ -36,7 +36,7 @@ Attempts are rate-limited to **3 valid submissions per learner, course and quest
 
 ## Private D1 schema
 
-Migration `0042_learning_knowledge_check_keys.sql` creates:
+Migration `0054_learning_knowledge_check_keys.sql` creates:
 - `learning_knowledge_check_keys`: content-addressed release-scoped answer indexes and explanations, protected by database triggers against in-place update or deletion;
 - `learning_knowledge_check_release`: one active release pointer.
 

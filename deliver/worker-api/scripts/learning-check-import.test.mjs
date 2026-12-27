@@ -72,7 +72,7 @@ test("answer-key releases cannot be edited or deleted in place", () => {
   const { manifest, entries } = fixture();
   const db = new DatabaseSync(":memory:");
   try {
-    db.exec(readFileSync(new URL("../migrations/0042_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
+    db.exec(readFileSync(new URL("../migrations/0054_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
     db.exec(buildImportSql(manifest, entries, 1234));
     const release = db.prepare("SELECT active_release_id FROM learning_knowledge_check_release WHERE id = 1").get().active_release_id;
     assert.throws(() => db.prepare("UPDATE learning_knowledge_check_keys SET explanation = 'changed' WHERE release_id = ?").run(release), /immutable/);
@@ -86,7 +86,7 @@ test("a partial key insert never activates the release pointer", () => {
   const { manifest, entries } = fixture();
   const db = new DatabaseSync(":memory:");
   try {
-    db.exec(readFileSync(new URL("../migrations/0042_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
+    db.exec(readFileSync(new URL("../migrations/0054_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
     const sql = buildImportSql(manifest, entries, 1234);
     const statements = sql.split("\n").filter((line) => line.startsWith("INSERT OR IGNORE INTO learning_knowledge_check_keys") || line.startsWith("INSERT INTO learning_knowledge_check_release"));
     db.exec(statements.filter((line) => !line.startsWith("INSERT OR IGNORE INTO") || !line.includes("'course-9'")).join("\n"));
@@ -101,7 +101,7 @@ test("generated SQL applies to SQLite and activates only the complete release", 
   const { manifest, entries } = fixture();
   const db = new DatabaseSync(":memory:");
   try {
-    db.exec(readFileSync(new URL("../migrations/0042_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
+    db.exec(readFileSync(new URL("../migrations/0054_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
     db.exec(buildImportSql(manifest, entries, 1234));
     const active = db.prepare("SELECT active_release_id, activated_at FROM learning_knowledge_check_release WHERE id = 1").get();
     assert.match(active.active_release_id, /^[a-f0-9]{64}$/);
