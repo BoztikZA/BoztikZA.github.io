@@ -8,11 +8,13 @@ import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import worker from "../src/index.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
+import { seedAllTestExamBanks } from "./learning-test-bank.mts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "../../..");
 const SITE = "http://localhost:8080";
 export const db = new SqliteD1();
+seedAllTestExamBanks(db.raw);
 export const env: any = {
   DB: db, BUCKET: {}, PUBLIC_ORIGIN: SITE, ALLOWED_ORIGINS: SITE, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0", MAX_FILES_PER_DELIVERY: "0",
   SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1", RATE_LIMIT_PUBLIC_PER_MINUTE: "100000",
