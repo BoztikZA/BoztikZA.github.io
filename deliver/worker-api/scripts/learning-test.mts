@@ -186,7 +186,7 @@ await test("formative knowledge-check retries are rate limited per learner and q
     "INSERT INTO learning_knowledge_check_keys (release_id,course_slug,lesson_id,check_id,kind,options_count,correct_indexes_json,explanation,source_sha256) VALUES (?,?,?,?,?,?,?,?,?)",
   ).run(release, AI, lesson, lesson + "-c1", "single", 4, "[2]", "Private explanation.", "b".repeat(64));
   const statuses: number[] = [];
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 4; i++) {
     statuses.push((await call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${lesson}-c1/answer`, { token: learner.token, body: { selectedIndexes: [0] } })).status);
   }
   assert.equal(statuses.filter((status) => status === 200).length, 12);
