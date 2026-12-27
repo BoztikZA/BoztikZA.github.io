@@ -10,6 +10,7 @@ import {
 } from "../src/learning/premium/supabase-content-storage.ts";
 import type { Env } from "../src/types.ts";
 import { loadExam, putPremiumObject, restorePublishedContentToR2 } from "../src/learning/premium/content.ts";
+import { putPremiumWorkbookToSupabase } from "../src/learning/premium/storage.ts";
 
 const key = "learning-premium/content/advanced-cybersecurity-ethical-hacking/course-" + "a".repeat(64) + ".json";
 const bytes = new TextEncoder().encode(JSON.stringify({ title: "Private course fixture" }));
