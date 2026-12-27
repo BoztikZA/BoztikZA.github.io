@@ -461,7 +461,11 @@ await test("a learner completes the course journey from first lesson to an unloc
   db.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
     .run(now() - 120, l.id, COURSE, "m01-l01");
 
-  await page.getByRole("button", { name: "Mark lesson complete" }).click();
+  const completeLesson = page.getByRole("button", { name: "Mark lesson complete" });
+  assert.equal(await completeLesson.isDisabled(), true, "the practical exercise acknowledgement is required before completion");
+  await page.locator("#premium-exercise-ack").check();
+  assert.equal(await completeLesson.isEnabled(), true);
+  await completeLesson.click();
   await page.waitForSelector("text=Lesson completed");
   assert.match((await page.locator("#app").innerText()) || "", /progress has been saved securely/i);
 
