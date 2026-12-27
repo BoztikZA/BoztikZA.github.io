@@ -82,10 +82,10 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
       "INSERT OR IGNORE INTO learning_exam_bank_versions (course_slug,bank_version,schema_version,question_count,content_sha256,imported_at) VALUES (" +
       [course, version].map(sql).join(",") + ",1," + expectedCount + "," + sql(version) + "," + importedAt + ");"
     );
-    for (const q of bank.questions) {
+    for (const [position, q] of bank.questions.entries()) {
       statements.push(
-        "INSERT OR IGNORE INTO learning_exam_bank_questions (course_slug,bank_version,question_id,module_id,kind,prompt,options_json,correct_indexes_json,explanation) VALUES (" +
-        [course, version, q.id, q.module, q.kind, q.prompt, JSON.stringify(q.options), JSON.stringify(q.correct), q.explain].map(sql).join(",") + ");"
+        "INSERT OR IGNORE INTO learning_exam_bank_questions (course_slug,bank_version,question_id,question_position,module_id,kind,prompt,options_json,correct_indexes_json,explanation) VALUES (" +
+        [course, version, q.id].map(sql).join(",") + "," + position + "," + [q.module, q.kind, q.prompt, JSON.stringify(q.options), JSON.stringify(q.correct), q.explain].map(sql).join(",") + ");"
       );
     }
     statements.push(
