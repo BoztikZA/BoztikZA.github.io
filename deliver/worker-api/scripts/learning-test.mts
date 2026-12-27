@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import worker from "../src/index.ts";
 import { createSession } from "../src/lib/auth.ts";
-import { testBankFor, seedAllTestExamBanks, seedTestExamBank } from "./learning-test-bank.mts";
+import { testBankFor, seedTestExamBank } from "./learning-test-bank.mts";
 import { getCourse, hashLearnerToken, hashLearningEmail, throttleCount } from "../src/learning/core.ts";
 import { buildPractical } from "../src/learning/practical-data.ts";
 import { computeUsage } from "../src/learning/usage.ts";
@@ -23,7 +23,6 @@ const PROJECT = "project-management-coordination";
 
 function makeEnv(extra: Record<string, string> = {}) {
   const DB = new SqliteD1();
-  seedAllTestExamBanks(DB.raw);
   return {
     DB: DB as any, BUCKET: {} as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
     MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
@@ -54,6 +53,7 @@ async function test(name: string, fn: () => Promise<void>) {
 }
 
 async function enrol(slug = AI, name = "Thandi Nkosi", extra: Record<string, unknown> = {}) {
+  seedTestExamBank(env.DB.raw, slug);
   const r = await call("POST", "/api/learning/enrol", { body: { name, courseSlug: slug, ...extra } });
   assert.equal(r.status, 201, JSON.stringify(r.data));
   return r.data as { token: string; ref: string; recoveryCode: string; name: string };
