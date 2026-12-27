@@ -646,7 +646,8 @@ function premiumCertificatePanel(result) {
   if (!result.passed || !result.attemptId || result.resultsAvailable === false) return null;
   const panel = h("section", { class: "lh-panel", style: "margin-top:16px" },
     h("h2", { text: "Your Premium certificate" }),
-    h("p", { class: "lh-muted", text: "You passed this published exam. Claim your certificate when you are ready. The public verification page confirms certificate status; your name and course details stay hidden unless you explicitly choose to share them." }));
+    h("p", { class: "lh-muted", text: "You passed this published exam. Claim your certificate when you are ready. The public verification page confirms certificate status; your name and course details stay hidden unless you explicitly choose to share them." }),
+    h("p", { class: "lh-note", role: "note", text: "Certificate scope: this records completion of the published lessons and a pass in the automated final exam. The separate capstone project is not submitted to or graded by Boztik for certificate issuance. This certificate does not verify capstone work or independently certify practical competence, and it is not a formally accredited qualification." }));
   const name = h("input", { id: "ex-certificate-name", type: "text", maxlength: "80", autocomplete: "name", placeholder: "Name to print (leave blank to use your learning profile)" });
   const consent = h("input", { id: "ex-certificate-public-consent", type: "checkbox" });
   const consentLabel = h("label", { class: "lh-check", for: "ex-certificate-public-consent", style: "margin:12px 0" }, consent,
