@@ -18,7 +18,7 @@ function insertVersion(db, slug = "sample-course", version = "a".repeat(64), cou
 }
 
 function insertQuestion(db, slug = "sample-course", version = "a".repeat(64), id = "q-001") {
-  db.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, ?, 'm01', 'single', 'A sufficiently detailed question prompt', '[\"A\",\"B\"]', '[1]', 'A sufficiently detailed explanation that gives the learner the reasoning behind the correct choice.')")
+  db.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, question_position, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, ?, 0, 'm01', 'single', 'A sufficiently detailed question prompt', '[\"A\",\"B\"]', '[1]', 'A sufficiently detailed explanation that gives the learner the reasoning behind the correct choice.')")
     .run(slug, version, id);
 }
 
@@ -46,11 +46,11 @@ test("rejects malformed JSON, too few options and too-short explanations", () =>
   const db = database();
   try {
     insertVersion(db);
-    assert.throws(() => db.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, 'bad-json', 'm01', 'single', 'A sufficiently detailed question prompt', 'not-json', '[1]', 'A sufficiently detailed explanation that gives the learner the reasoning behind the correct choice.')")
+    assert.throws(() => db.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, question_position, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, 'bad-json', 1, 'm01', 'single', 'A sufficiently detailed question prompt', 'not-json', '[1]', 'A sufficiently detailed explanation that gives the learner the reasoning behind the correct choice.')")
       .run("sample-course", "a".repeat(64)));
-    assert.throws(() => db.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, 'one-option', 'm01', 'single', 'A sufficiently detailed question prompt', '[\"A\"]', '[0]', 'A sufficiently detailed explanation that gives the learner the reasoning behind the correct choice.')")
+    assert.throws(() => db.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, question_position, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, 'one-option', 1, 'm01', 'single', 'A sufficiently detailed question prompt', '[\"A\"]', '[0]', 'A sufficiently detailed explanation that gives the learner the reasoning behind the correct choice.')")
       .run("sample-course", "a".repeat(64)));
-    assert.throws(() => db.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, 'short-explanation', 'm01', 'single', 'A sufficiently detailed question prompt', '[\"A\",\"B\"]', '[1]', 'Too short.')")
+    assert.throws(() => db.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, question_position, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, 'short-explanation', 1, 'm01', 'single', 'A sufficiently detailed question prompt', '[\"A\",\"B\"]', '[1]', 'Too short.')")
       .run("sample-course", "a".repeat(64)));
   } finally { db.close(); }
 });
