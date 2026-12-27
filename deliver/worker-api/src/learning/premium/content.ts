@@ -255,7 +255,7 @@ export function lessonView(course: Record<string, any>, lessonId: string, passed
   for (const m of modules) {
     const l = (m.lessons ?? []).find((x: Record<string, any>) => x.id === lessonId);
     if (l) {
-      // Formative answer keys stay private. The Worker evaluates submitted choices against private R2 content.
+      // Formative answer keys stay private. The Worker evaluates submitted choices against the private published content store.
       const blocks = (l.blocks ?? []).map((b: Record<string, any>) => {
         if (b?.type !== "check") return b;
         const { correct: _correct, explain: _explain, ...publicBlock } = b;
