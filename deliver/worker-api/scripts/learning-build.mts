@@ -5,7 +5,7 @@
 //   npm run learning:build -- --check   fail if the committed files are stale (used by CI)
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import type { CourseRules } from "../src/learning/types.ts";
 import { LEARNING_CATEGORIES } from "../src/learning/types.ts";
 
@@ -66,7 +66,7 @@ for (const slug of slugs) {
     slug, title: c.title, subtitle: c.subtitle, category: c.category, level: c.level, summary: c.summary,
     estimatedHours: c.estimatedHours, modules: c.modules.length, lessons: lessons.length,
     minutes: lessons.reduce((n: number, l: any) => n + (l.minutes || 0), 0),
-    passMark: r.passMark, practicalPassMark: r.practicalPassMark, questionCount: exam.length,
+    passMark: r.passMark, practicalPassMark: r.practicalPassMark, questionCount,
     ...(r.questionsPerAttempt != null ? { questionsPerAttempt: r.questionsPerAttempt } : {}),
     ...(r.attemptPolicy ? { maxAttempts: r.attemptPolicy.maxAttempts } : {}),
   });
