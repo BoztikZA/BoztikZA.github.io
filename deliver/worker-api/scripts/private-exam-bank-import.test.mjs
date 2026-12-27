@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
 import { buildExamBankImportSql } from "./prepare-private-exam-bank-import.mjs";
 
 function fixture() {
@@ -37,6 +39,30 @@ test("builds a versioned private import for all 552 questions",()=>{
  assert.ok(result.sql.includes("json_each(learning_attempts.question_order)"));
  assert.match(result.sql,/-- PRIVATE EXAM ANSWER DATA/);
  assert.ok(result.sql.includes("correct_indexes_json"));
+});
+
+test("generated SQL imports complete banks, activates them and pins matching legacy attempts",()=>{
+ const banks=fixture();
+ const db=new DatabaseSync(":memory:");
+ try {
+  db.exec(readFileSync(new URL("../migrations/0043_learning_exam_bank_storage.sql",import.meta.url),"utf8"));
+  db.exec("CREATE TABLE learning_attempts (id TEXT PRIMARY KEY, course_slug TEXT NOT NULL, status TEXT NOT NULL, question_order TEXT NOT NULL, bank_version TEXT)");
+  for (const bank of banks) {
+   db.prepare("INSERT INTO learning_attempts (id,course_slug,status,question_order,bank_version) VALUES (?,?,?,?,NULL)")
+     .run("attempt-"+bank.courseSlug,bank.courseSlug,"in_progress",JSON.stringify(bank.questions.slice(0,2).map(q=>q.id)));
+  }
+  const result=buildExamBankImportSql(banks,1234);
+  db.exec(result.sql);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_active").get().n,9);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_questions").get().n,552);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_attempts WHERE bank_version IS NOT NULL").get().n,9);
+  for (const bank of result.banks) {
+   const active=db.prepare("SELECT bank_version FROM learning_exam_bank_active WHERE course_slug=?").get(bank.courseSlug);
+   assert.equal(active.bank_version,bank.version);
+   const pinned=db.prepare("SELECT bank_version FROM learning_attempts WHERE course_slug=?").get(bank.courseSlug);
+   assert.equal(pinned.bank_version,bank.version);
+  }
+ } finally { db.close(); }
 });
 
 test("rejects partial, duplicate or unexpected course banks",()=>{
