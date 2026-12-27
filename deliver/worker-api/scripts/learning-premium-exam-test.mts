@@ -894,9 +894,16 @@ await test("Premium certificate claim requires active entitlement", async () => 
     if (randomCalls === 49) return 1; // Fisher-Yates: [m01,m04,m03,m02]
     if (randomCalls === 50) return 0; // [m03,m04,m01,m02]
     if (randomCalls === 51) return 1; // unchanged
+    if (randomCalls === 52) return 0; // first final-sample shuffle swaps the first and last selected questions
     return max - 1;
   };
   const reorderedSample = pickQuestionIds(realBankShape as any, 30, forceLaterModulesToReceiveRemainder);
+  const reorderedModules = reorderedSample.map((id) => realBankShape.find((q) => q.id === id)!.module);
+  assert.notDeepEqual(
+    reorderedModules.slice(0, 4),
+    ["m03", "m04", "m01", "m02"],
+    "the final question order must not remain the predictable module round-robin sequence",
+  );
   const reorderedCounts = new Map<string, number>();
   for (const id of reorderedSample) {
     const module = realBankShape.find((q) => q.id === id)!.module;

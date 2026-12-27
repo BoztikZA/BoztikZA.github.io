@@ -97,6 +97,13 @@ export function pickQuestionIds(questions: ExamQuestion[], count: number, random
     round++;
     if (round > 10_000) break;
   }
+  // Round-robin selection balances module coverage, but its output order is
+  // predictable. Shuffle the final sample so module positions do not reveal
+  // the selection pattern described in the course authoring contract.
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = random(i + 1);
+    [picked[i], picked[j]] = [picked[j]!, picked[i]!];
+  }
   return picked;
 }
 
