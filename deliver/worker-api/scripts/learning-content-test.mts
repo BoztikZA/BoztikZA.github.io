@@ -538,6 +538,7 @@ for (const slug of slugs) {
     assert.ok(norm(lessonText(lesson.blocks)).includes("effort breaks ties"), "effort must be described as a tie-breaker, not a fourth scored factor");
   });
 
+  await test("Workplace Productivity has two distinct applied checks per lesson", () => {
     if (slug !== "advanced-workplace-productivity") return;
     const lessons = course.modules.flatMap((m: any) => m.lessons);
     assert.equal(lessons.length, 18, "Workplace Productivity must retain its 18-lesson curriculum");
@@ -638,28 +639,23 @@ for (const slug of slugs) {
     });
   });
 
+  await test("Career Launch has two distinct applied knowledge checks per lesson", () => {
     if (slug !== "career-launch-professional-readiness") return;
     for (const module of course.modules) for (const lesson of module.lessons) {
       const checks = lesson.blocks.filter((b: any) => b.type === "check");
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
-      for (const check of checks) {
-      }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct decisions`);
-    }
-    for (const module of course.modules) for (const lesson of module.lessons) {
-      const second = lesson.blocks.find((b: any) => b.type === "check" && b.id.endsWith("-c2"));
     }
   });
 
+  await test("Cybersecurity has two applied knowledge checks per lesson", () => {
     if (slug !== "cybersecurity-digital-safety") return;
     const existingSpecialChecks = new Set(["m01-l02", "m03-l02", "m04-l02", "m05-l02", "m06-l02", "m09-l02", "m10-l03"]);
     for (const module of course.modules) for (const lesson of module.lessons) {
       const checks = lesson.blocks.filter((b: any) => b.type === "check");
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
-      for (const check of checks) {
-      }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct security decisions`);
       if (!existingSpecialChecks.has(lesson.id)) {
         const second = checks[1];
@@ -669,13 +665,12 @@ for (const slug of slugs) {
     }
   });
 
+  await test("Small Business has two distinct applied decision checks per lesson", () => {
     if (slug !== "small-business-entrepreneurship") return;
     for (const module of course.modules) for (const lesson of module.lessons) {
       const checks = lesson.blocks.filter((b: any) => b.type === "check");
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
-      for (const check of checks) {
-      }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct business decisions`);
       const second = checks[1];
       assert.equal(second.kind, "single", `${lesson.id} second check must be single-choice`);
@@ -683,13 +678,12 @@ for (const slug of slugs) {
     }
   });
 
+  await test("Data Analysis has two distinct applied spreadsheet checks per lesson", () => {
     if (slug !== "data-analysis-spreadsheets") return;
     for (const module of course.modules) for (const lesson of module.lessons) {
       const checks = lesson.blocks.filter((b: any) => b.type === "check");
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
-      for (const check of checks) {
-      }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct spreadsheet decisions`);
       const second = checks[1];
       assert.equal(second.kind, "single", `${lesson.id} second check must be single-choice`);
