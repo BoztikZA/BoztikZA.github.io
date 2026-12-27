@@ -13,7 +13,6 @@ interface PrivateCheckKey {
   kind: "single" | "multi" | "truefalse";
   options_count: number;
   correct_indexes_json: string;
-  explanation: string;
 }
 
 export async function gradeKnowledgeCheck(
@@ -37,10 +36,10 @@ export async function gradeKnowledgeCheck(
   ).bind(learner.id, courseSlug).first();
   if (!enrolled) throw new HttpError(409, "not_enrolled", "Enrol in this course first.");
 
-  await throttleCount(env, `knowledge-check:${learner.id}:${checkId}`, MAX_CHECK_ATTEMPTS, CHECK_WINDOW_SEC);
+  await throttleCount(env, `knowledge-check:${learner.id}:${courseSlug}:${checkId}`, MAX_CHECK_ATTEMPTS, CHECK_WINDOW_SEC);
 
   const row = await env.DB.prepare(
-    `SELECT k.kind, k.options_count, k.correct_indexes_json, k.explanation
+    `SELECT k.kind, k.options_count, k.correct_indexes_json
        FROM learning_knowledge_check_keys k
        JOIN learning_knowledge_check_release r
          ON r.id = 1 AND r.active_release_id = k.release_id
@@ -63,7 +62,11 @@ export async function gradeKnowledgeCheck(
   try { correctIndexes = JSON.parse(row.correct_indexes_json); }
   catch { throw new HttpError(503, "knowledge_checks_unavailable", "Knowledge checks are temporarily unavailable. Please try again later."); }
   if (!Array.isArray(correctIndexes) || correctIndexes.length < 1 ||
-      correctIndexes.some((value) => !Number.isInteger(value) || value < 0 || value >= row.options_count)) {
+      correctIndexes.some((value) => !Number.isInteger(value) || value < 0 || value >= row.options_count) ||
+      new Set(correctIndexes).size !== correctIndexes.length ||
+      (row.kind !== "multi" && correctIndexes.length !== 1) ||
+      (row.kind === "multi" && correctIndexes.length < 2) ||
+      (row.kind === "truefalse" && row.options_count !== 2)) {
     throw new HttpError(503, "knowledge_checks_unavailable", "Knowledge checks are temporarily unavailable. Please try again later.");
   }
 
