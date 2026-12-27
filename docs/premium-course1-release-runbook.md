@@ -174,8 +174,8 @@ After content, payment, storage and migration gates are complete and separately 
 
 1. Confirm the exact `main` commit to deploy and review `git status`, the diff and `wrangler.toml`.
 2. Confirm `keep_vars = true` and all required existing secret bindings are present by name only. Do not rotate credentials as part of this release.
-3. Deploy the reviewed Worker from `deliver/worker-api` using the repository's `npm run deploy` script.
-4. Record the resulting Cloudflare deployment/version and confirm 100% traffic is on the intended version.
+3. Use the manually gated `Deploy Cloudflare Worker` GitHub Actions workflow on `main`. It injects the exact checked-out Git SHA as `WORKER_BUILD_SHA` during dry-run and deployment; do not substitute a feature branch or an unreviewed local checkout.
+4. The workflow must verify that `GET /api/health` reports the exact checked-out SHA after deployment. Record that SHA and the Cloudflare deployment/version, and confirm 100% traffic is on the intended version.
 5. Verify health, public Learning config, Premium catalogue, admin publishing, private content retrieval, payment webhook and all existing Free Learning/Spotlight/Deliver routes.
 6. Publish the approved private course/exam/workbook assets using the implementation's supported authenticated publication path. Do not use ad hoc public R2 URLs or direct browser uploads.
 7. Verify published content digests and storage metadata match the signed-off source manifest.
