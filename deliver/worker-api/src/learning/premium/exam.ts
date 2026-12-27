@@ -1,5 +1,5 @@
 // Boztik Learning Premium: final exam. Sampling, server-side grading, draft answers, time limit and explanations.
-// The bank is private R2 content. Answers and explanations are returned only after an attempt is submitted.
+// The bank is private Premium content (Supabase primary, verified R2 recovery copy). Answers and explanations are returned only after an attempt is submitted.
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
 import { nowSec } from "../core";

@@ -104,6 +104,27 @@ export function validateCourseContent(input: unknown, expectedSlug?: string): st
   }
   if (lessonCount < MIN_LESSONS || lessonCount > MAX_LESSONS) bad(`course needs ${MIN_LESSONS}–${MAX_LESSONS} lessons (has ${lessonCount})`);
 
+  // The advertised study range includes guided lessons plus independent practice,
+  // the final project and assessment. It must never understate guided lesson time.
+  const estimate = typeof c.estimatedHours === "string"
+    ? c.estimatedHours.trim().match(/^(\d+(?:\.\d+)?)\s*(?:–|-|to)\s*(\d+(?:\.\d+)?)\s*hours?$/i)
+    : null;
+  if (!estimate) {
+    bad("estimatedHours must be a numeric range such as \"14–18 hours\"");
+  } else {
+    const minimum = Number(estimate[1]);
+    const maximum = Number(estimate[2]);
+    if (!Number.isFinite(minimum) || !Number.isFinite(maximum) || minimum <= 0 || maximum < minimum) {
+      bad("estimatedHours must be a positive range with the maximum at least the minimum");
+    } else {
+      const guidedMinutes = (c.modules as Json[]).flatMap((m) => Array.isArray(m.lessons) ? m.lessons : [])
+        .reduce((total, lesson) => total + (Number.isInteger(lesson?.minutes) && lesson.minutes > 0 ? lesson.minutes : 0), 0);
+      if (minimum * 60 < guidedMinutes) {
+        bad(`estimatedHours lower bound (${minimum} hours) must cover guided lesson time (${Math.ceil(guidedMinutes / 60 * 10) / 10} hours)`);
+      }
+    }
+  }
+
   const fp = c.finalProject;
   if (!fp || !isStr(fp.title) || !isStr(fp.brief, 80) || !isArr(fp.deliverables, 4) || !isArr(fp.criteria, 4)) bad("finalProject needs title, brief, 4+ deliverables and 4+ criteria");
   if (!isArr(c.references, 5)) bad("at least 5 references are required");
