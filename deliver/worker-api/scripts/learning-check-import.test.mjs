@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildImportSql } from "./prepare-learning-check-import.mjs";
+import { buildImportSql, resolvePrivateSourcePath } from "./prepare-learning-check-import.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 
@@ -34,7 +34,7 @@ test("generates versioned private key inserts and a guarded final activation sta
   assert.ok(output.includes("correct_indexes_json"));
   assert.ok(output.includes("The second option is the correct choice."));
   assert.ok(output.includes("COUNT(DISTINCT course_slug)"));
-  assert.ok(output.includes("ON CONFLICT(id) DO UPDATE"));
+  assert.ok(output.includes("ON CONFLICT(id) DO UPDATE"));\n  assert.match(output, /-- Release [a-f0-9]{64};/);
   assert.ok(output.indexOf("INSERT INTO learning_knowledge_check_release") > output.indexOf("INSERT OR REPLACE INTO learning_knowledge_check_keys"));
   assert.ok(output.includes("1234"));
 });
@@ -70,10 +70,11 @@ test("generated SQL applies to SQLite and activates only the complete release", 
     db.exec(readFileSync(new URL("../migrations/0042_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
     db.exec(buildImportSql(manifest, entries, 1234));
     const active = db.prepare("SELECT active_release_id, activated_at FROM learning_knowledge_check_release WHERE id = 1").get();
-    assert.equal(active.active_release_id, manifest.source_commit);
+    assert.match(active.active_release_id, /^[a-f0-9]{64}$/);
     assert.equal(active.activated_at, 1234);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learning_knowledge_check_keys WHERE release_id = ?").get(manifest.source_commit).n, 9);
   } finally {
     db.close();
   }
 });
+\ntest("rejects manifest paths that escape the private source root", () => {\n  assert.throws(() => resolvePrivateSourcePath("/secure/private", { course_slug: "course-1", destination_path: "../../outside.json" }), /Unexpected private source path/);\n});\n
