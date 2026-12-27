@@ -42,7 +42,7 @@
     "test:spotlight-cleanup-retry": "tsx scripts/spotlight-cleanup-retry-test.mts",
     "test:pages-artifact": "tsx scripts/pages-artifact-test.mts",
     "test:learning-content": "tsx scripts/learning-content-test.mts",
-    "test:learning": "tsx scripts/learning-test.mts",
+    "test:learning": "tsx scripts/learning-test.mts && npm run test:learning-check-import",
     "learning:build": "tsx scripts/learning-build.mts",
     "learning:check": "tsx scripts/learning-build.mts --check && tsx scripts/learning-pages.mts --check",
     "learning:dev": "tsx scripts/learning-devserver.mts",
@@ -62,7 +62,8 @@
     "test:spotlight-profile": "node scripts/spotlight-profile-client-test.mjs",
     "test:spotlight-home": "node scripts/spotlight-home-client-test.mjs",
     "test:spotlight-submit-client": "node scripts/spotlight-submit-client-test.mjs",
-    "test:spotlight-owner-status": "node scripts/spotlight-owner-status-client-test.mjs"
+    "test:spotlight-owner-status": "node scripts/spotlight-owner-status-client-test.mjs",
+    "test:learning-check-import": "node --test scripts/learning-check-import.test.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260901.0",
