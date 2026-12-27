@@ -389,8 +389,8 @@ await test("Premium lesson completion status is announced to assistive technolog
   const page = await newPage(browser, { ...l, name: "Accessible lesson completion" });
   await page.goto(`${WEB_ORIGIN}/learning/premium/learn/?course=${COURSE}&lesson=m01-l01`);
   await page.waitForSelector("text=Lesson completed");
-  const feedback = page.locator("#app .lh-muted[role='status'][aria-live='polite']");
-  assert.equal(await feedback.count(), 1, "lesson feedback has one polite live region");
+  const feedback = page.locator("#app p[role='status'][aria-live='polite']").filter({ hasText: "Lesson completed. Your progress has been saved." });
+  assert.equal(await feedback.count(), 1, "lesson completion feedback has one dedicated polite live region");
   assert.equal(await feedback.getAttribute("aria-atomic"), "true");
   assert.match((await feedback.textContent()) || "", /lesson completed/i);
   await page.close();
@@ -450,7 +450,7 @@ await test("a learner completes the course journey from first lesson to an unloc
   await page.waitForSelector("fieldset legend");
   const exercises = page.locator(".lh-exercise");
   assert.equal(await exercises.count(), 2, "the fixture includes two exercises with the same title");
-  assert.equal(await page.getByText("Your checklist ticks are saved on this device only. Your lesson completion and course progress are saved securely to your account.").count(), 2,
+  assert.equal(await page.getByText("When browser storage is available, your checklist ticks are saved on this device only. Your lesson completion and course progress are saved securely to your account.").count(), 2,
     "each exercise must disclose that its checklist is device-local while course progress is server-saved");
   await exercises.nth(0).locator("input[type='checkbox']").check();
   await page.reload();
@@ -460,6 +460,15 @@ await test("a learner completes the course journey from first lesson to an unloc
     "the first exercise checklist should persist after reload");
   assert.equal(await reloadedExercises.nth(1).locator("input[type='checkbox']").first().isChecked(), false,
     "a same-title exercise must not inherit another exercise's saved checklist");
+  await page.evaluate(() => Object.defineProperty(Storage.prototype, "setItem", {
+    configurable: true,
+    value() { throw new DOMException("Storage blocked", "SecurityError"); },
+  }));
+  await reloadedExercises.nth(1).locator("input[type='checkbox']").first().check();
+  await page.waitForFunction(() => [...document.querySelectorAll(".lh-exercise [role='status']")]
+    .some((node) => node.textContent?.includes("Checklist ticks may not persist after leaving this lesson.")));
+  assert.match((await reloadedExercises.nth(1).innerText()) || "", /Browser storage is unavailable or blocked/i,
+    "learners must be warned when browser storage prevents checklist persistence");
   const exerciseAcknowledgement = page.locator("#premium-exercise-ack");
   const completeLessonBeforeChecks = page.getByRole("button", { name: "Mark lesson complete" });
   assert.equal(await completeLessonBeforeChecks.isDisabled(), true, "the practical exercise acknowledgement is required");
