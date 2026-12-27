@@ -113,11 +113,7 @@
                 "Integrity",
                 "Availability",
                 "Anonymity"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "The invoice was altered without your knowledge, so its accuracy (integrity) was attacked. Nothing was necessarily read or made unavailable."
+              ]
             },
             {
               "type": "check",
@@ -129,11 +125,7 @@
                 "Reply because the message knows their name",
                 "Forward the message to friends to test it",
                 "Open the link on another device"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A familiar name or delivery reference does not prove a message is genuine. Verify the parcel through a known official channel and avoid submitting personal information through an unsolicited link."
+              ]
             }
           ]
         },
@@ -220,11 +212,7 @@
                 "They have personally researched every recipient",
                 "Messages to large groups cannot be reported",
                 "Each recipient is a carefully chosen high-value target"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Mass messaging is a numbers game: it is cheap to send, so even a tiny response rate pays off for the scammer."
+              ]
             },
             {
               "type": "check",
@@ -234,11 +222,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Most harm comes from opportunistic scams sent to many people at once. Personal targeting does happen but is far less common for ordinary users."
+              ]
             }
           ]
         },
@@ -335,11 +319,7 @@
                 "Password reset links for your other accounts are often sent there",
                 "Email providers cannot detect suspicious sign-ins",
                 "It is the only account that has a password"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Password resets usually go to your inbox, so control of your email can open many other accounts. That makes it your master key."
+              ]
             },
             {
               "type": "check",
@@ -351,11 +331,7 @@
                 "Use a unique password for each account and protect email with strong MFA",
                 "Keep passwords in a note beside the computer",
                 "Use the same longer password everywhere"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Unique passwords contain the damage from a breach at one service. Strong MFA on the email account adds protection to the account that often controls password resets elsewhere."
+              ]
             }
           ]
         }
@@ -454,11 +430,7 @@
                 "J0hannesburg#1",
                 "A unique passphrase generated privately by a password manager",
                 "Password123456"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A unique, randomly generated passphrase is difficult to guess and is not reused elsewhere. Never copy a password example published in a lesson or article."
+              ]
             },
             {
               "type": "check",
@@ -470,11 +442,7 @@
                 "A familiar phrase reused with different punctuation",
                 "A unique random password generated and stored by a reputable password manager",
                 "The same password used for email"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A password manager can create and store a long random password for each service. Uniqueness prevents a password exposed by one site from being reused to access another."
+              ]
             }
           ]
         },
@@ -563,13 +531,7 @@
                 "It makes it safe to reuse your master password on other sites",
                 "It usually fills logins only on the saved website address",
                 "It can warn you about reused or weak passwords"
-              ],
-              "correct": [
-                0,
-                2,
-                3
-              ],
-              "explain": "Managers make unique passwords practical, tend to fill only on the matching site, and can flag weak or reused ones. Your master password must still be used nowhere else."
+              ]
             },
             {
               "type": "check",
@@ -581,11 +543,7 @@
                 "Change only the manager's master password",
                 "Post the warning publicly",
                 "Change it on the affected service and anywhere it was reused"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A breached password may already be in criminal password lists. Replace it with a unique generated password on every affected service and review account activity."
+              ]
             }
           ]
         },
@@ -656,11 +614,7 @@
                 "Reply asking whether the message is genuine",
                 "Go to the service through its official app or a typed address and check there",
                 "Forward the email to friends as a warning"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Go to the service yourself rather than trusting a link in a message. Fake breach notices are a common phishing trick."
+              ]
             },
             {
               "type": "check",
@@ -672,11 +626,7 @@
                 "Share your phone unlock code with a friend",
                 "Disable all recovery options",
                 "Store recovery details in a public cloud note"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Recovery must remain available without depending on the lost device. Use the provider's supported additional passkey or recovery method and protect it separately from everyday access."
+              ]
             }
           ]
         }
@@ -766,11 +716,7 @@
                 "A password and a code from an app on your phone",
                 "A long passphrase and a short password",
                 "Two different passwords"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A password is something you know and a phone code is something you have. The other pairs combine two things you know."
+              ]
             },
             {
               "type": "check",
@@ -782,11 +728,7 @@
                 "Decline it and investigate through the service's official security settings",
                 "Send them a screenshot of the code",
                 "Turn off MFA"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "An unexpected approval request may mean someone already knows your password. Decline it, secure the account through its official settings and investigate recent sign-ins."
+              ]
             }
           ]
         },
@@ -869,11 +811,7 @@
                 "It checks the real website address and ignores fake sites",
                 "It works without any account at all",
                 "It hides your IP address"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "FIDO/WebAuthn authentication is bound to the genuine site, so a lookalike page cannot obtain a valid response. Passkeys use the same phishing-resistant approach."
+              ]
             },
             {
               "type": "check",
@@ -883,11 +821,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "SMS has weaknesses, but it still blocks many attacks that rely on a stolen password alone. App, key or passkey is stronger, yet SMS is far better than nothing."
+              ]
             }
           ]
         },
@@ -970,11 +904,7 @@
                 "In an email to yourself with the subject 'codes'",
                 "In your password manager or printed and stored safely at home",
                 "Posted in a private chat with a friend"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Recovery codes must survive the loss of your phone and stay out of reach of attackers, so a password manager or a safely stored printout works well."
+              ]
             },
             {
               "type": "check",
@@ -986,11 +916,7 @@
                 "Ask a stranger to receive a code",
                 "Use the service's official recovery process and securely restore or replace your second factor",
                 "Disable security alerts"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Use only the service's verified recovery procedure. After access is restored, register the new authenticator or passkey, remove lost devices and refresh recovery codes."
+              ]
             }
           ]
         }
@@ -1091,11 +1017,7 @@
                 "It asks you to pay by gift voucher within hours",
                 "It is addressed to you by first name",
                 "It arrived on a weekday"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "An unusual payment method combined with urgency is a classic scam signal. Logos and names are easy to copy and prove nothing."
+              ]
             },
             {
               "type": "check",
@@ -1107,11 +1029,7 @@
                 "Reply to the email for confirmation",
                 "Pay a small amount to test the account",
                 "Verify the change through a previously known phone number or trusted contact method"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Supplier email accounts can be compromised or spoofed. Verify payment-detail changes through a separate, previously trusted channel before changing beneficiaries or transferring money."
+              ]
             }
           ]
         },
@@ -1192,11 +1110,7 @@
                 "Ignore it and do not share any code",
                 "Send half of it to be safe",
                 "Reply asking for their phone number first"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Verification codes belong to you. Sending one can let a stranger take over your account, so never pass a code to anyone."
+              ]
             },
             {
               "type": "check",
@@ -1208,11 +1122,7 @@
                 "Ask them to hold while you transfer part of it",
                 "Hang up and call the number printed on your bank card",
                 "Read out your PIN to prove who you are"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Genuine banks do not ask you to move money for safety. Ending the call and phoning the official number yourself is the safe check."
+              ]
             }
           ]
         },
@@ -1291,11 +1201,7 @@
                 "Change the password from the official site and anywhere it was reused",
                 "Delete the email and carry on",
                 "Reply to the sender to ask for a refund"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Change the exposed password through the genuine service, replace reused passwords, revoke suspicious sessions and enable MFA. Report the incident if the account or work data may be affected."
+              ]
             },
             {
               "type": "check",
@@ -1307,11 +1213,7 @@
                 "Wait to see whether anything happens",
                 "Delete the email and carry on",
                 "Reply to the sender"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Never read out, forward or approve a one-time code at the request of an incoming caller. End the call and contact your bank using the number on your card or in its official app. If you already shared the code, tell the bank immediately so it can secure the affected account or payment."
+              ]
             }
           ]
         }
@@ -1412,11 +1314,7 @@
                 "By tricking the user into running or installing something",
                 "From switching the device off at the wall",
                 "Through the screen brightness setting"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Most malware needs a person to open, run or approve something. That is why safe habits matter more than gadgets."
+              ]
             },
             {
               "type": "check",
@@ -1428,11 +1326,7 @@
                 "Stop and verify the publisher, source and whether those permissions are necessary",
                 "Disable antivirus to prevent errors",
                 "Install it on your main work device to test it"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Unexpected broad permissions increase the potential impact of malicious software. Stop and verify the publisher and legitimate need before installing, especially on a device containing sensitive files."
+              ]
             }
           ]
         },
@@ -1532,11 +1426,7 @@
                 "One copy stored away from the main device and location",
                 "One backup per year",
                 "One cloud provider only"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "The 1 is one off-site or offline copy, so that theft, fire or ransomware cannot take every copy at once."
+              ]
             },
             {
               "type": "check",
@@ -1546,11 +1436,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Nothing guarantees it. Some victims never get working files, and payment encourages further attacks. Tested backups are the real answer."
+              ]
             }
           ]
         }
@@ -1654,11 +1540,7 @@
                 "Your connection to the site is encrypted",
                 "The site has been checked and approved by your browser as safe to shop on",
                 "No criminal could be running it"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "The padlock only tells you the connection is private. Criminals can obtain it for fake sites too, so you must still check the address and the context."
+              ]
             },
             {
               "type": "check",
@@ -1670,11 +1552,7 @@
                 "Enter only your username",
                 "Avoid it and open the bank through its official app or a saved trusted address",
                 "Use private browsing mode"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "HTTPS encrypts a connection but does not prove the site belongs to the bank. Use a known official route and inspect the domain rather than trusting search placement or appearance."
+              ]
             }
           ]
         },
@@ -1747,11 +1625,7 @@
                 "Close the page and check for updates through your device or the player's own settings",
                 "Click it but cancel if the installer looks odd",
                 "Reply to the site's chat to ask if the update is genuine"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Updates should come from your device, app store or the program itself. A prompt on a website is a classic bait."
+              ]
             },
             {
               "type": "check",
@@ -1761,11 +1635,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Extensions get updated and sometimes change owners, which is why you should review what you have installed and remove what you do not need."
+              ]
             }
           ]
         },
@@ -1855,11 +1725,7 @@
                 "Close the browser normally and do not click inside the alert",
                 "Click Scan Now to confirm the problem",
                 "Enter your email address to get a removal report"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Web pages cannot scan your device. The alert is a trick, so close it without interacting and never call the number."
+              ]
             },
             {
               "type": "check",
@@ -1871,11 +1737,7 @@
                 "Install the pop-up's recommended cleaner",
                 "Enter payment details",
                 "Avoid clicking the alert, close the browser using normal device controls and scan with trusted security software if needed"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "The alert may be designed to keep you interacting with a scam page. Close the browser without using its controls, then use trusted device security tools to investigate."
+              ]
             }
           ]
         }
@@ -1979,11 +1841,7 @@
                 "Ask why it is needed, and decline or skip it if there is no good reason",
                 "Give a friend's number instead",
                 "Give it but only when the shop is quiet"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Ask what purpose requires the information, whether a less sensitive alternative is sufficient and how long it will be retained. Do not disclose an identity number merely because a form requests it."
+              ]
             },
             {
               "type": "check",
@@ -1995,11 +1853,7 @@
                 "Send the full spreadsheet because they work for the company",
                 "Upload the spreadsheet to a public link",
                 "Send it to a personal email"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Data minimisation means sharing only what the recipient needs for an authorised purpose. Remove unnecessary sensitive fields and use the organisation's approved access-controlled channel."
+              ]
             }
           ]
         },
@@ -2086,11 +1940,7 @@
                 "You control who can open the file and can remove access later",
                 "Attachments cannot be opened by the recipient",
                 "Links are free while attachments cost money"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A restricted link keeps a single copy under your control. You can limit who sees it and revoke access, which you cannot do with copies already sent."
+              ]
             },
             {
               "type": "check",
@@ -2102,11 +1952,7 @@
                 "Revoke access if possible, notify the responsible person and follow the incident process",
                 "Delete your sent message and do nothing else",
                 "Ask them to forward it"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Revoking access can limit further exposure, but it does not erase what may already have been viewed or downloaded. Report the mistake promptly and follow the organisation's incident procedure."
+              ]
             }
           ]
         },
@@ -2182,12 +2028,7 @@
                 "Using screen locks and encryption on devices that hold business data",
                 "Keeping a backed-up, restricted copy of the customer list",
                 "Keeping customer details forever just in case"
-              ],
-              "correct": [
-                1,
-                2
-              ],
-              "explain": "Locking and encrypting devices and keeping a controlled, backed-up copy protect other people's data. Spreading details across chats and keeping them forever increase risk."
+              ]
             },
             {
               "type": "check",
@@ -2199,11 +2040,7 @@
                 "Copy it to a personal device",
                 "Retain it only if a valid legal or operational requirement applies; otherwise securely delete it under the retention process",
                 "Share it with another business"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Keeping personal information without a valid purpose increases exposure and may conflict with retention obligations. Follow the applicable retention schedule and securely dispose of data when permitted."
+              ]
             }
           ]
         }
@@ -2304,11 +2141,7 @@
                 "Changing the default admin password and keeping the firmware updated",
                 "Turning the router off every night",
                 "Using the shortest Wi-Fi password so guests can remember it"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Changing the administrator password prevents use of widely known defaults, while supported firmware updates fix vulnerabilities. Also use modern Wi-Fi encryption and disable remote administration unless genuinely needed."
+              ]
             },
             {
               "type": "check",
@@ -2320,11 +2153,7 @@
                 "WEP because older devices support it",
                 "No Wi-Fi password indoors",
                 "WPA3 with a strong unique Wi-Fi password"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "WPA3 provides stronger modern wireless protection than legacy options when supported. A strong unique network password and current router firmware add important layers of defence."
+              ]
             }
           ]
         },
@@ -2400,11 +2229,7 @@
                 "A VPN removes any malware on your device",
                 "A VPN encrypts traffic to the VPN provider, which then becomes a party you trust",
                 "A VPN makes phishing messages harmless"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A VPN shifts trust from the local network to the VPN provider. It does not provide anonymity or protect you from malware or scams."
+              ]
             },
             {
               "type": "check",
@@ -2416,11 +2241,7 @@
                 "Use any network with the venue's name",
                 "Turn off device updates",
                 "Assume a VPN makes every website safe"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Fake hotspots can imitate legitimate networks. Verify the network, use approved secure access and continue checking website addresses because a VPN does not prevent phishing or malware."
+              ]
             }
           ]
         },
@@ -2518,11 +2339,7 @@
                 "A SIM swap, so call your provider and bank from another device",
                 "Your battery is ageing",
                 "A problem with your Wi-Fi router"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Loss of signal followed by unexpected reset requests is a classic sign of a SIM swap. Acting quickly from another device limits the damage."
+              ]
             },
             {
               "type": "check",
@@ -2534,11 +2351,7 @@
                 "Contact the provider through its official app or published number to verify the alert",
                 "Send the message your SIM serial number",
                 "Forward it to other customers"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Scammers may impersonate mobile providers to steal credentials or install malicious apps. Verify the alert through a known official channel before installing anything or sharing account information."
+              ]
             }
           ]
         }
@@ -2642,11 +2455,7 @@
                 "Agreeing a verification routine, such as a family safe word and a call-back on a known number",
                 "Answering questions quickly before you get confused",
                 "Asking the caller to repeat themselves"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "You cannot count on spotting a fake by ear. A prepared verification routine works regardless of how convincing the voice is."
+              ]
             },
             {
               "type": "check",
@@ -2658,11 +2467,7 @@
                 "Send the card codes but keep receipts",
                 "Verify the request with your manager using a known contact method before spending money",
                 "Ask for the caller's employee number"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Urgency and secrecy are common social-engineering tactics. Verify unusual financial instructions independently through a trusted contact route, even when the caller knows workplace details."
+              ]
             }
           ]
         },
@@ -2735,11 +2540,7 @@
                 "A password leaked from one site does not unlock the other accounts",
                 "Websites block all automated login attempts",
                 "Criminals do not collect passwords from breaches"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Credential stuffing succeeds when people reuse passwords exposed in unrelated breaches. Unique credentials prevent a leaked password from unlocking another service, even when attackers automate many login attempts."
+              ]
             },
             {
               "type": "check",
@@ -2749,11 +2550,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Criminals can paste their own code over a real one. Always check where the code leads before entering any details."
+              ]
             }
           ]
         },
@@ -2856,11 +2653,7 @@
                 "Share it with that colleague's named account only, and check the access setting",
                 "Send it as an attachment to several people in case they need it",
                 "Rename the file so it does not look sensitive"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Restricting access to named people and checking the setting limits who can open it. Open links and extra copies multiply the chance of leaks."
+              ]
             },
             {
               "type": "check",
@@ -2872,11 +2665,7 @@
                 "Comment with the full code",
                 "Save the image without telling anyone",
                 "Notify the colleague or responsible security contact so the exposure can be removed and access details changed"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Visible access credentials can enable physical or digital intrusion. Report the exposure through an appropriate channel so the post can be removed and compromised credentials rotated."
+              ]
             }
           ]
         }
@@ -3020,11 +2809,7 @@
                 "High likelihood and high impact",
                 "High likelihood and low impact",
                 "Low likelihood and medium impact"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Risk combines how likely something is with how much it would hurt. High on both means it goes to the top of your list."
+              ]
             },
             {
               "type": "check",
@@ -3036,11 +2821,7 @@
                 "Leave it connected in case you need it",
                 "Change its wallpaper",
                 "Delete your email account"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "An unused device remains a valid access path if its sessions or credentials are active. Revoke access, review recent activity and verify that current recovery and MFA methods are controlled."
+              ]
             }
           ]
         },
@@ -3136,11 +2917,7 @@
                 "A weak email account can be used to reset many other accounts",
                 "Email is the only account that needs a password",
                 "Email providers insist on it"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Password resets usually go to your email, so protecting it first stops weak spots elsewhere from being used against you."
+              ]
             },
             {
               "type": "check",
@@ -3152,11 +2929,7 @@
                 "Change to a unique password and enable a strong supported MFA method",
                 "Install multiple browser extensions",
                 "Change the router colour"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Prioritise weaknesses that can expose many other accounts. A unique email password and strong MFA reduce the chance that a single credential compromise becomes a wider account takeover."
+              ]
             }
           ]
         },
@@ -3297,11 +3070,7 @@
                 "Phone your bank on the number on your card and report it",
                 "Post a warning on social media first",
                 "Change your Wi-Fi password"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Contact the bank immediately using a trusted number, ask it to block or secure the affected card and review recent transactions. Prompt reporting gives the bank the best chance to limit further loss."
+              ]
             },
             {
               "type": "check",
@@ -3313,13 +3082,7 @@
                 "Preserve messages and screenshots as evidence",
                 "Delete every record so nothing can be found",
                 "Warn contacts not to trust messages from that account"
-              ],
-              "correct": [
-                0,
-                1,
-                3
-              ],
-              "explain": "Securing accounts, keeping evidence and warning contacts all limit harm. Deleting records removes information that helps investigators and your bank."
+              ]
             }
           ]
         }
