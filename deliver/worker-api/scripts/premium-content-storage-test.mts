@@ -1,0 +1,113 @@
+// Offline security and integrity tests for private Supabase Premium course/exam storage.
+//   npm run test:premium-content-storage
+import assert from "node:assert/strict";
+import {
+  PREMIUM_CONTENT_BUCKET,
+  PREMIUM_CONTENT_BUCKET_LIMIT_BYTES,
+  inspectPremiumContentStorageReadiness,
+  putPrivatePremiumContentObject,
+  readPrivatePremiumContentObject,
+} from "../src/learning/premium/supabase-content-storage.ts";
+import type { Env } from "../src/types.ts";
+
+const key = "learning-premium/content/advanced-cybersecurity-ethical-hacking/course-" + "a".repeat(64) + ".json";
+const bytes = new TextEncoder().encode(JSON.stringify({ title: "Private course fixture" }));
+const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const env = (extra: Record<string, unknown> = {}) => ({
+  SUPABASE_URL: "https://example.supabase.co",
+  SUPABASE_SERVICE_ROLE_KEY: "test-service-role-secret",
+  ...extra,
+}) as Env;
+const bucket = {
+  id: PREMIUM_CONTENT_BUCKET,
+  name: PREMIUM_CONTENT_BUCKET,
+  public: false,
+  file_size_limit: PREMIUM_CONTENT_BUCKET_LIMIT_BYTES,
+  allowed_mime_types: ["application/json"],
+};
+const json = (value: unknown, status = 200) =>
+  new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
+
+let stored: Uint8Array | null = null;
+let calls: string[] = [];
+const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = String(input);
+  const method = init?.method ?? "GET";
+  calls.push(method + " " + url);
+  const headers = new Headers(init?.headers);
+  assert.equal(headers.get("Authorization"), "Bearer test-service-role-secret");
+  assert.equal(headers.get("apikey"), "test-service-role-secret");
+  assert.equal(headers.get("Cache-Control"), "no-store");
+  if (url.endsWith("/storage/v1/bucket/" + PREMIUM_CONTENT_BUCKET)) {
+    assert.equal(method, "GET", "bucket inspection must be read-only");
+    return json(bucket);
+  }
+  assert.ok(url.includes("/storage/v1/object/" + PREMIUM_CONTENT_BUCKET + "/"));
+  if (method === "POST") {
+    assert.equal(headers.get("Content-Type"), "application/json");
+    assert.equal(headers.get("x-upsert"), "false", "content-addressed uploads never overwrite another version");
+    stored = new Uint8Array(await new Response(init?.body).arrayBuffer());
+    return json({ Key: key });
+  }
+  assert.equal(method, "GET");
+  return stored ? new Response(stored, { headers: { "Content-Type": "application/json", "Content-Length": String(stored.byteLength) } }) : new Response(null, { status: 404 });
+}) as typeof fetch;
+
+let passed = 0;
+const test = async (name: string, fn: () => Promise<void>) => {
+  try { await fn(); passed++; console.log("ok  " + name); }
+  catch (error) { console.error("FAIL " + name, error); throw error; }
+};
+
+await test("readiness accepts the dedicated private JSON bucket", async () => {
+  const result = await inspectPremiumContentStorageReadiness(env(), fetcher);
+  assert.equal(result.status, "ready");
+  assert.equal(result.bucket, PREMIUM_CONTENT_BUCKET);
+  assert.equal(result.configured, true);
+});
+
+await test("missing secrets fail closed without a network request", async () => {
+  const before = calls.length;
+  const result = await inspectPremiumContentStorageReadiness(env({ SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "" }), fetcher);
+  assert.equal(result.status, "not_configured");
+  assert.equal(result.configured, false);
+  assert.equal(calls.length, before);
+});
+
+await test("public, oversized, or wrong-MIME buckets are rejected", async () => {
+  for (const invalid of [
+    { ...bucket, public: true },
+    { ...bucket, file_size_limit: PREMIUM_CONTENT_BUCKET_LIMIT_BYTES + 1 },
+    { ...bucket, allowed_mime_types: ["application/json", "text/html"] },
+  ]) {
+    const result = await inspectPremiumContentStorageReadiness(env(), (async () => json(invalid)) as typeof fetch);
+    assert.equal(result.status, "bucket_invalid");
+  }
+});
+
+await test("upload is read back and verified before publication can proceed", async () => {
+  stored = null;
+  calls = [];
+  await putPrivatePremiumContentObject(env(), key, bytes, fetcher);
+  assert.deepEqual(stored, bytes);
+  assert.ok(calls.some((call) => call.startsWith("POST ")));
+  assert.ok(calls.some((call) => call.startsWith("GET ") && call.includes("/object/")));
+});
+
+await test("private object reads verify exact byte length and SHA-256", async () => {
+  const result = await readPrivatePremiumContentObject(env(), key, bytes.byteLength, digest, fetcher);
+  assert.deepEqual(result, bytes);
+  await assert.rejects(
+    () => readPrivatePremiumContentObject(env(), key, bytes.byteLength, "b".repeat(64), fetcher),
+    (error: any) => error?.code === "premium_content_integrity_failed",
+  );
+});
+
+await test("invalid object keys cannot escape the Premium content prefix", async () => {
+  await assert.rejects(
+    () => putPrivatePremiumContentObject(env(), "../private/secret.json", bytes, fetcher),
+    (error: any) => error?.code === "premium_content_key_invalid",
+  );
+});
+
+console.log(`\\n${passed} Premium private content storage tests passed`);
