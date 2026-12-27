@@ -65,8 +65,9 @@ PAGE_ANALYTICS_ALLOWED = "1"
 EMAIL_PROVIDER_URL = "https://api.resend.com/emails"
 NOTIFY_EMAIL_FROM = "Boztik Learning Hub <learning@boztik.com>"
 
-# Deliberately NOT used: Cloudflare Access, KV, Durable Objects, Queues,
-# Workers AI, or any Supabase dependency.
+# Not used: Cloudflare Access, KV, Durable Objects, Queues or Workers AI.
+# Premium course/exam JSON and workbook PDFs use private Supabase Storage;
+# only the Worker receives the server-side service-role secret.
 
 # ---------------------------------------------------------------------------
 # SECRETS — never commit. Set each with:  npx wrangler secret put <NAME>
