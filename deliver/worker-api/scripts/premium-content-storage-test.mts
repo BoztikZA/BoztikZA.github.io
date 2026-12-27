@@ -9,7 +9,7 @@ import {
   readPrivatePremiumContentObject,
 } from "../src/learning/premium/supabase-content-storage.ts";
 import type { Env } from "../src/types.ts";
-import { loadExam, putPremiumObject } from "../src/learning/premium/content.ts";
+import { loadExam, putPremiumObject, restorePublishedContentToR2 } from "../src/learning/premium/content.ts";
 
 const key = "learning-premium/content/advanced-cybersecurity-ethical-hacking/course-" + "a".repeat(64) + ".json";
 const bytes = new TextEncoder().encode(JSON.stringify({ title: "Private course fixture" }));
@@ -124,15 +124,30 @@ await test("publication records Supabase as provider and learner-side content re
         bind(...args: unknown[]) { values = args; return statement; },
         async first() { return published; },
         async run() {
-          const [course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by, storage_provider] = values;
-          published = { course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by, storage_provider };
+          if (/^UPDATE learning_premium_content/i.test(sql)) {
+            if (published) published.storage_provider = "r2";
+          } else {
+            const [course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by, storage_provider] = values;
+            published = { course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by, storage_provider };
+          }
           return { meta: { changes: 1 } };
         },
       };
       return statement;
     },
   };
-  const testEnv = { ...env(), DB: db as any, BUCKET: {} as any };
+  const r2Objects = new Map<string, Uint8Array>();
+  const r2 = {
+    async put(objectKey: string, value: Uint8Array, options: any) {
+      r2Objects.set(objectKey, value.slice());
+      return { key: objectKey, size: value.byteLength, customMetadata: options.customMetadata, checksums: { sha256: options.sha256 } };
+    },
+    async get(objectKey: string) {
+      const value = r2Objects.get(objectKey);
+      return value ? { arrayBuffer: async () => value.slice().buffer } : null;
+    },
+  };
+  const testEnv = { ...env(), DB: db as any, BUCKET: r2 as any };
   const exam = { passMark: 75, questionsPerAttempt: 1, questions: [{ id: "q1", module: "m01" }] };
   try {
     const row = await putPremiumObject(
@@ -143,6 +158,12 @@ await test("publication records Supabase as provider and learner-side content re
     assert.equal(published.storage_provider, "supabase");
     assert.equal(published.r2_key, row.r2_key, "the publication pointer stores the immutable Supabase object key");
     assert.deepEqual(await loadExam(testEnv, "advanced-cybersecurity-ethical-hacking"), exam);
+    assert.equal(r2Objects.has(row.r2_key), true, "a verified R2 recovery copy is retained");
+    const rollback = await restorePublishedContentToR2(testEnv, published);
+    assert.equal(rollback.provider, "r2");
+    assert.equal(rollback.alreadyOnR2, false);
+    assert.equal(published.storage_provider, "r2", "the provider pointer switches only after the retained R2 bytes pass SHA-256 verification");
+    assert.deepEqual(await loadExam(testEnv, "advanced-cybersecurity-ethical-hacking"), exam, "the content remains readable after rollback");
   } finally {
     globalThis.fetch = originalFetch;
   }
