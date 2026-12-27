@@ -265,7 +265,8 @@ for (const slug of slugs) {
         if (b.type === "table") { arr(b.headers, "headers", 2); assert.ok(b.headers.length <= 6, `${where}: max 6 columns`); arr(b.rows, "rows", 2); b.rows.forEach((r: unknown[]) => assert.equal(r.length, b.headers.length, `${where}: every row needs ${b.headers.length} cells`)); }
         if (b.type === "exercise") { str(b.title, "title"); str(b.intro, "intro"); arr(b.tasks, "tasks", 2); str(b.reflection, "reflection"); }
         if (b.type === "check") {
-          str(b.id, "id"); str(b.prompt, "prompt");\n          assert.ok(!Object.hasOwn(b, "correct") && !Object.hasOwn(b, "explain"), `${where}: public check data must not contain answer keys or explanations`);
+          str(b.id, "id"); str(b.prompt, "prompt");
+          assert.ok(!Object.hasOwn(b, "correct") && !Object.hasOwn(b, "explain"), `${where}: public check data must not contain answer keys or explanations`);
           assert.ok(["single", "multi", "truefalse"].includes(b.kind), `${where}: bad kind`);
           arr(b.options, "options", 2);
           if (b.kind === "truefalse") assert.deepEqual(b.options, ["True", "False"], `${where}: truefalse options must be ["True","False"]`);
