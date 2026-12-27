@@ -128,6 +128,71 @@ await test("lesson completion requires a server-recorded visit and minimum engag
   assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m01-l01/complete`, { token: l.token })).status, 200);
 });
 
+await test("formative knowledge checks are graded privately and never return answer keys or explanations", async () => {
+  const learner = await enrol(AI);
+  const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref).id as string;
+  const lesson = getCourse(AI).lessonIds[0]!;
+  const release = "test-release-knowledge-checks";
+  env.DB.raw.prepare("INSERT INTO learning_knowledge_check_release (id, active_release_id, activated_at) VALUES (1, ?, ?)")
+    .run(release, Math.floor(Date.now() / 1000));
+  const addKey = (id: string, kind: string, count: number, correct: number[], explanation: string) => {
+    env.DB.raw.prepare(
+      "INSERT INTO learning_knowledge_check_keys (release_id,course_slug,lesson_id,check_id,kind,options_count,correct_indexes_json,explanation,source_sha256) VALUES (?,?,?,?,?,?,?,?,?)",
+    ).run(release, AI, lesson, id, kind, count, JSON.stringify(correct), explanation, "a".repeat(64));
+  };
+  addKey(lesson + "-c1", "single", 4, [2], "PRIVATE-ANSWER-EXPLANATION-DO-NOT-RETURN");
+  addKey(lesson + "-c2", "multi", 4, [0, 2], "PRIVATE-MULTI-EXPLANATION-DO-NOT-RETURN");
+  addKey(lesson + "-c3", "truefalse", 2, [1], "PRIVATE-TRUEFALSE-EXPLANATION-DO-NOT-RETURN");
+
+  const answer = (id: string, selectedIndexes: number[]) =>
+    call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${id}/answer`, { token: learner.token, body: { selectedIndexes } });
+
+  const wrong = await answer(lesson + "-c1", [1]);
+  assert.equal(wrong.status, 200);
+  assert.deepEqual(wrong.data, { ok: true, correct: false });
+  assert.ok(!JSON.stringify(wrong.data).includes("PRIVATE-ANSWER"));
+  assert.ok(!("correctIndexes" in wrong.data) && !("explanation" in wrong.data));
+  const right = await answer(lesson + "-c1", [2]);
+  assert.deepEqual(right.data, { ok: true, correct: true });
+
+  assert.equal((await answer(lesson + "-c2", [0])).data.correct, false, "partial multi-select must not be accepted");
+  assert.equal((await answer(lesson + "-c2", [2, 0])).data.correct, true, "multi-select order must not matter");
+  assert.equal((await answer(lesson + "-c3", [1])).data.correct, true, "true/false is graded as a single selection");
+  assert.equal((await answer(lesson + "-c1", [4])).status, 400, "out-of-range options are rejected");
+  assert.equal((await answer(lesson + "-c1", [2, 2])).status, 400, "duplicate indexes are rejected");
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m99-l99/checks/m99-l99-c1/answer`, { token: learner.token, body: { selectedIndexes: [0] } })).status, 404);
+
+  const otherCourseLearner = await enrol(WORKPLACE, "Other Course Learner");
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${lesson}-c1/answer`, { token: otherCourseLearner.token, body: { selectedIndexes: [2] } })).status, 409);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_knowledge_check_keys WHERE release_id = ? AND course_slug = ?").get(release, AI).n, 3);
+  assert.ok(learnerId);
+});
+
+await test("formative knowledge checks fail closed when no complete private release is active", async () => {
+  const learner = await enrol(AI);
+  const lesson = getCourse(AI).lessonIds[0]!;
+  const unavailable = await call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${lesson}-c1/answer`, { token: learner.token, body: { selectedIndexes: [0] } });
+  assert.equal(unavailable.status, 503);
+  assert.equal(unavailable.data.code, "knowledge_checks_unavailable");
+});
+
+await test("formative knowledge-check retries are rate limited per learner and question", async () => {
+  const learner = await enrol(AI);
+  const lesson = getCourse(AI).lessonIds[0]!;
+  const release = "test-release-check-throttle";
+  env.DB.raw.prepare("INSERT INTO learning_knowledge_check_release (id, active_release_id, activated_at) VALUES (1, ?, ?)")
+    .run(release, Math.floor(Date.now() / 1000));
+  env.DB.raw.prepare(
+    "INSERT INTO learning_knowledge_check_keys (release_id,course_slug,lesson_id,check_id,kind,options_count,correct_indexes_json,explanation,source_sha256) VALUES (?,?,?,?,?,?,?,?,?)",
+  ).run(release, AI, lesson, lesson + "-c1", "single", 4, "[2]", "Private explanation.", "b".repeat(64));
+  const statuses: number[] = [];
+  for (let i = 0; i < 13; i++) {
+    statuses.push((await call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${lesson}-c1/answer`, { token: learner.token, body: { selectedIndexes: [0] } })).status);
+  }
+  assert.equal(statuses.filter((status) => status === 200).length, 12);
+  assert.equal(statuses[12], 429);
+});
+
 await test("parallel lesson visits cannot bypass sequential completion pacing", async () => {
   const l = await enrol(AI);
   const learnerHash = await hashLearnerToken(env, l.token);
