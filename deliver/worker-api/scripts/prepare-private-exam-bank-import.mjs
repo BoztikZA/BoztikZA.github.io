@@ -97,25 +97,6 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
         [course, version, q.id].map(sql).join(",") + "," + position + "," + [q.module, q.kind, q.prompt, JSON.stringify(q.options), JSON.stringify(q.correct), q.explain].map(sql).join(",") + ");"
       );
     }
-    statements.push(
-      "INSERT INTO learning_exam_bank_active (course_slug,bank_version,activated_at) " +
-      "SELECT " + sql(course) + "," + sql(version) + "," + importedAt +
-      " WHERE (SELECT COUNT(*) FROM learning_exam_bank_questions WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) + ")=" + expectedCount +
-      " AND EXISTS (SELECT 1 FROM learning_exam_bank_versions WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) +
-      " AND question_count=" + expectedCount + " AND content_sha256=" + sql(version) + ") " +
-      "ON CONFLICT(course_slug) DO UPDATE SET bank_version=excluded.bank_version, activated_at=excluded.activated_at;"
-    );
-    // Existing in-progress attempts were created against the original bundled bank.
-    // Pin them only when every stored question ID exists in this exact imported version.
-    // The source is copied byte-for-byte from that bank, preserving option indexes.
-    statements.push(
-      "UPDATE learning_attempts SET bank_version=" + sql(version) +
-      " WHERE course_slug=" + sql(course) + " AND status='in_progress' AND bank_version IS NULL" +
-      " AND EXISTS (SELECT 1 FROM learning_exam_bank_active WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) + ")" +
-      " AND NOT EXISTS (SELECT 1 FROM json_each(learning_attempts.question_order) q" +
-      " WHERE NOT EXISTS (SELECT 1 FROM learning_exam_bank_questions b WHERE b.course_slug=" + sql(course) +
-      " AND b.bank_version=" + sql(version) + " AND b.question_id=q.value));"
-    );
     expected.push({ courseSlug: course, version, questionCount: expectedCount });
     total += expectedCount;
   }
@@ -124,9 +105,128 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
     sql: "-- PRIVATE EXAM ANSWER DATA. Keep this file outside the public repository.\n" +
       "-- Contains 552 questions across nine courses. Never publish or commit this artifact.\n" +
       statements.join("\n") + "\n",
+    activationSql: buildExamBankActivationSql(expected, importedAt),
     banks: expected,
     total
   };
+}
+
+export function buildExamBankActivationSql(expected, activatedAt) {
+  if (!Array.isArray(expected) || expected.length !== 9) {
+    throw new Error("Expected 9 course banks for activation.");
+  }
+  const statements = ["BEGIN IMMEDIATE;"];
+  for (const { courseSlug: course, version, questionCount: expectedCount } of expected) {
+    statements.push(
+      "INSERT INTO learning_exam_bank_active (course_slug,bank_version,activated_at) " +
+      "SELECT " + sql(course) + "," + sql(version) + "," + activatedAt +
+      " WHERE (SELECT COUNT(*) FROM learning_exam_bank_questions WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) + ")=" + expectedCount +
+      " AND EXISTS (SELECT 1 FROM learning_exam_bank_versions WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) +
+      " AND question_count=" + expectedCount + " AND content_sha256=" + sql(version) + ") " +
+      "ON CONFLICT(course_slug) DO UPDATE SET bank_version=excluded.bank_version, activated_at=excluded.activated_at;"
+    );
+    statements.push(
+      "UPDATE learning_attempts SET bank_version=" + sql(version) +
+      " WHERE course_slug=" + sql(course) + " AND status='in_progress' AND bank_version IS NULL" +
+      " AND EXISTS (SELECT 1 FROM learning_exam_bank_active WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) + ")" +
+      " AND NOT EXISTS (SELECT 1 FROM json_each(learning_attempts.question_order) q" +
+      " WHERE NOT EXISTS (SELECT 1 FROM learning_exam_bank_questions b WHERE b.course_slug=" + sql(course) +
+      " AND b.bank_version=" + sql(version) + " AND b.question_id=q.value));"
+    );
+  }
+  statements.push("COMMIT;");
+  return statements.join("\n") + "\n";
+}
+
+export function verifyExamBankRelease(db, expected) {
+  if (!Array.isArray(expected) || expected.length !== 9) {
+    throw new Error("Release verification requires all 9 expected course banks.");
+  }
+  const seenCourses = new Set();
+  let totalQuestions = 0;
+  for (const item of expected) {
+    const { courseSlug, version, questionCount } = item;
+    const rules = COURSES[courseSlug];
+    if (!rules || seenCourses.has(courseSlug) || questionCount !== rules.questions) {
+      throw new Error("Unexpected or duplicate course in release verification: " + courseSlug);
+    }
+    seenCourses.add(courseSlug);
+    const vRow = db.prepare(
+      "SELECT bank_version, schema_version, question_count, content_sha256 FROM learning_exam_bank_versions WHERE course_slug = ? AND bank_version = ?"
+    ).get(courseSlug, version);
+    if (!vRow || vRow.schema_version !== 1 || vRow.question_count !== questionCount || vRow.content_sha256 !== version) {
+      throw new Error("Version metadata verification failed for " + courseSlug);
+    }
+    const rows = db.prepare(
+      "SELECT question_id, question_position, module_id, kind, prompt, options_json, correct_indexes_json, explanation " +
+      "FROM learning_exam_bank_questions WHERE course_slug = ? AND bank_version = ? ORDER BY question_position ASC"
+    ).all(courseSlug, version);
+    if (rows.length !== questionCount) {
+      throw new Error("Stored question count mismatch for " + courseSlug + ": expected " + questionCount + ", got " + rows.length);
+    }
+    const ids = new Set();
+    const moduleCounts = new Map();
+    const questions = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r.question_position !== i) {
+        throw new Error("Non-sequential question_position in " + courseSlug + " at index " + i);
+      }
+      if (!r.question_id || ids.has(r.question_id)) {
+        throw new Error("Duplicate or missing question_id in " + courseSlug + ": " + r.question_id);
+      }
+      ids.add(r.question_id);
+      const options = JSON.parse(r.options_json);
+      const correct = JSON.parse(r.correct_indexes_json);
+      if (!Array.isArray(options) || options.length < 2 || options.length > 20 ||
+          !options.every((x) => typeof x === "string" && x.trim().length > 0)) {
+        throw new Error("Invalid options_json in " + courseSlug + " / " + r.question_id);
+      }
+      if (!Array.isArray(correct) || correct.length < 1 ||
+          !correct.every((x) => Number.isInteger(x) && x >= 0 && x < options.length) ||
+          new Set(correct).size !== correct.length ||
+          (r.kind !== "multi" && correct.length !== 1) ||
+          (r.kind === "multi" && correct.length < 2)) {
+        throw new Error("Invalid correct_indexes_json in " + courseSlug + " / " + r.question_id);
+      }
+      if (typeof r.prompt !== "string" || r.prompt.trim().length < 12 ||
+          typeof r.explanation !== "string" || r.explanation.trim().length < 20) {
+        throw new Error("Invalid prompt or explanation in " + courseSlug + " / " + r.question_id);
+      }
+      moduleCounts.set(r.module_id, (moduleCounts.get(r.module_id) ?? 0) + 1);
+      questions.push({
+        id: r.question_id,
+        module: r.module_id,
+        kind: r.kind,
+        prompt: r.prompt,
+        options,
+        correct,
+        explain: r.explanation
+      });
+    }
+    const perModule = questionCount / rules.modules;
+    for (let m = 1; m <= rules.modules; m++) {
+      const modId = "m" + String(m).padStart(2, "0");
+      if (moduleCounts.get(modId) !== perModule) {
+        throw new Error("Module coverage mismatch in " + courseSlug + " / " + modId);
+      }
+    }
+    const digest = sha256(JSON.stringify({ schemaVersion: 1, courseSlug, questionCount: questions.length, questions }));
+    if (digest !== version) {
+      throw new Error("Recomputed SHA-256 digest mismatch for " + courseSlug);
+    }
+    totalQuestions += rows.length;
+  }
+  if (seenCourses.size !== 9 || totalQuestions !== 552) {
+    throw new Error("Release verification failed: expected 9 courses and 552 questions.");
+  }
+  return { verifiedCourses: 9, totalQuestions: 552 };
+}
+
+export function activateExamBankRelease(db, expected, activatedAt) {
+  verifyExamBankRelease(db, expected);
+  db.exec(buildExamBankActivationSql(expected, activatedAt));
+  return { activatedCourses: expected.length };
 }
 
 async function main() {
