@@ -5,7 +5,7 @@
 **Release style:** staged, fail-closed, private-content-first  
 **Status at last review:** NOT READY FOR PUBLIC SALE
 
-This runbook is the release source of truth for Course 1. It is not permission to perform production operations. Production D1 migrations, Worker deployment, private R2 publication, payment configuration, feature activation and live charges each require a separate explicit release approval after their gates are evidenced.
+This runbook is the release source of truth for Course 1. It is not permission to perform production operations. Production D1 migrations, Worker deployment, private Supabase/R2 asset publication, payment configuration, feature activation and live charges each require a separate explicit release approval after their gates are evidenced.
 
 ## 1. Current known position
 
@@ -76,7 +76,7 @@ A gate is complete only when its evidence is recorded against the exact content/
 - [ ] Confirm the R2 bucket remains private: no public bucket, public custom domain, or direct browser credentials.
 - [ ] Previous read-only inspection found the Boztik Deliver project is `ACTIVE_HEALTHY`, `premium-workbooks` exists as a private PDF-only bucket with a 50 MiB limit, and it had no Premium objects. The new `premium-course-content` bucket and Worker secrets still require separate configuration and readiness verification.
 - [ ] The `premium-workbooks` bucket currently has no objects. The existing `deliveries` bucket has 145 objects; those are not Premium course assets.
-- [ ] The live Worker settings did not list `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, or `LEARNING_PREMIUM_ENABLED` bindings. Secret values were not read. The Premium workbook Supabase adapter and the Premium feature switch therefore still need deliberate configuration and verification.
+- [ ] The live Worker settings did not list `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, or `LEARNING_PREMIUM_ENABLED` bindings. Secret values were not read. The Premium Supabase Storage adapters and the Premium feature switch therefore still need deliberate configuration and verification.
 - [ ] Current R2 inventory returned 88 objects, all under the existing `deliveries/` and `spotlight/` prefixes; none under `learning-premium/`. No Premium course, exam or workbook objects are published there yet.
 - [ ] Verify the exact expected object keys, file sizes, SHA-256 hashes, MIME types and version metadata before upload.
 - [ ] Verify publication metadata points to the exact approved course/exam/workbook digests.
@@ -204,7 +204,7 @@ Record these values in the release issue/PR or an access-controlled operations r
 | Reviewed remote pending-list digest | Pending |
 | D1 migration result | Not performed |
 | Worker deployment/version | Not performed |
-| R2 publication manifest | Not performed |
+| Private asset publication manifest (Supabase primary / R2 recovery) | Not performed |
 | PayPal sandbox result | Pending |
 | Live payment approval | Not granted |
 | Course activation approval | Not granted |
