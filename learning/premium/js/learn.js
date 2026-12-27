@@ -46,7 +46,7 @@ async function load() {
       const ackLabel = exerciseRequired
         ? h("label", { class: "lh-check", for: "premium-exercise-ack" }, exerciseAck, h("span", { text: "I have completed the practical exercise and considered its reflection." }))
         : null;
-      const completeBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Mark lesson complete", disabled: exerciseRequired });
+      const completeBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Mark lesson complete", disabled: exerciseRequired && !exerciseAcknowledged });
       exerciseAck.addEventListener("change", () => {
         exerciseAcknowledged = exerciseAck.checked;
         completeBtn.disabled = exerciseRequired && !exerciseAcknowledged;
