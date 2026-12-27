@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildImportSql } from "./prepare-learning-check-import.mjs";
+
+function fixture() {
+  const courses = [];
+  const entries = [];
+  for (let i = 0; i < 9; i++) {
+    const slug = "course-" + (i + 1);
+    const course = { course_slug: slug, total: 1, lesson_count: 1, lesson_counts: { "m01-l01": 1 } };
+    const source = {
+      course_slug: slug,
+      version: "1.0.0",
+      items: [{
+        type: "check", id: "m01-l01-c1", lesson_id: "m01-l01", kind: "single",
+        prompt: "Choose one.", options: ["A", "B"], correct: [1], explain: "The second option is the correct choice."
+      }]
+    };
+    courses.push(course);
+    entries.push({ course, source, raw: JSON.stringify(source) });
+  }
+  return {
+    manifest: { source_commit: "a".repeat(40), total_knowledge_checks: 9, courses },
+    entries
+  };
+}
+
+test("generates versioned private key inserts and a guarded final activation statement", () => {
+  const { manifest, entries } = fixture();
+  const output = buildImportSql(manifest, entries, 1234);
+  assert.equal((output.match(/INSERT OR REPLACE INTO learning_knowledge_check_keys/g) || []).length, 9);
+  assert.ok(output.includes("correct_indexes_json"));
+  assert.ok(output.includes("The second option is the correct choice."));
+  assert.ok(output.includes("COUNT(DISTINCT course_slug)"));
+  assert.ok(output.includes(") = 9 ON CONFLICT(id) DO UPDATE"));
+  assert.ok(output.indexOf("INSERT INTO learning_knowledge_check_release") > output.indexOf("INSERT OR REPLACE INTO learning_knowledge_check_keys"));
+  assert.ok(output.includes("1234"));
+});
+
+test("rejects a source with a missing or incorrect lesson mapping", () => {
+  const { manifest, entries } = fixture();
+  entries[0].source.items[0].lesson_id = "m02-l01";
+  assert.throws(() => buildImportSql(manifest, entries), /Invalid check identity or lesson mapping/);
+});
+
+test("rejects answer indexes outside the option list", () => {
+  const { manifest, entries } = fixture();
+  entries[0].source.items[0].correct = [2];
+  assert.throws(() => buildImportSql(manifest, entries), /Invalid answer indexes/);
+});
+
+test("rejects incomplete per-course or per-lesson source counts", () => {
+  const { manifest, entries } = fixture();
+  manifest.courses[0].lesson_counts = { "m01-l02": 1 };
+  assert.throws(() => buildImportSql(manifest, entries), /Per-lesson counts do not match/);
+});
+
+test("rejects a partial release before generating any SQL", () => {
+  const { manifest, entries } = fixture();
+  entries.pop();
+  assert.throws(() => buildImportSql(manifest, entries), /Every manifest course must have a matching source file/);
+});
