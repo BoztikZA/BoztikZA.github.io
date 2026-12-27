@@ -105,6 +105,19 @@ await test("private object reads verify exact byte length and SHA-256", async ()
   );
 });
 
+await test("oversized and truncated streams fail closed even without Content-Length", async () => {
+  const oversizedFetcher = (async () => new Response(new Uint8Array(bytes.byteLength + 1))) as typeof fetch;
+  await assert.rejects(
+    () => readPrivatePremiumContentObject(env(), key, bytes.byteLength, digest, oversizedFetcher),
+    (error: any) => error?.code === "premium_content_integrity_failed",
+  );
+  const truncatedFetcher = (async () => new Response(bytes.slice(0, bytes.byteLength - 1))) as typeof fetch;
+  await assert.rejects(
+    () => readPrivatePremiumContentObject(env(), key, bytes.byteLength, digest, truncatedFetcher),
+    (error: any) => error?.code === "premium_content_integrity_failed",
+  );
+});
+
 await test("invalid object keys cannot escape the Premium content prefix", async () => {
   await assert.rejects(
     () => putPrivatePremiumContentObject(env(), "../private/secret.json", bytes, fetcher),
