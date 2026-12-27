@@ -9,6 +9,7 @@ import {
   readPrivatePremiumContentObject,
 } from "../src/learning/premium/supabase-content-storage.ts";
 import type { Env } from "../src/types.ts";
+import { loadExam, putPremiumObject } from "../src/learning/premium/content.ts";
 
 const key = "learning-premium/content/advanced-cybersecurity-ethical-hacking/course-" + "a".repeat(64) + ".json";
 const bytes = new TextEncoder().encode(JSON.stringify({ title: "Private course fixture" }));
@@ -108,6 +109,43 @@ await test("invalid object keys cannot escape the Premium content prefix", async
     () => putPrivatePremiumContentObject(env(), "../private/secret.json", bytes, fetcher),
     (error: any) => error?.code === "premium_content_key_invalid",
   );
+});
+
+
+await test("publication records Supabase as provider and learner-side content reads use the verified private object", async () => {
+  stored = null;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = fetcher;
+  let published: any = null;
+  const db = {
+    prepare(sql: string) {
+      let values: unknown[] = [];
+      const statement: any = {
+        bind(...args: unknown[]) { values = args; return statement; },
+        async first() { return published; },
+        async run() {
+          const [course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by, storage_provider] = values;
+          published = { course_slug, kind, r2_key, sha256, size_bytes, version, published_at, published_by, storage_provider };
+          return { meta: { changes: 1 } };
+        },
+      };
+      return statement;
+    },
+  };
+  const testEnv = { ...env(), DB: db as any, BUCKET: {} as any };
+  const exam = { passMark: 75, questionsPerAttempt: 1, questions: [{ id: "q1", module: "m01" }] };
+  try {
+    const row = await putPremiumObject(
+      testEnv, "advanced-cybersecurity-ethical-hacking", "exam",
+      new TextEncoder().encode(JSON.stringify(exam)), "application/json", "admin:test", "supabase",
+    );
+    assert.equal(row.storage_provider, "supabase");
+    assert.equal(published.storage_provider, "supabase");
+    assert.equal(published.r2_key, row.r2_key, "the publication pointer stores the immutable Supabase object key");
+    assert.deepEqual(await loadExam(testEnv, "advanced-cybersecurity-ethical-hacking"), exam);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 console.log(`\\n${passed} Premium private content storage tests passed`);
