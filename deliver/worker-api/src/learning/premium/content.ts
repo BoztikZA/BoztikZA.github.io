@@ -33,8 +33,12 @@ export function assertPremiumKeyMatches(kind: ContentKind, slug: string, key: st
   try {
     legacy = premiumKey(kind, slug);
     if (sha256 && SHA256_RE.test(sha256)) immutable = premiumKey(kind, slug, sha256);
-  } catch { throw new Error("invalid premium content identity"); }
-  if (key !== legacy && key !== immutable) throw new Error("premium object key does not match published course content");
+  } catch {
+    throw new HttpError(503, "premium_content_identity_invalid", "The published Premium content identity is invalid.");
+  }
+  if (key !== legacy && key !== immutable) {
+    throw new HttpError(503, "premium_content_key_invalid", "The published Premium object key does not match its course and content type.");
+  }
 }
 
 export interface PublishedRow { course_slug: string; kind: ContentKind; r2_key: string; sha256: string; size_bytes: number; version: number; published_at: number; storage_provider?: "r2" | "supabase" }
