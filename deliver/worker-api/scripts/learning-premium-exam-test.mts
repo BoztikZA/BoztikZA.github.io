@@ -886,6 +886,30 @@ await test("Premium certificate claim requires active entitlement", async () => 
   passed++;
   console.log("ok   52-question course blueprint: repeated 30-question samples remain balanced and unique");
 
+  // Deterministically move the module order so the two remainder questions go
+  // to modules 3 and 4. The four within-module shuffles consume 48 calls first.
+  let randomCalls = 0;
+  const forceLaterModulesToReceiveRemainder = (max: number) => {
+    randomCalls++;
+    if (randomCalls === 49) return 1; // Fisher-Yates: [m01,m04,m03,m02]
+    if (randomCalls === 50) return 0; // [m03,m04,m01,m02]
+    if (randomCalls === 51) return 1; // unchanged
+    return max - 1;
+  };
+  const reorderedSample = pickQuestionIds(realBankShape as any, 30, forceLaterModulesToReceiveRemainder);
+  const reorderedCounts = new Map<string, number>();
+  for (const id of reorderedSample) {
+    const module = realBankShape.find((q) => q.id === id)!.module;
+    reorderedCounts.set(module, (reorderedCounts.get(module) ?? 0) + 1);
+  }
+  assert.deepEqual(
+    [...reorderedCounts].filter(([, n]) => n === 8).map(([module]) => module).sort(),
+    ["m03", "m04"],
+    "the two remainder questions must follow the shuffled module order, not always favour the first modules",
+  );
+  passed++;
+  console.log("ok   module remainder allocation: deterministic shuffle can assign the extra questions to later modules");
+
   const multi = {
     id: "multi-exact-set", module: "m01", kind: "multi", prompt: "Choose both controls.",
     options: ["MFA", "Disable logging", "Least privilege", "Share credentials"],
