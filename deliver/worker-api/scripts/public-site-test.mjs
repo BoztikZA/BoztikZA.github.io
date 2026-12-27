@@ -821,8 +821,8 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   assert.doesNotMatch(premium, /\$12 USD|Save \$3 USD|launch bundle/i, "no unapproved three-course bundle should be advertised");
   assert.match(premium, /Preview only · enrolment closed/);
   assert.match(premium, /planned one-time price · not available to purchase/);
-  assert.doesNotMatch(premium, /Launch pending · \\$5 USD/);
-  assert.doesNotMatch(premium, /Preview Advanced Cybersecurity \\(\\$5 USD\\)/);
+  assert.ok(!premium.includes("Launch pending · $5 USD"), "the old launch-pending badge must not return");
+  assert.ok(!premium.includes("Preview Advanced Cybersecurity ($5 USD)"), "the preview CTA must not imply a purchasable price");
   assert.match(premium, /View course preview/);
   assert.match(premium, /Enrolment opens only after the lessons/);
   assert.match(premium, /href="\/learning\/premium\/#course-advanced-cybersecurity-ethical-hacking"/,
