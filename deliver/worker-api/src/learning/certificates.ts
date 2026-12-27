@@ -8,6 +8,7 @@ interface CertRow {
   id: string; certificate_id: string; learner_id: string; course_slug: string; attempt_id: string; learner_name: string;
   course_title: string; score_percent: number; practical_percent: number | null; pass_mark: number; certificate_wording: 'achievement' | 'completion'; issued_at: number;
   public_details: number; revoked_at: number | null; revoked_reason: string | null; download_count: number; verify_count: number;
+  certificate_source: "free" | "premium"; course_sha256: string | null; exam_sha256: string | null;
 }
 
 export const siteOrigin = (env: Env): string => (env.LEARNING_SITE_ORIGIN || "https://www.boztik.com").replace(/\/$/, "");
@@ -16,12 +17,14 @@ export const verifyUrlFor = (env: Env, certificateId: string): string => `${site
 export interface CertificateSummary {
   certificateId: string; courseSlug: string; courseTitle: string; learnerName: string; scorePercent: number;
   practicalPercent: number | null; passMark: number; certificateWording: 'achievement' | 'completion'; issuedAt: number; publicDetails: boolean; revoked: boolean; verifyUrl: string;
+  source: "free" | "premium";
 }
 function summary(env: Env, r: CertRow): CertificateSummary {
   return {
     certificateId: r.certificate_id, courseSlug: r.course_slug, courseTitle: r.course_title, learnerName: r.learner_name,
     scorePercent: r.score_percent, practicalPercent: r.practical_percent, passMark: r.pass_mark, certificateWording: r.certificate_wording, issuedAt: r.issued_at,
     publicDetails: r.public_details === 1, revoked: r.revoked_at != null, verifyUrl: verifyUrlFor(env, r.certificate_id),
+    source: r.certificate_source ?? "free",
   };
 }
 
@@ -135,10 +138,10 @@ export async function setCertificateConsent(env: Env, learner: Learner, certific
 export async function certificatePdf(env: Env, learner: Learner, certificateId: string): Promise<{ bytes: Uint8Array; filename: string }> {
   const row = await ownedCertificate(env, learner, certificateId);
   if (row.revoked_at) throw new HttpError(410, "certificate_revoked", "This certificate has been revoked.");
-  const course = getCourse(row.course_slug);
+  const practicalPassMark = row.certificate_source === "premium" ? null : getCourse(row.course_slug).practicalPassMark;
   const bytes = await renderCertificatePdf({
     certificateId: row.certificate_id, learnerName: row.learner_name, courseTitle: row.course_title, issuedAt: row.issued_at,
-    scorePercent: row.score_percent, passMark: row.pass_mark, practicalPercent: row.practical_percent, practicalPassMark: course.practicalPassMark,
+    scorePercent: row.score_percent, passMark: row.pass_mark, practicalPercent: row.practical_percent, practicalPassMark,
     verifyUrl: verifyUrlFor(env, row.certificate_id), certificateWording: row.certificate_wording,
   });
   await env.DB.prepare("UPDATE learning_certificates SET download_count = download_count + 1 WHERE id = ?").bind(row.id).run();

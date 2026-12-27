@@ -2,6 +2,7 @@ import type { Env } from "./types";
 import { cleanupSpotlightEngagementEvents, rotateSpotlightFeature, runMaintenance } from "./lib/cleanup";
 import { runDiscoverTick } from "./lib/discover-collect";
 import { computeUsage } from "./learning/usage";
+import { reconcileOutstandingPurchases } from "./learning/premium/purchases";
 
 /** Remove expired one-time codes and verified assessment identities inactive for 12 months.
  * Deleting the parent identity cascades to its learner links, attempt ledger, reapplications and allowances.
@@ -67,6 +68,10 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     // Do not block Deliver, Spotlight or Learning maintenance; retry on the next 10-minute tick.
     console.error("retired Store Promotions R2 cleanup failed", error);
   }
+  try {
+    const premium = await reconcileOutstandingPurchases(env);
+    if (premium.checked || premium.abandoned) console.log("premium purchase reconcile", JSON.stringify(premium));
+  } catch (error) { console.error("premium purchase reconcile failed", error); }
   const report = await runMaintenance(env);
   try { const rotation = await rotateSpotlightFeature(env); if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation)); }
   catch (error) { console.error("spotlight featured rotation failed",error); }

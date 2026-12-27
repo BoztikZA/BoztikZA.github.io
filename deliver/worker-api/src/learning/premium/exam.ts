@@ -1,0 +1,562 @@
+// Boztik Learning Premium: final exam. Sampling, server-side grading, draft answers, time limit and explanations.
+// The bank is private R2 content. Answers and explanations are returned only after an attempt is submitted.
+import type { Env } from "../../types";
+import { HttpError } from "../../types";
+import { nowSec } from "../core";
+import { requireEntitlement } from "./entitlements";
+import { loadExam, publishedRow } from "./content";
+import { assertPremiumCourseComplete } from "./progress";
+
+type ExamQuestion = { id: string; module: string; kind: string; prompt: string; options: string[]; correct: number[]; explain: string };
+type AttemptRow = {
+  id: string;
+  learner_id: string;
+  course_slug: string;
+  exam_sha256: string;
+  pass_mark: number;
+  question_ids: string;
+  option_orders_json: string | null;
+  started_at: number;
+  expires_at: number | null;
+  answers_json: string | null;
+  answers_saved_at: number | null;
+  draft_version: number;
+  submitted_at: number | null;
+  score_percent: number | null;
+  passed: number | null;
+};
+type Answers = Record<string, number[]>;
+
+const MAX_OPTIONS = 6;
+
+/** Time allowed for one attempt, measured on the server from the moment the attempt starts. */
+export const EXAM_TIME_LIMIT_SEC = 90 * 60;
+/** Late submissions inside this window still count their own answers. After it, the saved draft is marked. */
+export const EXAM_SUBMIT_GRACE_SEC = 30;
+
+/** What a learner sees before submitting: no answers, no explanations. */
+export function examQuestionView(q: ExamQuestion, optionOrder: number[] = q.options.map((_, i) => i)) {
+  return { id: q.id, module: q.module, kind: q.kind, prompt: q.prompt, options: optionOrder.map((i) => q.options[i]!) };
+}
+
+/** Random integer in [0, max) from the platform's cryptographic source. */
+function randomInt(max: number): number {
+  const range = 0x1_0000_0000;
+  if (!Number.isSafeInteger(max) || max < 1 || max > range) {
+    throw new RangeError("Random integer bound must be between 1 and 2^32.");
+  }
+  // Rejection sampling avoids the modulo bias caused by mapping 2^32 values
+  // onto a range whose size does not divide 2^32 evenly.
+  const limit = Math.floor(range / max) * max;
+  const buf = new Uint32Array(1);
+  let value: number;
+  do {
+    crypto.getRandomValues(buf);
+    value = buf[0]!;
+  } while (value >= limit);
+  return value % max;
+}
+
+/**
+ * Picks `count` questions, spreading them across modules so that every module is represented as evenly as possible.
+ * Within a module, questions are shuffled with a Fisher-Yates pass using the platform random source.
+ */
+export function pickQuestionIds(questions: ExamQuestion[], count: number): string[] {
+  if (!Number.isSafeInteger(count) || count < 0) {
+    throw new RangeError("Question count must be a non-negative safe integer.");
+  }
+  const byModule = new Map<string, ExamQuestion[]>();
+  for (const q of questions) {
+    const list = byModule.get(q.module) ?? [];
+    list.push(q);
+    byModule.set(q.module, list);
+  }
+  const queues = [...byModule.values()].map((list) => {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = randomInt(i + 1);
+      [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+    }
+    return copy;
+  });
+  const picked: string[] = [];
+  let round = 0;
+  while (picked.length < count && queues.some((q) => q.length)) {
+    for (const queue of queues) {
+      if (picked.length >= count) break;
+      const next = queue.shift();
+      if (next) picked.push(next.id);
+    }
+    round++;
+    if (round > 10_000) break;
+  }
+  return picked;
+}
+
+/** Grades one answer. The answer must match the correct set exactly; a partial match of a multi-answer question is wrong. */
+export function isAnswerCorrect(q: ExamQuestion, chosen: number[]): boolean {
+  const a = [...new Set(chosen)].sort((x, y) => x - y);
+  const b = [...q.correct].sort((x, y) => x - y);
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+export function validateAnswers(input: unknown, allowedIds: Set<string>, questions: Map<string, ExamQuestion>): Answers {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new HttpError(400, "answers_required", "Send your answers as an object keyed by question id.");
+  const out: Answers = {};
+  for (const [qid, value] of Object.entries(input as Record<string, unknown>)) {
+    if (!allowedIds.has(qid)) throw new HttpError(400, "unknown_question", "One of the answers is for a question that is not part of this attempt.");
+    if (!Array.isArray(value) || value.length > MAX_OPTIONS) throw new HttpError(400, "invalid_answer", "Each answer must be a short list of option numbers.");
+    const q = questions.get(qid)!;
+    const indexes: number[] = [];
+    for (const v of value) {
+      if (!Number.isInteger(v) || v < 0 || v >= q.options.length) throw new HttpError(400, "invalid_answer", "An answer refers to an option that does not exist.");
+      indexes.push(v as number);
+    }
+    out[qid] = [...new Set(indexes)].sort((x, y) => x - y);
+  }
+  return out;
+}
+
+function expiryOf(a: AttemptRow): number {
+  return a.expires_at ?? a.started_at + EXAM_TIME_LIMIT_SEC;
+}
+
+function pastGrace(a: AttemptRow, now: number): boolean {
+  return now > expiryOf(a) + EXAM_SUBMIT_GRACE_SEC;
+}
+
+/** The draft is validated before it is stored, so a parse failure means the row was damaged. Treat it as no answers. */
+function parseDraft(a: AttemptRow): Answers {
+  try {
+    const v = a.answers_json ? JSON.parse(a.answers_json) : {};
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Answers) : {};
+  } catch {
+    return {};
+  }
+}
+
+function questionMap(questions: ExamQuestion[]): Map<string, ExamQuestion> {
+  return new Map(questions.map((q) => [q.id, q]));
+}
+
+function optionOrdersOf(attempt: AttemptRow, byId: Map<string, ExamQuestion>): Record<string, number[]> {
+  let stored: Record<string, unknown> = {};
+  try {
+    const parsed = attempt.option_orders_json ? JSON.parse(attempt.option_orders_json) : {};
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) stored = parsed;
+  } catch { /* legacy or damaged metadata falls back to original option order */ }
+  const orders: Record<string, number[]> = {};
+  for (const [id, q] of byId) {
+    const candidate = stored[id];
+    const valid = Array.isArray(candidate)
+      && candidate.length === q.options.length
+      && candidate.every((v) => Number.isInteger(v) && v >= 0 && v < q.options.length)
+      && new Set(candidate).size === q.options.length;
+    orders[id] = valid ? candidate as number[] : q.options.map((_, i) => i);
+  }
+  return orders;
+}
+
+function createOptionOrders(ids: string[], byId: Map<string, ExamQuestion>): Record<string, number[]> {
+  const orders: Record<string, number[]> = {};
+  for (const id of ids) {
+    const order = byId.get(id)!.options.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = randomInt(i + 1);
+      [order[i], order[j]] = [order[j]!, order[i]!];
+    }
+    orders[id] = order;
+  }
+  return orders;
+}
+
+function answersToCanonical(input: unknown, allowed: Set<string>, byId: Map<string, ExamQuestion>, orders: Record<string, number[]>): Answers {
+  const displayed = validateAnswers(input, allowed, byId);
+  return Object.fromEntries(Object.entries(displayed).map(([id, indexes]) => [
+    id,
+    indexes.map((displayIndex) => orders[id]![displayIndex]!).sort((a, b) => a - b),
+  ]));
+}
+
+function answersToDisplay(canonical: Answers, orders: Record<string, number[]>): Answers {
+  return Object.fromEntries(Object.entries(canonical).map(([id, indexes]) => [
+    id,
+    indexes.map((canonicalIndex) => orders[id]!.indexOf(canonicalIndex)).filter((i) => i >= 0).sort((a, b) => a - b),
+  ]));
+}
+
+function resultForDisplay(graded: ReturnType<typeof gradeAttempt>, orders: Record<string, number[]>) {
+  return {
+    ...graded,
+    results: graded.results.map((result) => {
+      const order = orders[result.id]!;
+      return {
+        ...result,
+        options: order.map((i) => result.options[i]!),
+        chosen: result.chosen.map((i) => order.indexOf(i)).filter((i) => i >= 0).sort((a, b) => a - b),
+        correctIndexes: result.correctIndexes.map((i) => order.indexOf(i)).filter((i) => i >= 0).sort((a, b) => a - b),
+      };
+    }),
+  };
+}
+
+function gradeAttempt(ids: string[], byId: Map<string, ExamQuestion>, answers: Answers) {
+  const results = ids.map((id) => {
+    const q = byId.get(id)!;
+    const chosen = answers[id] ?? [];
+    const correct = isAnswerCorrect(q, chosen);
+    return { id, module: q.module, kind: q.kind, prompt: q.prompt, options: q.options, chosen, correct, correctIndexes: q.correct, explain: q.explain };
+  });
+  const correctCount = results.filter((r) => r.correct).length;
+  const scorePercent = results.length ? Math.round((100 * correctCount) / results.length) : 0;
+  const byModule: Record<string, { total: number; correct: number }> = {};
+  for (const r of results) {
+    const m = (byModule[r.module] ??= { total: 0, correct: 0 });
+    m.total++;
+    if (r.correct) m.correct++;
+  }
+  return { results, correctCount, scorePercent, byModule };
+}
+
+async function loadAttempt(env: Env, learnerId: string, slug: string, attemptId: string): Promise<AttemptRow> {
+  const attempt = await env.DB.prepare("SELECT * FROM learning_premium_exam_attempts WHERE id = ? AND learner_id = ? AND course_slug = ?")
+    .bind(attemptId, learnerId, slug).first<AttemptRow>();
+  if (!attempt) throw new HttpError(404, "attempt_not_found", "That exam attempt does not exist.");
+  return attempt;
+}
+
+/** The learner's open attempt for this course, if one exists and is still inside its submit window. */
+async function findOpenAttempt(env: Env, learnerId: string, slug: string, now: number): Promise<AttemptRow | null> {
+  const rows = await env.DB.prepare(
+    "SELECT * FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND submitted_at IS NULL ORDER BY started_at DESC LIMIT 5",
+  ).bind(learnerId, slug).all<AttemptRow>();
+  return (rows.results ?? []).find((a) => !pastGrace(a, now)) ?? null;
+}
+
+/**
+ * Marks an attempt once and only against the draft revision the caller observed.
+ * Returns false when another request saved a newer draft or already marked the attempt.
+ */
+async function markAttempt(env: Env, attemptId: string, answers: Answers, scorePercent: number, passed: boolean, now: number, expectedDraftVersion: number): Promise<boolean> {
+  const update = await env.DB.prepare(
+    "UPDATE learning_premium_exam_attempts SET submitted_at = ?, score_percent = ?, passed = ?, answers_json = ?, answers_saved_at = ?, draft_version = draft_version + 1 WHERE id = ? AND submitted_at IS NULL AND draft_version = ?",
+  ).bind(now, scorePercent, passed ? 1 : 0, JSON.stringify(answers), now, attemptId, expectedDraftVersion).run();
+  const changes = (update as { meta?: { changes?: number } }).meta?.changes;
+  return changes !== 0;
+}
+
+/** Close expired or superseded attempts before creating a new one. This also frees the single-open-attempt index. */
+async function closeStaleAttempts(env: Env, learnerId: string, slug: string, currentExamSha: string, questions: ExamQuestion[], now: number): Promise<void> {
+  const rows = await env.DB.prepare(
+    "SELECT * FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND submitted_at IS NULL ORDER BY started_at DESC",
+  ).bind(learnerId, slug).all<AttemptRow>();
+  const byId = questionMap(questions);
+  for (const attempt of rows.results ?? []) {
+    if (!pastGrace(attempt, now) && attempt.exam_sha256 === currentExamSha) continue;
+    if (attempt.exam_sha256 === currentExamSha) {
+      const ids = JSON.parse(attempt.question_ids) as string[];
+      const answers = parseDraft(attempt);
+      const graded = gradeAttempt(ids, byId, answers);
+      const marked = await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt), attempt.draft_version);
+      if (!marked) {
+        // A save that began just before expiry may finish after this scan. Reload its revision and
+        // mark that latest persisted draft rather than leaving a stale open row behind.
+        const current = await loadAttempt(env, learnerId, slug, attempt.id);
+        if (current.submitted_at === null) {
+          const latestAnswers = parseDraft(current);
+          const latestGraded = gradeAttempt(ids, byId, latestAnswers);
+          await markAttempt(env, attempt.id, latestAnswers, latestGraded.scorePercent, latestGraded.scorePercent >= current.pass_mark, expiryOf(current), current.draft_version);
+        }
+      }
+    } else {
+      // The original question bank is no longer published, so it cannot be fairly regraded.
+      await env.DB.prepare(
+        "UPDATE learning_premium_exam_attempts SET submitted_at = ?, score_percent = NULL, passed = NULL WHERE id = ? AND submitted_at IS NULL",
+      ).bind(now, attempt.id).run();
+    }
+  }
+}
+
+async function enforceRetakePolicy(env: Env, learnerId: string, slug: string, examSha: string, now: number): Promise<void> {
+  const priorPass = await env.DB.prepare(
+    "SELECT submitted_at FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND passed = 1 ORDER BY submitted_at DESC LIMIT 1",
+  ).bind(learnerId, slug, examSha).first<{ submitted_at: number }>();
+  if (priorPass) {
+    throw new HttpError(409, "exam_already_passed", "You have already passed this exam version. Your result is final, and no further attempts are available unless the exam is updated.");
+  }
+  const recent = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ? AND started_at <= ?",
+  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60, now).first<{ total: number }>();
+  if ((recent?.total ?? 0) >= 3) {
+    throw new HttpError(429, "exam_attempt_limit", "You have used the three available exam attempts in the last 24 hours. Please try again when the 24-hour window has passed.");
+  }
+  const lastFailure = await env.DB.prepare(
+    "SELECT submitted_at FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND submitted_at IS NOT NULL AND passed = 0 ORDER BY submitted_at DESC LIMIT 1",
+  ).bind(learnerId, slug, examSha).first<{ submitted_at: number }>();
+  if (lastFailure?.submitted_at && now - lastFailure.submitted_at < 30 * 60) {
+    const minutes = Math.ceil((30 * 60 - (now - lastFailure.submitted_at)) / 60);
+    throw new HttpError(429, "exam_retake_cooldown", `Please review your results and wait about ${minutes} minute(s) before your next attempt.`);
+  }
+}
+
+function openView(attempt: AttemptRow, questions: ExamQuestion[], now: number) {
+  const ids = JSON.parse(attempt.question_ids) as string[];
+  const byId = questionMap(questions);
+  const orders = optionOrdersOf(attempt, byId);
+  return {
+    status: "open" as const,
+    attemptId: attempt.id,
+    courseSlug: attempt.course_slug,
+    passMark: attempt.pass_mark,
+    questionCount: ids.length,
+    timeLimitSec: EXAM_TIME_LIMIT_SEC,
+    startedAt: attempt.started_at,
+    expiresAt: expiryOf(attempt),
+    serverTime: now,
+    draftVersion: attempt.draft_version,
+    savedAnswers: answersToDisplay(parseDraft(attempt), orders),
+    questions: ids.map((id) => examQuestionView(byId.get(id)!, orders[id])),
+  };
+}
+
+/** Release detailed review after a pass or exhaustion of the rolling allowance.
+ * The unlock is durable for this exact exam version: rolling limits may reset, but
+ * learners must not lose review access to an attempt they have already unlocked.
+ */
+async function shouldReleaseAnswerReview(env: Env, learnerId: string, slug: string, examSha: string, passed: boolean, now: number): Promise<boolean> {
+  if (passed) return true;
+
+  const existing = await env.DB.prepare(
+    "SELECT 1 AS unlocked FROM learning_premium_exam_review_unlocks WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? LIMIT 1",
+  ).bind(learnerId, slug, examSha).first<{ unlocked: number }>();
+  if (existing) return true;
+
+  const recent = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ? AND started_at <= ?",
+  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60, now).first<{ total: number }>();
+
+  if ((recent?.total ?? 0) < 3) return false;
+
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO learning_premium_exam_review_unlocks (learner_id, course_slug, exam_sha256, unlocked_at) VALUES (?, ?, ?, ?)",
+  ).bind(learnerId, slug, examSha, now).run();
+  return true;
+}
+
+function resultView(attempt: AttemptRow, slug: string, graded: ReturnType<typeof gradeAttempt>, now: number, expired: boolean, orders: Record<string, number[]>, answerReviewAvailable: boolean) {
+  return {
+    status: "submitted" as const,
+    attemptId: attempt.id,
+    courseSlug: slug,
+    scorePercent: graded.scorePercent,
+    passMark: attempt.pass_mark,
+    passed: graded.scorePercent >= attempt.pass_mark,
+    correctCount: graded.correctCount,
+    total: graded.results.length,
+    byModule: graded.byModule,
+    answerReviewAvailable,
+    ...(answerReviewAvailable ? { results: resultForDisplay(graded, orders).results } : {}),
+    submittedAt: attempt.submitted_at,
+    expired,
+    serverTime: now,
+  };
+}
+
+export async function startPremiumExam(env: Env, learnerId: string, slugInput: unknown) {
+  const slug = await requireEntitlement(env, learnerId, slugInput);
+  await assertPremiumCourseComplete(env, learnerId, slug);
+  const row = await publishedRow(env, slug, "exam");
+  if (!row) throw new HttpError(503, "exam_not_published", "The exam for this course is not available yet.");
+  const exam = await loadExam(env, slug);
+  const questions = (exam.questions ?? []) as ExamQuestion[];
+  const now = nowSec();
+
+  // Resolve expired/old-version rows first so they cannot block a legitimate retake.
+  await closeStaleAttempts(env, learnerId, slug, row.sha256, questions, now);
+
+  // An active attempt is always resumed before applying retake limits.
+  const open = await findOpenAttempt(env, learnerId, slug, now);
+  if (open && open.exam_sha256 === row.sha256) return { resumed: true, ...openView(open, questions, now) };
+
+  await enforceRetakePolicy(env, learnerId, slug, row.sha256, now);
+
+  const count = Math.min(Number(exam.questionsPerAttempt) || questions.length, questions.length);
+  const ids = pickQuestionIds(questions, count);
+  const byId = questionMap(questions);
+  const optionOrders = createOptionOrders(ids, byId);
+  const attemptId = crypto.randomUUID();
+  const expiresAt = now + EXAM_TIME_LIMIT_SEC;
+  try {
+    await env.DB.prepare(
+      "INSERT INTO learning_premium_exam_attempts (id, learner_id, course_slug, exam_sha256, pass_mark, question_ids, option_orders_json, started_at, expires_at, answers_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ).bind(attemptId, learnerId, slug, row.sha256, Number(exam.passMark), JSON.stringify(ids), JSON.stringify(optionOrders), now, expiresAt, "{}").run();
+  } catch (error) {
+    // Only recover from the partial unique index. Other database errors must remain visible.
+    if (!String(error).includes("UNIQUE constraint failed")) throw error;
+    const raced = await findOpenAttempt(env, learnerId, slug, now);
+    if (raced && raced.exam_sha256 === row.sha256) return { resumed: true, ...openView(raced, questions, now) };
+    throw error;
+  }
+  const attempt: AttemptRow = {
+    id: attemptId, learner_id: learnerId, course_slug: slug, exam_sha256: row.sha256, pass_mark: Number(exam.passMark),
+    question_ids: JSON.stringify(ids), option_orders_json: JSON.stringify(optionOrders), started_at: now, expires_at: expiresAt, answers_json: "{}", answers_saved_at: null, draft_version: 0,
+    submitted_at: null, score_percent: null, passed: null,
+  };
+  return { resumed: false, ...openView(attempt, questions, now) };
+}
+
+/** Saves the learner's answers so far. Called on every change, so a dropped connection loses at most the last change. */
+export async function saveExamDraft(env: Env, learnerId: string, slugInput: unknown, attemptId: string, body: Record<string, unknown>) {
+  const slug = await requireEntitlement(env, learnerId, slugInput);
+  const attempt = await loadAttempt(env, learnerId, slug, attemptId);
+  if (attempt.submitted_at !== null) throw new HttpError(409, "already_submitted", "This attempt has already been marked. Start a new attempt to sit the exam again.");
+  const now = nowSec();
+  if (pastGrace(attempt, now)) throw new HttpError(409, "attempt_expired", "The time for this attempt has run out. Your saved answers are being marked.");
+  const row = await publishedRow(env, slug, "exam");
+  if (!row || row.sha256 !== attempt.exam_sha256) throw new HttpError(409, "exam_updated", "The exam was updated after you started this attempt. Start a new attempt to sit the updated exam.");
+  const exam = await loadExam(env, slug);
+  const byId = questionMap((exam.questions ?? []) as ExamQuestion[]);
+  const allowed = new Set((JSON.parse(attempt.question_ids) as string[]));
+  // A save must say what the answers are. A missing field is a bad request, never an instruction to clear the draft.
+  const expectedDraftVersion = body.draftVersion;
+  if (!Number.isInteger(expectedDraftVersion) || (expectedDraftVersion as number) < 0) {
+    throw new HttpError(400, "draft_version_required", "Reload this attempt before saving your answers.");
+  }
+  if (expectedDraftVersion !== attempt.draft_version) {
+    throw new HttpError(409, "draft_conflict", "This exam was updated in another tab. Reload the latest saved answers before continuing.");
+  }
+  const answers = answersToCanonical(body.answers, allowed, byId, optionOrdersOf(attempt, byId));
+  const update = await env.DB.prepare(
+    "UPDATE learning_premium_exam_attempts SET answers_json = ?, answers_saved_at = ?, draft_version = draft_version + 1 WHERE id = ? AND submitted_at IS NULL AND draft_version = ?",
+  ).bind(JSON.stringify(answers), now, attemptId, expectedDraftVersion).run();
+  if ((update as { meta?: { changes?: number } }).meta?.changes === 0) {
+    const current = await loadAttempt(env, learnerId, slug, attemptId);
+    if (current.submitted_at !== null) throw new HttpError(409, "already_submitted", "This attempt has already been marked.");
+    throw new HttpError(409, "draft_conflict", "This exam was updated in another tab. Reload the latest saved answers before continuing.");
+  }
+  return {
+    attemptId,
+    savedAt: now,
+    draftVersion: (expectedDraftVersion as number) + 1,
+    answered: Object.values(answers).filter((v) => v.length > 0).length,
+    expiresAt: expiryOf(attempt),
+    serverTime: now,
+  };
+}
+
+/**
+ * Returns the attempt in whatever state it is in: open (questions and saved answers), submitted (results with explanations),
+ * or an expired attempt that is marked now from its saved answers.
+ */
+export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: unknown, attemptId: string) {
+  const slug = await requireEntitlement(env, learnerId, slugInput);
+  const attempt = await loadAttempt(env, learnerId, slug, attemptId);
+  const now = nowSec();
+  const row = await publishedRow(env, slug, "exam");
+  const sameExam = !!row && row.sha256 === attempt.exam_sha256;
+  const exam = await loadExam(env, slug);
+  const questions = (exam.questions ?? []) as ExamQuestion[];
+  const byId = questionMap(questions);
+  const ids = JSON.parse(attempt.question_ids) as string[];
+
+  if (attempt.submitted_at !== null) {
+    if (attempt.score_percent === null && attempt.passed === null) {
+      return { status: "exam_updated" as const, attemptId, courseSlug: slug, serverTime: now };
+    }
+    if (!sameExam) {
+      return { status: "submitted" as const, attemptId, courseSlug: slug, passMark: attempt.pass_mark, scorePercent: attempt.score_percent, passed: attempt.passed === 1, resultsAvailable: false, serverTime: now };
+    }
+    const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, attempt.passed === 1, now);
+    // Expiry-driven marking stores the scheduled expiry timestamp; preserve that state on retries.
+    const expired = attempt.submitted_at === expiryOf(attempt);
+    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt)), now, expired, optionOrdersOf(attempt, byId), answerReviewAvailable);
+  }
+
+  if (!sameExam) {
+    return { status: "exam_updated" as const, attemptId, courseSlug: slug, serverTime: now };
+  }
+  if (pastGrace(attempt, now)) {
+    const graded = gradeAttempt(ids, byId, parseDraft(attempt));
+    const passed = graded.scorePercent >= attempt.pass_mark;
+    const expiredAt = expiryOf(attempt);
+    if (!(await markAttempt(env, attemptId, parseDraft(attempt), graded.scorePercent, passed, expiredAt, attempt.draft_version))) {
+      const current = await loadAttempt(env, learnerId, slug, attemptId);
+      if (current.submitted_at !== null) return getPremiumAttempt(env, learnerId, slug, attemptId);
+      if (current.draft_version !== attempt.draft_version) return openView(current, questions, now);
+      throw new HttpError(409, "already_submitted", "This attempt could not be marked. Refresh the attempt and try again.");
+    }
+    const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, passed, now);
+    return resultView({ ...attempt, submitted_at: expiredAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, true, optionOrdersOf(attempt, byId), answerReviewAvailable);
+  }
+  return openView(attempt, questions, now);
+}
+
+/** Recent attempts for one course, newest first. Used to offer resume and past results. */
+export async function listPremiumAttempts(env: Env, learnerId: string, slugInput: unknown) {
+  const slug = await requireEntitlement(env, learnerId, slugInput);
+  const currentExam = await publishedRow(env, slug, "exam");
+  const now = nowSec();
+  const rows = await env.DB.prepare(
+    "SELECT * FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? ORDER BY started_at DESC LIMIT 10",
+  ).bind(learnerId, slug).all<AttemptRow>();
+  return {
+    courseSlug: slug,
+    timeLimitSec: EXAM_TIME_LIMIT_SEC,
+    attempts: (rows.results ?? []).map((a) => ({
+      attemptId: a.id,
+      startedAt: a.started_at,
+      expiresAt: expiryOf(a),
+      submittedAt: a.submitted_at,
+      status: a.submitted_at !== null
+        ? a.score_percent === null && a.passed === null ? "superseded" : "submitted"
+        : pastGrace(a, now) ? "expired" : "open",
+      scorePercent: a.score_percent,
+      passed: a.passed === null ? null : a.passed === 1 && a.exam_sha256 === currentExam?.sha256,
+      passMark: a.pass_mark,
+    })),
+    serverTime: now,
+  };
+}
+
+export async function submitPremiumExam(env: Env, learnerId: string, slugInput: unknown, attemptId: string, body: Record<string, unknown>) {
+  const slug = await requireEntitlement(env, learnerId, slugInput);
+  const attempt = await loadAttempt(env, learnerId, slug, attemptId);
+  // A retried request may arrive after the server committed the first submission but its response was lost.
+  // Return the stored result; never re-grade or overwrite it with the retry's request body.
+  if (attempt.submitted_at !== null) return getPremiumAttempt(env, learnerId, slug, attemptId);
+  const row = await publishedRow(env, slug, "exam");
+  if (!row || row.sha256 !== attempt.exam_sha256) {
+    throw new HttpError(409, "exam_updated", "The exam was updated after you started this attempt. Start a new attempt to sit the updated exam.");
+  }
+  const exam = await loadExam(env, slug);
+  const byId = questionMap((exam.questions ?? []) as ExamQuestion[]);
+  const ids = JSON.parse(attempt.question_ids) as string[];
+  const allowed = new Set(ids);
+  const expectedDraftVersion = body.draftVersion;
+  if (!Number.isInteger(expectedDraftVersion) || (expectedDraftVersion as number) < 0) {
+    throw new HttpError(400, "draft_version_required", "Reload this attempt before submitting your answers.");
+  }
+  if (expectedDraftVersion !== attempt.draft_version) {
+    throw new HttpError(409, "draft_conflict", "Your saved answers changed in another tab. Reload the latest answers before submitting.");
+  }
+  const now = nowSec();
+
+  // Late submissions are marked from the last saved draft, never from a body sent after the window closed.
+  // A submit without an answers field also falls back to the saved draft, so a bad request cannot blank the attempt.
+  const late = now > expiryOf(attempt) + EXAM_SUBMIT_GRACE_SEC;
+  const orders = optionOrdersOf(attempt, byId);
+  const answers = late || body.answers === undefined ? parseDraft(attempt) : answersToCanonical(body.answers, allowed, byId, orders);
+  const graded = gradeAttempt(ids, byId, answers);
+  const passed = graded.scorePercent >= attempt.pass_mark;
+  const submittedAt = late ? expiryOf(attempt) : now;
+  if (!(await markAttempt(env, attemptId, answers, graded.scorePercent, passed, submittedAt, expectedDraftVersion as number))) {
+    // Another request may have won the one-time mark. Recover its committed result instead of
+    // turning a normal duplicate/network retry into a dead end for the learner.
+    const current = await loadAttempt(env, learnerId, slug, attemptId);
+    if (current.submitted_at !== null) return getPremiumAttempt(env, learnerId, slug, attemptId);
+    if (current.draft_version !== expectedDraftVersion) throw new HttpError(409, "draft_conflict", "Your saved answers changed in another tab. Reload the latest answers before submitting.");
+    throw new HttpError(409, "already_submitted", "This attempt could not be marked. Refresh the attempt and try again.");
+  }
+  const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, passed, now);
+  return resultView({ ...attempt, submitted_at: submittedAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, late, orders, answerReviewAvailable);
+}
