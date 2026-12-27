@@ -746,7 +746,7 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   assert.match(premium, /Launch pending · \$5 USD/);
   assert.match(premium, /View course preview/);
   assert.match(premium, /Enrolment opens only after the lessons/);
-  assert.match(premium, /href="\/learning\/premium\/course\/\?slug=advanced-cybersecurity-ethical-hacking"/);
+  assert.match(premium, /href="\/learning\/premium\/course\/\?course=advanced-cybersecurity-ethical-hacking"/);
   const free = homepage.slice(freeStart, homepage.indexOf('<section class="home-services hm-section"', freeStart));
   assert.match(free, /9 FREE, SELF-PACED COURSES/);
   assert.match(free, /no course fee/);
