@@ -19,11 +19,18 @@ function fixture() {
   })) {
     const modules = count === 64 ? 8 : 10;
     const perModule = count / modules;
-    const questions = Array.from({length:count},(_,i)=>({
-      id:slug+"-"+i,module:"m"+String(Math.floor(i/perModule)+1).padStart(2,"0"),kind:"single",prompt:"A sufficiently detailed assessment question "+i,
-      options:["Option A","Option B"],correct:[1],
-      explain:"The second option is correct because it best satisfies the stated requirement and avoids the risks described in the question while preserving the intended outcome for the learner."
-    }));
+    const kindCounts = count === 64 ? [36,14,8,6] : [30,10,10,10];
+    const kinds = kindCounts.flatMap(([n], index) => Array(n).fill(["single","scenario","multi","truefalse"][index]));
+    const questions = Array.from({length:count},(_,i)=>{
+      const kind = kinds[i];
+      const options = kind === "truefalse" ? ["True","False"] : ["Option A","Option B","Option C","Option D"];
+      const correct = kind === "multi" ? [0,2] : [1];
+      return {
+        id:slug+"-"+i,module:"m"+String(Math.floor(i/perModule)+1).padStart(2,"0"),kind,prompt:"A sufficiently detailed assessment question "+i,
+        options,correct,
+        explain:"The selected option is correct because it best satisfies the stated requirement and avoids the risks described in the question while preserving the intended outcome for the learner."
+      };
+    });
     banks.push({schemaVersion:1,courseSlug:slug,questionCount:count,questions});
   }
   return banks;
@@ -87,6 +94,15 @@ test("rejects a course bank with missing module coverage",()=>{
  const banks=fixture();
  banks[0].questions[0].module="m02";
  assert.throws(()=>buildExamBankImportSql(banks,1234),/Module question distribution mismatch/);
+});
+
+test("rejects duplicate prompts and unbalanced question-kind distributions",()=>{
+ const duplicate=fixture();
+ duplicate[0].questions[1].prompt=duplicate[0].questions[0].prompt;
+ assert.throws(()=>buildExamBankImportSql(duplicate,1234),/Duplicate question prompt/);
+ const unbalanced=fixture();
+ for(const q of unbalanced[0].questions) q.kind="single";
+ assert.throws(()=>buildExamBankImportSql(unbalanced,1234),/Question kind distribution/);
 });
 
 test("same source produces deterministic immutable bank versions",()=>{
