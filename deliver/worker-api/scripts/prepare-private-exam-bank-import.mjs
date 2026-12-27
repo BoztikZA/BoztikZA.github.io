@@ -120,6 +120,9 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
     total += expectedCount;
   }
   if (seen.size !== 9 || total !== 552) throw new Error("Nine-course release total does not reconcile.");
+  // Surface any legacy in-progress attempts that could not be pinned by question ID.
+  // Source removal must wait until this result is empty after manual reconciliation/expiry.
+  statements.push("SELECT course_slug, COUNT(*) AS unpinned_legacy_attempts FROM learning_attempts WHERE status='in_progress' AND bank_version IS NULL GROUP BY course_slug;");
   return {
     sql: "-- PRIVATE EXAM ANSWER DATA. Keep this file outside the public repository.\n" +
       "-- Contains 552 questions across nine courses. Never publish or commit this artifact.\n" +
