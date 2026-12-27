@@ -16,7 +16,7 @@ Importers must insert a complete version and all its questions, independently ve
 
 ## Runtime requirements
 
-- Resolve the active version by exact course slug. D1-backed attempt creation is gated by the Worker variable `LEARNING_EXAM_BANKS_D1=1`; it must remain unset until the private import has been reconciled and the cutover is approved.
+- Resolve the active version by exact course slug. The Worker uses D1-backed attempts after this source-removal release; do not deploy this release until the private import has been reconciled and the cutover is approved.
 - Load only that version's questions.
 - Verify the loaded row count matches version metadata before starting or grading an attempt.
 - Fail closed if there is no active version, the count differs, JSON is malformed, or any answer index is outside the option array.
