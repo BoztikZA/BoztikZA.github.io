@@ -6,6 +6,7 @@ const sourcePath = new URL("../../../learning/js/core.js", import.meta.url);
 let source = readFileSync(sourcePath, "utf8");
 source = source.replace('import { API_BASE, SITE_ORIGIN } from "./config.js";', 'const API_BASE = "https://api.example.test"; const SITE_ORIGIN = "https://www.example.test";');
 source = source.replace(/\bexport\s+(?=(?:async\s+)?(?:function|class|const|let)\b)/g, "");
+source = source.replace('window.addEventListener("bzl:session-lost", () => { toast("That private link is no longer valid. Use your recovery code from the dashboard page."); });', "");
 source += "\nglobalThis.__learningTest = { api, session, ApiError };";
 
 const values = new Map();
