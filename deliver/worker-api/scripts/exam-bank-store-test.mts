@@ -3,6 +3,7 @@ import test from "node:test";
 import { createHash } from "node:crypto";
 import { loadExamBank } from "../src/learning/exam-bank-store.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
+import { buildExamBankImportSql } from "./prepare-private-exam-bank-import.mjs";
 
 const slug = "sample-course";
 const questions = [
@@ -57,5 +58,40 @@ test("fails closed when answer indexes exceed the option list", async()=>{
   DB.raw.exec("DROP TRIGGER learning_exam_bank_questions_no_update");
   DB.raw.prepare("UPDATE learning_exam_bank_questions SET correct_indexes_json='[9]' WHERE question_id='q-001'").run();
   await assert.rejects(()=>loadExamBank({DB} as any,slug),(e:any)=>e.status===503&&e.code==="exam_bank_unavailable");
+ } finally { DB.raw.close(); }
+});
+
+
+test("private importer SQL activates all nine banks and runtime verifies the imported digest", async()=>{
+ const rules={
+  "advanced-workplace-productivity":64,
+  "career-launch-professional-readiness":60,
+  "cybersecurity-digital-safety":60,
+  "data-analysis-spreadsheets":60,
+  "digital-marketing-social-media":64,
+  "graphic-design-fundamentals":60,
+  "practical-ai-productivity":60,
+  "project-management-coordination":64,
+  "small-business-entrepreneurship":60
+ };
+ const banks=Object.entries(rules).map(([courseSlug,count])=>{
+  const modules=count===64?8:10, perModule=count/modules;
+  const questions=Array.from({length:count},(_,i)=>({
+   id:courseSlug+"-"+i,module:"m"+String(Math.floor(i/perModule)+1).padStart(2,"0"),
+   kind:"single",prompt:"A sufficiently detailed assessment question "+i,
+   options:["Option A","Option B"],correct:[1],
+   explain:"The second option is correct because it best satisfies the stated requirement and avoids the risks described in the question while preserving the intended outcome for the learner."
+  }));
+  return {schemaVersion:1,courseSlug,questionCount:count,questions};
+ });
+ const generated=buildExamBankImportSql(banks,1234);
+ const DB=new SqliteD1();
+ try {
+  DB.raw.exec(generated.sql);
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_questions").get().n,552);
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_exam_bank_active").get().n,9);
+  const loaded=await loadExamBank({DB} as any,"practical-ai-productivity");
+  assert.equal(loaded.version,generated.banks.find(x=>x.courseSlug==="practical-ai-productivity")!.version);
+  assert.deepEqual(loaded.questions,banks.find(x=>x.courseSlug==="practical-ai-productivity")!.questions);
  } finally { DB.raw.close(); }
 });
