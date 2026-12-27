@@ -52,7 +52,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
     if (!course || !source || seenCourses.has(course.course_slug) || !expectedCourses.has(course.course_slug)) throw new Error("Missing, duplicate or unexpected course source.");
     const expectedCourse = expectedCourses.get(course.course_slug);
     if (typeof course.destination_path !== "string" || course.destination_path !== `free-courses/${course.course_slug}/knowledge-checks.json`) throw new Error("Unexpected private source path: " + course.course_slug);
-    if (course.total !== expectedCourse.total || course.lesson_count !== expectedCourse.lesson_count || JSON.stringify(course.lesson_counts) !== JSON.stringify(expectedCourse.lesson_counts)) throw new Error("Course manifest metadata mismatch: " + course.course_slug);
+    if (course.total !== expectedCourse.total || course.single !== expectedCourse.single || course.multi !== expectedCourse.multi || course.truefalse !== expectedCourse.truefalse || course.lesson_count !== expectedCourse.lesson_count || JSON.stringify(course.lesson_counts) !== JSON.stringify(expectedCourse.lesson_counts)) throw new Error("Course manifest metadata mismatch: " + course.course_slug);
     seenCourses.add(course.course_slug);
     if (source.course_slug !== course.course_slug) throw new Error("Course slug mismatch: " + course.course_slug);
     if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(source.version || "")) throw new Error("Invalid source version: " + course.course_slug);
@@ -88,7 +88,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
       );
     }
 
-    if (Object.keys(lessonCounts).length !== course.lesson_count ||
+    if (kindCounts.single !== (course.single || 0) || kindCounts.multi !== (course.multi || 0) || kindCounts.truefalse !== (course.truefalse || 0)) throw new Error("Per-kind counts do not match the manifest: " + course.course_slug);\n    if (Object.keys(lessonCounts).length !== course.lesson_count ||
         JSON.stringify(lessonCounts) !== JSON.stringify(course.lesson_counts)) {
       throw new Error("Per-lesson counts do not match the manifest: " + course.course_slug);
     }
@@ -142,7 +142,7 @@ async function main() {
   await writeFile(outputPath, output, { encoding: "utf8", mode: 0o600 });
   console.log("Prepared private D1 import: " + manifest.total_knowledge_checks + " checks across nine courses.");
   console.log("Upstream source commit: " + manifest.source_commit);
-  console.log("Content-addressed release ID: " + createHash("sha256").update(output).digest("hex"));
+  console.log("SQL artifact SHA-256: " + createHash("sha256").update(output).digest("hex"));
   console.log("Output: " + outputPath);
   console.log("No database was contacted or changed. Review the SQL and obtain separate approval before applying it.");
 }
