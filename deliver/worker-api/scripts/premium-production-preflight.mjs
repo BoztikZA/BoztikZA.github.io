@@ -27,37 +27,60 @@ export const REQUIRED_MIGRATIONS = Object.freeze([
   "0052_learning_premium_exam_draft_versions.sql",
   "0053_learning_premium_storage_provider.sql",
 ]);
-export const REQUIRED_TABLES = Object.freeze([
-  "learning_purchases",
-  "learning_entitlements",
-  "learning_premium_content",
-  "learning_premium_exam_attempts",
-  "learning_certificates",
-]);
 export const REQUIRED_COLUMNS = Object.freeze({
+  // Keep this contract aligned with database-readiness.ts. The deployment preflight
+  // runs before the new Worker is deployed, so it must cover every table used by
+  // Premium runtime paths, not just the five headline payment/content tables.
+  learning_lesson_visits: Object.freeze([
+    "learner_id", "course_slug", "lesson_id", "started_at",
+  ]),
   learning_purchases: Object.freeze([
-    "id", "reference", "learner_id", "course_slug", "amount_cents", "currency", "paypal_order_id",
-    "paypal_capture_id", "paypal_env", "status", "activation_status", "refunded_cents", "reversed_cents",
-    "reversed_at", "refunded_at", "updated_at",
+    "id", "reference", "learner_id", "course_slug", "amount_cents", "currency",
+    "paypal_order_id", "paypal_capture_id", "paypal_env", "status", "activation_status",
+    "note", "activation_error", "paypal_fee_cents", "refunded_cents", "reversed_cents",
+    "reversed_at", "created_at", "updated_at", "completed_at", "activated_at",
+    "refunded_at", "last_checked_at",
   ]),
   learning_entitlements: Object.freeze([
     "id", "learner_id", "course_slug", "source", "purchase_id", "status", "revoke_source",
     "email_hash", "granted_at", "revoked_at", "updated_at",
   ]),
+  learning_entitlement_events: Object.freeze([
+    "id", "at", "learner_id", "course_slug", "purchase_id", "actor", "action", "reason",
+  ]),
+  learning_premium_events: Object.freeze([
+    "event_id", "event_type", "order_id", "received_at", "processed_at", "attempts", "last_error",
+  ]),
   learning_premium_content: Object.freeze([
     "course_slug", "kind", "r2_key", "sha256", "size_bytes", "version", "published_at",
     "published_by", "storage_provider",
   ]),
+  learning_workbook_downloads: Object.freeze([
+    "id", "at", "learner_id", "course_slug", "bytes", "sha256",
+  ]),
   learning_premium_exam_attempts: Object.freeze([
-    "id", "learner_id", "course_slug", "exam_sha256", "pass_mark", "question_ids", "option_orders_json",
+    "id", "learner_id", "course_slug", "exam_sha256", "pass_mark", "question_ids",
     "started_at", "expires_at", "answers_json", "answers_saved_at", "draft_version",
-    "submitted_at", "score_percent", "passed",
+    "submitted_at", "score_percent", "passed", "option_orders_json",
+  ]),
+  learning_premium_lesson_visits: Object.freeze([
+    "learner_id", "course_slug", "course_sha256", "lesson_id", "started_at",
+  ]),
+  learning_premium_lesson_checks: Object.freeze([
+    "learner_id", "course_slug", "course_sha256", "lesson_id", "check_id", "completed_at",
+  ]),
+  learning_premium_lesson_completions: Object.freeze([
+    "learner_id", "course_slug", "course_sha256", "lesson_id", "completed_at",
+  ]),
+  learning_premium_exam_review_unlocks: Object.freeze([
+    "learner_id", "course_slug", "exam_sha256", "unlocked_at",
   ]),
   learning_certificates: Object.freeze([
     "id", "certificate_id", "learner_id", "course_slug", "attempt_id", "certificate_source",
     "course_sha256", "exam_sha256",
   ]),
 });
+export const REQUIRED_TABLES = Object.freeze(Object.keys(REQUIRED_COLUMNS));
 export const REQUIRED_INDEXES = Object.freeze([
   {
     name: "uq_learning_premium_one_open_attempt",
