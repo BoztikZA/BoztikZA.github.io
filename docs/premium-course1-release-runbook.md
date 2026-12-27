@@ -1,0 +1,208 @@
+# Premium Course 1 production release runbook
+
+**Product:** Advanced Cybersecurity and Ethical Hacking  
+**Price:** USD 5, one-time payment, lifetime access  
+**Release style:** staged, fail-closed, private-content-first  
+**Status at last review:** NOT READY FOR PUBLIC SALE
+
+This runbook is the release source of truth for Course 1. It is not permission to perform production operations. Production D1 migrations, Worker deployment, private R2 publication, payment configuration, feature activation and live charges each require a separate explicit release approval after their gates are evidenced.
+
+## 1. Current known position
+
+- PR #529 is merged and its recorded checks passed. That merge did not deploy the Cloudflare Worker or apply production D1 migrations.
+- The production Worker was observed running a version from 23 December 2026, before the Premium implementation merged.
+- The production D1 migration ledger was observed at `0040_spotlight_cleanup_retries.sql`; Premium migrations `0041`–`0053` were not applied at that inspection.
+- The public Premium preview exists, but the live public config did not advertise Premium readiness. The current “server could not confirm course readiness” message is therefore a real backend readiness failure, not just a cosmetic frontend issue.
+- The private Library contains two competing Course 1 archive snapshots, not one reconciled release bundle:
+  - `Boztik-Premium-Cybersecurity-Source-Package-Rev2.zip` contains the 52-question exam JSON, QA_REPORT(5), a 33-page workbook PDF and an older/different course JSON. Its README-FIRST says the editable workbook JSON was not found.
+  - `course1-revision-2.2-final-review-package.zip` contains the more carefully corrected course JSON, editable workbook JSON, a 33-page workbook PDF and Revision 2.2 QA, but no exam JSON.
+  - The archive README's missing-workbook-JSON statement is incomplete: a separate final-review archive does contain the workbook JSON. The two course JSON files and two PDF files have different hashes, so they must not be silently treated as interchangeable.
+- A provisional, technically coherent source set has now been identified for integration (not yet approved for publication):
+  - Course JSON: from `course1-revision-2.2-final-review-package.zip`, SHA-256 `d2c4acdfc5d0b2e6f9611943e9e9b825e99efb70b4c0dbe4e3b3170c0c66a9ad`.
+  - Exam JSON: from `Boztik-Premium-Cybersecurity-Source-Package-Rev2.zip`, SHA-256 `da0386fda97df99f71ba9b0539ed10e39b6be2b2fd0bdc4e473dec41dc016c8f`.
+  - Workbook JSON: from `course1-revision-2.2-final-review-package.zip`, SHA-256 `198a42f5d940dc1ba555113a05856bea2945ed1642e1c2bb116302a091167ed3`.
+  - Workbook PDF: from `course1-revision-2.2-final-review-package.zip`, SHA-256 `b9d56ce0d04331c15a56454c43db72d469387823ee58e41897ae5fc454650c27`.
+  - Assessment blueprint: `ASSESSMENT_BLUEPRINT(2).md`, Revision 2.1, SHA-256 `a4e48061d1baa1070e0c92899169c337e1f7b59af5608590e201b5d5b7235a87`.
+  - Exam QA report: `QA_REPORT(5).md`, Revision 2.1, SHA-256 `f4546ee3d5c99b664f5f75e3df624f5ae62c93150afced52c31d83365d5dde45`.
+- Local structural cross-checks on that candidate set found 4 modules, 10 lessons, 52 unique exam questions (13 per module), all 52 question IDs represented in the Revision 2.1 blueprint, and all mapped lesson IDs present in the selected course JSON. The workbook JSON has four chapters mapped to m01–m04. Both candidate PDFs have 33 pages and identical extracted text; the first rendered page is pixel-identical. These checks establish structural consistency only, not technical approval or full PDF accessibility.
+- The latest editorial/structural QA material explicitly leaves independent SME, legal, accessibility, psychometric/pilot and final publication approvals outstanding.
+- No production Worker deployment, D1 migration, R2 upload, Supabase change or live payment has been performed as part of this investigation.
+
+Re-check every live state immediately before release; the observations above are not a substitute for a fresh preflight.
+
+## 2. Non-negotiable release gates
+
+A gate is complete only when its evidence is recorded against the exact content/build version being released.
+
+### A. Content and instructional approval
+
+- [ ] Identify the single authoritative Course 1 course JSON, exam JSON, workbook JSON and final combined PDF. Preserve source originals and backups unchanged.
+- [ ] Reconcile the two Library archive snapshots described above. Record which archive supplied each approved file, why that revision was selected, and the exact SHA-256 of each file; do not assume the latest upload contains every latest source.
+- [ ] Record SHA-256 hashes, content revision, exam revision, workbook revision and PDF page count.
+- [ ] Run `scripts/premium-content-check.mts` against the authoritative private authoring directory. All course, exam and workbook schema checks must pass.
+- [ ] Confirm the course/exam/workbook are aligned: every outcome is taught, assessed and supported by workbook activity; all 52 question-to-lesson mappings resolve.
+- [ ] Independent qualified cybersecurity SME signs off lesson accuracy, safe lab boundaries, every answer key, distractor and rationale.
+- [ ] Qualified legal reviewer signs off jurisdiction-neutral authorisation language, legal caveats, privacy/evidence handling and disclaimers. Written authorisation may be recommended as a professional safeguard; do not present it as a universal statutory requirement.
+- [ ] Accessibility reviewer checks the learner experience and PDF reading order, links, contrast, text extraction, keyboard/screen-reader usability and print layout.
+- [ ] Course owner approves the final level label. Do not claim accreditation, professional certification or proven penetration-testing competence from an unpiloted knowledge exam.
+- [ ] If no independent reviewer or representative pilot is available, keep the course in a clearly labelled beta/early-access state and do not make professional qualification or validated-exam claims.
+
+### B. Learner application and assessment
+
+- [ ] Verify public preview and config behaviour when Premium is disabled, unavailable, and ready.
+- [ ] Verify an unauthenticated visitor cannot read lesson bodies, exam banks, answer keys, workbook files or learner-specific data.
+- [ ] Verify a paid learner can open the private course shell and retrieve only the content for their active entitlement.
+- [ ] Verify module-aware exam sampling, option randomisation, exact-set multi-select scoring, timer, retry limits, draft/resume, submission idempotency and duplicate/concurrent attempt protection.
+- [ ] Verify answers and explanations are not exposed before the permitted review state.
+- [ ] Verify completion/certificate issuance is idempotent and bound to the correct course/exam content digests.
+- [ ] Verify entitlement revocation and payment reversal block future access without damaging existing Free Learning records.
+
+### C. Payment and customer support
+
+- [ ] Confirm the USD 5 price is consistent across catalogue, checkout creation, server-side payment verification and receipt.
+- [ ] Complete PayPal sandbox purchase, webhook verification, duplicate webhook/idempotency, wrong amount/currency, cancellation, timeout and refund/reversal tests.
+- [ ] Confirm entitlement is created only from a verified server-side payment event or an audited administrator grant.
+- [ ] Confirm failed, pending or cancelled payments never grant access.
+- [ ] Confirm learner confirmation email, receipt/reference, support route and recovery process.
+- [ ] Do not use a real payment or enable live checkout until the user explicitly approves the live-payment step.
+
+### D. Private workbook and storage
+
+- [ ] Confirm the storage split explicitly. Course/exam JSON currently publish to R2; only workbook PDFs can be migrated to Supabase by the current Worker implementation.
+- [ ] If using Supabase for the workbook, resolve the current readiness blockers: configure the Worker-side Supabase URL/service-role secret, change the existing private `premium-workbooks` bucket limit from 50 MiB to the Worker-required 10 MiB, then verify the Worker reports the bucket as ready. Never expose the service-role secret to the browser or repository.
+- [ ] If the requirement remains that course JSON, exam JSON and workbook PDFs all live in Supabase, do not proceed with the current R2-only course/exam publisher; first implement and review the missing provider support in a separate PR.
+- [ ] Confirm the R2 bucket remains private: no public bucket, public custom domain, or direct browser credentials.
+- [ ] Current read-only Supabase inspection found the Boztik Deliver project is `ACTIVE_HEALTHY` and a `premium-workbooks` bucket exists, but it is private with PDF-only MIME restriction and a 50 MiB size limit. The Worker requires exactly 10 MiB for this bucket, so the current bucket configuration does not pass its readiness check.
+- [ ] The `premium-workbooks` bucket currently has no objects. The existing `deliveries` bucket has 145 objects; those are not Premium course assets.
+- [ ] The live Worker settings did not list `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, or `LEARNING_PREMIUM_ENABLED` bindings. Secret values were not read. The Premium workbook Supabase adapter and the Premium feature switch therefore still need deliberate configuration and verification.
+- [ ] Current R2 inventory returned 88 objects, all under the existing `deliveries/` and `spotlight/` prefixes; none under `learning-premium/`. No Premium course, exam or workbook objects are published there yet.
+- [ ] Verify the exact expected object keys, file sizes, SHA-256 hashes, MIME types and version metadata before upload.
+- [ ] Verify publication metadata points to the exact approved course/exam/workbook digests.
+- [ ] Verify only a learner with an active entitlement can request a workbook.
+- [ ] Verify the generated PDF carries the verified learner display name and unique learner code, and that neither value is used as an access token.
+- [ ] Verify short-lived authenticated download behaviour, revocation, retry/recovery, and that one learner cannot retrieve another learner's PDF.
+- [ ] Confirm the master PDF is the approved final edition and not an earlier revision or alignment addendum.
+
+### E. Production infrastructure and recovery
+
+- [ ] Confirm the target Worker is `boztik-deliver-api`, the target D1 is `boztik-deliver`, and the existing private R2 bucket is `boztik-deliveries`.
+- [ ] Confirm current production Worker variables and secrets are preserved. Never print, copy into Git, or send secret values in chat.
+- [ ] Confirm the Worker config has `keep_vars = true`; review any proposed config diff before deployment.
+- [ ] Export a fresh D1 SQL backup outside the Git repository. It must be less than 24 hours old and its SHA-256 must be recorded.
+- [ ] Run the offline backup rehearsal against the exact backup. It must confirm baseline `0040_spotlight_cleanup_retries.sql`, SQLite integrity, foreign-key integrity, preservation of all existing baseline rows/views/triggers, and successful replay of Premium migrations `0041`–`0053`.
+- [ ] Run the offline Premium migration preflight and inspect its full migration manifest.
+- [ ] Review the remote migration list with the guarded migration command. The review invocation must not apply anything.
+- [ ] Stop if the live migration ledger differs from the reviewed baseline or if any unexpected migration is pending/applied. Never fake, delete or manually edit the migration ledger to force a release.
+- [ ] Record a tested rollback/recovery plan for Worker version and database backup. D1 schema migrations are not assumed reversible merely because a Worker version can be rolled back.
+
+## 3. Required offline checks
+
+From `deliver/worker-api`, on the reviewed `main` commit:
+
+```powershell
+npm ci
+npm run typecheck
+npm test
+npm run test:e2e
+npm run learning:check
+npm run db:premium:preflight
+npm run test:premium-migration-guard
+npm run test:premium-d1-backup-rehearsal
+npm run test:learning-premium
+npm run test:learning-premium-access
+npm run test:learning-premium-preview
+npm run test:learning-premium-exam
+npm run test:learning-premium-exam-ui
+npm run test:premium-workbook
+npm run test:premium-storage-readiness
+npm run test:premium-database-readiness
+npx wrangler deploy --dry-run
+```
+
+Run the repository's actual scripts only after confirming their names against the current `package.json`. A passing local suite or dry-run is not proof of production readiness.
+
+The private content validator is separate and needs the secured authoring directory containing the exact files named by the validator:
+
+```powershell
+npx tsx scripts/premium-content-check.mts <private-authoring-directory> advanced-cybersecurity-ethical-hacking
+```
+
+Do not put private course content, learner data, backups, credentials or generated personalised PDFs into the Git repository.
+
+## 4. Guarded production D1 migration procedure
+
+This is a high-impact production operation. It must be performed by an authorised operator only after explicit approval for the migration step.
+
+The repository guard is intentionally fail-closed:
+
+1. Store a fresh SQL export outside the repository.
+2. Run `node scripts/premium-d1-backup-rehearsal.mjs <backup.sql>` and retain the complete result securely.
+3. Run `node scripts/premium-d1-migration-preflight.mjs --verify-backup <backup.sql>`.
+4. Obtain and review the local migration digest with `npm run db:migrate:remote:digest`.
+5. Set the guard's required local environment variables: `CLOUDFLARE_ACCOUNT_ID`, `BOZTIK_CONFIRM_CLOUDFLARE_ACCOUNT_ID`, `BOZTIK_CONFIRM_D1_DATABASE_ID`, `BOZTIK_PLAN_REVIEWED_DIGEST`, `BOZTIK_VERIFIED_BACKUP_PATH` and `BOZTIK_CONFIRM_BACKUP_SHA256`. Keep these in the operator's local session only; never commit or share them.
+6. Run `npm run db:migrate:remote` with no extra arguments. This is the review-only invocation. Inspect the complete remote list and record the exact pending-list SHA-256 it prints.
+7. Only after a separate explicit production migration approval, run a second invocation with all three exact confirmation arguments printed/required by the guard: `--confirm-database-id`, `--confirm-migration-digest` and `--confirm-pending-list-digest`. The values must match the same reviewed target, local migration files and current remote pending list.
+8. Confirm the command reports success, then re-list migrations and run read-only schema checks. If the guard refuses, stop; do not bypass it.
+
+The guard independently checks the Wrangler-authenticated account, live D1 database identity, current migration list, reviewed migration digest, backup age/hash and CI/automation environment. Never disable or weaken these checks.
+
+## 5. Worker deployment and staged activation
+
+Worker deployment is separate from Pages deployment and from D1 migration. The Worker CI workflow's Wrangler dry-run does not deploy production.
+
+After content, payment, storage and migration gates are complete and separately approved:
+
+1. Confirm the exact `main` commit to deploy and review `git status`, the diff and `wrangler.toml`.
+2. Confirm `keep_vars = true` and all required existing secret bindings are present by name only. Do not rotate credentials as part of this release.
+3. Deploy the reviewed Worker from `deliver/worker-api` using the repository's `npm run deploy` script.
+4. Record the resulting Cloudflare deployment/version and confirm 100% traffic is on the intended version.
+5. Verify health, public Learning config, Premium catalogue, admin publishing, private content retrieval, payment webhook and all existing Free Learning/Spotlight/Deliver routes.
+6. Publish the approved private course/exam/workbook assets using the implementation's supported authenticated publication path. Do not use ad hoc public R2 URLs or direct browser uploads.
+7. Verify published content digests and storage metadata match the signed-off source manifest.
+8. Keep the public Premium availability flag disabled until every end-to-end test passes. Then request explicit approval to enable the first course for live purchase.
+9. After activation, perform a controlled production smoke test without making an unauthorised real charge. Verify checkout creation and the live public catalogue; use sandbox for payment completion unless a live transaction is separately approved.
+10. Monitor Worker errors, webhook reconciliation, enrolments, entitlement events, workbook delivery and support reports. Have a documented disable/rollback path.
+
+Do not deploy a feature branch directly to production. The intended release source is reviewed `main`.
+
+## 6. Final launch acceptance
+
+Course 1 may be marked **LIVE** only when all of the following are true:
+
+- Content owner, independent cybersecurity reviewer and legal reviewer have signed off the exact content revision.
+- The final exam and workbook match the same course revision.
+- The learner journey passes from public preview → registration/verification → USD 5 checkout → verified webhook → entitlement → private course → assessment → certificate → personalised workbook.
+- Access-control, duplicate payment, refund/reversal and cross-learner isolation tests pass.
+- The production Worker version and D1 schema are confirmed to match the release.
+- Private storage and workbook delivery are verified.
+- Customer support, privacy notice, refund policy and non-accredited status are clear.
+- The user has explicitly approved live course activation and live payment processing.
+
+Until then, show the course as **Preview / Coming soon** or a clearly labelled non-production beta. Never silently convert a backend readiness failure into an apparently purchasable course.
+
+## 7. Release evidence log
+
+Record these values in the release issue/PR or an access-controlled operations record. Do not put secrets or learner personal data here.
+
+| Evidence | Recorded value |
+|---|---|
+| Release date / operator | Pending |
+| Git `main` commit | Pending |
+| Course content revision + SHA-256 | Pending |
+| Exam revision + SHA-256 | Pending |
+| Workbook JSON revision + SHA-256 | Pending |
+| Final PDF revision + SHA-256 | Pending |
+| SME approval reference | Pending |
+| Legal approval reference | Pending |
+| Accessibility review reference | Pending |
+| D1 backup timestamp + SHA-256 | Pending |
+| Backup rehearsal result | Pending |
+| Premium migration manifest digest | Pending |
+| Reviewed remote pending-list digest | Pending |
+| D1 migration result | Not performed |
+| Worker deployment/version | Not performed |
+| R2 publication manifest | Not performed |
+| PayPal sandbox result | Pending |
+| Live payment approval | Not granted |
+| Course activation approval | Not granted |
+| Final launch decision | NOT READY |
