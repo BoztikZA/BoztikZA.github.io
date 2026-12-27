@@ -998,4 +998,35 @@ await test("concurrent claims for one passed attempt issue exactly one stable Pr
   assert.equal(stored[0].learner_id, learner.id);
 });
 
+await test("malformed persisted exam drafts are safely treated as unanswered on resume and expiry", async () => {
+  const l = await signup("Damaged saved draft");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  assert.equal(started.status, 201, JSON.stringify(started.data));
+  const attemptId = started.data.attemptId as string;
+  const firstQuestionId = started.data.questions[0].id as string;
+
+  // Simulate a damaged row that bypassed the validated save endpoint.
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET answers_json = ? WHERE id = ?")
+    .run(JSON.stringify({ [firstQuestionId]: 7, injected_question: [0] }), attemptId);
+
+  const resumed = await getAttempt(l.token, attemptId);
+  assert.equal(resumed.status, 200, JSON.stringify(resumed.data));
+  assert.deepEqual(resumed.data.savedAnswers, {},
+    "invalid option types and question IDs outside the attempt are discarded on resume");
+
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?")
+    .run(now - 60, attemptId);
+  const expired = await getAttempt(l.token, attemptId);
+  assert.equal(expired.status, 200, JSON.stringify(expired.data));
+  assert.equal(expired.data.status, "submitted");
+  assert.equal(expired.data.scorePercent, 0,
+    "a damaged saved draft is marked as unanswered rather than crashing result retrieval");
+  const stored = env.DB.raw.prepare("SELECT answers_json, submitted_at FROM learning_premium_exam_attempts WHERE id = ?")
+    .get(attemptId) as any;
+  assert.deepEqual(JSON.parse(stored.answers_json), {},
+    "the final marked record contains only the safely validated draft");
+  assert.ok(stored.submitted_at);
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);
