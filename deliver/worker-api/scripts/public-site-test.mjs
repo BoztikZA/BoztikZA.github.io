@@ -750,10 +750,9 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   assert.match(premium, /keyword map, content calendar/);
   assert.match(premium, /human-review checkpoints/);
   assert.ok((premium.match(/\$5 USD/g) || []).length >= 4, "the showcase should state the course price and lifetime access policy");
-  assert.match(premium, /\$12 USD/);
-  assert.match(premium, /Save \$3 USD/);
-  assert.match(premium, /these three courses only/);
-  assert.match(premium, /No bundle checkout is available yet/);
+  assert.doesNotMatch(premium, /\$12 USD|Save \$3 USD|launch bundle/i, "no unapproved three-course bundle should be advertised");
+  assert.match(premium, /Launch pending · \$5 USD/);
+  assert.match(premium, /View course preview/);
   assert.match(premium, /Enrolment opens only after the lessons/);
   assert.match(premium, /href="\/learning\/premium\/course\/\?slug=advanced-cybersecurity-ethical-hacking"/);
   const free = homepage.slice(freeStart, homepage.indexOf('<section class="home-services hm-section"', freeStart));
@@ -764,6 +763,7 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   const css = read("homepage-learning.css");
   assert.match(css, /home-premium__grid/);
   assert.match(css, /@media\(max-width:640px\)/);
+  assert.match(css, /FIRST RELEASE/);
 });
 
 console.log(`\n${passed} passed, 0 failed`);
