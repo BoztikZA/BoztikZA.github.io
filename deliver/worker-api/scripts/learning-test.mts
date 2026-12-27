@@ -125,25 +125,31 @@ async function passCourse(slug = AI, learner?: { token: string }) {
 }
 
 await test("D1-backed exam attempts are pinned to a private immutable bank version", async () => {
-  env.LEARNING_EXAM_BANKS_D1 = "1";
-  const learner = await enrol(AI);
-  const version = seedExamBank(AI);
-  await completeAll(learner.token, AI);
-  const start = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: learner.token });
-  assert.equal(start.status, 200, JSON.stringify(start.data));
-  const attemptId = start.data.attempt.attemptId as string;
-  assert.equal(dbAttempt(attemptId).bank_version, version);
-  const serialized = JSON.stringify(start.data);
-  assert.equal(serialized.includes('"correct"'), false);
-  assert.equal(serialized.includes('"explain"'), false);
-  ageAttemptForTest(attemptId);
-  const total = getCourse(AI).questionsPerAttempt ?? getCourse(AI).questionCount;
-  const submitted = await call("POST", `/api/learning/attempts/${attemptId}/submit`, {
-    token: learner.token,
-    body: { answers: answersWith(attemptId, AI, total) },
-  });
-  assert.equal(submitted.status, 200, JSON.stringify(submitted.data));
-  assert.equal(submitted.data.result.passed, true);
+  const previousFlag = env.LEARNING_EXAM_BANKS_D1;
+  try {
+    env.LEARNING_EXAM_BANKS_D1 = "1";
+    const learner = await enrol(AI);
+    const version = seedExamBank(AI);
+    await completeAll(learner.token, AI);
+    const start = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: learner.token });
+    assert.equal(start.status, 200, JSON.stringify(start.data));
+    const attemptId = start.data.attempt.attemptId as string;
+    assert.equal(dbAttempt(attemptId).bank_version, version);
+    const serialized = JSON.stringify(start.data);
+    assert.equal(serialized.includes('"correct"'), false);
+    assert.equal(serialized.includes('"explain"'), false);
+    ageAttemptForTest(attemptId);
+    const total = getCourse(AI).questionsPerAttempt ?? getCourse(AI).questionCount;
+    const submitted = await call("POST", `/api/learning/attempts/${attemptId}/submit`, {
+      token: learner.token,
+      body: { answers: answersWith(attemptId, AI, total) },
+    });
+    assert.equal(submitted.status, 200, JSON.stringify(submitted.data));
+    assert.equal(submitted.data.result.passed, true);
+  } finally {
+    if (previousFlag === undefined) delete env.LEARNING_EXAM_BANKS_D1;
+    else env.LEARNING_EXAM_BANKS_D1 = previousFlag;
+  }
 });
 await test("lesson completion requires a server-recorded visit and minimum engagement", async () => {
   const l = await enrol(AI);
