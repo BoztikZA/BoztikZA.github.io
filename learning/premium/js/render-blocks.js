@@ -3,7 +3,7 @@
 import { h, inline } from "../../js/core.js";
 
 export function renderBlocks(blocks, { storageKey = "bzl.premium", onCheck = null } = {}) {
-  return (blocks || []).map((b) => renderBlock(b, storageKey, onCheck)).filter(Boolean);
+  return (blocks || []).map((b, index) => renderBlock(b, `${storageKey}.b${index}`, onCheck)).filter(Boolean);
 }
 
 function renderBlock(b, storageKey, onCheck) {
@@ -30,10 +30,26 @@ function renderBlock(b, storageKey, onCheck) {
   }
 }
 
+function exerciseFingerprint(b) {
+  // This is a namespacing fingerprint, not a security digest. It prevents exercises
+  // with the same title from sharing local checklist state and resets stale state
+  // when the exercise instructions change in a later course revision.
+  const source = JSON.stringify([b.title, b.intro, b.tasks, b.reflection]);
+  let hash = 2166136261;
+  for (let i = 0; i < source.length; i++) {
+    hash ^= source.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
 function exercise(b, storageKey) {
-  const key = `${storageKey}.ex.${b.title}`;
+  const key = `${storageKey}.ex.${exerciseFingerprint(b)}`;
   let saved = [];
-  try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch { /* private mode: boxes simply do not persist */ }
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+    if (Array.isArray(parsed)) saved = [...new Set(parsed.filter((i) => Number.isInteger(i) && i >= 0 && i < b.tasks.length))];
+  } catch { /* private mode or malformed storage: boxes simply do not persist */ }
   const items = b.tasks.map((t, i) => {
     const input = h("input", { type: "checkbox", "data-i": String(i) });
     if (saved.includes(i)) input.checked = true;

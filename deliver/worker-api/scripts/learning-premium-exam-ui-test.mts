@@ -44,7 +44,7 @@ const EXAM = { passMark: 70, questionsPerAttempt: 6, questions: QUESTIONS };
 // These tests focus on the exam UI, so each learner is seeded as having completed this lesson.
 const COURSE_FIXTURE = {
   title: "Premium exam UI fixture",
-  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [{ type: "p", text: "Fixture lesson introduction." }, { type: "exercise", title: "Apply the lesson", intro: "Complete this short practice task.", tasks: ["Review the example and identify the key point."], reflection: "What would you improve?" }, { type: "check", id: "fixture-check", kind: "single", prompt: "Which option demonstrates a properly labelled answer group?", options: ["A labelled group", "An unlabelled list"], correct: [0], explain: "A labelled group gives assistive technology a meaningful name for the answer choices.", passed: false }] }] }],
+  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [{ type: "p", text: "Fixture lesson introduction." }, { type: "exercise", title: "Apply the lesson", intro: "Complete this short practice task.", tasks: ["Review the example and identify the key point."], reflection: "What would you improve?" }, { type: "exercise", title: "Apply the lesson", intro: "Complete a separate practice task.", tasks: ["Identify the risk.", "Record a mitigation."], reflection: "What would you improve next?" }, { type: "check", id: "fixture-check", kind: "single", prompt: "Which option demonstrates a properly labelled answer group?", options: ["A labelled group", "An unlabelled list"], correct: [0], explain: "A labelled group gives assistive technology a meaningful name for the answer choices.", passed: false }] }] }],
 };
 const answerFor = (prompt: string) => QUESTIONS.find((q) => q.prompt === prompt)!;
 
@@ -448,6 +448,16 @@ await test("a learner completes the course journey from first lesson to an unloc
   // Open the lesson and pass its server-graded knowledge check.
   await page.goto(lessonUrl);
   await page.waitForSelector("fieldset legend");
+  const exercises = page.locator(".lh-exercise");
+  assert.equal(await exercises.count(), 2, "the fixture includes two exercises with the same title");
+  await exercises.nth(0).locator("input[type='checkbox']").check();
+  await page.reload();
+  await page.waitForSelector(".lh-exercise");
+  const reloadedExercises = page.locator(".lh-exercise");
+  assert.equal(await reloadedExercises.nth(0).locator("input[type='checkbox']").isChecked(), true,
+    "the first exercise checklist should persist after reload");
+  assert.equal(await reloadedExercises.nth(1).locator("input[type='checkbox']").first().isChecked(), false,
+    "a same-title exercise must not inherit another exercise's saved checklist");
   await page.locator(".lh-check-q input[value='0']").check();
   await page.getByRole("button", { name: "Check answer" }).click();
   await page.waitForFunction(() => document.querySelector(".lh-check-q [role='status']")?.textContent?.includes("Correct.") === true);
