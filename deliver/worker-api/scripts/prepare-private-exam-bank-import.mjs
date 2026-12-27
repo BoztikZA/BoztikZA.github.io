@@ -12,15 +12,15 @@ const execFileAsync = promisify(execFile);
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_REPO_ROOT = resolve(HERE, "../../..");
 const COURSES = {
-  "advanced-workplace-productivity": 64,
-  "career-launch-professional-readiness": 60,
-  "cybersecurity-digital-safety": 60,
-  "data-analysis-spreadsheets": 60,
-  "digital-marketing-social-media": 64,
-  "graphic-design-fundamentals": 60,
-  "practical-ai-productivity": 60,
-  "project-management-coordination": 64,
-  "small-business-entrepreneurship": 60
+  "advanced-workplace-productivity": { questions: 64, modules: 8 },
+  "career-launch-professional-readiness": { questions: 60, modules: 10 },
+  "cybersecurity-digital-safety": { questions: 60, modules: 10 },
+  "data-analysis-spreadsheets": { questions: 60, modules: 10 },
+  "digital-marketing-social-media": { questions: 64, modules: 8 },
+  "graphic-design-fundamentals": { questions: 60, modules: 10 },
+  "practical-ai-productivity": { questions: 60, modules: 10 },
+  "project-management-coordination": { questions: 64, modules: 8 },
+  "small-business-entrepreneurship": { questions: 60, modules: 10 }
 };
 const sql = (value) => "'" + String(value).replace(/'/g, "''") + "'";
 const isInside = (parent, candidate) => {
@@ -55,16 +55,19 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
   for (const bank of banks) {
     if (!bank || !Object.hasOwn(COURSES, bank.courseSlug) || seen.has(bank.courseSlug)) throw new Error("Missing, duplicate or unexpected course bank.");
     seen.add(bank.courseSlug);
-    const expectedCount = COURSES[bank.courseSlug];
+    const courseRules = COURSES[bank.courseSlug];
+    const expectedCount = courseRules.questions;
     if (bank.schemaVersion !== 1 || bank.questionCount !== expectedCount || !Array.isArray(bank.questions) || bank.questions.length !== expectedCount) {
       throw new Error("Schema or question count mismatch: " + bank.courseSlug);
     }
     const ids = new Set();
+    const moduleCounts = new Map();
     for (const [index, q] of bank.questions.entries()) {
       const where = bank.courseSlug + " question " + (index + 1);
       if (!q || typeof q.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(q.id) || ids.has(q.id)) throw new Error("Missing or duplicate question ID: " + where);
       ids.add(q.id);
-      if (typeof q.module !== "string" || !/^m(?:0[1-9]|10)$/.test(q.module)) throw new Error("Invalid module: " + where);
+      if (typeof q.module !== "string" || !/^m(?:0[1-9]|10)$/.test(q.module) || Number(q.module.slice(1)) > courseRules.modules) throw new Error("Invalid module: " + where);
+      moduleCounts.set(q.module, (moduleCounts.get(q.module) || 0) + 1);
       if (!["single", "scenario", "multi", "truefalse"].includes(q.kind)) throw new Error("Invalid question kind: " + where);
       if (typeof q.prompt !== "string" || q.prompt.trim().length < 12) throw new Error("Invalid prompt: " + where);
       if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 20 || q.options.some((x) => typeof x !== "string" || !x.trim())) throw new Error("Invalid options: " + where);
@@ -72,6 +75,12 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
       if (q.kind !== "multi" && q.correct.length !== 1) throw new Error("Single-answer kind must have exactly one answer: " + where);
       if (q.kind === "multi" && q.correct.length < 2) throw new Error("Multi kind must have at least two answers: " + where);
       if (typeof q.explain !== "string" || q.explain.trim().length < 20) throw new Error("Explanation is missing or too short: " + where);
+    }
+
+    const expectedPerModule = expectedCount / courseRules.modules;
+    for (let moduleNumber = 1; moduleNumber <= courseRules.modules; moduleNumber++) {
+      const moduleId = "m" + String(moduleNumber).padStart(2, "0");
+      if (moduleCounts.get(moduleId) !== expectedPerModule) throw new Error("Module question distribution mismatch: " + bank.courseSlug + " / " + moduleId);
     }
 
     // The digest is the immutable bank version. Re-importing identical content is idempotent.
@@ -125,13 +134,13 @@ async function main() {
   if (isInside(publicRoot, output) || isInside(publicRoot, outputDir)) throw new Error("Import artifact must be written outside the public repository.");
   if (isInside(root, output) || isInside(root, outputDir)) throw new Error("Import artifact must be written outside the private source checkout.");
   const banks = [];
-  for (const [slug, count] of Object.entries(COURSES)) {
+  for (const [slug, rules] of Object.entries(COURSES)) {
     const file = resolve(root, "free-courses", slug, "exam-bank.json");
     if (!isInside(root, file)) throw new Error("Private source path escapes checkout.");
     const realFile = await realpath(file);
     if (!isInside(root, realFile)) throw new Error("Exam bank symlink escapes private checkout: " + slug);
     const bank = JSON.parse(await readFile(realFile, "utf8"));
-    if (bank.courseSlug !== slug || bank.questionCount !== count) throw new Error("Course metadata mismatch: " + slug);
+    if (bank.courseSlug !== slug || bank.questionCount !== rules.questions) throw new Error("Course metadata mismatch: " + slug);
     banks.push(bank);
   }
   const result = buildExamBankImportSql(banks, Math.floor(Date.now() / 1000));
