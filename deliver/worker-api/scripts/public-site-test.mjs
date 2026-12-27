@@ -723,7 +723,7 @@ test("Learning Hub presents Premium and Free courses as separate, accurately lab
     "the public Learning page generator must not advertise an unapproved bundle");
   assert.doesNotMatch(premium, /LIMITED THREE-COURSE BUNDLE|\$12 USD|Save \$3 USD|launch bundle/i,
     "the public Premium catalogue must not advertise an unapproved bundle");
-  assert.match(premium, /Each course is planned at \\$5 USD as a one-time payment/);
+  assert.match(premium, /Each course is planned at \$5 USD as a one-time payment/);
   assert.match(premium, /Planned · coming soon/);
 });
 
