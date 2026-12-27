@@ -22,7 +22,6 @@ check("rejects missing Supabase service-role Worker secret", !evaluateProduction
 check("rejects a missing Cloudflare account ID", !evaluateProductionPreflight({ ...valid, accountId: "" }).ok);
 check("rejects an unauthenticated Wrangler identity", !evaluateProductionPreflight({ ...valid, whoami: { loggedIn: false, accounts: [] } }).ok);
 
-import { main } from "./premium-production-preflight.mjs";
 
 const accountId = "0123456789abcdef0123456789abcdef";
 const commandLog = [];
