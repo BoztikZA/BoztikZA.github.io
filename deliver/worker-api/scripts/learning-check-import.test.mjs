@@ -30,13 +30,13 @@ function fixture() {
 test("generates versioned private key inserts and a guarded final activation statement", () => {
   const { manifest, entries } = fixture();
   const output = buildImportSql(manifest, entries, 1234);
-  assert.equal((output.match(/INSERT OR REPLACE INTO learning_knowledge_check_keys/g) || []).length, 9);
+  assert.equal((output.match(/INSERT OR IGNORE INTO learning_knowledge_check_keys/g) || []).length, 9);
   assert.ok(output.includes("correct_indexes_json"));
   assert.ok(output.includes("The second option is the correct choice."));
   assert.ok(output.includes("COUNT(DISTINCT course_slug)"));
   assert.ok(output.includes("ON CONFLICT(id) DO UPDATE"));
   assert.match(output, /-- Release [a-f0-9]{64};/);
-  assert.ok(output.indexOf("INSERT INTO learning_knowledge_check_release") > output.indexOf("INSERT OR REPLACE INTO learning_knowledge_check_keys"));
+  assert.ok(output.indexOf("INSERT INTO learning_knowledge_check_release") > output.indexOf("INSERT OR IGNORE INTO learning_knowledge_check_keys"));
   assert.ok(output.includes("1234"));
 });
 
@@ -64,13 +64,27 @@ test("rejects a partial release before generating any SQL", () => {
   assert.throws(() => buildImportSql(manifest, entries), /Every manifest course must have a matching source file/);
 });
 
+test("answer-key releases cannot be edited or deleted in place", () => {
+  const { manifest, entries } = fixture();
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(readFileSync(new URL("../migrations/0042_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
+    db.exec(buildImportSql(manifest, entries, 1234));
+    const release = db.prepare("SELECT active_release_id FROM learning_knowledge_check_release WHERE id = 1").get().active_release_id;
+    assert.throws(() => db.prepare("UPDATE learning_knowledge_check_keys SET explanation = 'changed' WHERE release_id = ?").run(release), /immutable/);
+    assert.throws(() => db.prepare("DELETE FROM learning_knowledge_check_keys WHERE release_id = ?").run(release), /immutable/);
+  } finally {
+    db.close();
+  }
+});
+
 test("a partial key insert never activates the release pointer", () => {
   const { manifest, entries } = fixture();
   const db = new DatabaseSync(":memory:");
   try {
     db.exec(readFileSync(new URL("../migrations/0042_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
     const sql = buildImportSql(manifest, entries, 1234);
-    const statements = sql.split("\n").filter((line) => line.startsWith("INSERT OR REPLACE INTO learning_knowledge_check_keys") || line.startsWith("INSERT INTO learning_knowledge_check_release"));
+    const statements = sql.split("\n").filter((line) => line.startsWith("INSERT OR IGNORE INTO learning_knowledge_check_keys") || line.startsWith("INSERT INTO learning_knowledge_check_release"));
     db.exec(statements.filter((line) => !line.startsWith("INSERT OR REPLACE INTO") || !line.includes("'course-9'")).join("\n"));
     const active = db.prepare("SELECT active_release_id FROM learning_knowledge_check_release WHERE id = 1").get();
     assert.equal(active, undefined);
