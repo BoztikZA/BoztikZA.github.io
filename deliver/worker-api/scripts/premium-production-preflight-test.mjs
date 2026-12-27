@@ -26,16 +26,17 @@ check("rejects an unauthenticated Wrangler identity", !evaluateProductionPreflig
 const accountId = "0123456789abcdef0123456789abcdef";
 const commandLog = [];
 const fakeSpawn = (_command, args) => {
-  commandLog.push(args);
-  if (args[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: accountId }] }) };
-  if (args[0] === "d1" && args[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: EXPECTED_DATABASE.id }) };
-  if (args[0] === "d1" && args[1] === "execute" && args.includes("SELECT name FROM d1_migrations ORDER BY id ASC")) {
+  const cliArgs = args.slice(1); // runWrangler invokes: npx wrangler <args>
+  commandLog.push(cliArgs);
+  if (cliArgs[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: accountId }] }) };
+  if (cliArgs[0] === "d1" && cliArgs[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: EXPECTED_DATABASE.id }) };
+  if (cliArgs[0] === "d1" && cliArgs[1] === "execute" && cliArgs.includes("SELECT name FROM d1_migrations ORDER BY id ASC")) {
     return { status: 0, stdout: JSON.stringify([{ results: REQUIRED_MIGRATIONS.map((name) => ({ name })) }]) };
   }
-  if (args[0] === "d1" && args[1] === "execute" && args.includes("SELECT name FROM sqlite_master WHERE type = 'table'")) {
+  if (cliArgs[0] === "d1" && cliArgs[1] === "execute" && cliArgs.includes("SELECT name FROM sqlite_master WHERE type = 'table'")) {
     return { status: 0, stdout: JSON.stringify([{ results: REQUIRED_TABLES.map((name) => ({ name })) }]) };
   }
-  if (args[0] === "secret" && args[1] === "list") return { status: 0, stdout: JSON.stringify(REQUIRED_SECRETS.map((name) => ({ name }))) };
+  if (cliArgs[0] === "secret" && cliArgs[1] === "list") return { status: 0, stdout: JSON.stringify(REQUIRED_SECRETS.map((name) => ({ name }))) };
   return { status: 1, stdout: "" };
 };
 const out = [];
