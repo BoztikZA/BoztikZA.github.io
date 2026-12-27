@@ -81,6 +81,13 @@ npx wrangler d1 execute boztik-deliver --remote --file /secure/location/learning
 
 Do not run this command without separate production approval.
 
+
+## Separate public-source exposure: free exam banks
+
+This PR covers the 410 formative knowledge checks only. A separate audit found that the public Worker repository also contains **552 free-course exam questions** with `correct` and `explain` fields in nine files under `src/learning/exams/`. The exam API currently sends an allowlisted question payload and existing tests verify that browser responses do not contain answer keys, but the repository itself is public, so those source files can be read directly on GitHub.
+
+Do not describe all Boztik assessment answer material as private until the exam-bank source is also moved to the private assessment repository and the exam engine is changed to load/grade against private storage. That is a separate migration because the exam attempt selection, shuffle, marking, resume and result paths currently consume the static banks.
+
 ## Rollout order
 
 1. Merge and verify the private lesson-mapping source PR.
