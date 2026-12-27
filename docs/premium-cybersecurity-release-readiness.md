@@ -79,7 +79,7 @@ Before enabling checkout or releasing learner content:
 - `npm run test:learning-content`: 396 checks passed across all nine Free Learning courses.
 - `npm run test:learning-resources`: 5 articles and related metadata/canonical/schema/link/sitemap checks passed.
 - `npm run test:learning`: 46 passed, 0 failed.
-- Recovered authoring validation: course and exam passed; validator correctly reported the missing workbook JSON.
+- Recovered authoring validation: the initial course/exam-only validation reported the workbook JSON missing because that file was not in the first source snapshot. This finding is superseded by the later recovery of the workbook JSON from the Revision 2.2 final-review package (SHA-256 `198a42f5d940dc1ba555113a05856bea2945ed1642e1cbb116302a091167ed3`). The selected course, exam and workbook JSON files passed their respective structural validators; this is not independent instructional approval.
 - PDF parsing: both files parsed with `pdf-lib` and `pypdf`; all pages yielded text. No visual rendering check was performed.
 
 No real PayPal transaction, production database query or migration, private-storage inventory, feature-flag change, checkout activation, content import, upload, Worker/Pages deployment, merge, or preview deployment was performed.
