@@ -35,6 +35,29 @@ The preflight is offline-only. It:
 
 Review and retain the JSON output with the change/release record. A checksum change after review means the migration content changed and requires a fresh review.
 
+### Migration dependency and rerun notes
+
+Production must be at the verified `0040_spotlight_cleanup_retries.sql` baseline before this batch. The Premium sequence depends on Free Learning schema from `0023_learning_hub.sql`: `0041` adds a learner-linked lesson visit table, and `0050` extends the existing certificate table. `0042`–`0049` add purchase, entitlement, private-content, exam, and progress schema in order; `0051` extends reversal state and rebuilds entitlements; `0052` adds exam draft revisions; `0053` adds an explicit content storage provider defaulting to `r2`.
+
+`0041`–`0046` and `0049` use `IF NOT EXISTS` for their created objects and are tested for harmless re-execution. Do not manually replay any migration. `0047` rebuilds progress tables, while `0048`, `0050`–`0053` alter existing tables; these are one-time operations tracked by `d1_migrations`. Let Wrangler's migration ledger decide what remains pending and stop if the ledger does not match the approved baseline.
+
+`0046` only creates the one-open-attempt unique index. It intentionally does not expire or submit learner attempts. Duplicate open attempts make index creation fail; stop and reconcile those attempts explicitly without discarding their saved question order or answers. The Premium purchase, entitlement, event, exam, and progress records intentionally do not all use learner foreign keys: payment/history records must survive learner deletion, which is handled by the existing application deletion policy. `0041`'s engagement row does have an `ON DELETE CASCADE` learner foreign key.
+
+### Expected schema after 0041–0053
+
+The Premium schema must include these new tables:
+
+- `learning_lesson_visits` (server-owned Free Learning engagement timestamps);
+- `learning_purchases`, `learning_entitlements`, `learning_entitlement_events`, and `learning_premium_events`;
+- `learning_premium_content` and `learning_workbook_downloads`;
+- `learning_premium_exam_attempts`;
+- `learning_premium_lesson_visits`, `learning_premium_lesson_checks`, and `learning_premium_lesson_completions`;
+- `learning_premium_exam_review_unlocks`.
+
+The sequence also adds `reversed_cents` and `reversed_at` to `learning_purchases`; `course_sha256` to each Premium progress table; `option_orders_json` and `draft_version` to `learning_premium_exam_attempts`; `certificate_source`, `course_sha256`, and `exam_sha256` to `learning_certificates`; and `storage_provider` to `learning_premium_content`. Existing certificates default to `free`, existing content defaults to `r2`, and legacy Premium progress rows are retained with an empty content digest.
+
+Critical constraints include unique purchase references and uniqueness for any populated PayPal order/capture IDs, one entitlement per learner/course, one open exam attempt per learner/course, and the schema checks on payment state, entitlement/revocation state, certificate source, and storage provider. The offline preflight checks the required table/column contract; the authenticated read-only readiness endpoint checks the live runtime contract. Neither check implies that private course content has been imported.
+
 ## Phase 2 — inspect the live database (read-only)
 
 Confirm the configured database name and UUID match the target above. Then run:
@@ -89,7 +112,7 @@ Before any production approval, review the SQL and record pre-migration aggregat
 | 0043 | Creates Premium publication metadata and workbook download history; does not move R2 objects. |
 | 0044 | Creates Premium exam-attempt history. |
 | 0045 | Creates durable Premium lesson progress tables. |
-| 0046 | Closes older duplicate open exam attempts, keeping the newest per learner/course, then adds a unique partial index. Review the number of duplicate open attempts first. |
+| 0046 | Adds a unique partial index allowing at most one open Premium attempt per learner/course. It does not rewrite attempts. If duplicates exist, index creation fails; stop and reconcile them through an explicitly approved learner-safe process, then rehearse again. |
 | 0047 | Rebuilds three Premium progress tables and copies legacy rows with an empty content digest. Compare row counts before/after. |
 | 0048–0049 | Adds exam option-order data and review-unlock tracking. |
 | 0050 | Adds Premium source and content digests to existing certificate rows; existing certificates default to `free`. |
@@ -97,7 +120,7 @@ Before any production approval, review the SQL and record pre-migration aggregat
 | 0052 | Adds exam draft versioning. |
 | 0053 | Adds the storage provider column defaulting existing publication rows to `r2`; it does not upload or move workbook files to Supabase. |
 
-Stop if the affected data counts or duplicate-attempt cleanup are unexpected. Migrations 0046, 0047, and 0051 deserve explicit review because they update or rebuild existing rows/tables.
+Stop if the affected data counts are unexpected. Migration 0046 must not close or otherwise mutate an in-progress attempt; duplicate open attempts must block the migration for manual, learner-safe reconciliation. Migrations 0047 and 0051 rebuild tables and deserve explicit review.
 
 ## Phase 5 — production change gate (not yet approved)
 
@@ -123,6 +146,53 @@ Immediately after an approved migration:
 - exercise a controlled, non-customer test path for course publication, enrolment, workbook delivery, exam, certificate, and payment reconciliation before opening checkout;
 - check Worker errors, D1 query errors, and site health before lifting the maintenance window.
 
+### SQL verification checklist
+
+Run these read-only checks against the verified database after migration. Do not copy row contents into a PR or public issue.
+
+```sql
+SELECT id, name
+FROM d1_migrations
+WHERE name IN (
+  '0041_learning_lesson_engagement.sql',
+  '0042_learning_premium.sql',
+  '0043_learning_premium_content.sql',
+  '0044_learning_premium_exam.sql',
+  '0045_learning_premium_progress.sql',
+  '0046_learning_premium_exam_integrity.sql',
+  '0047_learning_premium_progress_versions.sql',
+  '0048_learning_premium_exam_option_orders.sql',
+  '0049_learning_premium_exam_review_unlocks.sql',
+  '0050_learning_premium_certificates.sql',
+  '0051_learning_premium_payment_reversals.sql',
+  '0052_learning_premium_exam_draft_versions.sql',
+  '0053_learning_premium_storage_provider.sql'
+)
+ORDER BY id;
+
+SELECT reference, COUNT(*) AS copies
+FROM learning_purchases GROUP BY reference HAVING COUNT(*) > 1;
+SELECT paypal_order_id, COUNT(*) AS copies
+FROM learning_purchases WHERE paypal_order_id IS NOT NULL
+GROUP BY paypal_order_id HAVING COUNT(*) > 1;
+SELECT paypal_capture_id, COUNT(*) AS copies
+FROM learning_purchases WHERE paypal_capture_id IS NOT NULL
+GROUP BY paypal_capture_id HAVING COUNT(*) > 1;
+SELECT learner_id, course_slug, COUNT(*) AS copies
+FROM learning_entitlements GROUP BY learner_id, course_slug HAVING COUNT(*) > 1;
+SELECT learner_id, course_slug, COUNT(*) AS open_attempts
+FROM learning_premium_exam_attempts WHERE submitted_at IS NULL
+GROUP BY learner_id, course_slug HAVING COUNT(*) > 1;
+
+SELECT COUNT(*) AS non_free_or_modified_free_certificates
+FROM learning_certificates
+WHERE certificate_source <> 'free' OR course_sha256 IS NOT NULL OR exam_sha256 IS NOT NULL;
+SELECT storage_provider, COUNT(*) AS publications
+FROM learning_premium_content GROUP BY storage_provider;
+```
+
+Run the migration-ledger query and `SELECT` checks through Wrangler/D1. Wrangler's D1 execution rejected `PRAGMA integrity_check` and `PRAGMA foreign_key_check` with `SQLITE_AUTH` in the disposable local test, so this runbook does not prescribe those statements against remote D1. Integrity and foreign-key checks are instead run against the isolated SQLite databases by the offline migration preflight and backup verifier/rehearsal. The migration query must return exactly the 13 names above in order; duplicate queries must return no rows; existing certificates must remain `free` with null Premium digests; and existing content rows must remain on `r2`. Compare pre/post aggregate row counts recorded during preflight. Use the authenticated readiness endpoint to verify the full required-column contract. These checks do not prove a content import or checkout readiness.
+
 A green readiness endpoint proves schema presence, not complete course publication or end-to-end sale readiness.
 
 ## Recovery and rollback decision
@@ -142,6 +212,10 @@ If a Time Travel restore is being considered:
 
 Do not treat re-importing the SQL export into the live database as a simple rollback: the export contains the whole database and can conflict with existing tables or duplicate data. Rehearse any restore path against a disposable database first.
 
+## Separate release gates
+
+Schema readiness alone does not enable a sale. Keep the Premium feature flag and checkout disabled; do not change PayPal credentials/environment, grant entitlements manually, deploy the Worker or Pages site, or publish course material as part of this database PR. The Cybersecurity lessons, exam bank, and workbook still require separately reviewed private source/materials, private R2 upload, manifest/hash reconciliation, and an approved Worker release. No R2 or Supabase content migration is part of this sequence.
+
 ## Current known state
 
-At the last read-only production inspection, the ledger ended at 0040 and the Premium tables were absent. No Premium migrations have been applied by this work. This runbook and its preflight are preparatory only; they do not change D1, R2, Supabase, Worker secrets, or production traffic.
+The last production state recorded in this runbook was migration 0040 with Premium tables absent. No live production inspection was performed for this change; verify the current ledger and schema using Phase 2 before planning any migration. No Premium migrations have been applied by this work. This runbook and its preflight are preparatory only; they do not change D1, R2, Supabase, Worker secrets, or production traffic.

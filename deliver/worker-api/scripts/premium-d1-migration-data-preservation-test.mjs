@@ -66,11 +66,11 @@ try {
 
   db.prepare(`
     INSERT INTO learning_purchases
-      (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env,
+      (id, reference, learner_id, course_slug, amount_cents, currency, paypal_order_id, paypal_capture_id, paypal_env,
        status, activation_status, refunded_cents, created_at, updated_at, completed_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run("purchase-fixture", "BZP-FIXTURE-0001", "learner-fixture",
-    "advanced-cybersecurity", 500, "USD", "live", "completed", "active",
+    "advanced-cybersecurity", 500, "USD", "ORDER-FIXTURE", "CAPTURE-FIXTURE", "live", "completed", "active",
     0, 1700000100, 1700000200, 1700000200);
 
   db.prepare(`
@@ -124,13 +124,18 @@ try {
   const originalEntitlement = row("SELECT * FROM learning_entitlements WHERE id = ?", "entitlement-fixture");
   const originalCertificate = row("SELECT id, learner_id, issued_at FROM learning_certificates WHERE id = ?", "cert-fixture");
 
-  // 0046 must close all but the newest open attempt, without changing its identity.
-  apply("0046_learning_premium_exam_integrity.sql");
+  // 0046 must refuse duplicates without changing or closing either learner attempt.
   const oldAttempt = row("SELECT * FROM learning_premium_exam_attempts WHERE id = ?", "attempt-old");
   const newAttempt = row("SELECT * FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new");
-  assert.notEqual(oldAttempt.submitted_at, null, "older duplicate open attempt must be closed");
-  assert.equal(oldAttempt.score_percent, null);
-  assert.equal(oldAttempt.passed, null);
+  assert.throws(() => apply("0046_learning_premium_exam_integrity.sql"), /UNIQUE constraint failed/);
+  assert.deepEqual(row("SELECT * FROM learning_premium_exam_attempts WHERE id = ?", "attempt-old"), oldAttempt);
+  assert.deepEqual(row("SELECT * FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new"), newAttempt);
+  assert.equal(row("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?",
+    "uq_learning_premium_one_open_attempt"), undefined, "a failed duplicate check must not create a partial unique index");
+  db.prepare("DELETE FROM learning_premium_exam_attempts WHERE id = ?").run("attempt-old");
+  apply("0046_learning_premium_exam_integrity.sql");
+  const remainingAttempt = row("SELECT * FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new");
+  assert.deepEqual(remainingAttempt, newAttempt, "the migration must preserve the active attempt byte-for-byte");
   assert.equal(newAttempt.submitted_at, null, "newest attempt must remain open");
   assert.equal(newAttempt.question_ids, '["q3","q4"]');
   assert.deepEqual(
@@ -223,6 +228,24 @@ try {
   `).run(), /UNIQUE constraint failed/,
     "entitlement rebuild must retain one-entitlement-per-learner/course uniqueness");
 
+  for (const [column, value] of [
+    ["reference", "BZP-FIXTURE-0001"],
+    ["paypal_order_id", "ORDER-FIXTURE"],
+    ["paypal_capture_id", "CAPTURE-FIXTURE"],
+  ]) {
+    assert.throws(() => db.prepare(`
+      INSERT INTO learning_purchases
+        (id, reference, learner_id, course_slug, amount_cents, currency, paypal_order_id,
+         paypal_capture_id, paypal_env, status, activation_status, created_at, updated_at)
+      VALUES ('duplicate-${column}', ?, 'learner-fixture', 'duplicate-course', 500, 'USD',
+        ?, ?, 'live', 'pending', 'none', 1700001000, 1700001000)
+    `).run(
+      column === "reference" ? value : `BZP-DUP-${column}`,
+      column === "paypal_order_id" ? value : `ORDER-DUP-${column}`,
+      column === "paypal_capture_id" ? value : `CAPTURE-DUP-${column}`,
+    ), /UNIQUE constraint failed/, `learning_purchases.${column} must remain unique`);
+  }
+
   // The entitlement rebuild must retain both lookup indexes and enforce the expanded enum safely.
   assert.deepEqual(indexColumns("learning_entitlements", "idx_learning_entitlements_course"),
     { unique: false, partial: false, columns: ["course_slug", "status"] });
@@ -299,13 +322,39 @@ try {
   assert.equal(row("SELECT draft_version FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new").draft_version, 0);
   assert.equal(row("SELECT storage_provider FROM learning_premium_content WHERE course_slug = ? AND kind = ?", "advanced-cybersecurity", "course").storage_provider, "r2");
 
+  const repeatableMigrationState = {
+    purchase: row("SELECT * FROM learning_purchases WHERE id = ?", "purchase-fixture"),
+    entitlement: row("SELECT * FROM learning_entitlements WHERE id = ?", "entitlement-fixture"),
+    attempt: row("SELECT * FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new"),
+    progress: rows("SELECT * FROM learning_premium_lesson_completions"),
+    content: row("SELECT * FROM learning_premium_content WHERE course_slug = ? AND kind = ?",
+      "advanced-cybersecurity", "course"),
+  };
+  for (const migration of [
+    "0041_learning_lesson_engagement.sql",
+    "0042_learning_premium.sql",
+    "0043_learning_premium_content.sql",
+    "0044_learning_premium_exam.sql",
+    "0045_learning_premium_progress.sql",
+    "0046_learning_premium_exam_integrity.sql",
+    "0049_learning_premium_exam_review_unlocks.sql",
+  ]) apply(migration);
+  assert.deepEqual({
+    purchase: row("SELECT * FROM learning_purchases WHERE id = ?", "purchase-fixture"),
+    entitlement: row("SELECT * FROM learning_entitlements WHERE id = ?", "entitlement-fixture"),
+    attempt: row("SELECT * FROM learning_premium_exam_attempts WHERE id = ?", "attempt-new"),
+    progress: rows("SELECT * FROM learning_premium_lesson_completions"),
+    content: row("SELECT * FROM learning_premium_content WHERE course_slug = ? AND kind = ?",
+      "advanced-cybersecurity", "course"),
+  }, repeatableMigrationState, "CREATE IF NOT EXISTS migrations must not change existing records when repeated");
+
   const integrity = rows("PRAGMA integrity_check");
   assert.deepEqual(integrity, [{ integrity_check: "ok" }]);
   assert.deepEqual(rows("PRAGMA foreign_key_check"), []);
   assert.equal(row("SELECT started_at FROM learning_lesson_visits WHERE learner_id = ?", "learner-fixture").started_at, 1700000001);
 
   console.log("Premium D1 migration data-preservation fixtures passed.");
-  console.log("Covered: duplicate open exams, versioned progress rebuilds, existing certificates, entitlement rebuild/reversal, purchase preservation, defaults, indexes and foreign keys.");
+  console.log("Covered: duplicate open attempts fail without mutation, active exam preservation, versioned progress rebuilds, existing certificates, entitlement rebuild/reversal, payment uniqueness and preservation, defaults, indexes and foreign keys.");
 } finally {
   db.close();
 }
