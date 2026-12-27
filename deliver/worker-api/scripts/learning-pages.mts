@@ -251,11 +251,11 @@ const liveCats = new Set(catalogue.map((c) => c.category));
 add({
   path: "/learning/",
   title: "Free Online Courses & Premium Skills Training | Boztik Learning",
-  description: `Explore ${catalogue.length} free online courses in AI, cybersecurity, data, design, business and career skills, plus three upcoming Premium programmes in ethical hacking, digital marketing and AI automation.`,
+  description: `Explore ${catalogue.length} free online courses in AI, cybersecurity, data, design, business and career skills, plus Premium training starting with Advanced Cybersecurity & Ethical Hacking ($5 USD).`,
   script: "/learning/js/home.js",
   analytics: true,
   jsonld: [
-    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: `${catalogue.length} free, self-paced Boztik courses across ${LEARNING_CATEGORIES.filter((id) => liveCats.has(id)).length} skill categories, alongside three upcoming Premium programmes in cybersecurity, digital marketing and AI business automation.`, isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Boztik Learning Hub", url: `${ORIGIN}/learning/`, description: `${catalogue.length} free, self-paced Boztik courses across ${LEARNING_CATEGORIES.filter((id) => liveCats.has(id)).length} skill categories, alongside Premium training starting with Advanced Cybersecurity & Ethical Hacking ($5 USD) and upcoming marketing and AI automation programmes.`, isPartOf: { "@type": "WebSite", name: "Boztik", url: `${ORIGIN}/` } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Boztik", item: `${ORIGIN}/` },
       { "@type": "ListItem", position: 2, name: "Learning Hub", item: `${ORIGIN}/learning/` } ] },

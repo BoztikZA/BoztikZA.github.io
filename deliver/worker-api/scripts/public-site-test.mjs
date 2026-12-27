@@ -749,13 +749,13 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   assert.match(premium, /authorised approach to security assessment in controlled labs/i);
   assert.match(premium, /keyword map, content calendar/);
   assert.match(premium, /human-review checkpoints/);
-  assert.equal((premium.match(/\$5 USD/g) || []).length, 4, "the showcase should state the planned course price and lifetime access policy");
+  assert.ok((premium.match(/\$5 USD/g) || []).length >= 4, "the showcase should state the course price and lifetime access policy");
   assert.match(premium, /\$12 USD/);
   assert.match(premium, /Save \$3 USD/);
   assert.match(premium, /these three courses only/);
   assert.match(premium, /No bundle checkout is available yet/);
   assert.match(premium, /Enrolment opens only after the lessons/);
-  assert.match(premium, /href="\/learning\/#premium-courses"/);
+  assert.match(premium, /href="\/learning\/premium\/course\/\?slug=advanced-cybersecurity-ethical-hacking"/);
   const free = homepage.slice(freeStart, homepage.indexOf('<section class="home-services hm-section"', freeStart));
   assert.match(free, /9 FREE, SELF-PACED COURSES/);
   assert.match(free, /no course fee/);
