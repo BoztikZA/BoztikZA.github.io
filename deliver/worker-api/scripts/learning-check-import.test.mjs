@@ -85,7 +85,7 @@ test("a partial key insert never activates the release pointer", () => {
     db.exec(readFileSync(new URL("../migrations/0042_learning_knowledge_check_keys.sql", import.meta.url), "utf8"));
     const sql = buildImportSql(manifest, entries, 1234);
     const statements = sql.split("\n").filter((line) => line.startsWith("INSERT OR IGNORE INTO learning_knowledge_check_keys") || line.startsWith("INSERT INTO learning_knowledge_check_release"));
-    db.exec(statements.filter((line) => !line.startsWith("INSERT OR REPLACE INTO") || !line.includes("'course-9'")).join("\n"));
+    db.exec(statements.filter((line) => !line.startsWith("INSERT OR IGNORE INTO") || !line.includes("'course-9'")).join("\n"));
     const active = db.prepare("SELECT active_release_id FROM learning_knowledge_check_release WHERE id = 1").get();
     assert.equal(active, undefined);
   } finally {
