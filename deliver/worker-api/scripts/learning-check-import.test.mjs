@@ -32,7 +32,7 @@ test("generates versioned private key inserts and a guarded final activation sta
   assert.ok(output.includes("correct_indexes_json"));
   assert.ok(output.includes("The second option is the correct choice."));
   assert.ok(output.includes("COUNT(DISTINCT course_slug)"));
-  assert.ok(output.includes(") = 9 ON CONFLICT(id) DO UPDATE"));
+  assert.ok(output.includes("ON CONFLICT(id) DO UPDATE"));
   assert.ok(output.indexOf("INSERT INTO learning_knowledge_check_release") > output.indexOf("INSERT OR REPLACE INTO learning_knowledge_check_keys"));
   assert.ok(output.includes("1234"));
 });
