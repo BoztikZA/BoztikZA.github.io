@@ -106,7 +106,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
       if (item.kind === "multi" && item.correct.length < 2) throw new Error("Multi check must have at least two answers: " + item.id);
       if (item.kind === "truefalse" && (JSON.stringify(item.options) !== JSON.stringify(["True", "False"]) || item.correct.length !== 1)) throw new Error("Invalid true/false shape: " + item.id);
       if (typeof item.explain !== "string" || !item.explain.trim()) throw new Error("Missing explanation: " + item.id);
-      if (item.explain.trim().split(/\\s+/).filter(Boolean).length < 20) throw new Error("Explanation must contain at least 20 words: " + item.id);
+      if (item.explain.trim().split(/\s+/).filter(Boolean).length < 20) throw new Error("Explanation must contain at least 20 words: " + item.id);
 
       lessonCounts[item.lesson_id] = (lessonCounts[item.lesson_id] || 0) + 1;
       statements.push(
