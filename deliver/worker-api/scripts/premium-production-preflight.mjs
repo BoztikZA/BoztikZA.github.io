@@ -104,7 +104,7 @@ export function main({ env = process.env, cwd = process.cwd(), spawn = spawnSync
       "SELECT name FROM sqlite_master WHERE type = 'table'", "--config", "wrangler.toml",
     ], cwd, spawn), "D1 schema query");
     const tableRows = rowsFromD1(tableResult);
-    const secretList = parseJson(runWrangler(["secret", "list", "--json", "--config", "wrangler.toml"], cwd, spawn), "Worker secret list");
+    const secretList = parseJson(runWrangler(["secret", "list", "--format", "json", "--config", "wrangler.toml"], cwd, spawn), "Worker secret list");
     const result = evaluateProductionPreflight({ accountId, whoami, databaseInfo, migrationRows, tableRows, secretList });
     if (!result.ok) {
       err("REFUSED: production Worker deployment preflight failed:");
