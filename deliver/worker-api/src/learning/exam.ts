@@ -1,6 +1,6 @@
 // Boztik Learning Hub — server-side assessments.
-// Questions, correct answers and option order live ONLY here / in D1. A browser receives question text and the
-// shuffled option strings for an in-progress attempt, and later a percentage breakdown — never the answer key.
+// Question banks, correct answers and explanations live in protected D1 storage. A browser receives question
+// text and shuffled option strings for an in-progress attempt, and later a percentage breakdown — never the answer key.
 import type { Env } from "../types";
 import { HttpError } from "../types";
 import { ATTEMPT_TIME_LIMIT_SEC, MAX_SUBMITTED_ATTEMPTS_PER_DAY, getCourse, hashLearningEmail, newRowId, nowSec, randomCode, type Learner } from "./core";
