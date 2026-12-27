@@ -265,6 +265,9 @@ for (const slug of slugs) {
         if (b.type === "table") { arr(b.headers, "headers", 2); assert.ok(b.headers.length <= 6, `${where}: max 6 columns`); arr(b.rows, "rows", 2); b.rows.forEach((r: unknown[]) => assert.equal(r.length, b.headers.length, `${where}: every row needs ${b.headers.length} cells`)); }
         if (b.type === "exercise") { str(b.title, "title"); str(b.intro, "intro"); arr(b.tasks, "tasks", 2); str(b.reflection, "reflection"); }
         if (b.type === "check") {
+          str(b.id, "id"); str(b.prompt, "prompt");
+          assert.ok(!("correct" in b) && !("explain" in b), `${where}: answer keys and explanations must not be present in public course JSON`);
+          arr(b.options, "options", 2);
           assert.ok(["single", "multi", "truefalse"].includes(b.kind), `${where}: bad kind`);
           if (b.kind === "truefalse") assert.deepEqual(b.options, ["True", "False"], `${where}: truefalse options must be ["True","False"]`);
           knowledgePrompts.push(b.prompt);
@@ -639,13 +642,7 @@ for (const slug of slugs) {
       const checks = lesson.blocks.filter((b: any) => b.type === "check");
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
-      for (const check of checks) {
-        if (count < 20) short.push(`${check.id}: ${count} words`);
-      }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct decisions`);
-    }
-    for (const module of course.modules) for (const lesson of module.lessons) {
-      const second = lesson.blocks.find((b: any) => b.type === "check" && b.id.endsWith("-c2"));
     }
   });
 
@@ -656,9 +653,6 @@ for (const slug of slugs) {
       const checks = lesson.blocks.filter((b: any) => b.type === "check");
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
-      for (const check of checks) {
-        if (count < 20) short.push(`${check.id}: ${count} words`);
-      }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct security decisions`);
       if (!existingSpecialChecks.has(lesson.id)) {
         const second = checks[1];
@@ -674,9 +668,6 @@ for (const slug of slugs) {
       const checks = lesson.blocks.filter((b: any) => b.type === "check");
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
-      for (const check of checks) {
-        if (count < 20) short.push(`${check.id}: ${count} words`);
-      }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct business decisions`);
       const second = checks[1];
       assert.equal(second.kind, "single", `${lesson.id} second check must be single-choice`);
@@ -690,9 +681,6 @@ for (const slug of slugs) {
       const checks = lesson.blocks.filter((b: any) => b.type === "check");
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
-      for (const check of checks) {
-        if (count < 20) short.push(`${check.id}: ${count} words`);
-      }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct spreadsheet decisions`);
       const second = checks[1];
       assert.equal(second.kind, "single", `${lesson.id} second check must be single-choice`);
@@ -734,7 +722,6 @@ for (const slug of slugs) {
     if (slug !== "graphic-design-fundamentals") return;
     for (const module of course.modules) for (const lesson of module.lessons) {
       for (const check of lesson.blocks.filter((b: any) => b.type === "check")) {
-        if (count < 20) short.push(`${check.id}: ${count} words`);
       }
     }
   });
