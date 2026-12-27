@@ -2,7 +2,7 @@
 // Only the boolean outcome leaves the Worker. Correct indexes and explanations stay in D1.
 import type { Env } from "../types";
 import { HttpError } from "../types";
-import { getCourse, nowSec, throttleCount, type Learner } from "./core";
+import { getCourse, throttleCount, type Learner } from "./core";
 
 const LESSON_ID_RE = /^m\d{2}-l\d{2}$/;
 const CHECK_ID_RE = /^m\d{2}-l\d{2}-c[1-9]\d*$/;
