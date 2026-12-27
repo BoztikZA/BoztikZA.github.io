@@ -61,7 +61,7 @@ function randomInt(max: number): number {
  * Picks `count` questions, spreading them across modules so that every module is represented as evenly as possible.
  * Within a module, questions are shuffled with a Fisher-Yates pass using the platform random source.
  */
-export function pickQuestionIds(questions: ExamQuestion[], count: number): string[] {
+export function pickQuestionIds(questions: ExamQuestion[], count: number, random = randomInt): string[] {
   if (!Number.isSafeInteger(count) || count < 0) {
     throw new RangeError("Question count must be a non-negative safe integer.");
   }
@@ -74,11 +74,18 @@ export function pickQuestionIds(questions: ExamQuestion[], count: number): strin
   const queues = [...byModule.values()].map((list) => {
     const copy = [...list];
     for (let i = copy.length - 1; i > 0; i--) {
-      const j = randomInt(i + 1);
+      const j = random(i + 1);
       [copy[i], copy[j]] = [copy[j]!, copy[i]!];
     }
     return copy;
   });
+  // Shuffle module order too. Otherwise the first modules in the bank always
+  // receive the remainder when count is not divisible by the module count
+  // (for example, 8/8/7/7 for a 30-question attempt).
+  for (let i = queues.length - 1; i > 0; i--) {
+    const j = random(i + 1);
+    [queues[i], queues[j]] = [queues[j]!, queues[i]!];
+  }
   const picked: string[] = [];
   let round = 0;
   while (picked.length < count && queues.some((q) => q.length)) {
