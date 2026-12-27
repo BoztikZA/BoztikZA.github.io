@@ -144,8 +144,10 @@ await test("formative knowledge checks are graded privately and never return ans
   addKey(lesson + "-c2", "multi", 4, [0, 2], "PRIVATE-MULTI-EXPLANATION-DO-NOT-RETURN");
   addKey(lesson + "-c3", "truefalse", 2, [1], "PRIVATE-TRUEFALSE-EXPLANATION-DO-NOT-RETURN");
 
+  let ipCounter = 0;
+  const nextIp = () => `10.0.0.${++ipCounter}`;
   const answer = (id: string, selectedIndexes: number[]) =>
-    call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${id}/answer`, { token: learner.token, body: { selectedIndexes } });
+    call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${id}/answer`, { token: learner.token, body: { selectedIndexes }, headers: { "CF-Connecting-IP": nextIp() } });
 
   const wrong = await answer(lesson + "-c1", [1]);
   assert.equal(wrong.status, 200);
@@ -160,10 +162,10 @@ await test("formative knowledge checks are graded privately and never return ans
   assert.equal((await answer(lesson + "-c3", [1])).data.correct, true, "true/false is graded as a single selection");
   assert.equal((await answer(lesson + "-c1", [4])).status, 400, "out-of-range options are rejected");
   assert.equal((await answer(lesson + "-c1", [2, 2])).status, 400, "duplicate indexes are rejected");
-  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m99-l99/checks/m99-l99-c1/answer`, { token: learner.token, body: { selectedIndexes: [0] } })).status, 404);
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/m99-l99/checks/m99-l99-c1/answer`, { token: learner.token, body: { selectedIndexes: [0] }, headers: { "CF-Connecting-IP": nextIp() } })).status, 404);
 
   const otherCourseLearner = await enrol(WORKPLACE, "Other Course Learner");
-  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${lesson}-c1/answer`, { token: otherCourseLearner.token, body: { selectedIndexes: [2] } })).status, 409);
+  assert.equal((await call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${lesson}-c1/answer`, { token: otherCourseLearner.token, body: { selectedIndexes: [2] }, headers: { "CF-Connecting-IP": nextIp() } })).status, 409);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_knowledge_check_keys WHERE release_id = ? AND course_slug = ?").get(release, AI).n, 3);
   assert.ok(learnerId);
 });
