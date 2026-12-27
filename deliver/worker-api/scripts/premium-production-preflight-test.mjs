@@ -1,4 +1,4 @@
-import { evaluateProductionPreflight, EXPECTED_DATABASE, REQUIRED_MIGRATIONS, REQUIRED_TABLES, REQUIRED_SECRETS } from "./premium-production-preflight.mjs";
+import { evaluateProductionPreflight, main, EXPECTED_DATABASE, REQUIRED_MIGRATIONS, REQUIRED_TABLES, REQUIRED_SECRETS } from "./premium-production-preflight.mjs";
 
 let failed = 0;
 function check(name, condition) {
@@ -21,5 +21,37 @@ check("rejects missing Premium schema tables", !evaluateProductionPreflight({ ..
 check("rejects missing Supabase service-role Worker secret", !evaluateProductionPreflight({ ...valid, secretList: valid.secretList.filter((x) => x.name !== "SUPABASE_SERVICE_ROLE_KEY") }).ok);
 check("rejects a missing Cloudflare account ID", !evaluateProductionPreflight({ ...valid, accountId: "" }).ok);
 check("rejects an unauthenticated Wrangler identity", !evaluateProductionPreflight({ ...valid, whoami: { loggedIn: false, accounts: [] } }).ok);
+
+import { main } from "./premium-production-preflight.mjs";
+
+const accountId = "0123456789abcdef0123456789abcdef";
+const commandLog = [];
+const fakeSpawn = (_command, args) => {
+  commandLog.push(args);
+  if (args[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: accountId }] }) };
+  if (args[0] === "d1" && args[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: EXPECTED_DATABASE.id }) };
+  if (args[0] === "d1" && args[1] === "execute" && args.includes("SELECT name FROM d1_migrations ORDER BY id ASC")) {
+    return { status: 0, stdout: JSON.stringify([{ results: REQUIRED_MIGRATIONS.map((name) => ({ name })) }]) };
+  }
+  if (args[0] === "d1" && args[1] === "execute" && args.includes("SELECT name FROM sqlite_master WHERE type = 'table'")) {
+    return { status: 0, stdout: JSON.stringify([{ results: REQUIRED_TABLES.map((name) => ({ name })) }]) };
+  }
+  if (args[0] === "secret" && args[1] === "list") return { status: 0, stdout: JSON.stringify(REQUIRED_SECRETS.map((name) => ({ name }))) };
+  return { status: 1, stdout: "" };
+};
+const out = [];
+const errors = [];
+const code = main({
+  env: { CLOUDFLARE_ACCOUNT_ID: accountId },
+  cwd: process.cwd(),
+  spawn: fakeSpawn,
+  out: (value) => out.push(value),
+  err: (value) => errors.push(value),
+});
+check("read-only live preflight accepts complete remote state", code === 0 && errors.length === 0);
+check("preflight queries D1 with SELECT statements only", commandLog.filter((args) => args[0] === "d1" && args[1] === "execute").length === 2 &&
+  commandLog.every((args) => !(args[0] === "d1" && args[1] === "migrations" && args[2] === "apply")));
+check("preflight lists Worker secret names without requesting values", commandLog.some((args) => args[0] === "secret" && args[1] === "list"));
+
 console.log(failed ? `\\n${failed} failed` : "\\nall Premium production preflight tests passed");
 process.exit(failed ? 1 : 0);
