@@ -134,17 +134,34 @@ function exercise(b) {
     b.reflection ? h("p", { class: "lh-muted", style: "margin-top:10px" }, h("em", {}, inline(`Reflect: ${b.reflection}`))) : null);
 }
 function check(b) {
-  const multi = b.kind === "multi" || (b.correct || []).length > 1;
+  const multi = b.kind === "multi";
   const name = `chk-${b.id}`;
-  const fb = h("p", { class: "lh-feedback", role: "status" });
+  const fb = h("p", { class: "lh-feedback", role: "status", "aria-live": "polite" });
   const opts = b.options.map((o, i) => h("label", { class: "lh-opt" }, h("input", { type: multi ? "checkbox" : "radio", name, value: i }), h("span", {}, inline(o))));
   const btn = h("button", { class: "lh-btn lh-btn--sm", type: "button", text: "Check answer" });
-  btn.addEventListener("click", () => {
-    const picked = opts.map((l, i) => (l.querySelector("input").checked ? i : -1)).filter((i) => i >= 0);
+  btn.addEventListener("click", async () => {
+    const picked = opts.map((label, i) => (label.querySelector("input").checked ? i : -1)).filter((i) => i >= 0);
     if (!picked.length) { fb.textContent = "Choose an answer first."; return; }
-    const right = picked.length === b.correct.length && picked.every((i) => b.correct.includes(i));
-    opts.forEach((l, i) => { l.classList.toggle("is-right", b.correct.includes(i)); l.classList.toggle("is-wrong", picked.includes(i) && !b.correct.includes(i)); });
-    clear(fb).append(h("strong", { text: right ? "Correct. " : "Not quite. " }), inline(b.explain || ""));
+    btn.disabled = true;
+    btn.textContent = "Checking…";
+    fb.textContent = "";
+    try {
+      const result = await api("POST", `courses/${slug}/lessons/${current}/checks/${b.id}/answer`, { selectedIndexes: picked });
+      if (result?.correct === true) {
+        picked.forEach((index) => opts[index].classList.add("is-right"));
+        opts.forEach((label) => { label.querySelector("input").disabled = true; });
+        btn.textContent = "Correct";
+        fb.textContent = "Correct. Well done.";
+      } else {
+        btn.disabled = false;
+        btn.textContent = "Check answer";
+        fb.textContent = "Not quite. Review the lesson and try again.";
+      }
+    } catch (error) {
+      btn.disabled = false;
+      btn.textContent = "Check answer";
+      fb.textContent = error.message || "We could not check that answer. Please try again.";
+    }
   });
   return h("section", { class: "lh-check-q", "aria-label": "Knowledge check" }, h("strong", { text: "Check your understanding" }), h("p", { style: "margin:8px 0" }, inline(b.prompt)), multi ? h("small", { class: "lh-muted", text: "Select all that apply." }) : null, h("div", { class: "lh-opts" }, opts), btn, fb);
 }
