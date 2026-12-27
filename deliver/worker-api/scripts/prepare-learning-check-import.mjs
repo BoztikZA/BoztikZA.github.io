@@ -2,10 +2,13 @@
 // Generates a private, versioned D1 import SQL file from a separate clone of
 // BoztikZA/boztik-assessment-source. It never executes SQL or contacts Cloudflare.
 import { createHash } from "node:crypto";
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { readFile, mkdir, open, realpath } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+const execFileAsync = promisify(execFile);
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_REPO_ROOT = resolve(HERE, "../..");
 const LESSON_RE = /^m\d{2}-l\d{2}$/;
@@ -26,6 +29,30 @@ export function resolvePrivateSourcePath(sourceRoot, course) {
   const candidate = resolve(root, course.destination_path);
   if (!isInside(root, candidate) || candidate === root) throw new Error("Private source path escapes source root.");
   return candidate;
+}
+
+export async function verifyPrivateSourceCheckout(sourceRoot, expectedCommit) {
+  if (!/^[a-f0-9]{40}$/.test(expectedCommit || "")) {
+    throw new Error("Expected private source commit must be a full Git commit SHA.");
+  }
+  const root = await realpath(resolve(sourceRoot));
+  const git = async (...args) => (await execFileAsync("git", ["-C", root, ...args], { windowsHide: true })).stdout.trim();
+  const gitRoot = await git("rev-parse", "--show-toplevel");
+  if (await realpath(gitRoot) !== root) throw new Error("Source path must be the private repository root.");
+  const head = await git("rev-parse", "HEAD");
+  if (head !== expectedCommit) throw new Error("Private source checkout does not match the reviewed commit.");
+  const status = await git("status", "--porcelain", "--untracked-files=all");
+  if (status) throw new Error("Private source checkout must be clean; uncommitted or untracked files are present.");
+  const remote = await git("remote", "get-url", "origin");
+  const normalizedRemote = remote
+    .replace(/^git@github\.com:/, "https://github.com/")
+    .replace(/\.git$/, "")
+    .replace(/\/$/, "")
+    .toLowerCase();
+  if (normalizedRemote !== "https://github.com/boztikza/boztik-assessment-source") {
+    throw new Error("Private source origin must be BoztikZA/boztik-assessment-source.");
+  }
+  return { root, head };
 }
 
 export function buildImportSql(manifest, entries, activatedAt = 0) {
@@ -121,31 +148,52 @@ async function main() {
   const args = process.argv.slice(2);
   const sourceIndex = args.indexOf("--source-root");
   const outputIndex = args.indexOf("--output");
-  if (sourceIndex < 0 || outputIndex < 0 || !args[sourceIndex + 1] || !args[outputIndex + 1] || args.length !== 4) {
-    console.error("Usage: node scripts/prepare-learning-check-import.mjs --source-root <private-repo-root> --output <path-outside-public-repo>");
+  const expectedCommitIndex = args.indexOf("--expected-private-commit");
+  if (sourceIndex < 0 || outputIndex < 0 || expectedCommitIndex < 0 ||
+      !args[sourceIndex + 1] || !args[outputIndex + 1] || !args[expectedCommitIndex + 1] || args.length !== 6) {
+    console.error("Usage: node scripts/prepare-learning-check-import.mjs --source-root <private-repo-root> --expected-private-commit <reviewed-private-commit-sha> --output <new-path-outside-public-repo>");
     process.exitCode = 2;
     return;
   }
   const sourceRoot = resolve(args[sourceIndex + 1]);
   const outputPath = resolve(args[outputIndex + 1]);
-  if (isInside(PUBLIC_REPO_ROOT, sourceRoot) || isInside(PUBLIC_REPO_ROOT, outputPath)) {
-    throw new Error("Private source and generated SQL must stay outside the public repository.");
+  const publicRoot = await realpath(PUBLIC_REPO_ROOT);
+  const sourceCheckout = await verifyPrivateSourceCheckout(sourceRoot, args[expectedCommitIndex + 1]);
+  if (isInside(publicRoot, sourceCheckout.root)) {
+    throw new Error("Private source must stay outside the public repository.");
+  }
+  await mkdir(dirname(outputPath), { recursive: true });
+  const outputDirectory = await realpath(dirname(outputPath));
+  if (isInside(publicRoot, outputDirectory)) {
+    throw new Error("Generated SQL must stay outside the public repository.");
+  }
+  const safeOutputPath = resolve(outputDirectory, outputPath.split(/[\\/]/).pop());
+  if (isInside(publicRoot, safeOutputPath)) {
+    throw new Error("Generated SQL must stay outside the public repository.");
   }
 
-  const manifest = JSON.parse(await readFile(resolve(sourceRoot, "free-courses/source-manifest.json"), "utf8"));
+  const manifest = JSON.parse(await readFile(resolve(sourceCheckout.root, "free-courses/source-manifest.json"), "utf8"));
   if (manifest.source_repository !== "BoztikZA/BoztikZA.github.io" || manifest.schema_version !== "1.0.0") throw new Error("Unexpected source repository or manifest schema version.");
   const entries = [];
   for (const course of manifest.courses) {
-    const raw = await readFile(resolvePrivateSourcePath(sourceRoot, course), "utf8");
+    const sourcePath = await realpath(resolvePrivateSourcePath(sourceCheckout.root, course));
+    if (!isInside(sourceCheckout.root, sourcePath)) throw new Error("Private source file resolves outside the private repository.");
+    const raw = await readFile(sourcePath, "utf8");
     entries.push({ course, raw, source: JSON.parse(raw) });
   }
   const output = buildImportSql(manifest, entries, Math.floor(Date.now() / 1000));
-  await mkdir(dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, output, { encoding: "utf8", mode: 0o600 });
+  const outputHandle = await open(safeOutputPath, "wx", 0o600);
+  try {
+    await outputHandle.writeFile(output, { encoding: "utf8" });
+    await outputHandle.chmod(0o600);
+  } finally {
+    await outputHandle.close();
+  }
   console.log("Prepared private D1 import: " + manifest.total_knowledge_checks + " checks across nine courses.");
-  console.log("Upstream source commit: " + manifest.source_commit);
+  console.log("Verified private source commit: " + sourceCheckout.head);
+  console.log("Upstream public source commit: " + manifest.source_commit);
   console.log("SQL artifact SHA-256: " + createHash("sha256").update(output).digest("hex"));
-  console.log("Output: " + outputPath);
+  console.log("Output: " + safeOutputPath);
   console.log("No database was contacted or changed. Review the SQL and obtain separate approval before applying it.");
 }
 
