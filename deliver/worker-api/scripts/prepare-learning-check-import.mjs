@@ -18,7 +18,7 @@ const isInside = (parent, candidate) => {
   return rel === "" || (!rel.startsWith(".." + sep) && rel !== ".." && !rel.startsWith(sep));
 };
 
-export function buildImportSql(manifest, entries, activatedAt = 0) {
+export function resolvePrivateSourcePath(sourceRoot, course) {\n  if (!course || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(course.course_slug || "")) throw new Error("Invalid course slug in private manifest.");\n  const expected = `free-courses/${course.course_slug}/knowledge-checks.json`;\n  if (course.destination_path !== expected) throw new Error("Unexpected private source path: " + course.course_slug);\n  const root = resolve(sourceRoot);\n  const candidate = resolve(root, course.destination_path);\n  if (!isInside(root, candidate) || candidate === root) throw new Error("Private source path escapes source root.");\n  return candidate;\n}\n\nexport function buildImportSql(manifest, entries, activatedAt = 0) {
   if (!manifest || !Array.isArray(manifest.courses) || manifest.courses.length !== 9) {
     throw new Error("The private manifest must contain exactly nine free courses.");
   }
@@ -26,7 +26,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
   if (!Number.isInteger(manifest.total_knowledge_checks) || manifest.total_knowledge_checks < 1) throw new Error("Manifest total is invalid.");
   if (!Array.isArray(entries) || entries.length !== manifest.courses.length) throw new Error("Every manifest course must have a matching source file.");
 
-  const releaseId = manifest.source_commit;
+  const releaseDigest = createHash("sha256");\n  releaseDigest.update(JSON.stringify(manifest));\n  for (const entry of entries) releaseDigest.update("\\n" + entry.course.course_slug + "\\n" + entry.raw);\n  const releaseId = releaseDigest.digest("hex");
   const statements = [];
   const courseCounts = [];
   const expectedCourses = new Map(manifest.courses.map((course) => [course.course_slug, course]));
@@ -37,7 +37,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
     const course = entry.course;
     const source = entry.source;
     if (!course || !source || seenCourses.has(course.course_slug) || !expectedCourses.has(course.course_slug)) throw new Error("Missing, duplicate or unexpected course source.");
-    const expectedCourse = expectedCourses.get(course.course_slug);
+    const expectedCourse = expectedCourses.get(course.course_slug);\n    if (typeof course.destination_path !== "string" || course.destination_path !== `free-courses/${course.course_slug}/knowledge-checks.json`) throw new Error("Unexpected private source path: " + course.course_slug);
     if (course.total !== expectedCourse.total || course.lesson_count !== expectedCourse.lesson_count || JSON.stringify(course.lesson_counts) !== JSON.stringify(expectedCourse.lesson_counts)) throw new Error("Course manifest metadata mismatch: " + course.course_slug);
     seenCourses.add(course.course_slug);
     if (source.course_slug !== course.course_slug) throw new Error("Course slug mismatch: " + course.course_slug);
@@ -53,7 +53,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
           !item.id.startsWith(item.lesson_id + "-c")) throw new Error("Invalid check identity or lesson mapping in " + course.course_slug);
       if (seenIds.has(item.id)) throw new Error("Duplicate check ID: " + item.id);
       seenIds.add(item.id);
-      if (!["single", "multi", "truefalse"].includes(item.kind)) throw new Error("Unsupported check kind: " + item.id);
+      if (!["single", "multi", "truefalse"].includes(item.kind)) throw new Error("Unsupported check kind: " + item.id);\n      kindCounts[item.kind]++;
       if (!Array.isArray(item.options) || item.options.length < 2 || item.options.length > 20 ||
           item.options.some((option) => typeof option !== "string" || !option.trim())) throw new Error("Invalid options: " + item.id);
       if (!Array.isArray(item.correct) || item.correct.length < 1 ||
@@ -115,17 +115,17 @@ async function main() {
     throw new Error("Private source and generated SQL must stay outside the public repository.");
   }
 
-  const manifest = JSON.parse(await readFile(resolve(sourceRoot, "free-courses/source-manifest.json"), "utf8"));
+  const manifest = JSON.parse(await readFile(resolve(sourceRoot, "free-courses/source-manifest.json"), "utf8"));\n  if (manifest.source_repository !== "BoztikZA/BoztikZA.github.io" || manifest.schema_version !== "1.0.0") throw new Error("Unexpected source repository or manifest schema version.");
   const entries = [];
   for (const course of manifest.courses) {
-    const raw = await readFile(resolve(sourceRoot, course.destination_path), "utf8");
+    const raw = await readFile(resolvePrivateSourcePath(sourceRoot, course), "utf8");
     entries.push({ course, raw, source: JSON.parse(raw) });
   }
   const output = buildImportSql(manifest, entries, Math.floor(Date.now() / 1000));
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, output, { encoding: "utf8", mode: 0o600 });
   console.log("Prepared private D1 import: " + manifest.total_knowledge_checks + " checks across nine courses.");
-  console.log("Release: " + manifest.source_commit);
+  console.log("Upstream source commit: " + manifest.source_commit);\n  console.log("Content-addressed release ID: " + createHash("sha256").update(output).digest("hex"));
   console.log("Output: " + outputPath);
   console.log("No database was contacted or changed. Review the SQL and obtain separate approval before applying it.");
 }
