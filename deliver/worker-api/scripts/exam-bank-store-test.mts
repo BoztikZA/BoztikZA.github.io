@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import test from "node:test";
 import { createHash } from "node:crypto";
 import { loadExamBank } from "../src/learning/exam-bank-store.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
