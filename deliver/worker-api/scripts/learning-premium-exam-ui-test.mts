@@ -44,7 +44,7 @@ const EXAM = { passMark: 70, questionsPerAttempt: 6, questions: QUESTIONS };
 // These tests focus on the exam UI, so each learner is seeded as having completed this lesson.
 const COURSE_FIXTURE = {
   title: "Premium exam UI fixture",
-  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [{ type: "check", id: "fixture-check", kind: "single", prompt: "Which option demonstrates a properly labelled answer group?", options: ["A labelled group", "An unlabelled list"], correct: [0], explain: "A labelled group gives assistive technology a meaningful name for the answer choices.", passed: false }] }] }],
+  modules: [{ id: "m01", title: "Fixture module", lessons: [{ id: "m01-l01", title: "Completed fixture lesson", minutes: 1, blocks: [{ type: "p", text: "Fixture lesson introduction." }, { type: "exercise", title: "Apply the lesson", intro: "Complete this short practice task.", tasks: ["Review the example and identify the key point."], reflection: "What would you improve?" }, { type: "check", id: "fixture-check", kind: "single", prompt: "Which option demonstrates a properly labelled answer group?", options: ["A labelled group", "An unlabelled list"], correct: [0], explain: "A labelled group gives assistive technology a meaningful name for the answer choices.", passed: false }] }] }],
 };
 const answerFor = (prompt: string) => QUESTIONS.find((q) => q.prompt === prompt)!;
 
@@ -461,7 +461,11 @@ await test("a learner completes the course journey from first lesson to an unloc
   db.raw.prepare("UPDATE learning_premium_lesson_visits SET started_at = ? WHERE learner_id = ? AND course_slug = ? AND lesson_id = ?")
     .run(now() - 120, l.id, COURSE, "m01-l01");
 
-  await page.getByRole("button", { name: "Mark lesson complete" }).click();
+  const completeLesson = page.getByRole("button", { name: "Mark lesson complete" });
+  assert.equal(await completeLesson.isDisabled(), true, "the practical exercise acknowledgement is required before completion");
+  await page.locator("#premium-exercise-ack").check();
+  assert.equal(await completeLesson.isEnabled(), true);
+  await completeLesson.click();
   await page.waitForSelector("text=Lesson completed");
   assert.match((await page.locator("#app").innerText()) || "", /progress has been saved securely/i);
 

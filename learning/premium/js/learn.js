@@ -39,9 +39,13 @@ async function load() {
         h("strong", { text: "Complete this lesson" }),
         h("p", { class: "lh-muted", text: "Knowledge checks: " + (p?.checksPassed ?? 0) + " of " + (p?.checksTotal ?? 0) + " passed. Minimum study time: " + Math.ceil((p?.minimumEngagementSec ?? 90) / 60) + " minute(s)." })
       );
+      const exerciseRequired = Boolean(p?.exerciseRequired);
       const exerciseAck = h("input", { type: "checkbox", id: "premium-exercise-ack" });
-      const ackLabel = h("label", { class: "lh-check", for: "premium-exercise-ack" }, exerciseAck, h("span", { text: "I have completed the practical exercise and considered its reflection." }));
-      const completeBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Mark lesson complete" });
+      const ackLabel = exerciseRequired
+        ? h("label", { class: "lh-check", for: "premium-exercise-ack" }, exerciseAck, h("span", { text: "I have completed the practical exercise and considered its reflection." }))
+        : null;
+      const completeBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Mark lesson complete", disabled: exerciseRequired });
+      exerciseAck.addEventListener("change", () => { completeBtn.disabled = exerciseRequired && !exerciseAck.checked; });
       completeBtn.addEventListener("click", async () => {
         completeBtn.disabled = true;
         try {
