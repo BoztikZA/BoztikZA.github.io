@@ -28,6 +28,8 @@ async function load() {
     const currentProgress = () => lesson.progress?.lessons?.find((item) => item.lessonId === lessonId);
     const status = h("div", { class: "lh-panel", style: "margin-top:18px" });
     const feedback = h("p", { class: "lh-muted", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+    // Preserve the learner's acknowledgement when a knowledge-check result refreshes this panel.
+    let exerciseAcknowledged = false;
     const renderStatus = () => {
       const p = currentProgress();
       if (p?.completed) {
@@ -40,12 +42,15 @@ async function load() {
         h("p", { class: "lh-muted", text: "Knowledge checks: " + (p?.checksPassed ?? 0) + " of " + (p?.checksTotal ?? 0) + " passed. Minimum study time: " + Math.ceil((p?.minimumEngagementSec ?? 90) / 60) + " minute(s)." })
       );
       const exerciseRequired = Boolean(p?.exerciseRequired);
-      const exerciseAck = h("input", { type: "checkbox", id: "premium-exercise-ack" });
+      const exerciseAck = h("input", { type: "checkbox", id: "premium-exercise-ack", checked: exerciseAcknowledged });
       const ackLabel = exerciseRequired
         ? h("label", { class: "lh-check", for: "premium-exercise-ack" }, exerciseAck, h("span", { text: "I have completed the practical exercise and considered its reflection." }))
         : null;
-      const completeBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Mark lesson complete", disabled: exerciseRequired });
-      exerciseAck.addEventListener("change", () => { completeBtn.disabled = exerciseRequired && !exerciseAck.checked; });
+      const completeBtn = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: "Mark lesson complete", disabled: exerciseRequired && !exerciseAcknowledged });
+      exerciseAck.addEventListener("change", () => {
+        exerciseAcknowledged = exerciseAck.checked;
+        completeBtn.disabled = exerciseRequired && !exerciseAcknowledged;
+      });
       completeBtn.addEventListener("click", async () => {
         completeBtn.disabled = true;
         try {
@@ -57,7 +62,7 @@ async function load() {
         } catch (e) {
           feedback.textContent = e.message || "The lesson could not be completed yet. Check the requirements and try again.";
           toast(feedback.textContent);
-        } finally { completeBtn.disabled = false; }
+        } finally { completeBtn.disabled = exerciseRequired && !exerciseAck.checked; }
       });
       status.append(ackLabel, h("div", { class: "lh-btnrow", style: "margin-top:12px" }, completeBtn));
     };

@@ -460,10 +460,17 @@ await test("a learner completes the course journey from first lesson to an unloc
     "the first exercise checklist should persist after reload");
   assert.equal(await reloadedExercises.nth(1).locator("input[type='checkbox']").first().isChecked(), false,
     "a same-title exercise must not inherit another exercise's saved checklist");
+  const exerciseAcknowledgement = page.locator("#premium-exercise-ack");
+  const completeLessonBeforeChecks = page.getByRole("button", { name: "Mark lesson complete" });
+  assert.equal(await completeLessonBeforeChecks.isDisabled(), true, "the practical exercise acknowledgement is required");
+  await exerciseAcknowledgement.check();
+  assert.equal(await completeLessonBeforeChecks.isEnabled(), true);
   await page.locator(".lh-check-q input[value='0']").check();
   await page.getByRole("button", { name: "Check answer" }).click();
   await page.waitForFunction(() => document.querySelector(".lh-check-q [role='status']")?.textContent?.includes("Correct.") === true);
   assert.match((await page.locator(".lh-check-q [role='status']").innerText()) || "", /labelled group/i);
+  assert.equal(await exerciseAcknowledgement.isChecked(), true, "a knowledge-check refresh must preserve the exercise acknowledgement");
+  assert.equal(await completeLessonBeforeChecks.isEnabled(), true, "the completion button must remain enabled after the progress refresh");
 
   // Simulate the minimum study interval without making the browser suite wait 90 seconds.
   // The production completion endpoint still evaluates its real persisted visit timestamp.
@@ -474,9 +481,7 @@ await test("a learner completes the course journey from first lesson to an unloc
     .run(now() - 120, l.id, COURSE, "m01-l01");
 
   const completeLesson = page.getByRole("button", { name: "Mark lesson complete" });
-  assert.equal(await completeLesson.isDisabled(), true, "the practical exercise acknowledgement is required before completion");
-  await page.locator("#premium-exercise-ack").check();
-  assert.equal(await completeLesson.isEnabled(), true);
+  assert.equal(await completeLesson.isEnabled(), true, "the earlier acknowledgement should still be active before completion");
   await completeLesson.click();
   await page.waitForSelector("text=Lesson completed");
   assert.match((await page.locator("#app").innerText()) || "", /progress has been saved securely/i);
