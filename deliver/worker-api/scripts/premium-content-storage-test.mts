@@ -169,4 +169,70 @@ await test("publication records Supabase as provider and learner-side content re
   }
 });
 
+
+await test("workbook publication keeps the old D1 pointer until both private Supabase and R2 copies verify", async () => {
+  const pdf = new TextEncoder().encode("%PDF-1.7\\nprivate workbook fixture");
+  const workbookBucket = {
+    id: "premium-workbooks",
+    name: "premium-workbooks",
+    public: false,
+    file_size_limit: 50 * 1024 * 1024,
+    allowed_mime_types: ["application/pdf"],
+  };
+  const workbookEnv = env();
+  let workbookStored: Uint8Array | null = null;
+  let publishedWorkbook: any = null;
+  const r2Backup = new Map<string, Uint8Array>();
+  const db = {
+    prepare(sql: string) {
+      let values: unknown[] = [];
+      const statement: any = {
+        bind(...args: unknown[]) { values = args; return statement; },
+        async first() { return publishedWorkbook; },
+        async run() {
+          const [course_slug, r2_key, sha256, size_bytes, version, published_at, published_by] = values;
+          publishedWorkbook = { course_slug, kind: "workbook", r2_key, sha256, size_bytes, version, published_at, published_by, storage_provider: "supabase" };
+          return { meta: { changes: 1 } };
+        },
+      };
+      return statement;
+    },
+  };
+  const bucket = {
+    async put(objectKey: string, value: Uint8Array, options: any) {
+      r2Backup.set(objectKey, value.slice());
+      return { key: objectKey, size: value.byteLength, customMetadata: options.customMetadata, checksums: { sha256: options.sha256 } };
+    },
+  };
+  let failReadback = false;
+  const workbookFetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const method = init?.method ?? "GET";
+    if (url.endsWith("/storage/v1/bucket/premium-workbooks")) return json(workbookBucket);
+    if (method === "POST") {
+      workbookStored = new Uint8Array(await new Response(init?.body).arrayBuffer());
+      return json({ Key: url });
+    }
+    if (failReadback) return new Response(null, { status: 503 });
+    return workbookStored ? new Response(workbookStored, { headers: { "Content-Type": "application/pdf", "Content-Length": String(workbookStored.byteLength) } }) : new Response(null, { status: 404 });
+  }) as typeof fetch;
+  const completeEnv = { ...workbookEnv, DB: db as any, BUCKET: bucket as any };
+  const row = await putPremiumWorkbookToSupabase(
+    completeEnv, "advanced-cybersecurity-ethical-hacking", pdf, "admin:test", workbookFetcher,
+  );
+  assert.equal(row.storage_provider, "supabase");
+  assert.equal(publishedWorkbook.storage_provider, "supabase");
+  assert.deepEqual(r2Backup.get(row.r2_key), pdf, "the R2 recovery copy is retained");
+  assert.deepEqual(workbookStored, pdf, "the private Supabase object contains the same PDF bytes");
+
+  publishedWorkbook = null;
+  workbookStored = null;
+  failReadback = true;
+  await assert.rejects(
+    () => putPremiumWorkbookToSupabase(completeEnv, "advanced-cybersecurity-ethical-hacking", pdf, "admin:test", workbookFetcher),
+    (error: any) => error?.code === "workbook_storage_unavailable",
+  );
+  assert.equal(publishedWorkbook, null, "failed Supabase read-back never advances the D1 publication pointer");
+});
+
 console.log(`\\n${passed} Premium private content storage tests passed`);
