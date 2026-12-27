@@ -497,6 +497,9 @@ await test("a learner completes the course journey from first lesson to an unloc
   assert.equal(await page.textContent(".ex-score-num"), "100%");
   await page.waitForSelector("text=Claim my certificate");
   assert.equal(await page.locator("#ex-certificate-public-consent").isChecked(), false);
+  const certificatePanelText = await page.locator("#app").innerText();
+  assert.match(certificatePanelText, /separate capstone project is not submitted to or graded by Boztik/i);
+  assert.match(certificatePanelText, /does not verify capstone work or independently certify practical competence/i);
   await page.click("text=Claim my certificate");
   await page.waitForSelector("text=Certificate issued");
   assert.equal(await page.locator("text=Download certificate (PDF)").count(), 1);
