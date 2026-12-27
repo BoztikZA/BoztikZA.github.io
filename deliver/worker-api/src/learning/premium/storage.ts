@@ -407,6 +407,8 @@ export async function putPremiumWorkbookToSupabase(
   const sha256 = await digest(bytes);
   const key = premiumKey("workbook", slug, sha256);
   const checksum = await crypto.subtle.digest("SHA-256", bytes);
+  const { baseUrl, serviceKey } = supabaseConfig(env);
+  await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
 
   const backup = await env.BUCKET.put(key, bytes, {
     httpMetadata: { contentType: "application/pdf" },
@@ -420,8 +422,6 @@ export async function putPremiumWorkbookToSupabase(
     throw new HttpError(503, "workbook_backup_unverified", "The R2 recovery copy could not be verified. The previous workbook publication remains active.");
   }
 
-  const { baseUrl, serviceKey } = supabaseConfig(env);
-  await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
   let uploaded: Response;
   try {
     uploaded = await fetcher(objectUrl(baseUrl, key), {
