@@ -45,7 +45,7 @@ const fakeSpawn = (_command, args) => {
     const table = String(cliArgs[cliArgs.indexOf("--command") + 1]).match(/^PRAGMA table_info\(([^)]+)\)$/)?.[1];
     return { status: 0, stdout: JSON.stringify([{ results: (REQUIRED_COLUMNS[table] ?? []).map((name) => ({ name })) }]) };
   }
-  if (cliArgs[0] === "d1" && cliArgs[1] === "execute" && cliArgs.includes("uq_learning_premium_one_open_attempt")) {
+  if (cliArgs[0] === "d1" && cliArgs[1] === "execute" && cliArgs.some((arg) => String(arg).includes("uq_learning_premium_one_open_attempt"))) {
     return { status: 0, stdout: JSON.stringify([{ results: [{ name: REQUIRED_INDEXES[0].name, tbl_name: REQUIRED_INDEXES[0].table, sql: "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL" }] }]) };
   }
   if (cliArgs[0] === "secret" && cliArgs[1] === "list") return { status: 0, stdout: JSON.stringify(REQUIRED_SECRETS.map((name) => ({ name }))) };
