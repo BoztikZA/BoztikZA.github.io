@@ -72,13 +72,20 @@ export async function activateFromPurchase(env: Env, p: PurchaseRow, actor: stri
     if (ent?.status === "active") return ent.purchase_id === p.id ? "already" : "duplicate";
     if (ent && ent.purchase_id === p.id) return "blocked"; // revoked for THIS purchase (refund or admin): never silently restored
     const emailHash = await learnerEmailHash(env, p.learner_id);
+    const eligibleWhere = `EXISTS (
+      SELECT 1 FROM learning_purchases lp
+       WHERE lp.id = ? AND lp.status = 'completed' AND lp.refunded_cents = 0 AND lp.reversed_cents = 0
+         AND lp.reversed_at IS NULL AND lp.refunded_at IS NULL AND lp.activation_status <> 'revoked'
+         AND COALESCE(lp.note, '') NOT IN ('payment_reversed', 'payment_reversed_amount_mismatch')
+    )`;
     const stmts = [
       ent
-        ? env.DB.prepare("UPDATE learning_entitlements SET source = 'purchase', purchase_id = ?, status = 'active', revoke_source = NULL, revoked_at = NULL, email_hash = ?, updated_at = ? WHERE id = ?")
-            .bind(p.id, emailHash, now, ent.id)
-        : env.DB.prepare("INSERT INTO learning_entitlements (id, learner_id, course_slug, source, purchase_id, status, email_hash, granted_at, updated_at) VALUES (?, ?, ?, 'purchase', ?, 'active', ?, ?, ?)")
-            .bind(newRowId(), p.learner_id, p.course_slug, p.id, emailHash, now, now),
-      logEntitlementEventStmt(env, { learnerId: p.learner_id, slug: p.course_slug, purchaseId: p.id, actor, action: ent ? "restore" : "activate", reason: `purchase ${p.reference}` }),
+        ? env.DB.prepare(`UPDATE learning_entitlements SET source = 'purchase', purchase_id = ?, status = 'active', revoke_source = NULL, revoked_at = NULL, email_hash = ?, updated_at = ? WHERE id = ? AND ${eligibleWhere}`)
+            .bind(p.id, emailHash, now, ent.id, p.id)
+        : env.DB.prepare(`INSERT INTO learning_entitlements (id, learner_id, course_slug, source, purchase_id, status, email_hash, granted_at, updated_at) SELECT ?, ?, ?, 'purchase', ?, 'active', ?, ?, ? WHERE ${eligibleWhere}`)
+            .bind(newRowId(), p.learner_id, p.course_slug, p.id, emailHash, now, now, p.id),
+      env.DB.prepare(`INSERT INTO learning_entitlement_events (learner_id, course_slug, purchase_id, actor, action, reason, at) SELECT ?, ?, ?, ?, ?, ?, ? WHERE ${eligibleWhere}`)
+        .bind(p.learner_id, p.course_slug, p.id, actor, ent ? "restore" : "activate", `purchase ${p.reference}`, now, p.id),
       env.DB.prepare(
         `UPDATE learning_purchases
             SET activation_status = 'active', activation_error = NULL, activated_at = COALESCE(activated_at, ?1), updated_at = ?1
@@ -89,11 +96,7 @@ export async function activateFromPurchase(env: Env, p: PurchaseRow, actor: stri
     ];
     try {
       const res = await env.DB.batch(stmts);
-      if ((res[2]?.meta?.changes ?? 0) !== 1) {
-        await env.DB.prepare("UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'reversal', revoked_at = ?1, updated_at = ?1 WHERE purchase_id = ?2 AND status = 'active'")
-          .bind(now, p.id).run();
-        return "blocked";
-      }
+      if ((res[2]?.meta?.changes ?? 0) !== 1) return "blocked";
       return "activated";
     }
     catch (e) { if (attempt === 1) throw e; /* a concurrent activation won the unique index: re-read and decide */ }

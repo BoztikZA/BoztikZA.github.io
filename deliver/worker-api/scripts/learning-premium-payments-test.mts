@@ -94,7 +94,7 @@ class FakePayPal {
       purchase_units: [{
         custom_id: o.customId, amount: { currency_code: o.currency, value: o.value },
         payments: o.capture ? {
-          captures: [{ id: o.capture.id, status: o.capture.status, amount: { currency_code: o.capture.currency, value: o.capture.value }, seller_receivable_breakdown: { paypal_fee: { value: o.capture.fee, currency_code: "USD" } } }],
+          captures: [{ id: o.capture.id, status: o.capture.status, status_details: (o.capture as any).reason ? { reason: (o.capture as any).reason } : undefined, amount: { currency_code: o.capture.currency, value: o.capture.value }, seller_receivable_breakdown: { paypal_fee: { value: o.capture.fee, currency_code: "USD" } } }],
           refunds: o.refunds.map((r) => ({ status: r.status, amount: { currency_code: "USD", value: r.value } })),
         } : undefined,
       }],
@@ -619,22 +619,25 @@ await test("documented PayPal PENDING + CHARGEBACK status_details revokes entitl
 
   // Simulate documented PayPal chargeback capture state: PENDING with status_details.reason = CHARGEBACK
   const order = pp.orders.get(c.orderId)!;
-  order.captureStatus = "PENDING";
-  (order as any).captureReason = "CHARGEBACK";
-  const origNormalise = pp.orders.get(c.orderId)!;
-  assert.equal(origNormalise.captureStatus, "PENDING");
+  order.capture!.status = "PENDING";
+  (order.capture as any).reason = "CHARGEBACK";
 
-  // Verify via normaliseOrder directly + reconcile via webhook
-  const { normaliseOrder } = await import("../src/learning/premium/purchases.ts");
-  const norm = normaliseOrder({
-    status: "COMPLETED",
-    purchase_units: [{
-      custom_id: c.reference,
-      payments: { captures: [{ id: "CAP-CB-1", status: "PENDING", status_details: { reason: "CHARGEBACK" }, amount: { value: "5.00", currency_code: "USD" } }] },
-    }],
-  });
-  assert.equal(norm.captureStatus, "PENDING");
-  assert.equal(norm.captureReason, "CHARGEBACK");
+  // Trigger actual reconciliation via signed PAYMENT.CAPTURE.REVERSED webhook
+  assert.equal((await hook("EV-CB-1", "PAYMENT.CAPTURE.REVERSED", c.orderId)).status, 200);
+  const pAfter = purchase(c.reference);
+  assert.equal(pAfter.activation_status, "revoked");
+  assert.equal(pAfter.note, "payment_reversed");
+  assert.equal(pAfter.reversed_cents, 500);
+  assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pAfter.id) as any).status, "revoked");
+
+  // Repeated chargeback event is idempotent and keeps access revoked
+  assert.equal((await hook("EV-CB-2", "PAYMENT.CAPTURE.REVERSED", c.orderId)).status, 200);
+  assert.equal(purchase(c.reference).activation_status, "revoked");
+
+  // Out-of-order PAYMENT.CAPTURE.COMPLETED after reversal cannot restore access
+  assert.equal((await hook("EV-CB-3", "PAYMENT.CAPTURE.COMPLETED", c.orderId)).status, 200);
+  assert.equal(purchase(c.reference).activation_status, "revoked");
+  assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pAfter.id) as any).status, "revoked");
 });
 
 await test("activateFromPurchase refuses to grant or restore access for refunded or reversed purchases", async () => {
