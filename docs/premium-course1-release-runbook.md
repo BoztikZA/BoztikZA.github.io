@@ -14,9 +14,17 @@ This runbook is the release source of truth for Course 1. It is not permission t
 - The production D1 migration ledger was observed at `0040_spotlight_cleanup_retries.sql`; Premium migrations `0041`–`0053` were not applied at that inspection.
 - The public Premium preview exists, but the live public config did not advertise Premium readiness. The current “server could not confirm course readiness” message is therefore a real backend readiness failure, not just a cosmetic frontend issue.
 - The private Library contains two competing Course 1 archive snapshots, not one reconciled release bundle:
-  - `Boztik-Premium-Cybersecurity-Source-Package-Rev2.zip` (uploaded later) contains a course JSON, a 52-question exam JSON, QA_REPORT(5), the alignment review and a 33-page workbook PDF, but its README-FIRST explicitly says the editable workbook JSON was not found.
-  - `course1-revision-2.2-final-review-package.zip` contains a course JSON, workbook JSON, 33-page workbook PDF and Revision 2.2 QA, but does not contain the exam JSON.
-  - The two course JSON files have different SHA-256 hashes, and the two 33-page PDFs also have different SHA-256 hashes. They must not be silently combined or treated as interchangeable. Resolve the authoritative exact course, exam, workbook JSON and PDF versions into one signed-off release manifest before publication.
+  - `Boztik-Premium-Cybersecurity-Source-Package-Rev2.zip` contains the 52-question exam JSON, QA_REPORT(5), a 33-page workbook PDF and an older/different course JSON. Its README-FIRST says the editable workbook JSON was not found.
+  - `course1-revision-2.2-final-review-package.zip` contains the more carefully corrected course JSON, editable workbook JSON, a 33-page workbook PDF and Revision 2.2 QA, but no exam JSON.
+  - The archive README's missing-workbook-JSON statement is incomplete: a separate final-review archive does contain the workbook JSON. The two course JSON files and two PDF files have different hashes, so they must not be silently treated as interchangeable.
+- A provisional, technically coherent source set has now been identified for integration (not yet approved for publication):
+  - Course JSON: from `course1-revision-2.2-final-review-package.zip`, SHA-256 `d2c4acdfc5d0b2e6f9611943e9e9b825e99efb70b4c0dbe4e3b3170c0c66a9ad`.
+  - Exam JSON: from `Boztik-Premium-Cybersecurity-Source-Package-Rev2.zip`, SHA-256 `da0386fda97df99f71ba9b0539ed10e39b6be2b2fd0bdc4e473dec41dc016c8f`.
+  - Workbook JSON: from `course1-revision-2.2-final-review-package.zip`, SHA-256 `198a42f5d940dc1ba555113a05856bea2945ed1642e1c2bb116302a091167ed3`.
+  - Workbook PDF: from `course1-revision-2.2-final-review-package.zip`, SHA-256 `b9d56ce0d04331c15a56454c43db72d469387823ee58e41897ae5fc454650c27`.
+  - Assessment blueprint: `ASSESSMENT_BLUEPRINT(2).md`, Revision 2.1, SHA-256 `a4e48061d1baa1070e0c92899169c337e1f7b59af5608590e201b5d5b7235a87`.
+  - Exam QA report: `QA_REPORT(5).md`, Revision 2.1, SHA-256 `f4546ee3d5c99b664f5f75e3df624f5ae62c93150afced52c31d83365d5dde45`.
+- Local structural cross-checks on that candidate set found 4 modules, 10 lessons, 52 unique exam questions (13 per module), all 52 question IDs represented in the Revision 2.1 blueprint, and all mapped lesson IDs present in the selected course JSON. The workbook JSON has four chapters mapped to m01–m04. Both candidate PDFs have 33 pages and identical extracted text; the first rendered page is pixel-identical. These checks establish structural consistency only, not technical approval or full PDF accessibility.
 - The latest editorial/structural QA material explicitly leaves independent SME, legal, accessibility, psychometric/pilot and final publication approvals outstanding.
 - No production Worker deployment, D1 migration, R2 upload, Supabase change or live payment has been performed as part of this investigation.
 
