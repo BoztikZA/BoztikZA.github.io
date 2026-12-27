@@ -106,6 +106,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
       if (item.kind === "multi" && item.correct.length < 2) throw new Error("Multi check must have at least two answers: " + item.id);
       if (item.kind === "truefalse" && (JSON.stringify(item.options) !== JSON.stringify(["True", "False"]) || item.correct.length !== 1)) throw new Error("Invalid true/false shape: " + item.id);
       if (typeof item.explain !== "string" || !item.explain.trim()) throw new Error("Missing explanation: " + item.id);
+      if (item.explain.trim().split(/\\s+/).filter(Boolean).length < 20) throw new Error("Explanation must contain at least 20 words: " + item.id);
 
       lessonCounts[item.lesson_id] = (lessonCounts[item.lesson_id] || 0) + 1;
       statements.push(
@@ -172,7 +173,9 @@ async function main() {
     throw new Error("Generated SQL must stay outside the public repository.");
   }
 
-  const manifest = JSON.parse(await readFile(resolve(sourceCheckout.root, "free-courses/source-manifest.json"), "utf8"));
+  const manifestPath = await realpath(resolve(sourceCheckout.root, "free-courses/source-manifest.json"));
+  if (!isInside(sourceCheckout.root, manifestPath)) throw new Error("Private manifest resolves outside the private repository.");
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   if (manifest.source_repository !== "BoztikZA/BoztikZA.github.io" || manifest.schema_version !== "1.0.0") throw new Error("Unexpected source repository or manifest schema version.");
   const entries = [];
   for (const course of manifest.courses) {
