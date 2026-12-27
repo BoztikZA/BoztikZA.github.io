@@ -1,5 +1,5 @@
 // Lesson player. Course content comes from the public course.json; progress is saved on the Boztik server via the private link.
-// Knowledge checks are formative and evaluated in the browser (they are not the exam). Exam answers never reach this page.
+// Formative knowledge checks are graded by the Worker; answer keys and explanations never reach this page. Exam answers stay private too.
 import { api, enrolFlow, session, h, $, $$, clear, inline, loadCourse, toast, copyText } from "./core.js";
 
 const app = $("#app");
