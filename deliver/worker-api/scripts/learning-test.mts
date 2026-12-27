@@ -1,6 +1,7 @@
 // Boztik Learning Hub — API tests. Runs the real migrations on node:sqlite and drives the real Worker entry point.
 //   npm run test:learning
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -89,6 +90,20 @@ function answersWith(attemptId: string, slug: string, nCorrect: number) {
   });
   return answers;
 }
+function seedExamBank(slug: string) {
+  const questions = bankFor(slug);
+  const canonical = JSON.stringify({ schemaVersion: 1, courseSlug: slug, questionCount: questions.length, questions });
+  const version = createHash("sha256").update(canonical, "utf8").digest("hex");
+  env.DB.raw.prepare("INSERT INTO learning_exam_bank_versions (course_slug, bank_version, schema_version, question_count, content_sha256, imported_at) VALUES (?, ?, 1, ?, ?, ?)")
+    .run(slug, version, questions.length, version, Math.floor(Date.now() / 1000));
+  for (const [position, q] of questions.entries()) {
+    env.DB.raw.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, question_position, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .run(slug, version, q.id, position, q.module, q.kind, q.prompt, JSON.stringify(q.options), JSON.stringify(q.correct), q.explain);
+  }
+  env.DB.raw.prepare("INSERT INTO learning_exam_bank_active (course_slug, bank_version, activated_at) VALUES (?, ?, ?)")
+    .run(slug, version, Math.floor(Date.now() / 1000));
+  return version;
+}
 function ageAttemptForTest(attemptId: string) {
   env.DB.raw.prepare("UPDATE learning_attempts SET started_at = ? WHERE id = ?")
     .run(Math.floor(Date.now() / 1000) - 600, attemptId);
@@ -109,6 +124,27 @@ async function passCourse(slug = AI, learner?: { token: string }) {
   return { l, id, sub: sub.data.result };
 }
 
+await test("D1-backed exam attempts are pinned to a private immutable bank version", async () => {
+  env.LEARNING_EXAM_BANKS_D1 = "1";
+  const learner = await enrol(AI);
+  const version = seedExamBank(AI);
+  await completeAll(learner.token, AI);
+  const start = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: learner.token });
+  assert.equal(start.status, 200, JSON.stringify(start.data));
+  const attemptId = start.data.attempt.attemptId as string;
+  assert.equal(dbAttempt(attemptId).bank_version, version);
+  const serialized = JSON.stringify(start.data);
+  assert.equal(serialized.includes('"correct"'), false);
+  assert.equal(serialized.includes('"explain"'), false);
+  ageAttemptForTest(attemptId);
+  const total = getCourse(AI).questionsPerAttempt ?? getCourse(AI).questionCount;
+  const submitted = await call("POST", `/api/learning/attempts/${attemptId}/submit`, {
+    token: learner.token,
+    body: { answers: answersWith(attemptId, AI, total) },
+  });
+  assert.equal(submitted.status, 200, JSON.stringify(submitted.data));
+  assert.equal(submitted.data.result.passed, true);
+});
 await test("lesson completion requires a server-recorded visit and minimum engagement", async () => {
   const l = await enrol(AI);
   const direct = await call("POST", `/api/learning/courses/${AI}/lessons/m01-l01/complete`, { token: l.token });
