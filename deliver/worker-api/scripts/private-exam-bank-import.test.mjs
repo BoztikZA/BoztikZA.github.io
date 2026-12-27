@@ -101,7 +101,7 @@ test("rejects duplicate prompts and unbalanced question-kind distributions",()=>
  duplicate[0].questions[1].prompt=duplicate[0].questions[0].prompt;
  assert.throws(()=>buildExamBankImportSql(duplicate,1234),/Duplicate question prompt/);
  const unbalanced=fixture();
- for(const q of unbalanced[0].questions) q.kind="single";
+ for(const q of unbalanced[0].questions) { q.kind="single"; q.correct=[0]; }
  assert.throws(()=>buildExamBankImportSql(unbalanced,1234),/Question kind distribution/);
 });
 
