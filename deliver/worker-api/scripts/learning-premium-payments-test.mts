@@ -147,6 +147,17 @@ async function checkout(token: string, slug = COURSE) {
   const row = env.DB.raw.prepare("SELECT * FROM learning_purchases WHERE reference = ?").get(r.data.reference) as any;
   return { reference: r.data.reference as string, orderId: row.paypal_order_id as string, id: row.id as string, approveUrl: r.data.approveUrl as string };
 }
+async function createContribution() {
+  const response = await call("POST", "/api/learning/contributions/public", { body: { amountCents: 500 } });
+  assert.equal(response.status, 201, JSON.stringify(response.data));
+  const row = env.DB.raw.prepare(
+    "SELECT id, paypal_order_id, status, amount_cents, currency, updated_at FROM learning_contributions WHERE id = ?",
+  ).get(response.data.contributionId) as {
+    id: string; paypal_order_id: string; status: string; amount_cents: number; currency: string; updated_at: number;
+  } | undefined;
+  assert.ok(row, "the created contribution is stored before PayPal callbacks are processed");
+  return row;
+}
 const purchase = (ref: string) => env.DB.raw.prepare("SELECT * FROM learning_purchases WHERE reference = ?").get(ref) as any;
 const entitlements = () => env.DB.raw.prepare("SELECT * FROM learning_entitlements").all() as any[];
 const events = () => env.DB.raw.prepare("SELECT * FROM learning_entitlement_events ORDER BY id").all() as any[];
@@ -406,6 +417,68 @@ await test("verified Premium refund webhooks continue after checkout switches ar
     "disabled feature flags still prevent new checkout");
 });
 
+await test("contribution APPROVED webhook does not capture or mutate a pending contribution when disabled", async () => {
+  env.LEARNING_CONTRIBUTIONS_ENABLED = "1";
+  const contribution = await createContribution();
+  pp.approve(contribution.paypal_order_id);
+  const captureCallsBefore = pp.calls.filter((call) => call.url.endsWith("/capture")).length;
+  env.LEARNING_CONTRIBUTIONS_ENABLED = "0";
+
+  const result = await hook("EV-CONTRIB-APPROVED-OFF", "CHECKOUT.ORDER.APPROVED", contribution.paypal_order_id);
+  const after = env.DB.raw.prepare("SELECT status, updated_at FROM learning_contributions WHERE id = ?")
+    .get(contribution.id) as { status: string; updated_at: number };
+  assert.equal(result.status, 200);
+  assert.equal(after.status, "created");
+  assert.equal(after.updated_at, contribution.updated_at);
+  assert.equal(pp.orders.get(contribution.paypal_order_id)?.capture, undefined, "the approved order is never captured");
+  assert.equal(pp.calls.filter((call) => call.url.endsWith("/capture")).length, captureCallsBefore);
+  assert.equal((env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_webhook_events").get() as any).n, 0,
+    "disabled contribution events are not persisted for idempotency");
+});
+
+await test("contribution COMPLETED webhook does not mutate an existing contribution when disabled", async () => {
+  env.LEARNING_CONTRIBUTIONS_ENABLED = "1";
+  const contribution = await createContribution();
+  env.LEARNING_CONTRIBUTIONS_ENABLED = "0";
+
+  const result = await hook("EV-CONTRIB-COMPLETED-OFF", "PAYMENT.CAPTURE.COMPLETED", contribution.paypal_order_id, {
+    custom_id: contribution.id,
+    amount: { value: "5.00", currency_code: "USD" },
+  });
+  const after = env.DB.raw.prepare("SELECT status, completed_at, updated_at FROM learning_contributions WHERE id = ?")
+    .get(contribution.id) as { status: string; completed_at: number | null; updated_at: number };
+  assert.equal(result.status, 200);
+  assert.equal(after.status, "created");
+  assert.equal(after.completed_at, null);
+  assert.equal(after.updated_at, contribution.updated_at);
+  assert.equal((env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_webhook_events").get() as any).n, 0);
+});
+
+await test("contribution REFUNDED webhook does not mutate an existing completed contribution when disabled", async () => {
+  env.LEARNING_CONTRIBUTIONS_ENABLED = "1";
+  const contribution = await createContribution();
+  pp.approve(contribution.paypal_order_id);
+  assert.equal((await hook("EV-CONTRIB-APPROVED-ON", "CHECKOUT.ORDER.APPROVED", contribution.paypal_order_id)).status, 200);
+  assert.equal((await hook("EV-CONTRIB-COMPLETED-ON", "PAYMENT.CAPTURE.COMPLETED", contribution.paypal_order_id, {
+    custom_id: contribution.id,
+    amount: { value: "5.00", currency_code: "USD" },
+  })).status, 200);
+  const before = env.DB.raw.prepare("SELECT status, updated_at FROM learning_contributions WHERE id = ?")
+    .get(contribution.id) as { status: string; updated_at: number };
+  assert.equal(before.status, "completed");
+
+  env.LEARNING_CONTRIBUTIONS_ENABLED = "0";
+  pp.refund(contribution.paypal_order_id, "5.00", true);
+  const result = await hook("EV-CONTRIB-REFUNDED-OFF", "PAYMENT.CAPTURE.REFUNDED", contribution.paypal_order_id);
+  const after = env.DB.raw.prepare("SELECT status, updated_at FROM learning_contributions WHERE id = ?")
+    .get(contribution.id) as { status: string; updated_at: number };
+  assert.equal(result.status, 200);
+  assert.equal(after.status, "completed");
+  assert.equal(after.updated_at, before.updated_at);
+  assert.equal((env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_webhook_events").get() as any).n, 2,
+    "only the earlier enabled APPROVED and COMPLETED events were recorded");
+});
+
 await test("a forged-but-signed claim of payment cannot grant access: PayPal's own order state decides", async () => {
   const l = await signup(); const c = await checkout(l.token); // buyer never approved: order is CREATED
   const r = await hook("EV-F", "PAYMENT.CAPTURE.COMPLETED", c.orderId, { custom_id: c.reference, amount: { value: "5.00", currency_code: "USD" }, status: "COMPLETED" });
@@ -620,8 +693,11 @@ await test("deleting a learner session keeps the financial record (unlinked) and
 });
 
 await test("unknown orders and unrelated event types are acknowledged without effect; contributions keep working", async () => {
+  const eventCount = (env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_webhook_events").get() as any).n;
   assert.equal((await hook("EV-U", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS")).status, 200,
-    "a verified event is acknowledged even when no checkout feature is enabled");
+    "an unknown verified event is acknowledged while contributions are disabled");
+  assert.equal((env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_webhook_events").get() as any).n, eventCount,
+    "unknown events are not persisted when contributions are disabled");
   env = makeEnv({ ...PP, LEARNING_CONTRIBUTIONS_ENABLED: "1" });
   for (const c of PREMIUM_COURSES.slice(0, 2)) await publishFixtureRelease(c.slug);
   const u = await hook("EV-U2", "PAYMENT.CAPTURE.COMPLETED", "NOT-OURS");

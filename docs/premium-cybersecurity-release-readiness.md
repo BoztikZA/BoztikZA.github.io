@@ -47,7 +47,7 @@ The existing webhook remains the single authoritative purchase lifecycle. `handl
 
 Premium handles `CHECKOUT.ORDER.APPROVED`, capture completed/pending/denied/declined, refunded, and reversed events. Event IDs and processed state are stored separately for Premium; failures remain retryable. Full refunds/reversals revoke purchase-derived access, partial refunds are recorded for review, and an earned certificate is preserved. Contributions use the existing separate idempotency table and handle approved, completed, denied/declined, refunded, and reversed events. Tests cover signature rejection, idempotency, amount/currency mismatches, sandbox/live isolation, PayPal API failure/retry, refunds, reversals, entitlement changes, and duplicate capture.
 
-**Verified gap fixed in this branch:** the shared webhook handler previously rejected a callback before signature verification whenever both contribution and Premium checkout flags were off. That also blocked refunds/reversals for already-paid Premium purchases. The handler now requires valid PayPal verification configuration but does not gate reconciliation of existing records on checkout flags. Signature validation, environment checks, PayPal order re-fetch, and entitlement controls remain unchanged; the flags still prevent new checkout. A regression test completes a purchase, disables both checkout switches, processes a signed full refund, verifies access is revoked, and confirms new checkout remains disabled.
+**Verified gaps fixed in this branch:** the handler still requires valid PayPal verification configuration and signature validation. After verification, Premium-owned events are routed first and can reconcile existing purchases even when both checkout switches are off. Non-Premium events are acknowledged without a database write when `LEARNING_CONTRIBUTIONS_ENABLED` is off; they cannot reach contribution idempotency or event handling, so APPROVED cannot capture and COMPLETED/REFUNDED cannot mutate contributions. With contributions enabled, the existing contribution handler remains active. Environment checks, PayPal order re-fetch, reference/amount validation, idempotency and entitlement controls are unchanged. Regression tests cover all disabled contribution event types, Premium refund/revocation after both flags are disabled, continued blocking of new Premium checkout, and contributions while enabled.
 
 ## Release gates
 
@@ -64,8 +64,8 @@ Before enabling checkout or releasing learner content:
 ## Validation performed
 
 - Public, unauthenticated production GET checks only; no credentials were sent.
-- Worker `npm test`: full repository Worker test sequence passed after updating the stale Premium CTA source assertion.
-- `npm run test:learning-premium`: 39 passed, 0 failed, including public config/catalogue and verified refund after both checkout flags are disabled.
+- Worker `npm test`: complete Worker API and Learning Hub test sequence passed.
+- `npm run test:learning-premium`: 42 passed, 0 failed, including disabled contribution APPROVED/COMPLETED/REFUNDED callbacks and verified Premium refund after both checkout flags are disabled.
 - Worker `npm run typecheck`: passed.
 - `npm run test:learning-premium-access`: 51 passed, 0 failed.
 - `npm run test:learning-premium-preview`: 10 passed.

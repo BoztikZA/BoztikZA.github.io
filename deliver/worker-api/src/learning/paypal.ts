@@ -182,6 +182,10 @@ export async function handlePaypalWebhook(env: Env, request: Request, premium?: 
   // Premium purchases have their own processed-state table and are re-verified against PayPal's API.
   if (premium && (await premium.owns(env, event))) return premium.handle(env, cfg, event);
 
+  // Checkout flags control new sales and contribution reconciliation, not already-paid Premium purchases.
+  // A disabled contribution integration must not capture, mutate, or persist contribution webhook events.
+  if (!cfg.enabled) return { handled: false, reason: "contributions_disabled" };
+
   // Idempotency: record the event id first; a duplicate delivery is acknowledged without re-processing.
   const ins = await env.DB.prepare("INSERT OR IGNORE INTO learning_webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)").bind(event.id, event.event_type, nowSec()).run();
   if (ins.meta?.changes === 0) return { handled: false, reason: "duplicate" };
