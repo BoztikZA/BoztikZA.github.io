@@ -72,7 +72,7 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
       moduleCounts.set(q.module, (moduleCounts.get(q.module) || 0) + 1);
       if (!["single", "scenario", "multi", "truefalse"].includes(q.kind)) throw new Error("Invalid question kind: " + where);
       if (typeof q.prompt !== "string" || q.prompt.trim().length < 12) throw new Error("Invalid prompt: " + where);
-      const promptKey = q.prompt.toLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, " ").replace(/\\s+/g, " ").trim();
+      const promptKey = q.prompt.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
       if (promptKeys.has(promptKey)) throw new Error("Duplicate question prompt: " + where);
       promptKeys.add(promptKey);
       kindCounts[q.kind]++;
