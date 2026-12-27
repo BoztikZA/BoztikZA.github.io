@@ -6,6 +6,8 @@ import { nowSec } from "../core";
 import { PREMIUM_COURSES } from "./catalogue";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { putPrivatePremiumContentObject, readPrivatePremiumContentObject } from "./supabase-content-storage";
+import { BoundedStreamError, readBoundedStream } from "./bounded-stream";
+import { MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES } from "./content-schema";
 
 export type ContentKind = "course" | "exam" | "workbook";
 export const PREMIUM_R2_PREFIX = "learning-premium/";
