@@ -46,22 +46,27 @@ function exerciseFingerprint(b) {
 function exercise(b, storageKey) {
   const key = `${storageKey}.ex.${exerciseFingerprint(b)}`;
   let saved = [];
+  const storageWarning = h("p", { class: "lh-muted", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+  const warnStorage = () => {
+    storageWarning.textContent = "Browser storage is unavailable or blocked. Checklist ticks may not persist after leaving this lesson.";
+  };
   try {
     const parsed = JSON.parse(localStorage.getItem(key) || "[]");
     if (Array.isArray(parsed)) saved = [...new Set(parsed.filter((i) => Number.isInteger(i) && i >= 0 && i < b.tasks.length))];
-  } catch { /* private mode or malformed storage: boxes simply do not persist */ }
+  } catch { warnStorage(); }
   const items = b.tasks.map((t, i) => {
     const input = h("input", { type: "checkbox", "data-i": String(i) });
     if (saved.includes(i)) input.checked = true;
     input.addEventListener("change", () => {
       const now = [...box.querySelectorAll("input[data-i]")].filter((x) => x.checked).map((x) => Number(x.dataset.i));
-      try { localStorage.setItem(key, JSON.stringify(now)); } catch { /* ignore */ }
+      try { localStorage.setItem(key, JSON.stringify(now)); } catch { warnStorage(); }
     });
     return h("li", {}, h("label", { class: "lh-check", style: "margin:6px 0" }, input, h("span", {}, inline(t))));
   });
   const box = h("section", { class: "lh-exercise", "aria-label": "Exercise" },
     h("strong", { text: `Exercise: ${b.title}` }), h("p", {}, inline(b.intro)),
     h("p", { class: "lh-muted", role: "note", text: "Your checklist ticks are saved on this device only. Your lesson completion and course progress are saved securely to your account." }),
+    storageWarning,
     h("ul", {}, items),
     h("p", { class: "lh-muted", style: "margin-top:10px" }, h("em", {}, inline(`Reflect: ${b.reflection}`))));
   return box;
