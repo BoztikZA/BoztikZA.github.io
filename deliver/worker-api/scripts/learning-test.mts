@@ -1,13 +1,12 @@
 // Boztik Learning Hub — API tests. Runs the real migrations on node:sqlite and drives the real Worker entry point.
 //   npm run test:learning
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import worker from "../src/index.ts";
 import { createSession } from "../src/lib/auth.ts";
-import { bankFor } from "../src/learning/exam.ts";
+import { testBankFor, seedAllTestExamBanks, seedTestExamBank } from "./learning-test-bank.mts";
 import { getCourse, hashLearnerToken, hashLearningEmail, throttleCount } from "../src/learning/core.ts";
 import { buildPractical } from "../src/learning/practical-data.ts";
 import { computeUsage } from "../src/learning/usage.ts";
@@ -23,9 +22,11 @@ const MARKETING = "digital-marketing-social-media";
 const PROJECT = "project-management-coordination";
 
 function makeEnv(extra: Record<string, string> = {}) {
+  const DB = new SqliteD1();
+  seedAllTestExamBanks(DB.raw);
   return {
-    DB: new SqliteD1() as any, BUCKET: {} as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
-    MAX_FILES_PER_DELIVERY: "0", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
+    DB: DB as any, BUCKET: {} as any, PUBLIC_ORIGIN: ORIGIN, ALLOWED_ORIGINS: ORIGIN, STORAGE_LIMIT_BYTES: "0", MAX_UPLOAD_BYTES: "0",
+    MAX_FILES_PER_DELIVERY: "20", SESSION_HOURS: "12", DEFAULT_EXPIRY_HOURS: "24", ABANDONED_UPLOAD_GRACE_HOURS: "1",
     RATE_LIMIT_PUBLIC_PER_MINUTE: "1000000", LOGIN_MAX_FAILURES: "8", PAGE_ANALYTICS_ALLOWED: "", ADMIN_USERNAME: "a", ADMIN_PASSWORD_HASH: "x",
     AUTH_TOKEN_SALT: "learning-test-salt", LEARNING_EMAIL_HMAC_KEY: "test-learning-email-hmac-key-that-is-long-enough", ...extra,
   } as any;
@@ -78,7 +79,7 @@ function dbAttempt(id: string) { return env.DB.raw.prepare("SELECT * FROM learni
 /** Builds a submission with exactly `n` correct answers (the rest deliberately wrong), reading the server-side shuffle from D1. */
 function answersWith(attemptId: string, slug: string, nCorrect: number) {
   const row = dbAttempt(attemptId);
-  const bank = new Map(bankFor(slug).map((q) => [q.id, q]));
+  const bank = new Map(testBankFor(slug).map((q) => [q.id, q]));
   const order = JSON.parse(row.question_order) as string[];
   const perms = JSON.parse(row.option_orders) as Record<string, number[]>;
   const answers: Record<string, number[]> = {};
@@ -90,20 +91,7 @@ function answersWith(attemptId: string, slug: string, nCorrect: number) {
   });
   return answers;
 }
-function seedExamBank(slug: string) {
-  const questions = bankFor(slug);
-  const canonical = JSON.stringify({ schemaVersion: 1, courseSlug: slug, questionCount: questions.length, questions });
-  const version = createHash("sha256").update(canonical, "utf8").digest("hex");
-  env.DB.raw.prepare("INSERT INTO learning_exam_bank_versions (course_slug, bank_version, schema_version, question_count, content_sha256, imported_at) VALUES (?, ?, 1, ?, ?, ?)")
-    .run(slug, version, questions.length, version, Math.floor(Date.now() / 1000));
-  for (const [position, q] of questions.entries()) {
-    env.DB.raw.prepare("INSERT INTO learning_exam_bank_questions (course_slug, bank_version, question_id, question_position, module_id, kind, prompt, options_json, correct_indexes_json, explanation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .run(slug, version, q.id, position, q.module, q.kind, q.prompt, JSON.stringify(q.options), JSON.stringify(q.correct), q.explain);
-  }
-  env.DB.raw.prepare("INSERT INTO learning_exam_bank_active (course_slug, bank_version, activated_at) VALUES (?, ?, ?)")
-    .run(slug, version, Math.floor(Date.now() / 1000));
-  return version;
-}
+function seedExamBank(slug: string) { return seedTestExamBank(env.DB.raw, slug); }
 function ageAttemptForTest(attemptId: string) {
   env.DB.raw.prepare("UPDATE learning_attempts SET started_at = ? WHERE id = ?")
     .run(Math.floor(Date.now() / 1000) - 600, attemptId);
@@ -305,13 +293,13 @@ await test("exam delivery never exposes answers; shuffle is stable on resume", a
   assert.equal(a.data.attempt.questions.length, expectedQuestions);
   const perModule = new Map<string, number>();
   for (const q of a.data.attempt.questions) {
-    const moduleId = bankFor(AI).find((x) => x.id === q.id)!.module;
+    const moduleId = testBankFor(AI).find((x) => x.id === q.id)!.module;
     perModule.set(moduleId, (perModule.get(moduleId) ?? 0) + 1);
   }
   assert.equal(perModule.size, 10, "the random sample must cover every module");
   assert.ok([...perModule.values()].every((n) => n === 2 || n === 3), "each module contributes two or three questions");
   assert.ok(!/"correct"|"explain"/.test(text));
-  for (const q of bankFor(AI)) assert.ok(!text.includes(q.explain), "explanations must not be sent");
+  for (const q of testBankFor(AI)) assert.ok(!text.includes(q.explain), "explanations must not be sent");
   const again = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: l.token });
   assert.equal(again.data.attempt.attemptId, a.data.attempt.attemptId);
   assert.deepEqual(again.data.attempt.questions.map((q: any) => q.id), a.data.attempt.questions.map((q: any) => q.id));
@@ -397,11 +385,11 @@ await test("Courses 4–6 draw 30 balanced questions and enforce three attempts 
     const learnerId = env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(l.ref).id;
     env.DB.raw.prepare("INSERT INTO learning_learner_emails (learner_id,email_hash,verified_at) VALUES (?,?,?)").run(learnerId, emailHash, now);
 
-    assert.equal(bankFor(slug).length, 64, "each new course has its full 64-question private bank");
+    assert.equal(testBankFor(slug).length, 64, "each new course has its full 64-question private bank");
     let started = await call("POST", `/api/learning/courses/${slug}/attempts`, { token: l.token });
     assert.equal(started.status, 200, JSON.stringify(started.data));
     assert.equal(started.data.attempt.questions.length, 30);
-    const bank = new Map(bankFor(slug).map((q) => [q.id, q]));
+    const bank = new Map(testBankFor(slug).map((q) => [q.id, q]));
     const counts: Record<string, number> = {};
     for (const q of started.data.attempt.questions) {
       const moduleId = bank.get(q.id)!.module;
@@ -1163,7 +1151,7 @@ await test("exam answers are not present anywhere in the public site tree", asyn
   const files: string[] = [];
   (function walk(d: string) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } })(root);
   const blob = files.filter((f) => /\.(json|html|js|css|csv|txt|svg)$/.test(f)).map((f) => readFileSync(f, "utf8")).join("\n");
-  for (const slug of [AI, "cybersecurity-digital-safety", DATA, WORKPLACE, MARKETING, PROJECT]) for (const q of bankFor(slug)) assert.ok(!blob.includes(q.prompt), `exam prompt leaked publicly: ${q.id}`);
+  for (const slug of [AI, "cybersecurity-digital-safety", DATA, WORKPLACE, MARKETING, PROJECT]) for (const q of testBankFor(slug)) assert.ok(!blob.includes(q.prompt), `exam prompt leaked publicly: ${q.id}`);
 });
 
 
