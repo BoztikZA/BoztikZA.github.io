@@ -36,8 +36,6 @@ export async function gradeKnowledgeCheck(
   ).bind(learner.id, courseSlug).first();
   if (!enrolled) throw new HttpError(409, "not_enrolled", "Enrol in this course first.");
 
-  await throttleCount(env, `knowledge-check:${learner.id}:${courseSlug}:${checkId}`, MAX_CHECK_ATTEMPTS, CHECK_WINDOW_SEC);
-
   const row = await env.DB.prepare(
     `SELECT k.kind, k.options_count, k.correct_indexes_json
        FROM learning_knowledge_check_keys k
@@ -69,6 +67,9 @@ export async function gradeKnowledgeCheck(
       (row.kind === "truefalse" && row.options_count !== 2)) {
     throw new HttpError(503, "knowledge_checks_unavailable", "Knowledge checks are temporarily unavailable. Please try again later.");
   }
+
+  // Only syntactically valid submissions consume the strict per-question retry allowance.
+  await throttleCount(env, `knowledge-check:${learner.id}:${courseSlug}:${checkId}`, MAX_CHECK_ATTEMPTS, CHECK_WINDOW_SEC);
 
   const selected = [...selectedIndexes].sort((a, b) => a - b);
   const expected = [...correctIndexes as number[]].sort((a, b) => a - b);
