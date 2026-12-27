@@ -20,7 +20,7 @@ function fixture() {
     const modules = count === 64 ? 8 : 10;
     const perModule = count / modules;
     const kindCounts = count === 64 ? [36,14,8,6] : [30,10,10,10];
-    const kinds = kindCounts.flatMap(([n], index) => Array(n).fill(["single","scenario","multi","truefalse"][index]));
+    const kinds = kindCounts.flatMap((n, index) => Array(n).fill(["single","scenario","multi","truefalse"][index]));
     const questions = Array.from({length:count},(_,i)=>{
       const kind = kinds[i];
       const options = kind === "truefalse" ? ["True","False"] : ["Option A","Option B","Option C","Option D"];
