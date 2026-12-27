@@ -20,6 +20,25 @@ check("rejects a different authenticated Cloudflare account", !evaluateProductio
 check("rejects an unexpected D1 database identity", !evaluateProductionPreflight({ ...valid, databaseInfo: { uuid: "ffffffff-ffff-ffff-ffff-ffffffffffff" } }).ok);
 check("rejects a missing Premium migration", !evaluateProductionPreflight({ ...valid, migrationRows: valid.migrationRows.slice(1) }).ok);
 check("rejects missing Premium schema tables", !evaluateProductionPreflight({ ...valid, tableRows: valid.tableRows.slice(1) }).ok);
+check("requires the complete runtime table contract, including webhook, progress and workbook audit tables", [
+  "learning_lesson_visits",
+  "learning_entitlement_events",
+  "learning_premium_events",
+  "learning_workbook_downloads",
+  "learning_premium_lesson_visits",
+  "learning_premium_lesson_checks",
+  "learning_premium_lesson_completions",
+  "learning_premium_exam_review_unlocks",
+].every((name) => REQUIRED_TABLES.includes(name)));
+check("rejects a missing Premium webhook table even when headline tables exist", !evaluateProductionPreflight({
+  ...valid, tableRows: valid.tableRows.filter((x) => x.name !== "learning_premium_events"),
+}).ok);
+check("rejects missing lesson progress content-version columns", !evaluateProductionPreflight({
+  ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_premium_lesson_visits" && x.name === "course_sha256")),
+}).ok);
+check("rejects missing purchase reconciliation fields", !evaluateProductionPreflight({
+  ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "paypal_fee_cents")),
+}).ok);
 check("rejects a missing Premium column even when all tables and migrations exist", !evaluateProductionPreflight({ ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "reversed_at")) }).ok);
 check("rejects a missing concurrent-attempt unique index", !evaluateProductionPreflight({ ...valid, indexRows: [] }).ok);
 check("rejects a non-unique or incorrectly scoped concurrent-attempt index", !evaluateProductionPreflight({ ...valid, indexRows: [{ ...valid.indexRows[0], sql: "CREATE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug)" }] }).ok);
