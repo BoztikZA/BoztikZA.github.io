@@ -63,7 +63,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
     const seenIds = new Set();
     const sourceHash = createHash("sha256").update(entry.raw, "utf8").digest("hex");
     for (const item of source.items) {
-      if (!item || item.type !== "check" || !ID_RE.test(item.id || "") ||
+      if (!item || item.type !== "check" || typeof item.prompt !== "string" || !item.prompt.trim() || !ID_RE.test(item.id || "") ||
           !LESSON_RE.test(item.lesson_id || "") || !CHECK_RE.test(item.id || "") ||
           !item.id.startsWith(item.lesson_id + "-c")) throw new Error("Invalid check identity or lesson mapping in " + course.course_slug);
       if (seenIds.has(item.id)) throw new Error("Duplicate check ID: " + item.id);
@@ -77,7 +77,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
           new Set(item.correct).size !== item.correct.length) throw new Error("Invalid answer indexes: " + item.id);
       if (item.kind === "single" && item.correct.length !== 1) throw new Error("Single check must have one answer: " + item.id);
       if (item.kind === "multi" && item.correct.length < 2) throw new Error("Multi check must have at least two answers: " + item.id);
-      if (item.kind === "truefalse" && (item.options.length !== 2 || item.correct.length !== 1)) throw new Error("Invalid true/false shape: " + item.id);
+      if (item.kind === "truefalse" && (JSON.stringify(item.options) !== JSON.stringify(["True", "False"]) || item.correct.length !== 1)) throw new Error("Invalid true/false shape: " + item.id);
       if (typeof item.explain !== "string" || !item.explain.trim()) throw new Error("Missing explanation: " + item.id);
 
       lessonCounts[item.lesson_id] = (lessonCounts[item.lesson_id] || 0) + 1;
