@@ -82,7 +82,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
 
       lessonCounts[item.lesson_id] = (lessonCounts[item.lesson_id] || 0) + 1;
       statements.push(
-        "INSERT OR REPLACE INTO learning_knowledge_check_keys " +
+        "INSERT OR IGNORE INTO learning_knowledge_check_keys " +
         "(release_id,course_slug,lesson_id,check_id,kind,options_count,correct_indexes_json,explanation,source_sha256) VALUES (" +
         [releaseId, course.course_slug, item.lesson_id, item.id, item.kind].map(sql).join(",") + "," +
         item.options.length + "," + sql(JSON.stringify(item.correct)) + "," + sql(item.explain) + "," + sql(sourceHash) + ");"
