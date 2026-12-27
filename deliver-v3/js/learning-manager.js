@@ -394,20 +394,30 @@ function init() {
       readinessButton.disabled = true;
       readinessOutput.replaceChildren(h("p", { class: "cc-muted", text: "Checking Worker configuration and the dedicated bucket… no files or settings will be changed." }));
       try {
-        const d = await api("premium/storage-readiness");
+        const [d, content] = await Promise.all([api("premium/storage-readiness"), api("premium/content-storage-readiness")]);
         const state = d.readiness || {};
+        const contentState = content.readiness || {};
         const labels = {
           ready: "Ready — the dedicated bucket passed the private PDF-only configuration checks.",
           not_configured: "Not configured — the required Worker Supabase secrets are missing.",
           invalid_configuration: "Invalid configuration — check the Supabase project URL and Worker secret configuration.",
           bucket_unavailable: "Bucket unavailable — the private premium-workbooks bucket could not be verified.",
-          bucket_invalid: "Bucket policy invalid — expected a private bucket with a 10 MiB limit and PDF-only MIME type."
+          bucket_invalid: "Bucket policy invalid — expected a private PDF-only bucket that allows at least 10 MiB; the Worker enforces a 10 MiB upload cap."
+        };
+        const contentLabels = {
+          ready: "Ready — the course/exam bucket is private, JSON-only and limited to 3 MiB.",
+          not_configured: "Not configured — the Worker Supabase secrets are missing.",
+          invalid_configuration: "Invalid configuration — check the Supabase project URL and Worker secret configuration.",
+          bucket_unavailable: "Bucket unavailable — the private premium-course-content bucket could not be verified.",
+          bucket_invalid: "Bucket policy invalid — expected a private 3 MiB JSON-only bucket."
         };
         const good = state.status === "ready";
+        const contentGood = contentState.status === "ready";
         readinessOutput.replaceChildren(
-          h("p", { class: good ? "lm-note" : "lm-error", role: "status", text: labels[state.status] || "Readiness could not be determined." }),
-          h("p", { class: "cc-muted", text: `Bucket: ${state.bucket || "premium-workbooks"} · Configuration present: ${state.configured ? "yes" : "no"}` }),
-          h("p", { class: "cc-muted", text: good ? "This is a point-in-time configuration check only. Each workbook migration still requires a separate audited action." : "No bucket, workbook, secret, or publication pointer was changed by this check." })
+          h("p", { class: good ? "lm-note" : "lm-error", role: "status", text: `Workbook bucket: ${labels[state.status] || "Readiness could not be determined."}` }),
+          h("p", { class: contentGood ? "lm-note" : "lm-error", role: "status", text: `Course/exam bucket: ${contentLabels[contentState.status] || "Readiness could not be determined."}` }),
+          h("p", { class: "cc-muted", text: `Buckets: ${state.bucket || "premium-workbooks"} · ${contentState.bucket || "premium-course-content"} · Worker configuration present: ${state.configured && contentState.configured ? "yes" : "no"}` }),
+          h("p", { class: "cc-muted", text: good && contentGood ? "Both private buckets passed point-in-time configuration checks. Each upload still requires a verified read-back before its D1 publication pointer changes." : "No bucket, workbook, secret, or publication pointer was changed by these read-only checks." })
         );
       } catch (e) {
         readinessOutput.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message }));
@@ -438,7 +448,7 @@ function init() {
     const contentCards = contentRows.map(({ slug, published, error }) => {
       const title = PREMIUM_COURSES.find(([s]) => s === slug)?.[1] || slug;
       const have = Object.fromEntries((published || []).map((x) => [x.kind, x]));
-      const kinds = ["course", "exam", "workbook"].map((k) => have[k] ? `${k} v${have[k].version} (${bytes(have[k].bytes)})` : `${k}: not published`).join(" · ");
+      const kinds = ["course", "exam", "workbook"].map((k) => have[k] ? `${k} v${have[k].version} (${bytes(have[k].bytes)}) · ${(have[k].provider || "r2").toUpperCase()}` : `${k}: not published`).join(" · ");
       const file = h("input", { type: "file", accept: ".json,.pdf,application/json,application/pdf", "aria-label": `File for ${title}` });
       const kindSel = h("select", { "aria-label": "Content type" }, [["course", "Course JSON"], ["exam", "Exam bank JSON"], ["workbook", "Workbook PDF"]].map(([v, t]) => h("option", { value: v, text: t })));
       const msg = h("p", { role: "status" });
