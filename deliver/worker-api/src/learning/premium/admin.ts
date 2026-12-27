@@ -12,7 +12,7 @@ import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES } from "./content-schema";
 import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, restorePublishedContentToR2, type ContentKind } from "./content";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
-import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, restorePublishedWorkbookToR2 } from "./storage";
+import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, putPremiumWorkbookToSupabase, restorePublishedWorkbookToR2 } from "./storage";
 import { inspectPremiumContentStorageReadiness } from "./supabase-content-storage";
 import { inspectPremiumDatabaseReadiness } from "./database-readiness";
 
@@ -181,9 +181,7 @@ async function publishContent(env: Env, actor: string, slugInput: string, kind: 
       throw new HttpError(422, "invalid_pdf", "The workbook must be a readable PDF with at least one page.");
     }
     if (pageCount < 1) throw new HttpError(422, "invalid_pdf", "The workbook must be a readable PDF with at least one page.");
-    const r2Row = await putPremiumObject(env, course.slug, "workbook", bytes, "application/pdf", actor);
-    const migrated = await migratePublishedWorkbookToSupabase(env, r2Row);
-    const row = { ...r2Row, storage_provider: migrated.provider as "supabase" };
+    const row = await putPremiumWorkbookToSupabase(env, course.slug, bytes, actor);
     await audit(env, actor, "premium_workbook_published", course.slug, { version: row.version, sha256: row.sha256, bytes: row.size_bytes });
     return row;
   }
