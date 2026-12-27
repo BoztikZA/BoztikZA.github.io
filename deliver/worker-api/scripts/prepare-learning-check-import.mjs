@@ -41,7 +41,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
     if (course.total !== expectedCourse.total || course.lesson_count !== expectedCourse.lesson_count || JSON.stringify(course.lesson_counts) !== JSON.stringify(expectedCourse.lesson_counts)) throw new Error("Course manifest metadata mismatch: " + course.course_slug);
     seenCourses.add(course.course_slug);
     if (source.course_slug !== course.course_slug) throw new Error("Course slug mismatch: " + course.course_slug);
-    if (!/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.test(source.version || "")) throw new Error("Invalid source version: " + course.course_slug);
+    if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(source.version || "")) throw new Error("Invalid source version: " + course.course_slug);
     if (!Array.isArray(source.items) || source.items.length !== course.total) throw new Error("Item count mismatch: " + course.course_slug);
 
     const lessonCounts = {};
