@@ -225,7 +225,43 @@ export function verifyExamBankRelease(db, expected) {
 
 export function activateExamBankRelease(db, expected, activatedAt) {
   verifyExamBankRelease(db, expected);
-  db.exec(buildExamBankActivationSql(expected, activatedAt));
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    for (const { courseSlug: course, version, questionCount: expectedCount } of expected) {
+      db.exec(
+        "INSERT INTO learning_exam_bank_active (course_slug,bank_version,activated_at) " +
+        "SELECT " + sql(course) + "," + sql(version) + "," + activatedAt +
+        " WHERE (SELECT COUNT(*) FROM learning_exam_bank_questions WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) + ")=" + expectedCount +
+        " AND EXISTS (SELECT 1 FROM learning_exam_bank_versions WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) +
+        " AND question_count=" + expectedCount + " AND content_sha256=" + sql(version) + ") " +
+        "ON CONFLICT(course_slug) DO UPDATE SET bank_version=excluded.bank_version, activated_at=excluded.activated_at;"
+      );
+    }
+    const activeRows = db.prepare("SELECT course_slug, bank_version FROM learning_exam_bank_active").all();
+    if (activeRows.length !== 9) {
+      throw new Error("Atomic activation failed: expected 9 active pointers, found " + activeRows.length);
+    }
+    const activeMap = new Map(activeRows.map((r) => [r.course_slug, r.bank_version]));
+    for (const { courseSlug, version } of expected) {
+      if (activeMap.get(courseSlug) !== version) {
+        throw new Error("Atomic activation failed: active pointer mismatch for " + courseSlug);
+      }
+    }
+    for (const { courseSlug: course, version } of expected) {
+      db.exec(
+        "UPDATE learning_attempts SET bank_version=" + sql(version) +
+        " WHERE course_slug=" + sql(course) + " AND status='in_progress' AND bank_version IS NULL" +
+        " AND EXISTS (SELECT 1 FROM learning_exam_bank_active WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) + ")" +
+        " AND NOT EXISTS (SELECT 1 FROM json_each(learning_attempts.question_order) q" +
+        " WHERE NOT EXISTS (SELECT 1 FROM learning_exam_bank_questions b WHERE b.course_slug=" + sql(course) +
+        " AND b.bank_version=" + sql(version) + " AND b.question_id=q.value));"
+      );
+    }
+    db.exec("COMMIT;");
+  } catch (error) {
+    try { db.exec("ROLLBACK;"); } catch {}
+    throw error;
+  }
   return { activatedCourses: expected.length };
 }
 
