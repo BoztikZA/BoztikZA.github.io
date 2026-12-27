@@ -139,12 +139,13 @@ function pastGrace(a: AttemptRow, now: number): boolean {
   return now > expiryOf(a) + EXAM_SUBMIT_GRACE_SEC;
 }
 
-/** The draft is validated before it is stored, so a parse failure means the row was damaged. Treat it as no answers. */
-function parseDraft(a: AttemptRow): Answers {
+/** Validate persisted drafts too: storage corruption must never reach grading as an unchecked shape. */
+function parseDraft(a: AttemptRow, allowedIds: Set<string>, questions: Map<string, ExamQuestion>): Answers {
   try {
-    const v = a.answers_json ? JSON.parse(a.answers_json) : {};
-    return v && typeof v === "object" && !Array.isArray(v) ? (v as Answers) : {};
+    const value = a.answers_json ? JSON.parse(a.answers_json) : {};
+    return validateAnswers(value, allowedIds, questions);
   } catch {
+    // A damaged draft is treated as unanswered rather than breaking resume or result retrieval.
     return {};
   }
 }
@@ -269,7 +270,7 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
     if (!pastGrace(attempt, now) && attempt.exam_sha256 === currentExamSha) continue;
     if (attempt.exam_sha256 === currentExamSha) {
       const ids = JSON.parse(attempt.question_ids) as string[];
-      const answers = parseDraft(attempt);
+      const answers = parseDraft(attempt, new Set(ids), byId);
       const graded = gradeAttempt(ids, byId, answers);
       const marked = await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt), attempt.draft_version);
       if (!marked) {
@@ -277,7 +278,7 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
         // mark that latest persisted draft rather than leaving a stale open row behind.
         const current = await loadAttempt(env, learnerId, slug, attempt.id);
         if (current.submitted_at === null) {
-          const latestAnswers = parseDraft(current);
+          const latestAnswers = parseDraft(current, new Set(ids), byId);
           const latestGraded = gradeAttempt(ids, byId, latestAnswers);
           await markAttempt(env, attempt.id, latestAnswers, latestGraded.scorePercent, latestGraded.scorePercent >= current.pass_mark, expiryOf(current), current.draft_version);
         }
@@ -328,7 +329,7 @@ function openView(attempt: AttemptRow, questions: ExamQuestion[], now: number) {
     expiresAt: expiryOf(attempt),
     serverTime: now,
     draftVersion: attempt.draft_version,
-    savedAnswers: answersToDisplay(parseDraft(attempt), orders),
+    savedAnswers: answersToDisplay(parseDraft(attempt, new Set(ids), byId), orders),
     questions: ids.map((id) => examQuestionView(byId.get(id)!, orders[id])),
   };
 }
@@ -483,17 +484,17 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, attempt.passed === 1, now);
     // Expiry-driven marking stores the scheduled expiry timestamp; preserve that state on retries.
     const expired = attempt.submitted_at === expiryOf(attempt);
-    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt)), now, expired, optionOrdersOf(attempt, byId), answerReviewAvailable);
+    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId)), now, expired, optionOrdersOf(attempt, byId), answerReviewAvailable);
   }
 
   if (!sameExam) {
     return { status: "exam_updated" as const, attemptId, courseSlug: slug, serverTime: now };
   }
   if (pastGrace(attempt, now)) {
-    const graded = gradeAttempt(ids, byId, parseDraft(attempt));
+    const graded = gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId));
     const passed = graded.scorePercent >= attempt.pass_mark;
     const expiredAt = expiryOf(attempt);
-    if (!(await markAttempt(env, attemptId, parseDraft(attempt), graded.scorePercent, passed, expiredAt, attempt.draft_version))) {
+    if (!(await markAttempt(env, attemptId, parseDraft(attempt, new Set(ids), byId), graded.scorePercent, passed, expiredAt, attempt.draft_version))) {
       const current = await loadAttempt(env, learnerId, slug, attemptId);
       if (current.submitted_at !== null) return getPremiumAttempt(env, learnerId, slug, attemptId);
       if (current.draft_version !== attempt.draft_version) return openView(current, questions, now);
@@ -559,7 +560,7 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   // A submit without an answers field also falls back to the saved draft, so a bad request cannot blank the attempt.
   const late = now > expiryOf(attempt) + EXAM_SUBMIT_GRACE_SEC;
   const orders = optionOrdersOf(attempt, byId);
-  const answers = late || body.answers === undefined ? parseDraft(attempt) : answersToCanonical(body.answers, allowed, byId, orders);
+  const answers = late || body.answers === undefined ? parseDraft(attempt, new Set(ids), byId) : answersToCanonical(body.answers, allowed, byId, orders);
   const graded = gradeAttempt(ids, byId, answers);
   const passed = graded.scorePercent >= attempt.pass_mark;
   const submittedAt = late ? expiryOf(attempt) : now;
