@@ -112,9 +112,6 @@ async function viewOf(env: Env, row: AttemptRow, course: CourseRules): Promise<A
 
 export async function startAttempt(env: Env, learner: Learner, slug: string): Promise<AttemptView> {
   const course = getCourse(slug);
-  const activeBank = env.LEARNING_EXAM_BANKS_D1?.trim() === "1" ? await loadExamBank(env, slug) : null;
-  const bankVersion = activeBank?.version ?? null;
-  const bank = activeBank?.questions ?? bankFor(slug);
   const enrol = await env.DB.prepare("SELECT 1 AS x FROM learning_enrolments WHERE learner_id = ? AND course_slug = ?")
     .bind(learner.id, slug).first();
   if (!enrol) throw new HttpError(409, "not_enrolled", "Enrol in this course first.");
@@ -138,6 +135,11 @@ export async function startAttempt(env: Env, learner: Learner, slug: string): Pr
     if (open.expires_at + 15 * 60 > now) return await viewOf(env, open, course);
     await env.DB.prepare("UPDATE learning_attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'").bind(open.id).run();
   }
+  // Only load the active private bank after enrolment/unlock checks and after confirming
+  // there is no existing attempt to resume. This avoids unnecessary sensitive reads.
+  const activeBank = env.LEARNING_EXAM_BANKS_D1?.trim() === "1" ? await loadExamBank(env, slug) : null;
+  const bankVersion = activeBank?.version ?? null;
+  const bank = activeBank?.questions ?? bankFor(slug);
   if (verifiedEmailHash) {
     const otherOpen = await env.DB.prepare(
       `SELECT a.learner_id FROM learning_exam_ledger l
