@@ -34,7 +34,8 @@ test("generates versioned private key inserts and a guarded final activation sta
   assert.ok(output.includes("correct_indexes_json"));
   assert.ok(output.includes("The second option is the correct choice."));
   assert.ok(output.includes("COUNT(DISTINCT course_slug)"));
-  assert.ok(output.includes("ON CONFLICT(id) DO UPDATE"));\n  assert.match(output, /-- Release [a-f0-9]{64};/);
+  assert.ok(output.includes("ON CONFLICT(id) DO UPDATE"));
+  assert.match(output, /-- Release [a-f0-9]{64};/);
   assert.ok(output.indexOf("INSERT INTO learning_knowledge_check_release") > output.indexOf("INSERT OR REPLACE INTO learning_knowledge_check_keys"));
   assert.ok(output.includes("1234"));
 });
@@ -77,4 +78,6 @@ test("generated SQL applies to SQLite and activates only the complete release", 
     db.close();
   }
 });
-\ntest("rejects manifest paths that escape the private source root", () => {\n  assert.throws(() => resolvePrivateSourcePath("/secure/private", { course_slug: "course-1", destination_path: "../../outside.json" }), /Unexpected private source path/);\n});\n
+test("rejects manifest paths that escape the private source root", () => {
+  assert.throws(() => resolvePrivateSourcePath("/secure/private", { course_slug: "course-1", destination_path: "../../outside.json" }), /Unexpected private source path/);
+});
