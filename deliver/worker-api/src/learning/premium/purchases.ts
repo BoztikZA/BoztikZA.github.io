@@ -90,7 +90,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
 // Server-side order verification
 // ---------------------------------------------------------------------------
 export interface OrderState {
-  orderStatus: string; customId: string | null; captureId: string | null; captureStatus: string | null;
+  orderStatus: string; customId: string | null; captureId: string | null; captureStatus: string | null; captureReason: string | null;
   captureCents: number | null; currency: string | null; feeCents: number | null; refundedCents: number; refundAmountUnknown: boolean;
 }
 
@@ -106,7 +106,7 @@ interface PpOrder {
   purchase_units?: {
     custom_id?: string; amount?: PpMoney;
     payments?: {
-      captures?: { id?: string; status?: string; amount?: PpMoney; seller_receivable_breakdown?: { paypal_fee?: PpMoney } }[];
+      captures?: { id?: string; status?: string; status_details?: { reason?: string }; amount?: PpMoney; seller_receivable_breakdown?: { paypal_fee?: PpMoney } }[];
       refunds?: { status?: string; amount?: PpMoney }[];
     };
   }[];
@@ -123,10 +123,14 @@ export function normaliseOrder(o: PpOrder): OrderState {
   if (cap?.status === "PARTIALLY_REFUNDED" && refunded === 0) { refunded = 1; refundAmountUnknown = true; }
   return {
     orderStatus: String(o.status ?? ""), customId: unit?.custom_id ?? null, captureId: cap?.id ?? null, captureStatus: cap?.status ?? null,
+    captureReason: cap?.status_details?.reason ? String(cap.status_details.reason) : null,
     captureCents, currency: cap?.amount?.currency_code ?? null, feeCents: moneyToCents(cap?.seller_receivable_breakdown?.paypal_fee?.value),
     refundedCents: refunded, refundAmountUnknown,
   };
 }
+
+const isReversedState = (s: OrderState): boolean =>
+  s.captureStatus === "REVERSED" || (s.captureStatus === "PENDING" && s.captureReason === "CHARGEBACK");
 
 async function fetchOrder(env: Env, cfg: PaypalConfig, orderId: string): Promise<OrderState> {
   const token = await accessToken(env, cfg);
@@ -168,7 +172,7 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
     // The server-stored PayPal order ID still identifies this purchase. A verified reversal
     // removes access even if PayPal's custom_id is inconsistent; the amount is not credited
     // to the reversal ledger because the reference mismatch requires manual review.
-    if (state.captureStatus === "REVERSED" && p.status !== "refunded") {
+    if (isReversedState(state) && p.status !== "refunded") {
       await revokeForPurchase(env, p, actor, "PayPal payment reversal with reference mismatch", "reversal", {
         sql: `UPDATE learning_purchases
                  SET status = 'review', note = 'payment_reversed_amount_mismatch', reversed_cents = 0,
@@ -205,7 +209,7 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
     await set("UPDATE learning_purchases SET status = 'failed', note = 'capture_' || lower(?1), last_checked_at = ?2, updated_at = ?2 WHERE id = ?3 AND status IN ('pending','approved')", cap, now, p.id);
     return (await getPurchase(env, p.id))!;
   }
-  if (cap === "PENDING") {
+  if (cap === "PENDING" && !isReversedState(state)) {
     await set("UPDATE learning_purchases SET status = 'approved', note = 'payment_pending', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved')", now, p.id);
     return (await getPurchase(env, p.id))!;
   }

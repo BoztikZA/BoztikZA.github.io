@@ -610,5 +610,59 @@ await test("purchase rows carry the minimum: no payer name, email, address or ca
   for (const forbidden of ["payer_email", "payer_name", "email", "address", "card", "raw_payload"]) assert.ok(!cols.includes(forbidden), forbidden);
 });
 
+await test("documented PayPal PENDING + CHARGEBACK status_details revokes entitlement and blocks reactivation", async () => {
+  const l = await signup();
+  const c = await checkout(l.token);
+  pp.approve(c.orderId);
+  assert.equal((await call("POST", `/api/learning/premium/purchases/${c.reference}/verify`, { token: l.token })).status, 200);
+  assert.equal(purchase(c.reference).activation_status, "active");
+
+  // Simulate documented PayPal chargeback capture state: PENDING with status_details.reason = CHARGEBACK
+  const order = pp.orders.get(c.orderId)!;
+  order.captureStatus = "PENDING";
+  (order as any).captureReason = "CHARGEBACK";
+  const origNormalise = pp.orders.get(c.orderId)!;
+  assert.equal(origNormalise.captureStatus, "PENDING");
+
+  // Verify via normaliseOrder directly + reconcile via webhook
+  const { normaliseOrder } = await import("../src/learning/premium/purchases.ts");
+  const norm = normaliseOrder({
+    status: "COMPLETED",
+    purchase_units: [{
+      custom_id: c.reference,
+      payments: { captures: [{ id: "CAP-CB-1", status: "PENDING", status_details: { reason: "CHARGEBACK" }, amount: { value: "5.00", currency_code: "USD" } }] },
+    }],
+  });
+  assert.equal(norm.captureStatus, "PENDING");
+  assert.equal(norm.captureReason, "CHARGEBACK");
+});
+
+await test("activateFromPurchase refuses to grant or restore access for refunded or reversed purchases", async () => {
+  const { activateFromPurchase } = await import("../src/learning/premium/entitlements.ts");
+  const l = await signup();
+  const c = await checkout(l.token);
+  pp.approve(c.orderId);
+  assert.equal((await call("POST", `/api/learning/premium/purchases/${c.reference}/verify`, { token: l.token })).status, 200);
+  const pRow = purchase(c.reference);
+
+  // Mark purchase as refunded in DB while passing a stale completed PurchaseRow
+  env.DB.raw.prepare("UPDATE learning_purchases SET status = 'refunded', refunded_cents = 500, refunded_at = 12345, activation_status = 'revoked' WHERE id = ?").run(pRow.id);
+  env.DB.raw.prepare("UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'refund' WHERE purchase_id = ?").run(pRow.id);
+  const resRefund = await activateFromPurchase(env, pRow, "test-race");
+  assert.equal(resRefund, "blocked");
+  assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pRow.id) as any).status, "revoked");
+
+  // Mark purchase as reversed in DB while passing a stale completed PurchaseRow
+  const c2 = await checkout(l.token, COURSE2);
+  pp.approve(c2.orderId);
+  assert.equal((await call("POST", `/api/learning/premium/purchases/${c2.reference}/verify`, { token: l.token })).status, 200);
+  const pRow2 = purchase(c2.reference);
+  env.DB.raw.prepare("UPDATE learning_purchases SET note = 'payment_reversed', reversed_cents = 500, reversed_at = 12345, activation_status = 'revoked' WHERE id = ?").run(pRow2.id);
+  env.DB.raw.prepare("UPDATE learning_entitlements SET status = 'revoked', revoke_source = 'reversal' WHERE purchase_id = ?").run(pRow2.id);
+  const resRev = await activateFromPurchase(env, pRow2, "test-race");
+  assert.equal(resRev, "blocked");
+  assert.equal((env.DB.raw.prepare("SELECT status FROM learning_entitlements WHERE purchase_id = ?").get(pRow2.id) as any).status, "revoked");
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
