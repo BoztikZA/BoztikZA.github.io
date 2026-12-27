@@ -89,8 +89,9 @@ async function lessonsRemaining(env: Env, learnerId: string, course: CourseRules
   return course.lessonIds.length - n;
 }
 
-function viewOf(row: AttemptRow, course: CourseRules): AttemptView {
-  const bank = new Map(bankFor(course.slug).map((q) => [q.id, q]));
+async function viewOf(env: Env, row: AttemptRow, course: CourseRules): Promise<AttemptView> {
+  const source = row.bank_version ? await loadExamBank(env, course.slug, row.bank_version) : null;
+  const bank = new Map((source?.questions ?? bankFor(course.slug)).map((q) => [q.id, q]));
   const order = JSON.parse(row.question_order) as string[];
   const optionOrders = JSON.parse(row.option_orders) as Record<string, number[]>;
   const questions = order.map((id) => {
@@ -111,7 +112,9 @@ function viewOf(row: AttemptRow, course: CourseRules): AttemptView {
 
 export async function startAttempt(env: Env, learner: Learner, slug: string): Promise<AttemptView> {
   const course = getCourse(slug);
-  const bank = bankFor(slug);
+  const activeBank = env.LEARNING_EXAM_BANKS_D1?.trim() === "1" ? await loadExamBank(env, slug) : null;
+  const bankVersion = activeBank?.version ?? null;
+  const bank = activeBank?.questions ?? bankFor(slug);
   const enrol = await env.DB.prepare("SELECT 1 AS x FROM learning_enrolments WHERE learner_id = ? AND course_slug = ?")
     .bind(learner.id, slug).first();
   if (!enrol) throw new HttpError(409, "not_enrolled", "Enrol in this course first.");
@@ -346,7 +349,7 @@ export async function submitAttempt(env: Env, learner: Learner, attemptId: strin
     await env.DB.prepare("UPDATE learning_attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'").bind(row.id).run();
     throw new HttpError(410, "attempt_expired", "This attempt timed out. Start a new one.");
   }
-  const bank = bankFor(course.slug);
+  const bank = row.bank_version ? (await loadExamBank(env, course.slug, row.bank_version)).questions : bankFor(course.slug);
   // A minimum server-measured duration blocks instant/replayed submissions without trusting a client timer.
   // Three seconds per delivered question, with a 60-second floor, is a conservative baseline.
   const minimumDurationSec = Math.max(60, JSON.parse(row.question_order).length * 3);
