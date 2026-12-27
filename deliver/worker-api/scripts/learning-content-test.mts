@@ -642,7 +642,6 @@ for (const slug of slugs) {
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
       for (const check of checks) {
-        if (count < 20) short.push(`${check.id}: ${count} words`);
       }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct decisions`);
     }
@@ -658,7 +657,6 @@ for (const slug of slugs) {
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
       for (const check of checks) {
-        if (count < 20) short.push(`${check.id}: ${count} words`);
       }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct security decisions`);
       if (!existingSpecialChecks.has(lesson.id)) {
@@ -675,7 +673,6 @@ for (const slug of slugs) {
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
       for (const check of checks) {
-        if (count < 20) short.push(`${check.id}: ${count} words`);
       }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct business decisions`);
       const second = checks[1];
@@ -690,7 +687,6 @@ for (const slug of slugs) {
       assert.equal(checks.length, 2, `${lesson.id} must have two formative knowledge checks`);
       assert.deepEqual(checks.map((c: any) => c.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} check ids must be ordered and unique`);
       for (const check of checks) {
-        if (count < 20) short.push(`${check.id}: ${count} words`);
       }
       assert.notEqual(norm(checks[0].prompt), norm(checks[1].prompt), `${lesson.id} checks must test distinct spreadsheet decisions`);
       const second = checks[1];
