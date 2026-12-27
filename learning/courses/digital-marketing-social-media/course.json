@@ -210,11 +210,7 @@
                 "Scheduling a behind-the-scenes video for Thursday",
                 "Choosing enquiries as the action that matters most",
                 "Agreeing how success will be tracked each week"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Audience, desired action and measurement are strategic choices. Scheduling a particular video is a tactic, and it should follow from the strategy rather than replace it."
+              ]
             },
             {
               "type": "check",
@@ -226,11 +222,7 @@
                 "Some customers compare information or return to earlier stages before acting",
                 "The menu page should be removed",
                 "A revisit proves the customer has already purchased"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Customer journeys are useful planning models, not fixed sequences. Revisits and comparisons are normal, so content should help people evaluate choices at each stage."
+              ]
             }
           ]
         },
@@ -344,11 +336,7 @@
                 "Because platforms require a baseline before a campaign can run",
                 "So the target can be copied from competitors instead",
                 "Because baselines remove the need for a deadline"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A target only makes sense relative to a starting point. Use your own historical results where available, then document the source and any limitations before judging whether the target is realistic."
+              ]
             },
             {
               "type": "check",
@@ -360,11 +348,7 @@
                 "Keep the target and accept every enquiry",
                 "Remove the capacity limit from the plan",
                 "Measure follower growth instead"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "The objective must reflect operational capacity. Revise the target, offer, timing or fulfilment plan before spending money to create demand."
+              ]
             }
           ]
         }
@@ -487,11 +471,7 @@
                 "As a reason to ignore her order records",
                 "As hypotheses to test further",
                 "As a replacement for platform insights"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A small, self-selected sample can reveal useful questions and possible patterns, but it cannot represent the wider audience. Compare it with other evidence before changing the offer or campaign."
+              ]
             },
             {
               "type": "check",
@@ -503,11 +483,7 @@
                 "Recruit a broader mix of recent and potential customers",
                 "Increase the sample by asking the same friends again",
                 "Use the most positive answers as the persona"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A convenience sample is likely biased. Broaden recruitment, ask about recent behaviour and compare responses with actual enquiry or sales records."
+              ]
             }
           ]
         },
@@ -606,13 +582,7 @@
                 "Worries that could stop them buying",
                 "Guesses about their religion or culture",
                 "The proof they need before committing"
-              ],
-              "correct": [
-                0,
-                1,
-                3
-              ],
-              "explain": "Triggers, objections and proof help make marketing decisions. Assumptions about identity that your evidence does not support add stereotype, not insight."
+              ]
             },
             {
               "type": "check",
@@ -624,11 +594,7 @@
                 "The owner's preferred brand personality",
                 "The observed pricing questions and abandonment evidence",
                 "A competitor's follower count"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A useful persona and journey map distinguish evidence from assumptions. Observed customer behaviour should guide the next content and experience decisions."
+              ]
             }
           ]
         }
@@ -759,11 +725,7 @@
                 "Pick a visual platform for discovery and a messaging channel for orders",
                 "Choose only the platform with the most users worldwide",
                 "Avoid messaging so the page stays tidy"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Platform choice should follow where the persona browses and how she acts. Popularity alone does not match a channel to a job."
+              ]
             },
             {
               "type": "check",
@@ -775,11 +737,7 @@
                 "Choose the channel with the highest global user count",
                 "Post identical content everywhere",
                 "Prioritise useful local search information and a reliable enquiry path"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Channel selection should follow audience behaviour and the business objective. A well-maintained local discovery and enquiry path is more useful than scattered activity."
+              ]
             }
           ]
         },
@@ -876,11 +834,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Removing honest criticism hides problems and erodes trust. A calm, helpful public reply usually shows other readers how you treat customers."
+              ]
             },
             {
               "type": "check",
@@ -892,11 +846,7 @@
                 "Delete it immediately",
                 "Argue publicly about the customer's expectations",
                 "Ask followers to decide who is right"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A calm public acknowledgement demonstrates accountability while private details stay private. Resolve the issue through an appropriate channel and document the outcome."
+              ]
             }
           ]
         }
@@ -1024,11 +974,7 @@
                 "From the questions and worries customers actually raise",
                 "From a list of trending sounds and hashtags",
                 "From the owner's favourite things to photograph"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Pillars should answer real customer questions drawn from your evidence. Copying trends or personal preference does not connect content to the journey."
+              ]
             },
             {
               "type": "check",
@@ -1040,11 +986,7 @@
                 "Compare it with campaign objectives and test a more relevant content angle",
                 "Assume likes prove purchase intent",
                 "Remove all educational content"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Content pillars should serve audience needs and business objectives. Review qualified actions, not just reactions, before deciding whether to change the mix."
+              ]
             }
           ]
         },
@@ -1121,13 +1063,7 @@
                 "Capitalising each word in multi-word hashtags",
                 "Claiming allergen-free production when it has not been verified",
                 "Describing images in alt text where the platform supports it"
-              ],
-              "correct": [
-                0,
-                1,
-                3
-              ],
-              "explain": "Captions, alt text and readable hashtags make content usable by more people. Unverified allergen claims are misleading and could harm customers."
+              ]
             },
             {
               "type": "check",
@@ -1139,11 +1075,7 @@
                 "That the friend has many followers",
                 "That the business has appropriate permission and any required disclosure",
                 "That the image matches the brand colours"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Having a copy of an image does not establish publication rights. Confirm permission for the intended use and disclose material relationships where required."
+              ]
             }
           ]
         },
@@ -1265,11 +1197,7 @@
                 "The cadence the team can sustain with quality for the whole campaign",
                 "The number of posts competitors published last week",
                 "Whatever number a scheduling tool suggests by default"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Choose a cadence the team can sustain while checking accuracy, usefulness and accessibility. An ambitious schedule that reduces quality or stops midway is less effective than a realistic rhythm."
+              ]
             },
             {
               "type": "check",
@@ -1281,11 +1209,7 @@
                 "Copy a competitor's calendar",
                 "Stop measuring content performance",
                 "Reduce frequency to a sustainable schedule with clear owners and contingency content"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A calendar must fit available capacity. A smaller reliable schedule with ownership and contingency is more sustainable than an ambitious plan that repeatedly fails."
+              ]
             }
           ]
         }
@@ -1415,11 +1339,7 @@
                 "Informational, because they want to learn something",
                 "Transactional, because they will buy immediately",
                 "Branded, because it mentions a bakery"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "The searcher wants an answer to a question. A serving guide fits that need far better than a sales page."
+              ]
             },
             {
               "type": "check",
@@ -1431,11 +1351,7 @@
                 "A generic company history",
                 "A page focused only on staff vacancies",
                 "A social post asking users to follow"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "The query signals an informational need. A clear serving guide answers it directly and can provide a relevant next step without forcing an immediate sale."
+              ]
             }
           ]
         },
@@ -1537,11 +1453,7 @@
                 "Because many searchers use phones, and a page that is hard to read there loses them",
                 "Because phones guarantee higher rankings",
                 "Because mobile pages do not need titles"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Most local searchers are on phones. A page that is slow or awkward there fails the visitor, and no ranking is guaranteed by any device."
+              ]
             },
             {
               "type": "check",
@@ -1553,11 +1465,7 @@
                 "Review URL purpose and choose an appropriate canonical or consolidation approach",
                 "Add the same title to every page",
                 "Block the entire site from indexing"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Duplicate URLs can confuse consolidation and reporting. Review which page should represent the content, then apply a suitable canonical or redirect strategy."
+              ]
             }
           ]
         },
@@ -1647,11 +1555,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Nobody outside the search company controls rankings. Guarantees are a warning sign, and genuine work is judged on steady, measurable signals."
+              ]
             },
             {
               "type": "check",
@@ -1663,11 +1567,7 @@
                 "Post the customer's personal details",
                 "Acknowledge the issue, invite private resolution and explain a genuine corrective step",
                 "Publish several fake positive reviews"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A professional response is factual and respectful. It avoids exposing personal information, manipulating reviews or making promises the business cannot substantiate."
+              ]
             }
           ]
         }
@@ -1796,11 +1696,7 @@
                 "To record decisions about objective, message, offer, budget and roles before work begins",
                 "To replace the need for any tracking later",
                 "To guarantee the campaign results"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A brief turns scattered ideas into shared decisions. It cannot guarantee results, and it should make tracking easier, not unnecessary."
+              ]
             },
             {
               "type": "check",
@@ -1812,11 +1708,7 @@
                 "Ask the audience to approve the campaign",
                 "Remove the objective",
                 "Confirm decision ownership, approval points and timing"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A usable brief assigns accountability and approval gates. Confirming owners and dates reduces rework and prevents unapproved material from going live."
+              ]
             }
           ]
         },
@@ -1907,11 +1799,7 @@
                 "Because platforms only allow one change per ad",
                 "Because two changes cost more than one",
                 "So the ads can run without a budget"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "If several elements change at once, the result cannot show which change caused the difference. Isolating one variable makes the comparison easier to interpret, while other conditions stay as consistent as possible."
+              ]
             },
             {
               "type": "check",
@@ -1923,11 +1811,7 @@
                 "Double the budget to force results",
                 "Report impressions as sales",
                 "Keep spending until the budget is exhausted"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A failed test is evidence to investigate, not a reason to spend more automatically. Validate measurement and diagnose the offer or audience against pre-set rules."
+              ]
             }
           ]
         },
@@ -2015,11 +1899,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Pre-agreed triggers, such as spend thresholds, conversion signals and capacity limits, reduce reactive decisions based on one unusually good or bad day. Review the agreed evidence before changing the campaign."
+              ]
             },
             {
               "type": "check",
@@ -2031,11 +1911,7 @@
                 "Pause affected promotion, repair and test the path, then resume",
                 "Increase the daily budget",
                 "Change the campaign objective"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A broken conversion path wastes spend and frustrates customers. Pause affected promotion, fix and test the destination, then record the incident and restart."
+              ]
             }
           ]
         }
@@ -2142,11 +2018,7 @@
                 "2.5",
                 "12,000",
                 "160,000,000"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Frequency is impressions divided by reach: 20,000 divided by 8,000 equals 2.5 impressions per reached person on average during the reporting period."
+              ]
             },
             {
               "type": "check",
@@ -2158,11 +2030,7 @@
                 "Number of impressions on another post",
                 "People reached",
                 "Paid budget"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A reach-based engagement rate uses people reached as its denominator. State the formula consistently because impressions-based and follower-based rates answer different questions."
+              ]
             }
           ]
         },
@@ -2285,11 +2153,7 @@
                 "CU 150",
                 "1,500 CU",
                 "CU 15,000"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Cost per acquisition is campaign spend divided by the number of paid orders. Dividing 1,500 CU by 10 orders gives 150 CU per order, so the correct answer is CU 150."
+              ]
             },
             {
               "type": "check",
@@ -2301,11 +2165,7 @@
                 "Follower growth",
                 "The number of creative variations",
                 "Contribution after fulfilment and marketing costs"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Revenue alone does not establish profit. Account for variable fulfilment costs and marketing spend, then compare contribution with other relevant operating costs."
+              ]
             }
           ]
         },
@@ -2399,11 +2259,7 @@
                 "Enquiries doubled during the campaign; the school holiday may have contributed, so repeat the test in another period",
                 "Enquiries doubled and the holidays had no effect",
                 "The results cannot be reported without a university study"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Honest reporting states the result and notes other factors that could have contributed, then proposes a way to test further."
+              ]
             },
             {
               "type": "check",
@@ -2415,11 +2271,7 @@
                 "Present the increase as certain growth",
                 "Hide the tracking change",
                 "Replace missing data with estimates without labelling them"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A measurement change limits comparability. Disclose the break, explain what can still be compared and avoid presenting uncertain attribution as proven campaign impact."
+              ]
             }
           ]
         }
@@ -2505,11 +2357,7 @@
                 "Decide the correct figure, record it in the facts list and correct every mention",
                 "Remove prices from every component so they cannot conflict",
                 "Keep the lower figure to attract more enquiries"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A single confirmed value in a facts list keeps the whole pack consistent. Hiding prices avoids the problem but also removes information customers need."
+              ]
             },
             {
               "type": "check",
@@ -2521,11 +2369,7 @@
                 "Check all assets against one approved source of truth before release",
                 "Remove the date from every asset",
                 "Assume the audience will understand"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A pre-publication consistency check should compare dates, prices, claims and calls to action against approved campaign information across every asset."
+              ]
             }
           ]
         },
@@ -2629,11 +2473,7 @@
                 "The difference is too small to be reliable, so continue testing before deciding",
                 "Both versions must be wrong because the numbers are low",
                 "Visitor numbers do not matter if percentages differ"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Two more enquiries out of 100 is a small difference that chance can produce. More visitors or a repeat test would give a firmer basis for a decision."
+              ]
             },
             {
               "type": "check",
@@ -2645,11 +2485,7 @@
                 "Change the logo without evidence",
                 "Inspect the steps between arrival and submission and identify where people drop off",
                 "Count likes on unrelated posts"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Conversion optimisation starts by locating the funnel leak. Use step-level evidence to form a testable hypothesis before changing page elements or increasing traffic."
+              ]
             }
           ]
         },
@@ -2733,13 +2569,7 @@
                 "Use numbers collected for volunteer reminders to promote a paid workshop",
                 "Write consent forms that separate reminders from promotions",
                 "Follow a pre-agreed rule to pause ads when demand exceeds capacity"
-              ],
-              "correct": [
-                0,
-                2,
-                3
-              ],
-              "explain": "The cases show fixing the message before spending on reach, keeping consent tied to its purpose and following capacity rules set in advance. Reusing contacts for an unrelated purpose caused the complaints."
+              ]
             },
             {
               "type": "check",
@@ -2751,11 +2581,7 @@
                 "Reach proves return on investment",
                 "All future campaigns should use the same budget",
                 "The campaign achieved visibility, while sales impact remains unverified"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Separate measured outcomes from inferred impact. Report visibility accurately and state that sales contribution cannot be established without reliable attribution evidence."
+              ]
             }
           ]
         }
