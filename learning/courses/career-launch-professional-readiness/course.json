@@ -97,11 +97,7 @@
                 "I helped coordinate a team task, tracked the outstanding items and delivered the agreed work by the deadline.",
                 "I prefer interesting work, so qualifications and role requirements do not matter.",
                 "A personality quiz selected a career, so I do not need to investigate alternatives."
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A specific action, context and result make a capability assessable. Evidence is more reliable than a broad personal label because another person can inspect what you actually did."
+              ]
             },
             {
               "type": "check",
@@ -113,11 +109,7 @@
                 "Choose a job title based only on the interest",
                 "Take several personality quizzes until they agree",
                 "Remove technical skills from the inventory"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Examples of actual tasks test whether an interest is supported by transferable capabilities. Comparing them with role requirements turns a preference into a researchable career hypothesis."
+              ]
             }
           ]
         },
@@ -184,11 +176,7 @@
                 "Become more confident at work.",
                 "Produce a tailored CV and one relevant work sample by the end of the month, then review both against two target vacancies.",
                 "Apply to every vacancy that appears online."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A dated deliverable linked to genuine role requirements is measurable. It creates evidence the learner can review and improve, rather than recording an intention without a clear outcome."
+              ]
             },
             {
               "type": "check",
@@ -200,11 +188,7 @@
                 "Review the highest-priority gap, reduce or resequence milestones and set a realistic new review date",
                 "Abandon the target role permanently",
                 "Count watching career videos as proof that every milestone is complete"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A plan should respond to real constraints without losing its purpose. Reprioritising evidence-producing milestones is more useful than keeping an unrealistic schedule or abandoning the goal."
+              ]
             }
           ]
         }
@@ -283,11 +267,7 @@
                 "To identify recurring requirements and distinguish market patterns from one employer's preferences.",
                 "To assume every desirable criterion is legally mandatory.",
                 "To estimate salary from the first advertisement without checking its date or context."
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Comparing recent vacancies reveals recurring employer needs and separates common role requirements from one employer's preferences. This reduces the risk of treating one advertisement as the whole market."
+              ]
             },
             {
               "type": "check",
@@ -299,11 +279,7 @@
                 "Ignore spreadsheet skills because the advertisements differ",
                 "Record spreadsheet ability as a recurring requirement and investigate whether the certificate is essential only for that vacancy",
                 "Copy the certificate name into your CV even if you do not hold it"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Repeated requirements are stronger evidence of a role-family pattern than a single listing. Keep vacancy-specific credentials separate and verify whether each is essential or desirable."
+              ]
             }
           ]
         },
@@ -370,11 +346,7 @@
                 "Reject the employer immediately without checking anything else.",
                 "Treat the hours as unknown, verify the vacancy and ask a clear question through an official recruitment contact.",
                 "Send your banking details to the recruiter to prove you are serious."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A sound assessment separates unknown information from verified facts. Confirm important working conditions through a legitimate recruitment channel before deciding whether the role is suitable."
+              ]
             },
             {
               "type": "check",
@@ -386,11 +358,7 @@
                 "Reject the role because every detail is not published",
                 "Ask an unrelated employee to share confidential staff records",
                 "Treat the missing details as unknown and ask focused questions through a verified recruitment contact"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Promotional material is not proof of specific employment conditions. Identify the unanswered points and verify them through an appropriate contact before making a decision."
+              ]
             }
           ]
         }
@@ -469,11 +437,7 @@
                 "Helped the office.",
                 "Updated the appointment register each morning and checked entries against source documents, reducing avoidable scheduling errors during the placement.",
                 "I am the best administrator in the region."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "The statement identifies a specific task, the checking method and a credible quality outcome. It avoids unsupported superlatives and does not invent a numerical improvement."
+              ]
             },
             {
               "type": "check",
@@ -485,11 +449,7 @@
                 "Omit it because only paid work counts",
                 "Present it as employment at a company",
                 "Claim that a lecturer was your employer"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Relevant project work can demonstrate capability when it is clearly labelled. Accurate context, personal contribution and inspectable outputs help employers assess evidence without confusing study with employment."
+              ]
             }
           ]
         },
@@ -556,11 +516,7 @@
                 "Describe the course exercise and your current level accurately, then identify how you could build further evidence.",
                 "Remove the qualification and claim workplace experience instead.",
                 "Copy the vacancy wording into your CV without explanation."
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Describe the exercise and current skill level accurately, then identify a practical development step. This preserves credibility while showing how you are closing the gap."
+              ]
             },
             {
               "type": "check",
@@ -572,11 +528,7 @@
                 "Translate your genuine duties into relevant language while keeping titles, dates and responsibilities accurate",
                 "Copy every duty from the advertisement into your work history",
                 "Remove details that show the work was in another sector"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Tailoring should make transferable evidence easier to recognise, not rewrite employment history. Preserve factual titles and describe comparable tasks using accurate, relevant terminology."
+              ]
             }
           ]
         }
@@ -655,11 +607,7 @@
                 "I enjoy helping people and would be suitable for the role.",
                 "Describe the situation, your responsibility, the actions you personally took and the result, including what you learned.",
                 "Repeat the job advertisement's customer-service requirements."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "The question asks for a real behavioural example. A STAR structure gives the reader context, your responsibility, the actions you personally took and the resulting outcome."
+              ]
             },
             {
               "type": "check",
@@ -671,11 +619,7 @@
                 "Describe only the successful final result",
                 "Explain the situation, your responsibility, corrective action and learning without claiming work done by others",
                 "Avoid mentioning the mistake and answer a different question"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A credible behavioural answer accepts the part you were responsible for and explains the corrective action. It demonstrates accountability without taking credit for other people's work."
+              ]
             }
           ]
         },
@@ -742,11 +686,7 @@
                 "Copy the whole team so everyone has a record.",
                 "Use the organisation's approved secure channel and verify that the colleague is authorised to receive it.",
                 "Put the information in the subject line so it is not missed."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Confidential information should be shared only with authorised recipients through an approved secure process. Convenience or broad visibility does not justify bypassing organisational controls."
+              ]
             },
             {
               "type": "check",
@@ -758,11 +698,7 @@
                 "Ignore the message until a reminder arrives",
                 "Forward the request to the entire organisation",
                 "Ask which document is needed, its intended use and the required date before sharing anything sensitive"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Clarifying the request reduces rework and helps determine whether the recipient is authorised. The sender's purpose and deadline guide a proportionate, secure response."
+              ]
             }
           ]
         }
@@ -841,11 +777,7 @@
                 "A relevant sample with clear context, honest contribution, outcome and permission to share",
                 "A team project presented as entirely individual work",
                 "A confidential document with names removed but other identifying details left in place"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A relevant sample becomes useful evidence when the reviewer can understand the context, your contribution and the result, and when it is lawful and appropriate to share."
+              ]
             },
             {
               "type": "check",
@@ -857,11 +789,7 @@
                 "I created the entire presentation",
                 "The team completed this presentation",
                 "This confidential client presentation is shown without permission"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A precise contribution statement lets an employer assess your work fairly. It distinguishes individual responsibility from team output and avoids disclosing material without permission."
+              ]
             }
           ]
         },
@@ -928,11 +856,7 @@
                 "Send identity and banking details to prove that you are serious",
                 "Verify the vacancy through the employer's independently located official channel and do not pay a recruitment fee",
                 "Publish the message and the recruiter's personal details immediately"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Independent verification helps distinguish a genuine recruitment process from impersonation or a fee scam. Sensitive information should not be shared simply because a message creates urgency."
+              ]
             },
             {
               "type": "check",
@@ -944,11 +868,7 @@
                 "Review the account's privacy and visibility settings, remove unnecessary information and update any professional details you choose to keep",
                 "Delete every professional account without checking its purpose",
                 "Send your identity documents to anyone offering to clean the profile"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A deliberate privacy review reduces unnecessary exposure while preserving useful professional information. Share only details needed for the purpose and avoid handing sensitive documents to unverified services."
+              ]
             }
           ]
         }
@@ -1027,11 +947,7 @@
                 "The background of the organisation in detail",
                 "The specific steps, decisions and contribution you personally made",
                 "A result that sounds impressive even if it cannot be supported"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "The Action section is where the interviewer can assess your own judgement and contribution. Team context matters, but it should not obscure what you did."
+              ]
             },
             {
               "type": "check",
@@ -1043,11 +959,7 @@
                 "Describe only the team's strongest achievement",
                 "Explain the goal, your actions, the actual result and what you changed or learned from the shortfall",
                 "Say the outcome was outside your responsibility"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A balanced example shows judgement and learning. Accurate outcomes are more credible than exaggerated success, and the candidate can explain how they responded when results differed from the plan."
+              ]
             }
           ]
         },
@@ -1114,11 +1026,7 @@
                 "Ask a brief, neutral clarification question before responding",
                 "Interrupt and change the subject to a stronger example",
                 "Say nothing until the interviewer answers for you"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A concise clarification prevents an irrelevant answer and demonstrates active listening. It is more professional than guessing, interrupting or relying on a memorised response."
+              ]
             },
             {
               "type": "check",
@@ -1130,11 +1038,7 @@
                 "Ask the interviewer to guarantee that you will be hired",
                 "Ask for confidential details about other candidates",
                 "Ask concise questions about priorities, success measures or the next recruitment step"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Relevant questions help clarify expectations and show preparation. Asking about priorities or the next step is professional without requesting promises or private information."
+              ]
             }
           ]
         }
@@ -1213,11 +1117,7 @@
                 "State completed work, the next milestone, any blocker, its impact and the person responsible for resolving it.",
                 "Send the same message more frequently without adding detail.",
                 "Wait until the deadline has passed before reporting a risk."
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A useful update gives the team verifiable progress, a forward milestone and enough information to act on risks or blockers."
+              ]
             },
             {
               "type": "check",
@@ -1229,11 +1129,7 @@
                 "Say the task is nearly finished",
                 "Wait until the manager discovers the delay",
                 "Change the completion date without telling anyone"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A useful update makes the dependency visible and actionable. Naming the impact, owner and review point helps the team coordinate a response before the delay grows."
+              ]
             }
           ]
         },
@@ -1300,11 +1196,7 @@
                 "Record the disagreement as misconduct and immediately bypass both managers.",
                 "Clarify each team's need, agree whether a labelled provisional draft is useful, and record the owner and approval condition.",
                 "Send an unfinished document without explaining its limitations."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Clarifying each team's underlying need can reveal a workable compromise. Labelling provisional information and recording approval conditions protects verification while allowing useful progress."
+              ]
             },
             {
               "type": "check",
@@ -1316,11 +1208,7 @@
                 "State the impact calmly, agree a practical discussion rule and involve a manager if the issue continues or affects work",
                 "Stop sharing information with the colleague",
                 "Send an angry message after the meeting"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A specific, respectful conversation addresses the behaviour and its work impact. Agreeing a practical rule may resolve the issue; escalation is appropriate if it persists or causes harm."
+              ]
             }
           ]
         }
@@ -1399,11 +1287,7 @@
                 "Keep it private because the quotation is not yet approved.",
                 "Disclose the offer through the required process and follow instructions about participation in the evaluation.",
                 "Ask the supplier to provide the benefit after the evaluation instead."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Disclosure lets the organisation assess an actual, potential or perceived conflict of interest. It protects impartial evaluation and creates a record for the appropriate decision-maker."
+              ]
             },
             {
               "type": "check",
@@ -1415,11 +1299,7 @@
                 "Quietly change the record back without preserving evidence",
                 "Follow the organisation's correction and reporting process, preserve an accurate audit trail and avoid making unsupported accusations",
                 "Share the record on social media"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Controlled records need traceable corrections. Follow the authorised process, preserve the audit trail and report the concern factually rather than making an undocumented change or accusation."
+              ]
             }
           ]
         },
@@ -1486,11 +1366,7 @@
                 "Paste the summary into a public document so colleagues can check it.",
                 "Confirm the tool and use case are authorised, protect the data, and verify the summary against approved source records before any permitted use.",
                 "Assume the summary is correct because it was generated from detailed records."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A polished AI result does not remove privacy, authorisation or accuracy obligations. Use only approved tools and verify every permitted output against authoritative source records."
+              ]
             },
             {
               "type": "check",
@@ -1502,11 +1378,7 @@
                 "Ask the AI tool to repeat the answer more confidently",
                 "Attribute the statement to the organisation without checking",
                 "Do not publish the claim; verify it with the current authorised policy owner or source and correct the draft"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "AI-generated wording is not evidence that a policy exists. Verify claims against an authoritative current source and leave unsupported statements out of professional communication."
+              ]
             }
           ]
         }
@@ -1585,11 +1457,7 @@
                 "Define the delay using a measurable baseline, map the approval process and test causes across the stages.",
                 "Introduce a new software tool immediately.",
                 "Remove the employee from the process before checking the evidence."
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A process-level investigation tests the available evidence across every stage. It avoids blaming an individual before the causes, hand-offs and approval delays are understood."
+              ]
             },
             {
               "type": "check",
@@ -1601,11 +1469,7 @@
                 "Purchase workflow software immediately",
                 "Set a shorter target without collecting data",
                 "Ask staff to work faster and compare opinions"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A consistent process definition is necessary before measuring delay. A baseline and process map make it possible to locate bottlenecks and test whether later changes improve performance."
+              ]
             }
           ]
         },
@@ -1672,11 +1536,7 @@
                 "Hide the error data because it may undermine support for the project.",
                 "Review the outcome and balancing measures, assess the risk and adjust or stop the pilot before wider rollout.",
                 "Expand the pilot immediately so the team can collect more errors."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A balanced review considers both speed and error rates. Faster delivery is not a success if accuracy or safety deteriorates, so the pilot needs adjustment before expansion."
+              ]
             },
             {
               "type": "check",
@@ -1688,11 +1548,7 @@
                 "Compare the intended benefit with customer impact, quality and workload measures before deciding whether to adapt the change",
                 "Reject every change that affects a customer",
                 "Report only the staff-time saving"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Improvement should consider the whole service, not one metric. Balancing customer impact and quality against internal efficiency reveals whether the change creates a genuine net benefit."
+              ]
             }
           ]
         }
@@ -1771,11 +1627,7 @@
                 "Pay for the most expensive course available without checking the role requirements.",
                 "Compare the requirement with your current evidence, choose a focused practice activity and produce a result that can be reviewed.",
                 "Wait until an employer offers the role before developing the skill."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Focused practice creates credible evidence for a specific requirement. Comparing the role gap with your current work helps choose a useful activity instead of adding an unsupported CV claim."
+              ]
             },
             {
               "type": "check",
@@ -1787,11 +1639,7 @@
                 "Ask strangers immediately for a job",
                 "Identify a small number of relevant practitioners, explain the specific learning question and make a respectful, low-pressure request",
                 "Invent a mutual contact to gain a reply"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Targeted networking works best when the reason for contact is clear and respectful. A focused learning request is easier to answer than a generic demand for employment."
+              ]
             }
           ]
         },
@@ -1858,11 +1706,7 @@
                 "Ask colleagues to ignore the documented process.",
                 "Understand the purpose and controls, gather context and discuss a proportionate improvement with the responsible person.",
                 "Wait until the end of 90 days before asking any questions."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Understanding the process and its controls before changing it protects quality and builds trust with the people responsible for the work."
+              ]
             },
             {
               "type": "check",
@@ -1874,11 +1718,7 @@
                 "Change the procedure yourself without approval",
                 "Tell customers that the organisation has no consistent process",
                 "Ask why the practice differs, check the current authorised process and raise the discrepancy with the responsible person"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A discrepancy may reflect an approved update, an informal workaround or a control failure. Verify the authorised process and raise the issue before changing work or records."
+              ]
             }
           ]
         }
