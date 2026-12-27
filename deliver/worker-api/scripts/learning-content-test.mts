@@ -288,6 +288,7 @@ for (const slug of slugs) {
     }
   });
 
+  await test("formative checks have distinct prompts and unique options", () => {
     const prompts = new Set<string>();
     for (const module of course.modules) for (const lesson of module.lessons) {
       for (const check of lesson.blocks.filter((block: any) => block.type === "check")) {
