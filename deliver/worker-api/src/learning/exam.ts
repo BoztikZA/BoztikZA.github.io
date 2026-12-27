@@ -71,7 +71,10 @@ function checkedOptionOrder(q: ExamQuestion, optionOrders: Record<string, number
 }
 
 async function viewOf(env: Env, row: AttemptRow, course: CourseRules): Promise<AttemptView> {
-  const source = await loadExamBank(env, course.slug, row.bank_version ?? undefined);
+  if (!row.bank_version) {
+    throw new HttpError(409, "exam_bank_version_unavailable", "This assessment attempt cannot be safely resumed. Please contact Boztik support.");
+  }
+  const source = await loadExamBank(env, course.slug, row.bank_version);
   const bank = new Map(source.questions.map((q) => [q.id, q]));
   const order = JSON.parse(row.question_order) as string[];
   const optionOrders = JSON.parse(row.option_orders) as Record<string, number[]>;
@@ -333,7 +336,10 @@ export async function submitAttempt(env: Env, learner: Learner, attemptId: strin
     await env.DB.prepare("UPDATE learning_attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'").bind(row.id).run();
     throw new HttpError(410, "attempt_expired", "This attempt timed out. Start a new one.");
   }
-  const bank = (await loadExamBank(env, course.slug, row.bank_version ?? undefined)).questions;
+  if (!row.bank_version) {
+    throw new HttpError(409, "exam_bank_version_unavailable", "This assessment attempt cannot be safely graded. Please contact Boztik support.");
+  }
+  const bank = (await loadExamBank(env, course.slug, row.bank_version)).questions;
   // A minimum server-measured duration blocks instant/replayed submissions without trusting a client timer.
   // Three seconds per delivered question, with a 60-second floor, is a conservative baseline.
   const minimumDurationSec = Math.max(60, JSON.parse(row.question_order).length * 3);

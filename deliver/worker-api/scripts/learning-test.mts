@@ -1166,6 +1166,27 @@ await test("D1-only exam delivery fails closed when a course bank is not active"
   assert.equal(start.data.code, "exam_bank_unavailable");
 });
 
+await test("legacy attempts with NULL bank_version fail safely instead of silently using the active bank", async () => {
+  const learner = await enrol(DATA);
+  await completeAll(learner.token, DATA);
+  const start = await call("POST", `/api/learning/courses/${DATA}/attempts`, { token: learner.token });
+  assert.equal(start.status, 200);
+  const attemptId = start.data.attempt.attemptId as string;
+  env.DB.raw.prepare("UPDATE learning_attempts SET bank_version = NULL WHERE id = ?").run(attemptId);
+
+  const resume = await call("POST", `/api/learning/courses/${DATA}/attempts`, { token: learner.token });
+  assert.equal(resume.status, 409);
+  assert.equal(resume.data.code, "exam_bank_version_unavailable");
+
+  const getOpen = await call("GET", `/api/learning/attempts/${attemptId}`, { token: learner.token });
+  assert.equal(getOpen.status, 409);
+  assert.equal(getOpen.data.code, "exam_bank_version_unavailable");
+
+  const submit = await call("POST", `/api/learning/attempts/${attemptId}/submit`, { token: learner.token, body: { answers: {} } });
+  assert.equal(submit.status, 409);
+  assert.equal(submit.data.code, "exam_bank_version_unavailable");
+});
+
 await test("course ideas are private, separate from reviews, and manageable by admins", async () => {
   const config = await call("GET", "/api/learning/config");
   assert.equal(config.data.feedbackEnabled, true, "feedback UI should be enabled only when both feedback tables exist");
