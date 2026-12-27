@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildImportSql, resolvePrivateSourcePath } from "./prepare-learning-check-import.mjs";
+import { buildImportSql, resolvePrivateSourcePath, verifyPrivateSourceCheckout } from "./prepare-learning-check-import.mjs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 
@@ -109,4 +113,31 @@ test("generated SQL applies to SQLite and activates only the complete release", 
 });
 test("rejects manifest paths that escape the private source root", () => {
   assert.throws(() => resolvePrivateSourcePath("/secure/private", { course_slug: "course-1", destination_path: "../../outside.json" }), /Unexpected private source path/);
+});
+
+test("private importer requires the exact reviewed private repository commit and a clean trusted origin", async () => {
+  const root = mkdtempSync(join(tmpdir(), "boztik-private-source-"));
+  try {
+    mkdirSync(join(root, "free-courses"), { recursive: true });
+    writeFileSync(join(root, "free-courses", "source-manifest.json"), "{}");
+    const git = (...args) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: "pipe" }).trim();
+    execFileSync("git", ["init", "--initial-branch=main", root], { stdio: "pipe" });
+    git("config", "user.name", "Boztik test");
+    git("config", "user.email", "test@example.invalid");
+    git("remote", "add", "origin", "https://github.com/BoztikZA/boztik-assessment-source.git");
+    git("add", ".");
+    git("commit", "-m", "fixture");
+    const expected = git("rev-parse", "HEAD");
+    const verified = await verifyPrivateSourceCheckout(root, expected);
+    assert.equal(verified.head, expected);
+    assert.equal(verified.root, root);
+    await assert.rejects(() => verifyPrivateSourceCheckout(root, "a".repeat(40)), /does not match the reviewed commit/);
+    writeFileSync(join(root, "untracked.txt"), "unexpected");
+    await assert.rejects(() => verifyPrivateSourceCheckout(root, expected), /must be clean/);
+    rmSync(join(root, "untracked.txt"));
+    git("remote", "set-url", "origin", "https://github.com/example/not-the-private-source.git");
+    await assert.rejects(() => verifyPrivateSourceCheckout(root, expected), /origin must be BoztikZA/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
