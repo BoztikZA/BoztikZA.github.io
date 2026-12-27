@@ -74,6 +74,9 @@ interface Opts {
   search?: string;
   signedIn?: boolean;
   premiumConfig?: Record<string, unknown>;
+  legacyWorker?: boolean;
+  catalogueStatus?: number;
+  catalogueSlugs?: string[];
   available?: string[];
   outline?: { status: number; body: Record<string, unknown> };
 }
@@ -123,10 +126,13 @@ async function runPage(opts: Opts) {
     calls.push({ url, method: init.method ?? "GET", authorised: Boolean(init.headers?.Authorization) });
     const reply = (status: number, data: unknown) => ({ ok: status < 400, status, json: async () => data });
     if (url.endsWith("/learning/premium/data/courses.json")) return reply(200, JSON.parse(MARKETING_JSON));
-    if (url.endsWith("/api/learning/config")) return reply(200, { ok: true, premium: opts.premiumConfig ?? { enabled: true, priceCents: 500 } });
+    if (url.endsWith("/api/learning/config")) return reply(200, opts.legacyWorker
+      ? { ok: true }
+      : { ok: true, premium: opts.premiumConfig ?? { enabled: true, priceCents: 500 } });
     if (url.endsWith("/api/learning/premium/catalogue")) {
+      if (opts.catalogueStatus) return reply(opts.catalogueStatus, { ok: false, code: "invalid_session", error: "This private link is not valid." });
       const open = new Set(opts.available ?? []);
-      return reply(200, { ok: true, courses: [COURSE, ...MARKETING_COURSES].map((slug) => ({ slug, available: open.has(slug) })) });
+      return reply(200, { ok: true, courses: (opts.catalogueSlugs ?? [COURSE, ...MARKETING_COURSES]).map((slug) => ({ slug, available: open.has(slug) })) });
     }
     if (/\/api\/learning\/premium\/courses\/[a-z0-9-]+\/outline$/.test(url)) return reply(opts.outline?.status ?? 401, opts.outline?.body ?? { ok: false, code: "unauthorised", error: "Sign in." });
     unexpected.push(url);
@@ -187,6 +193,42 @@ await test("a visitor with no private link sees the full Cybersecurity overview,
   const buy = buttons(cyber);
   assert.equal(buy.length, 1);
   assert.equal(textOf(buy[0]!), "Buy for $5 (USD)");
+});
+
+await test("public previews remain available when the deployed Worker lacks Premium catalogue support", async () => {
+  const { app, calls, unexpected, text } = await runPage({
+    script: "catalogue",
+    hash: `#course-${COURSE}`,
+    signedIn: true,
+    legacyWorker: true,
+    catalogueStatus: 401,
+  });
+  assert.deepEqual(unexpected, []);
+  assert.ok(calls.every((c) => !c.authorised), "the public page does not send learner credentials");
+  assert.ok(!calls.some((c) => c.url.includes("/premium/me")), "learner account APIs are not called when public readiness checks fail");
+  assert.match(text, /Public course previews remain available/);
+  assert.match(text, /server could not confirm course readiness/);
+  assert.doesNotMatch(text, /This private link is not valid|Premium is unavailable right now/);
+  assert.match(textOf(card(app, COURSE)!), /release status cannot be confirmed/);
+  assert.equal(buttons(card(app, COURSE)!).length, 0, "unknown readiness never enables purchase");
+  for (const slug of MARKETING_COURSES) {
+    const c = card(app, slug)!;
+    assert.match(textOf(c), /Coming soon/);
+    assert.equal(buttons(c).length, 0, `${slug} remains non-purchasable`);
+  }
+});
+
+await test("incomplete release-status data fails closed even when Cybersecurity is marked available", async () => {
+  const { app, calls, text } = await runPage({
+    script: "catalogue",
+    hash: `#course-${COURSE}`,
+    signedIn: true,
+    catalogueSlugs: [COURSE],
+    available: [COURSE],
+  });
+  assert.match(text, /server could not confirm course readiness/);
+  assert.equal(buttons(card(app, COURSE)!).length, 0, "partial catalogue data never enables checkout");
+  assert.ok(!calls.some((c) => c.url.includes("/premium/me")), "learner details wait until all public readiness data is valid");
 });
 
 await test("Digital Marketing and Practical AI stay Coming Soon with no purchase action", async () => {

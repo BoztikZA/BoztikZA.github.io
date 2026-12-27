@@ -780,12 +780,15 @@ test("the public Premium catalogue exposes a stable course anchor, the full over
   for (const heading of ["What you will be able to do", "What is inside", "Skills you will develop", "Who it is for", "Not for"]) assert.ok(catalogue.includes(heading), heading);
   assert.match(catalogue, /lifetime access/);
   assert.match(catalogue, /verified by Boztik's server/);
-  // The purchase CTA only exists when checkout is genuinely available, in this order: owned, not published, not enabled, buy.
+  // The purchase CTA only exists when checkout is genuinely available; every unavailable state precedes it.
   const owned = catalogue.indexOf("if (owned) action");
-  const comingSoon = catalogue.indexOf("else if (!available)");
-  const notEnabled = catalogue.indexOf("else if (!enabled)");
+  const nonPurchasable = catalogue.indexOf("else if (c.slug !== CYBERSECURITY_COURSE_SLUG)");
+  const unpublished = catalogue.indexOf("else if (available === false)");
+  const notEnabled = catalogue.indexOf("else if (enabled === false)");
+  const readinessUnknown = catalogue.indexOf("else if (available !== true || enabled !== true)");
   const buy = catalogue.indexOf("else action = h(\"button\"");
-  assert.ok(owned > 0 && comingSoon > owned && notEnabled > comingSoon && buy > notEnabled, "Buy is the last branch, reached only when published AND enabled");
+  assert.ok(owned > 0 && nonPurchasable > owned && unpublished > nonPurchasable && notEnabled > unpublished &&
+    readinessUnknown > notEnabled && buy > readinessUnknown, "Buy is the last branch, reached only when published AND enabled");
   // Checkout stays on the existing server-side flow: the browser never reports or grants payment.
   assert.match(catalogue, /api\("POST", "premium\/checkout"/);
   assert.match(catalogue, /window\.location\.assign\(r\.approveUrl\)/);

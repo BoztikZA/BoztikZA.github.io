@@ -339,7 +339,6 @@ async function findPurchaseForEvent(env: Env, e: PaypalWebhookEvent): Promise<Pu
 }
 
 export const premiumWebhookHook: PremiumWebhookHook = {
-  enabled: (env) => premiumConfig(env).enabled,
   async owns(env, event) {
     if (eventCustomId(event)?.startsWith("BZP-")) return true;
     const orderId = eventOrderId(event);
