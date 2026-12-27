@@ -13,6 +13,7 @@ import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkb
 import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, type ContentKind } from "./content";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, restorePublishedWorkbookToR2 } from "./storage";
+import { inspectPremiumContentStorageReadiness } from "./supabase-content-storage";
 import { inspectPremiumDatabaseReadiness } from "./database-readiness";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
@@ -180,7 +181,9 @@ async function publishContent(env: Env, actor: string, slugInput: string, kind: 
       throw new HttpError(422, "invalid_pdf", "The workbook must be a readable PDF with at least one page.");
     }
     if (pageCount < 1) throw new HttpError(422, "invalid_pdf", "The workbook must be a readable PDF with at least one page.");
-    const row = await putPremiumObject(env, course.slug, "workbook", bytes, "application/pdf", actor);
+    const r2Row = await putPremiumObject(env, course.slug, "workbook", bytes, "application/pdf", actor);
+    const migrated = await migratePublishedWorkbookToSupabase(env, r2Row);
+    const row = { ...r2Row, storage_provider: migrated.provider as "supabase" };
     await audit(env, actor, "premium_workbook_published", course.slug, { version: row.version, sha256: row.sha256, bytes: row.size_bytes });
     return row;
   }
@@ -196,7 +199,7 @@ async function publishContent(env: Env, actor: string, slugInput: string, kind: 
     const errors = validateExamBank(parsed, courseModuleIds(courseDoc));
     if (errors.length) throw new HttpError(422, "content_invalid", "The exam bank failed validation.", { errors: errors.slice(0, 40) });
   }
-  const row = await putPremiumObject(env, course.slug, kind as ContentKind, bytes, "application/json", actor);
+  const row = await putPremiumObject(env, course.slug, kind as ContentKind, bytes, "application/json", actor, "supabase");
   await audit(env, actor, `premium_${kind}_published`, course.slug, { version: row.version, sha256: row.sha256, bytes: row.size_bytes });
   return row;
 }
@@ -225,6 +228,7 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
   }
 
   if (a === "storage-readiness" && !b && method === "GET") return json({ ok: true, readiness: await inspectPremiumStorageReadiness(env) });
+  if (a === "content-storage-readiness" && !b && method === "GET") return json({ ok: true, readiness: await inspectPremiumContentStorageReadiness(env) });
   if (a === "database-readiness" && !b && method === "GET") {
     const readiness = await inspectPremiumDatabaseReadiness(env);
     return json({ ok: true, readiness });
