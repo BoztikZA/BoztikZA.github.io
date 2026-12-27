@@ -23,7 +23,7 @@ export function handlePublic(request: Request, path: string, env: Env, ctx: Exec
     const seg = segments(path);
     switch (seg[0]) {
       case "health":
-        return json({ status: "ok", service: "boztik-deliver-api", time: new Date().toISOString() });
+        return json({ status: "ok", service: "boztik-deliver-api", buildSha: /^[a-f0-9]{40}$/i.test(env.WORKER_BUILD_SHA?.trim() ?? "") ? env.WORKER_BUILD_SHA!.trim().toLowerCase() : null, time: new Date().toISOString() });
       case "delivery":
         return routeDelivery(request, seg, env, ctx);
       case "blob":
