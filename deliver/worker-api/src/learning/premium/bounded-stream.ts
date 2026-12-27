@@ -1,5 +1,3 @@
-import { HttpError } from "../../types";
-
 export type BoundedStreamFailure = "missing_body" | "too_large" | "incomplete" | "read_failed";
 
 export class BoundedStreamError extends Error {
@@ -51,16 +49,4 @@ export async function readBoundedStream(
     throw new BoundedStreamError("incomplete");
   }
   return buffer.slice(0, total);
-}
-
-export function boundedReadHttpError(
-  cause: unknown,
-  code: string,
-  message: string,
-  tooLargeStatus = 413,
-): HttpError {
-  if (cause instanceof BoundedStreamError && cause.reason === "too_large") {
-    return new HttpError(tooLargeStatus, code, message);
-  }
-  return new HttpError(400, code, "The request body could not be read completely.");
 }
