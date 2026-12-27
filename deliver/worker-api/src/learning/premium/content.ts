@@ -128,22 +128,21 @@ export async function putPremiumObject(env: Env, slug: string, kind: ContentKind
   const sha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
   // Content-addressed keys keep the currently published object intact until the new object is verified and D1 is advanced.
   const key = premiumKey(kind, slug, sha256);
-  if (storageProvider === "supabase") {
-    if (kind === "workbook" || contentType !== "application/json") {
-      throw new HttpError(400, "premium_storage_kind_invalid", "Only Premium course and exam JSON can use the course-content bucket.");
-    }
-    await putPrivatePremiumContentObject(env, key, bytes);
-  } else {
-    const stored = await env.BUCKET.put(key, bytes, { httpMetadata: { contentType }, customMetadata: { sha256, sizeBytes: String(bytes.byteLength) }, sha256: digest });
-    const storedSha256 = stored?.checksums?.sha256
-      ? [...new Uint8Array(stored.checksums.sha256)].map((b) => b.toString(16).padStart(2, "0")).join("")
-      : "";
-    if (!stored || stored.key !== key || stored.size !== bytes.byteLength ||
-        stored.customMetadata?.sha256 !== sha256 || stored.customMetadata?.sizeBytes !== String(bytes.byteLength) ||
-        storedSha256 !== sha256) {
-      throw new HttpError(503, "content_store_unverified", "Premium content was uploaded but its stored copy could not be verified. The previous published version remains active; retry the publish.");
-    }
+  if (storageProvider === "supabase" && (kind === "workbook" || contentType !== "application/json")) {
+    throw new HttpError(400, "premium_storage_kind_invalid", "Only Premium course and exam JSON can use the course-content bucket.");
   }
+  // Keep a verified R2 rollback copy even when Supabase is the active provider.
+  // If either copy cannot be verified, D1 is not advanced to the new publication.
+  const stored = await env.BUCKET.put(key, bytes, { httpMetadata: { contentType }, customMetadata: { sha256, sizeBytes: String(bytes.byteLength) }, sha256: digest });
+  const storedSha256 = stored?.checksums?.sha256
+    ? [...new Uint8Array(stored.checksums.sha256)].map((b) => b.toString(16).padStart(2, "0")).join("")
+    : "";
+  if (!stored || stored.key !== key || stored.size !== bytes.byteLength ||
+      stored.customMetadata?.sha256 !== sha256 || stored.customMetadata?.sizeBytes !== String(bytes.byteLength) ||
+      storedSha256 !== sha256) {
+    throw new HttpError(503, "content_store_unverified", "The Premium R2 recovery copy could not be verified. The previous published version remains active; retry the publish.");
+  }
+  if (storageProvider === "supabase") await putPrivatePremiumContentObject(env, key, bytes);
   const prior = await publishedRow(env, slug, kind);
   const expectedVersion = prior?.version ?? 0;
   const version = expectedVersion + 1;
@@ -204,6 +203,42 @@ export async function loadCourseWithVersion(env: Env, slug: string): Promise<{ c
     }
   }
   return { course: JSON.parse(new TextDecoder().decode(bytes)) as Record<string, any>, sha256: row.sha256 };
+}
+
+/**
+ * Explicit, audited rollback for course/exam JSON. The verified R2 copy is retained
+ * when Supabase is active; this only switches the D1 provider pointer.
+ */
+export async function restorePublishedContentToR2(env: Env, row: PublishedRow): Promise<{ provider: "r2"; alreadyOnR2: boolean; bytes: number; sha256: string }> {
+  if (row.kind === "workbook") throw new HttpError(400, "content_kind_invalid", "Use the workbook restore operation for PDF files.");
+  if ((row.storage_provider ?? "r2") === "r2") {
+    const obj = await env.BUCKET.get(row.r2_key);
+    if (!obj) throw new HttpError(503, "content_rollback_missing", "The retained R2 recovery copy is unavailable.");
+    const bytes = new Uint8Array(await obj.arrayBuffer());
+    const actual = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (bytes.byteLength !== row.size_bytes || actual !== row.sha256) throw new HttpError(503, "content_rollback_integrity_failed", "The retained R2 recovery copy failed its integrity check.");
+    return { provider: "r2", alreadyOnR2: true, bytes: row.size_bytes, sha256: row.sha256 };
+  }
+  if (row.storage_provider !== "supabase") throw new HttpError(409, "content_storage_provider_conflict", "The published content has an unsupported storage provider.");
+  const obj = await env.BUCKET.get(row.r2_key);
+  if (!obj) throw new HttpError(503, "content_rollback_missing", "The retained R2 recovery copy is unavailable.");
+  const bytes = new Uint8Array(await obj.arrayBuffer());
+  const actual = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (bytes.byteLength !== row.size_bytes || actual !== row.sha256) throw new HttpError(503, "content_rollback_integrity_failed", "The retained R2 recovery copy failed its integrity check.");
+  const changed = await env.DB.prepare(
+    `UPDATE learning_premium_content SET storage_provider = 'r2'
+      WHERE course_slug = ? AND kind = ? AND storage_provider = 'supabase'
+        AND r2_key = ? AND sha256 = ? AND size_bytes = ? AND version = ?`,
+  ).bind(row.course_slug, row.kind, row.r2_key, row.sha256, row.size_bytes, row.version).run();
+  if ((changed.meta?.changes ?? 0) !== 1) {
+    const current = await publishedRow(env, row.course_slug, row.kind);
+    if (current?.storage_provider === "r2" && current.r2_key === row.r2_key && current.sha256 === row.sha256 &&
+        current.size_bytes === row.size_bytes && current.version === row.version) {
+      return { provider: "r2", alreadyOnR2: true, bytes: row.size_bytes, sha256: row.sha256 };
+    }
+    throw new HttpError(409, "content_rollback_conflict", "The published content changed during rollback. Refresh and retry.");
+  }
+  return { provider: "r2", alreadyOnR2: false, bytes: row.size_bytes, sha256: row.sha256 };
 }
 
 export const loadCourse = (env: Env, slug: string) => readJsonObject<Record<string, any>>(env, slug, "course");
