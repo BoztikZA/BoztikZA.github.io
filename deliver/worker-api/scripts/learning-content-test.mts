@@ -4,13 +4,11 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import type { ExamQuestion } from "../src/learning/types.ts";
+import { fileURLToPath } from "node:url";
 import { LEARNING_CATEGORIES } from "../src/learning/types.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const COURSES_DIR = join(here, "../../../learning/courses");
-const EXAMS_DIR = join(here, "../src/learning/exams");
 
 const REGIONAL_REFERENCE = /\b(?:South Africa(?:n)?|SARS|POPIA|Information Regulator|ZAR|Western Cape|Gauteng|KwaZulu[- ]Natal|Eastern Cape|Free State|Northern Cape|North West Province|Mpumalanga|Limpopo|Johannesburg|Cape Town|Durban|Pretoria|Bloemfontein|Polokwane|Gqeberha|Port Elizabeth|East London|Pietermaritzburg|Stellenbosch|Umhlanga|Soweto|load[- ]shedding|Thandi|Ayanda|Naledi|Thabo|Pieter|Ruan|Karabo|Amahle|Sipho|Bongani|Lerato|Nomsa|Zanele|Nkosazana|Mandla|Sibusiso|Mpho|Kgosi|Themba|Lindiwe|Zinhle|Nandi|Boitumelo|Tshepo|isiZulu|Sesotho|Afrikaans|Xhosa|spaza|township tourism|African contexts)\b|\bR\s?\d{2,}(?:[,.]\d{2})?\b|\.(?:co|gov|org|ac|net)\.za\b/i;
 
@@ -24,7 +22,7 @@ const EMOJI = /\p{Extended_Pictographic}/u;
 const BLOCKS = new Set(["p", "h", "list", "callout", "steps", "table", "code", "exercise", "check"]);
 const slugFilter = process.env.COURSE?.trim();
 // Per-course shape. Drawn exams may use a compact bank or a larger retake bank, provided each module has enough candidates for a balanced sample.
-interface ShapeRule { moduleCount?: number; questionsPerAttempt?: number; minBankQuestions?: number }
+interface ShapeRule { moduleCount?: number; questionsPerAttempt?: number; minBankQuestions?: number; bankQuestionCount?: number }
 const RULES = JSON.parse(readFileSync(join(COURSES_DIR, "rules.json"), "utf8")) as Record<string, ShapeRule>;
 
 let failures = 0;
@@ -75,7 +73,6 @@ if (slugs.length === 0) { console.log("FAIL no courses found"); process.exit(1);
 for (const slug of slugs) {
   console.log(`\n${slug}`);
   const course = JSON.parse(readFileSync(join(COURSES_DIR, slug, "course.json"), "utf8"));
-  const knowledgePrompts: string[] = [];
 
   await test("top-level fields are present and well-formed", () => {
     assert.equal(course.slug, slug, "slug must match the folder name");
@@ -233,7 +230,6 @@ for (const slug of slugs) {
 
   const shape = RULES[slug] ?? {};
   const expectedModules = shape.moduleCount ?? 10;
-  const drawn = shape.questionsPerAttempt != null; // new-style course: bank larger than one attempt
   await test(`exactly ${expectedModules} modules m01–m${String(expectedModules).padStart(2, "0")}, 2–3 lessons each, with objectives`, () => {
     assert.equal(course.modules.length, expectedModules, `must have ${expectedModules} modules`);
     course.modules.forEach((m: any, i: number) => {
@@ -273,7 +269,6 @@ for (const slug of slugs) {
           if (b.kind === "single") assert.equal(b.correct.length, 1, `${where}: single needs exactly one correct`);
           if (b.kind === "multi") assert.ok(b.correct.length >= 2 && b.options.length >= 4, `${where}: multi needs ≥2 correct of ≥4 options`);
           if (b.kind === "truefalse") assert.deepEqual(b.options, ["True", "False"], `${where}: truefalse options must be ["True","False"]`);
-          knowledgePrompts.push(b.prompt);
         }
       }
     }
@@ -817,229 +812,15 @@ for (const slug of slugs) {
     assert.ok(!/https?:\/\//i.test(body), "do not include raw URLs in lessons");
   });
 
-  // ------------------------------------------------------------------ exam bank
-  const examPath = join(EXAMS_DIR, `${slug}.ts`);
-  await test("an exam bank exists for the course", () => { assert.ok(existsSync(examPath), `missing ${examPath}`); });
-  if (!existsSync(examPath)) continue;
-  const questions: ExamQuestion[] = (await import(pathToFileURL(examPath).href)).questions;
-  await test("Digital Marketing exam examples use consistent fictional currency and platform-neutral channel wording", () => {
-    if (slug !== "digital-marketing-social-media") return;
-    const copy = JSON.stringify(questions);
-    assert.doesNotMatch(copy, /\bR\d+(?:[,.]\d{2})?\b|WhatsApp/i, "exam examples must not reintroduce rand amounts or a single-provider dependency");
-    const roas = questions.find((q) => q.id === "dm-52");
-    assert.ok(roas, "ROAS question dm-52 must exist");
-    assert.match(roas.explain, /CU 9,000 divided by CU 2,000 equals 4\.5.*CU 4\.50.*CU 1 spent/i, "ROAS feedback must use the correct fictional currency unit");
-    const owned = questions.find((q) => q.id === "dm-02");
-    assert.ok(owned && /website and a consented customer list/i.test(owned.explain) && !/catalogue/i.test(owned.explain), "owned-channel feedback must not classify platform-hosted catalogues as directly owned");
-    const channel = questions.find((q) => q.id === "dm-18");
-    assert.ok(channel && /business messaging app/i.test(channel.prompt), "channel question must use the course's neutral terminology");
+  // ------------------------------------------------------------------ protected exam bank metadata
+  await test("exam answer bank is stored privately and public rules expose only its count", () => {
+    const examPath = join(here, "../src/learning/exams", `${slug}.ts`);
+    assert.equal(existsSync(examPath), false, "answer-bearing exam banks must not be committed to the public Worker");
+    const count = shape.bankQuestionCount;
+    assert.ok(Number.isInteger(count) && count >= (shape.minBankQuestions ?? 60), `rules.json must declare a valid bankQuestionCount (found ${count})`);
+    if (shape.questionsPerAttempt != null) assert.ok(shape.questionsPerAttempt >= 10 && shape.questionsPerAttempt <= count, "attempt size must fit inside the private bank");
   });
 
-
-  await test(drawn ? `exam: ≥${shape.minBankQuestions} questions, balanced across modules, unique ids with one prefix` : "exam: exactly 30 questions, 3 per module, unique ids with one prefix", () => {
-    if (drawn) {
-      assert.ok(questions.length >= (shape.minBankQuestions ?? 60), `has ${questions.length} questions`);
-      assert.ok(questions.length <= 99, "ids use two digits: at most 99 questions");
-      assert.ok(questions.length > (shape.questionsPerAttempt as number), "bank must contain alternate questions so a new attempt can differ");
-    } else assert.equal(questions.length, 30, `has ${questions.length} questions`);
-    const ids = new Set(questions.map((q) => q.id));
-    assert.equal(ids.size, questions.length, "duplicate question ids");
-    const prefixes = new Set(questions.map((q) => q.id.replace(/-\d+$/, "")));
-    assert.equal(prefixes.size, 1, `ids must share one prefix (found ${[...prefixes].join(", ")})`);
-    questions.forEach((q, i) => assert.match(q.id, new RegExp(`^${[...prefixes][0]}-${String(i + 1).padStart(2, "0")}$`), `question ${i + 1} id should be ${[...prefixes][0]}-${String(i + 1).padStart(2, "0")}`));
-    const moduleIds = course.modules.map((m: any) => m.id);
-    for (const mid of moduleIds) {
-      const n = questions.filter((q) => q.module === mid).length;
-      if (drawn) assert.ok(n >= Math.ceil((shape.questionsPerAttempt as number) / moduleIds.length) && n <= 12, `module ${mid} needs enough candidates for a balanced attempt (has ${n})`);
-      else assert.equal(n, 3, `module ${mid} must have exactly 3 questions`);
-    }
-    assert.ok(questions.every((q) => moduleIds.includes(q.module)), "a question references an unknown module");
-  });
-
-  if (slug === "career-launch-professional-readiness") {
-    await test("exam: every Career Launch explanation is distinct and question-specific", () => {
-      const explanations = questions.map((q) => norm(q.explain));
-      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
-    });
-  }
-
-  if (slug === "practical-ai-productivity") {
-    await test("exam: Practical AI has 60 distinct explanations and six assessment candidates in every module", () => {
-      const explanations = questions.map((q) => norm(q.explain));
-      assert.equal(questions.length, 60, "Practical AI bank must contain 60 questions");
-      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
-      for (const module of course.modules) {
-        assert.equal(questions.filter((q) => q.module === module.id).length, 6, `${module.id} must have six exam questions`);
-      }
-      const allText = norm(questions.map((q) => q.prompt + " " + q.options.join(" ") + " " + q.explain).join(" "));
-      for (const term of ["narrow ai", "training data", "hallucination", "generative ai", "output format", "primary source", "meeting notes", "data minimisation", "deepfake", "disclosure", "reusable prompt", "time saved"]) {
-        assert.ok(allText.includes(norm(term)), `Practical AI exam must assess the course concept: ${term}`);
-      }
-    });
-  }
-
-  if (slug === "practical-ai-productivity") {
-    await test("formative checks: every Practical AI lesson has two distinct applied checks with balanced second-check answers", () => {
-      const lessons = course.modules.flatMap((module: any) => module.lessons);
-      const positions = [0, 0, 0, 0];
-      assert.equal(lessons.length, 28, "Practical AI course must contain 28 lessons");
-      for (const lesson of lessons) {
-        const checks = lesson.blocks.filter((block: any) => block.type === "check");
-        assert.equal(checks.length, 2, `${lesson.id} must have exactly two formative checks`);
-        assert.deepEqual(checks.map((check: any) => check.id), [`${lesson.id}-c1`, `${lesson.id}-c2`], `${lesson.id} checks must be ordered and uniquely identified`);
-        assert.ok(norm(checks[0].prompt) !== norm(checks[1].prompt), `${lesson.id} checks must test distinct decisions`);
-        for (const check of checks) {
-          assert.equal(check.kind, "single", `${check.id} must use the applied single-choice format`);
-          assert.ok(check.prompt.trim().length >= 20, `${check.id} prompt must be meaningful`);
-          assert.equal(check.options.length, 4, `${check.id} must have four options`);
-          assert.equal(new Set(check.options.map(norm)).size, 4, `${check.id} options must be distinct`);
-          assert.equal(check.correct.length, 1, `${check.id} must have one correct answer`);
-          assert.ok(Number.isInteger(check.correct[0]) && check.correct[0] >= 0 && check.correct[0] < 4, `${check.id} correct answer index must be valid`);
-          assert.ok(words(check.explain) >= 20, `${check.id} explanation must contain at least 20 words`);
-        }
-        positions[checks[1].correct[0]]++;
-      }
-      assert.deepEqual(positions, [7, 7, 7, 7], "second-check correct answers must be evenly distributed across all four positions");
-      const prompts = lessons.flatMap((lesson: any) => lesson.blocks.filter((block: any) => block.type === "check").map((check: any) => norm(check.prompt)));
-      assert.equal(new Set(prompts).size, prompts.length, "Practical AI formative prompts must be unique across the course");
-    });
-  }
-
-  if (slug === "cybersecurity-digital-safety") {
-    await test("exam: every Cybersecurity explanation is distinct and all ten modules have six assessment candidates", () => {
-      const explanations = questions.map((q) => norm(q.explain));
-      assert.equal(questions.length, 60, "Cybersecurity bank must contain 60 questions");
-      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
-      for (const module of course.modules) {
-        assert.equal(questions.filter((q) => q.module === module.id).length, 6, `${module.id} must have six exam questions`);
-      }
-      const allText = norm(questions.map((q) => q.prompt + " " + q.options.join(" ") + " " + q.explain).join(" "));
-      for (const term of ["password manager", "passkey", "recovery codes", "phishing", "qr code", "ransomware", "three copies", "https", "data protection", "sim swap", "guest network", "risk register", "forwarding rules"]) {
-        assert.ok(allText.includes(norm(term)), `Cybersecurity exam must assess the course concept: ${term}`);
-      }
-    });
-  }
-
-  if (slug === "data-analysis-spreadsheets") {
-    await test("exam: every Data Analysis explanation is distinct and assessment covers all ten modules evenly", () => {
-      const explanations = questions.map((q) => norm(q.explain));
-      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
-      for (const module of course.modules) {
-        assert.equal(questions.filter((q) => q.module === module.id).length, 6, `${module.id} must have six exam questions`);
-      }
-      const allText = norm(questions.map((q) => q.prompt + " " + q.options.join(" ") + " " + q.explain).join(" "));
-      for (const term of ["data quality", "absolute reference", "duplicate", "sumif", "pivottable", "subtotal", "chart", "sample", "dashboard", "reconcile"]) {
-        assert.ok(allText.includes(norm(term)), `Data Analysis exam must assess the course concept: ${term}`);
-      }
-    });
-  }
-
-  if (slug === "graphic-design-fundamentals") {
-    await test("exam: every Graphic Design explanation is distinct and question-specific", () => {
-      const explanations = questions.map((q) => norm(q.explain));
-      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
-    });
-  }
-
-  if (slug === "small-business-entrepreneurship") {
-    await test("exam: every Small Business Entrepreneurship explanation is distinct and teaches a business-specific decision", () => {
-      const explanations = questions.map((q) => norm(q.explain));
-      assert.equal(new Set(explanations).size, questions.length, "answer explanations must not be reused across different questions");
-      const allText = norm(questions.map((q) => q.prompt + " " + q.options.join(" ") + " " + q.explain).join(" "));
-      for (const term of ["cash flow", "contribution", "supplier", "customer", "business model", "break-even", "working capital", "value proposition", "launch"]) {
-        assert.ok(allText.includes(norm(term)), `Small Business exam must assess the course's business concepts: ${term}`);
-      }
-      const generic = [
-        "define the intended outcome and test decisions against evidence",
-        "the problem, audience, constraints and evidence still needed",
-        "compare the output with the original objective and relevant evidence",
-        "return to the brief, define acceptance criteria"
-      ];
-      for (const phrase of generic) assert.ok(!allText.includes(norm(phrase)), `generic assessment template remains: ${phrase}`);
-    });
-
-    await test("exam: Small Business multi-select keys include every defensible control and launch component", () => {
-      const expected = new Map([
-        ["sbe-29", [0, 1, 2]],
-        ["sbe-35", [0, 1, 2]],
-        ["sbe-41", [0, 1, 2]],
-        ["sbe-47", [0, 1, 2]],
-        ["sbe-53", [0, 1, 2]],
-        ["sbe-59", [0, 1, 2]]
-      ]);
-      for (const [id, correct] of expected) {
-        const question = questions.find((q) => q.id === id);
-        assert.ok(question, `${id}: expected question exists`);
-        assert.deepEqual(question.correct, correct, `${id}: correct answer key must include all valid selections`);
-      }
-      const breakEven = questions.find((q) => q.id === "sbe-35");
-      assert.match(breakEven?.prompt ?? "", /directly in the break-even-units formula after contribution per unit has been calculated/i,
-        "break-even question must distinguish direct formula inputs from inputs used to derive contribution");
-      const requiredCombinedConcepts = new Map([
-        ["sbe-29", /critical partner dependencies/i],
-        ["sbe-41", /personal and business transactions distinguishable/i],
-        ["sbe-47", /response plan for service disruption/i],
-        ["sbe-53", /support and cancellation terms/i],
-        ["sbe-59", /risk mitigations and fallback actions/i]
-      ]);
-      for (const [id, pattern] of requiredCombinedConcepts) {
-        const question = questions.find((q) => q.id === id);
-        assert.ok(question && question.options.some((option) => pattern.test(option)),
-          `${id}: valid business control must remain represented in the options`);
-      }
-    });
-  }
-
-  await test("exam: each question is well-formed and unambiguous in shape", () => {
-    for (const q of questions) {
-      assert.ok(["single", "scenario", "multi", "truefalse"].includes(q.kind), `${q.id}: bad kind`);
-      assert.ok(q.prompt.trim().length >= 15, `${q.id}: prompt too short`);
-      assert.ok(words(q.explain) >= 12, `${q.id}: explanation must contain at least 12 words`);
-      assert.ok(q.options.every((option) => typeof option === "string" && option.trim().length > 0), `${q.id}: options must be non-empty`);
-      assert.ok(new Set(q.options.map(norm)).size === q.options.length, `${q.id}: duplicate options`);
-      assert.ok(Array.isArray(q.correct) && q.correct.length > 0, `${q.id}: at least one correct answer is required`);
-      assert.ok(q.correct.every((c) => Number.isInteger(c) && c >= 0 && c < q.options.length), `${q.id}: correct index out of range`);
-      assert.equal(new Set(q.correct).size, q.correct.length, `${q.id}: duplicate correct index`);
-      if (q.kind === "truefalse") { assert.deepEqual(q.options, ["True", "False"], `${q.id}: truefalse options`); assert.equal(q.correct.length, 1, `${q.id}: one correct`); }
-      if (q.kind === "single" || q.kind === "scenario") { assert.ok(q.options.length >= 4 && q.options.length <= 5, `${q.id}: needs 4–5 options`); assert.equal(q.correct.length, 1, `${q.id}: exactly one correct`); }
-      if (q.kind === "multi") { assert.ok(q.options.length >= 4 && q.options.length <= 5, `${q.id}: needs 4–5 options`); assert.ok(q.correct.length >= 2 && q.correct.length <= 3, `${q.id}: 2–3 correct`); assert.match(q.prompt, /select all that apply/i, `${q.id}: multi prompt must say "Select all that apply"`); }
-      for (const o of q.options) assert.ok(!/^(all|none) of the (above|these)/i.test(o.trim()) && !/^both /i.test(o.trim()), `${q.id}: "all/none of the above" style options are not allowed`);
-      assert.ok(!EMOJI.test(JSON.stringify(q)), `${q.id}: no emoji`);
-      assert.ok(!/<[a-z/][^>]*>/i.test(q.prompt + q.options.join(" ")), `${q.id}: no HTML`);
-    }
-  });
-
-  await test("exam: kind mix and answer-position spread are healthy", () => {
-    const count = (k: string) => questions.filter((q) => q.kind === k).length;
-    const scale = Math.max(1, Math.floor(questions.length / 30)); // the original thresholds are for 30 questions
-    assert.ok(count("single") >= 14 * scale, `needs ≥${14 * scale} single (has ${count("single")})`);
-    assert.ok(count("scenario") >= 5 * scale, `needs ≥${5 * scale} scenario (has ${count("scenario")})`);
-    assert.ok(count("multi") >= 2 * scale, `needs ≥${2 * scale} multi (has ${count("multi")})`);
-    assert.ok(count("truefalse") >= 2 * scale, `needs ≥${2 * scale} truefalse (has ${count("truefalse")})`);
-    const singles = questions.filter((q) => q.kind === "single" || q.kind === "scenario");
-    const byPos: Record<number, number> = {};
-    for (const q of singles) byPos[q.correct[0] as number] = (byPos[q.correct[0] as number] ?? 0) + 1;
-    const worst = Math.max(...Object.values(byPos));
-    assert.ok(worst / singles.length <= 0.4, `correct answer sits in the same position too often (${JSON.stringify(byPos)})`);
-    for (let position = 0; position < 4; position++) {
-      assert.ok((byPos[position] ?? 0) > 0, `correct answers must use option position ${position} in the source bank`);
-    }
-    const tf = questions.filter((q) => q.kind === "truefalse");
-    const trueShare = tf.filter((q) => q.correct[0] === 0).length / Math.max(1, tf.length);
-    assert.ok(trueShare >= 0.25 && trueShare <= 0.75, `true/false keys should not favour one response excessively (True share: ${Math.round(trueShare * 100)}%)`);
-  });
-
-  await test("exam: no banned phrases, and questions are distinct from the public knowledge checks", () => {
-    const blob = questions.map((q) => `${q.prompt} ${q.options.join(" ")} ${q.explain}`).join(" ").toLowerCase();
-    assert.doesNotMatch(blob, REGIONAL_REFERENCE, "exam bank contains South African names or references");
-    for (const phrase of BANNED) assert.ok(!blob.includes(phrase), `banned phrase "${phrase}" in exam bank`);
-    for (const q of questions) {
-      for (const kp of knowledgePrompts) assert.ok(jaccard(q.prompt, kp) < 0.7, `${q.id} is too similar to a public knowledge check: "${kp.slice(0, 70)}…"`);
-    }
-    for (let i = 0; i < questions.length; i++) for (let j = i + 1; j < questions.length; j++) {
-      assert.ok(jaccard((questions[i] as ExamQuestion).prompt, (questions[j] as ExamQuestion).prompt) < 0.8, `${(questions[i] as ExamQuestion).id} and ${(questions[j] as ExamQuestion).id} are near-duplicates`);
-    }
-  });
 }
 
 await test("downloadable practice dataset contains no South African names or references", () => {
