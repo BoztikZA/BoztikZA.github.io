@@ -1,4 +1,4 @@
-import { evaluateProductionPreflight, main, EXPECTED_DATABASE, REQUIRED_MIGRATIONS, REQUIRED_TABLES, REQUIRED_SECRETS } from "./premium-production-preflight.mjs";
+import { evaluateProductionPreflight, main, EXPECTED_DATABASE, REQUIRED_MIGRATIONS, REQUIRED_TABLES, REQUIRED_COLUMNS, REQUIRED_INDEXES, REQUIRED_SECRETS } from "./premium-production-preflight.mjs";
 
 let failed = 0;
 function check(name, condition) {
@@ -11,6 +11,8 @@ const valid = {
   databaseInfo: { uuid: EXPECTED_DATABASE.id },
   migrationRows: REQUIRED_MIGRATIONS.map((name) => ({ name })),
   tableRows: REQUIRED_TABLES.map((name) => ({ name })),
+  columnRows: Object.entries(REQUIRED_COLUMNS).flatMap(([table_name, columns]) => columns.map((name) => ({ table_name, name }))),
+  indexRows: REQUIRED_INDEXES.map((index) => ({ name: index.name, tbl_name: index.table, sql: "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL" })),
   secretList: REQUIRED_SECRETS.map((name) => ({ name })),
 };
 check("accepts the exact production account, database, Premium migrations, schema and secrets", evaluateProductionPreflight(valid).ok);
@@ -18,6 +20,9 @@ check("rejects a different authenticated Cloudflare account", !evaluateProductio
 check("rejects an unexpected D1 database identity", !evaluateProductionPreflight({ ...valid, databaseInfo: { uuid: "ffffffff-ffff-ffff-ffff-ffffffffffff" } }).ok);
 check("rejects a missing Premium migration", !evaluateProductionPreflight({ ...valid, migrationRows: valid.migrationRows.slice(1) }).ok);
 check("rejects missing Premium schema tables", !evaluateProductionPreflight({ ...valid, tableRows: valid.tableRows.slice(1) }).ok);
+check("rejects a missing Premium column even when all tables and migrations exist", !evaluateProductionPreflight({ ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "reversed_at")) }).ok);
+check("rejects a missing concurrent-attempt unique index", !evaluateProductionPreflight({ ...valid, indexRows: [] }).ok);
+check("rejects a non-unique or incorrectly scoped concurrent-attempt index", !evaluateProductionPreflight({ ...valid, indexRows: [{ ...valid.indexRows[0], sql: "CREATE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug)" }] }).ok);
 check("rejects missing Supabase service-role Worker secret", !evaluateProductionPreflight({ ...valid, secretList: valid.secretList.filter((x) => x.name !== "SUPABASE_SERVICE_ROLE_KEY") }).ok);
 check("rejects a missing Cloudflare account ID", !evaluateProductionPreflight({ ...valid, accountId: "" }).ok);
 check("rejects an unauthenticated Wrangler identity", !evaluateProductionPreflight({ ...valid, whoami: { loggedIn: false, accounts: [] } }).ok);
@@ -36,6 +41,13 @@ const fakeSpawn = (_command, args) => {
   if (cliArgs[0] === "d1" && cliArgs[1] === "execute" && cliArgs.includes("SELECT name FROM sqlite_master WHERE type = 'table'")) {
     return { status: 0, stdout: JSON.stringify([{ results: REQUIRED_TABLES.map((name) => ({ name })) }]) };
   }
+  if (cliArgs[0] === "d1" && cliArgs[1] === "execute" && String(cliArgs[cliArgs.indexOf("--command") + 1]).startsWith("PRAGMA table_info(")) {
+    const table = String(cliArgs[cliArgs.indexOf("--command") + 1]).match(/^PRAGMA table_info\(([^)]+)\)$/)?.[1];
+    return { status: 0, stdout: JSON.stringify([{ results: (REQUIRED_COLUMNS[table] ?? []).map((name) => ({ name })) }]) };
+  }
+  if (cliArgs[0] === "d1" && cliArgs[1] === "execute" && cliArgs.includes("uq_learning_premium_one_open_attempt")) {
+    return { status: 0, stdout: JSON.stringify([{ results: [{ name: REQUIRED_INDEXES[0].name, tbl_name: REQUIRED_INDEXES[0].table, sql: "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL" }] }]) };
+  }
   if (cliArgs[0] === "secret" && cliArgs[1] === "list") return { status: 0, stdout: JSON.stringify(REQUIRED_SECRETS.map((name) => ({ name }))) };
   return { status: 1, stdout: "" };
 };
@@ -49,8 +61,9 @@ const code = main({
   err: (value) => errors.push(value),
 });
 check("read-only live preflight accepts complete remote state", code === 0 && errors.length === 0);
-check("preflight queries D1 with SELECT statements only", commandLog.filter((args) => args[0] === "d1" && args[1] === "execute").length === 2 &&
-  commandLog.every((args) => !(args[0] === "d1" && args[1] === "migrations" && args[2] === "apply")));
+check("preflight performs only read-only D1 queries and schema inspection", commandLog.every((args) =>
+  !(args[0] === "d1" && args[1] === "migrations" && args[2] === "apply") &&
+  !(args[0] === "d1" && args[1] === "execute" && !args.includes("--command"))));
 check("preflight lists Worker secret names without requesting values", commandLog.some((args) => args[0] === "secret" && args[1] === "list"));
 
 console.log(failed ? `\\n${failed} failed` : "\\nall Premium production preflight tests passed");
