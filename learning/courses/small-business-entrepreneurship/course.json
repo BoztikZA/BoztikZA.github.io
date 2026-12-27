@@ -96,11 +96,7 @@
                 "Choose a small offer that fits existing skills and test demand within the time and cash limits",
                 "Buy broad stock so every possible customer can be served",
                 "Ignore the time limit and plan to work whenever demand appears"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A viable first step must fit the founder's actual resources. A narrow, reversible test creates evidence without exposing essential finances to unnecessary risk."
+              ]
             },
             {
               "type": "check",
@@ -112,11 +108,7 @@
                 "Add bookkeeping to the offer without changing the process",
                 "Identify a suitable training or support option and include its time and cost in the readiness plan",
                 "Assume a friend will handle the records without confirming"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A capability gap should be addressed before it creates unreliable records or customer problems. Include a realistic support plan and its cost in the founder's capacity assessment."
+              ]
             }
           ]
         },
@@ -182,11 +174,7 @@
                 "A social post receives several likes",
                 "People in the target group complete paid trial bookings at the stated price",
                 "The founder believes the service is better than alternatives"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A paid trial demonstrates behaviour and willingness to exchange money, making it stronger demand evidence than praise, likes or founder confidence."
+              ]
             },
             {
               "type": "check",
@@ -198,11 +186,7 @@
                 "Record the result honestly and choose to revise or stop according to the pre-agreed decision rule",
                 "Ignore the result because some people praised the idea",
                 "Immediately spend more on advertising without examining the evidence"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Keeping the original threshold protects the experiment from confirmation bias. The founder should examine why the result fell short before deciding whether a revised test is justified."
+              ]
             }
           ]
         }
@@ -280,11 +264,7 @@
                 "Do you agree that current providers are poor?",
                 "Tell me about the last time you dealt with this problem and what you did",
                 "Would you prefer my idea to every other option?"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A recent-behaviour question invites a concrete account of the problem, context and existing response without leading the customer toward approval."
+              ]
             },
             {
               "type": "check",
@@ -296,11 +276,7 @@
                 "The founder should copy a distant competitor",
                 "The market is automatically uncontested",
                 "The do-it-yourself workaround is an existing substitute that must be compared with the proposed offer"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A substitute can meet the same customer need without resembling the proposed product. Its cost, convenience and results belong in the opportunity analysis."
+              ]
             }
           ]
         },
@@ -366,11 +342,7 @@
                 "Ignore the qualification issue because demand is strong",
                 "Treat the requirement as a gate and resolve competence or legal eligibility before proceeding",
                 "Raise the price to compensate for the risk"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Strong demand does not override legal or safety requirements. The founder must establish the required competence and eligibility before offering the work."
+              ]
             },
             {
               "type": "check",
@@ -382,11 +354,7 @@
                 "Average the permit issue into the other scores and launch if the total remains high",
                 "Assume the permit can be arranged after customers have paid",
                 "Remove compliance from the assessment because demand is proven"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A high weighted score cannot cancel a legal or safety requirement. Treat mandatory eligibility as a gate and confirm it before accepting work or taking customer money."
+              ]
             }
           ]
         }
@@ -468,11 +436,7 @@
                 "Tell me about the last time this problem occurred and what you did next.",
                 "Do you think my idea will become popular?",
                 "Would you use an app if I built one?"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A recent-behaviour question invites a concrete account of what the person actually did, rather than a polite prediction about a hypothetical offer."
+              ]
             },
             {
               "type": "check",
@@ -484,11 +448,7 @@
                 "Ask permission, explain the purpose and offer note-taking as an alternative",
                 "Upload the recording to a public folder for convenience",
                 "Collect identity documents to prove the interview took place"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Interview participation does not automatically authorise recording. Explain the purpose, obtain informed permission, protect the file and collect only information needed for the research."
+              ]
             }
           ]
         },
@@ -558,11 +518,7 @@
                 "Friends sharing positive comments",
                 "Qualified customers pay the disclosed price and complete the agreed trial",
                 "Many visitors open the pricing page but leave"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A genuine paid trial records meaningful customer behaviour and a real exchange, while still requiring careful interpretation of sample size and delivery economics."
+              ]
             },
             {
               "type": "check",
@@ -574,11 +530,7 @@
                 "Increase the advertising budget immediately",
                 "Separate qualified from unqualified responses and adjust targeting before judging the pilot",
                 "Count every enquiry as a likely sale"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Total response volume can hide poor audience fit. Measure qualified interest against the defined segment and refine the test before treating the result as demand evidence."
+              ]
             }
           ]
         }
@@ -660,11 +612,7 @@
                 "It promises the lowest price in every market.",
                 "It links a defined customer's important outcome to a credible benefit the business can deliver.",
                 "It describes the founder's personal motivation."
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A useful value proposition is customer-centred, specific and credible; it connects an important outcome to a benefit the business can reliably deliver and support with evidence."
+              ]
             },
             {
               "type": "check",
@@ -676,11 +624,7 @@
                 "Present the saving as guaranteed but add a disclaimer",
                 "Avoid all measurable benefits in marketing",
                 "Describe the intended benefit accurately and use a quantified claim only when evidence supports it"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A value proposition must be credible and supportable. Unsupported performance figures can mislead customers and damage trust, even when the underlying service is useful."
+              ]
             }
           ]
         },
@@ -750,11 +694,7 @@
                 "To prevent customers from asking questions",
                 "To set shared expectations, protect delivery capacity and make scope changes manageable",
                 "To avoid explaining the price"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Clear boundaries reduce misunderstandings and allow the business to price and schedule work responsibly while showing customers what they can expect."
+              ]
             },
             {
               "type": "check",
@@ -766,11 +706,7 @@
                 "Complete it for free to avoid an awkward conversation",
                 "Invoice an unexpected amount after delivery",
                 "Remove an unrelated deliverable without discussing it"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A documented variation makes scope, cost and timing visible to both parties. Obtain approval before doing extra work to prevent disputes and protect the agreed margin."
+              ]
             }
           ]
         }
@@ -849,11 +785,7 @@
                 "Define revision limits and capacity rules, then price the workload the service can reliably deliver",
                 "Promise same-day delivery without changing the process",
                 "Reduce the price and hope higher volume covers the extra work"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Scope and capacity must support the positioning promise. Clear revision limits and realistic pricing protect delivery quality and the economics of the model."
+              ]
             },
             {
               "type": "check",
@@ -865,11 +797,7 @@
                 "Review the cost to serve, support capacity and price or scope of each account",
                 "Assume recurring revenue guarantees profitability",
                 "Stop recording support time because it is not a direct expense"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Recurring revenue is not automatically sustainable. Compare each customer's contribution with the support effort and delivery costs, then adjust pricing, scope or processes."
+              ]
             }
           ]
         },
@@ -936,11 +864,7 @@
                 "Look only at businesses with identical names",
                 "Map substitutes, informal providers, do-it-yourself solutions and customers who do nothing",
                 "Copy the most visible competitor's marketing"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Customers choose among many ways to solve a problem. Competitor mapping must include substitutes and non-purchase, not only identical products."
+              ]
             },
             {
               "type": "check",
@@ -952,11 +876,7 @@
                 "Copy the price to avoid further research",
                 "Verify current offers and prices directly, noting what each package includes before comparing",
                 "Ignore competitors and price solely from personal preference"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A price without a date or scope can mislead the comparison. Verify current terms and compare equivalent deliverables, exclusions and service levels before positioning."
+              ]
             }
           ]
         }
@@ -1035,11 +955,7 @@
                 "CU 540",
                 "CU 900",
                 "CU 1,260"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Contribution is selling price minus variable cost: CU 900 − CU 360 = CU 540. This amount first covers fixed costs; only the remainder after those costs contributes to profit."
+              ]
             },
             {
               "type": "check",
@@ -1051,11 +967,7 @@
                 "Labour is always a fixed cost that customers should ignore",
                 "The omission automatically increases contribution",
                 "The business can recover the time cost through more social-media posts"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Owner time is a real resource consumed by delivery. Include a reasonable labour allowance when assessing job cost so the price can support sustainable work."
+              ]
             }
           ]
         },
@@ -1122,11 +1034,7 @@
                 "15",
                 "20",
                 "25"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Break-even units equal fixed costs divided by contribution per unit: CU 10,800 ÷ CU 540 = 20 sales. At that volume, revenue covers costs but does not yet create profit."
+              ]
             },
             {
               "type": "check",
@@ -1138,11 +1046,7 @@
                 "The original break-even figure, because fixed costs did not change",
                 "Only the competitor's advertised price",
                 "The new contribution per sale and resulting break-even sales volume"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A lower selling price usually reduces contribution when variable cost is unchanged. Recalculate break-even volume to see whether the higher sales requirement is realistic."
+              ]
             }
           ]
         }
@@ -1225,11 +1129,7 @@
                 "Update the dated cash-flow forecast, identify the shortfall and consider fair deposit, payment-follow-up or supplier-term options",
                 "Ignore the supplier due date because the job is profitable",
                 "Record the full invoice as available bank money"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Profit recognition does not make an unpaid invoice available cash. The founder needs to model timing and act on the working-capital gap before payments fall due."
+              ]
             },
             {
               "type": "check",
@@ -1241,11 +1141,7 @@
                 "Remove all customer receipts from the forecast",
                 "Show it as uncertain, use a realistic receipt date and model the effect of a delay",
                 "Pay suppliers using the expected amount before it arrives"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A forecast should distinguish confirmed cash from uncertain receipts. Modelling a delay reveals whether the business can meet obligations without relying on money it does not yet have."
+              ]
             }
           ]
         },
@@ -1316,11 +1212,7 @@
                 "Leave it unrecorded until year-end",
                 "Investigate the source, retain evidence and classify it correctly before relying on the figures",
                 "Delete the bank transaction from the records"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A bank deposit is not automatically revenue. Correct classification and supporting evidence are essential for reliable accounts and tax reporting."
+              ]
             },
             {
               "type": "check",
@@ -1332,11 +1224,7 @@
                 "Delete transactions until the balances match",
                 "Record the difference as sales income",
                 "Reconcile transactions, identify timing items or errors, and retain evidence of corrections"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Reconciliation checks whether recorded transactions agree with the bank. Investigate differences and document corrections rather than forcing balances to match without evidence."
+              ]
             }
           ]
         }
@@ -1419,11 +1307,7 @@
                 "Compare total cost and customer impact using reliability, lead time, quality and contingency evidence",
                 "Ignore delivery performance until a major failure occurs",
                 "Promise customers shorter deadlines to offset supplier delays"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Supplier value depends on total operating and customer impact, not unit price alone. Reliability and lead time can be critical service requirements."
+              ]
             },
             {
               "type": "check",
@@ -1435,11 +1319,7 @@
                 "Reduce the time allowed for every repair",
                 "Stop recording rework so the process appears efficient",
                 "Ask customers to identify all defects after leaving"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A defined pre-handover check catches defects while the work is still under the business's control. Record results so recurring causes can be corrected."
+              ]
             }
           ]
         },
@@ -1510,11 +1390,7 @@
                 "Restrict access by role, remove unnecessary data and document the purpose and retention approach",
                 "Send the spreadsheet to every supplier for backup",
                 "Keep access unchanged because the business is small"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Responsible data handling requires purpose limitation, data minimisation and access restricted to people who need the information. Small businesses still have privacy responsibilities."
+              ]
             },
             {
               "type": "check",
@@ -1526,11 +1402,7 @@
                 "Use available account controls to revoke access, secure accounts and assess what information may be exposed",
                 "Post the customer list publicly to warn people",
                 "Assume a small business has no incident response responsibilities"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Containment reduces further access while the owner establishes what data and accounts may be affected. Preserve facts and follow applicable notification and response obligations."
+              ]
             }
           ]
         }
@@ -1610,11 +1482,7 @@
                 "Measure qualified enquiries by channel and interview suitable prospects about their needs",
                 "Offer a large discount to every follower",
                 "Treat likes as proof that the business has product-market fit"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Qualified enquiries and customer conversations reveal whether a channel reaches the right segment and whether the offer addresses a real need."
+              ]
             },
             {
               "type": "check",
@@ -1626,11 +1494,7 @@
                 "The number of likes per post",
                 "Cost and conversion rate for qualified enquiries, alongside the reasons leads were unsuitable",
                 "The campaign's total reach regardless of audience"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Low-cost enquiries have little commercial value if they cannot become suitable customers. Track qualified lead cost and conversion to assess channel quality and targeting."
+              ]
             }
           ]
         },
@@ -1698,11 +1562,7 @@
                 "Review the quotation process, define standard exclusions and check that customers understand them before approval",
                 "Ask customers not to complain publicly",
                 "Increase advertising to replace dissatisfied customers"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Repeated complaints point to a process weakness. Clear standard exclusions and a confirmation step reduce misunderstanding at its source and help prevent the same issue recurring."
+              ]
             },
             {
               "type": "check",
@@ -1714,11 +1574,7 @@
                 "Offer discounts without reviewing delivery",
                 "Stop asking customers for feedback",
                 "Analyse complaint patterns, identify the recurring cause and change the process or customer communication"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Repeated complaints indicate a possible systemic issue. Reviewing patterns helps identify the process failure and prevents the business from repeatedly treating only the symptoms."
+              ]
             }
           ]
         }
@@ -1798,11 +1654,7 @@
                 "Review the evidence and follow the agreed proceed, revise or stop decision rule",
                 "Remove the threshold so the pilot appears successful",
                 "Spend more on promotion without examining the result"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Milestones are evidence-based decision points. Review results against the threshold and adjust the plan rather than treating dates as proof of demand."
+              ]
             },
             {
               "type": "check",
@@ -1814,11 +1666,7 @@
                 "Launch anyway because the date has already been advertised",
                 "Hide the uncertainty from early customers",
                 "Accept payment and hope the issue is resolved later"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A calendar milestone does not override a legal requirement or critical delivery dependency. Resolve the condition and communicate any schedule change before accepting commitments."
+              ]
             }
           ]
         },
@@ -1886,11 +1734,7 @@
                 "Connect a defined target segment to reachable channels, conversion assumptions, delivery capacity and evidence",
                 "Remove all financial estimates from the proposal",
                 "Claim that competitors prove the business will succeed"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A credible business case translates broad market context into a reachable customer segment, measurable acquisition assumptions and operational capacity, rather than treating market size as guaranteed sales."
+              ]
             },
             {
               "type": "check",
@@ -1902,11 +1746,7 @@
                 "Show the assumptions, evidence, capacity limits and a downside case with lower sales or higher costs",
                 "Remove the forecast so reviewers cannot question it",
                 "Use the largest market-size estimate as proof of monthly sales"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A credible forecast separates observed results from assumptions and tests how the plan performs under weaker conditions. This exposes funding and capacity risks before commitment."
+              ]
             }
           ]
         }
