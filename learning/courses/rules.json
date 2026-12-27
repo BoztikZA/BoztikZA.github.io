@@ -4,21 +4,24 @@
     "practicalPassMark": null,
     "questionsPerAttempt": 25,
     "minBankQuestions": 60,
-    "moduleCount": 10
+    "moduleCount": 10,
+    "bankQuestionCount": 60
   },
   "cybersecurity-digital-safety": {
     "passMark": 70,
     "practicalPassMark": null,
     "questionsPerAttempt": 25,
     "minBankQuestions": 60,
-    "moduleCount": 10
+    "moduleCount": 10,
+    "bankQuestionCount": 60
   },
   "data-analysis-spreadsheets": {
     "passMark": 75,
     "practicalPassMark": 75,
     "questionsPerAttempt": 25,
     "minBankQuestions": 60,
-    "moduleCount": 10
+    "moduleCount": 10,
+    "bankQuestionCount": 60
   },
   "advanced-workplace-productivity": {
     "passMark": 70,
@@ -30,7 +33,8 @@
       "maxAttempts": 3,
       "requireVerifiedEmail": true
     },
-    "certificateWording": "completion"
+    "certificateWording": "completion",
+    "bankQuestionCount": 64
   },
   "digital-marketing-social-media": {
     "passMark": 70,
@@ -42,7 +46,8 @@
       "maxAttempts": 3,
       "requireVerifiedEmail": true
     },
-    "certificateWording": "completion"
+    "certificateWording": "completion",
+    "bankQuestionCount": 64
   },
   "project-management-coordination": {
     "passMark": 70,
@@ -54,7 +59,8 @@
       "maxAttempts": 3,
       "requireVerifiedEmail": true
     },
-    "certificateWording": "completion"
+    "certificateWording": "completion",
+    "bankQuestionCount": 64
   },
   "graphic-design-fundamentals": {
     "passMark": 70,
@@ -66,7 +72,8 @@
       "maxAttempts": 3,
       "requireVerifiedEmail": true
     },
-    "certificateWording": "completion"
+    "certificateWording": "completion",
+    "bankQuestionCount": 60
   },
   "small-business-entrepreneurship": {
     "passMark": 70,
@@ -78,7 +85,8 @@
       "maxAttempts": 3,
       "requireVerifiedEmail": true
     },
-    "certificateWording": "completion"
+    "certificateWording": "completion",
+    "bankQuestionCount": 60
   },
   "career-launch-professional-readiness": {
     "passMark": 70,
@@ -90,6 +98,7 @@
       "maxAttempts": 3,
       "requireVerifiedEmail": true
     },
-    "certificateWording": "completion"
+    "certificateWording": "completion",
+    "bankQuestionCount": 60
   }
 }
