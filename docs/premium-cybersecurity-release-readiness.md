@@ -64,6 +64,7 @@ Before enabling checkout or releasing learner content:
 ## Validation performed
 
 - Public, unauthenticated production GET checks only; no credentials were sent.
+- Worker `npm test`: full repository Worker test sequence passed after updating the stale Premium CTA source assertion.
 - `npm run test:learning-premium`: 39 passed, 0 failed, including public config/catalogue and verified refund after both checkout flags are disabled.
 - Worker `npm run typecheck`: passed.
 - `npm run test:learning-premium-access`: 51 passed, 0 failed.
@@ -81,4 +82,4 @@ Before enabling checkout or releasing learner content:
 - Recovered authoring validation: course and exam passed; validator correctly reported the missing workbook JSON.
 - PDF parsing: both files parsed with `pdf-lib` and `pypdf`; all pages yielded text. No visual rendering check was performed.
 
-No real PayPal transaction, production database query or migration, private-storage inventory, feature-flag change, checkout activation, content import, upload, Worker/Pages deployment, merge, or PR preview was performed.
+No real PayPal transaction, production database query or migration, private-storage inventory, feature-flag change, checkout activation, content import, upload, Worker/Pages deployment, merge, or preview deployment was performed.
