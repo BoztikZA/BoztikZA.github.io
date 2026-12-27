@@ -460,6 +460,15 @@ await test("a learner completes the course journey from first lesson to an unloc
     "the first exercise checklist should persist after reload");
   assert.equal(await reloadedExercises.nth(1).locator("input[type='checkbox']").first().isChecked(), false,
     "a same-title exercise must not inherit another exercise's saved checklist");
+  await page.evaluate(() => Object.defineProperty(Storage.prototype, "setItem", {
+    configurable: true,
+    value() { throw new DOMException("Storage blocked", "SecurityError"); },
+  }));
+  await reloadedExercises.nth(1).locator("input[type='checkbox']").first().check();
+  await page.waitForFunction(() => [...document.querySelectorAll(".lh-exercise [role='status']")]
+    .some((node) => node.textContent?.includes("Checklist ticks may not persist after leaving this lesson.")));
+  assert.match((await reloadedExercises.nth(1).innerText()) || "", /Browser storage is unavailable or blocked/i,
+    "learners must be warned when browser storage prevents checklist persistence");
   const exerciseAcknowledgement = page.locator("#premium-exercise-ack");
   const completeLessonBeforeChecks = page.getByRole("button", { name: "Mark lesson complete" });
   assert.equal(await completeLessonBeforeChecks.isDisabled(), true, "the practical exercise acknowledgement is required");
