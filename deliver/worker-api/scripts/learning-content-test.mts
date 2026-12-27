@@ -54,7 +54,7 @@ function lessonText(blocks: any[]): string {
       case "steps": out.push(b.title ?? "", ...(b.items ?? []).flatMap((i: any) => [i.title, i.text])); break;
       case "table": out.push(b.caption ?? "", ...(b.headers ?? []), ...(b.rows ?? []).flat()); break;
       case "exercise": out.push(b.title ?? "", b.intro ?? "", ...(b.tasks ?? []), b.reflection ?? ""); break;
-      case "check": out.push(b.prompt ?? "", ...(b.options ?? []), b.explain ?? ""); break;
+      case "check": out.push(b.prompt ?? "", ...(b.options ?? [])); break;
     }
   }
   return out.join(" \n ");
@@ -265,7 +265,7 @@ for (const slug of slugs) {
         if (b.type === "table") { arr(b.headers, "headers", 2); assert.ok(b.headers.length <= 6, `${where}: max 6 columns`); arr(b.rows, "rows", 2); b.rows.forEach((r: unknown[]) => assert.equal(r.length, b.headers.length, `${where}: every row needs ${b.headers.length} cells`)); }
         if (b.type === "exercise") { str(b.title, "title"); str(b.intro, "intro"); arr(b.tasks, "tasks", 2); str(b.reflection, "reflection"); }
         if (b.type === "check") {
-          str(b.id, "id"); str(b.prompt, "prompt"); str(b.explain, "explain");
+          str(b.id, "id"); str(b.prompt, "prompt");\n          assert.ok(!Object.hasOwn(b, "correct") && !Object.hasOwn(b, "explain"), `${where}: public check data must not contain answer keys or explanations`);
           assert.ok(["single", "multi", "truefalse"].includes(b.kind), `${where}: bad kind`);
           arr(b.options, "options", 2); arr(b.correct, "correct", 1);
           assert.ok(b.correct.every((c: number) => Number.isInteger(c) && c >= 0 && c < b.options.length), `${where}: correct index out of range`);
@@ -300,7 +300,7 @@ for (const slug of slugs) {
         assert.ok(!prompts.has(prompt), `duplicate formative prompt: ${check.id}`);
         prompts.add(prompt);
         assert.equal(new Set(check.options.map((option: string) => option.toLowerCase().replace(/\s+/g, " ").trim())).size, check.options.length, `${check.id} options must be distinct`);
-        assert.ok(words(check.explain) >= 20, `${check.id} needs at least 20 words of explanatory feedback`);
+
       }
     }
   });
@@ -567,7 +567,7 @@ for (const slug of slugs) {
       for (const check of checks) {
         assert.ok(!ids.has(check.id), `duplicate workplace check id: ${check.id}`);
         ids.add(check.id);
-        assert.ok(words(check.explain) >= 20, `${check.id} explanation must contain at least 20 words`);
+
       }
       assert.ok(jaccard(first.prompt, second.prompt) < 0.7, `${lesson.id} checks must assess distinct decisions or concepts`);
       assert.equal(second.kind, "single", `${second.id} must be an applied single-choice decision`);
@@ -595,7 +595,7 @@ for (const slug of slugs) {
         assert.ok(!ids.has(check.id), `duplicate graphic design check id: ${check.id}`);
         ids.add(check.id);
         prompts.push(norm(check.prompt));
-        assert.ok(words(check.explain) >= 20, `${check.id} needs at least 20 words of explanatory feedback`);
+
       }
       assert.notEqual(norm(first.prompt), norm(second.prompt), `${lesson.id} checks must assess distinct decisions`);
       assert.equal(second.id, `${lesson.id}-c2`);
@@ -792,18 +792,6 @@ for (const slug of slugs) {
       assert.equal(module.objectives.length, 4, `${module.id} must retain four module-specific objectives`);
       assert.ok(module.objectives.every((objective: string) => objective.trim().length >= 55), `${module.id} objectives must state meaningful learner actions`);
     }
-  });
-
-  await test("Graphic Design knowledge-check explanations teach the reason behind the answer", () => {
-    if (slug !== "graphic-design-fundamentals") return;
-    const short: string[] = [];
-    for (const module of course.modules) for (const lesson of module.lessons) {
-      for (const check of lesson.blocks.filter((b: any) => b.type === "check")) {
-        const count = words(check.explain);
-        if (count < 20) short.push(`${check.id}: ${count} words`);
-      }
-    }
-    assert.deepEqual(short, [], `knowledge-check explanations need at least 20 words: ${short.join("; ")}`);
   });
 
   await test("no banned filler phrases, no HTML, no emoji, no markdown links", () => {
