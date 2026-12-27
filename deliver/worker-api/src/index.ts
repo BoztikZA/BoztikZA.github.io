@@ -9,15 +9,11 @@ import { handleSpotlightAdmin, handleSpotlightPublic } from "./routes/spotlight"
 import { handleReviewsAdmin } from "./routes/reviews";
 import { corsHeaders, error, json } from "./routes/util";
 import { captureFlags, recordActivity } from "./lib/activity";
+import { workerBuildSha } from "./lib/build-info";
 import { scheduled as runScheduled } from "./scheduled";
 
 const API = "/api";
 
-/** Expose only a validated Git commit SHA; never echo arbitrary Worker variables. */
-function workerBuildSha(env: Env): string | null {
-  const value = env.WORKER_BUILD_SHA?.trim() ?? "";
-  return /^[a-f0-9]{40}$/i.test(value) ? value.toLowerCase() : null;
-}
 /** First-party analytics ingest endpoints (see corsHeaders "ingest"). */
 const INGEST_PATHS = new Set([`${API}/public/pageview`, `${API}/public/traffic-source`, `${API}/public/toolkit-install-click`, `${API}/public/discover/event`]);
 
