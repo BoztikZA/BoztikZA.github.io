@@ -82,7 +82,9 @@ async function load() {
           h("a", { href: r.url, rel: "noopener noreferrer", target: "_blank", text: r.title }), h("span", { class: "lh-muted", text: ` — ${r.provider}` }))))));
   } catch (e) {
     if (e instanceof ApiError && e.status === 402) return message("You do not have access to this course yet", "Purchase it once to open every lesson and the workbook.", [h("a", { class: "lh-btn lh-btn--primary", href: "/learning/premium/", text: "See Premium courses" })]);
-    if (e instanceof ApiError && e.status === 401) return message("Open your private link", "Use your private link or recovery code on this device to see your courses.", []);
+    // This page is the private learner area. A visitor without a session lands here from an old link or bookmark,
+    // so point them at the public overview, which needs no sign-in.
+    if (e instanceof ApiError && e.status === 401) return message("Open your private link", "This is the private learner area. Use your private link or recovery code on this device to see the courses you have bought. Not bought a course yet? You can read the full course overview and buy it on the public Premium page.", [h("a", { class: "lh-btn lh-btn--primary", href: `/learning/premium/#course-${encodeURIComponent(slug)}`, text: "View the public course overview" })]);
     message("This course is unavailable", e.message || "Please try again shortly.", [h("a", { class: "lh-btn", href: "/learning/premium/", text: "Premium courses" })]);
   }
 }
