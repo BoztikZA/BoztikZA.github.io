@@ -1,7 +1,6 @@
-# Boztik Deliver API (Cloudflare Worker + D1 + R2)
+# Boztik Deliver API (Cloudflare Worker + D1 + R2 + private Supabase Storage)
 
-Replaces the Supabase backend for Boztik Deliver. The Worker is the **only** gateway to R2 and D1:
-the bucket stays private, the browser never receives an R2 credential/URL, and auth is Worker-owned
+The Worker is the **only** gateway to D1, R2 and the dedicated private Supabase Storage buckets used by Premium Learning. The existing Deliver files remain in private R2; Premium course/exam JSON and workbook PDFs use private Supabase Storage with verified R2 recovery copies. Browsers never receive storage credentials or direct object URLs, and auth is Worker-owned
 (no Cloudflare Access). Frontend: `../../deliver-v3/`. The former Supabase backend and the older
 `deliver-v2`/`deliver/worker` transition versions were removed from the repository during the v3 cleanup.
 
