@@ -1159,6 +1159,7 @@ await test("public Worker source contains no bundled answer banks", async () => 
 
 await test("D1-only exam delivery fails closed when a course bank is not active", async () => {
   const learner = await enrol(AI);
+  await completeAll(learner.token, AI);
   env.DB.raw.prepare("DELETE FROM learning_exam_bank_active WHERE course_slug = ?").run(AI);
   const start = await call("POST", `/api/learning/courses/${AI}/attempts`, { token: learner.token });
   assert.equal(start.status, 503);
