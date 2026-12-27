@@ -22,3 +22,16 @@ CREATE TABLE IF NOT EXISTS learning_knowledge_check_release (
   active_release_id TEXT NOT NULL,
   activated_at      INTEGER NOT NULL
 );
+
+-- A release is content-addressed; its answer records must never be edited in place.
+CREATE TRIGGER IF NOT EXISTS learning_knowledge_check_keys_no_update
+BEFORE UPDATE ON learning_knowledge_check_keys
+BEGIN
+  SELECT RAISE(ABORT, 'knowledge check key releases are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS learning_knowledge_check_keys_no_delete
+BEFORE DELETE ON learning_knowledge_check_keys
+BEGIN
+  SELECT RAISE(ABORT, 'knowledge check key releases are immutable');
+END;
