@@ -59,6 +59,7 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
     if (!Array.isArray(source.items) || source.items.length !== course.total) throw new Error("Item count mismatch: " + course.course_slug);
 
     const lessonCounts = {};
+    const kindCounts = { single: 0, multi: 0, truefalse: 0 };
     const seenIds = new Set();
     const sourceHash = createHash("sha256").update(entry.raw, "utf8").digest("hex");
     for (const item of source.items) {
@@ -88,7 +89,8 @@ export function buildImportSql(manifest, entries, activatedAt = 0) {
       );
     }
 
-    if (kindCounts.single !== (course.single || 0) || kindCounts.multi !== (course.multi || 0) || kindCounts.truefalse !== (course.truefalse || 0)) throw new Error("Per-kind counts do not match the manifest: " + course.course_slug);\n    if (Object.keys(lessonCounts).length !== course.lesson_count ||
+    if (kindCounts.single !== (course.single || 0) || kindCounts.multi !== (course.multi || 0) || kindCounts.truefalse !== (course.truefalse || 0)) throw new Error("Per-kind counts do not match the manifest: " + course.course_slug);
+    if (Object.keys(lessonCounts).length !== course.lesson_count ||
         JSON.stringify(lessonCounts) !== JSON.stringify(course.lesson_counts)) {
       throw new Error("Per-lesson counts do not match the manifest: " + course.course_slug);
     }
