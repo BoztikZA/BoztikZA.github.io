@@ -49,6 +49,36 @@ export async function publishedRow(env: Env, slug: string, kind: ContentKind): P
   return env.DB.prepare("SELECT * FROM learning_premium_content WHERE course_slug = ? AND kind = ?").bind(slug, kind).first<PublishedRow>();
 }
 
+/** Read a verified R2 content object without buffering beyond its kind-specific limit. */
+async function readVerifiedR2ContentBytes(
+  body: ReadableStream<Uint8Array> | null,
+  objectSize: number,
+  row: PublishedRow,
+  failureCode = "content_updating",
+): Promise<Uint8Array> {
+  const maxBytes = row.kind === "exam" ? MAX_EXAM_JSON_BYTES : MAX_COURSE_JSON_BYTES;
+  const message = failureCode === "content_rollback_integrity_failed"
+    ? "The retained R2 recovery copy failed its integrity check."
+    : "This Premium course is being updated. Please reload in a moment.";
+  if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 ||
+      row.size_bytes > maxBytes || objectSize !== row.size_bytes) {
+    throw new HttpError(503, failureCode, message);
+  }
+  let bytes: Uint8Array;
+  try {
+    bytes = await readBoundedStream(body, row.size_bytes, row.size_bytes);
+  } catch (cause) {
+    const detail = cause instanceof BoundedStreamError ? cause.reason : "read_failed";
+    throw new HttpError(503, failureCode, message, { detail });
+  }
+  const actual = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (bytes.byteLength !== row.size_bytes || actual !== row.sha256) {
+    throw new HttpError(503, failureCode, message);
+  }
+  return bytes;
+}
+
 /**
  * A course is saleable only when all three learner deliverables are published:
  * the lesson content, its exam bank, and its PDF workbook. Publishing only the
@@ -180,22 +210,7 @@ async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"
   } else {
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
-    const maxBytes = row.kind === "exam" ? MAX_EXAM_JSON_BYTES : MAX_COURSE_JSON_BYTES;
-    if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 ||
-        row.size_bytes > maxBytes || obj.size !== row.size_bytes) {
-      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
-    }
-    try {
-      bytes = await readBoundedStream(obj.body, maxBytes, row.size_bytes);
-    } catch (cause) {
-      const detail = cause instanceof BoundedStreamError ? cause.reason : "read_failed";
-      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.", { detail });
-    }
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
-    const actualSha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    if (bytes.byteLength !== row.size_bytes || actualSha256 !== row.sha256) {
-      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
-    }
+    bytes = await readVerifiedR2ContentBytes(obj.body, obj.size, row);
   }
   return JSON.parse(new TextDecoder().decode(bytes)) as T;
 }
@@ -211,21 +226,7 @@ export async function loadCourseWithVersion(env: Env, slug: string): Promise<{ c
   } else {
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
-    if (!Number.isSafeInteger(row.size_bytes) || row.size_bytes < 1 ||
-        row.size_bytes > MAX_COURSE_JSON_BYTES || obj.size !== row.size_bytes) {
-      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
-    }
-    try {
-      bytes = await readBoundedStream(obj.body, MAX_COURSE_JSON_BYTES, row.size_bytes);
-    } catch (cause) {
-      const detail = cause instanceof BoundedStreamError ? cause.reason : "read_failed";
-      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.", { detail });
-    }
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
-    const actualSha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    if (bytes.byteLength !== row.size_bytes || actualSha256 !== row.sha256) {
-      throw new HttpError(503, "content_updating", "This Premium course is being updated. Please reload in a moment.");
-    }
+    bytes = await readVerifiedR2ContentBytes(obj.body, obj.size, row);
   }
   return { course: JSON.parse(new TextDecoder().decode(bytes)) as Record<string, any>, sha256: row.sha256 };
 }
@@ -239,17 +240,13 @@ export async function restorePublishedContentToR2(env: Env, row: PublishedRow): 
   if ((row.storage_provider ?? "r2") === "r2") {
     const obj = await env.BUCKET.get(row.r2_key);
     if (!obj) throw new HttpError(503, "content_rollback_missing", "The retained R2 recovery copy is unavailable.");
-    const bytes = new Uint8Array(await obj.arrayBuffer());
-    const actual = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
-    if (bytes.byteLength !== row.size_bytes || actual !== row.sha256) throw new HttpError(503, "content_rollback_integrity_failed", "The retained R2 recovery copy failed its integrity check.");
+    await readVerifiedR2ContentBytes(obj.body, obj.size, row, "content_rollback_integrity_failed");
     return { provider: "r2", alreadyOnR2: true, bytes: row.size_bytes, sha256: row.sha256 };
   }
   if (row.storage_provider !== "supabase") throw new HttpError(409, "content_storage_provider_conflict", "The published content has an unsupported storage provider.");
   const obj = await env.BUCKET.get(row.r2_key);
   if (!obj) throw new HttpError(503, "content_rollback_missing", "The retained R2 recovery copy is unavailable.");
-  const bytes = new Uint8Array(await obj.arrayBuffer());
-  const actual = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (bytes.byteLength !== row.size_bytes || actual !== row.sha256) throw new HttpError(503, "content_rollback_integrity_failed", "The retained R2 recovery copy failed its integrity check.");
+  await readVerifiedR2ContentBytes(obj.body, obj.size, row, "content_rollback_integrity_failed");
   const changed = await env.DB.prepare(
     `UPDATE learning_premium_content SET storage_provider = 'r2'
       WHERE course_slug = ? AND kind = ? AND storage_provider = 'supabase'
