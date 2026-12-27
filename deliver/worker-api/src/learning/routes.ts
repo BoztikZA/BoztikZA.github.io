@@ -12,6 +12,7 @@ import { certificatePdf, claimCertificate, listCertificates, setCertificateConse
 import { anonymousContributionStatus, contributionStatus, createContribution, handlePaypalWebhook, publicContributionConfig } from "./paypal";
 import { assertCapacityForNewLearner } from "./usage";
 import { handleLearnerFeedback, publicReviews, submitCourseRequest } from "./feedback";
+import { gradeKnowledgeCheck } from "./knowledge-checks";
 
 const LESSON_ID_RE = /^m\d{2}-l\d{2}$/;
 
@@ -243,6 +244,14 @@ export async function handleLearning(request: Request, path: string, env: Env): 
       if (c === "enrol" && !d && method === "POST") {
         await enrol(env, learner.id, course.slug);
         return json({ ok: true, ...(await courseProgress(env, learner, course.slug)) });
+      }
+      if (c === "lessons" && d && seg[4] === "checks" && seg[5] && seg[6] === "answer" && method === "POST") {
+        requireJson(request);
+        const body = await readJson(request, 1024);
+        if (Object.keys(body).some((key) => key !== "selectedIndexes")) {
+          throw new HttpError(400, "invalid_selection", "Submit only the selected answer indexes.");
+        }
+        return json({ ok: true, ...(await gradeKnowledgeCheck(env, learner, course.slug, d, seg[5], body.selectedIndexes)) });
       }
       if (c === "lessons" && d && method === "POST") {
         const action = seg[4];
