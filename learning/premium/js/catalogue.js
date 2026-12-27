@@ -22,17 +22,43 @@ function courseCard(c, { price, owned, available, enabled }) {
   else if (!enabled) action = h("span", { class: "lh-muted", text: "Purchasing opens soon." });
   else action = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: `Buy for ${dollars(price)} (USD)`, onclick: () => buy(c, price) });
 
-  return h("article", { class: "lh-panel", style: "display:grid;gap:14px", "aria-labelledby": `t-${c.slug}` },
-    h("p", { class: "lh-muted", text: `${c.category} · ${c.level}` }),
+  // Public overview only. Lesson bodies, exam banks and workbooks are never part of this page; they are served
+  // privately by the Worker after a verified payment.
+  const included = available
+    ? `Included: lifetime access to this course, all lessons, and the downloadable PDF workbook. One payment of ${dollars(price)} (USD), once. Access starts after your payment is verified by Boztik's server. Not formally accredited.`
+    : `Planned: one payment of ${dollars(price)} (USD) for lifetime access, all lessons and a PDF workbook once this course is released. It cannot be bought yet. Not formally accredited.`;
+
+  return h("article", { class: "lh-panel lh-premium-preview", id: courseAnchorId(c.slug), tabindex: "-1", "data-premium-course": c.slug, style: "display:grid;gap:14px", "aria-labelledby": `t-${c.slug}` },
+    h("p", { class: "lh-muted", text: `${c.category} · ${c.level}${available ? "" : " · Coming soon"}` }),
     h("h2", { id: `t-${c.slug}`, text: c.title }),
     h("p", { text: c.summary }),
     h("h3", { text: "What you will be able to do" }), list(c.outcomes),
     h("h3", { text: "What is inside" }), list(c.modules, true),
+    Array.isArray(c.skills) && c.skills.length ? [h("h3", { text: "Skills you will develop" }), list(c.skills)] : null,
     h("h3", { text: "Who it is for" }), h("p", { class: "lh-muted", text: c.targetLearner }),
     h("h3", { text: "Not for" }), h("p", { class: "lh-muted", text: c.notFor }),
-    h("p", { class: "lh-muted", text: `Included: lifetime access to this course, all lessons, and the downloadable PDF workbook. One payment of ${dollars(price)} (USD), once. Not formally accredited.` }),
+    h("p", { class: "lh-muted", text: included }),
+    owned ? null : h("p", { class: "lh-muted", text: "This is a public course overview. The lessons and your workbook open privately, only for the learner who has bought the course." }),
     h("div", { class: "lh-btnrow" }, action));
 }
+
+const courseAnchorId = (slug) => `course-${slug}`;
+
+// The public preview links point at /learning/premium/#course-<slug>. The cards are built after the catalogue
+// loads, so the browser cannot scroll to the anchor by itself: do it here, and mark the card so it is easy to find.
+function focusCourseFromHash() {
+  let id = "";
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+  document.querySelectorAll(".lh-premium-target").forEach((el) => el.classList.remove("lh-premium-target"));
+  if (!/^course-[a-z0-9-]{3,80}$/.test(id)) return;
+  const card = document.getElementById(id);
+  if (!card) return;
+  card.classList.add("lh-premium-target");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  card.focus({ preventScroll: true });
+}
+window.addEventListener("hashchange", focusCourseFromHash);
 
 async function buy(course, price) {
   if (!session.get()) return signupThenCheckout(course);
@@ -160,8 +186,10 @@ async function load() {
         available: available.has(c.slug),
         enabled: Boolean(premium.enabled),
       }))),
-      purchaseHistory(account.purchases),
-      certificateWallet(account.certificates));
+      // Element.append() turns null into the visible text "null", so only append the sections that exist
+      // (a visitor with no purchases or certificates has neither).
+      ...[purchaseHistory(account.purchases), certificateWallet(account.certificates)].filter(Boolean));
+    focusCourseFromHash();
   } catch (e) {
     clear(app).append(h("div", { class: "lh-panel lh-narrow" }, h("h1", { text: "Premium is unavailable right now" }),
       h("p", { class: "lh-muted", text: e.message || "Please try again in a moment." })));

@@ -727,6 +727,71 @@ test("Learning Hub presents Premium and Free courses as separate, accurately lab
   assert.match(premium, /Planned · coming soon/);
 });
 
+test("every public Premium preview link opens the public catalogue at the course, never the private learner page", () => {
+  const PUBLIC_PREVIEW = "/learning/premium/#course-advanced-cybersecurity-ethical-hacking";
+  const premiumHrefs = (html) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]).filter((h) => h.startsWith("/learning/premium/"));
+
+  const homepage = read("index.html");
+  const homeSection = homepage.slice(homepage.indexOf('<section class="home-premium hm-section"'), homepage.indexOf('<section class="home-learning hm-section"'));
+  assert.deepEqual(premiumHrefs(homeSection), [PUBLIC_PREVIEW, PUBLIC_PREVIEW], "homepage: card CTA and section CTA both use the public catalogue");
+
+  const learning = read("learning/index.html");
+  const learningSection = learning.slice(learning.indexOf('id="premium-courses"'), learning.indexOf('<section class="lh-section" id="courses">'));
+  assert.deepEqual(premiumHrefs(learningSection), [PUBLIC_PREVIEW], "Learning page: only the launched course links to a preview, and it is the public one");
+
+  // The generated page and its generator must agree, so regenerating cannot bring the private link back.
+  const generator = read("deliver/worker-api/scripts/learning-pages.mts");
+  assert.match(generator, /PREMIUM_PREVIEW_PATH = "\/learning\/premium\/"/);
+  assert.match(generator, /\$\{PREMIUM_PREVIEW_PATH\}#course-/);
+  assert.doesNotMatch(generator, /learning\/premium\/course\//, "the generator never links to the private learner page");
+
+  // Site-wide: apart from the Premium app itself, no page may send visitors to the private course route.
+  const offenders = allHtmlFiles()
+    .map((f) => f.replace(/\\/g, "/"))
+    .filter((f) => !f.startsWith("learning/premium/") && read(f).includes("/learning/premium/course/"));
+  assert.deepEqual(offenders, [], "public pages must not link to /learning/premium/course/");
+  assert.doesNotMatch(read("sitemap.xml"), /learning\/premium\/(?:course|learn|exam|return)\//, "private learner pages stay out of the sitemap");
+  for (const page of ["course", "learn", "exam", "return"]) {
+    assert.match(read(`learning/premium/${page}/index.html`), /<meta name="robots" content="noindex, nofollow">/, `private ${page} page stays noindex`);
+  }
+});
+
+test("the public Premium catalogue exposes a stable course anchor, the full overview and a gated purchase CTA", () => {
+  const page = read("learning/premium/index.html");
+  const catalogue = read("learning/premium/js/catalogue.js");
+  assert.match(page, /<meta name="robots" content="index, follow">/, "the public catalogue is indexable");
+  assert.match(page, /\.lh-premium-target/, "the linked course card has a visible highlight in the Boztik neon green");
+  assert.match(page, /8eff3d/i);
+  // Stable per-course anchor and navigation to it (cards are built after load, so the script must scroll itself).
+  assert.match(catalogue, /courseAnchorId\s*=\s*\(slug\)\s*=>\s*`course-\$\{slug\}`/);
+  assert.match(catalogue, /id:\s*courseAnchorId\(c\.slug\)/);
+  assert.match(catalogue, /hashchange/);
+  assert.match(catalogue, /scrollIntoView/);
+  assert.match(catalogue, /\^course-\[a-z0-9-\]\{3,80\}\$/, "only well-formed course anchors are acted on");
+  // The overview shows everything a buyer needs.
+  for (const heading of ["What you will be able to do", "What is inside", "Skills you will develop", "Who it is for", "Not for"]) assert.ok(catalogue.includes(heading), heading);
+  assert.match(catalogue, /lifetime access/);
+  assert.match(catalogue, /verified by Boztik's server/);
+  // The purchase CTA only exists when checkout is genuinely available, in this order: owned, not published, not enabled, buy.
+  const owned = catalogue.indexOf("if (owned) action");
+  const comingSoon = catalogue.indexOf("else if (!available)");
+  const notEnabled = catalogue.indexOf("else if (!enabled)");
+  const buy = catalogue.indexOf("else action = h(\"button\"");
+  assert.ok(owned > 0 && comingSoon > owned && notEnabled > comingSoon && buy > notEnabled, "Buy is the last branch, reached only when published AND enabled");
+  // Checkout stays on the existing server-side flow: the browser never reports or grants payment.
+  assert.match(catalogue, /api\("POST", "premium\/checkout"/);
+  assert.match(catalogue, /window\.location\.assign\(r\.approveUrl\)/);
+  assert.doesNotMatch(catalogue, /premium\/purchases|\/verify|entitle|grant/i, "the catalogue never verifies or grants access itself");
+  // Visitors without a session never call learner-only endpoints.
+  assert.match(catalogue, /api\("GET", "config", undefined, \{ auth: false \}\)/);
+  assert.match(catalogue, /api\("GET", "premium\/catalogue", undefined, \{ auth: false \}\)/);
+  // Private page: authenticated outline call and no marketing copy of its own.
+  const course = read("learning/premium/js/course.js");
+  assert.match(course, /api\("GET", `premium\/courses\/\$\{slug\}\/outline`\)/);
+  assert.doesNotMatch(course, /courses\.json/);
+  assert.match(course, /\/learning\/premium\/#course-/, "the private page offers visitors a way back to the public overview");
+});
+
 test("homepage gives Premium courses a substantive showcase without mislabelling the nine Free courses", () => {
   const homepage = read("index.html");
   const premiumStart = homepage.indexOf('<section class="home-premium hm-section"');
@@ -746,7 +811,9 @@ test("homepage gives Premium courses a substantive showcase without mislabelling
   assert.match(premium, /Launch pending · \$5 USD/);
   assert.match(premium, /View course preview/);
   assert.match(premium, /Enrolment opens only after the lessons/);
-  assert.match(premium, /href="\/learning\/premium\/course\/\?course=advanced-cybersecurity-ethical-hacking"/);
+  assert.match(premium, /href="\/learning\/premium\/#course-advanced-cybersecurity-ethical-hacking"/,
+    "the preview CTA opens the PUBLIC Premium catalogue at the Cybersecurity course");
+  assert.doesNotMatch(premium, /\/learning\/premium\/course\//, "prospects are never sent to the private learner page");
   const free = homepage.slice(freeStart, homepage.indexOf('<section class="home-services hm-section"', freeStart));
   assert.match(free, /9 FREE, SELF-PACED COURSES/);
   assert.match(free, /no course fee/);

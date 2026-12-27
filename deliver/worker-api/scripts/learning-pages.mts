@@ -79,6 +79,9 @@ const PREMIUM_DETAILS: Record<string, { status: "in-development" | "planned"; st
     outcome: "A documented workflow map, tested automation prototype, human-review checkpoints and a before-and-after time-saved measure.",
   },
 };
+// Prospective customers preview a course on the PUBLIC Premium catalogue (anchor `#course-<slug>`).
+// The private, authenticated learner course page must never be a marketing destination.
+const PREMIUM_PREVIEW_PATH = "/learning/premium/";
 const premiumCard = (course: typeof PREMIUM_COURSES[number]) => {
   const detail = PREMIUM_DETAILS[course.slug];
   if (!detail) throw new Error(`Missing Premium marketing detail for ${course.slug}`);
@@ -92,7 +95,7 @@ const premiumCard = (course: typeof PREMIUM_COURSES[number]) => {
         <div class="lh-premium-card__detail"><h4>What the course covers</h4><p>${esc(detail.focus)}</p></div>
         <div class="lh-premium-card__outcome"><strong>Practical outcome</strong><p>${esc(detail.outcome)}</p></div>
         <div class="lh-premium-card__price"><strong>${price}</strong><span>planned one-time price · lifetime access after release</span></div>
-        ${course.slug === "advanced-cybersecurity-ethical-hacking" ? `<div class="lh-premium-card__actions"><a class="lh-btn lh-btn--primary" href="/learning/premium/course/?course=${encodeURIComponent(course.slug)}">View course preview</a></div>` : `<p class="lh-premium-card__coming-note">Course details and enrolment will be announced when this programme is ready.</p>`}
+        ${course.slug === "advanced-cybersecurity-ethical-hacking" ? `<div class="lh-premium-card__actions"><a class="lh-btn lh-btn--primary" href="${PREMIUM_PREVIEW_PATH}#course-${encodeURIComponent(course.slug)}">View course preview</a></div>` : `<p class="lh-premium-card__coming-note">Course details and enrolment will be announced when this programme is ready.</p>`}
       </article>`;
 };
 
