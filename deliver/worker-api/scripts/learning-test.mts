@@ -189,8 +189,8 @@ await test("formative knowledge-check retries are rate limited per learner and q
   for (let i = 0; i < 4; i++) {
     statuses.push((await call("POST", `/api/learning/courses/${AI}/lessons/${lesson}/checks/${lesson}-c1/answer`, { token: learner.token, body: { selectedIndexes: [0] } })).status);
   }
-  assert.equal(statuses.filter((status) => status === 200).length, 12);
-  assert.equal(statuses[12], 429);
+  assert.equal(statuses.filter((status) => status === 200).length, 3);
+  assert.equal(statuses[3], 429);
 });
 
 await test("parallel lesson visits cannot bypass sequential completion pacing", async () => {
