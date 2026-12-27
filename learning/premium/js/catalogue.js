@@ -4,6 +4,7 @@ import { api, session, h, $, clear, modal, toast, dollars, saveLinkScreen, expla
 import { fetchPremiumAccount } from "./api-helpers.js?v=20261226b";
 
 const app = $("#app");
+const CYBERSECURITY_COURSE_SLUG = "advanced-cybersecurity-ethical-hacking";
 
 async function loadMarketing() {
   const res = await fetch("/learning/premium/data/courses.json", { cache: "no-cache" });
@@ -18,15 +19,17 @@ function list(items, ordered = false) {
 function courseCard(c, { price, owned, available, enabled }) {
   let action;
   if (owned) action = h("a", { class: "lh-btn lh-btn--primary", href: `/learning/premium/course/?course=${encodeURIComponent(c.slug)}`, text: "Open course" });
-  else if (!available) action = h("span", { class: "lh-muted", text: "Coming soon. This course is still being finished." });
-  else if (!enabled) action = h("span", { class: "lh-muted", text: "Purchasing opens soon." });
+  else if (c.slug !== CYBERSECURITY_COURSE_SLUG) action = h("span", { class: "lh-muted", text: "Coming soon. This course is still being finished." });
+  else if (available === false) action = h("span", { class: "lh-muted", text: "Coming soon. This course is still being finished." });
+  else if (enabled === false) action = h("span", { class: "lh-muted", text: "Purchasing opens soon." });
+  else if (available !== true || enabled !== true) action = h("span", { class: "lh-muted", text: "Purchasing is temporarily unavailable while course readiness is checked." });
   else action = h("button", { class: "lh-btn lh-btn--primary", type: "button", text: `Buy for ${dollars(price)} (USD)`, onclick: () => buy(c, price) });
 
   // Public overview only. Lesson bodies, exam banks and workbooks are never part of this page; they are served
   // privately by the Worker after a verified payment.
-  const included = available
+  const included = available === true && c.slug === CYBERSECURITY_COURSE_SLUG
     ? `Included: lifetime access to this course, all lessons, and the downloadable PDF workbook. One payment of ${dollars(price)} (USD), once. Access starts after your payment is verified by Boztik's server. Not formally accredited.`
-    : `Planned: one payment of ${dollars(price)} (USD) for lifetime access, all lessons and a PDF workbook once this course is released. It cannot be bought yet. Not formally accredited.`;
+    : `Planned: one payment of ${dollars(price)} (USD) for lifetime access, all lessons and a PDF workbook once this course is released. ${available === null && c.slug === CYBERSECURITY_COURSE_SLUG ? "Its release status cannot be confirmed right now." : "It cannot be bought yet."} Not formally accredited.`;
 
   return h("article", { class: "lh-panel lh-premium-preview", id: courseAnchorId(c.slug), tabindex: "-1", "data-premium-course": c.slug, style: "display:grid;gap:14px", "aria-labelledby": `t-${c.slug}` },
     h("p", { class: "lh-muted", text: `${c.category} · ${c.level}${available ? "" : " · Coming soon"}` }),
@@ -166,25 +169,48 @@ function purchaseHistory(purchases = []) {
 async function load() {
   clear(app).append(h("p", { class: "lh-muted", text: "Loading Premium courses…" }));
   try {
-    const [marketing, config, status, account] = await Promise.all([
-      loadMarketing(),
+    const marketing = await loadMarketing();
+    const [configResult, statusResult] = await Promise.allSettled([
       api("GET", "config", undefined, { auth: false }),
       api("GET", "premium/catalogue", undefined, { auth: false }),
-      fetchPremiumAccount(),
     ]);
-    const premium = config.premium || {};
+    const config = configResult.status === "fulfilled" ? configResult.value : null;
+    const status = statusResult.status === "fulfilled" ? statusResult.value : null;
+    const premium = config?.premium;
+    const configReady = typeof premium?.enabled === "boolean" &&
+      Number.isSafeInteger(premium.priceCents) && premium.priceCents > 0;
+    const statusBySlug = new Map(
+      (Array.isArray(status?.courses) ? status.courses : [])
+        .filter((course) => typeof course?.slug === "string" && typeof course.available === "boolean")
+        .map((course) => [course.slug, course.available]),
+    );
+    const statusReady = marketing.every((course) => statusBySlug.has(course.slug));
+    const readinessConfirmed = configReady && statusReady;
+    let account = { owned: new Set(), certificates: [], purchases: [] };
+    let accountUnavailable = false;
+    if (readinessConfirmed) {
+      try { account = await fetchPremiumAccount(); }
+      catch { accountUnavailable = true; }
+    }
     const owned = account.owned;
-    const available = new Set((status.courses || []).filter((c) => c.available).map((c) => c.slug));
+    const releaseStatusUnavailable = !readinessConfirmed;
+    const price = configReady ? premium.priceCents : 500;
     clear(app).append(
       h("section", { class: "lh-panel lh-panel--neon", style: "margin-bottom:24px" },
         h("h1", { text: "Boztik Learning Premium" }),
-        h("p", { text: `Deeper, practical courses with a PDF workbook for each. ${dollars(premium.priceCents ?? 500)} (USD) per course, one payment, lifetime access. The free courses stay free.` }),
+        h("p", { text: `Deeper, practical courses with a PDF workbook for each. ${dollars(price)} (USD) per course, one payment, lifetime access. The free courses stay free.` }),
+        releaseStatusUnavailable
+          ? h("p", { class: "lh-note lh-note--warn", role: "status", text: "Public course previews remain available. Purchasing is temporarily unavailable because the server could not confirm course readiness." })
+          : null,
+        accountUnavailable
+          ? h("p", { class: "lh-note lh-note--warn", role: "status", text: "Your Premium account details could not be loaded. Reload the page or open your private learner link to try again." })
+          : null,
         owned.size ? h("p", { class: "lh-muted", text: `You have access to ${owned.size} Premium course${owned.size === 1 ? "" : "s"}.` }) : null),
       h("div", { class: "lh-grid" }, marketing.map((c) => courseCard(c, {
-        price: premium.priceCents ?? 500,
+        price,
         owned: owned.has(c.slug),
-        available: available.has(c.slug),
-        enabled: Boolean(premium.enabled),
+        available: readinessConfirmed && statusBySlug.has(c.slug) ? statusBySlug.get(c.slug) : null,
+        enabled: readinessConfirmed ? premium.enabled : null,
       }))),
       // Element.append() turns null into the visible text "null", so only append the sections that exist
       // (a visitor with no purchases or certificates has neither).
