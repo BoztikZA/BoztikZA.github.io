@@ -128,11 +128,7 @@
                 "The slips are information; a printed spreadsheet is data",
                 "Data is anything stored on a computer; information is anything stored on paper",
                 "Data and information mean exactly the same thing in analysis"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Data is the raw recorded facts. Information is what you get after organising and interpreting them so that someone can act. Where the facts are stored makes no difference."
+              ]
             },
             {
               "type": "check",
@@ -144,11 +140,7 @@
                 "Count every row and call the largest count the highest revenue",
                 "Sort product names alphabetically and compare the first entries",
                 "Calculate the average unit price without considering quantities"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "The question defines the measure, grouping and period. Calculate comparable branch revenue for that period, then state the leading branch and the difference rather than substituting another metric."
+              ]
             }
           ]
         },
@@ -254,11 +246,7 @@
                 "Quantity, because it counts items",
                 "UnitPrice, because it is shown in currency units (CU)",
                 "OrderDate, because it contains digits"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "OrderID is an identifier. You count and compare identifiers, but you never add them. Quantity and UnitPrice are numbers, and dates behave like numbers that can be counted by month."
+              ]
             },
             {
               "type": "check",
@@ -270,11 +258,7 @@
                 "Use a separate worksheet for every learner",
                 "Put payment amounts in the column headings and names in the rows",
                 "Use one row per learner and separate fields for name, sport, term and amount paid"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "One row per learner creates a consistent record, while separate columns keep each field usable for filtering, grouping and calculations. Mixing facts in one cell makes later analysis harder."
+              ]
             }
           ]
         },
@@ -368,11 +352,7 @@
                 "Incompleteness",
                 "Inaccuracy",
                 "Anonymisation"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "The same category is recorded in different ways, which makes grouping and counting unreliable. Nothing is missing and nothing is necessarily false; it is inconsistent."
+              ]
             },
             {
               "type": "check",
@@ -384,11 +364,7 @@
                 "Copy all personal details into the report for transparency",
                 "Use only the fields needed for the branch analysis and avoid sharing unnecessary personal information",
                 "Publish the raw file so anyone can verify the totals"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Data minimisation means using and sharing only information needed for the stated purpose. Branch totals do not require customer identity numbers or phone details, so exclude them from the analysis and report."
+              ]
             }
           ]
         }
@@ -517,11 +493,7 @@
                 "=D7:E7",
                 "D7*E7",
                 "=D7+E7"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A formula starts with an equals sign. A colon makes a range, a plus adds, and without the equals sign the program treats the entry as text."
+              ]
             },
             {
               "type": "check",
@@ -533,11 +505,7 @@
                 "=Raw!F2",
                 "=Raw:F2",
                 "Raw!F2"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A sheet reference uses the sheet name, an exclamation mark and the cell address. The equals sign makes it a formula, while the exclamation mark separates the sheet from its cell."
+              ]
             }
           ]
         },
@@ -639,11 +607,7 @@
                 "The sheet has too many rows",
                 "The column needs to be merged",
                 "The prices need a currency format"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "SUM adds true numbers and ignores text. A total of 0 on visible figures usually means they are text. A currency format would change the display only."
+              ]
             },
             {
               "type": "check",
@@ -655,11 +619,7 @@
                 "78, because all displayed decimals are rounded to whole numbers",
                 "0, because formatted values cannot be calculated",
                 "77.654545, because formatting changes display rather than the stored value"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Number formatting changes how a value appears, not the value stored in the cell. Formulas continue using the full stored precision unless a rounding function changes the calculation."
+              ]
             }
           ]
         }
@@ -765,11 +725,7 @@
                 "Whether the sheet has too few rows",
                 "Whether the file is saved as a CSV",
                 "Whether the formula contains lower-case letters"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Regional settings can require a semicolon instead of a comma. Case does not matter in function names, and the row count and file type are not the likely cause."
+              ]
             },
             {
               "type": "check",
@@ -781,11 +737,7 @@
                 "Whether the file name contains spaces",
                 "Whether the data has been sorted alphabetically",
                 "Whether the program uses a different formula argument separator or regional setting"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Spreadsheet programs can use different argument separators depending on locale and settings. Check the syntax expected by that program before assuming the function or calculation itself is wrong."
+              ]
             }
           ]
         },
@@ -866,12 +818,7 @@
                 "Enter dates as year-month-day",
                 "Leave a blank row between each week's orders",
                 "Type a total over the top of the formula that calculated it"
-              ],
-              "correct": [
-                0,
-                1
-              ],
-              "explain": "Drop-downs prevent inconsistent spellings and year-month-day dates are unambiguous. Blank rows break a data block, and typing over a formula destroys the calculation."
+              ]
             },
             {
               "type": "check",
@@ -883,11 +830,7 @@
                 "Allow each person to type dates in any format",
                 "Combine date, region and notes in one cell",
                 "Use cell colour as the only indication of a valid date"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Consistent formats and validation reduce variation at the point of entry. Combining unrelated values or relying on colour makes the data harder to filter, check and analyse reliably."
+              ]
             }
           ]
         }
@@ -1013,11 +956,7 @@
                 "Five orders have a missing quantity",
                 "Five orders were entered twice",
                 "Five rows contain text where numbers should be"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "COUNTA counts non-empty cells. The five uncounted rows have no OrderID, and inspection shows they are blank across all eight columns. Repeats and text problems are different issues."
+              ]
             },
             {
               "type": "check",
@@ -1029,11 +968,7 @@
                 "Sort the original data immediately and overwrite it",
                 "Keep an untouched backup or Raw copy, then perform cleaning on a separate working copy",
                 "Remove every row that contains an empty cell"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "An untouched source copy gives you a recovery point and lets you compare changes. Cleaning a separate working copy preserves the original evidence if a row is removed incorrectly."
+              ]
             }
           ]
         },
@@ -1141,11 +1076,7 @@
                 "119",
                 "128",
                 "9"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Nine rows are second entries of orders already listed. Removing them leaves 119 minus 9, which is 110 distinct orders."
+              ]
             },
             {
               "type": "check",
@@ -1157,11 +1088,7 @@
                 "Nine duplicate occurrences were removed, leaving 110 unique orders",
                 "The original file contained only 110 rows",
                 "The remaining 110 orders should be deleted as repeats"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "The difference between 119 non-blank rows and 110 unique OrderIDs is nine duplicate occurrences. Recording the counts makes the cleaning decision traceable and helps explain the final total."
+              ]
             }
           ]
         },
@@ -1271,12 +1198,7 @@
                 "Wrapping the TRIM result in PROPER",
                 "Applying a bold format to the cell",
                 "Freezing the header row"
-              ],
-              "correct": [
-                0,
-                1
-              ],
-              "explain": "TRIM removes the trailing space and PROPER standardises capital letters. Bold text and frozen panes change only how the sheet looks."
+              ]
             },
             {
               "type": "check",
@@ -1288,11 +1210,7 @@
                 "Sort the names from A to Z only",
                 "Replace the entire branch column with one branch name",
                 "Remove leading and trailing spaces and apply one consistent text convention before matching"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Lookups and conditional summaries compare stored text, not just what appears similar to a person. Trimming spaces and standardising case reduces false mismatches while preserving the actual branch labels."
+              ]
             }
           ]
         }
@@ -1448,11 +1366,7 @@
                 "=F5+G5",
                 "=SUM(F5:G5)",
                 "=F5/G5"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Revenue is quantity times price, so multiply the two cells. Adding or summing them would give 55, and dividing would give about 0.06."
+              ]
             },
             {
               "type": "check",
@@ -1464,11 +1378,7 @@
                 "Type the first revenue result into every row",
                 "Add Quantity and UnitPrice, then format the result as currency",
                 "Use =SUM(F2:G2) and copy only the displayed value"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Multiplying quantity by unit price calculates each order's revenue. Filling the relative-reference formula down adjusts the row references so every order is calculated from its own quantity and price."
+              ]
             }
           ]
         },
@@ -1582,11 +1492,7 @@
                 "=SUMIF(E2:E111,\"Tea\")",
                 "=COUNT(E2:E111,\"Tea\")",
                 "=IF(E2:E111,\"Tea\")"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "COUNTIF counts the cells that meet a condition. COUNT counts numbers only, and the other two are not valid ways to count matches."
+              ]
             },
             {
               "type": "check",
@@ -1598,11 +1504,7 @@
                 "Lock the criteria cell but leave the data ranges relative",
                 "Use absolute references for the data ranges and a relative reference for the criteria cell",
                 "Replace the formula with manually typed totals"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Absolute references keep the source ranges fixed when a formula is copied. A relative criteria reference can move to the next summary label, allowing one formula pattern to calculate each category or region."
+              ]
             }
           ]
         },
@@ -1705,11 +1607,7 @@
                 "The price is too large for the cell",
                 "The sheet has been frozen",
                 "The formula uses brackets"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "#N/A means no exact match was found. Invisible differences such as a trailing space are a classic cause. Freezing, bracket use and cell size do not cause #N/A."
+              ]
             },
             {
               "type": "check",
@@ -1721,11 +1619,7 @@
                 "Check for hidden spaces or different stored data types in the lookup value and source list",
                 "Increase the column width until the error disappears",
                 "Replace every formula in the workbook with a fixed price"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Visible text can conceal leading spaces, trailing spaces or a text-versus-number mismatch. Compare the underlying values and standardise the lookup key before changing the formula or hardcoding a result."
+              ]
             }
           ]
         }
@@ -1845,11 +1739,7 @@
                 "The table sorts correctly because the other columns follow automatically",
                 "The program deletes the unselected columns",
                 "Only the header row is sorted"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Sorting one column in isolation rearranges it independently of the others, so each record now mixes fields from different orders."
+              ]
             },
             {
               "type": "check",
@@ -1861,11 +1751,7 @@
                 "Sort the whole worksheet including unrelated notes and charts",
                 "Copy the Region column to a new sheet and sort it separately",
                 "Select the complete data table, including all related columns, and sort by Region"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Sorting the complete table moves each record together. Sorting only one field separates regions from their order details and can silently corrupt every later calculation."
+              ]
             }
           ]
         },
@@ -1980,11 +1866,7 @@
                 "CU 9,152, the total of all 119 non-blank rows",
                 "CU 2,712, the top region's revenue",
                 "CU 77.65, the average order value"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "The PivotTable summarises the same 110 clean orders as your SUM formula, so the grand total must match CU 8,542. CU 9,152 would include repeated orders."
+              ]
             },
             {
               "type": "check",
@@ -1996,11 +1878,7 @@
                 "Move Revenue into the Filters area only",
                 "Sort the region names in descending order",
                 "Replace the Region field with OrderID"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "The Values field must summarise Revenue by Sum to calculate money earned. Count measures how many populated records exist, which answers a different question from total revenue."
+              ]
             }
           ]
         },
@@ -2140,11 +2018,7 @@
                 "10",
                 "8",
                 "21"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Find the Tea row and the Mar column: 5. The figure 21 is Coffee in March, 8 is Bakery or Light meals, and 10 is Tea in January and February."
+              ]
             },
             {
               "type": "check",
@@ -2156,11 +2030,7 @@
                 "Sum of Quantity",
                 "Count of OrderID with Month set to February and Category set to Coffee",
                 "Sum of Revenue for all months"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "The question asks for orders, not units or money. Count OrderID while applying both the February and Coffee conditions; omitting either condition changes the result."
+              ]
             }
           ]
         }
@@ -2288,11 +2158,7 @@
                 "A pie chart with one slice per month",
                 "A scatter chart with regions on the horizontal axis",
                 "A bar chart with the bars in random order"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Change over ordered time is shown best by a line. A pie shows parts of a whole, and random ordering or unrelated axes make the pattern harder to see."
+              ]
             },
             {
               "type": "check",
@@ -2304,11 +2170,7 @@
                 "A line chart with months in chronological order",
                 "A doughnut chart of branch names",
                 "A stacked chart with unrelated product descriptions"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A line chart makes the direction and size of change across ordered time periods easy to see. Keep months chronological so the visual does not imply a false sequence."
+              ]
             }
           ]
         },
@@ -2415,11 +2277,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Truncating a bar axis exaggerates differences, so columns and bars should start at zero. Line charts have more freedom because they show position rather than length."
+              ]
             },
             {
               "type": "check",
@@ -2431,11 +2289,7 @@
                 "The regions should be alphabetised",
                 "The chart must use a pie instead",
                 "The truncated baseline exaggerates the visual difference between the values"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "Column length is read from the baseline, so a truncated value axis can make a small difference appear large. Use an honest scale and state the units and period clearly."
+              ]
             }
           ]
         }
@@ -2549,11 +2403,7 @@
                 "After a full description of every cleaning step",
                 "At the end, as a conclusion",
                 "In an appendix at the bottom"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Readers who stop early should still have the answer. Put the finding first, then the evidence, caveats and next steps."
+              ]
             },
             {
               "type": "check",
@@ -2565,11 +2415,7 @@
                 "Begin with a full history of every row in the dataset",
                 "List every formula before explaining the result",
                 "Show charts without titles and ask the owner to interpret them"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "An answer-first report respects the reader's decision need. Lead with the conclusion, then provide the evidence, relevant caveats and enough method detail for the reader to judge the recommendation."
+              ]
             }
           ]
         },
@@ -2678,13 +2524,7 @@
                 "Recalculate one key figure with a second method",
                 "Replace any figure you cannot explain with a rounder number",
                 "Check that the period and units are stated"
-              ],
-              "correct": [
-                0,
-                1,
-                3
-              ],
-              "explain": "Reconciling, cross-checking and stating the period and units all make a report more reliable. Replacing unexplained figures with rounder ones hides the problem rather than solving it."
+              ]
             },
             {
               "type": "check",
@@ -2696,11 +2536,7 @@
                 "Average the two figures and report the midpoint",
                 "Investigate the mismatch, check ranges and filters, and document the corrected result",
                 "Round both figures until they look similar"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A mismatch is evidence that something needs checking, not permission to choose a convenient number. Review source ranges, filters and cleaning steps, then retain a clear record of the resolution."
+              ]
             }
           ]
         }
@@ -2848,11 +2684,7 @@
                 "A workbook of fifteen charts, so that every question has an answer",
                 "A long scrolling page of every table in the file",
                 "A page that uses a different colour for each chart to look lively"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A dashboard is selective. A few relevant numbers and charts, arranged in reading order on one screen, serve its purpose better than a collection of everything."
+              ]
             },
             {
               "type": "check",
@@ -2864,11 +2696,7 @@
                 "A single screen with a few relevant KPIs, a useful trend or comparison, and the reporting period",
                 "A long report containing every transaction",
                 "A decorative page with no source or refresh information"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A dashboard should support a defined audience and decision. A small set of relevant indicators, a focused visual and clear date context is more useful than displaying every available field."
+              ]
             }
           ]
         },
@@ -2991,11 +2819,7 @@
               "options": [
                 "True",
                 "False"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A typed number is fixed. Only formulas that point at the data recalculate, which is why dashboards must be built from formulas."
+              ]
             },
             {
               "type": "check",
@@ -3007,11 +2831,7 @@
                 "Whether the sheet tab has a different colour",
                 "Whether the workbook has been renamed",
                 "Whether the KPI formula or source range includes the new rows, and whether any supporting PivotTable needs refreshing"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A formula tied to a fixed range may exclude new records, and PivotTables may require refresh. Check both the source coverage and refresh process before trusting the dashboard."
+              ]
             }
           ]
         }
@@ -3152,11 +2972,7 @@
                 "The blank rows were counted twice",
                 "Region spellings were not standardised",
                 "The Revenue column was formatted as currency"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "CU 9,152 is the total of all 119 non-blank rows, including the nine repeated orders. The correct cleaned total is CU 8,542."
+              ]
             },
             {
               "type": "check",
@@ -3168,11 +2984,7 @@
                 "Changing the currency display to currency units (CU)",
                 "Sorting the Region column alphabetically",
                 "Adding a chart of revenue by month"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "CU 9,152 is the total before duplicate orders are removed. The cleaned dataset should contain 110 unique orders and total CU 8,542, so the duplicate-removal step was missed."
+              ]
             }
           ]
         },
@@ -3295,11 +3107,7 @@
                 "Coffee in March",
                 "Tea in February",
                 "Bakery in March"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "The cross-tab gives Coffee as 11 in January, 12 in February and 21 in March. Tea in February was 10 and Bakery in March was 8."
+              ]
             },
             {
               "type": "check",
@@ -3311,11 +3119,7 @@
                 "COUNTIF the Category column for Coffee and ignore the date",
                 "Use COUNTIFS with Category equal to Coffee and OrderDate on or after 1 March but before 1 April",
                 "AVERAGE the Quantity column for March"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "COUNTIFS applies multiple conditions to the same records. Use a category criterion and a date interval from the start of March up to, but not including, 1 April."
+              ]
             }
           ]
         },
@@ -3426,13 +3230,7 @@
                 "Cleaning the Region text before calculating by region",
                 "Entering the practice file's answers to save time",
                 "Checking each answer a second way before writing it down"
-              ],
-              "correct": [
-                0,
-                1,
-                3
-              ],
-              "explain": "A backup, consistent text and a second check all protect your numbers. The practice file's answers belong to different data and would be wrong for your dataset."
+              ]
             },
             {
               "type": "check",
@@ -3444,11 +3242,7 @@
                 "The product with the highest summed Quantity because the question asks for units",
                 "The product with the most individual orders regardless of quantity",
                 "The product listed first alphabetically"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Read the measure in the question carefully. Units means summed Quantity, while revenue and order count are different measures that can produce different rankings."
+              ]
             }
           ]
         }
