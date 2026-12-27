@@ -105,6 +105,17 @@ export function buildExamBankImportSql(banks, importedAt = 0) {
       " AND question_count=" + expectedCount + " AND content_sha256=" + sql(version) + ") " +
       "ON CONFLICT(course_slug) DO UPDATE SET bank_version=excluded.bank_version, activated_at=excluded.activated_at;"
     );
+    // Existing in-progress attempts were created against the original bundled bank.
+    // Pin them only when every stored question ID exists in this exact imported version.
+    // The source is copied byte-for-byte from that bank, preserving option indexes.
+    statements.push(
+      "UPDATE learning_attempts SET bank_version=" + sql(version) +
+      " WHERE course_slug=" + sql(course) + " AND status='in_progress' AND bank_version IS NULL" +
+      " AND EXISTS (SELECT 1 FROM learning_exam_bank_active WHERE course_slug=" + sql(course) + " AND bank_version=" + sql(version) + ")" +
+      " AND NOT EXISTS (SELECT 1 FROM json_each(learning_attempts.question_order) q" +
+      " WHERE NOT EXISTS (SELECT 1 FROM learning_exam_bank_questions b WHERE b.course_slug=" + sql(course) +
+      " AND b.bank_version=" + sql(version) + " AND b.question_id=q.value));"
+    );
     expected.push({ courseSlug: course, version, questionCount: expectedCount });
     total += expectedCount;
   }
