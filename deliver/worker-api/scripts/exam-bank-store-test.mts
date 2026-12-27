@@ -76,12 +76,18 @@ test("private importer SQL activates all nine banks and runtime verifies the imp
  };
  const banks=Object.entries(rules).map(([courseSlug,count])=>{
   const modules=count===64?8:10, perModule=count/modules;
-  const questions=Array.from({length:count},(_,i)=>({
-   id:courseSlug+"-"+i,module:"m"+String(Math.floor(i/perModule)+1).padStart(2,"0"),
-   kind:"single",prompt:"A sufficiently detailed assessment question "+i,
-   options:["Option A","Option B"],correct:[1],
-   explain:"The second option is correct because it best satisfies the stated requirement and avoids the risks described in the question while preserving the intended outcome for the learner."
-  }));
+  const singleEnd=count===64?35:33, scenarioEnd=singleEnd+(count===64?13:12), multiEnd=scenarioEnd+8;
+  const questions=Array.from({length:count},(_,i)=>{
+   const kind=i<singleEnd?"single":i<scenarioEnd?"scenario":i<multiEnd?"multi":"truefalse";
+   const options=kind==="multi"?["Option A","Option B","Option C"]:kind==="truefalse"?["True","False"]:["Option A","Option B"];
+   const correct=kind==="multi"?[0,1]:[1];
+   return {
+    id:courseSlug+"-"+i,module:"m"+String(Math.floor(i/perModule)+1).padStart(2,"0"),
+    kind,prompt:"A sufficiently detailed assessment question "+i,
+    options,correct,
+    explain:"The second option is correct because it best satisfies the stated requirement and avoids the risks described in the question while preserving the intended outcome for the learner."
+   };
+  });
   return {schemaVersion:1,courseSlug,questionCount:count,questions};
  });
  const generated=buildExamBankImportSql(banks,1234);
