@@ -16,8 +16,12 @@ import { siteOrigin } from "./certificates";
 export interface PaypalConfig { enabled: boolean; env: "sandbox" | "live"; base: string; missing: string[] }
 
 export function paypalConfig(env: Env): PaypalConfig {
-  const mode = env.PAYPAL_ENV === "live" ? "live" : "sandbox";
+  const rawEnv = env.PAYPAL_ENV;
+  const mode: "sandbox" | "live" = rawEnv === "live" ? "live" : "sandbox";
   const missing: string[] = [];
+  if (rawEnv !== undefined && rawEnv !== "" && rawEnv !== "sandbox" && rawEnv !== "live") {
+    missing.push("PAYPAL_ENV(invalid)");
+  }
   if (!env.PAYPAL_CLIENT_ID) missing.push("PAYPAL_CLIENT_ID");
   if (!env.PAYPAL_CLIENT_SECRET) missing.push("PAYPAL_CLIENT_SECRET");
   if (!env.PAYPAL_WEBHOOK_ID) missing.push("PAYPAL_WEBHOOK_ID");

@@ -725,5 +725,20 @@ await test("sandbox/live environment isolation blocks reconciling a purchase aga
   assert.equal(entitlements().length, 0);
 });
 
+await test("PAYPAL_ENV validation: explicit sandbox/live, unset defaults to sandbox, invalid fails closed, and LEARNING_PREMIUM_ENABLED=1 required", async () => {
+  const { paypalConfig } = await import("../src/learning/paypal.ts");
+  const { premiumConfig } = await import("../src/learning/premium/catalogue.ts");
+  const baseEnv = { PAYPAL_CLIENT_ID: "id", PAYPAL_CLIENT_SECRET: "sec", PAYPAL_WEBHOOK_ID: "wh", LEARNING_PREMIUM_ENABLED: "1" } as any;
+
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "sandbox" }).enabled, true);
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "sandbox" }).base, "https://api-m.sandbox.paypal.com");
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "live" }).enabled, true);
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "live" }).base, "https://api-m.paypal.com");
+  assert.equal(premiumConfig({ ...baseEnv }).env, "sandbox");
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "sandbx" }).enabled, false);
+  assert.ok(paypalConfig({ ...baseEnv, PAYPAL_ENV: "sandbx" }).missing.includes("PAYPAL_ENV(invalid)"));
+  assert.equal(premiumConfig({ ...baseEnv, PAYPAL_ENV: "sandbox", LEARNING_PREMIUM_ENABLED: "0" }).enabled, false);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
