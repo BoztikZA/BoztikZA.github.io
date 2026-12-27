@@ -12,6 +12,12 @@ import { captureFlags, recordActivity } from "./lib/activity";
 import { scheduled as runScheduled } from "./scheduled";
 
 const API = "/api";
+
+/** Expose only a validated Git commit SHA; never echo arbitrary Worker variables. */
+function workerBuildSha(env: Env): string | null {
+  const value = env.WORKER_BUILD_SHA?.trim() ?? "";
+  return /^[a-f0-9]{40}$/i.test(value) ? value.toLowerCase() : null;
+}
 /** First-party analytics ingest endpoints (see corsHeaders "ingest"). */
 const INGEST_PATHS = new Set([`${API}/public/pageview`, `${API}/public/traffic-source`, `${API}/public/toolkit-install-click`, `${API}/public/discover/event`]);
 
@@ -31,7 +37,7 @@ export default {
     let response: Response;
     try {
       if (path === `${API}/health` || path === "/health") {
-        response = json({ status: "ok", service: "boztik-deliver-api", time: new Date().toISOString() });
+        response = json({ status: "ok", service: "boztik-deliver-api", buildSha: workerBuildSha(env), time: new Date().toISOString() });
       } else if (path.startsWith(`${API}/public/`)) {
         const publicPath = path.slice(`${API}/public/`.length);
         response = publicPath === "discover" || publicPath.startsWith("discover/")
