@@ -97,6 +97,22 @@ A gate is complete only when its evidence is recorded against the exact content/
 - [ ] Stop if the live migration ledger differs from the reviewed baseline or if any unexpected migration is pending/applied. Never fake, delete or manually edit the migration ledger to force a release.
 - [ ] Record a tested rollback/recovery plan for Worker version and database backup. D1 schema migrations are not assumed reversible merely because a Worker version can be rolled back.
 
+### Read-only Supabase bucket policy preflight
+
+Before a production Worker deployment, verify both private Supabase bucket policies directly using the existing server-side credentials loaded from the approved operator secret manager. The script is read-only: it performs authenticated bucket-metadata GET requests only. It does not list objects, upload files, or change bucket settings.
+
+From `deliver/worker-api`:
+
+```powershell
+$env:SUPABASE_URL = <securely-load-existing-project-url>
+$env:SUPABASE_SERVICE_ROLE_KEY = <securely-load-existing-service-role-key>
+node scripts/premium-supabase-bucket-preflight.mjs
+Remove-Item Env:SUPABASE_URL
+Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY
+```
+
+It verifies that `premium-course-content` is private, JSON-only, and exactly 3 MiB, and that `premium-workbooks` is private, PDF-only, and allows at least 10 MiB. It prints only bounded status/failure codes, never the URL, key, or upstream response body. A successful check proves bucket policy only; it does not prove that approved course objects have been uploaded. Never paste credentials into chat, shell history, source files, or logs.
+
 ## 3. Required offline checks
 
 From `deliver/worker-api`, on the reviewed `main` commit:
