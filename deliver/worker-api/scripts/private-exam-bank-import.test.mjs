@@ -33,6 +33,8 @@ test("builds a versioned private import for all 552 questions",()=>{
  assert.equal(result.banks.length,9);
  assert.equal((result.sql.match(/INSERT OR IGNORE INTO learning_exam_bank_questions/g)||[]).length,552);
  assert.equal((result.sql.match(/INSERT INTO learning_exam_bank_active/g)||[]).length,9);
+ assert.equal((result.sql.match(/UPDATE learning_attempts SET bank_version/g)||[]).length,9);
+ assert.ok(result.sql.includes("json_each(learning_attempts.question_order)"));
  assert.match(result.sql,/-- PRIVATE EXAM ANSWER DATA/);
  assert.ok(result.sql.includes("correct_indexes_json"));
 });
