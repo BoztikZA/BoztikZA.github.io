@@ -43,6 +43,7 @@ test("fails closed when the active bank is missing", async()=>{
 test("fails closed when stored row counts do not match version metadata", async()=>{
  const DB=makeDb();
  try {
+  DB.raw.exec("DROP TRIGGER learning_exam_bank_questions_no_delete");
   DB.raw.prepare("DELETE FROM learning_exam_bank_questions WHERE question_id = ?").run("q-002");
   // Test-only removal bypasses the immutable trigger to simulate a damaged/incomplete import.
   await assert.rejects(()=>loadExamBank({DB} as any,slug),(e:any)=>e.status===503&&e.code==="exam_bank_unavailable");
