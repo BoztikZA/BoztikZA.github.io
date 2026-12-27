@@ -70,3 +70,12 @@
 .homepage .home-premium__bundle-price span{color:#91a397;font-size:.72rem}
 .homepage .home-premium__bundle-price span:last-child{color:#baff9a;font-weight:800}
 @media(max-width:640px){.homepage .home-premium__bundle{align-items:stretch;flex-direction:column}.homepage .home-premium__bundle-price{min-width:0;text-align:left}}
+
+
+/* Premium release hierarchy and card-level preview path. */
+.homepage .home-premium__card[data-premium-course="advanced-cybersecurity-ethical-hacking"]{position:relative;border-color:rgba(142,255,61,.72);background:linear-gradient(155deg,rgba(142,255,61,.13),rgba(8,15,10,.98) 48%);box-shadow:0 20px 54px rgba(0,0,0,.32),0 0 0 1px rgba(142,255,61,.22)}
+.homepage .home-premium__card[data-premium-course="advanced-cybersecurity-ethical-hacking"]::before{content:"FIRST RELEASE";align-self:flex-start;padding:5px 8px;border-radius:4px;background:rgba(142,255,61,.12);color:#baff9a;font-size:.62rem;font-weight:900;letter-spacing:.12em}
+.homepage .home-premium__card-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:2px;text-align:center}
+.homepage .home-premium__card-cta:focus-visible{outline:2px solid var(--platform-green);outline-offset:3px}
+@media(max-width:900px){.homepage .home-premium__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.homepage .home-premium__card[data-premium-course="practical-ai-business-automation"]{grid-column:1/-1}}
+@media(max-width:640px){.homepage .home-premium__grid{grid-template-columns:minmax(0,1fr)}.homepage .home-premium__card[data-premium-course="practical-ai-business-automation"]{grid-column:auto}}
