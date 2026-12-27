@@ -1,4 +1,4 @@
-// Boztik Learning Premium: private content store (R2 under learning-premium/) and the only readers of it.
+// Boztik Learning Premium: private content publication records and entitlement-gated readers. Supabase is primary for new JSON; R2 copies are retained for recovery.
 // Nothing here is reachable without an entitlement check in the caller. Keys are built here, never from user input.
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
