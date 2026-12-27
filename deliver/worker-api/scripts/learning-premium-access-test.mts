@@ -345,26 +345,63 @@ await test("admin content: unknown learner routes and non-admins are refused; in
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_content").get().n, 0, "nothing stored when validation fails");
 }, { seed: false });
 
-await test("admin content: exam is refused before its course; workbook must be a PDF; a valid PDF is stored privately and audited", async () => {
-  const examFirst = await admin("POST", `premium/content/${COURSE}/exam`, { passMark: 70, questions: [] });
-  assert.equal(examFirst.status, 409, "the course must be published before its exam bank");
-  assert.equal(examFirst.data.code, "course_first");
-  const notPdf = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: new TextEncoder().encode("hello world"), type: "application/pdf" });
-  assert.equal(notPdf.status, 400);
-  const malformedPdf = new TextEncoder().encode("%PDF-1.7\\nnot a real PDF document\\n%%EOF");
-  const malformed = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: malformedPdf, type: "application/pdf" });
-  assert.equal(malformed.status, 422, "a PDF header without a readable document must not be published");
-  assert.equal(malformed.data.code, "invalid_pdf");
-  assert.equal(await publishedRow(env, COURSE, "workbook"), null, "malformed PDFs never become published assets");
-  const wrongType = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "text/plain" });
-  assert.equal(wrongType.status, 415);
-  const ok = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "application/pdf" });
-  assert.equal(ok.status, 201);
-  const publishedWorkbook = await publishedRow(env, COURSE, "workbook");
-  assert.ok(publishedWorkbook?.r2_key && bucket.objects.has(publishedWorkbook.r2_key), "the published workbook uses its immutable digest key");
-  assert.ok(auditRows().some((r) => r.action === "premium_workbook_published"));
-  const meta = await admin("GET", `premium/content/${COURSE}`);
-  assert.equal(meta.data.published[0].kind, "workbook");
+await test("admin content: exam is refused before its course; workbook must be a PDF; a valid PDF is verified in private Supabase and R2", async () => {
+  const originalFetch = globalThis.fetch;
+  const supabaseObjects = new Map<string, Uint8Array>();
+  env.SUPABASE_URL = "https://example.supabase.co";
+  env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-secret";
+  const supabaseFetcher = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    if (url.pathname === "/storage/v1/bucket/premium-course-content") {
+      return new Response(JSON.stringify({ id: "premium-course-content", name: "premium-course-content", public: false, file_size_limit: 3 * 1024 * 1024, allowed_mime_types: ["application/json"] }), { headers: { "Content-Type": "application/json" } });
+    }
+    if (url.pathname === "/storage/v1/bucket/premium-workbooks") {
+      return new Response(JSON.stringify({ id: "premium-workbooks", name: "premium-workbooks", public: false, file_size_limit: 50 * 1024 * 1024, allowed_mime_types: ["application/pdf"] }), { headers: { "Content-Type": "application/json" } });
+    }
+    const objectPrefix = "/storage/v1/object/";
+    assert.ok(url.pathname.startsWith(objectPrefix));
+    const rest = url.pathname.slice(objectPrefix.length);
+    const [bucketName, ...encodedParts] = rest.split("/");
+    const objectKey = encodedParts.map((part) => decodeURIComponent(part)).join("/");
+    assert.ok(bucketName === "premium-course-content" || bucketName === "premium-workbooks");
+    const method = init?.method ?? "GET";
+    if (method === "POST") {
+      const uploaded = new Uint8Array(await new Response(init?.body).arrayBuffer());
+      supabaseObjects.set(bucketName + "/" + objectKey, uploaded);
+      return new Response(JSON.stringify({ Key: objectKey }), { headers: { "Content-Type": "application/json" } });
+    }
+    const found = supabaseObjects.get(bucketName + "/" + objectKey);
+    return found
+      ? new Response(found, { headers: { "Content-Length": String(found.byteLength), "Content-Type": bucketName === "premium-workbooks" ? "application/pdf" : "application/json" } })
+      : new Response(null, { status: 404 });
+  };
+  globalThis.fetch = supabaseFetcher as typeof fetch;
+  try {
+    const examFirst = await admin("POST", `premium/content/${COURSE}/exam`, { passMark: 70, questions: [] });
+    assert.equal(examFirst.status, 409, "the course must be published before its exam bank");
+    assert.equal(examFirst.data.code, "course_first");
+    const notPdf = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: new TextEncoder().encode("hello world"), type: "application/pdf" });
+    assert.equal(notPdf.status, 400);
+    const malformedPdf = new TextEncoder().encode("%PDF-1.7\\nnot a real PDF document\\n%%EOF");
+    const malformed = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: malformedPdf, type: "application/pdf" });
+    assert.equal(malformed.status, 422, "a PDF header without a readable document must not be published");
+    assert.equal(malformed.data.code, "invalid_pdf");
+    assert.equal(await publishedRow(env, COURSE, "workbook"), null, "malformed PDFs never become published assets");
+    const wrongType = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "text/plain" });
+    assert.equal(wrongType.status, 415);
+    const ok = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: PDF, type: "application/pdf" });
+    assert.equal(ok.status, 201);
+    const publishedWorkbook = await publishedRow(env, COURSE, "workbook");
+    assert.ok(publishedWorkbook?.r2_key && bucket.objects.has(publishedWorkbook.r2_key), "the verified R2 recovery copy uses its immutable digest key");
+    assert.equal(publishedWorkbook?.storage_provider, "supabase");
+    assert.ok(supabaseObjects.has("premium-workbooks/" + publishedWorkbook!.r2_key), "the private Supabase workbook copy is read back before publication");
+    assert.ok(auditRows().some((r) => r.action === "premium_workbook_published"));
+    const meta = await admin("GET", `premium/content/${COURSE}`);
+    assert.equal(meta.data.published[0].kind, "workbook");
+    assert.equal(meta.data.published[0].provider, "supabase");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 }, { seed: false });
 
 
