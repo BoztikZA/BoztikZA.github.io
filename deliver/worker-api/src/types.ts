@@ -49,7 +49,7 @@ export interface Env {
   PAYPAL_ENV?: string;             // "sandbox" (default) | "live"
   LEARNING_CONTRIBUTIONS_ENABLED?: string; // "1" to show/accept contributions
   LEARNING_EMAIL_DAILY_CAP?: string; // site-wide verification emails per 24 h (default 80)
-  LEARNING_EMAIL_HMAC_KEY?: string; // dedicated stable HMAC key for verified-email identity hashes; never commit
+  LEARNING_EMAIL_HMAC_KEY?: string; // dedicated stable HMAC key for verified-email identity hashes; never commit\n  LEARNING_EXAM_BANKS_D1?: string; // set to "1" only after protected exam banks have been imported and reconciled
   LEARNING_SITE_ORIGIN?: string;   // public origin used in certificate verification URLs (default https://www.boztik.com)
 }
 
