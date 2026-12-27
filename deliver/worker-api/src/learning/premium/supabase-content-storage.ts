@@ -118,6 +118,38 @@ export async function putPrivatePremiumContentObject(
   }
 }
 
+async function readBoundedPremiumContentBody(response: Response, expectedBytes: number): Promise<Uint8Array> {
+  if (!response.body) {
+    throw new HttpError(503, "premium_content_integrity_failed", "The stored Premium content was empty or incomplete.");
+  }
+  const reader = response.body.getReader();
+  const bytes = new Uint8Array(expectedBytes);
+  let total = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      if (!part.value) continue;
+      if (part.value.byteLength > expectedBytes - total ||
+          total + part.value.byteLength > PREMIUM_CONTENT_BUCKET_LIMIT_BYTES) {
+        try { await reader.cancel(); } catch { /* The size limit has already been enforced. */ }
+        throw new HttpError(503, "premium_content_integrity_failed", "The stored Premium content exceeded its published size.");
+      }
+      bytes.set(part.value, total);
+      total += part.value.byteLength;
+    }
+  } catch (cause) {
+    if (cause instanceof HttpError) throw cause;
+    throw new HttpError(503, "premium_content_integrity_failed", "The stored Premium content could not be read safely.");
+  } finally {
+    try { reader.releaseLock(); } catch { /* Ignore a stream that has already closed. */ }
+  }
+  if (total !== expectedBytes) {
+    throw new HttpError(503, "premium_content_integrity_failed", "The stored Premium content was incomplete.");
+  }
+  return bytes;
+}
+
 export async function readPrivatePremiumContentObject(
   env: Env, key: string, expectedBytes: number, expectedSha256: string, fetcher: Fetcher = fetch,
 ): Promise<Uint8Array> {
@@ -143,16 +175,7 @@ export async function readPrivatePremiumContentObject(
   if (contentLength !== null && (!/^\d+$/.test(contentLength) || Number(contentLength) !== expectedBytes)) {
     throw new HttpError(503, "premium_content_integrity_failed", "The stored Premium content failed its size check.");
   }
-  let bytes: Uint8Array;
-  try {
-    const body = await response.arrayBuffer();
-    if (body.byteLength > expectedBytes || body.byteLength > PREMIUM_CONTENT_BUCKET_LIMIT_BYTES) {
-      throw new Error("oversize");
-    }
-    bytes = new Uint8Array(body);
-  } catch {
-    throw new HttpError(503, "premium_content_integrity_failed", "The stored Premium content could not be read safely.");
-  }
+  const bytes = await readBoundedPremiumContentBody(response, expectedBytes);
   if (bytes.byteLength !== expectedBytes || await sha256(bytes) !== expectedSha256) {
     throw new HttpError(503, "premium_content_integrity_failed", "The stored Premium content failed its integrity check.");
   }
