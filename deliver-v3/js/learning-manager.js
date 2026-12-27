@@ -471,6 +471,24 @@ function init() {
       const storageReason = h("textarea", { rows: "2", minlength: "10", maxlength: "300", placeholder: "Reason for storage change (10–300 characters)", "aria-label": `Storage change reason for ${title}` });
       const storageMsg = h("p", { role: "status", "aria-live": "polite" });
       const storageActions = [];
+      for (const kind of ["course", "exam"]) {
+        const asset = have[kind];
+        if (asset?.provider === "supabase") {
+          const restoreContentButton = h("button", { type: "button", class: "dash-btn", text: `Restore ${kind} JSON to R2`, onclick: async () => {
+            const reasonText = storageReason.value.trim();
+            if (reasonText.length < 10 || reasonText.length > 300) { storageMsg.className = "lm-error"; storageMsg.textContent = "Enter an audit reason between 10 and 300 characters."; return; }
+            if (!confirm(`Verify the retained R2 ${kind} copy and switch ${title} ${kind} content back to R2? The Supabase copy will be retained.`)) return;
+            restoreContentButton.disabled = true;
+            storageMsg.className = ""; storageMsg.textContent = `Verifying the retained R2 ${kind} copy…`;
+            try {
+              const d = await api(`premium/content/${slug}/restore-r2`, { method: "POST", body: JSON.stringify({ kind, reason: reasonText }) });
+              storageMsg.textContent = `Rollback verified. Active ${kind} provider: ${d.rollback.provider}. Supabase copy retained. Refreshing status…`;
+              await premiumView();
+            } catch (e) { storageMsg.className = "lm-error"; storageMsg.textContent = e.message; restoreContentButton.disabled = false; }
+          } });
+          storageActions.push(restoreContentButton);
+        }
+      }
       if (workbook) {
         const provider = workbook.provider || "r2";
         storageActions.push(h("p", { class: "cc-muted", text: `Workbook storage: ${provider.toUpperCase()}. ${provider === "supabase" ? "The retained R2 copy is available for audited rollback." : "The published workbook is still served from R2."}` }));
