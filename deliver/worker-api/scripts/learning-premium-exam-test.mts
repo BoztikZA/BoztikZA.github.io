@@ -428,7 +428,7 @@ await test("failed exams enforce a 30-minute retake cooldown and a three-attempt
 
   // Simulate the rolling 24-hour window expiring. Previously unlocked answer
   // reviews must remain available rather than disappearing with the count.
-  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ? WHERE learner_id = ? AND course_slug = ?").run(now - 25 * 60 * 60, l.id, COURSE);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = CASE WHEN expires_at IS NULL THEN NULL ELSE ? END WHERE learner_id = ? AND course_slug = ?").run(now - 25 * 60 * 60, now - 25 * 60 * 60 + 90 * 60, l.id, COURSE);
   const firstAfterWindow = await getAttempt(l.token, first.data.attemptId);
   assert.equal(firstAfterWindow.data.answerReviewAvailable, true, "answer review remains unlocked after the rolling window resets");
   assert.equal(firstAfterWindow.data.results.length, 4);
