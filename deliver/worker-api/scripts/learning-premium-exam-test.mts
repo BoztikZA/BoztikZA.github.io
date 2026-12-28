@@ -321,12 +321,17 @@ await test("corrupted attempt question selections fail closed on resume and subm
   const started = await startExam(l.token);
   assert.equal(started.status, 201);
   const validIds = JSON.parse(env.DB.raw.prepare("SELECT question_ids FROM learning_premium_exam_attempts WHERE id = ?").get(started.data.attemptId).question_ids as string) as string[];
-  for (const invalidIds of [[validIds[0], validIds[0]], ["question-not-in-this-exam"]]) {
+  for (const invalidIds of [[validIds[0], validIds[0]], ["question-not-in-this-exam"], validIds.slice(0, -1)]) {
     env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET question_ids = ? WHERE id = ?")
       .run(JSON.stringify(invalidIds), started.data.attemptId);
     const resumed = await getAttempt(l.token, started.data.attemptId);
     assert.equal(resumed.status, 503);
     assert.equal(resumed.data.code, "attempt_integrity_failed");
+    const saved = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/answers`, {
+      token: l.token, body: { answers: {}, draftVersion: 0 },
+    });
+    assert.equal(saved.status, 503);
+    assert.equal(saved.data.code, "attempt_integrity_failed");
     const submitted = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/submit`, {
       token: l.token, body: { answers: {}, draftVersion: 0 },
     });
