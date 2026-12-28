@@ -139,7 +139,8 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
       const label = `${tone.toUpperCase()}: ${safeTitle}${continued ? " (continued)" : ""}`;
       const titleLines = wrapText(label, bold, 9.5, CONTENT_W - 28);
       const headerHeight = Math.max(18, titleLines.length * 12);
-      const availableLines = Math.floor((y - BOTTOM - headerHeight - 20) / 13.5);
+      // Include the trailing panel gap in the page-fit calculation as well as the box itself.
+      const availableLines = Math.floor((y - BOTTOM - headerHeight - 30) / 13.5);
       if (availableLines < 1) {
         newPage();
         continued = true;
