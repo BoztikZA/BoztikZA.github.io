@@ -315,6 +315,31 @@ await test("corrupted randomized option-order metadata fails closed instead of c
   assert.equal(invalid.data.code, "attempt_integrity_failed");
 });
 
+await test("corrupted saved exam drafts fail closed instead of silently becoming unanswered", async () => {
+  const l = await signup("Corrupt saved draft");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  assert.equal(started.status, 201);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET answers_json = ? WHERE id = ?")
+    .run("{malformed", started.data.attemptId);
+
+  const resumed = await getAttempt(l.token, started.data.attemptId);
+  assert.equal(resumed.status, 503);
+  assert.equal(resumed.data.code, "attempt_integrity_failed");
+
+  const submittedWithoutAnswers = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/submit`, {
+    token: l.token, body: { draftVersion: 0 },
+  });
+  assert.equal(submittedWithoutAnswers.status, 503);
+  assert.equal(submittedWithoutAnswers.data.code, "attempt_integrity_failed");
+
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET answers_json = ? WHERE id = ?")
+    .run(JSON.stringify({ [started.data.questions[0].id]: [999] }), started.data.attemptId);
+  const invalidStoredOption = await getAttempt(l.token, started.data.attemptId);
+  assert.equal(invalidStoredOption.status, 503);
+  assert.equal(invalidStoredOption.data.code, "attempt_integrity_failed");
+});
+
 await test("corrupted attempt question selections fail closed on resume and submission", async () => {
   const l = await signup("Corrupt question selection");
   await grant(l.ref);
