@@ -886,6 +886,30 @@ await test("Premium certificate claim requires active entitlement", async () => 
   passed++;
   console.log("ok   52-question course blueprint: repeated 30-question samples remain balanced and unique");
 
+  // Course 1 Revision 2.2 uses 60 questions: 15 in each of four modules.
+  // Keep this separate from the legacy 52-question blueprint test above.
+  const course1Rev22BankShape = Array.from({ length: 60 }, (_, i) => ({
+    id: `course1-rev22-q${String(i + 1).padStart(2, "0")}`,
+    module: `m${String(Math.floor(i / 15) + 1).padStart(2, "0")}`,
+    kind: "single", prompt: "p", options: ["a", "b"], correct: [0], explain: "e",
+  }));
+  for (let run = 0; run < 25; run++) {
+    const sample = pickQuestionIds(course1Rev22BankShape as any, 30);
+    assert.equal(sample.length, 30, "Course 1 Rev 2.2 must produce exactly 30 questions per attempt");
+    assert.equal(new Set(sample).size, 30, "Course 1 Rev 2.2 samples must never repeat a question");
+    const counts = new Map<string, number>();
+    for (const id of sample) {
+      const module = course1Rev22BankShape.find((q) => q.id === id)!.module;
+      counts.set(module, (counts.get(module) ?? 0) + 1);
+    }
+    assert.deepEqual([...counts.values()].sort((a, b) => a - b), [7, 7, 8, 8],
+      `the 60-question Course 1 Rev 2.2 bank must allocate 7/8 questions per module: ${JSON.stringify([...counts.entries()])}`);
+  }
+  assert.equal(pickQuestionIds(course1Rev22BankShape as any, 999).length, 60,
+    "requesting more questions than exist must return the complete 60-question bank without duplicates");
+  passed++;
+  console.log("ok   60-question Course 1 Rev 2.2 bank shape: repeated 30-question samples remain balanced and unique");
+
   // Deterministically move the module order so the two remainder questions go
   // to modules 3 and 4. The four within-module shuffles consume 48 calls first.
   let randomCalls = 0;
