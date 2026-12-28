@@ -154,20 +154,56 @@ function questionMap(questions: ExamQuestion[]): Map<string, ExamQuestion> {
   return new Map(questions.map((q) => [q.id, q]));
 }
 
-function optionOrdersOf(attempt: AttemptRow, byId: Map<string, ExamQuestion>): Record<string, number[]> {
+/** Parse the immutable question selection and reject damaged rows before they can be graded or displayed. */
+function attemptQuestionIds(attempt: AttemptRow, byId: Map<string, ExamQuestion>): string[] {
+  let ids: unknown;
+  try {
+    ids = JSON.parse(attempt.question_ids);
+  } catch {
+    throw new HttpError(503, "attempt_integrity_failed", "This exam attempt could not be safely recovered. Contact support before continuing.");
+  }
+  if (!Array.isArray(ids) || ids.length === 0 ||
+      !ids.every((id) => typeof id === "string" && id.length > 0 && byId.has(id)) ||
+      new Set(ids).size !== ids.length) {
+    throw new HttpError(503, "attempt_integrity_failed", "This exam attempt could not be safely recovered. Contact support before continuing.");
+  }
+  return ids as string[];
+}
+
+/**
+ * Rebuild the exact display order used by an attempt. The empty-object default
+ * is the documented legacy representation and means original option order.
+ * Once randomized metadata exists, malformed or incomplete permutations must
+ * fail closed: silently falling back could change what a saved answer means.
+ */
+function optionOrdersOf(attempt: AttemptRow, byId: Map<string, ExamQuestion>, ids: string[]): Record<string, number[]> {
   let stored: Record<string, unknown> = {};
   try {
     const parsed = attempt.option_orders_json ? JSON.parse(attempt.option_orders_json) : {};
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) stored = parsed;
-  } catch { /* legacy or damaged metadata falls back to original option order */ }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid option-order object");
+    stored = parsed;
+  } catch {
+    throw new HttpError(503, "attempt_integrity_failed", "This exam attempt could not be safely recovered. Contact support before continuing.");
+  }
+
+  const legacyOrder = Object.keys(stored).length === 0;
+  if (!legacyOrder && (Object.keys(stored).length !== ids.length || ids.some((id) => !Object.prototype.hasOwnProperty.call(stored, id)))) {
+    throw new HttpError(503, "attempt_integrity_failed", "This exam attempt could not be safely recovered. Contact support before continuing.");
+  }
+
   const orders: Record<string, number[]> = {};
-  for (const [id, q] of byId) {
+  for (const id of ids) {
+    const q = byId.get(id);
+    if (!q) throw new HttpError(503, "attempt_integrity_failed", "This exam attempt could not be safely recovered. Contact support before continuing.");
     const candidate = stored[id];
     const valid = Array.isArray(candidate)
       && candidate.length === q.options.length
       && candidate.every((v) => Number.isInteger(v) && v >= 0 && v < q.options.length)
       && new Set(candidate).size === q.options.length;
-    orders[id] = valid ? candidate as number[] : q.options.map((_, i) => i);
+    if (!legacyOrder && !valid) {
+      throw new HttpError(503, "attempt_integrity_failed", "This exam attempt could not be safely recovered. Contact support before continuing.");
+    }
+    orders[id] = legacyOrder ? q.options.map((_, i) => i) : candidate as number[];
   }
   return orders;
 }
@@ -269,7 +305,7 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
   for (const attempt of rows.results ?? []) {
     if (!pastGrace(attempt, now) && attempt.exam_sha256 === currentExamSha) continue;
     if (attempt.exam_sha256 === currentExamSha) {
-      const ids = JSON.parse(attempt.question_ids) as string[];
+      const ids = attemptQuestionIds(attempt, byId);
       const answers = parseDraft(attempt, new Set(ids), byId);
       const graded = gradeAttempt(ids, byId, answers);
       const marked = await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt), attempt.draft_version);
@@ -315,9 +351,9 @@ async function enforceRetakePolicy(env: Env, learnerId: string, slug: string, ex
 }
 
 function openView(attempt: AttemptRow, questions: ExamQuestion[], now: number) {
-  const ids = JSON.parse(attempt.question_ids) as string[];
+  const ids = attemptQuestionIds(attempt, byId);
   const byId = questionMap(questions);
-  const orders = optionOrdersOf(attempt, byId);
+  const orders = optionOrdersOf(attempt, byId, ids);
   return {
     status: "open" as const,
     attemptId: attempt.id,
@@ -431,7 +467,7 @@ export async function saveExamDraft(env: Env, learnerId: string, slugInput: unkn
   if (!row || row.sha256 !== attempt.exam_sha256) throw new HttpError(409, "exam_updated", "The exam was updated after you started this attempt. Start a new attempt to sit the updated exam.");
   const exam = await loadExam(env, slug);
   const byId = questionMap((exam.questions ?? []) as ExamQuestion[]);
-  const allowed = new Set((JSON.parse(attempt.question_ids) as string[]));
+  const allowed = new Set((attemptQuestionIds(attempt, byId)));
   // A save must say what the answers are. A missing field is a bad request, never an instruction to clear the draft.
   const expectedDraftVersion = body.draftVersion;
   if (!Number.isInteger(expectedDraftVersion) || (expectedDraftVersion as number) < 0) {
@@ -440,7 +476,7 @@ export async function saveExamDraft(env: Env, learnerId: string, slugInput: unkn
   if (expectedDraftVersion !== attempt.draft_version) {
     throw new HttpError(409, "draft_conflict", "This exam was updated in another tab. Reload the latest saved answers before continuing.");
   }
-  const answers = answersToCanonical(body.answers, allowed, byId, optionOrdersOf(attempt, byId));
+  const answers = answersToCanonical(body.answers, allowed, byId, optionOrdersOf(attempt, byId, ids));
   const update = await env.DB.prepare(
     "UPDATE learning_premium_exam_attempts SET answers_json = ?, answers_saved_at = ?, draft_version = draft_version + 1 WHERE id = ? AND submitted_at IS NULL AND draft_version = ?",
   ).bind(JSON.stringify(answers), now, attemptId, expectedDraftVersion).run();
@@ -472,7 +508,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
   const exam = await loadExam(env, slug);
   const questions = (exam.questions ?? []) as ExamQuestion[];
   const byId = questionMap(questions);
-  const ids = JSON.parse(attempt.question_ids) as string[];
+  const ids = attemptQuestionIds(attempt, byId);
 
   if (attempt.submitted_at !== null) {
     if (attempt.score_percent === null && attempt.passed === null) {
@@ -484,7 +520,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, attempt.passed === 1, now);
     // Expiry-driven marking stores the scheduled expiry timestamp; preserve that state on retries.
     const expired = attempt.submitted_at === expiryOf(attempt);
-    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId)), now, expired, optionOrdersOf(attempt, byId), answerReviewAvailable);
+    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId)), now, expired, optionOrdersOf(attempt, byId, ids), answerReviewAvailable);
   }
 
   if (!sameExam) {
@@ -501,7 +537,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
       throw new HttpError(409, "already_submitted", "This attempt could not be marked. Refresh the attempt and try again.");
     }
     const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, passed, now);
-    return resultView({ ...attempt, submitted_at: expiredAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, true, optionOrdersOf(attempt, byId), answerReviewAvailable);
+    return resultView({ ...attempt, submitted_at: expiredAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, true, optionOrdersOf(attempt, byId, ids), answerReviewAvailable);
   }
   return openView(attempt, questions, now);
 }
@@ -545,7 +581,7 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   }
   const exam = await loadExam(env, slug);
   const byId = questionMap((exam.questions ?? []) as ExamQuestion[]);
-  const ids = JSON.parse(attempt.question_ids) as string[];
+  const ids = attemptQuestionIds(attempt, byId);
   const allowed = new Set(ids);
   const expectedDraftVersion = body.draftVersion;
   if (!Number.isInteger(expectedDraftVersion) || (expectedDraftVersion as number) < 0) {
@@ -559,7 +595,7 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   // Late submissions are marked from the last saved draft, never from a body sent after the window closed.
   // A submit without an answers field also falls back to the saved draft, so a bad request cannot blank the attempt.
   const late = now > expiryOf(attempt) + EXAM_SUBMIT_GRACE_SEC;
-  const orders = optionOrdersOf(attempt, byId);
+  const orders = optionOrdersOf(attempt, byId, ids);
   const answers = late || body.answers === undefined ? parseDraft(attempt, new Set(ids), byId) : answersToCanonical(body.answers, allowed, byId, orders);
   const graded = gradeAttempt(ids, byId, answers);
   const passed = graded.scorePercent >= attempt.pass_mark;
