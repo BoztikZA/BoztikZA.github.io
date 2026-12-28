@@ -145,7 +145,8 @@ function assertAttemptMetadata(attempt: AttemptRow, exam: { passMark?: unknown }
   if (!Number.isInteger(configuredPassMark) || configuredPassMark < 0 || configuredPassMark > 100 ||
       attempt.pass_mark !== configuredPassMark ||
       !validTimestamp(attempt.started_at) ||
-      (attempt.expires_at !== null && !validTimestamp(attempt.expires_at)) ||
+      (attempt.expires_at !== null &&
+        (!validTimestamp(attempt.expires_at) || attempt.expires_at !== attempt.started_at + EXAM_TIME_LIMIT_SEC)) ||
       !Number.isSafeInteger(attempt.draft_version) || attempt.draft_version < 0 ||
       (attempt.answers_saved_at !== null && !validTimestamp(attempt.answers_saved_at)) ||
       (attempt.submitted_at !== null && !validTimestamp(attempt.submitted_at)) ||

@@ -389,10 +389,10 @@ await test("failed exams enforce a 30-minute retake cooldown and a three-attempt
   assert.equal("results" in firstReload.data, false, "direct result reload must not reveal the answer key");
 
   // A future-dated row must not count toward the rolling review-release threshold.
-  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ? WHERE id = ?").run(now + 60 * 60, first.data.attemptId);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = ? WHERE id = ?").run(now + 60 * 60, now + 60 * 60 + 90 * 60, first.data.attemptId);
   const futureDatedReload = await getAttempt(l.token, first.data.attemptId);
   assert.equal(futureDatedReload.data.answerReviewAvailable, false, "future-dated attempts must not unlock detailed review");
-  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ? WHERE id = ?").run(now, first.data.attemptId);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = ? WHERE id = ?").run(now, now + 90 * 60, first.data.attemptId);
 
   const cooling = await startExam(l.token);
   assert.equal(cooling.status, 429);
@@ -428,7 +428,7 @@ await test("failed exams enforce a 30-minute retake cooldown and a three-attempt
 
   // Simulate the rolling 24-hour window expiring. Previously unlocked answer
   // reviews must remain available rather than disappearing with the count.
-  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ? WHERE learner_id = ? AND course_slug = ?").run(now - 25 * 60 * 60, l.id, COURSE);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = CASE WHEN expires_at IS NULL THEN NULL ELSE ? END WHERE learner_id = ? AND course_slug = ?").run(now - 25 * 60 * 60, now - 25 * 60 * 60 + 90 * 60, l.id, COURSE);
   const firstAfterWindow = await getAttempt(l.token, first.data.attemptId);
   assert.equal(firstAfterWindow.data.answerReviewAvailable, true, "answer review remains unlocked after the rolling window resets");
   assert.equal(firstAfterWindow.data.results.length, 4);
@@ -648,7 +648,7 @@ await test("deleting the account removes exam attempts", async () => {
 });
 
 const saveDraft = (token: string, attemptId: string, answers: unknown, draftVersion = 0) => call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers, draftVersion } });
-const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(expiresAt, attemptId);
+const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = ? WHERE id = ?").run(expiresAt - 90 * 60, expiresAt, attemptId);
 const pickedAnswers = (viewQuestions: any[]) => answersForView(viewQuestions);
 
 await test("draft answers are saved, a reload resumes the same attempt, and open attempts never show answers", async () => {
@@ -1164,8 +1164,7 @@ await test("invalid persisted exam drafts fail closed on resume and expiry witho
   assert.equal(resumed.status, 503, JSON.stringify(resumed.data));
   assert.equal(resumed.data.code, "attempt_integrity_failed");
 
-  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?")
-    .run(now - 60, attemptId);
+  setAttemptExpiry(attemptId, now - 60);
   const expired = await getAttempt(l.token, attemptId);
   assert.equal(expired.status, 503, JSON.stringify(expired.data));
   assert.equal(expired.data.code, "attempt_integrity_failed");
@@ -1200,6 +1199,38 @@ await test("a corrupted persisted pass mark fails closed before resume or submis
   const stored = env.DB.raw.prepare("SELECT submitted_at, pass_mark, draft_version FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId) as any;
   assert.equal(stored.submitted_at, null, "invalid attempt metadata must never be graded or marked");
   assert.equal(stored.pass_mark, 0, "the corrupted row must not be silently rewritten");
+  assert.equal(stored.draft_version, 0);
+});
+
+await test("corrupted expiry metadata cannot prematurely expire or extend an open exam", async () => {
+  const learner = await signup("Expiry metadata integrity");
+  await grant(learner.ref);
+  const started = await startExam(learner.token);
+  assert.equal(started.status, 201, JSON.stringify(started.data));
+  const attemptId = started.data.attemptId as string;
+  const original = env.DB.raw.prepare("SELECT started_at, expires_at FROM learning_premium_exam_attempts WHERE id = ?")
+    .get(attemptId) as any;
+
+  // Both values are valid positive timestamps, but neither matches the server-issued 90-minute window.
+  for (const corruptedExpiry of [original.started_at + 1, original.started_at + 3 * 60 * 60]) {
+    env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?")
+      .run(corruptedExpiry, attemptId);
+    const resumed = await getAttempt(learner.token, attemptId);
+    assert.equal(resumed.status, 503, JSON.stringify(resumed.data));
+    assert.equal(resumed.data.code, "attempt_integrity_failed");
+
+    const submitted = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, {
+      token: learner.token,
+      body: { draftVersion: 0, answers: answersForView(started.data.questions) },
+    });
+    assert.equal(submitted.status, 503, JSON.stringify(submitted.data));
+    assert.equal(submitted.data.code, "attempt_integrity_failed");
+  }
+
+  const stored = env.DB.raw.prepare("SELECT submitted_at, expires_at, draft_version FROM learning_premium_exam_attempts WHERE id = ?")
+    .get(attemptId) as any;
+  assert.equal(stored.submitted_at, null, "corrupt expiry metadata must never auto-submit the attempt");
+  assert.equal(stored.expires_at, original.started_at + 3 * 60 * 60, "the damaged expiry must not be silently rewritten");
   assert.equal(stored.draft_version, 0);
 });
 

@@ -1823,10 +1823,11 @@ await test("Premium exam expiry marks only the last saved draft and enforces the
   });
   assert.equal(saved.draftVersion, 1);
 
-  // Simulate the deadline passing after one answer was durably saved.
+  // Simulate the deadline passing by moving the test attempt's server timestamps together.
+  // Keep the persisted 90-minute expiry relationship valid while advancing the clock.
   env.DB.raw.prepare(
-    "UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?",
-  ).run(now - 120, attempt.attemptId);
+    "UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = ? WHERE id = ?",
+  ).run(now - 90 * 60 - 120, now - 120, attempt.attemptId);
 
   await assert.rejects(
     () => saveExamDraft(env, learnerId, COURSE, attempt.attemptId, {
