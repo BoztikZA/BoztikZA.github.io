@@ -408,6 +408,29 @@ await test("admin content: exam is refused before its course; workbook must be a
     const examFirst = await admin("POST", `premium/content/${COURSE}/exam`, { passMark: 70, questions: [] });
     assert.equal(examFirst.status, 409, "the course must be published before its exam bank");
     assert.equal(examFirst.data.code, "course_first");
+
+    // Seed a previously validated four-module course document, then prove the
+    // actual admin upload route enforces Course 1's exact assessment blueprint.
+    await putPremiumObject(env, COURSE, "course", new TextEncoder().encode(JSON.stringify({
+      slug: COURSE, modules: ["m01", "m02", "m03", "m04"].map((id) => ({ id })),
+    })), "application/json", "admin:test");
+    const wrongBlueprint = {
+      passMark: 70,
+      questionsPerAttempt: 30,
+      questions: Array.from({ length: 60 }, (_, i) => ({
+        id: `admin-blueprint-q${String(i + 1).padStart(2, "0")}`,
+        module: `m${String(Math.floor(i / 15) + 1).padStart(2, "0")}`,
+        kind: "single",
+        prompt: `Course 1 scenario ${i + 1}: choose the most defensible professional response.`,
+        options: ["First defensible response", "Second defensible response", "Third defensible response", "Fourth defensible response"],
+        correct: [i % 4],
+        explain: "This explanation identifies the relevant evidence and explains why the keyed response is the most defensible choice.",
+      })),
+    };
+    const rejectedBlueprint = await admin("POST", `premium/content/${COURSE}/exam`, wrongBlueprint);
+    assert.equal(rejectedBlueprint.status, 422, "the admin upload route must reject an incorrect Course 1 question-kind mix");
+    assert.ok(rejectedBlueprint.data.errors.some((message: string) => message.includes("56 single/scenario and 4 multi-select")));
+    assert.equal(await publishedRow(env, COURSE, "exam"), null, "a rejected assessment bank must never be stored or published");
     const notPdf = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: new TextEncoder().encode("hello world"), type: "application/pdf" });
     assert.equal(notPdf.status, 400);
     const malformedPdf = new TextEncoder().encode("%PDF-1.7\\nnot a real PDF document\\n%%EOF");
