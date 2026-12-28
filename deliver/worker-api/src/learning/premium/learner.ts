@@ -77,6 +77,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
 
   if (a === "courses" && b && c === "outline" && method === "GET") {
     const slug = await requireEntitlement(env, learner.id, b);
+    await throttleCount(env, `premium-outline:${learner.id}`, 600, 60 * 60);
     const published = await loadCourseWithVersion(env, slug);
     return json({
       ok: true, courseSlug: slug, ...outlineView(published.course),
@@ -106,6 +107,7 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
 
   if (a === "courses" && b && c === "lessons" && d && e === "complete" && !rest[5] && method === "POST") {
     requireJson(request);
+    await throttleCount(env, `premium-lesson-complete:${learner.id}`, 120, 60 * 60);
     const body = await readJson(request, 1024);
     const slug = await requireEntitlement(env, learner.id, b);
     return json({ ok: true, ...(await completePremiumLesson(env, learner.id, slug, d, body.exerciseAcknowledged)) });
