@@ -157,4 +157,4 @@ assert.equal(
   "null workbook blocks must produce validation errors without crashing chapter word-count extraction",
 );
 
-console.log("Premium course study-time, 60-question exam and malformed-content schema validation: 12 assertions passed");
+console.log("Premium course study-time, 60-question exam and malformed-content schema validation: 13 assertions passed");
