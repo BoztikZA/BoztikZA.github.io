@@ -121,7 +121,7 @@ assert.deepEqual(
   "lesson ID extraction must ignore malformed entries",
 );
 const malformedBlocks = fixture("3–4 hours");
-for (const module of malformedBlocks.modules) module.lessons[0]!.blocks = Array(8).fill(null);
+for (const module of malformedBlocks.modules) (module.lessons[0] as { blocks: unknown[] }).blocks = Array(8).fill(null);
 assert.doesNotThrow(
   () => validateCourseContent(malformedBlocks),
   "null lesson blocks must be reported without crashing word-count extraction",
