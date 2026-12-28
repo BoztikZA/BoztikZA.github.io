@@ -558,6 +558,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     if (!sameExam) {
       return { status: "submitted" as const, attemptId, courseSlug: slug, passMark: attempt.pass_mark, scorePercent: attempt.score_percent, passed: attempt.passed === 1, resultsAvailable: false, serverTime: now };
     }
+    assertAttemptMetadata(attempt, exam);
     if (!Number.isInteger(attempt.score_percent) || attempt.score_percent! < 0 || attempt.score_percent! > 100 ||
         (attempt.passed !== 0 && attempt.passed !== 1) || !Number.isInteger(attempt.pass_mark) ||
         attempt.pass_mark < 0 || attempt.pass_mark > 100 || !Number.isSafeInteger(attempt.started_at) || attempt.started_at <= 0 ||
