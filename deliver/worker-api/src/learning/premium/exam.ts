@@ -131,6 +131,11 @@ export function validateAnswers(input: unknown, allowedIds: Set<string>, questio
   return out;
 }
 
+function examQuestionCount(exam: { questionsPerAttempt?: unknown }, questions: ExamQuestion[]): number {
+  const configured = Number(exam.questionsPerAttempt);
+  return Math.min(Number.isSafeInteger(configured) && configured > 0 ? configured : questions.length, questions.length);
+}
+
 function expiryOf(a: AttemptRow): number {
   return a.expires_at ?? a.started_at + EXAM_TIME_LIMIT_SEC;
 }
@@ -155,14 +160,15 @@ function questionMap(questions: ExamQuestion[]): Map<string, ExamQuestion> {
 }
 
 /** Parse the immutable question selection and reject damaged rows before they can be graded or displayed. */
-function attemptQuestionIds(attempt: AttemptRow, byId: Map<string, ExamQuestion>): string[] {
+function attemptQuestionIds(attempt: AttemptRow, byId: Map<string, ExamQuestion>, expectedCount: number): string[] {
   let ids: unknown;
   try {
     ids = JSON.parse(attempt.question_ids);
   } catch {
     throw new HttpError(503, "attempt_integrity_failed", "This exam attempt could not be safely recovered. Contact support before continuing.");
   }
-  if (!Array.isArray(ids) || ids.length === 0 ||
+  if (!Number.isSafeInteger(expectedCount) || expectedCount < 1 ||
+      !Array.isArray(ids) || ids.length !== expectedCount ||
       !ids.every((id) => typeof id === "string" && id.length > 0 && byId.has(id)) ||
       new Set(ids).size !== ids.length) {
     throw new HttpError(503, "attempt_integrity_failed", "This exam attempt could not be safely recovered. Contact support before continuing.");
@@ -297,7 +303,7 @@ async function markAttempt(env: Env, attemptId: string, answers: Answers, scoreP
 }
 
 /** Close expired or superseded attempts before creating a new one. This also frees the single-open-attempt index. */
-async function closeStaleAttempts(env: Env, learnerId: string, slug: string, currentExamSha: string, questions: ExamQuestion[], now: number): Promise<void> {
+async function closeStaleAttempts(env: Env, learnerId: string, slug: string, currentExamSha: string, questions: ExamQuestion[], expectedCount: number, now: number): Promise<void> {
   const rows = await env.DB.prepare(
     "SELECT * FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND submitted_at IS NULL ORDER BY started_at DESC",
   ).bind(learnerId, slug).all<AttemptRow>();
@@ -305,7 +311,7 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
   for (const attempt of rows.results ?? []) {
     if (!pastGrace(attempt, now) && attempt.exam_sha256 === currentExamSha) continue;
     if (attempt.exam_sha256 === currentExamSha) {
-      const ids = attemptQuestionIds(attempt, byId);
+      const ids = attemptQuestionIds(attempt, byId, expectedCount);
       const answers = parseDraft(attempt, new Set(ids), byId);
       const graded = gradeAttempt(ids, byId, answers);
       const marked = await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt), attempt.draft_version);
@@ -350,9 +356,9 @@ async function enforceRetakePolicy(env: Env, learnerId: string, slug: string, ex
   }
 }
 
-function openView(attempt: AttemptRow, questions: ExamQuestion[], now: number) {
+function openView(attempt: AttemptRow, questions: ExamQuestion[], expectedCount: number, now: number) {
   const byId = questionMap(questions);
-  const ids = attemptQuestionIds(attempt, byId);
+  const ids = attemptQuestionIds(attempt, byId, expectedCount);
   const orders = optionOrdersOf(attempt, byId, ids);
   return {
     status: "open" as const,
@@ -422,16 +428,17 @@ export async function startPremiumExam(env: Env, learnerId: string, slugInput: u
   const questions = (exam.questions ?? []) as ExamQuestion[];
   const now = nowSec();
 
+  const count = examQuestionCount(exam, questions);
+
   // Resolve expired/old-version rows first so they cannot block a legitimate retake.
-  await closeStaleAttempts(env, learnerId, slug, row.sha256, questions, now);
+  await closeStaleAttempts(env, learnerId, slug, row.sha256, questions, count, now);
 
   // An active attempt is always resumed before applying retake limits.
   const open = await findOpenAttempt(env, learnerId, slug, now);
-  if (open && open.exam_sha256 === row.sha256) return { resumed: true, ...openView(open, questions, now) };
+  if (open && open.exam_sha256 === row.sha256) return { resumed: true, ...openView(open, questions, count, now) };
 
   await enforceRetakePolicy(env, learnerId, slug, row.sha256, now);
 
-  const count = Math.min(Number(exam.questionsPerAttempt) || questions.length, questions.length);
   const ids = pickQuestionIds(questions, count);
   const byId = questionMap(questions);
   const optionOrders = createOptionOrders(ids, byId);
@@ -445,7 +452,7 @@ export async function startPremiumExam(env: Env, learnerId: string, slugInput: u
     // Only recover from the partial unique index. Other database errors must remain visible.
     if (!String(error).includes("UNIQUE constraint failed")) throw error;
     const raced = await findOpenAttempt(env, learnerId, slug, now);
-    if (raced && raced.exam_sha256 === row.sha256) return { resumed: true, ...openView(raced, questions, now) };
+    if (raced && raced.exam_sha256 === row.sha256) return { resumed: true, ...openView(raced, questions, count, now) };
     throw error;
   }
   const attempt: AttemptRow = {
@@ -453,7 +460,7 @@ export async function startPremiumExam(env: Env, learnerId: string, slugInput: u
     question_ids: JSON.stringify(ids), option_orders_json: JSON.stringify(optionOrders), started_at: now, expires_at: expiresAt, answers_json: "{}", answers_saved_at: null, draft_version: 0,
     submitted_at: null, score_percent: null, passed: null,
   };
-  return { resumed: false, ...openView(attempt, questions, now) };
+  return { resumed: false, ...openView(attempt, questions, count, now) };
 }
 
 /** Saves the learner's answers so far. Called on every change, so a dropped connection loses at most the last change. */
@@ -466,8 +473,9 @@ export async function saveExamDraft(env: Env, learnerId: string, slugInput: unkn
   const row = await publishedRow(env, slug, "exam");
   if (!row || row.sha256 !== attempt.exam_sha256) throw new HttpError(409, "exam_updated", "The exam was updated after you started this attempt. Start a new attempt to sit the updated exam.");
   const exam = await loadExam(env, slug);
-  const byId = questionMap((exam.questions ?? []) as ExamQuestion[]);
-  const ids = attemptQuestionIds(attempt, byId);
+  const questions = (exam.questions ?? []) as ExamQuestion[];
+  const byId = questionMap(questions);
+  const ids = attemptQuestionIds(attempt, byId, examQuestionCount(exam, questions));
   const allowed = new Set(ids);
   // A save must say what the answers are. A missing field is a bad request, never an instruction to clear the draft.
   const expectedDraftVersion = body.draftVersion;
@@ -509,6 +517,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
   const exam = await loadExam(env, slug);
   const questions = (exam.questions ?? []) as ExamQuestion[];
   const byId = questionMap(questions);
+  const expectedCount = examQuestionCount(exam, questions);
 
   if (attempt.submitted_at !== null) {
     if (attempt.score_percent === null && attempt.passed === null) {
@@ -517,7 +526,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     if (!sameExam) {
       return { status: "submitted" as const, attemptId, courseSlug: slug, passMark: attempt.pass_mark, scorePercent: attempt.score_percent, passed: attempt.passed === 1, resultsAvailable: false, serverTime: now };
     }
-    const ids = attemptQuestionIds(attempt, byId);
+    const ids = attemptQuestionIds(attempt, byId, expectedCount);
     const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, attempt.passed === 1, now);
     // Expiry-driven marking stores the scheduled expiry timestamp; preserve that state on retries.
     const expired = attempt.submitted_at === expiryOf(attempt);
@@ -527,7 +536,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
   if (!sameExam) {
     return { status: "exam_updated" as const, attemptId, courseSlug: slug, serverTime: now };
   }
-  const ids = attemptQuestionIds(attempt, byId);
+  const ids = attemptQuestionIds(attempt, byId, expectedCount);
   if (pastGrace(attempt, now)) {
     const graded = gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId));
     const passed = graded.scorePercent >= attempt.pass_mark;
@@ -582,8 +591,9 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
     throw new HttpError(409, "exam_updated", "The exam was updated after you started this attempt. Start a new attempt to sit the updated exam.");
   }
   const exam = await loadExam(env, slug);
-  const byId = questionMap((exam.questions ?? []) as ExamQuestion[]);
-  const ids = attemptQuestionIds(attempt, byId);
+  const questions = (exam.questions ?? []) as ExamQuestion[];
+  const byId = questionMap(questions);
+  const ids = attemptQuestionIds(attempt, byId, examQuestionCount(exam, questions));
   const allowed = new Set(ids);
   const expectedDraftVersion = body.draftVersion;
   if (!Number.isInteger(expectedDraftVersion) || (expectedDraftVersion as number) < 0) {
