@@ -85,6 +85,62 @@ assert.deepEqual(
   [],
   "a 60-question bank with 15 questions per module and balanced answer positions must validate",
 );
+// Course 1 Revision 2.2 has a stricter, course-specific assessment blueprint.
+const course1Modules = ["m01", "m02", "m03", "m04"];
+const course1BlueprintExam = {
+  passMark: 70,
+  questionsPerAttempt: 30,
+  questions: Array.from({ length: 60 }, (_, i) => {
+    const isMulti = i % 15 === 14;
+    return {
+      id: `course1-blueprint-q${String(i + 1).padStart(2, "0")}`,
+      module: course1Modules[Math.floor(i / 15)]!,
+      kind: isMulti ? "multi" : i % 7 === 0 ? "scenario" : "single",
+      prompt: `Course 1 assessment scenario ${i + 1}: choose the most defensible professional response.`,
+      options: ["First defensible response", "Second defensible response", "Third defensible response", "Fourth defensible response"],
+      correct: isMulti ? [0, 2] : [i % 4],
+      explain: "This explanation identifies the relevant evidence and explains why the keyed response is the most defensible choice.",
+    };
+  }),
+};
+assert.deepEqual(
+  validateExamBank(course1BlueprintExam, course1Modules, "advanced-cybersecurity-ethical-hacking"),
+  [],
+  "the exact Course 1 60-question blueprint must validate",
+);
+assert.equal(
+  validateExamBank(balancedExam, course1Modules, "professional-digital-marketing-seo-social-media").length,
+  0,
+  "Course 1's exact blueprint must not constrain future Premium courses",
+);
+assert.ok(
+  validateExamBank({ ...course1BlueprintExam, questionsPerAttempt: 25 }, course1Modules, "advanced-cybersecurity-ethical-hacking").some((error) => error.includes("questionsPerAttempt must be exactly 30")),
+  "Course 1 must reject a different attempt size",
+);
+assert.ok(
+  validateExamBank({ ...course1BlueprintExam, passMark: 75 }, course1Modules, "advanced-cybersecurity-ethical-hacking").some((error) => error.includes("passMark must be exactly 70")),
+  "Course 1 must reject a different pass mark",
+);
+const wrongModuleBalance = {
+  ...course1BlueprintExam,
+  questions: course1BlueprintExam.questions.map((question, index) => index === 0 ? { ...question, module: "m02" } : question),
+};
+assert.ok(
+  validateExamBank(wrongModuleBalance, course1Modules, "advanced-cybersecurity-ethical-hacking").some((error) => error.includes("module m01 must have exactly 15")),
+  "Course 1 must reject uneven module allocations",
+);
+const wrongKindMix = {
+  ...course1BlueprintExam,
+  questions: course1BlueprintExam.questions.map((question, index) => index === 14 ? { ...question, kind: "single", correct: [0] } : question),
+};
+assert.ok(
+  validateExamBank(wrongKindMix, course1Modules, "advanced-cybersecurity-ethical-hacking").some((error) => error.includes("56 single/scenario and 4 multi-select")),
+  "Course 1 must reject an incorrect question-kind mix",
+);
+assert.ok(
+  validateExamBank({ ...course1BlueprintExam, questions: course1BlueprintExam.questions.slice(1) }, course1Modules, "advanced-cybersecurity-ethical-hacking").some((error) => error.includes("exactly 60 questions")),
+  "Course 1 must reject a bank with fewer than 60 questions",
+);
 const biasedExam = examFixture(Array.from({ length: 60 }, (_, i) => i < 31 ? 0 : 1));
 assert.equal(
   validateExamBank(biasedExam, ["m01", "m02", "m03", "m04"]).some((error) => error.includes("answer position 1")),
