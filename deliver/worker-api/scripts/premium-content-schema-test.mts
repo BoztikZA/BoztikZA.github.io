@@ -106,9 +106,16 @@ const malformedModules = {
     { id: "m03", lessons: [null] },
   ],
 };
-assert.doesNotThrow(
-  () => validateCourseContent({ ...fixture("1–2 hours"), ...malformedModules }),
-  "null module and lesson entries must be handled as invalid content rather than throwing",
+const malformedModuleErrors = validateCourseContent({ ...fixture("1–2 hours"), ...malformedModules });
+assert.equal(
+  malformedModuleErrors.some((error) => error.includes("module must be an object")),
+  true,
+  "null module entries must produce a validation error",
+);
+assert.equal(
+  malformedModuleErrors.some((error) => error.includes("lesson must be an object")),
+  true,
+  "null lesson entries must produce a validation error",
 );
 assert.deepEqual(
   courseModuleIds({ modules: [null, { id: "m01" }, { id: 7 }, { id: "m02" }] }),
@@ -122,9 +129,11 @@ assert.deepEqual(
 );
 const malformedBlocks = fixture("3–4 hours");
 for (const module of malformedBlocks.modules) (module.lessons[0] as { blocks: unknown[] }).blocks = Array(8).fill(null);
-assert.doesNotThrow(
-  () => validateCourseContent(malformedBlocks),
-  "null lesson blocks must be reported without crashing word-count extraction",
+const malformedBlockErrors = validateCourseContent(malformedBlocks);
+assert.equal(
+  malformedBlockErrors.some((error) => error.includes("unknown block type")),
+  true,
+  "null lesson blocks must produce validation errors without crashing word-count extraction",
 );
 const malformedWorkbook = {
   title: "Fixture workbook",
@@ -141,9 +150,11 @@ const malformedWorkbook = {
   glossary: Array.from({ length: 25 }, (_, i) => ({ term: `Term ${i}`, definition: "A sufficiently long glossary definition." })),
   furtherReading: Array.from({ length: 8 }, (_, i) => ({ title: `Reference ${i}`, provider: "Provider", note: "A reference note.", url: "https://example.org/" })),
 };
-assert.doesNotThrow(
-  () => validateWorkbookContent(malformedWorkbook, ["m01", "m02", "m03"]),
-  "null workbook blocks must be reported without crashing chapter word-count extraction",
+const malformedWorkbookErrors = validateWorkbookContent(malformedWorkbook, ["m01", "m02", "m03"]);
+assert.equal(
+  malformedWorkbookErrors.some((error) => error.includes("unknown block type")),
+  true,
+  "null workbook blocks must produce validation errors without crashing chapter word-count extraction",
 );
 
 console.log("Premium course study-time, 60-question exam and malformed-content schema validation: 12 assertions passed");
