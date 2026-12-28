@@ -131,15 +131,35 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
   const callout = (tone: string, title: string, text: string) => {
     const colour = TONE_COLOUR[tone] ?? GREEN;
     const lines = wrapText(text, regular, 10, CONTENT_W - 24);
-    const h = 18 + lines.length * 13.5 + 10;
-    need(Math.min(h, 200));
-    const top = y;
-    page.drawRectangle({ x: MARGIN, y: top - h, width: CONTENT_W, height: h, color: BOX_FILL, borderColor: RULE, borderWidth: 0.5 });
-    page.drawRectangle({ x: MARGIN, y: top - h, width: 4, height: h, color: colour });
-    page.drawText(sanitiseForPdf(`${tone.toUpperCase()}: ${title}`), { x: MARGIN + 14, y: top - 15, size: 9.5, font: bold, color: colour });
-    let cy = top - 30;
-    for (const line of lines) { page.drawText(line, { x: MARGIN + 14, y: cy, size: 10, font: regular, color: INK }); cy -= 13.5; }
-    y = top - h - 10;
+    let offset = 0;
+    let continued = false;
+    while (offset < lines.length || (!lines.length && !continued)) {
+      // Bound the heading so malformed metadata cannot create an unrenderable title-only panel.
+      const safeTitle = sanitiseForPdf(title).slice(0, 240);
+      const label = `${tone.toUpperCase()}: ${safeTitle}${continued ? " (continued)" : ""}`;
+      const titleLines = wrapText(label, bold, 9.5, CONTENT_W - 28);
+      const headerHeight = Math.max(18, titleLines.length * 12);
+      // Include the trailing panel gap in the page-fit calculation as well as the box itself.
+      const availableLines = Math.floor((y - BOTTOM - headerHeight - 30) / 13.5);
+      if (availableLines < 1) {
+        newPage();
+        continued = true;
+        continue;
+      }
+      const count = Math.min(lines.length - offset, availableLines);
+      const chunk = lines.slice(offset, offset + count);
+      const h = headerHeight + 10 + chunk.length * 13.5 + 10;
+      const top = y;
+      page.drawRectangle({ x: MARGIN, y: top - h, width: CONTENT_W, height: h, color: BOX_FILL, borderColor: RULE, borderWidth: 0.5 });
+      page.drawRectangle({ x: MARGIN, y: top - h, width: 4, height: h, color: colour });
+      titleLines.forEach((line, i) => page.drawText(line, { x: MARGIN + 14, y: top - 15 - i * 12, size: 9.5, font: bold, color: colour }));
+      let cy = top - headerHeight - 8;
+      for (const line of chunk) { page.drawText(line, { x: MARGIN + 14, y: cy, size: 10, font: regular, color: INK }); cy -= 13.5; }
+      y = top - h - 10;
+      offset += count;
+      if (offset < lines.length) { newPage(); continued = true; }
+      else break;
+    }
   };
 
   const table = (headers: string[], rows: string[][], caption?: string) => {
@@ -161,15 +181,33 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
     const drawRow = (cells: string[], isHead: boolean) => {
       const wrapped = cells.map((c, i) => wrapText(c ?? "", isHead ? bold : regular, size, (widths[i] ?? 0) - 10));
       const rowLines = Math.max(1, ...wrapped.map((l) => l.length));
-      const h = rowLines * lh + 10;
-      need(Math.min(h, 120));
-      let x = MARGIN;
-      page.drawRectangle({ x: MARGIN, y: y - h, width: CONTENT_W, height: h, color: isHead ? HEAD_FILL : undefined, borderColor: RULE, borderWidth: 0.5 });
-      for (let i = 0; i < colCount; i++) {
-        (wrapped[i] ?? []).forEach((line, li) => page.drawText(line, { x: x + 5, y: y - 12 - li * lh, size, font: isHead ? bold : regular, color: INK }));
-        x += widths[i] ?? 0;
+      // Keep ordinary rows together. Split exceptionally tall rows into aligned
+      // continuation segments so a single long cell cannot draw below the footer.
+      // Reserve padding for both the data row and a repeated header on continuation pages.
+      const maxLinesPerPage = Math.max(1, Math.floor((TOP - BOTTOM - 20) / lh));
+      const headerLines = isHead ? 0 : Math.max(1, ...headers.map((cell, i) => wrapText(cell, bold, size, (widths[i] ?? 0) - 10).length));
+      const chunkSize = Math.max(1, Math.min(rowLines, maxLinesPerPage - headerLines));
+      let offset = 0;
+      while (offset < rowLines) {
+        const count = Math.min(chunkSize, rowLines - offset);
+        const h = count * lh + 10;
+        const previousPage = page;
+        need(h);
+        // If a normal row moves to a fresh page, repeat the table headings.
+        if (!isHead && page !== previousPage) drawRow(headers, true);
+        let x = MARGIN;
+        page.drawRectangle({ x: MARGIN, y: y - h, width: CONTENT_W, height: h, color: isHead ? HEAD_FILL : undefined, borderColor: RULE, borderWidth: 0.5 });
+        for (let i = 0; i < colCount; i++) {
+          (wrapped[i] ?? []).slice(offset, offset + count).forEach((line, li) => page.drawText(line, { x: x + 5, y: y - 12 - li * lh, size, font: isHead ? bold : regular, color: INK }));
+          x += widths[i] ?? 0;
+        }
+        y -= h;
+        offset += count;
+        if (offset < rowLines) {
+          newPage();
+          if (!isHead) drawRow(headers, true);
+        }
       }
-      y -= h;
     };
     drawRow(headers, true);
     for (const r of rows) drawRow(r, false);

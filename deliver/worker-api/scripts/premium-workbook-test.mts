@@ -58,6 +58,22 @@ check("output loads as a PDF", doc.getPageCount() >= 3, `${doc.getPageCount()} p
 check("title metadata is set", doc.getTitle() === "Test Workbook");
 check("page size is A4", Math.round(doc.getPage(0).getWidth()) === 595 && Math.round(doc.getPage(0).getHeight()) === 842);
 
+// 3a. Oversized content must paginate through the real renderer rather than
+// relying on a capped preflight height while drawing beyond the page boundary.
+const oversizedFixture: WorkbookSource = {
+  ...fixture,
+  chapters: [{
+    ...fixture.chapters[0]!,
+    blocks: [
+      { type: "callout", tone: "warning", title: "Long callout pagination", text: "Callout content. ".repeat(1200) },
+      { type: "table", caption: "Long table row pagination", headers: ["Field", "Details"], rows: [["Long row", "cellword ".repeat(2500)]] },
+    ],
+  }],
+};
+const oversizedBytes = await renderWorkbookPdf(oversizedFixture);
+const oversizedDoc = await PDFDocument.load(oversizedBytes);
+check("oversized callout and table row render as a valid multi-page PDF", oversizedDoc.getPageCount() >= 8, `${oversizedDoc.getPageCount()} pages`);
+
 // 4. Repeat-render validity: PDF serialization may vary in byte length between runs
 // (for example, document metadata/serialization details); validate the actual contract instead.
 const again = await renderWorkbookPdf(fixture);
