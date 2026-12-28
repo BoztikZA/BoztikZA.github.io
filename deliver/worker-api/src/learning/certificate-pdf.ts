@@ -10,6 +10,10 @@ export const GLOBAL_DISCLAIMER = [
   "Our mission is to make practical, accessible and valuable learning opportunities available to everyone, everywhere.",
 ];
 
+/** Printed on Premium certificates only. States exactly what the certificate does and does not record. */
+export const PREMIUM_CERTIFICATE_SCOPE_NOTE =
+  "This certificate records completion of the published lessons and a pass in the automated final examination. The practical capstone is not submitted to or graded by Boztik for certificate issuance, and this certificate does not independently verify practical competence.";
+
 export interface CertificateData {
   certificateId: string;
   learnerName: string;
@@ -21,6 +25,8 @@ export interface CertificateData {
   practicalPassMark: number | null;
   verifyUrl: string;
   certificateWording?: 'achievement' | 'completion';
+  /** Optional course-specific scope statement printed ahead of the global disclaimer. */
+  scopeNote?: string;
 }
 
 const PAPER = rgb(0.984, 0.980, 0.965);
@@ -187,8 +193,9 @@ export async function renderCertificatePdf(c: CertificateData): Promise<Uint8Arr
   page.drawLine({ start: { x: 70, y: dTop + 10 }, end: { x: W - 70, y: dTop + 10 }, thickness: 0.4, color: NEON_DEEP });
   let y = dTop;
   const dSize = 6.5, dLead = 7.6, dWidth = W - 140;
-  GLOBAL_DISCLAIMER.forEach((para, i) => {
-    const font = i === GLOBAL_DISCLAIMER.length - 1 ? serifItalic : serif;
+  const paragraphs = c.scopeNote ? [c.scopeNote, ...GLOBAL_DISCLAIMER] : GLOBAL_DISCLAIMER;
+  paragraphs.forEach((para, i) => {
+    const font = i === paragraphs.length - 1 ? serifItalic : serif;
     for (const line of wrap(para, font, dSize, dWidth)) { page.drawText(line, { x: 70, y, size: dSize, font, color: MUTED }); y -= dLead; }
     y -= 1.2;
   });

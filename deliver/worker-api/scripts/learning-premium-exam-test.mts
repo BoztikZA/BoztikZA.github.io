@@ -1,6 +1,7 @@
 // Boztik Learning Premium: final exam start, grading, explanations, one-time submission and revocation.
 // Real handlers, real migrations on SQLite, in-memory R2. No network, no PayPal.
 //   npm run test:learning-premium-exam
+import { PREMIUM_CERTIFICATE_SCOPE_NOTE } from "../src/learning/certificate-pdf";
 import assert from "node:assert/strict";
 import worker from "../src/index.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
@@ -8,7 +9,7 @@ import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
 import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.ts";
 import { loadCourseWithVersion, publishedRow, putPremiumObject } from "../src/learning/premium/content.ts";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck } from "../src/learning/premium/progress.ts";
-import { isAnswerCorrect, pickQuestionIds, validateAnswers } from "../src/learning/premium/exam.ts";
+import { isAnswerCorrect, meetsPassMark, pickQuestionIds, validateAnswers } from "../src/learning/premium/exam.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-exam-salt", ADMIN = "admin-token";
@@ -339,6 +340,43 @@ await test("failed exams enforce a 30-minute retake cooldown and a three-attempt
   const firstAfterWindow = await getAttempt(l.token, first.data.attemptId);
   assert.equal(firstAfterWindow.data.answerReviewAvailable, true, "answer review remains unlocked after the rolling window resets");
   assert.equal(firstAfterWindow.data.results.length, 4);
+});
+
+await test("starting a third attempt does not unlock the answer key for the failed attempts before it is submitted", async () => {
+  const l = await signup("Open attempt review");
+  await grant(l.ref);
+  const first = await startExam(l.token);
+  await submit(l.token, first.data.attemptId, {});
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET submitted_at = ? WHERE id = ?").run(now - 31 * 60, first.data.attemptId);
+  const second = await startExam(l.token);
+  await submit(l.token, second.data.attemptId, {});
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET submitted_at = ? WHERE id = ?").run(now - 31 * 60, second.data.attemptId);
+  const third = await startExam(l.token);
+  assert.equal(third.status, 201, JSON.stringify(third.data));
+
+  // Attempt three is open: its questions overlap the earlier attempts, so their answers must stay locked.
+  const reloadFirst = await getAttempt(l.token, first.data.attemptId);
+  assert.equal(reloadFirst.data.answerReviewAvailable, false, "review stays locked while a later attempt is in progress");
+  assert.equal("results" in reloadFirst.data, false, "no answer key or explanations while attempt three is open");
+  const unlocks = () => env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_premium_exam_review_unlocks WHERE learner_id = ?").get(l.id).n;
+  assert.equal(unlocks(), 0, "no durable unlock is written while an attempt is open");
+
+  const done = await submit(l.token, third.data.attemptId, {});
+  assert.equal(done.data.answerReviewAvailable, true, "review is released once all three attempts are graded");
+  assert.equal(unlocks(), 1);
+  assert.equal((await getAttempt(l.token, first.data.attemptId)).data.answerReviewAvailable, true);
+});
+
+await test("pass mark compares exact counts, not a rounded percentage", async () => {
+  assert.equal(meetsPassMark(21, 30, 70), true);
+  assert.equal(meetsPassMark(20, 30, 70), false);
+  assert.equal(meetsPassMark(3, 4, 70), true);
+  assert.equal(meetsPassMark(2, 4, 70), false);
+  assert.equal(meetsPassMark(140, 200, 70), true);
+  assert.equal(meetsPassMark(139, 200, 70), false, "69.5% rounds to 70 but is below the 70% pass mark");
+  assert.equal(meetsPassMark(0, 0, 70), false, "an empty attempt never passes");
+  assert.equal(meetsPassMark(52, 52, 100), true);
+  assert.equal(meetsPassMark(51, 52, 100), false);
 });
 
 await test("a perfect attempt scores 100, passes, and returns explanations only after submission", async () => {
@@ -725,6 +763,10 @@ await test("Premium certificate is issued only after a passed current-version ex
 
   const pdf = await call("GET", `/api/learning/certificates/${issued.data.certificate.certificateId}/pdf`, { token: l.token });
   assert.equal(pdf.status, 200, "Premium certificate must use the shared PDF download route");
+  assert.equal(env.DB.raw.prepare("SELECT certificate_wording AS w FROM learning_certificates WHERE certificate_id = ?").get(issued.data.certificate.certificateId).w, "completion",
+    "Premium certificates record completion, not achievement or competence");
+  assert.match(PREMIUM_CERTIFICATE_SCOPE_NOTE, /not submitted to or graded by Boztik/);
+  assert.match(PREMIUM_CERTIFICATE_SCOPE_NOTE, /does not independently verify practical competence/);
 
   const verified = await call("GET", `/api/learning/verify/${issued.data.certificate.certificateId}`);
   assert.equal(verified.status, 200);

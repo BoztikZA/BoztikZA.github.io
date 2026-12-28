@@ -148,6 +148,12 @@ async function grantOrRevoke(env: Env, actor: string, action: "grant" | "revoke"
     // Restore only undoes an ADMIN removal. Refund-based removals are decided by PayPal state, never by hand.
     if (!ent || ent.status !== "revoked") throw new HttpError(409, "not_revoked", "This learner has no removed access to restore.");
     if (ent.revoke_source !== "admin") throw new HttpError(409, "refund_revocation", "Access was removed after a refund. It is restored only if PayPal later shows the payment as valid, through purchase reconciliation.");
+    if (ent.purchase_id) {
+      const pur = await env.DB.prepare("SELECT status, refunded_at, reversed_at FROM learning_purchases WHERE id = ?").bind(ent.purchase_id).first<{ status: string; refunded_at: number | null; reversed_at: number | null }>();
+      if (pur && (pur.status === "refunded" || pur.refunded_at !== null || pur.reversed_at !== null)) {
+        throw new HttpError(409, "refund_revocation", "This purchase was refunded or reversed after access was removed. Access cannot be restored by hand.");
+      }
+    }
     writes = await env.DB.batch([
       env.DB.prepare("UPDATE learning_entitlements SET status = 'active', revoke_source = NULL, revoked_at = NULL, updated_at = ?1 WHERE id = ?2 AND status = 'revoked' AND revoke_source = 'admin'").bind(now, ent.id),
       eventStmt(ent.purchase_id, "restore"),

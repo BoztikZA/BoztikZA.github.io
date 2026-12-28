@@ -293,6 +293,12 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
     await set("UPDATE learning_purchases SET status = 'completed', note = NULL, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved','failed')", now, p.id);
     p = (await getPurchase(env, p.id))!;
   }
+  if (p.status === "completed" && (p.activation_status === "none" || p.activation_status === "failed") && !p.learner_id) {
+    // The learner deleted their session after paying. Retrying can never succeed; hold for a human refund decision.
+    await set("UPDATE learning_purchases SET status = 'review', note = 'learner_deleted', updated_at = ?1 WHERE id = ?2 AND status = 'completed'", now, p.id);
+    await audit(env, actor, "purchase_learner_deleted", p.reference, {});
+    return (await getPurchase(env, p.id))!;
+  }
   if (p.status === "completed" && (p.activation_status === "none" || p.activation_status === "failed")) {
     try {
       const result = await activateFromPurchase(env, p, actor);
@@ -423,6 +429,9 @@ export async function verifyPurchaseForLearner(env: Env, learner: Learner, ref: 
 
 const ABANDON_AFTER_SEC = 7 * 24 * 3600;
 const RECHECK_AFTER_SEC = 5 * 60;
+// Active purchases are re-verified daily for a bounded window so a lost refund/reversal webhook cannot leave access on forever.
+const ACTIVE_RECHECK_AFTER_SEC = 24 * 3600;
+const ACTIVE_RECHECK_WINDOW_SEC = 180 * 24 * 3600;
 
 /** Cron: re-verify stale open purchases and retry paid-but-not-activated ones. Bounded work per tick. */
 export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promise<{ checked: number; abandoned: number }> {
@@ -436,9 +445,10 @@ export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promi
     `SELECT id FROM learning_purchases
       WHERE paypal_order_id IS NOT NULL AND COALESCE(last_checked_at, 0) < ?1
         AND ((status IN ('pending','approved') AND created_at > ?2 AND created_at < ?3)
-          OR (status = 'completed' AND activation_status IN ('none','failed')))
+          OR (status = 'completed' AND activation_status IN ('none','failed'))
+          OR (status IN ('completed','partially_refunded') AND activation_status = 'active' AND created_at > ?5))
       ORDER BY COALESCE(last_checked_at, 0) LIMIT ?4`,
-  ).bind(now - RECHECK_AFTER_SEC, now - ABANDON_AFTER_SEC, now - RECHECK_AFTER_SEC, limit).all<{ id: string }>();
+  ).bind(now - ACTIVE_RECHECK_AFTER_SEC, now - ABANDON_AFTER_SEC, now - RECHECK_AFTER_SEC, limit, now - ACTIVE_RECHECK_WINDOW_SEC).all<{ id: string }>();
   let checked = 0;
   for (const r of rows.results ?? []) {
     try { await reconcilePurchase(env, cfg, r.id, "system:reconcile"); checked++; }

@@ -2,7 +2,7 @@
 import type { Env } from "../types";
 import { HttpError } from "../types";
 import { CERT_ID_RE, cleanName, getCourse, newCertificateId, newRowId, nowSec, type Learner } from "./core";
-import { renderCertificatePdf } from "./certificate-pdf";
+import { renderCertificatePdf, PREMIUM_CERTIFICATE_SCOPE_NOTE } from "./certificate-pdf";
 
 interface CertRow {
   id: string; certificate_id: string; learner_id: string; course_slug: string; attempt_id: string; learner_name: string;
@@ -143,6 +143,7 @@ export async function certificatePdf(env: Env, learner: Learner, certificateId: 
     certificateId: row.certificate_id, learnerName: row.learner_name, courseTitle: row.course_title, issuedAt: row.issued_at,
     scorePercent: row.score_percent, passMark: row.pass_mark, practicalPercent: row.practical_percent, practicalPassMark,
     verifyUrl: verifyUrlFor(env, row.certificate_id), certificateWording: row.certificate_wording,
+    scopeNote: row.certificate_source === "premium" ? PREMIUM_CERTIFICATE_SCOPE_NOTE : undefined,
   });
   await env.DB.prepare("UPDATE learning_certificates SET download_count = download_count + 1 WHERE id = ?").bind(row.id).run();
   return { bytes, filename: `Boztik-Learning-Certificate-${row.certificate_id}.pdf` };

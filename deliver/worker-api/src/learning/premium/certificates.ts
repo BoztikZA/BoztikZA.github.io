@@ -117,7 +117,7 @@ export async function claimPremiumCertificate(
         `INSERT INTO learning_certificates
           (id, certificate_id, learner_id, course_slug, attempt_id, learner_name, course_title, score_percent,
            practical_percent, pass_mark, issued_at, public_details, certificate_wording, certificate_source, course_sha256, exam_sha256)
-         SELECT ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, 'achievement', 'premium', ?, ?
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, 'completion', 'premium', ?, ?
           WHERE EXISTS (
             SELECT 1 FROM learning_entitlements
              WHERE learner_id = ? AND course_slug = ? AND status = 'active'

@@ -133,8 +133,9 @@ async function readR2Master(env: Env, row: PublishedRow): Promise<Uint8Array> {
   try {
     bytes = await readBoundedStream(obj.body, MAX_PERSONALIZED_WORKBOOK_BYTES, row.size_bytes);
   } catch (cause) {
-    const detail = cause instanceof BoundedStreamError ? cause.reason : "read_failed";
-    throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please reload in a moment.", { detail });
+    // The failure reason is internal; log it server-side and keep the learner response generic.
+    console.error("premium workbook read failed", cause instanceof BoundedStreamError ? cause.reason : "read_failed");
+    throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please reload in a moment.");
   }
   if (bytes.byteLength !== row.size_bytes || await digest(bytes) !== row.sha256) {
     throw new HttpError(503, "workbook_updating", "The workbook is being updated. Please reload in a moment.");

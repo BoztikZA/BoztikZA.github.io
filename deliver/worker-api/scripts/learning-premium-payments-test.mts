@@ -548,7 +548,7 @@ await test("paid but activation failed: recorded, event stays retryable, recover
   await verify(l2.token, c2.reference);
   assert.equal(purchase(c2.reference).activation_status, "failed");
   env.DB.raw.exec("ALTER TABLE learning_entitlements_hidden RENAME TO learning_entitlements");
-  env.DB.raw.prepare("UPDATE learning_purchases SET last_checked_at = 0").run();
+  env.DB.raw.prepare("UPDATE learning_purchases SET last_checked_at = 0 WHERE reference = ?").run(c2.reference); // only the purchase under test is due
   const tick = await reconcileOutstandingPurchases(env);
   assert.equal(tick.checked, 1);
   assert.equal(purchase(c2.reference).activation_status, "active");
@@ -680,6 +680,51 @@ await test("learner deleted before activation: failure is recorded, nothing is g
   const p = purchase(c.reference);
   assert.equal(p.status, "completed"); assert.equal(p.activation_status, "failed"); assert.match(p.activation_error, /learner_missing/);
   assert.equal(entitlements().length, 0);
+});
+
+await test("a refund whose webhook was lost is still caught by the daily re-check of active purchases", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  assert.equal((await hook("EV-ACT", "CHECKOUT.ORDER.APPROVED", c.orderId)).status, 200);
+  assert.equal(entitlements()[0].status, "active");
+  // Recently verified active purchases are not re-fetched on every tick.
+  const callsBefore = pp.calls.length;
+  assert.equal((await reconcileOutstandingPurchases(env)).checked, 0);
+  assert.equal(pp.calls.length, callsBefore, "no PayPal traffic for a freshly verified active purchase");
+  // PayPal refunds in full but the REFUNDED webhook never arrives.
+  pp.refund(c.orderId, "5.00", true);
+  env.DB.raw.prepare("UPDATE learning_purchases SET last_checked_at = ? WHERE reference = ?").run(Math.floor(Date.now() / 1000) - 25 * 3600, c.reference);
+  assert.equal((await reconcileOutstandingPurchases(env)).checked, 1);
+  assert.equal(purchase(c.reference).status, "refunded");
+  assert.equal(entitlements()[0].status, "revoked", "access is removed without any webhook");
+  assert.equal(entitlements()[0].revoke_source, "refund");
+});
+
+await test("a learner who deletes their session after paying is held for review, not retried forever", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  assert.equal((await call("DELETE", "/api/learning/me", { token: l.token, body: { confirm: true } })).status, 200);
+  assert.equal(purchase(c.reference).learner_id, null);
+  env.DB.raw.prepare("UPDATE learning_purchases SET created_at = created_at - 1800").run();
+  await reconcileOutstandingPurchases(env);
+  let p = purchase(c.reference);
+  assert.equal(p.status, "review"); assert.equal(p.note, "learner_deleted");
+  assert.equal(entitlements().length, 0, "nothing is granted to a deleted learner");
+  assert.equal((await reconcileOutstandingPurchases(env)).checked, 0, "the cron stops retrying");
+  assert.equal((await hook("EV-GHOST", "CHECKOUT.ORDER.APPROVED", c.orderId)).status, 200, "PayPal is not told to retry forever");
+  assert.equal(entitlements().length, 0);
+});
+
+await test("an admin cannot restore access for a purchase that PayPal later refunded", async () => {
+  await seedAdminSession();
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  assert.equal((await hook("EV-RS", "CHECKOUT.ORDER.APPROVED", c.orderId)).status, 200);
+  const body = (reason: string) => ({ learnerRef: l.ref, courseSlug: COURSE, reason });
+  assert.equal((await call("POST", "/api/admin/learning/premium/entitlements/revoke", { token: ADMIN, body: body("Support case under review") })).status, 200);
+  pp.refund(c.orderId, "5.00", true);
+  assert.equal((await hook("EV-RS2", "PAYMENT.CAPTURE.REFUNDED", c.orderId)).status, 200);
+  assert.equal(purchase(c.reference).status, "refunded");
+  const restore = await call("POST", "/api/admin/learning/premium/entitlements/restore", { token: ADMIN, body: body("Customer asked for access back") });
+  assert.equal(restore.status, 409, JSON.stringify(restore.data));
+  assert.equal(entitlements()[0].status, "revoked");
 });
 
 await test("deleting a learner session keeps the financial record (unlinked) and removes access", async () => {

@@ -215,6 +215,11 @@ function resultForDisplay(graded: ReturnType<typeof gradeAttempt>, orders: Recor
   };
 }
 
+/** Exact integer comparison. The displayed score is rounded; passing must never depend on that rounding. */
+export function meetsPassMark(correct: number, total: number, passMark: number): boolean {
+  return total > 0 && correct * 100 >= passMark * total;
+}
+
 function gradeAttempt(ids: string[], byId: Map<string, ExamQuestion>, answers: Answers) {
   const results = ids.map((id) => {
     const q = byId.get(id)!;
@@ -272,7 +277,7 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
       const ids = JSON.parse(attempt.question_ids) as string[];
       const answers = parseDraft(attempt, new Set(ids), byId);
       const graded = gradeAttempt(ids, byId, answers);
-      const marked = await markAttempt(env, attempt.id, answers, graded.scorePercent, graded.scorePercent >= attempt.pass_mark, expiryOf(attempt), attempt.draft_version);
+      const marked = await markAttempt(env, attempt.id, answers, graded.scorePercent, meetsPassMark(graded.correctCount, graded.results.length, attempt.pass_mark), expiryOf(attempt), attempt.draft_version);
       if (!marked) {
         // A save that began just before expiry may finish after this scan. Reload its revision and
         // mark that latest persisted draft rather than leaving a stale open row behind.
@@ -280,7 +285,7 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
         if (current.submitted_at === null) {
           const latestAnswers = parseDraft(current, new Set(ids), byId);
           const latestGraded = gradeAttempt(ids, byId, latestAnswers);
-          await markAttempt(env, attempt.id, latestAnswers, latestGraded.scorePercent, latestGraded.scorePercent >= current.pass_mark, expiryOf(current), current.draft_version);
+          await markAttempt(env, attempt.id, latestAnswers, latestGraded.scorePercent, meetsPassMark(latestGraded.correctCount, latestGraded.results.length, current.pass_mark), expiryOf(current), current.draft_version);
         }
       }
     } else {
@@ -346,9 +351,15 @@ async function shouldReleaseAnswerReview(env: Env, learnerId: string, slug: stri
   ).bind(learnerId, slug, examSha).first<{ unlocked: number }>();
   if (existing) return true;
 
+  // Only graded attempts count, and none may still be open: reviewing earlier answers while a
+  // later attempt is in progress would reveal the key for questions the learner may be asked again.
   const recent = await env.DB.prepare(
-    "SELECT COUNT(*) AS total FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ? AND started_at <= ?",
-  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60, now).first<{ total: number }>();
+    `SELECT SUM(CASE WHEN submitted_at IS NOT NULL AND score_percent IS NOT NULL THEN 1 ELSE 0 END) AS total,
+            SUM(CASE WHEN submitted_at IS NULL THEN 1 ELSE 0 END) AS open_attempts
+       FROM learning_premium_exam_attempts
+      WHERE learner_id = ? AND course_slug = ? AND exam_sha256 = ? AND started_at >= ? AND started_at <= ?`,
+  ).bind(learnerId, slug, examSha, now - 24 * 60 * 60, now).first<{ total: number | null; open_attempts: number | null }>();
+  if ((recent?.open_attempts ?? 0) > 0) return false;
 
   if ((recent?.total ?? 0) < 3) return false;
 
@@ -365,7 +376,7 @@ function resultView(attempt: AttemptRow, slug: string, graded: ReturnType<typeof
     courseSlug: slug,
     scorePercent: graded.scorePercent,
     passMark: attempt.pass_mark,
-    passed: graded.scorePercent >= attempt.pass_mark,
+    passed: meetsPassMark(graded.correctCount, graded.results.length, attempt.pass_mark),
     correctCount: graded.correctCount,
     total: graded.results.length,
     byModule: graded.byModule,
@@ -492,7 +503,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
   }
   if (pastGrace(attempt, now)) {
     const graded = gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId));
-    const passed = graded.scorePercent >= attempt.pass_mark;
+    const passed = meetsPassMark(graded.correctCount, graded.results.length, attempt.pass_mark);
     const expiredAt = expiryOf(attempt);
     if (!(await markAttempt(env, attemptId, parseDraft(attempt, new Set(ids), byId), graded.scorePercent, passed, expiredAt, attempt.draft_version))) {
       const current = await loadAttempt(env, learnerId, slug, attemptId);
@@ -562,7 +573,7 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   const orders = optionOrdersOf(attempt, byId);
   const answers = late || body.answers === undefined ? parseDraft(attempt, new Set(ids), byId) : answersToCanonical(body.answers, allowed, byId, orders);
   const graded = gradeAttempt(ids, byId, answers);
-  const passed = graded.scorePercent >= attempt.pass_mark;
+  const passed = meetsPassMark(graded.correctCount, graded.results.length, attempt.pass_mark);
   const submittedAt = late ? expiryOf(attempt) : now;
   if (!(await markAttempt(env, attemptId, answers, graded.scorePercent, passed, submittedAt, expectedDraftVersion as number))) {
     // Another request may have won the one-time mark. Recover its committed result instead of

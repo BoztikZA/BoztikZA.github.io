@@ -7,7 +7,7 @@ import worker from "../src/index.ts";
 import { sumR2Bytes } from "../src/lib/r2.ts";
 import { sessionTokenHash } from "../src/lib/auth.ts";
 import { PREMIUM_COURSES } from "../src/learning/premium/catalogue.ts";
-import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, publishedRow } from "../src/learning/premium/content.ts";
+import { putPremiumObject, premiumKey, assertPremiumKey, publishedCourseSlugs, loadExam, publishedRow, loadCourseWithVersion } from "../src/learning/premium/content.ts";
 import { getPublishedWorkbookBytes, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, restorePublishedWorkbookToR2 } from "../src/learning/premium/storage.ts";
 import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.ts";
 import { startPremiumExam, saveExamDraft, getPremiumAttempt, listPremiumAttempts, submitPremiumExam } from "../src/learning/premium/exam.ts";
@@ -820,6 +820,8 @@ await test("workbook delivery refuses an R2 object whose size differs from publi
   const r = await call("GET", `/api/learning/premium/courses/${COURSE}/workbook`, { token: l.token });
   assert.ok(r.status >= 500);
   assert.equal(r.data?.code, "workbook_updating");
+  assert.equal(JSON.stringify(r.data).includes("too_large") || JSON.stringify(r.data).includes("incomplete") || JSON.stringify(r.data).includes("read_failed"), false, "internal failure reasons are never returned to learners");
+  assert.equal("detail" in (r.data ?? {}), false, "no internal detail field in the learner response");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 0, "invalid object is not logged as a delivered download");
 });
 
@@ -843,6 +845,11 @@ await test("workbook delivery refuses same-size object tampering when the R2 che
   assert.equal(r.status, 503, `tampered workbook should fail closed; got HTTP ${r.status} with body ${JSON.stringify(r.data)}`);
   assert.equal(r.data?.code, "workbook_updating");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_workbook_downloads").get().n, 0, "tampered workbook is not logged as delivered");
+});
+
+await test("a digest-valid course object that is not JSON fails closed with a clear 503, not an opaque crash", async () => {
+  await putPremiumObject(env, COURSE, "course", new TextEncoder().encode("this is not json"), "application/json", "admin:test");
+  await assert.rejects(() => loadCourseWithVersion(env, COURSE), (error: any) => error?.status === 503 && error?.code === "content_invalid");
 });
 
 await test("exam JSON refuses content that no longer matches its published SHA-256 digest", async () => {

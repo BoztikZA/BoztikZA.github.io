@@ -68,8 +68,8 @@ async function readVerifiedR2ContentBytes(
   try {
     bytes = await readBoundedStream(body, row.size_bytes, row.size_bytes);
   } catch (cause) {
-    const detail = cause instanceof BoundedStreamError ? cause.reason : "read_failed";
-    throw new HttpError(503, failureCode, message, { detail });
+    console.error("premium content read failed", cause instanceof BoundedStreamError ? cause.reason : "read_failed");
+    throw new HttpError(503, failureCode, message);
   }
   const actual = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
     .map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -212,7 +212,13 @@ async function readJsonObject<T>(env: Env, slug: string, kind: "course" | "exam"
     if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
     bytes = await readVerifiedR2ContentBytes(obj.body, obj.size, row);
   }
-  return JSON.parse(new TextDecoder().decode(bytes)) as T;
+  return parseVerifiedJson(bytes) as T;
+}
+
+/** Bytes already passed the digest check; a non-JSON object is a publishing fault, not a server crash. */
+function parseVerifiedJson(bytes: Uint8Array): unknown {
+  try { return JSON.parse(new TextDecoder().decode(bytes)); }
+  catch { throw new HttpError(503, "content_invalid", "This Premium course is temporarily unavailable."); }
 }
 
 /** Load the course body and its published digest from the same content row. */
@@ -228,7 +234,7 @@ export async function loadCourseWithVersion(env: Env, slug: string): Promise<{ c
     if (!obj) throw new HttpError(503, "content_missing", "This Premium course is temporarily unavailable.");
     bytes = await readVerifiedR2ContentBytes(obj.body, obj.size, row);
   }
-  return { course: JSON.parse(new TextDecoder().decode(bytes)) as Record<string, any>, sha256: row.sha256 };
+  return { course: parseVerifiedJson(bytes) as Record<string, any>, sha256: row.sha256 };
 }
 
 /**
