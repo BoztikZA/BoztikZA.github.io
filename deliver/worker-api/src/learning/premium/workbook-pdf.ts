@@ -183,7 +183,8 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
       const rowLines = Math.max(1, ...wrapped.map((l) => l.length));
       // Keep ordinary rows together. Split exceptionally tall rows into aligned
       // continuation segments so a single long cell cannot draw below the footer.
-      const maxLinesPerPage = Math.max(1, Math.floor((TOP - BOTTOM - 10) / lh));
+      // Reserve padding for both the data row and a repeated header on continuation pages.
+      const maxLinesPerPage = Math.max(1, Math.floor((TOP - BOTTOM - 20) / lh));
       const headerLines = isHead ? 0 : Math.max(1, ...headers.map((cell, i) => wrapText(cell, bold, size, (widths[i] ?? 0) - 10).length));
       const chunkSize = Math.max(1, Math.min(rowLines, maxLinesPerPage - headerLines));
       let offset = 0;
