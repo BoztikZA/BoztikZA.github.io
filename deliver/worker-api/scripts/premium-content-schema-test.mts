@@ -1,7 +1,7 @@
 // Regression tests for Premium course study-time metadata.
 //   npm run test:premium-content-schema
 import assert from "node:assert/strict";
-import { validateCourseContent } from "../src/learning/premium/content-schema.ts";
+import { validateCourseContent, validateExamBank } from "../src/learning/premium/content-schema.ts";
 
 function fixture(estimatedHours: string) {
   return {
@@ -60,4 +60,41 @@ assert.equal(
   "the maximum must not be lower than the minimum",
 );
 
-console.log("Premium course study-time validation: 4 assertions passed");
+
+// 60-question Course 1 exam-bank guardrails: 15 questions per module and
+// balanced single-answer positions. This is a synthetic fixture; private
+// learner content remains outside the repository.
+function examFixture(correctIndexes: number[]) {
+  return {
+    passMark: 70,
+    questionsPerAttempt: 30,
+    questions: Array.from({ length: 60 }, (_, i) => ({
+      id: `course1-q${String(i + 1).padStart(2, "0")}`,
+      module: `m${String(Math.floor(i / 15) + 1).padStart(2, "0")}`,
+      kind: "single",
+      prompt: `Scenario question ${i + 1}: choose the most defensible professional action.`,
+      options: ["First defensible option", "Second defensible option", "Third defensible option", "Fourth defensible option"],
+      correct: [correctIndexes[i]!],
+      explain: "This explanation identifies the governing evidence and explains why the keyed response is the most defensible choice.",
+    })),
+  };
+}
+const balancedExam = examFixture(Array.from({ length: 60 }, (_, i) => Math.floor(i / 15)));
+assert.deepEqual(
+  validateExamBank(balancedExam, ["m01", "m02", "m03", "m04"]),
+  [],
+  "a 60-question bank with 15 questions per module and balanced answer positions must validate",
+);
+const biasedExam = examFixture(Array.from({ length: 60 }, (_, i) => i < 31 ? 0 : 1));
+assert.equal(
+  validateExamBank(biasedExam, ["m01", "m02", "m03", "m04"]).some((error) => error.includes("answer position 1")),
+  true,
+  "the schema validator must reject a 60-question bank where one answer position exceeds 50%",
+);
+assert.equal(
+  validateExamBank({ ...balancedExam, questionsPerAttempt: 19 }, ["m01", "m02", "m03", "m04"]).some((error) => error.includes("questionsPerAttempt")),
+  true,
+  "the schema validator must reject a 30-question attempt size below its supported minimum",
+);
+
+console.log("Premium course study-time and 60-question exam schema validation: 7 assertions passed");
