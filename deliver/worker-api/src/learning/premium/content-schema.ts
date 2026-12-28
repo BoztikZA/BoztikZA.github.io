@@ -211,7 +211,8 @@ export function validateExamBank(input: unknown, moduleIds: string[], expectedSl
         continue;
       }
       if (Array.isArray(q.correct) && q.correct.length === 1 && Number.isInteger(q.correct[0]) && q.correct[0] >= 0 && q.correct[0] < 4) {
-        answerPositionCounts[q.correct[0]]++;
+        const position = q.correct[0] as number;
+        answerPositionCounts[position] = (answerPositionCounts[position] ?? 0) + 1;
       }
     }
     for (const [position, count] of answerPositionCounts.entries()) {
