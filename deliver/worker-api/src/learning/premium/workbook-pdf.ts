@@ -4,6 +4,9 @@
 // replaced with "?" rather than failing the render, and the content check reports such characters beforehand.
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 
+/** Accurate neutral wording for source notes in both draft and published workbooks. */
+export const FURTHER_READING_INTRO = "These sources were reviewed during workbook preparation. Verify the current source before relying on it; web addresses and releases can change.";
+
 export interface WorkbookSource {
   slug: string;
   title: string;
@@ -291,7 +294,7 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
 
   startSectionPage();
   heading("Further reading", 16);
-  paragraph("These sources were checked when the course was published. Web addresses can change, so search the title if a link no longer works.", 9.5, regular, MUTED);
+  paragraph(FURTHER_READING_INTRO, 9.5, regular, MUTED);
   for (const r of w.furtherReading) {
     paragraph(sanitiseForPdf(r.title), 10.5, bold);
     paragraph(`${r.provider}. ${r.url}`, 9.5, regular, MUTED, 10);
