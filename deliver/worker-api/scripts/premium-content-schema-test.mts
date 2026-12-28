@@ -1,7 +1,7 @@
 // Regression tests for Premium course study-time metadata.
 //   npm run test:premium-content-schema
 import assert from "node:assert/strict";
-import { validateCourseContent, validateExamBank } from "../src/learning/premium/content-schema.ts";
+import { courseLessonIds, courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent } from "../src/learning/premium/content-schema.ts";
 
 function fixture(estimatedHours: string) {
   return {
@@ -97,4 +97,53 @@ assert.equal(
   "the schema validator must reject an attempt size below its supported minimum of 20",
 );
 
-console.log("Premium course study-time and 60-question exam schema validation: 7 assertions passed");
+// Malformed nested entries must produce validation errors, not crash the
+// offline checker or the admin upload path while it gathers additional errors.
+const malformedModules = {
+  modules: [
+    null,
+    { id: "m02", lessons: [null] },
+    { id: "m03", lessons: [null] },
+  ],
+};
+assert.doesNotThrow(
+  () => validateCourseContent({ ...fixture("1–2 hours"), ...malformedModules }),
+  "null module and lesson entries must be handled as invalid content rather than throwing",
+);
+assert.deepEqual(
+  courseModuleIds({ modules: [null, { id: "m01" }, { id: 7 }, { id: "m02" }] }),
+  ["m01", "m02"],
+  "module ID extraction must ignore malformed entries",
+);
+assert.deepEqual(
+  courseLessonIds({ modules: [null, { lessons: [null, { id: "m01-l01" }, { id: 7 }] }] }),
+  ["m01-l01"],
+  "lesson ID extraction must ignore malformed entries",
+);
+const malformedBlocks = fixture("3–4 hours");
+for (const module of malformedBlocks.modules) module.lessons[0]!.blocks = Array(8).fill(null);
+assert.doesNotThrow(
+  () => validateCourseContent(malformedBlocks),
+  "null lesson blocks must be reported without crashing word-count extraction",
+);
+const malformedWorkbook = {
+  title: "Fixture workbook",
+  subtitle: "Validation fixture",
+  edition: "1.0",
+  intro: ["This is a sufficiently long first introduction paragraph.", "This is a sufficiently long second introduction paragraph."],
+  howToUse: ["First instruction", "Second instruction", "Third instruction"],
+  chapters: ["m01", "m02", "m03"].map((moduleId) => ({
+    title: "Fixture chapter",
+    moduleId,
+    objectives: ["One", "Two", "Three"],
+    blocks: Array(6).fill(null),
+  })),
+  glossary: Array.from({ length: 25 }, (_, i) => ({ term: `Term ${i}`, definition: "A sufficiently long glossary definition." })),
+  furtherReading: Array.from({ length: 8 }, (_, i) => ({ title: `Reference ${i}`, provider: "Provider", note: "A reference note.", url: "https://example.org/" })),
+};
+assert.doesNotThrow(
+  () => validateWorkbookContent(malformedWorkbook, ["m01", "m02", "m03"]),
+  "null workbook blocks must be reported without crashing chapter word-count extraction",
+);
+
+console.log("Premium course study-time, 60-question exam and malformed-content schema validation: 12 assertions passed");
