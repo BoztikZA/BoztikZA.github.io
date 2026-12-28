@@ -94,7 +94,7 @@ assert.equal(
 assert.equal(
   validateExamBank({ ...balancedExam, questionsPerAttempt: 19 }, ["m01", "m02", "m03", "m04"]).some((error) => error.includes("questionsPerAttempt")),
   true,
-  "the schema validator must reject a 30-question attempt size below its supported minimum",
+  "the schema validator must reject an attempt size below its supported minimum of 20",
 );
 
 console.log("Premium course study-time and 60-question exam schema validation: 7 assertions passed");
