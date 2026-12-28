@@ -141,6 +141,22 @@ assert.ok(
   validateExamBank({ ...course1BlueprintExam, questions: course1BlueprintExam.questions.slice(1) }, course1Modules, "advanced-cybersecurity-ethical-hacking").some((error) => error.includes("exactly 60 questions")),
   "Course 1 must reject a bank with fewer than 60 questions",
 );
+const imbalancedAnswerPositions = {
+  ...course1BlueprintExam,
+  questions: course1BlueprintExam.questions.map((question, index) => index === 0 ? { ...question, correct: [1] } : question),
+};
+assert.ok(
+  validateExamBank(imbalancedAnswerPositions, course1Modules, "advanced-cybersecurity-ethical-hacking").some((error) => error.includes("answer position 1 must be correct exactly 14 times")),
+  "Course 1 must reject an imbalanced single/scenario answer-position distribution",
+);
+const wrongOptionCount = {
+  ...course1BlueprintExam,
+  questions: course1BlueprintExam.questions.map((question, index) => index === 0 ? { ...question, options: question.options.slice(0, 3) } : question),
+};
+assert.ok(
+  validateExamBank(wrongOptionCount, course1Modules, "advanced-cybersecurity-ethical-hacking").some((error) => error.includes("must have exactly four options")),
+  "Course 1 must reject single/scenario questions that break the four-option blueprint",
+);
 const biasedExam = examFixture(Array.from({ length: 60 }, (_, i) => i < 31 ? 0 : 1));
 assert.equal(
   validateExamBank(biasedExam, ["m01", "m02", "m03", "m04"]).some((error) => error.includes("answer position 1")),
