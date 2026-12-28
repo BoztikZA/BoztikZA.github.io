@@ -22,7 +22,7 @@ for (const c of PREMIUM_COURSES) {
   failed += errs.length;
   if (!existsSync(ef)) { console.log(`MISSING ${ef}`); failed++; continue; }
   const exam = JSON.parse(readFileSync(ef, "utf8"));
-  const eerrs = validateExamBank(exam, courseModuleIds(course));
+  const eerrs = validateExamBank(exam, courseModuleIds(course), c.slug);
   console.log(`${c.slug}: exam ${eerrs.length ? "FAIL" : "ok"} (${exam.questions?.length ?? 0} questions)`);
   eerrs.slice(0, 40).forEach((e) => console.log("   - " + e));
   failed += eerrs.length;

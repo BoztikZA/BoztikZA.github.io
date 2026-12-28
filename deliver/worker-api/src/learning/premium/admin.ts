@@ -210,7 +210,7 @@ async function publishContent(env: Env, actor: string, slugInput: string, kind: 
   } else {
     const courseDoc = await loadCourse(env, course.slug).catch(() => null);
     if (!courseDoc) throw new HttpError(409, "course_first", "Publish the course content before its exam bank.");
-    const errors = validateExamBank(parsed, courseModuleIds(courseDoc));
+    const errors = validateExamBank(parsed, courseModuleIds(courseDoc), course.slug);
     if (errors.length) throw new HttpError(422, "content_invalid", "The exam bank failed validation.", { errors: errors.slice(0, 40) });
   }
   const row = await putPremiumObject(env, course.slug, kind as ContentKind, bytes, "application/json", actor, "supabase");
