@@ -146,12 +146,18 @@ function pastGrace(a: AttemptRow, now: number): boolean {
 
 /** Validate persisted drafts too: storage corruption must never reach grading as an unchecked shape. */
 function parseDraft(a: AttemptRow, allowedIds: Set<string>, questions: Map<string, ExamQuestion>): Answers {
+  if (!a.answers_json) return {};
+  let value: unknown;
   try {
-    const value = a.answers_json ? JSON.parse(a.answers_json) : {};
+    value = JSON.parse(a.answers_json);
+  } catch {
+    throw new HttpError(503, "attempt_integrity_failed", "This exam attempt's saved answers could not be safely recovered. Contact support before continuing.");
+  }
+  try {
     return validateAnswers(value, allowedIds, questions);
   } catch {
-    // A damaged draft is treated as unanswered rather than breaking resume or result retrieval.
-    return {};
+    // Never turn a damaged saved draft into an empty submission or silently discard learner answers.
+    throw new HttpError(503, "attempt_integrity_failed", "This exam attempt's saved answers could not be safely recovered. Contact support before continuing.");
   }
 }
 
