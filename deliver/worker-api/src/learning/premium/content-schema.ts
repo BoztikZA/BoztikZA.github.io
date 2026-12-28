@@ -139,7 +139,7 @@ export function validateCourseContent(input: unknown, expectedSlug?: string): st
 
 export interface ExamFile { passMark: number; questionsPerAttempt?: number; questions: ExamQuestion[] }
 
-export function validateExamBank(input: unknown, moduleIds: string[]): string[] {
+export function validateExamBank(input: unknown, moduleIds: string[], expectedSlug?: string): string[] {
   const errs: string[] = [];
   const bad = (m: string) => errs.push(m);
   if (!input || typeof input !== "object") return ["exam must be a JSON object"];
@@ -167,6 +167,39 @@ export function validateExamBank(input: unknown, moduleIds: string[]): string[] 
   for (const q of e.questions as Json[]) if (q.kind !== "truefalse" && q.correct?.length === 1) positions.set(q.correct[0], (positions.get(q.correct[0]) ?? 0) + 1);
   const single = [...positions.values()].reduce((a, b) => a + b, 0);
   for (const [pos, n] of positions) if (single >= 20 && n / single > 0.5) bad(`answer position ${pos + 1} is correct in ${Math.round((100 * n) / single)}% of single-answer questions; rebalance`);
+
+  // Course 1 has a deliberately fixed assessment blueprint. Keep this rule
+  // scoped to its slug so later Premium courses can adopt different designs.
+  if (expectedSlug === "advanced-cybersecurity-ethical-hacking") {
+    const expectedModules = ["m01", "m02", "m03", "m04"];
+    if (moduleIds.length !== expectedModules.length || expectedModules.some((id) => !moduleIds.includes(id))) {
+      bad("Course 1 assessment requires exactly the four modules m01–m04");
+    }
+    if (e.questions.length !== 60) bad(`Course 1 assessment requires exactly 60 questions (has ${e.questions.length})`);
+    if (e.questionsPerAttempt !== 30) bad("Course 1 questionsPerAttempt must be exactly 30");
+    if (e.passMark !== 70) bad("Course 1 passMark must be exactly 70");
+
+    const exactModuleCounts = new Map(expectedModules.map((id) => [id, 0]));
+    let singleOrScenarioCount = 0;
+    let multiCount = 0;
+    let otherKindCount = 0;
+    for (const q of e.questions as Json[]) {
+      if (q && typeof q === "object" && !Array.isArray(q)) {
+        if (exactModuleCounts.has(q.module)) exactModuleCounts.set(q.module, exactModuleCounts.get(q.module)! + 1);
+        if (q.kind === "single" || q.kind === "scenario") singleOrScenarioCount++;
+        else if (q.kind === "multi") multiCount++;
+        else otherKindCount++;
+      } else {
+        otherKindCount++;
+      }
+    }
+    for (const [moduleId, count] of exactModuleCounts) {
+      if (count !== 15) bad(`Course 1 module ${moduleId} must have exactly 15 questions (has ${count})`);
+    }
+    if (singleOrScenarioCount !== 56 || multiCount !== 4 || otherKindCount !== 0) {
+      bad(`Course 1 requires 56 single/scenario and 4 multi-select questions (has ${singleOrScenarioCount} single/scenario, ${multiCount} multi-select, ${otherKindCount} other)`);
+    }
+  }
   return errs;
 }
 
