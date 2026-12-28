@@ -18,7 +18,7 @@ A token-level comparison of all source and reconstructed workbook string content
 | Workbook JSON — source-fidelity follow-up | `87d0b43ea8e7c9c85adebbee6734b8d3ae880d90d6022c6077c9867ec0dc4bc3` |
 | Exam JSON — unchanged | `da0386fda97df99f71ba9b0539ed10e39b6be2b2fd0bdc4e473dec41dc016c8f` |
 | Master workbook PDF — unchanged | `b9d56ce0d04331c15a56454c43db72d469387823ee58e41897ae5fc454650c27` |
-| Private candidate ZIP | `446fbdedc0485cb0a78c95ee680f21f3d9e39996e00a710ab65144c5a565aee8` |
+| Private candidate ZIP | `bf62a8d90277beff11e72a08d9cbd88c1b33564238b610f1e68f313b75088523` |
 
 The ZIP integrity test passed. It contains both Revision 2.2 addendum PDFs as separate assets: the selected worksheets already represented in the 33-page master, and the detailed professional-artefact companion.
 
