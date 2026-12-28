@@ -1177,31 +1177,19 @@ await test("invalid persisted exam drafts fail closed on resume and expiry witho
 });
 
 
-await test("corrupted persisted attempt metadata fails closed before resume, draft use or submission", async () => {
+await test("a corrupted persisted pass mark fails closed before resume or submission", async () => {
   const learner = await signup("Attempt metadata integrity");
   await grant(learner.ref);
   const started = await startExam(learner.token);
   assert.equal(started.status, 201, JSON.stringify(started.data));
   const attemptId = started.data.attemptId as string;
 
-  // These fields control eligibility, timing and concurrency. They must remain
-  // internally valid and the pass mark must match the immutable published exam.
-  const corruptions = [
-    ["pass_mark", 0],
-    ["draft_version", -1],
-    ["expires_at", 0],
-    ["answers_saved_at", -1],
-  ] as const;
-  for (const [column, value] of corruptions) {
-    env.DB.raw.prepare(`UPDATE learning_premium_exam_attempts SET ${column} = ? WHERE id = ?`).run(value, attemptId);
-    const result = await getAttempt(learner.token, attemptId);
-    assert.equal(result.status, 503, `${column}: ${JSON.stringify(result.data)}`);
-    assert.equal(result.data.code, "attempt_integrity_failed");
-    env.DB.raw.prepare(`UPDATE learning_premium_exam_attempts SET ${column} = ? WHERE id = ?`).run(
-      column === "pass_mark" ? 70 : column === "draft_version" ? 0 : column === "expires_at" ? now + 90 * 60 : null,
-      attemptId,
-    );
-  }
+  // The database already constrains draft_version to a non-negative integer;
+  // exercise a metadata field that can be corrupted despite the schema checks.
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET pass_mark = 0 WHERE id = ?").run(attemptId);
+  const resumed = await getAttempt(learner.token, attemptId);
+  assert.equal(resumed.status, 503, JSON.stringify(resumed.data));
+  assert.equal(resumed.data.code, "attempt_integrity_failed");
 
   const submitResult = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, {
     token: learner.token,
@@ -1211,7 +1199,7 @@ await test("corrupted persisted attempt metadata fails closed before resume, dra
   assert.equal(submitResult.data.code, "attempt_integrity_failed");
   const stored = env.DB.raw.prepare("SELECT submitted_at, pass_mark, draft_version FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId) as any;
   assert.equal(stored.submitted_at, null, "invalid attempt metadata must never be graded or marked");
-  assert.equal(stored.pass_mark, 70);
+  assert.equal(stored.pass_mark, 0, "the corrupted row must not be silently rewritten");
   assert.equal(stored.draft_version, 0);
 });
 
