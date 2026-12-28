@@ -249,6 +249,8 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
       writingLine(`[  ]  ${prompt}`);
     }
     if (b.reflection) {
+      const reflectionLines = wrapText(`Reflection: ${b.reflection}`, bold, 10, CONTENT_W).length;
+      need(reflectionLines * 14 + 6 + 3 * 24);
       paragraph(`Reflection: ${b.reflection}`, 10, bold, MUTED);
       for (let i = 0; i < 3; i++) writingLine("");
     }
