@@ -136,6 +136,27 @@ function examQuestionCount(exam: { questionsPerAttempt?: unknown }, questions: E
   return Math.min(Number.isSafeInteger(configured) && configured > 0 ? configured : questions.length, questions.length);
 }
 
+/** Validate the persisted attempt envelope against the exact exam version before it can be resumed or graded. */
+function assertAttemptMetadata(attempt: AttemptRow, exam: { passMark?: unknown }): void {
+  const configuredPassMark = Number(exam.passMark);
+  const validTimestamp = (value: unknown) => Number.isSafeInteger(value) && Number(value) > 0;
+  const hasScore = attempt.score_percent !== null;
+  const hasPassed = attempt.passed !== null;
+  if (!Number.isInteger(configuredPassMark) || configuredPassMark < 0 || configuredPassMark > 100 ||
+      attempt.pass_mark !== configuredPassMark ||
+      !validTimestamp(attempt.started_at) ||
+      (attempt.expires_at !== null && !validTimestamp(attempt.expires_at)) ||
+      !Number.isSafeInteger(attempt.draft_version) || attempt.draft_version < 0 ||
+      (attempt.answers_saved_at !== null && !validTimestamp(attempt.answers_saved_at)) ||
+      (attempt.submitted_at !== null && !validTimestamp(attempt.submitted_at)) ||
+      hasScore !== hasPassed ||
+      (attempt.submitted_at === null && (hasScore || hasPassed)) ||
+      (hasScore && (!Number.isInteger(attempt.score_percent) || attempt.score_percent! < 0 || attempt.score_percent! > 100)) ||
+      (hasPassed && attempt.passed !== 0 && attempt.passed !== 1)) {
+    throw new HttpError(503, "attempt_integrity_failed", "This exam attempt's saved details could not be verified safely. Contact support before continuing.");
+  }
+}
+
 function expiryOf(a: AttemptRow): number {
   return a.expires_at ?? a.started_at + EXAM_TIME_LIMIT_SEC;
 }
@@ -309,7 +330,7 @@ async function markAttempt(env: Env, attemptId: string, answers: Answers, scoreP
 }
 
 /** Close expired or superseded attempts before creating a new one. This also frees the single-open-attempt index. */
-async function closeStaleAttempts(env: Env, learnerId: string, slug: string, currentExamSha: string, questions: ExamQuestion[], expectedCount: number, now: number): Promise<void> {
+async function closeStaleAttempts(env: Env, learnerId: string, slug: string, currentExamSha: string, passMark: number, questions: ExamQuestion[], expectedCount: number, now: number): Promise<void> {
   const rows = await env.DB.prepare(
     "SELECT * FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? AND submitted_at IS NULL ORDER BY started_at DESC",
   ).bind(learnerId, slug).all<AttemptRow>();
@@ -317,6 +338,7 @@ async function closeStaleAttempts(env: Env, learnerId: string, slug: string, cur
   for (const attempt of rows.results ?? []) {
     if (!pastGrace(attempt, now) && attempt.exam_sha256 === currentExamSha) continue;
     if (attempt.exam_sha256 === currentExamSha) {
+      assertAttemptMetadata(attempt, { passMark });
       const ids = attemptQuestionIds(attempt, byId, expectedCount);
       const answers = parseDraft(attempt, new Set(ids), byId);
       const graded = gradeAttempt(ids, byId, answers);
@@ -437,11 +459,14 @@ export async function startPremiumExam(env: Env, learnerId: string, slugInput: u
   const count = examQuestionCount(exam, questions);
 
   // Resolve expired/old-version rows first so they cannot block a legitimate retake.
-  await closeStaleAttempts(env, learnerId, slug, row.sha256, questions, count, now);
+  await closeStaleAttempts(env, learnerId, slug, row.sha256, Number(exam.passMark), questions, count, now);
 
   // An active attempt is always resumed before applying retake limits.
   const open = await findOpenAttempt(env, learnerId, slug, now);
-  if (open && open.exam_sha256 === row.sha256) return { resumed: true, ...openView(open, questions, count, now) };
+  if (open && open.exam_sha256 === row.sha256) {
+    assertAttemptMetadata(open, exam);
+    return { resumed: true, ...openView(open, questions, count, now) };
+  }
 
   await enforceRetakePolicy(env, learnerId, slug, row.sha256, now);
 
@@ -480,6 +505,7 @@ export async function saveExamDraft(env: Env, learnerId: string, slugInput: unkn
   if (!row || row.sha256 !== attempt.exam_sha256) throw new HttpError(409, "exam_updated", "The exam was updated after you started this attempt. Start a new attempt to sit the updated exam.");
   const exam = await loadExam(env, slug);
   const questions = (exam.questions ?? []) as ExamQuestion[];
+  assertAttemptMetadata(attempt, exam);
   const byId = questionMap(questions);
   const ids = attemptQuestionIds(attempt, byId, examQuestionCount(exam, questions));
   const allowed = new Set(ids);
@@ -532,6 +558,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     if (!sameExam) {
       return { status: "submitted" as const, attemptId, courseSlug: slug, passMark: attempt.pass_mark, scorePercent: attempt.score_percent, passed: attempt.passed === 1, resultsAvailable: false, serverTime: now };
     }
+    assertAttemptMetadata(attempt, exam);
     if (!Number.isInteger(attempt.score_percent) || attempt.score_percent! < 0 || attempt.score_percent! > 100 ||
         (attempt.passed !== 0 && attempt.passed !== 1) || !Number.isInteger(attempt.pass_mark) ||
         attempt.pass_mark < 0 || attempt.pass_mark > 100 || !Number.isSafeInteger(attempt.started_at) || attempt.started_at <= 0 ||
@@ -553,6 +580,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
   if (!sameExam) {
     return { status: "exam_updated" as const, attemptId, courseSlug: slug, serverTime: now };
   }
+  assertAttemptMetadata(attempt, exam);
   const ids = attemptQuestionIds(attempt, byId, expectedCount);
   if (pastGrace(attempt, now)) {
     const graded = gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId));
@@ -574,6 +602,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
 export async function listPremiumAttempts(env: Env, learnerId: string, slugInput: unknown) {
   const slug = await requireEntitlement(env, learnerId, slugInput);
   const currentExam = await publishedRow(env, slug, "exam");
+  const exam = currentExam ? await loadExam(env, slug) : null;
   const now = nowSec();
   const rows = await env.DB.prepare(
     "SELECT * FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? ORDER BY started_at DESC LIMIT 10",
@@ -581,18 +610,21 @@ export async function listPremiumAttempts(env: Env, learnerId: string, slugInput
   return {
     courseSlug: slug,
     timeLimitSec: EXAM_TIME_LIMIT_SEC,
-    attempts: (rows.results ?? []).map((a) => ({
-      attemptId: a.id,
-      startedAt: a.started_at,
-      expiresAt: expiryOf(a),
-      submittedAt: a.submitted_at,
-      status: a.submitted_at !== null
-        ? a.score_percent === null && a.passed === null ? "superseded" : "submitted"
-        : pastGrace(a, now) ? "expired" : "open",
-      scorePercent: a.score_percent,
-      passed: a.passed === null ? null : a.passed === 1 && a.exam_sha256 === currentExam?.sha256,
-      passMark: a.pass_mark,
-    })),
+    attempts: (rows.results ?? []).map((a) => {
+      if (exam && currentExam && a.exam_sha256 === currentExam.sha256) assertAttemptMetadata(a, exam);
+      return {
+        attemptId: a.id,
+        startedAt: a.started_at,
+        expiresAt: expiryOf(a),
+        submittedAt: a.submitted_at,
+        status: a.submitted_at !== null
+          ? a.score_percent === null && a.passed === null ? "superseded" : "submitted"
+          : pastGrace(a, now) ? "expired" : "open",
+        scorePercent: a.score_percent,
+        passed: a.passed === null ? null : a.passed === 1 && a.exam_sha256 === currentExam?.sha256,
+        passMark: a.pass_mark,
+      };
+    }),
     serverTime: now,
   };
 }
@@ -609,6 +641,7 @@ export async function submitPremiumExam(env: Env, learnerId: string, slugInput: 
   }
   const exam = await loadExam(env, slug);
   const questions = (exam.questions ?? []) as ExamQuestion[];
+  assertAttemptMetadata(attempt, exam);
   const byId = questionMap(questions);
   const ids = attemptQuestionIds(attempt, byId, examQuestionCount(exam, questions));
   const allowed = new Set(ids);

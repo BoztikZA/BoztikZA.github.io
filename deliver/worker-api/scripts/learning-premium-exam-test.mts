@@ -1176,4 +1176,53 @@ await test("invalid persisted exam drafts fail closed on resume and expiry witho
   assert.equal(stored.submitted_at, null, "an integrity failure must never mark the attempt");
 });
 
+
+await test("a corrupted persisted pass mark fails closed before resume or submission", async () => {
+  const learner = await signup("Attempt metadata integrity");
+  await grant(learner.ref);
+  const started = await startExam(learner.token);
+  assert.equal(started.status, 201, JSON.stringify(started.data));
+  const attemptId = started.data.attemptId as string;
+
+  // The database already constrains draft_version to a non-negative integer;
+  // exercise a metadata field that can be corrupted despite the schema checks.
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET pass_mark = 0 WHERE id = ?").run(attemptId);
+  const resumed = await getAttempt(learner.token, attemptId);
+  assert.equal(resumed.status, 503, JSON.stringify(resumed.data));
+  assert.equal(resumed.data.code, "attempt_integrity_failed");
+
+  const submitResult = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, {
+    token: learner.token,
+    body: { draftVersion: 0, answers: answersForView(started.data.questions) },
+  });
+  assert.equal(submitResult.status, 503, JSON.stringify(submitResult.data));
+  assert.equal(submitResult.data.code, "attempt_integrity_failed");
+  const stored = env.DB.raw.prepare("SELECT submitted_at, pass_mark, draft_version FROM learning_premium_exam_attempts WHERE id = ?").get(attemptId) as any;
+  assert.equal(stored.submitted_at, null, "invalid attempt metadata must never be graded or marked");
+  assert.equal(stored.pass_mark, 0, "the corrupted row must not be silently rewritten");
+  assert.equal(stored.draft_version, 0);
+});
+
+await test("a tampered pass mark cannot turn a stored passing result into certificate eligibility", async () => {
+  const learner = await signup("Certificate pass mark integrity");
+  await grant(learner.ref);
+  const started = await startExam(learner.token);
+  const submitted = await submit(learner.token, started.data.attemptId, answersForView(started.data.questions));
+  assert.equal(submitted.status, 200);
+  assert.equal(submitted.data.passed, true);
+
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET pass_mark = 0 WHERE id = ?").run(started.data.attemptId);
+  const result = await getAttempt(learner.token, started.data.attemptId);
+  assert.equal(result.status, 503, JSON.stringify(result.data));
+  assert.equal(result.data.code, "attempt_integrity_failed");
+
+  const claim = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${started.data.attemptId}`, {
+    token: learner.token, body: {},
+  });
+  assert.equal(claim.status, 503, JSON.stringify(claim.data));
+  assert.equal(claim.data.code, "attempt_integrity_failed");
+  const certificates = env.DB.raw.prepare("SELECT 1 FROM learning_certificates WHERE certificate_source = 'premium'").all();
+  assert.equal(certificates.length, 0, "a result with a tampered pass mark must not issue a certificate");
+});
+
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ", 0 failed"}`);
