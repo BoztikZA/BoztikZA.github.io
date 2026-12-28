@@ -81,8 +81,11 @@ export async function claimPremiumCertificate(
     throw new HttpError(402, "premium_access_required", "You need access to this Premium course to claim a certificate.");
   }
 
+  const now = nowSec();
   if (attempt.submitted_at === null || attempt.passed !== 1 || !Number.isInteger(attempt.score_percent) ||
-      attempt.score_percent! < attempt.pass_mark || attempt.submitted_at < attempt.started_at || attempt.submitted_at > nowSec()) {
+      !Number.isInteger(attempt.pass_mark) || !Number.isInteger(attempt.started_at) || attempt.started_at <= 0 ||
+      !Number.isInteger(attempt.submitted_at) || attempt.score_percent! < attempt.pass_mark ||
+      attempt.submitted_at < attempt.started_at || attempt.submitted_at > now) {
     throw new HttpError(403, "not_passed", "A Premium certificate is available only after passing the submitted final exam.");
   }
 
@@ -139,11 +142,14 @@ export async function claimPremiumCertificate(
             )
             AND (SELECT COUNT(DISTINCT lesson_id) FROM learning_premium_lesson_completions
                   WHERE learner_id = ? AND course_slug = ? AND course_sha256 = ?
+                    AND typeof(completed_at) = 'integer' AND completed_at > 0 AND completed_at <= ?
                     AND lesson_id IN (${slots})) = ?
             AND EXISTS (
               SELECT 1 FROM learning_premium_exam_attempts
                WHERE id = ? AND learner_id = ? AND course_slug = ? AND exam_sha256 = ?
-                 AND submitted_at IS NOT NULL AND submitted_at >= started_at AND submitted_at <= ?
+                 AND typeof(started_at) = 'integer' AND started_at > 0
+                 AND typeof(submitted_at) = 'integer' AND submitted_at >= started_at AND submitted_at <= ?
+                 AND typeof(score_percent) = 'integer' AND typeof(pass_mark) = 'integer'
                  AND passed = 1 AND score_percent >= pass_mark
             )`,
       ).bind(
@@ -152,7 +158,7 @@ export async function claimPremiumCertificate(
         learner.id, courseMeta.slug,
         courseMeta.slug, published.sha256,
         courseMeta.slug, examRow.sha256,
-        learner.id, courseMeta.slug, published.sha256, ...lessonIds, lessonIds.length,
+        learner.id, courseMeta.slug, published.sha256, issuedAt, ...lessonIds, lessonIds.length,
         attemptId, learner.id, courseMeta.slug, examRow.sha256, issuedAt,
       ).run();
 
