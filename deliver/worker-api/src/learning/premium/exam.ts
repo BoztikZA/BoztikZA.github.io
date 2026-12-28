@@ -544,13 +544,13 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     if (!(await markAttempt(env, attemptId, parseDraft(attempt, new Set(ids), byId), graded.scorePercent, passed, expiredAt, attempt.draft_version))) {
       const current = await loadAttempt(env, learnerId, slug, attemptId);
       if (current.submitted_at !== null) return getPremiumAttempt(env, learnerId, slug, attemptId);
-      if (current.draft_version !== attempt.draft_version) return openView(current, questions, now);
+      if (current.draft_version !== attempt.draft_version) return openView(current, questions, expectedCount, now);
       throw new HttpError(409, "already_submitted", "This attempt could not be marked. Refresh the attempt and try again.");
     }
     const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, passed, now);
     return resultView({ ...attempt, submitted_at: expiredAt, score_percent: graded.scorePercent, passed: passed ? 1 : 0 }, slug, graded, now, true, optionOrdersOf(attempt, byId, ids), answerReviewAvailable);
   }
-  return openView(attempt, questions, now);
+  return openView(attempt, questions, expectedCount, now);
 }
 
 /** Recent attempts for one course, newest first. Used to offer resume and past results. */
