@@ -534,7 +534,8 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     }
     if (!Number.isInteger(attempt.score_percent) || attempt.score_percent! < 0 || attempt.score_percent! > 100 ||
         (attempt.passed !== 0 && attempt.passed !== 1) || !Number.isInteger(attempt.pass_mark) ||
-        attempt.pass_mark < 0 || attempt.pass_mark > 100 || attempt.submitted_at < attempt.started_at) {
+        attempt.pass_mark < 0 || attempt.pass_mark > 100 || !Number.isSafeInteger(attempt.started_at) || attempt.started_at <= 0 ||
+        !Number.isSafeInteger(attempt.submitted_at) || attempt.submitted_at! <= 0) {
       throw new HttpError(503, "attempt_integrity_failed", "This exam result could not be verified safely. Contact support before relying on this result.");
     }
     const ids = attemptQuestionIds(attempt, byId, expectedCount);
