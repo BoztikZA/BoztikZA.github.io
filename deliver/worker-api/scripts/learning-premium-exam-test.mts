@@ -389,10 +389,10 @@ await test("failed exams enforce a 30-minute retake cooldown and a three-attempt
   assert.equal("results" in firstReload.data, false, "direct result reload must not reveal the answer key");
 
   // A future-dated row must not count toward the rolling review-release threshold.
-  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ? WHERE id = ?").run(now + 60 * 60, first.data.attemptId);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = ? WHERE id = ?").run(now + 60 * 60, now + 60 * 60 + 90 * 60, first.data.attemptId);
   const futureDatedReload = await getAttempt(l.token, first.data.attemptId);
   assert.equal(futureDatedReload.data.answerReviewAvailable, false, "future-dated attempts must not unlock detailed review");
-  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ? WHERE id = ?").run(now, first.data.attemptId);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = ? WHERE id = ?").run(now, now + 90 * 60, first.data.attemptId);
 
   const cooling = await startExam(l.token);
   assert.equal(cooling.status, 429);
@@ -648,7 +648,7 @@ await test("deleting the account removes exam attempts", async () => {
 });
 
 const saveDraft = (token: string, attemptId: string, answers: unknown, draftVersion = 0) => call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/answers`, { token, body: { answers, draftVersion } });
-const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?").run(expiresAt, attemptId);
+const setAttemptExpiry = (attemptId: string, expiresAt: number) => env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = ? WHERE id = ?").run(expiresAt - 90 * 60, expiresAt, attemptId);
 const pickedAnswers = (viewQuestions: any[]) => answersForView(viewQuestions);
 
 await test("draft answers are saved, a reload resumes the same attempt, and open attempts never show answers", async () => {
@@ -1164,8 +1164,7 @@ await test("invalid persisted exam drafts fail closed on resume and expiry witho
   assert.equal(resumed.status, 503, JSON.stringify(resumed.data));
   assert.equal(resumed.data.code, "attempt_integrity_failed");
 
-  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?")
-    .run(now - 60, attemptId);
+  setAttemptExpiry(attemptId, now - 60);
   const expired = await getAttempt(l.token, attemptId);
   assert.equal(expired.status, 503, JSON.stringify(expired.data));
   assert.equal(expired.data.code, "attempt_integrity_failed");
