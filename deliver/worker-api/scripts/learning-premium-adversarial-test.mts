@@ -154,4 +154,15 @@ db.raw.prepare("INSERT INTO auth_throttle (key, window_start, failures) VALUES (
   .run("learn:premium-lesson-complete:learner-a", now, 120);
 assert.equal((await call("POST", `/api/learning/premium/courses/${COURSE}/lessons/m01-l01/complete`, TOKEN_A, { exerciseAcknowledged: true })).status, 429);
 
+db.raw.prepare("INSERT INTO auth_throttle (key, window_start, failures) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET window_start = excluded.window_start, failures = excluded.failures")
+  .run("learn:premium-me:learner-a", now, 300);
+assert.equal((await call("GET", "/api/learning/premium/me", TOKEN_A)).status, 429);
+
+// WP3 (wildcard safety): admin purchase search treats LIKE wildcards literally.
+const wildcardRes = await call("GET", "/api/admin/learning/premium/purchases?q=%25", ADMIN);
+assert.equal(wildcardRes.status, 200);
+const wildcardBody = await wildcardRes.json() as { ok: boolean; purchases: unknown[] };
+assert.equal(wildcardBody.ok, true);
+assert.equal(wildcardBody.purchases.length, 0);
+
 console.log("PASS learning-premium-adversarial-test");

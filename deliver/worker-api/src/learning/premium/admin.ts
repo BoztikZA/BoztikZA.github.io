@@ -79,17 +79,18 @@ async function inconsistencies(env: Env) {
 }
 
 async function purchaseList(env: Env, url: URL) {
-  const q = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
+  const q = (url.searchParams.get("q") ?? "").trim().slice(0, 80).toUpperCase();
+  const like = q.replace(/[\\%_]/g, "\\$&");
   const status = url.searchParams.get("status") ?? "";
   const rows = await env.DB.prepare(
     `SELECT p.reference, p.course_slug, p.status, p.activation_status, p.note, p.amount_cents, p.currency, p.refunded_cents, p.reversed_cents,
             p.paypal_order_id, p.created_at, p.completed_at, p.activated_at, p.refunded_at, p.reversed_at, p.activation_error,
             l.public_ref AS learner_ref, l.name AS learner_name
        FROM learning_purchases p LEFT JOIN learning_learners l ON l.id = p.learner_id
-      WHERE (?1 = '' OR p.reference = ?1 OR p.paypal_order_id = ?1 OR l.public_ref = ?1 OR l.name LIKE '%' || ?1 || '%')
-        AND (?2 = '' OR p.status = ?2)
+      WHERE (?1 = '' OR p.reference = ?1 OR p.paypal_order_id = ?1 OR l.public_ref = ?1 OR l.name LIKE '%' || ?2 || '%' ESCAPE '\\')
+        AND (?3 = '' OR p.status = ?3)
       ORDER BY p.created_at DESC LIMIT 100`,
-  ).bind(q.toUpperCase(), status).all();
+  ).bind(q, like, status).all();
   return rows.results ?? [];
 }
 

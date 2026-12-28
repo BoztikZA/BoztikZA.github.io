@@ -50,7 +50,10 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
   const [a, b, c, d, e] = rest;
   const method = request.method;
 
-  if (a === "me" && !b && method === "GET") return json({ ok: true, ...(await listLearnerPremium(env, learner)) });
+  if (a === "me" && !b && method === "GET") {
+    await throttleCount(env, `premium-me:${learner.id}`, 300, 60 * 60);
+    return json({ ok: true, ...(await listLearnerPremium(env, learner)) });
+  }
 
   if (a === "checkout" && !b && method === "POST") {
     requireJson(request);
