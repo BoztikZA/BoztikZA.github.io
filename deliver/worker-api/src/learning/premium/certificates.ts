@@ -7,6 +7,7 @@ import { loadCourseWithVersion, publishedRow } from "./content";
 import { premiumCourseProgress, type PremiumCourse } from "./progress";
 import { getPremiumCourse } from "./catalogue";
 import { hasActiveEntitlement } from "./entitlements";
+import { getPremiumAttempt } from "./exam";
 
 type PremiumAttempt = {
   id: string;
@@ -89,6 +90,12 @@ export async function claimPremiumCertificate(
   const examRow = await publishedRow(env, courseMeta.slug, "exam");
   if (!examRow || examRow.sha256 !== attempt.exam_sha256) {
     throw new HttpError(409, "exam_version_changed", "The final exam has been updated. A certificate can only be issued for the current published exam version.");
+  }
+  // Recompute the submitted result from its pinned attempt answers before issuing an achievement.
+  // The stored pass flag and score are eligibility fields, not trusted evidence by themselves.
+  const verifiedAttempt = await getPremiumAttempt(env, learner.id, courseMeta.slug, attemptId);
+  if (!("passed" in verifiedAttempt) || verifiedAttempt.passed !== true || verifiedAttempt.scorePercent !== attempt.score_percent) {
+    throw new HttpError(503, "attempt_integrity_failed", "The saved exam result could not be verified safely. Contact support before claiming this certificate.");
   }
   const course = published.course as PremiumCourse;
   const lessonIds = lessonIdsOf(course);

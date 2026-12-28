@@ -532,11 +532,22 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
     if (!sameExam) {
       return { status: "submitted" as const, attemptId, courseSlug: slug, passMark: attempt.pass_mark, scorePercent: attempt.score_percent, passed: attempt.passed === 1, resultsAvailable: false, serverTime: now };
     }
+    if (!Number.isInteger(attempt.score_percent) || attempt.score_percent! < 0 || attempt.score_percent! > 100 ||
+        (attempt.passed !== 0 && attempt.passed !== 1) || !Number.isInteger(attempt.pass_mark) ||
+        attempt.pass_mark < 0 || attempt.pass_mark > 100 || !Number.isSafeInteger(attempt.started_at) || attempt.started_at <= 0 ||
+        !Number.isSafeInteger(attempt.submitted_at) || attempt.submitted_at! <= 0) {
+      throw new HttpError(503, "attempt_integrity_failed", "This exam result could not be verified safely. Contact support before relying on this result.");
+    }
     const ids = attemptQuestionIds(attempt, byId, expectedCount);
+    const graded = gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId));
+    const expectedPassed = graded.scorePercent >= attempt.pass_mark;
+    if (graded.scorePercent !== attempt.score_percent || expectedPassed !== (attempt.passed === 1)) {
+      throw new HttpError(503, "attempt_integrity_failed", "The saved exam result does not match its recorded answers. Contact support before relying on this result.");
+    }
     const answerReviewAvailable = await shouldReleaseAnswerReview(env, learnerId, slug, attempt.exam_sha256, attempt.passed === 1, now);
     // Expiry-driven marking stores the scheduled expiry timestamp; preserve that state on retries.
     const expired = attempt.submitted_at === expiryOf(attempt);
-    return resultView(attempt, slug, gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId)), now, expired, optionOrdersOf(attempt, byId, ids), answerReviewAvailable);
+    return resultView(attempt, slug, graded, now, expired, optionOrdersOf(attempt, byId, ids), answerReviewAvailable);
   }
 
   if (!sameExam) {
