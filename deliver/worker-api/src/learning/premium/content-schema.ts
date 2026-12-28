@@ -199,6 +199,25 @@ export function validateExamBank(input: unknown, moduleIds: string[], expectedSl
     if (singleOrScenarioCount !== 56 || multiCount !== 4 || otherKindCount !== 0) {
       bad(`Course 1 requires 56 single/scenario and 4 multi-select questions (has ${singleOrScenarioCount} single/scenario, ${multiCount} multi-select, ${otherKindCount} other)`);
     }
+
+    // The approved Rev 2.2 blueprint uses four-option single/scenario questions
+    // with an even answer-key distribution. This prevents a visible answer-position
+    // pattern from undermining the assessment even when the overall bank is valid.
+    const answerPositionCounts = [0, 0, 0, 0];
+    for (const [index, q] of (e.questions as Json[]).entries()) {
+      if (!q || typeof q !== "object" || Array.isArray(q) || (q.kind !== "single" && q.kind !== "scenario")) continue;
+      if (!Array.isArray(q.options) || q.options.length !== 4) {
+        bad(`Course 1 question ${index + 1}: single/scenario questions must have exactly four options`);
+        continue;
+      }
+      if (Array.isArray(q.correct) && q.correct.length === 1 && Number.isInteger(q.correct[0]) && q.correct[0] >= 0 && q.correct[0] < 4) {
+        const position = q.correct[0] as number;
+        answerPositionCounts[position] = (answerPositionCounts[position] ?? 0) + 1;
+      }
+    }
+    for (const [position, count] of answerPositionCounts.entries()) {
+      if (count !== 14) bad(`Course 1 answer position ${position + 1} must be correct exactly 14 times across the 56 single/scenario questions (has ${count})`);
+    }
   }
   return errs;
 }
