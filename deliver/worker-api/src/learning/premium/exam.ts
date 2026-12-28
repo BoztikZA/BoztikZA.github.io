@@ -351,8 +351,8 @@ async function enforceRetakePolicy(env: Env, learnerId: string, slug: string, ex
 }
 
 function openView(attempt: AttemptRow, questions: ExamQuestion[], now: number) {
-  const ids = attemptQuestionIds(attempt, byId);
   const byId = questionMap(questions);
+  const ids = attemptQuestionIds(attempt, byId);
   const orders = optionOrdersOf(attempt, byId, ids);
   return {
     status: "open" as const,
@@ -467,7 +467,8 @@ export async function saveExamDraft(env: Env, learnerId: string, slugInput: unkn
   if (!row || row.sha256 !== attempt.exam_sha256) throw new HttpError(409, "exam_updated", "The exam was updated after you started this attempt. Start a new attempt to sit the updated exam.");
   const exam = await loadExam(env, slug);
   const byId = questionMap((exam.questions ?? []) as ExamQuestion[]);
-  const allowed = new Set((attemptQuestionIds(attempt, byId)));
+  const ids = attemptQuestionIds(attempt, byId);
+  const allowed = new Set(ids);
   // A save must say what the answers are. A missing field is a bad request, never an instruction to clear the draft.
   const expectedDraftVersion = body.draftVersion;
   if (!Number.isInteger(expectedDraftVersion) || (expectedDraftVersion as number) < 0) {
