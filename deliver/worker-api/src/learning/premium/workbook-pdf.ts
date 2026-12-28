@@ -134,7 +134,9 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
     let offset = 0;
     let continued = false;
     while (offset < lines.length || (!lines.length && !continued)) {
-      const label = sanitiseForPdf(`${tone.toUpperCase()}: ${title}${continued ? " (continued)" : ""}`);
+      // Bound the heading so malformed metadata cannot create an unrenderable title-only panel.
+      const safeTitle = sanitiseForPdf(title).slice(0, 240);
+      const label = `${tone.toUpperCase()}: ${safeTitle}${continued ? " (continued)" : ""}`;
       const titleLines = wrapText(label, bold, 9.5, CONTENT_W - 28);
       const headerHeight = Math.max(18, titleLines.length * 12);
       const availableLines = Math.floor((y - BOTTOM - headerHeight - 20) / 13.5);
