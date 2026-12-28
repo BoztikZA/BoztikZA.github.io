@@ -184,12 +184,16 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
       // Keep ordinary rows together. Split exceptionally tall rows into aligned
       // continuation segments so a single long cell cannot draw below the footer.
       const maxLinesPerPage = Math.max(1, Math.floor((TOP - BOTTOM - 10) / lh));
-      const chunkSize = Math.min(rowLines, maxLinesPerPage);
+      const headerLines = isHead ? 0 : Math.max(1, ...headers.map((cell, i) => wrapText(cell, bold, size, (widths[i] ?? 0) - 10).length));
+      const chunkSize = Math.max(1, Math.min(rowLines, maxLinesPerPage - headerLines));
       let offset = 0;
       while (offset < rowLines) {
         const count = Math.min(chunkSize, rowLines - offset);
         const h = count * lh + 10;
+        const previousPage = page;
         need(h);
+        // If a normal row moves to a fresh page, repeat the table headings.
+        if (!isHead && page !== previousPage) drawRow(headers, true);
         let x = MARGIN;
         page.drawRectangle({ x: MARGIN, y: y - h, width: CONTENT_W, height: h, color: isHead ? HEAD_FILL : undefined, borderColor: RULE, borderWidth: 0.5 });
         for (let i = 0; i < colCount; i++) {
@@ -198,7 +202,10 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
         }
         y -= h;
         offset += count;
-        if (offset < rowLines) newPage();
+        if (offset < rowLines) {
+          newPage();
+          if (!isHead) drawRow(headers, true);
+        }
       }
     };
     drawRow(headers, true);
