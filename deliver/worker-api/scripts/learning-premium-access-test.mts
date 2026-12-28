@@ -431,6 +431,13 @@ await test("admin content: exam is refused before its course; workbook must be a
     assert.equal(rejectedBlueprint.status, 422, "the admin upload route must reject an incorrect Course 1 question-kind mix");
     assert.ok(rejectedBlueprint.data.errors.some((message: string) => message.includes("56 single/scenario and 4 multi-select")));
     assert.equal(await publishedRow(env, COURSE, "exam"), null, "a rejected assessment bank must never be stored or published");
+
+    // Keep this regression fixture isolated from the workbook assertions below.
+    const seededCourse = await publishedRow(env, COURSE, "course");
+    assert.ok(seededCourse?.r2_key, "the temporary course fixture must have a private object key");
+    await env.DB.prepare("DELETE FROM learning_premium_content WHERE course_slug = ? AND kind = 'course'").bind(COURSE).run();
+    await bucket.delete(seededCourse!.r2_key);
+
     const notPdf = await call("POST", `/api/admin/learning/premium/content/${COURSE}/workbook`, { token: ADMIN, raw: new TextEncoder().encode("hello world"), type: "application/pdf" });
     assert.equal(notPdf.status, 400);
     const malformedPdf = new TextEncoder().encode("%PDF-1.7\\nnot a real PDF document\\n%%EOF");
