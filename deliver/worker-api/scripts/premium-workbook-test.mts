@@ -1,7 +1,7 @@
 // Offline tests for the Premium workbook PDF renderer. No network, no R2, no D1.
 //   npx tsx scripts/premium-workbook-test.mts
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { MAX_PERSONALIZED_WORKBOOK_BYTES, personaliseWorkbookPdf, renderWorkbookPdf, sanitiseForPdf, shouldStartSectionOnNewPage, wrapText, type WorkbookSource } from "../src/learning/premium/workbook-pdf.ts";
+import { FURTHER_READING_INTRO, MAX_PERSONALIZED_WORKBOOK_BYTES, personaliseWorkbookPdf, renderWorkbookPdf, sanitiseForPdf, shouldStartSectionOnNewPage, wrapText, type WorkbookSource } from "../src/learning/premium/workbook-pdf.ts";
 
 let failed = 0;
 const check = (name: string, ok: boolean, detail = "") => {
@@ -15,6 +15,7 @@ check("sanitiser strips bold and code markers", sanitiseForPdf("**bold** and `co
 check("sanitiser replaces unsupported characters", sanitiseForPdf("a\u{1F510}b") === "a?b");
 check("section start reuses an already fresh page", !shouldStartSectionOnNewPage(777, 777));
 check("section start creates a page after content", shouldStartSectionOnNewPage(776, 777));
+check("further-reading wording does not claim publication", FURTHER_READING_INTRO.includes("during workbook preparation") && !FURTHER_READING_INTRO.includes("when the course was published"));
 
 // 2. Wrapping: long words are split rather than overflowing.
 const font = await PDFDocument.create().then((d) => d.embedFont(StandardFonts.Helvetica));
