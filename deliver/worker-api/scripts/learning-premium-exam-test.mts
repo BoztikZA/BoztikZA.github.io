@@ -1203,6 +1203,38 @@ await test("a corrupted persisted pass mark fails closed before resume or submis
   assert.equal(stored.draft_version, 0);
 });
 
+await test("corrupted expiry metadata cannot prematurely expire or extend an open exam", async () => {
+  const learner = await signup("Expiry metadata integrity");
+  await grant(learner.ref);
+  const started = await startExam(learner.token);
+  assert.equal(started.status, 201, JSON.stringify(started.data));
+  const attemptId = started.data.attemptId as string;
+  const original = env.DB.raw.prepare("SELECT started_at, expires_at FROM learning_premium_exam_attempts WHERE id = ?")
+    .get(attemptId) as any;
+
+  // Both values are valid positive timestamps, but neither matches the server-issued 90-minute window.
+  for (const corruptedExpiry of [original.started_at + 1, original.started_at + 3 * 60 * 60]) {
+    env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET expires_at = ? WHERE id = ?")
+      .run(corruptedExpiry, attemptId);
+    const resumed = await getAttempt(learner.token, attemptId);
+    assert.equal(resumed.status, 503, JSON.stringify(resumed.data));
+    assert.equal(resumed.data.code, "attempt_integrity_failed");
+
+    const submitted = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${attemptId}/submit`, {
+      token: learner.token,
+      body: { draftVersion: 0, answers: answersForView(started.data.questions) },
+    });
+    assert.equal(submitted.status, 503, JSON.stringify(submitted.data));
+    assert.equal(submitted.data.code, "attempt_integrity_failed");
+  }
+
+  const stored = env.DB.raw.prepare("SELECT submitted_at, expires_at, draft_version FROM learning_premium_exam_attempts WHERE id = ?")
+    .get(attemptId) as any;
+  assert.equal(stored.submitted_at, null, "corrupt expiry metadata must never auto-submit the attempt");
+  assert.equal(stored.expires_at, original.started_at + 3 * 60 * 60, "the damaged expiry must not be silently rewritten");
+  assert.equal(stored.draft_version, 0);
+});
+
 await test("a tampered pass mark cannot turn a stored passing result into certificate eligibility", async () => {
   const learner = await signup("Certificate pass mark integrity");
   await grant(learner.ref);
