@@ -272,6 +272,69 @@ await test("start returns a sample with no answers or explanations, balanced acr
   assert.equal(r.data.passMark, 70);
 });
 
+await test("legacy empty option-order metadata resumes using the original option order", async () => {
+  const l = await signup("Legacy option order");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  assert.equal(started.status, 201);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET option_orders_json = '{}' WHERE id = ?").run(started.data.attemptId);
+  const resumed = await getAttempt(l.token, started.data.attemptId);
+  assert.equal(resumed.status, 200, JSON.stringify(resumed.data));
+  for (const view of resumed.data.questions) {
+    const source = QUESTIONS.find((q) => q.id === view.id)!;
+    assert.deepEqual(view.options, source.options, "legacy attempts retain their original option order");
+  }
+});
+
+await test("corrupted randomized option-order metadata fails closed instead of changing saved-answer meaning", async () => {
+  const l = await signup("Corrupt option order");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  assert.equal(started.status, 201);
+  const ids = JSON.parse(env.DB.raw.prepare("SELECT question_ids FROM learning_premium_exam_attempts WHERE id = ?").get(started.data.attemptId).question_ids as string) as string[];
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET option_orders_json = ? WHERE id = ?")
+    .run("{malformed", started.data.attemptId);
+  const malformed = await getAttempt(l.token, started.data.attemptId);
+  assert.equal(malformed.status, 503);
+  assert.equal(malformed.data.code, "attempt_integrity_failed");
+  const draftSave = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/answers`, {
+    token: l.token, body: { answers: {}, draftVersion: 0 },
+  });
+  assert.equal(draftSave.status, 503);
+  assert.equal(draftSave.data.code, "attempt_integrity_failed");
+
+  const invalidPermutation = Object.fromEntries(ids.map((id) => {
+    const question = QUESTIONS.find((q) => q.id === id)!;
+    return [id, question.options.map((_, index) => index)];
+  }));
+  invalidPermutation[ids[0]!] = QUESTIONS.find((q) => q.id === ids[0])!.options.map(() => 0);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET option_orders_json = ? WHERE id = ?")
+    .run(JSON.stringify(invalidPermutation), started.data.attemptId);
+  const invalid = await getAttempt(l.token, started.data.attemptId);
+  assert.equal(invalid.status, 503);
+  assert.equal(invalid.data.code, "attempt_integrity_failed");
+});
+
+await test("corrupted attempt question selections fail closed on resume and submission", async () => {
+  const l = await signup("Corrupt question selection");
+  await grant(l.ref);
+  const started = await startExam(l.token);
+  assert.equal(started.status, 201);
+  const validIds = JSON.parse(env.DB.raw.prepare("SELECT question_ids FROM learning_premium_exam_attempts WHERE id = ?").get(started.data.attemptId).question_ids as string) as string[];
+  for (const invalidIds of [[validIds[0], validIds[0]], ["question-not-in-this-exam"]]) {
+    env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET question_ids = ? WHERE id = ?")
+      .run(JSON.stringify(invalidIds), started.data.attemptId);
+    const resumed = await getAttempt(l.token, started.data.attemptId);
+    assert.equal(resumed.status, 503);
+    assert.equal(resumed.data.code, "attempt_integrity_failed");
+    const submitted = await call("POST", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/submit`, {
+      token: l.token, body: { answers: {}, draftVersion: 0 },
+    });
+    assert.equal(submitted.status, 503);
+    assert.equal(submitted.data.code, "attempt_integrity_failed");
+  }
+});
+
 await test("concurrent exam starts create only one active attempt and both requests resume it", async () => {
   const l = await signup("Concurrent starts");
   await grant(l.ref);
