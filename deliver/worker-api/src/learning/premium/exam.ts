@@ -602,6 +602,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
 export async function listPremiumAttempts(env: Env, learnerId: string, slugInput: unknown) {
   const slug = await requireEntitlement(env, learnerId, slugInput);
   const currentExam = await publishedRow(env, slug, "exam");
+  const exam = currentExam ? await loadExam(env, slug) : null;
   const now = nowSec();
   const rows = await env.DB.prepare(
     "SELECT * FROM learning_premium_exam_attempts WHERE learner_id = ? AND course_slug = ? ORDER BY started_at DESC LIMIT 10",
@@ -609,18 +610,21 @@ export async function listPremiumAttempts(env: Env, learnerId: string, slugInput
   return {
     courseSlug: slug,
     timeLimitSec: EXAM_TIME_LIMIT_SEC,
-    attempts: (rows.results ?? []).map((a) => ({
-      attemptId: a.id,
-      startedAt: a.started_at,
-      expiresAt: expiryOf(a),
-      submittedAt: a.submitted_at,
-      status: a.submitted_at !== null
-        ? a.score_percent === null && a.passed === null ? "superseded" : "submitted"
-        : pastGrace(a, now) ? "expired" : "open",
-      scorePercent: a.score_percent,
-      passed: a.passed === null ? null : a.passed === 1 && a.exam_sha256 === currentExam?.sha256,
-      passMark: a.pass_mark,
-    })),
+    attempts: (rows.results ?? []).map((a) => {
+      if (exam && currentExam && a.exam_sha256 === currentExam.sha256) assertAttemptMetadata(a, exam);
+      return {
+        attemptId: a.id,
+        startedAt: a.started_at,
+        expiresAt: expiryOf(a),
+        submittedAt: a.submitted_at,
+        status: a.submitted_at !== null
+          ? a.score_percent === null && a.passed === null ? "superseded" : "submitted"
+          : pastGrace(a, now) ? "expired" : "open",
+        scorePercent: a.score_percent,
+        passed: a.passed === null ? null : a.passed === 1 && a.exam_sha256 === currentExam?.sha256,
+        passMark: a.pass_mark,
+      };
+    }),
     serverTime: now,
   };
 }
