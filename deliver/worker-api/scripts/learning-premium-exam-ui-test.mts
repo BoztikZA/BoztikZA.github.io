@@ -1208,8 +1208,8 @@ await test("timer warnings announce only when a running attempt crosses the thre
   // Leave enough headroom for the browser navigation and app bootstrap; the
   // previous 62-second window could expire past the threshold before the timer
   // started on slower CI runners, making this a timing-dependent test.
-  const simulatedExpiry = now() + 90;
-  db.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = ? WHERE id = ?").run(simulatedExpiry - 90 * 60, simulatedExpiry, attempt);
+  const simulatedOneMinuteExpiry = now() + 90;
+  db.raw.prepare("UPDATE learning_premium_exam_attempts SET started_at = ?, expires_at = ? WHERE id = ?").run(simulatedOneMinuteExpiry - 90 * 60, simulatedOneMinuteExpiry, attempt);
   await page.goto(examUrl(attempt));
   await page.waitForSelector("#ex-timer");
   assert.equal((await page.textContent("#ex-announce"))?.trim(), "");
