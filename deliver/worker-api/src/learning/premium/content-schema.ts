@@ -27,6 +27,7 @@ const isStr = (v: unknown, min = 1): v is string => typeof v === "string" && v.t
 const isArr = (v: unknown, min = 0): v is unknown[] => Array.isArray(v) && v.length >= min;
 
 export function blockText(b: Json): string[] {
+  if (!b || typeof b !== "object" || Array.isArray(b)) return [];
   switch (b.type) {
     case "p": case "h": case "code": return [b.text ?? ""];
     case "list": return b.items ?? [];
@@ -57,14 +58,16 @@ export function validateCourseContent(input: unknown, expectedSlug?: string): st
   let lessonCount = 0;
   for (const [mi, m] of (c.modules as Json[]).entries()) {
     const mw = `module ${mi + 1}`;
+    if (!m || typeof m !== "object" || Array.isArray(m)) { bad(`${mw}: module must be an object`); continue; }
     if (!MODULE_ID_RE.test(m?.id ?? "") || moduleIds.has(m.id)) bad(`${mw}: id must be unique and look like m01`); else moduleIds.add(m.id);
     if (m.id !== `m${String(mi + 1).padStart(2, "0")}`) bad(`${mw}: ids must run m01, m02, … in order`);
     if (!isStr(m.title) || !isStr(m.summary, 20)) bad(`${mw}: title and summary are required`);
     if (!isArr(m.objectives, 2)) bad(`${mw}: at least 2 objectives`);
     if (!isArr(m.lessons, 1)) { bad(`${mw}: needs lessons`); continue; }
     for (const [li, l] of (m.lessons as Json[]).entries()) {
-      lessonCount++;
       const where = `${m.id}/lesson ${li + 1}`;
+      if (!l || typeof l !== "object" || Array.isArray(l)) { bad(`${where}: lesson must be an object`); continue; }
+      lessonCount++;
       if (!LESSON_ID_RE.test(l?.id ?? "") || lessonIds.has(l.id)) bad(`${where}: id must be unique and look like m01-l01`); else lessonIds.add(l.id);
       if (l.id !== `${m.id}-l${String(li + 1).padStart(2, "0")}`) bad(`${where}: id must be ${m.id}-l${String(li + 1).padStart(2, "0")}`);
       if (!isStr(l.title, 5)) bad(`${where}: title required`);
@@ -117,7 +120,7 @@ export function validateCourseContent(input: unknown, expectedSlug?: string): st
     if (!Number.isFinite(minimum) || !Number.isFinite(maximum) || minimum <= 0 || maximum < minimum) {
       bad("estimatedHours must be a positive range with the maximum at least the minimum");
     } else {
-      const guidedMinutes = (c.modules as Json[]).flatMap((m) => Array.isArray(m.lessons) ? m.lessons : [])
+      const guidedMinutes = (c.modules as Json[]).flatMap((m) => m && typeof m === "object" && Array.isArray(m.lessons) ? m.lessons : [])
         .reduce((total, lesson) => total + (Number.isInteger(lesson?.minutes) && lesson.minutes > 0 ? lesson.minutes : 0), 0);
       if (minimum * 60 < guidedMinutes) {
         bad(`estimatedHours lower bound (${minimum} hours) must cover guided lesson time (${Math.ceil(guidedMinutes / 60 * 10) / 10} hours)`);
@@ -167,8 +170,17 @@ export function validateExamBank(input: unknown, moduleIds: string[]): string[] 
   return errs;
 }
 
-export function courseModuleIds(c: Json): string[] { return (c.modules as Json[]).map((m) => m.id); }
-export function courseLessonIds(c: Json): string[] { return (c.modules as Json[]).flatMap((m) => (m.lessons as Json[]).map((l) => l.id)); }
+export function courseModuleIds(c: Json): string[] {
+  if (!c || typeof c !== "object" || !Array.isArray(c.modules)) return [];
+  return c.modules.flatMap((m: unknown) => m && typeof m === "object" && !Array.isArray(m) && isStr((m as Json).id) ? [(m as Json).id] : []);
+}
+export function courseLessonIds(c: Json): string[] {
+  if (!c || typeof c !== "object" || !Array.isArray(c.modules)) return [];
+  return c.modules.flatMap((m: unknown) => {
+    if (!m || typeof m !== "object" || Array.isArray(m) || !Array.isArray((m as Json).lessons)) return [];
+    return (m as Json).lessons.flatMap((l: unknown) => l && typeof l === "object" && !Array.isArray(l) && isStr((l as Json).id) ? [(l as Json).id] : []);
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Workbook content (source for the generated PDF). Same blocks as lessons, plus "diagram", minus "check".
