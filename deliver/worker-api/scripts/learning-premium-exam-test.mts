@@ -297,6 +297,11 @@ await test("corrupted randomized option-order metadata fails closed instead of c
   const malformed = await getAttempt(l.token, started.data.attemptId);
   assert.equal(malformed.status, 503);
   assert.equal(malformed.data.code, "attempt_integrity_failed");
+  const draftSave = await call("PUT", `/api/learning/premium/courses/${COURSE}/exam/attempts/${started.data.attemptId}/answers`, {
+    token: l.token, body: { answers: {}, draftVersion: 0 },
+  });
+  assert.equal(draftSave.status, 503);
+  assert.equal(draftSave.data.code, "attempt_integrity_failed");
 
   const invalidPermutation = Object.fromEntries(ids.map((id) => {
     const question = QUESTIONS.find((q) => q.id === id)!;
