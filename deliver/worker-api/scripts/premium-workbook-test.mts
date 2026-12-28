@@ -66,7 +66,7 @@ const oversizedFixture: WorkbookSource = {
     ...fixture.chapters[0]!,
     blocks: [
       { type: "callout", tone: "warning", title: "Long callout pagination", text: "Callout content. ".repeat(1200) },
-      { type: "table", caption: "Long table row pagination", headers: ["Field", "Details"], rows: [["Long row", "LONGCELL".repeat(2500)]] },
+      { type: "table", caption: "Long table row pagination", headers: ["Field", "Details"], rows: [["Long row", "cellword ".repeat(2500)]] },
     ],
   }],
 };
