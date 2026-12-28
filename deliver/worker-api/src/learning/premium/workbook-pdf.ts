@@ -4,6 +4,9 @@
 // replaced with "?" rather than failing the render, and the content check reports such characters beforehand.
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 
+/** Accurate neutral wording for source notes in both draft and published workbooks. */
+export const FURTHER_READING_INTRO = "These sources were reviewed during workbook preparation. Verify the current source before relying on it; web addresses and releases can change.";
+
 export interface WorkbookSource {
   slug: string;
   title: string;
@@ -36,6 +39,11 @@ const TONE_COLOUR: Record<string, ReturnType<typeof rgb>> = {
   warning: rgb(0.75, 0.42, 0.1),
   example: rgb(0.45, 0.3, 0.6),
 };
+
+/** Return true only when section content already occupies the current page. */
+export function shouldStartSectionOnNewPage(currentY: number, topY: number): boolean {
+  return currentY < topY;
+}
 
 /** Replace characters that WinAnsi cannot encode, so drawing never throws. */
 export function sanitiseForPdf(text: string): string {
@@ -98,6 +106,8 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
   };
   const need = (h: number) => { if (y - h < BOTTOM) newPage(); };
   const gap = (h: number) => { y -= h; };
+  // Reuse a pristine page if the preceding block already advanced to it.
+  const startSectionPage = () => { if (shouldStartSectionOnNewPage(y, TOP)) newPage(); };
 
   const paragraph = (text: string, size = 10.5, font = regular, colour = INK, indent = 0) => {
     const lines = wrapText(text, font, size, CONTENT_W - indent);
@@ -270,7 +280,7 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
   w.howToUse.forEach((p) => paragraph(`\u2022  ${p}`, 10.5, regular, INK, 12));
 
   for (const ch of w.chapters) {
-    newPage();
+    startSectionPage();
     paragraph(`Module ${ch.moduleId.replace("m", "")}`, 9, bold, GREEN);
     heading(ch.title, 17);
     heading("Objectives", 11.5);
@@ -278,13 +288,13 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
     for (const b of ch.blocks) renderBlock(b);
   }
 
-  newPage();
+  startSectionPage();
   heading("Glossary", 16);
   table(["Term", "Meaning"], w.glossary.map((g) => [g.term, g.definition]));
 
-  newPage();
+  startSectionPage();
   heading("Further reading", 16);
-  paragraph("These sources were checked when the course was published. Web addresses can change, so search the title if a link no longer works.", 9.5, regular, MUTED);
+  paragraph(FURTHER_READING_INTRO, 9.5, regular, MUTED);
   for (const r of w.furtherReading) {
     paragraph(sanitiseForPdf(r.title), 10.5, bold);
     paragraph(`${r.provider}. ${r.url}`, 9.5, regular, MUTED, 10);
