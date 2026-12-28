@@ -456,6 +456,38 @@ await test("a perfect attempt scores 100, passes, and returns explanations only 
   assert.equal(oldPass.passed, false, "a pass on an older exam version must not lock the current exam");
 });
 
+await test("tampered persisted exam scores and pass flags fail closed on reload and certificate claim", async () => {
+  const scoreLearner = await signup("Tampered score");
+  await grant(scoreLearner.ref);
+  const scoreAttempt = await startExam(scoreLearner.token);
+  const scoreAnswers = answersForView(scoreAttempt.data.questions);
+  const scoreSubmitted = await submit(scoreLearner.token, scoreAttempt.data.attemptId, scoreAnswers);
+  assert.equal(scoreSubmitted.data.scorePercent, 100);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET score_percent = 99 WHERE id = ?").run(scoreAttempt.data.attemptId);
+
+  const scoreReload = await getAttempt(scoreLearner.token, scoreAttempt.data.attemptId);
+  assert.equal(scoreReload.status, 503);
+  assert.equal(scoreReload.data.code, "attempt_integrity_failed");
+
+  const certificateClaim = await call("POST", `/api/learning/premium/courses/${COURSE}/certificates/${scoreAttempt.data.attemptId}`, {
+    token: scoreLearner.token, body: {},
+  });
+  assert.equal(certificateClaim.status, 503);
+  assert.equal(certificateClaim.data.code, "attempt_integrity_failed");
+
+  const flagLearner = await signup("Tampered pass flag");
+  await grant(flagLearner.ref);
+  const flagAttempt = await startExam(flagLearner.token);
+  const flagSubmitted = await submit(flagLearner.token, flagAttempt.data.attemptId, answersForView(flagAttempt.data.questions));
+  assert.equal(flagSubmitted.data.passed, true);
+  env.DB.raw.prepare("UPDATE learning_premium_exam_attempts SET passed = 0 WHERE id = ?").run(flagAttempt.data.attemptId);
+
+  const flagReload = await getAttempt(flagLearner.token, flagAttempt.data.attemptId);
+  assert.equal(flagReload.status, 503);
+  assert.equal(flagReload.data.code, "attempt_integrity_failed");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_certificates WHERE certificate_source = 'premium'").get().n, 0);
+});
+
 await test("scoring: 3 of 4 passes at 70, 2 of 4 fails, and a partial multi-answer is wrong", async () => {
   const l = await signup("Scorer");
   await grant(l.ref);
