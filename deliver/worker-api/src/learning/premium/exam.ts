@@ -509,7 +509,6 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
   const exam = await loadExam(env, slug);
   const questions = (exam.questions ?? []) as ExamQuestion[];
   const byId = questionMap(questions);
-  const ids = attemptQuestionIds(attempt, byId);
 
   if (attempt.submitted_at !== null) {
     if (attempt.score_percent === null && attempt.passed === null) {
@@ -527,6 +526,7 @@ export async function getPremiumAttempt(env: Env, learnerId: string, slugInput: 
   if (!sameExam) {
     return { status: "exam_updated" as const, attemptId, courseSlug: slug, serverTime: now };
   }
+  const ids = attemptQuestionIds(attempt, byId);
   if (pastGrace(attempt, now)) {
     const graded = gradeAttempt(ids, byId, parseDraft(attempt, new Set(ids), byId));
     const passed = graded.scorePercent >= attempt.pass_mark;
