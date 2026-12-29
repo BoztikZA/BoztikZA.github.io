@@ -45,6 +45,35 @@ export function validateBucket(bucket, expected) {
     expected.mimeTypes.every((mime, index) => bucket.allowed_mime_types[index] === mime);
 }
 
+/**
+ * Supabase returns structured JSON errors for Storage API failures. Keep only
+ * bounded code/message fields, redact the configured credential, and never
+ * print raw response bodies or request headers.
+ */
+export async function describeStorageHttpFailure(response, serviceKey) {
+  let payload;
+  try {
+    payload = await response.clone().json();
+  } catch {
+    return `unavailable_http_${response.status}`;
+  }
+  const rawCode = typeof payload?.code === "string" ? payload.code :
+    typeof payload?.error === "string" ? payload.error : "";
+  const code = rawCode.replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 48);
+  const rawMessage = typeof payload?.message === "string" ? payload.message :
+    typeof payload?.msg === "string" ? payload.msg : "";
+  const safeMessage = rawMessage
+    .replaceAll(serviceKey, "[redacted]")
+    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(/https?:\/\/\S+/gi, "[url]")
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/[^\x20-\x7E]/g, "")
+    .trim()
+    .slice(0, 160);
+  const details = [code, safeMessage].filter(Boolean).join(": ");
+  return `unavailable_http_${response.status}${details ? ` (${details})` : ""}`;
+}
+
 export async function checkSupabaseBuckets({ url, serviceKey, fetcher = fetch }) {
   const config = validateSupabaseStorageConfig({ url, serviceKey });
   if (!config.ok) return { ok: false, failures: [config.code] };
@@ -72,7 +101,7 @@ export async function checkSupabaseBuckets({ url, serviceKey, fetcher = fetch })
       continue;
     }
     if (!response.ok) {
-      failures.push(`${expected.name}: unavailable_http_${response.status}`);
+      failures.push(`${expected.name}: ${await describeStorageHttpFailure(response, config.serviceKey)}`);
       continue;
     }
     let bucket;
