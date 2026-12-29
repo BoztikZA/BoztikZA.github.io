@@ -268,7 +268,7 @@ add({
       <div class="lh-wrap">
         <span class="lh-eyebrow">Premium learning · Professional development</span>
         <h2 class="bz-section-title" id="premium-courses-title" style="margin:10px 0 8px">Premium courses built around real work</h2>
-        <p class="lh-lead lh-premium-intro">Free Learning offers nine free courses. Premium Learning is a separate paid collection in development for learners who want more depth than a short introduction: structured teaching, course-specific workbooks, applied practice, rigorous assessments and a clear project outcome. Cybersecurity is the first planned release; Digital Marketing and AI Automation are Coming Soon. Each Premium course is planned at $5 USD as a one-time payment with lifetime access after release.</p>
+        <p class="lh-lead lh-premium-intro">Free Learning offers nine free courses. Premium Learning is a separate paid collection in development for learners who want more depth than a short introduction: structured teaching, course-specific workbooks, applied practice, a final knowledge assessment and a clear project outcome. Cybersecurity is the first planned release; Digital Marketing and AI Automation are Coming Soon. Each Premium course is planned at $5 USD as a one-time payment with lifetime access after release.</p>
         <div class="lh-premium-grid">
           ${PREMIUM_COURSES.map(premiumCard).join("\n          ")}
         </div>
