@@ -28,7 +28,7 @@ function courseCard(c, { price, owned, available, enabled }) {
   // Public overview only. Lesson bodies, exam banks and workbooks are never part of this page; they are served
   // privately by the Worker after a verified payment.
   const included = available === true && c.slug === CYBERSECURITY_COURSE_SLUG
-    ? `Included: lifetime access to this course, all lessons, a personalised PDF workbook (marked with your name and learner code), supplementary reference material, the final exam, and an achievement certificate upon passing. One payment of ${dollars(price)} (USD), once. Access unlocks automatically after Boztik's server verifies your payment with PayPal. Independently developed and not formally accredited.`
+    ? `Included: lifetime access to this course, all lessons, a personalised PDF workbook (marked with your name and learner code), supplementary reference material, the final exam, and an achievement certificate upon passing. One payment of ${dollars(price)} (USD), once. Access unlocks automatically after your payment is verified by Boztik's server with PayPal. Independently developed and not formally accredited.`
     : `Planned: one payment of ${dollars(price)} (USD) for lifetime access, all lessons and a personalised PDF workbook once this course is released. ${available === null && c.slug === CYBERSECURITY_COURSE_SLUG ? "Its release status cannot be confirmed right now." : "It cannot be bought yet."} Not formally accredited.`;
 
   return h("article", { class: "lh-panel lh-premium-preview", id: courseAnchorId(c.slug), tabindex: "-1", "data-premium-course": c.slug, style: "display:grid;gap:14px", "aria-labelledby": `t-${c.slug}` },
