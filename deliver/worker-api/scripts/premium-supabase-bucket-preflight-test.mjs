@@ -40,16 +40,34 @@ const fetcher = async (url, init) => {
   const body = String(url).includes("premium-course-content") ? course : workbook;
   return new Response(JSON.stringify(body), { status: 200 });
 };
-const result = await checkSupabaseBuckets({ url: "https://example.supabase.co", serviceKey: "never-log-this", fetcher });
+const result = await checkSupabaseBuckets({ url: "https://example.supabase.co", serviceKey: "sb_secret_test_key", fetcher });
 check("queries both required buckets and accepts correct policy", result.ok && calls.length === 2);
 check("uses authenticated read-only GET requests", calls.every((call) => call.init.method === "GET"));
-check("sends service-role key only in request headers", calls.every((call) => {
+check("sends new Supabase secret keys through apikey only", calls.every((call) => {
   const headers = new Headers(call.init.headers);
-  return headers.get("Authorization") === "Bearer never-log-this" && headers.get("apikey") === "never-log-this";
+  return headers.get("apikey") === "sb_secret_test_key" && !headers.has("Authorization");
 }));
-const unavailable = await checkSupabaseBuckets({ url: "https://example.supabase.co", serviceKey: "secret", fetcher: async () => new Response("no", { status: 404 }) });
+
+const legacyCalls = [];
+const legacyFetcher = async (url, init) => {
+  legacyCalls.push({ url: String(url), init });
+  const body = String(url).includes("premium-course-content") ? course : workbook;
+  return new Response(JSON.stringify(body), { status: 200 });
+};
+const legacyResult = await checkSupabaseBuckets({
+  url: "https://example.supabase.co",
+  serviceKey: "eyJlegacy-service-role-jwt",
+  fetcher: legacyFetcher,
+});
+check("retains Bearer authentication for legacy service-role JWTs", legacyResult.ok && legacyCalls.every((call) => {
+  const headers = new Headers(call.init.headers);
+  return headers.get("apikey") === "eyJlegacy-service-role-jwt" &&
+    headers.get("Authorization") === "Bearer eyJlegacy-service-role-jwt";
+}));
+
+const unavailable = await checkSupabaseBuckets({ url: "https://example.supabase.co", serviceKey: "sb_secret_test", fetcher: async () => new Response("no", { status: 404 }) });
 check("fails closed if either private bucket is unavailable", !unavailable.ok && unavailable.failures.length === 2);
-const network = await checkSupabaseBuckets({ url: "https://example.supabase.co", serviceKey: "secret", fetcher: async () => { throw new Error("secret upstream details"); } });
+const network = await checkSupabaseBuckets({ url: "https://example.supabase.co", serviceKey: "sb_secret_test", fetcher: async () => { throw new Error("secret upstream details"); } });
 check("does not expose upstream network error details", !network.ok && network.failures.every((x) => x.endsWith("request_failed") && !x.includes("secret upstream")));
 
 console.log(failed ? `\\n${failed} failed` : "\\nall Supabase bucket preflight tests passed");
