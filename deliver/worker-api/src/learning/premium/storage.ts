@@ -9,35 +9,44 @@ import { PREMIUM_COURSES } from "./catalogue";
 import { nowSec } from "../core";
 import { BoundedStreamError, readBoundedStream } from "./bounded-stream";
 
+export const COURSE1_ADDENDUM_SLUG = "advanced-cybersecurity-ethical-hacking";
+export const COURSE1_ADDENDUM_KEY = `learning-premium/workbooks/${COURSE1_ADDENDUM_SLUG}/addendum-rev-2.2.pdf`;
+export const COURSE1_ADDENDUM_BYTES = 32002;
+export const COURSE1_ADDENDUM_SHA256 = "ccf74abf27066f88589384286fa35a358a2fbe09817b49d78d959d91769c4fc4";
+
 export async function putPremiumAddendumToSupabase(
   env: Env,
   slug: string,
   bytes: Uint8Array,
-  expectedSha256?: string,
   fetcher: Fetcher = fetch,
 ): Promise<{ key: string; bytes: number; sha256: string }> {
-  if (bytes.byteLength < 1 || bytes.byteLength > MAX_PERSONALIZED_WORKBOOK_BYTES) {
-    throw new HttpError(413, "too_large", "The supplementary addendum PDF is empty or exceeds the size limit.");
+  if (slug !== COURSE1_ADDENDUM_SLUG) {
+    throw new HttpError(404, "addendum_not_supported", "Supplementary addendum upload is only configured for Course 1 Revision 2.2.");
+  }
+  if (bytes.byteLength !== COURSE1_ADDENDUM_BYTES) {
+    throw new HttpError(422, "addendum_size_mismatch", "The uploaded addendum does not match the approved file size.");
   }
   const actualSha = bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
-  if (expectedSha256 && actualSha !== expectedSha256.toLowerCase()) {
-    throw new HttpError(422, "sha256_mismatch", "The uploaded addendum SHA-256 does not match the expected digest.");
+  if (actualSha !== COURSE1_ADDENDUM_SHA256) {
+    throw new HttpError(422, "addendum_sha256_mismatch", "The uploaded addendum SHA-256 does not match the approved digest.");
   }
   const { baseUrl, serviceKey } = supabaseConfig(env);
   await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
-  const key = `learning-premium/workbooks/${slug}/addendum-rev-2.2.pdf`;
-  const putRes = await fetcher(objectUrl(baseUrl, key), {
+  const putRes = await fetcher(objectUrl(baseUrl, COURSE1_ADDENDUM_KEY), {
     method: "POST",
-    headers: { ...authHeaders(serviceKey), "Content-Type": "application/pdf", "x-upsert": "true" },
+    headers: { ...authHeaders(serviceKey), "Content-Type": "application/pdf", "x-upsert": "false" },
     body: bytes,
     signal: AbortSignal.timeout(20000),
   }).catch(() => {
     throw new HttpError(503, "premium_storage_unavailable", "Private workbook storage could not accept the addendum upload.");
   });
+  if (putRes.status === 409) {
+    throw new HttpError(409, "addendum_already_exists", "The approved supplementary addendum is already stored.");
+  }
   if (!putRes.ok) {
     throw new HttpError(503, "premium_storage_upload_failed", "The supplementary addendum could not be stored in private storage.");
   }
-  return { key, bytes: bytes.byteLength, sha256: actualSha };
+  return { key: COURSE1_ADDENDUM_KEY, bytes: bytes.byteLength, sha256: actualSha };
 }
 
 export async function getPremiumAddendumFromSupabase(
@@ -45,10 +54,12 @@ export async function getPremiumAddendumFromSupabase(
   slug: string,
   fetcher: Fetcher = fetch,
 ): Promise<{ bytes: Uint8Array; sha256: string }> {
+  if (slug !== COURSE1_ADDENDUM_SLUG) {
+    throw new HttpError(404, "addendum_not_published", "The supplementary alignment addendum is not available for this course.");
+  }
   const { baseUrl, serviceKey } = supabaseConfig(env);
   await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
-  const key = `learning-premium/workbooks/${slug}/addendum-rev-2.2.pdf`;
-  const res = await fetcher(objectUrl(baseUrl, key), {
+  const res = await fetcher(objectUrl(baseUrl, COURSE1_ADDENDUM_KEY), {
     method: "GET",
     headers: authHeaders(serviceKey),
     signal: AbortSignal.timeout(15000),
@@ -63,14 +74,17 @@ export async function getPremiumAddendumFromSupabase(
   }
   let bytes: Uint8Array;
   try {
-    bytes = await readBoundedStream(res.body, MAX_PERSONALIZED_WORKBOOK_BYTES);
+    bytes = await readBoundedStream(res.body, COURSE1_ADDENDUM_BYTES);
   } catch (cause) {
     if (cause instanceof BoundedStreamError && cause.reason === "too_large") {
-      throw new HttpError(503, "addendum_too_large", "The supplementary addendum exceeds the allowed download size.");
+      throw new HttpError(503, "addendum_integrity_failed", "The stored supplementary addendum failed integrity verification.");
     }
     throw new HttpError(503, "premium_storage_unavailable", "The supplementary addendum could not be read completely.");
   }
   const sha256 = bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+  if (bytes.byteLength !== COURSE1_ADDENDUM_BYTES || sha256 !== COURSE1_ADDENDUM_SHA256) {
+    throw new HttpError(503, "addendum_integrity_failed", "The stored supplementary addendum failed integrity verification.");
+  }
   return { bytes, sha256 };
 }
 

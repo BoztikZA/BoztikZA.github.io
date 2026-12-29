@@ -377,8 +377,7 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
     } catch {
       throw new HttpError(422, "invalid_pdf", "The supplementary addendum must be a readable PDF with at least one page.");
     }
-    const expectedSha = request.headers.get("X-Expected-SHA256")?.trim() || undefined;
-    const result = await putPremiumAddendumToSupabase(env, course.slug, bytes, expectedSha);
+    const result = await putPremiumAddendumToSupabase(env, course.slug, bytes);
     await audit(env, actor, "premium_addendum_published", course.slug, { sha256: result.sha256, bytes: result.bytes });
     return json({ ok: true, published: { courseSlug: course.slug, kind: "addendum", sha256: result.sha256, bytes: result.bytes } }, 201);
   }
