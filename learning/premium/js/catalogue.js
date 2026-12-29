@@ -28,8 +28,8 @@ function courseCard(c, { price, owned, available, enabled }) {
   // Public overview only. Lesson bodies, exam banks and workbooks are never part of this page; they are served
   // privately by the Worker after a verified payment.
   const included = available === true && c.slug === CYBERSECURITY_COURSE_SLUG
-    ? `Included: lifetime access to this course, all lessons, and the downloadable PDF workbook. One payment of ${dollars(price)} (USD), once. Access starts after your payment is verified by Boztik's server. Not formally accredited.`
-    : `Planned: one payment of ${dollars(price)} (USD) for lifetime access, all lessons and a PDF workbook once this course is released. ${available === null && c.slug === CYBERSECURITY_COURSE_SLUG ? "Its release status cannot be confirmed right now." : "It cannot be bought yet."} Not formally accredited.`;
+    ? `Included: lifetime access to this course, all lessons, a personalised PDF workbook (marked with your name and learner code), supplementary reference material, the final exam, and an achievement certificate upon passing. One payment of ${dollars(price)} (USD), once. Access unlocks automatically after Boztik's server verifies your payment with PayPal. Independently developed and not formally accredited.`
+    : `Planned: one payment of ${dollars(price)} (USD) for lifetime access, all lessons and a personalised PDF workbook once this course is released. ${available === null && c.slug === CYBERSECURITY_COURSE_SLUG ? "Its release status cannot be confirmed right now." : "It cannot be bought yet."} Not formally accredited.`;
 
   return h("article", { class: "lh-panel lh-premium-preview", id: courseAnchorId(c.slug), tabindex: "-1", "data-premium-course": c.slug, style: "display:grid;gap:14px", "aria-labelledby": `t-${c.slug}` },
     h("p", { class: "lh-muted", text: `${c.category} · ${c.level}${available ? "" : " · Coming soon"}` }),
@@ -166,6 +166,23 @@ function purchaseHistory(purchases = []) {
     })));
 }
 
+function learnerFaq(price) {
+  const items = [
+    ["How is Premium different from Free Learning?", "All nine Free Learning courses remain completely free. Premium courses are separate, deeper paid programmes that include a personalised PDF workbook, supplementary reference material, and a longer server-graded final exam."],
+    ["How does payment and enrolment work?", `Each Premium course is a single ${dollars(price)} (USD) payment via PayPal. Access is never unlocked by a browser redirect alone — it activates automatically once Boztik's server verifies the completed payment with PayPal. If a verification is delayed, you can retry from your payment record page using your reference.`],
+    ["How does the personalised workbook work?", "When you download your workbook, the server verifies the master PDF integrity and adds a personal cover page with your learner name and unique learner code. Downloads are private to your session and never cached publicly. Any companion alignment addendum is provided as supplementary material alongside the main workbook."],
+    ["How does the final exam and certificate work?", "After completing every lesson in the current course version, you can start the server-graded final exam (30 questions sampled evenly across all four modules, 70% pass mark). Answer keys are never sent to the browser. Passing earns a verifiable achievement certificate; existing earned certificates remain valid even if the course is updated later."],
+    ["Are these courses formally accredited?", "No. Boztik Learning courses are independently developed educational programmes and are not formally accredited, certified by a third-party body, or a guarantee of employment or income."],
+    ["What happens when a course is updated?", "Course progress, exam attempts, and certificates are pinned to the exact published content version digest. Future updates will not alter an exam attempt already in progress or invalidate an already-earned certificate."],
+  ];
+  return h("section", { class: "lh-panel", style: "margin-top:24px", "aria-labelledby": "premium-faq-heading" },
+    h("h2", { id: "premium-faq-heading", text: "Frequently asked questions" }),
+    h("div", { style: "display:grid;gap:14px;margin-top:12px" }, items.map(([q, a]) =>
+      h("details", {},
+        h("summary", { style: "cursor:pointer;font-weight:600", text: q }),
+        h("p", { class: "lh-muted", style: "margin:8px 0 0 0", text: a })))));
+}
+
 async function load() {
   clear(app).append(h("p", { class: "lh-muted", text: "Loading Premium courses…" }));
   try {
@@ -214,7 +231,8 @@ async function load() {
       }))),
       // Element.append() turns null into the visible text "null", so only append the sections that exist
       // (a visitor with no purchases or certificates has neither).
-      ...[purchaseHistory(account.purchases), certificateWallet(account.certificates)].filter(Boolean));
+      ...[purchaseHistory(account.purchases), certificateWallet(account.certificates)].filter(Boolean),
+      learnerFaq(price));
     focusCourseFromHash();
   } catch (e) {
     clear(app).append(h("div", { class: "lh-panel lh-narrow" }, h("h1", { text: "Premium is unavailable right now" }),
