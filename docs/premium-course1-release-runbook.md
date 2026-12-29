@@ -7,6 +7,8 @@
 
 This runbook is the release source of truth for Course 1. It is not permission to perform production operations. Production D1 migrations, Worker deployment, private Supabase/R2 asset publication, payment configuration, feature activation and live charges each require a separate explicit release approval after their gates are evidenced.
 
+> **Supersession note (2026-12-29): exam question count.** Statements below that describe a 52-question exam with 13 questions per module (exam JSON hash beginning `da0386…`) record a *historical* candidate. They are **not** the current Rev 2.2 requirement. Since PR #583 (commit `4d249f0`, 2026-12-28), the repository validator (`deliver/worker-api/src/learning/premium/content-schema.ts`) requires the Course 1 exam to have exactly 60 questions, 15 per module (m01–m04), made up of 56 single/scenario and 4 multi-select questions, with 30 questions per attempt, a 70% pass mark, and each of the four answer positions correct exactly 14 times across the 56 single/scenario questions. The 52-question candidate would not pass the current validator. The original text and hashes in this record are preserved unchanged. **The authoritative 60-question exam package and its SHA-256 are not recorded in this repository and still require owner verification; no hash is asserted here.**
+
 ## 1. Current known position
 
 - PR #529 is merged and its recorded checks passed. That merge did not deploy the Cloudflare Worker or apply production D1 migrations.
@@ -42,7 +44,8 @@ A gate is complete only when its evidence is recorded against the exact content/
 - [ ] Reconcile the two Library archive snapshots described above. Record which archive supplied each approved file, why that revision was selected, and the exact SHA-256 of each file; do not assume the latest upload contains every latest source.
 - [ ] Record SHA-256 hashes, content revision, exam revision, workbook revision and PDF page count.
 - [ ] Run `scripts/premium-content-check.mts` against the authoritative private authoring directory. All course, exam and workbook schema checks must pass.
-- [ ] Confirm the course/exam/workbook are aligned: every outcome is taught, assessed and supported by workbook activity; all 52 question-to-lesson mappings resolve.
+- [ ] Confirm the course/exam/workbook are aligned: every outcome is taught, assessed and supported by workbook activity; all 60 question-to-lesson mappings resolve. The current validator requires exactly 60 questions, 15 per module (m01–m04); the earlier 52-question candidate is superseded and must not be released.
+- [ ] Owner verifies and records the SHA-256 of the authoritative 60-question Course 1 exam package. No such hash is recorded in this repository yet; the 52-question hash listed in section 1 is historical only.
 - [ ] Independent qualified cybersecurity SME signs off lesson accuracy, safe lab boundaries, every answer key, distractor and rationale.
 - [ ] Qualified legal reviewer signs off jurisdiction-neutral authorisation language, legal caveats, privacy/evidence handling and disclaimers. Written authorisation may be recommended as a professional safeguard; do not present it as a universal statutory requirement.
 - [ ] Accessibility reviewer checks the learner experience and PDF reading order, links, contrast, text extraction, keyboard/screen-reader usability and print layout.
