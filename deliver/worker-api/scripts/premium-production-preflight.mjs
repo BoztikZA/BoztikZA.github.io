@@ -86,7 +86,9 @@ export const REQUIRED_INDEXES = Object.freeze([
     name: "uq_learning_premium_one_open_attempt",
     table: "learning_premium_exam_attempts",
     // This partial unique index is the database-level guard against concurrent open attempts.
-    pattern: /create unique index(?: if not exists)? uq_learning_premium_one_open_attempt on learning_premium_exam_attempts\s*\(\s*learner_id\s*,\s*course_slug\s*\)\s*where\s+submitted_at\s+is\s+null/i,
+    // sqlite_master.sql keeps the migration's original line breaks and indentation, so every
+    // token gap must tolerate arbitrary whitespace. Tokens, column order and predicate stay exact.
+    pattern: /create\s+unique\s+index(?:\s+if\s+not\s+exists)?\s+uq_learning_premium_one_open_attempt\s+on\s+learning_premium_exam_attempts\s*\(\s*learner_id\s*,\s*course_slug\s*\)\s*where\s+submitted_at\s+is\s+null/i,
   },
 ]);
 export const REQUIRED_SECRETS = Object.freeze([
