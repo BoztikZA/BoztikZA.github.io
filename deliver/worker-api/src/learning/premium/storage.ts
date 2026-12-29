@@ -9,6 +9,71 @@ import { PREMIUM_COURSES } from "./catalogue";
 import { nowSec } from "../core";
 import { BoundedStreamError, readBoundedStream } from "./bounded-stream";
 
+export async function putPremiumAddendumToSupabase(
+  env: Env,
+  slug: string,
+  bytes: Uint8Array,
+  expectedSha256?: string,
+  fetcher: Fetcher = fetch,
+): Promise<{ key: string; bytes: number; sha256: string }> {
+  if (bytes.byteLength < 1 || bytes.byteLength > MAX_PERSONALIZED_WORKBOOK_BYTES) {
+    throw new HttpError(413, "too_large", "The supplementary addendum PDF is empty or exceeds the size limit.");
+  }
+  const actualSha = bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+  if (expectedSha256 && actualSha !== expectedSha256.toLowerCase()) {
+    throw new HttpError(422, "sha256_mismatch", "The uploaded addendum SHA-256 does not match the expected digest.");
+  }
+  const { baseUrl, serviceKey } = supabaseConfig(env);
+  await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
+  const key = `learning-premium/workbooks/${slug}/addendum-rev-2.2.pdf`;
+  const putRes = await fetcher(objectUrl(baseUrl, key), {
+    method: "POST",
+    headers: { ...authHeaders(serviceKey), "Content-Type": "application/pdf", "x-upsert": "true" },
+    body: bytes,
+    signal: AbortSignal.timeout(20000),
+  }).catch(() => {
+    throw new HttpError(503, "premium_storage_unavailable", "Private workbook storage could not accept the addendum upload.");
+  });
+  if (!putRes.ok) {
+    throw new HttpError(503, "premium_storage_upload_failed", "The supplementary addendum could not be stored in private storage.");
+  }
+  return { key, bytes: bytes.byteLength, sha256: actualSha };
+}
+
+export async function getPremiumAddendumFromSupabase(
+  env: Env,
+  slug: string,
+  fetcher: Fetcher = fetch,
+): Promise<{ bytes: Uint8Array; sha256: string }> {
+  const { baseUrl, serviceKey } = supabaseConfig(env);
+  await assertPrivateWorkbookBucket(baseUrl, serviceKey, fetcher);
+  const key = `learning-premium/workbooks/${slug}/addendum-rev-2.2.pdf`;
+  const res = await fetcher(objectUrl(baseUrl, key), {
+    method: "GET",
+    headers: authHeaders(serviceKey),
+    signal: AbortSignal.timeout(15000),
+  }).catch(() => {
+    throw new HttpError(503, "premium_storage_unavailable", "The supplementary addendum could not be retrieved right now.");
+  });
+  if (res.status === 404 || res.status === 400) {
+    throw new HttpError(404, "addendum_not_published", "The supplementary alignment addendum is not available yet.");
+  }
+  if (!res.ok) {
+    throw new HttpError(503, "premium_storage_unavailable", "The supplementary addendum could not be retrieved right now.");
+  }
+  let bytes: Uint8Array;
+  try {
+    bytes = await readBoundedStream(res.body, MAX_PERSONALIZED_WORKBOOK_BYTES);
+  } catch (cause) {
+    if (cause instanceof BoundedStreamError && cause.reason === "too_large") {
+      throw new HttpError(503, "addendum_too_large", "The supplementary addendum exceeds the allowed download size.");
+    }
+    throw new HttpError(503, "premium_storage_unavailable", "The supplementary addendum could not be read completely.");
+  }
+  const sha256 = bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+  return { bytes, sha256 };
+}
+
 export const PREMIUM_WORKBOOK_BUCKET = "premium-workbooks";
 type Fetcher = typeof fetch;
 

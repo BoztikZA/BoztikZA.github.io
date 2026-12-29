@@ -12,7 +12,7 @@ import { getPurchase, reconcilePurchase } from "./purchases";
 import { courseModuleIds, validateCourseContent, validateExamBank, validateWorkbookContent, MAX_COURSE_JSON_BYTES, MAX_EXAM_JSON_BYTES } from "./content-schema";
 import { inventoryPremiumOrphans, loadCourse, putPremiumObject, publishedRow, restorePublishedContentToR2, type ContentKind } from "./content";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
-import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, putPremiumWorkbookToSupabase, restorePublishedWorkbookToR2 } from "./storage";
+import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, putPremiumAddendumToSupabase, putPremiumWorkbookToSupabase, restorePublishedWorkbookToR2 } from "./storage";
 import { inspectPremiumContentStorageReadiness } from "./supabase-content-storage";
 import { inspectPremiumDatabaseReadiness } from "./database-readiness";
 import { BoundedStreamError, readBoundedStream } from "./bounded-stream";
@@ -361,6 +361,26 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
       courseSlug: course.slug, kind, provider: result.provider, alreadyOnR2: result.alreadyOnR2,
       bytes: result.bytes, sha256: result.sha256, supabaseCopyRetained: true,
     } });
+  }
+  if (a === "content" && b && c === "addendum" && method === "POST") {
+    const course = getPremiumCourse(b);
+    requireJson_(request, "workbook");
+    const rawLength = request.headers.get("Content-Length");
+    const expectedLength = rawLength !== null && /^\d+$/.test(rawLength) ? Number(rawLength) : undefined;
+    const bytes = await readBoundedStream(request.body, MAX_PERSONALIZED_WORKBOOK_BYTES, expectedLength);
+    if (bytes.byteLength === 0 || String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") {
+      throw new HttpError(400, "not_a_pdf", "The file is not a PDF.");
+    }
+    try {
+      const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+      if (pdf.getPageCount() < 1) throw new Error("empty");
+    } catch {
+      throw new HttpError(422, "invalid_pdf", "The supplementary addendum must be a readable PDF with at least one page.");
+    }
+    const expectedSha = request.headers.get("X-Expected-SHA256")?.trim() || undefined;
+    const result = await putPremiumAddendumToSupabase(env, course.slug, bytes, expectedSha);
+    await audit(env, actor, "premium_addendum_published", course.slug, { sha256: result.sha256, bytes: result.bytes });
+    return json({ ok: true, published: { courseSlug: course.slug, kind: "addendum", sha256: result.sha256, bytes: result.bytes } }, 201);
   }
   if (a === "content" && b && c && method === "POST") {
     const row = await publishContent(env, actor, b, c, request);

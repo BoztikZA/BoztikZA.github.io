@@ -10,6 +10,28 @@ function message(title, text, links) {
     h("p", { class: "lh-btnrow" }, links)));
 }
 
+async function downloadAddendum(btn, status) {
+  btn.disabled = true;
+  status.textContent = "Preparing supplementary addendum download…";
+  try {
+    const res = await api("GET", `premium/courses/${slug}/addendum`, undefined, { raw: true });
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = h("a", { href: url, download: `boztik-${slug}-alignment-addendum.pdf` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    status.textContent = "Your supplementary addendum download has been prepared.";
+  } catch (e) {
+    const message = e instanceof ApiError && e.status === 404
+      ? "The supplementary alignment addendum has not been published yet."
+      : e instanceof ApiError && e.status === 402
+        ? "Your access to this course is no longer active. If you think this is a mistake, contact Boztik Support."
+        : e.message || "The supplementary addendum could not be downloaded. Try again shortly.";
+    status.textContent = message;
+    toast(message);
+  } finally { btn.disabled = false; }
+}
+
 async function downloadWorkbook(btn, status) {
   btn.disabled = true;
   status.textContent = "Preparing your workbook download…";
@@ -51,13 +73,16 @@ async function load() {
       h("progress", { max: 100, value: o.progress?.percent ?? 0, "aria-label": "Course completion" }),
       h("p", { class: "lh-muted", text: `${o.progress?.completedLessons ?? 0} of ${o.progress?.totalLessons ?? 0} lessons completed.` }));
     const workbookBtn = h("button", { class: "lh-btn", type: "button", text: "Download workbook (PDF)" });
+    const addendumBtn = h("button", { class: "lh-btn", type: "button", text: "Supplementary addendum (PDF)" });
     const workbookStatus = h("p", { id: "premium-workbook-status", class: "lh-sr", role: "status", "aria-live": "polite", "aria-atomic": "true" });
     workbookBtn.addEventListener("click", () => downloadWorkbook(workbookBtn, workbookStatus));
+    addendumBtn.addEventListener("click", () => downloadAddendum(addendumBtn, workbookStatus));
     clear(app).append(
       h("section", { class: "lh-panel lh-panel--neon", style: "margin-bottom:24px" },
         h("p", { class: "lh-muted", text: `${o.level} · ${o.estimatedHours}` }),
         h("h1", { text: o.title }), h("p", { text: o.subtitle }),
         h("div", { class: "lh-btnrow", style: "margin-top:14px" }, workbookBtn,
+          addendumBtn,
           resumeAction,
           examAction,
           h("a", { class: "lh-btn", href: "/learning/premium/", text: "All Premium courses" })),

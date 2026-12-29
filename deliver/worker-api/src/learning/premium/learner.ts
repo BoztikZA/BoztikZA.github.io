@@ -9,7 +9,7 @@ import { requireEntitlement, type PurchaseRow } from "./entitlements";
 import { MAX_PERSONALIZED_WORKBOOK_BYTES, personaliseWorkbookPdf } from "./workbook-pdf";
 import { bytesToHex } from "../../lib/ids";
 import { lessonView, loadCourseWithVersion, outlineView, publishedCourseSlugs, publishedRow } from "./content";
-import { getPublishedWorkbookBytes } from "./storage";
+import { getPremiumAddendumFromSupabase, getPublishedWorkbookBytes } from "./storage";
 import { getPremiumAttempt, listPremiumAttempts, saveExamDraft, startPremiumExam, submitPremiumExam } from "./exam";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, premiumLessonProgress, submitPremiumLessonCheck, type PremiumCourse } from "./progress";
 import { claimPremiumCertificate, listPremiumCertificates } from "./certificates";
@@ -148,6 +148,23 @@ export async function handlePremiumLearner(request: Request, rest: string[], env
     return json({ ok: true, ...(await submitPremiumExam(env, learner.id, b, e, body)) });
   }
 
+  if (a === "courses" && b && c === "addendum" && method === "GET") {
+    const slug = await requireEntitlement(env, learner.id, b);
+    await throttleCount(env, `premium-addendum:${learner.id}`, 30, 60 * 60);
+    await throttleCount(env, `premium-addendum-ip:${ip}`, 60, 60 * 60);
+    const { bytes, sha256 } = await getPremiumAddendumFromSupabase(env, slug);
+    const filename = `boztik-${slug}-alignment-addendum.pdf`;
+    return new Response(bytes, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Length": String(bytes.byteLength),
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Content-SHA256": sha256,
+      },
+    });
+  }
   if (a === "courses" && b && c === "workbook" && method === "GET") {
     const slug = await requireEntitlement(env, learner.id, b);
     await throttleCount(env, `premium-workbook:${learner.id}`, 30, 60 * 60);
