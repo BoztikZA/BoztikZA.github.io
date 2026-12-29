@@ -1,4 +1,4 @@
-import { checkSupabaseBuckets, describeStorageHttpFailure, validateBucket, validateSupabaseStorageConfig } from "./premium-supabase-bucket-preflight.mjs";
+import { checkSupabaseBuckets, describeStorageHttpFailure, validateBucket, validateLegacyServiceRoleJwt, validateSupabaseStorageConfig } from "./premium-supabase-bucket-preflight.mjs";
 
 let failed = 0;
 const check = (name, ok) => {
@@ -48,6 +48,16 @@ check("sends new Supabase secret keys through apikey only", calls.every((call) =
   return headers.get("apikey") === "sb_secret_test_key" && !headers.has("Authorization");
 }));
 
+const makeJwt = (payload) => `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.signature`;
+const validLegacyJwt = makeJwt({ role: "service_role", exp: Math.floor(Date.now() / 1000) + 3600 });
+check("accepts a non-expired legacy service_role JWT", validateLegacyServiceRoleJwt(validLegacyJwt).ok);
+check("rejects a legacy anon JWT before making Storage requests",
+  validateLegacyServiceRoleJwt(makeJwt({ role: "anon", exp: Math.floor(Date.now() / 1000) + 3600 })).code === "legacy_jwt_role_mismatch");
+check("rejects an expired legacy service-role JWT",
+  validateLegacyServiceRoleJwt(makeJwt({ role: "service_role", exp: 1 })).code === "legacy_jwt_expired");
+check("rejects malformed legacy JWTs",
+  validateLegacyServiceRoleJwt("eyJnot-a-jwt").code === "legacy_jwt_malformed");
+
 const legacyCalls = [];
 const legacyFetcher = async (url, init) => {
   legacyCalls.push({ url: String(url), init });
@@ -56,13 +66,13 @@ const legacyFetcher = async (url, init) => {
 };
 const legacyResult = await checkSupabaseBuckets({
   url: "https://example.supabase.co",
-  serviceKey: "eyJlegacy-service-role-jwt",
+  serviceKey: validLegacyJwt,
   fetcher: legacyFetcher,
 });
 check("retains Bearer authentication for legacy service-role JWTs", legacyResult.ok && legacyCalls.every((call) => {
   const headers = new Headers(call.init.headers);
-  return headers.get("apikey") === "eyJlegacy-service-role-jwt" &&
-    headers.get("Authorization") === "Bearer eyJlegacy-service-role-jwt";
+  return headers.get("apikey") === validLegacyJwt &&
+    headers.get("Authorization") === `Bearer ${validLegacyJwt}`;
 }));
 
 const unavailable = await checkSupabaseBuckets({ url: "https://example.supabase.co", serviceKey: "sb_secret_test", fetcher: async () => new Response("no", { status: 404 }) });
