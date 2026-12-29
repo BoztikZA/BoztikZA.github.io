@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { evaluateProductionPreflight, main, EXPECTED_DATABASE, REQUIRED_MIGRATIONS, REQUIRED_TABLES, REQUIRED_COLUMNS, REQUIRED_INDEXES, REQUIRED_SECRETS } from "./premium-production-preflight.mjs";
 
 let failed = 0;
@@ -42,6 +44,23 @@ check("rejects missing purchase reconciliation fields", !evaluateProductionPrefl
 check("rejects a missing Premium column even when all tables and migrations exist", !evaluateProductionPreflight({ ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "reversed_at")) }).ok);
 check("rejects a missing concurrent-attempt unique index", !evaluateProductionPreflight({ ...valid, indexRows: [] }).ok);
 check("rejects a non-unique or incorrectly scoped concurrent-attempt index", !evaluateProductionPreflight({ ...valid, indexRows: [{ ...valid.indexRows[0], sql: "CREATE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug)" }] }).ok);
+// Regression: SQLite stores the migration text verbatim (line breaks and indentation included),
+// so the preflight must accept the real stored definition, not just a hand-written single line.
+const migrationSql = readFileSync(new URL("../migrations/0046_learning_premium_exam_integrity.sql", import.meta.url), "utf8");
+const sqliteDb = new DatabaseSync(":memory:");
+sqliteDb.exec("CREATE TABLE learning_premium_exam_attempts (id TEXT PRIMARY KEY, learner_id TEXT NOT NULL, course_slug TEXT NOT NULL, submitted_at INTEGER)");
+sqliteDb.exec(migrationSql);
+const storedIndexSql = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'uq_learning_premium_one_open_attempt'").get().sql;
+check("stored migration index SQL spans multiple lines", /\n/.test(storedIndexSql));
+const withIndexSql = (sql) => ({ ...valid, indexRows: [{ ...valid.indexRows[0], sql }] });
+check("accepts the exact index definition SQLite stores after applying migration 0046", evaluateProductionPreflight(withIndexSql(storedIndexSql)).ok);
+check("accepts whitespace-collapsed and IF NOT EXISTS forms of the same index", evaluateProductionPreflight(withIndexSql(storedIndexSql.replace(/\s+/g, " "))).ok &&
+  evaluateProductionPreflight(withIndexSql(storedIndexSql.replace("INDEX ", "INDEX IF NOT EXISTS "))).ok);
+check("rejects a stored index with swapped column order", !evaluateProductionPreflight(withIndexSql(storedIndexSql.replace("learner_id, course_slug", "course_slug, learner_id"))).ok);
+check("rejects a stored index missing the partial predicate", !evaluateProductionPreflight(withIndexSql(storedIndexSql.replace(/\s*WHERE submitted_at IS NULL/, ""))).ok);
+check("rejects a stored index with a different predicate", !evaluateProductionPreflight(withIndexSql(storedIndexSql.replace("IS NULL", "IS NOT NULL"))).ok);
+check("rejects a stored non-unique version of the index", !evaluateProductionPreflight(withIndexSql(storedIndexSql.replace("UNIQUE ", ""))).ok);
+check("rejects the index when it sits on a different table", !evaluateProductionPreflight({ ...valid, indexRows: [{ ...valid.indexRows[0], sql: storedIndexSql, tbl_name: "learning_purchases" }] }).ok);
 check("rejects missing Supabase service-role Worker secret", !evaluateProductionPreflight({ ...valid, secretList: valid.secretList.filter((x) => x.name !== "SUPABASE_SERVICE_ROLE_KEY") }).ok);
 check("rejects a missing Cloudflare account ID", !evaluateProductionPreflight({ ...valid, accountId: "" }).ok);
 check("rejects an unauthenticated Wrangler identity", !evaluateProductionPreflight({ ...valid, whoami: { loggedIn: false, accounts: [] } }).ok);
