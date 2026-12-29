@@ -1,4 +1,4 @@
-import { checkSupabaseBuckets, validateBucket, validateSupabaseStorageConfig } from "./premium-supabase-bucket-preflight.mjs";
+import { checkSupabaseBuckets, describeStorageHttpFailure, validateBucket, validateSupabaseStorageConfig } from "./premium-supabase-bucket-preflight.mjs";
 
 let failed = 0;
 const check = (name, ok) => {
@@ -69,6 +69,17 @@ const unavailable = await checkSupabaseBuckets({ url: "https://example.supabase.
 check("fails closed if either private bucket is unavailable", !unavailable.ok && unavailable.failures.length === 2);
 const network = await checkSupabaseBuckets({ url: "https://example.supabase.co", serviceKey: "sb_secret_test", fetcher: async () => { throw new Error("secret upstream details"); } });
 check("does not expose upstream network error details", !network.ok && network.failures.every((x) => x.endsWith("request_failed") && !x.includes("secret upstream")));
+
+const diagnostic = await describeStorageHttpFailure(
+  new Response(JSON.stringify({ statusCode: 400, error: "InvalidRequest", message: "Key sb_secret_do_not_log is invalid. Contact https://example.test/support" }), { status: 400 }),
+  "sb_secret_do_not_log",
+);
+check("reports bounded Supabase error details while redacting credentials and URLs",
+  diagnostic.includes("unavailable_http_400") &&
+  diagnostic.includes("InvalidRequest") &&
+  diagnostic.includes("[redacted]") &&
+  !diagnostic.includes("sb_secret_do_not_log") &&
+  !diagnostic.includes("example.test"));
 
 console.log(failed ? `\\n${failed} failed` : "\\nall Supabase bucket preflight tests passed");
 process.exit(failed ? 1 : 0);
