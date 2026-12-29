@@ -90,14 +90,32 @@ export function verifyMigratedBackup0053(backupPath, migrationsDir = MIGRATIONS_
     const applied = appliedRows.map((row) => row.name);
     if (applied.length === 0) fail("d1_migrations ledger is empty");
 
-    const missing = expected.filter((name) => !applied.includes(name));
+    const seen = new Set();
+    const duplicates = [];
+    for (const name of applied) {
+      if (seen.has(name)) duplicates.push(name);
+      else seen.add(name);
+    }
+    if (duplicates.length) fail("backup contains duplicate migration(s): " + [...new Set(duplicates)].join(", "));
+
+    const missing = expected.filter((name) => !seen.has(name));
     if (missing.length) fail("backup is missing migration(s): " + missing.join(", "));
 
     const unexpected = applied.filter((name) => !expected.includes(name));
     if (unexpected.length) fail("backup contains unexpected migration(s): " + unexpected.join(", "));
 
-    if (applied.length !== expected.length || applied.some((name, i) => name !== expected[i])) {
-      fail("backup migration order does not match expected repository sequence");
+    // Validate ordering by 4-digit numeric prefix so migrations sharing the same prefix
+    // (for example, 0033_retire_store_promotions.sql and 0033_learning_feedback.sql) may
+    // appear in their legitimate historical application order.
+    let prevPrefix = -1;
+    for (const name of applied) {
+      const match = /^(\d{4})_/.exec(name);
+      if (!match) fail("backup contains malformed migration name: " + name);
+      const prefix = Number(match[1]);
+      if (prefix < prevPrefix) {
+        fail("backup migration numeric order violation at: " + name);
+      }
+      prevPrefix = prefix;
     }
 
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
