@@ -378,8 +378,20 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
       throw new HttpError(422, "invalid_pdf", "The supplementary addendum must be a readable PDF with at least one page.");
     }
     const result = await putPremiumAddendumToSupabase(env, course.slug, bytes);
-    await audit(env, actor, "premium_addendum_published", course.slug, { sha256: result.sha256, bytes: result.bytes });
-    return json({ ok: true, published: { courseSlug: course.slug, kind: "addendum", sha256: result.sha256, bytes: result.bytes } }, 201);
+    const existingAudit = result.alreadyStored
+      ? await env.DB.prepare(
+          "SELECT 1 AS found FROM learning_audit WHERE action = 'premium_addendum_published' AND target = ? AND detail LIKE ? LIMIT 1",
+        ).bind(course.slug, `%${result.sha256}%`).first()
+      : null;
+    if (!existingAudit) {
+      await audit(env, actor, "premium_addendum_published", course.slug, {
+        sha256: result.sha256, bytes: result.bytes, reconciled: result.alreadyStored,
+      });
+    }
+    return json({ ok: true, published: {
+      courseSlug: course.slug, kind: "addendum", sha256: result.sha256, bytes: result.bytes,
+      alreadyStored: result.alreadyStored,
+    } }, result.alreadyStored ? 200 : 201);
   }
   if (a === "content" && b && c && method === "POST") {
     const row = await publishContent(env, actor, b, c, request);

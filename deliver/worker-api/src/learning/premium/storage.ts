@@ -19,7 +19,7 @@ export async function putPremiumAddendumToSupabase(
   slug: string,
   bytes: Uint8Array,
   fetcher: Fetcher = fetch,
-): Promise<{ key: string; bytes: number; sha256: string }> {
+): Promise<{ key: string; bytes: number; sha256: string; alreadyStored: boolean }> {
   if (slug !== COURSE1_ADDENDUM_SLUG) {
     throw new HttpError(404, "addendum_not_supported", "Supplementary addendum upload is only configured for Course 1 Revision 2.2.");
   }
@@ -41,12 +41,14 @@ export async function putPremiumAddendumToSupabase(
     throw new HttpError(503, "premium_storage_unavailable", "Private workbook storage could not accept the addendum upload.");
   });
   if (putRes.status === 409) {
-    throw new HttpError(409, "addendum_already_exists", "The approved supplementary addendum is already stored.");
+    // Never overwrite. Independently verify the existing stored object so an interrupted audit write can safely reconcile.
+    const existing = await getPremiumAddendumFromSupabase(env, slug, fetcher);
+    return { key: COURSE1_ADDENDUM_KEY, bytes: existing.bytes.byteLength, sha256: existing.sha256, alreadyStored: true };
   }
   if (!putRes.ok) {
     throw new HttpError(503, "premium_storage_upload_failed", "The supplementary addendum could not be stored in private storage.");
   }
-  return { key: COURSE1_ADDENDUM_KEY, bytes: bytes.byteLength, sha256: actualSha };
+  return { key: COURSE1_ADDENDUM_KEY, bytes: bytes.byteLength, sha256: actualSha, alreadyStored: false };
 }
 
 export async function getPremiumAddendumFromSupabase(
