@@ -34,6 +34,27 @@ export function validateSupabaseStorageConfig({ url, serviceKey }) {
   return { ok: true, baseUrl: parsed.origin, serviceKey: serviceKey.trim() };
 }
 
+/**
+ * Legacy Supabase service-role keys are JWTs. Verify the role claim locally
+ * before calling Storage so an anon JWT cannot masquerade as a service key.
+ * Never log or return the token or any other JWT claims.
+ */
+export function validateLegacyServiceRoleJwt(serviceKey) {
+  if (!serviceKey.startsWith("eyJ")) return { ok: true };
+  const parts = serviceKey.split(".");
+  if (parts.length !== 3) return { ok: false, code: "legacy_jwt_malformed" };
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+    if (payload?.role !== "service_role") return { ok: false, code: "legacy_jwt_role_mismatch" };
+    if (typeof payload.exp === "number" && payload.exp <= Math.floor(Date.now() / 1000)) {
+      return { ok: false, code: "legacy_jwt_expired" };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, code: "legacy_jwt_malformed" };
+  }
+}
+
 export function validateBucket(bucket, expected) {
   if (!bucket || typeof bucket !== "object" || Array.isArray(bucket)) return false;
   if (bucket.id !== expected.name || bucket.name !== expected.name || bucket.public !== false) return false;
@@ -77,6 +98,8 @@ export async function describeStorageHttpFailure(response, serviceKey) {
 export async function checkSupabaseBuckets({ url, serviceKey, fetcher = fetch }) {
   const config = validateSupabaseStorageConfig({ url, serviceKey });
   if (!config.ok) return { ok: false, failures: [config.code] };
+  const jwtCheck = validateLegacyServiceRoleJwt(config.serviceKey);
+  if (!jwtCheck.ok) return { ok: false, failures: [jwtCheck.code] };
   const failures = [];
   for (const expected of BUCKETS) {
     let response;
