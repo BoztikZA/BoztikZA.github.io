@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+/**
+ * Offline verification of a fully migrated Premium D1 SQL export (through migration 0053).
+ *
+ * The input backup file is strictly read-only. All replay and verification happen inside
+ * an isolated in-memory SQLite database; this script never contacts Cloudflare or writes to D1.
+ * Note: An in-memory SQLite replay verifies SQL syntax, schema, ledger, and integrity,
+ *       NOT a live Cloudflare D1 restore.
+ *
+ * Usage: node scripts/premium-d1-backup-verify-0053.mjs /private/path/backup-0053.sql
+ */
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { DatabaseSync } from "node:sqlite";
+
+const HERE = fileURLToPath(new URL(".", import.meta.url));
+const MIGRATIONS_DIR = resolve(HERE, "../migrations");
+const EXPECTED_LATEST = "0053_learning_premium_storage_provider.sql";
+const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
+
+const REQUIRED_PREMIUM_TABLES = [
+  "learning_lesson_visits",
+  "learning_purchases",
+  "learning_entitlements",
+  "learning_entitlement_events",
+  "learning_premium_events",
+  "learning_premium_content",
+  "learning_workbook_downloads",
+  "learning_premium_exam_attempts",
+  "learning_premium_lesson_visits",
+  "learning_premium_lesson_checks",
+  "learning_premium_lesson_completions",
+  "learning_premium_exam_review_unlocks",
+  "learning_learners",
+  "learning_certificates",
+];
+
+const REQUIRED_COLUMNS = {
+  learning_purchases: ["id", "reference", "learner_id", "course_slug", "amount_cents", "currency", "status", "activation_status", "reversed_cents", "reversed_at"],
+  learning_entitlements: ["id", "learner_id", "course_slug", "source", "status", "revoke_source"],
+  learning_premium_content: ["course_slug", "kind", "r2_key", "sha256", "size_bytes", "version", "storage_provider"],
+  learning_premium_exam_attempts: ["id", "learner_id", "course_slug", "exam_sha256", "pass_mark", "started_at", "submitted_at", "score_percent", "passed", "option_orders_json"],
+  learning_certificates: ["id", "certificate_id", "learner_id", "course_slug", "certificate_source", "course_sha256", "exam_sha256"],
+};
+
+function fail(message) { throw new Error(message); }
+function sha256(bytes) { return createHash("sha256").update(bytes).digest("hex"); }
+function quoteIdentifier(value) { return '"' + String(value).replace(/"/g, '""') + '"'; }
+
+function expectedMigrationNames(migrationsDir) {
+  return readdirSync(migrationsDir)
+    .filter((name) => /^\d{4}_.+\.sql$/.test(name))
+    .sort();
+}
+
+export function verifyMigratedBackup0053(backupPath, migrationsDir = MIGRATIONS_DIR) {
+  const absolute = resolve(backupPath);
+  const stat = statSync(absolute);
+  if (!stat.isFile() || stat.size === 0) fail("backup path is not a non-empty regular file");
+  if (stat.size > MAX_BACKUP_BYTES) fail("backup exceeds 512 MiB; use an approved isolated D1 restore rehearsal instead");
+
+  const backupBytes = readFileSync(absolute);
+  const backupSha = sha256(backupBytes);
+  const expected = expectedMigrationNames(migrationsDir);
+  if (expected.at(-1) !== EXPECTED_LATEST) {
+    fail("repository migrations directory does not end at " + EXPECTED_LATEST);
+  }
+
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec("PRAGMA foreign_keys = ON");
+    db.exec(backupBytes.toString("utf8"));
+    db.exec("PRAGMA foreign_keys = ON");
+
+    const integrity = db.prepare("PRAGMA integrity_check").all();
+    if (integrity.length !== 1 || integrity[0].integrity_check !== "ok") {
+      fail("SQLite integrity_check failed");
+    }
+    const foreignKeys = db.prepare("PRAGMA foreign_key_check").all();
+    if (foreignKeys.length) {
+      fail("foreign-key check failed with " + foreignKeys.length + " violation(s)");
+    }
+
+    const ledgerExists = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='d1_migrations'").get();
+    if (!ledgerExists) fail("backup does not contain the d1_migrations ledger");
+
+    const appliedRows = db.prepare("SELECT name FROM d1_migrations ORDER BY id ASC").all();
+    const applied = appliedRows.map((row) => row.name);
+    if (applied.length === 0) fail("d1_migrations ledger is empty");
+
+    const missing = expected.filter((name) => !applied.includes(name));
+    if (missing.length) fail("backup is missing migration(s): " + missing.join(", "));
+
+    const unexpected = applied.filter((name) => !expected.includes(name));
+    if (unexpected.length) fail("backup contains unexpected migration(s): " + unexpected.join(", "));
+
+    if (applied.length !== expected.length || applied.some((name, i) => name !== expected[i])) {
+      fail("backup migration order does not match expected repository sequence");
+    }
+
+    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+      .all().map((row) => row.name);
+    const missingTables = REQUIRED_PREMIUM_TABLES.filter((name) => !tables.includes(name));
+    if (missingTables.length) fail("backup is missing required table(s): " + missingTables.join(", "));
+
+    for (const [table, requiredCols] of Object.entries(REQUIRED_COLUMNS)) {
+      const cols = db.prepare("PRAGMA table_info(" + quoteIdentifier(table) + ")").all().map((c) => c.name);
+      const missingCols = requiredCols.filter((c) => !cols.includes(c));
+      if (missingCols.length) {
+        fail("table " + table + " is missing required column(s): " + missingCols.join(", "));
+      }
+    }
+
+    const indexes = db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'").get().count;
+    const views = db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='view'").get().count;
+    const triggers = db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='trigger'").get().count;
+
+    // Row counts only — never log names, emails, tokens, payment refs, or certificate IDs.
+    const tableCounts = {};
+    for (const name of tables) {
+      tableCounts[name] = db.prepare("SELECT COUNT(*) AS count FROM " + quoteIdentifier(name)).get().count;
+    }
+
+    return {
+      mode: "offline-migrated-backup-verify-0053",
+      productionAccess: false,
+      note: "In-memory SQLite replay verifies SQL syntax, schema, ledger, and integrity; it is not a live Cloudflare D1 restore.",
+      backup: {
+        bytes: stat.size,
+        sha256: backupSha,
+        latestMigration: applied.at(-1),
+        migrationCount: applied.length,
+      },
+      schema: {
+        tables: tables.length,
+        indexes,
+        views,
+        triggers,
+        requiredTablesPresent: true,
+        requiredColumnsPresent: true,
+      },
+      tableCounts,
+      integrity: "ok",
+      foreignKeyViolations: 0,
+      originalBackupModified: false,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+function main(argv) {
+  if (argv.length !== 1 || argv[0].startsWith("--")) {
+    console.error("Usage: node scripts/premium-d1-backup-verify-0053.mjs <migrated-backup-0053.sql>");
+    return 2;
+  }
+  try {
+    console.log(JSON.stringify(verifyMigratedBackup0053(argv[0]), null, 2));
+    return 0;
+  } catch (error) {
+    console.error("PREMIUM D1 0053 BACKUP VERIFICATION FAILED: " + error.message);
+    return 1;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  process.exitCode = main(process.argv.slice(2));
+}
