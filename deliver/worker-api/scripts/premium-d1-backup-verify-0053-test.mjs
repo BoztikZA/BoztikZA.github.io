@@ -67,12 +67,36 @@ try {
   );
   assert.throws(() => verifyMigratedBackup0053(unexpectedPath, migrations), /unexpected migration/);
 
-  // 4. Incorrect migration order.
+  // 4. Genuine numeric sequence violation (0053 before 0052).
   const reordered = [...allMigrations];
   [reordered[reordered.length - 1], reordered[reordered.length - 2]] = [reordered[reordered.length - 2], reordered[reordered.length - 1]];
   const orderPath = join(dir, "wrong-order.sql");
   writeFileSync(orderPath, buildFixture(reordered), { mode: 0o600 });
-  assert.throws(() => verifyMigratedBackup0053(orderPath, migrations), /order|migration/);
+  assert.throws(() => verifyMigratedBackup0053(orderPath, migrations), /numeric order violation/);
+
+  // 4b. Same numeric prefix historical order (0033_retire_store_promotions.sql before 0033_learning_feedback.sql) is accepted.
+  const histOrder = [...allMigrations];
+  const iRetire = histOrder.indexOf("0033_retire_store_promotions.sql");
+  const iFeedback = histOrder.indexOf("0033_learning_feedback.sql");
+  assert.ok(iRetire >= 0 && iFeedback >= 0);
+  [histOrder[iRetire], histOrder[iFeedback]] = [histOrder[iFeedback], histOrder[iRetire]];
+  const histPath = join(dir, "hist-0033-order.sql");
+  const histSql = buildFixture(allMigrations).replace(
+    `INSERT INTO d1_migrations (name) VALUES ('0033_learning_feedback.sql');\nINSERT INTO d1_migrations (name) VALUES ('0033_retire_store_promotions.sql');`,
+    `INSERT INTO d1_migrations (name) VALUES ('0033_retire_store_promotions.sql');\nINSERT INTO d1_migrations (name) VALUES ('0033_learning_feedback.sql');`,
+  );
+  writeFileSync(histPath, histSql, { mode: 0o600 });
+  const histReport = verifyMigratedBackup0053(histPath, migrations);
+  assert.equal(histReport.backup.latestMigration, "0053_learning_premium_storage_provider.sql");
+  assert.equal(histReport.backup.migrationCount, allMigrations.length);
+
+  // 4c. Duplicate migration record (simulated without UNIQUE constraint in ledger).
+  const dupPath = join(dir, "duplicate.sql");
+  const dupSql = buildFixture(allMigrations)
+    .replace("name TEXT UNIQUE NOT NULL", "name TEXT NOT NULL")
+    .replace("PRAGMA foreign_keys = ON;", "INSERT INTO d1_migrations (name) VALUES ('0053_learning_premium_storage_provider.sql');\nPRAGMA foreign_keys = ON;");
+  writeFileSync(dupPath, dupSql, { mode: 0o600 });
+  assert.throws(() => verifyMigratedBackup0053(dupPath, migrations), /duplicate migration/);
 
   // 5. Missing Premium table.
   const missingTablePath = join(dir, "missing-table.sql");
