@@ -52,13 +52,19 @@ export async function checkSupabaseBuckets({ url, serviceKey, fetcher = fetch })
   for (const expected of BUCKETS) {
     let response;
     try {
+      // Supabase's new sb_secret_* keys are opaque API keys, not JWTs.
+      // Send them via apikey only; Bearer causes JWT validation failures.
+      // Retain Bearer for legacy JWT-based service_role keys.
+      const headers = {
+        apikey: config.serviceKey,
+        "Cache-Control": "no-store",
+      };
+      if (!config.serviceKey.startsWith("sb_secret_")) {
+        headers.Authorization = `Bearer ${config.serviceKey}`;
+      }
       response = await fetcher(`${config.baseUrl}/storage/v1/bucket/${expected.name}`, {
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${config.serviceKey}`,
-          apikey: config.serviceKey,
-          "Cache-Control": "no-store",
-        },
+        headers,
         signal: AbortSignal.timeout(10000),
       });
     } catch {
