@@ -143,7 +143,7 @@ function readPremiumMigrations(migrationsDir) {
   const names = readdirSync(migrationsDir).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
   const actual = names.filter((name) => /^00(?:4[1-9]|5[0-4])_/.test(name));
   if (JSON.stringify(actual) !== JSON.stringify(PREMIUM_MIGRATIONS)) {
-    fail("repository Premium migration sequence is not exactly 0041–0053");
+    fail("repository Premium migration sequence is not exactly 0041–0054");
   }
   return PREMIUM_MIGRATIONS.map((name) => ({
     name,
