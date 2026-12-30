@@ -279,6 +279,18 @@ export function validateWorkbookContent(input: unknown, moduleIds: string[], exp
   }
   if (!isArr(w.glossary, 25) || !(w.glossary as Json[]).every((g) => isStr(g?.term) && isStr(g?.definition, 20))) bad("glossary needs 25+ entries with term and definition");
   if (!isArr(w.furtherReading, 8)) bad("furtherReading needs 8+ entries");
-  else for (const [i, r] of (w.furtherReading as Json[]).entries()) if (!isStr(r?.title) || !isStr(r?.provider) || !isStr(r?.note) || !/^https:\/\/[^\s]+$/.test(r?.url ?? "")) bad(`furtherReading ${i + 1}: title, provider, note and an https url are required`);
+  else {
+    const referenceIds = new Set<string>();
+    for (const [i, r] of (w.furtherReading as Json[]).entries()) {
+      const id = typeof r?.id === "string" ? r.id.trim() : "";
+      if (!id) bad(`furtherReading ${i + 1}: a non-empty id is required`);
+      else if (referenceIds.has(id)) bad(`furtherReading ${i + 1}: duplicate reference id "${id}"`);
+      else referenceIds.add(id);
+
+      if (!isStr(r?.title) || !isStr(r?.provider) || !isStr(r?.note) || !/^https:\/\/[^\s]+$/.test(r?.url ?? "")) {
+        bad(`furtherReading ${i + 1}: title, provider, note and an https url are required`);
+      }
+    }
+  }
   return errs;
 }

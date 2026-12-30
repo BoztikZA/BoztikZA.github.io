@@ -220,7 +220,7 @@ const malformedWorkbook = {
     blocks: Array(6).fill(null),
   })),
   glossary: Array.from({ length: 25 }, (_, i) => ({ term: `Term ${i}`, definition: "A sufficiently long glossary definition." })),
-  furtherReading: Array.from({ length: 8 }, (_, i) => ({ title: `Reference ${i}`, provider: "Provider", note: "A reference note.", url: "https://example.org/" })),
+  furtherReading: Array.from({ length: 8 }, (_, i) => ({ id: `R${i + 1}`, title: `Reference ${i}`, provider: "Provider", note: "A reference note.", url: "https://example.org/" })),
 };
 const malformedWorkbookErrors = validateWorkbookContent(malformedWorkbook, ["m01", "m02", "m03"]);
 assert.equal(
@@ -229,4 +229,32 @@ assert.equal(
   "null workbook blocks must produce validation errors without crashing chapter word-count extraction",
 );
 
-console.log("Premium course study-time, 60-question exam and malformed-content schema validation: 13 assertions passed");
+const missingReferenceIdWorkbook = {
+  ...malformedWorkbook,
+  furtherReading: malformedWorkbook.furtherReading.map((reference, index) =>
+    index === 0
+      ? { title: reference.title, provider: reference.provider, note: reference.note, url: reference.url }
+      : reference
+  ),
+};
+assert.equal(
+  validateWorkbookContent(missingReferenceIdWorkbook, ["m01", "m02", "m03"])
+    .some((error) => error.includes("furtherReading 1: a non-empty id is required")),
+  true,
+  "every further-reading reference must have a non-empty ID",
+);
+
+const duplicateReferenceIdWorkbook = {
+  ...malformedWorkbook,
+  furtherReading: malformedWorkbook.furtherReading.map((reference, index) =>
+    index === 1 ? { ...reference, id: "R1" } : reference
+  ),
+};
+assert.equal(
+  validateWorkbookContent(duplicateReferenceIdWorkbook, ["m01", "m02", "m03"])
+    .some((error) => error.includes("duplicate reference id")),
+  true,
+  "further-reading reference IDs must be unique",
+);
+
+console.log("Premium course study-time, 60-question exam and malformed-content schema validation: 15 assertions passed");

@@ -48,7 +48,7 @@ const fixture: WorkbookSource = {
     },
   ],
   glossary: [{ term: "Term", definition: "Definition." }],
-  furtherReading: [{ title: "Reference", provider: "Provider", url: "https://example.org/", note: "Note." }],
+  furtherReading: [{ id: "R1", title: "Reference", provider: "Provider", url: "https://example.org/", note: "Note." }],
 };
 const bytes = await renderWorkbookPdf(fixture);
 const header = new TextDecoder().decode(bytes.slice(0, 5));
