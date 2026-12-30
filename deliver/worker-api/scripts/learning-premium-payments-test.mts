@@ -674,13 +674,49 @@ await test("partial refund: recorded and flagged, access kept for a human decisi
   assert.match(learnerView.data.purchase.message, /partial refund/i);
 });
 
+await test("over-capture refund totals are quarantined instead of over-crediting the refund ledger", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  await verify(l.token, c.reference);
+  const order = pp.orders.get(c.orderId)!;
+  order.capture!.status = "PARTIALLY_REFUNDED";
+  order.refunds.push({ value: "3.00", status: "COMPLETED" });
+  order.refunds.push({ value: "3.00", status: "COMPLETED" });
+  const result = await verify(l.token, c.reference);
+  const p = purchase(c.reference);
+  assert.equal(result.data.purchase.status, "review");
+  assert.equal(result.data.purchase.refundAmountKnown, false);
+  assert.match(result.data.purchase.message, /refund details need a manual check/i);
+  assert.equal(p.status, "review");
+  assert.equal(p.note, "refund_amount_unknown");
+  assert.equal(p.refunded_cents, 0, "uncertain totals must not be booked as a confirmed refund");
+  assert.equal(p.activation_status, "active", "uncertain partial-refund data must not automatically revoke course access");
+  assert.equal(entitlements()[0].status, "active");
+});
+
+await test("REFUNDED capture with malformed refund details revokes access but keeps refund value uncredited", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  await verify(l.token, c.reference);
+  const order = pp.orders.get(c.orderId)!;
+  order.capture!.status = "REFUNDED";
+  order.refunds.push({ value: "bad", status: "COMPLETED" });
+  const result = await verify(l.token, c.reference);
+  const p = purchase(c.reference);
+  assert.equal(result.data.purchase.status, "review");
+  assert.equal(result.data.purchase.refundAmountKnown, false);
+  assert.equal(p.status, "review");
+  assert.equal(p.note, "payment_refunded_amount_unknown");
+  assert.equal(p.refunded_cents, 0);
+  assert.equal(p.activation_status, "revoked");
+  assert.equal(entitlements()[0].status, "revoked");
+});
+
 await test("partial refund amount confidence recovers when PayPal later supplies the exact amount", async () => {
   const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); await verify(l.token, c.reference);
   const order = pp.orders.get(c.orderId)!;
   order.capture!.status = "PARTIALLY_REFUNDED";
   const uncertain = await verify(l.token, c.reference);
   assert.equal(uncertain.data.purchase.refundAmountKnown, false);
-  assert.equal(purchase(c.reference).note, "partial_refund_amount_unknown");
+  assert.equal(purchase(c.reference).note, "refund_amount_unknown");
   order.refunds.push({ value: "0.01", status: "COMPLETED" });
   const confirmed = await verify(l.token, c.reference);
   assert.equal(confirmed.data.purchase.refundAmountKnown, true);

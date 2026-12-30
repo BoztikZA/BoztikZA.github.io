@@ -191,9 +191,10 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
     // Keep the purchase in review and only credit the refund ledger when the capture amount
     // and currency still match the stored purchase.
     const exactRefundedCapture = state.currency === p.currency && state.captureCents === p.amount_cents;
-    const confirmedFullRefund = state.captureStatus === "REFUNDED" || state.refundedCents >= p.amount_cents;
+    const confirmedFullRefund = state.captureStatus === "REFUNDED" ||
+      (!state.refundAmountUnknown && state.refundedCents >= p.amount_cents);
     if (confirmedFullRefund && p.status !== "refunded") {
-      const creditedRefundCents = exactRefundedCapture
+      const creditedRefundCents = exactRefundedCapture && !state.refundAmountUnknown
         ? (state.refundedCents > 0 ? state.refundedCents : p.amount_cents)
         : 0;
       await revokeForPurchase(env, p, actor, "PayPal full refund with reference mismatch", "refund", {
@@ -283,6 +284,28 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
       auditAction: exactReversal ? "purchase_reversed" : "purchase_reversed_amount_mismatch",
       auditDetail: { reversedCents, captureCents: state.captureCents, currency: state.currency },
     });
+    return (await getPurchase(env, p.id))!;
+  }
+
+  if (state.refundAmountUnknown) {
+    // Do not infer a refund total from malformed, mixed-currency or over-capture refund data.
+    // A REFUNDED capture status is independently conclusive for access revocation, but the
+    // amount remains uncredited until it can be reconciled exactly.
+    if (state.captureStatus === "REFUNDED" && p.status !== "refunded") {
+      await revokeForPurchase(env, p, actor, "full refund amount requires review", "refund", {
+        sql: `UPDATE learning_purchases
+                 SET status = 'review', note = 'payment_refunded_amount_unknown', refunded_cents = 0,
+                     refunded_at = COALESCE(refunded_at, ?1), activation_status = 'revoked',
+                     last_checked_at = ?1, updated_at = ?1
+               WHERE id = ?2 AND status <> 'refunded'`,
+        binds: [now, p.id],
+        auditAction: "purchase_refunded_amount_unknown",
+        auditDetail: { captureCents: state.captureCents, currency: state.currency },
+      });
+    } else {
+      await set("UPDATE learning_purchases SET status = 'review', note = 'refund_amount_unknown', refunded_cents = 0, last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status <> 'refunded'", now, p.id);
+      await audit(env, actor, "purchase_refund_amount_unknown", p.reference, { captureCents: state.captureCents, currency: state.currency });
+    }
     return (await getPurchase(env, p.id))!;
   }
 
@@ -406,7 +429,12 @@ export interface PublicPurchase {
 export function publicPurchase(p: PurchaseRow, hasAccess: boolean, learner: Pick<Learner, "name" | "public_ref">): PublicPurchase {
   let message = "We are waiting for PayPal to confirm this payment.";
   let access: PublicPurchase["access"] = "pending";
-  if (p.status === "partially_refunded") {
+  if (p.note === "refund_amount_unknown" || p.note === "payment_refunded_amount_unknown") {
+    access = hasAccess ? "active" : "none";
+    message = hasAccess
+      ? "PayPal's refund details need a manual check. Your course access remains active while the payment is reviewed."
+      : "PayPal confirmed a refund, but its amount could not be reconciled. Course access has been removed while Boztik reviews the payment.";
+  } else if (p.status === "partially_refunded") {
     access = hasAccess ? "active" : "none";
     message = hasAccess
       ? "PayPal recorded a partial refund. Your course access remains active while the payment is reviewed. The receipt shows the refund information available to Boztik."
@@ -420,7 +448,7 @@ export function publicPurchase(p: PurchaseRow, hasAccess: boolean, learner: Pick
   return {
     reference: p.reference, courseSlug: p.course_slug, courseTitle: getPremiumCourse(p.course_slug).title,
     status: p.status, access, amountCents: p.amount_cents, refundedCents: p.refunded_cents,
-    refundAmountKnown: p.note !== "partial_refund_amount_unknown", currency: p.currency, createdAt: p.created_at, message,
+    refundAmountKnown: !["partial_refund_amount_unknown", "refund_amount_unknown", "payment_refunded_amount_unknown"].includes(p.note ?? ""), currency: p.currency, createdAt: p.created_at, message,
     learnerName: learner.name, learnerRef: learner.public_ref,
     paypalOrderId: p.paypal_order_id, paypalCaptureId: p.paypal_capture_id, paidAt: p.completed_at,
   };
