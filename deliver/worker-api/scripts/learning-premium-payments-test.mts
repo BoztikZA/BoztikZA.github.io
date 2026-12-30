@@ -455,6 +455,22 @@ await test("Premium webhook claims reject concurrent duplicates and recover expi
   assert.equal(completed.processing_until, null);
 });
 
+await test("expired Premium purchase reconciliation leases are reclaimed", async () => {
+  const learner = await signup();
+  const c = await checkout(learner.token);
+  pp.approve(c.orderId);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare(
+    "UPDATE learning_purchases SET reconciliation_token = ?, reconciliation_until = ? WHERE id = ?",
+  ).run("crashed-worker", now - 1, c.id);
+
+  const result = await verify(learner.token, c.reference);
+  assert.equal(result.status, 200);
+  assert.equal(purchase(c.reference).activation_status, "active");
+  assert.equal(purchase(c.reference).reconciliation_token, null);
+  assert.equal(purchase(c.reference).reconciliation_until, null);
+});
+
 await test("different PayPal event IDs for one order serialize on the purchase and retry safely", async () => {
   const learner = await signup();
   const c = await checkout(learner.token);
@@ -690,6 +706,8 @@ await test("PayPal unreachable during a webhook: 502 so PayPal redelivers, and t
   const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); pp.failOrderLookup = true;
   assert.equal((await hook("EV-L", "CHECKOUT.ORDER.APPROVED", c.orderId)).status, 502);
   assert.equal((env.DB.raw.prepare("SELECT processed_at FROM learning_premium_events WHERE event_id = 'EV-L'").get() as any).processed_at, null);
+  assert.equal(purchase(c.reference).reconciliation_token, null, "a failed PayPal lookup releases the purchase lease immediately");
+  assert.equal(purchase(c.reference).reconciliation_until, null);
   pp.failOrderLookup = false;
   assert.equal((await hook("EV-L", "CHECKOUT.ORDER.APPROVED", c.orderId)).status, 200);
   assert.equal(entitlements().length, 1);
