@@ -114,7 +114,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   if (!res.ok) {
     console.error("paypal premium create order failed", res.status);
     if (res.status === 408 || res.status >= 500) {
-      await holdForReview("create_outcome_unknown");
+      await holdForReview("create_outcome_unknown", true);
       throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal did not confirm whether this checkout was created. Your purchase is held for review; do not retry payment yet.");
     }
     await fail("create_failed");
@@ -129,7 +129,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   }
 
   if (!order.id) {
-    await holdForReview("create_response_unknown");
+    await holdForReview("create_response_unknown", true);
     throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal's checkout response did not include an order ID. Your purchase is held for review.");
   }
 
@@ -607,6 +607,7 @@ export function publicPurchase(p: PurchaseRow, hasAccess: boolean, learner: Pick
   } else if (hasAccess) { access = "active"; message = "Payment confirmed. Your access is active."; }
   else if (p.status === "failed") { access = "failed"; message = "This payment did not go through. Nothing was charged. You can try again."; }
   else if (p.note === "payment_reversed") { access = "none"; message = "PayPal reversed this payment and course access was removed. Your earned certificate remains available; contact support if you believe this is incorrect."; }
+  else if (p.note === "create_outcome_unknown") { access = "none"; message = "We could not confirm whether PayPal created this checkout. Do not try to pay again; contact support with your payment reference while we check it."; }
   else if (p.note === "payment_reversed_amount_mismatch" || p.status === "review") { access = "none"; message = "This payment needs a manual check. Keep your payment reference and contact us."; }
   else if (p.status === "refunded") { access = "none"; message = "This payment was refunded and access was removed."; }
   else if (p.status === "completed" && p.activation_status === "failed") { access = "pending"; message = "Payment confirmed. Access is being set up and will appear shortly. Keep your payment reference."; }
