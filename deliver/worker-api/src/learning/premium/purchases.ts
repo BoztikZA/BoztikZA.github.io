@@ -387,13 +387,29 @@ export const premiumWebhookHook: PremiumWebhookHook = {
   },
   async handle(env, cfg, event) {
     const now = nowSec();
-    const ins = await env.DB.prepare("INSERT OR IGNORE INTO learning_premium_events (event_id, event_type, order_id, received_at) VALUES (?, ?, ?, ?)")
-      .bind(event.id, event.event_type, eventOrderId(event) ?? null, now).run();
+    const claimToken = newRowId();
+    const claimUntil = now + 120;
+    const ins = await env.DB.prepare(
+      "INSERT OR IGNORE INTO learning_premium_events (event_id, event_type, order_id, received_at, processing_token, processing_until) VALUES (?, ?, ?, ?, ?, ?)",
+    ).bind(event.id, event.event_type, eventOrderId(event) ?? null, now, claimToken, claimUntil).run();
+
     if (ins.meta?.changes === 0) {
-      const prior = await env.DB.prepare("SELECT processed_at FROM learning_premium_events WHERE event_id = ?").bind(event.id).first<{ processed_at: number | null }>();
-      if (prior?.processed_at) return { handled: false, reason: "duplicate" };
-      await env.DB.prepare("UPDATE learning_premium_events SET attempts = attempts + 1 WHERE event_id = ?").bind(event.id).run();
+      // One conditional UPDATE elects a single worker. An unexpired claim is never
+      // stolen; a crashed worker's claim becomes retryable after its short lease expires.
+      const claimed = await env.DB.prepare(
+        `UPDATE learning_premium_events
+            SET processing_token = ?1, processing_until = ?2, attempts = attempts + 1
+          WHERE event_id = ?3 AND processed_at IS NULL
+            AND (processing_until IS NULL OR processing_until <= ?4)`,
+      ).bind(claimToken, claimUntil, event.id, now).run();
+      if (claimed.meta?.changes !== 1) {
+        const prior = await env.DB.prepare(
+          "SELECT processed_at FROM learning_premium_events WHERE event_id = ?",
+        ).bind(event.id).first<{ processed_at: number | null }>();
+        return { handled: false, reason: prior?.processed_at ? "duplicate" : "processing" };
+      }
     }
+
     try {
       let outcome: { handled: boolean; reason?: string };
       if (!HANDLED_TYPES.has(String(event.event_type))) outcome = { handled: false, reason: "ignored_event_type" };
@@ -402,18 +418,29 @@ export const premiumWebhookHook: PremiumWebhookHook = {
         if (!p) outcome = { handled: false, reason: "unknown_order" };
         else {
           const after = await reconcilePurchase(env, cfg, p.id, "system:paypal");
-          // Paid but not activated: do not mark the event processed, so PayPal redelivers and the cron also retries.
+          // Paid but not activated: release the claim and let PayPal redeliver; cron also retries.
           if (after.activation_status === "failed") throw new HttpError(500, "activation_failed", "Payment verified but activation failed; will retry.");
           outcome = { handled: true };
         }
       }
-      await env.DB.prepare("UPDATE learning_premium_events SET processed_at = ?, last_error = NULL WHERE event_id = ?").bind(nowSec(), event.id).run();
+      const completed = await env.DB.prepare(
+        `UPDATE learning_premium_events
+            SET processed_at = ?1, last_error = NULL, processing_token = NULL, processing_until = NULL
+          WHERE event_id = ?2 AND processing_token = ?3 AND processed_at IS NULL`,
+      ).bind(nowSec(), event.id, claimToken).run();
+      if (completed.meta?.changes !== 1) {
+        throw new HttpError(503, "webhook_claim_lost", "Webhook processing ownership changed; PayPal should retry.");
+      }
       return outcome;
     } catch (e) {
-      await env.DB.prepare("UPDATE learning_premium_events SET last_error = ? WHERE event_id = ?").bind(String((e as Error)?.message ?? e).slice(0, 200), event.id).run();
+      await env.DB.prepare(
+        `UPDATE learning_premium_events
+            SET last_error = ?1, processing_token = NULL, processing_until = NULL
+          WHERE event_id = ?2 AND processing_token = ?3 AND processed_at IS NULL`,
+      ).bind(String((e as Error)?.message ?? e).slice(0, 200), event.id, claimToken).run();
       throw e;
     }
-  },
+  }
 };
 
 // ---------------------------------------------------------------------------
