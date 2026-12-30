@@ -1,7 +1,7 @@
 // Offline tests for the Premium workbook PDF renderer. No network, no R2, no D1.
 //   npx tsx scripts/premium-workbook-test.mts
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { FURTHER_READING_INTRO, MAX_PERSONALIZED_WORKBOOK_BYTES, personaliseWorkbookPdf, renderWorkbookPdf, sanitiseForPdf, shouldMoveExerciseToNewPage, shouldStartSectionOnNewPage, wrapText, type WorkbookSource } from "../src/learning/premium/workbook-pdf.ts";
+import { FURTHER_READING_INTRO, MAX_PERSONALIZED_WORKBOOK_BYTES, estimateExerciseReflectionHeight, personaliseWorkbookPdf, renderWorkbookPdf, sanitiseForPdf, shouldMoveExerciseToNewPage, shouldStartSectionOnNewPage, wrapText, type WorkbookSource } from "../src/learning/premium/workbook-pdf.ts";
 
 let failed = 0;
 const check = (name: string, ok: boolean, detail = "") => {
@@ -17,6 +17,10 @@ check("section start reuses an already fresh page", !shouldStartSectionOnNewPage
 check("section start creates a page after content", shouldStartSectionOnNewPage(776, 777));
 check("exercise block moves when the remaining page space is insufficient", shouldMoveExerciseToNewPage(180, 150, 60));
 check("exercise block stays when all prompts and reflection fit", !shouldMoveExerciseToNewPage(260, 150, 60));
+check("one-line reflection reserves all three writing lines", estimateExerciseReflectionHeight(1) === 74.2);
+check("multi-line reflection reserves each text line and all writing lines", estimateExerciseReflectionHeight(3) === 102.6);
+check("missing reflection reserves no reflection space", estimateExerciseReflectionHeight(0) === 0);
+check("reflection height rejects invalid line counts", (() => { try { estimateExerciseReflectionHeight(-1); return false; } catch { return true; } })());
 check("further-reading wording does not claim publication", FURTHER_READING_INTRO.includes("during workbook preparation") && !FURTHER_READING_INTRO.includes("when the course was published"));
 
 // 2. Wrapping: long words are split rather than overflowing.
