@@ -6,7 +6,7 @@ Target: Cloudflare D1 database `boztik-deliver` (`280c1ef6-fdd7-4dda-90d9-55686e
 
 Expected production baseline: `0040_spotlight_cleanup_retries.sql`.
 
-Premium migration set: `0041` through `0054` (14 files). The read-only Premium readiness endpoint must remain blocked until every required migration and schema element is present. Checkout and Premium admin writes are deliberately fail-closed before then.
+Premium migration set: `0041` through `0055` (15 files). The read-only Premium readiness endpoint must remain blocked until every required migration and schema element is present. Checkout and Premium admin writes are deliberately fail-closed before then.
 
 ## Non-negotiable safety rules
 
@@ -26,7 +26,7 @@ npm run db:premium:preflight
 ```
 
 The preflight is offline-only. It:
-- checks the exact Premium migration filenames and sequence 0041–0054;
+- checks the exact Premium migration filenames and sequence 0041–0055;
 - checks for duplicate migration numbers and the expected 0040 baseline file;
 - replays every repository migration in an isolated in-memory SQLite database;
 - runs SQLite integrity and foreign-key checks;
@@ -37,13 +37,13 @@ Review and retain the JSON output with the change/release record. A checksum cha
 
 ### Migration dependency and rerun notes
 
-Production must be at the verified `0040_spotlight_cleanup_retries.sql` baseline before this batch. The Premium sequence depends on Free Learning schema from `0023_learning_hub.sql`: `0041` adds a learner-linked lesson visit table, and `0050` extends the existing certificate table. `0042`–`0049` add purchase, entitlement, private-content, exam, and progress schema in order; `0051` extends reversal state and rebuilds entitlements; `0052` adds exam draft revisions; `0053` adds an explicit content storage provider defaulting to `r2`; `0054` adds recoverable processing claims to Premium webhook events.
+Production must be at the verified `0040_spotlight_cleanup_retries.sql` baseline before this batch. The Premium sequence depends on Free Learning schema from `0023_learning_hub.sql`: `0041` adds a learner-linked lesson visit table, and `0050` extends the existing certificate table. `0042`–`0049` add purchase, entitlement, private-content, exam, and progress schema in order; `0051` extends reversal state and rebuilds entitlements; `0052` adds exam draft revisions; `0053` adds an explicit content storage provider defaulting to `r2`; `0054` adds recoverable processing claims to Premium webhook events. `0055` adds a per-purchase reconciliation lease and a partial unique index that prevents overlapping pending/approved checkouts for one learner/course.
 
-`0041`–`0046` and `0049` use `IF NOT EXISTS` for their created objects and are tested for harmless re-execution. Do not manually replay any migration. `0047` rebuilds progress tables, while `0048`, `0050`–`0054` alter existing tables; these are one-time operations tracked by `d1_migrations`. Let Wrangler's migration ledger decide what remains pending and stop if the ledger does not match the approved baseline.
+`0041`–`0046` and `0049` use `IF NOT EXISTS` for their created objects and are tested for harmless re-execution. Do not manually replay any migration. `0047` rebuilds progress tables, while `0048`, `0050`–`0055` alter existing tables; these are one-time operations tracked by `d1_migrations`. Let Wrangler's migration ledger decide what remains pending and stop if the ledger does not match the approved baseline.
 
 `0046` only creates the one-open-attempt unique index. It intentionally does not expire or submit learner attempts. Duplicate open attempts make index creation fail; stop and reconcile those attempts explicitly without discarding their saved question order or answers. The Premium purchase, entitlement, event, exam, and progress records intentionally do not all use learner foreign keys: payment/history records must survive learner deletion, which is handled by the existing application deletion policy. `0041`'s engagement row does have an `ON DELETE CASCADE` learner foreign key.
 
-### Expected schema after 0041–0054
+### Expected schema after 0041–0055
 
 The Premium schema must include these new tables:
 
@@ -120,6 +120,17 @@ Before any production approval, review the SQL and record pre-migration aggregat
 | 0052 | Adds exam draft versioning. |
 | 0053 | Adds the storage provider column defaulting existing publication rows to `r2`; it does not upload or move workbook files to Supabase. |
 | 0054 | Adds a short-lived claim token and expiry to Premium webhook events, allowing one active processor and recovery after a crashed worker lease expires. |
+| 0055 | Adds a recoverable per-purchase reconciliation lease and prevents more than one pending/approved checkout per learner/course. |
+
+Before applying migration 0055, run this read-only duplicate check against production:
+```sql
+SELECT learner_id, course_slug, COUNT(*) AS open_purchases
+FROM learning_purchases
+WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')
+GROUP BY learner_id, course_slug
+HAVING COUNT(*) > 1;
+```
+It must return no rows. If it returns duplicates, stop and review each payment against PayPal before applying 0055; do not delete or auto-fail financial records to force the index through.
 
 Stop if the affected data counts are unexpected. Migration 0046 must not close or otherwise mutate an in-progress attempt; duplicate open attempts must block the migration for manual, learner-safe reconciliation. Migrations 0047 and 0051 rebuild tables and deserve explicit review.
 
@@ -138,7 +149,7 @@ No production command is included in the automated preflight and no command shou
 ## Phase 6 — post-migration verification
 
 Immediately after an approved migration:
-- re-run `npx wrangler d1 migrations list boztik-deliver --remote` and confirm 0041–0054 are recorded in order;
+- re-run `npx wrangler d1 migrations list boztik-deliver --remote` and confirm 0041–0055 are recorded in order;
 - call the authenticated Command Centre Premium database-readiness view and confirm all migrations, tables, and required columns are present;
 - compare pre/post row counts for `learning_premium_lesson_visits`, `learning_premium_lesson_checks`, `learning_premium_lesson_completions`, `learning_entitlements`, and `learning_certificates`;
 - confirm existing certificate rows remain `certificate_source='free'`;
@@ -168,7 +179,7 @@ WHERE name IN (
   '0051_learning_premium_payment_reversals.sql',
   '0052_learning_premium_exam_draft_versions.sql',
   '0053_learning_premium_storage_provider.sql',
-  '0054_learning_premium_webhook_claims.sql'
+  '0055_learning_premium_purchase_claims.sql'
 )
 ORDER BY id;
 
@@ -193,7 +204,7 @@ SELECT storage_provider, COUNT(*) AS publications
 FROM learning_premium_content GROUP BY storage_provider;
 ```
 
-Run the migration-ledger query and `SELECT` checks through Wrangler/D1. Wrangler's D1 execution rejected `PRAGMA integrity_check` and `PRAGMA foreign_key_check` with `SQLITE_AUTH` in the disposable local test, so this runbook does not prescribe those statements against remote D1. Integrity and foreign-key checks are instead run against the isolated SQLite databases by the offline migration preflight and backup verifier/rehearsal. The migration query must return exactly the 14 names above in order; duplicate queries must return no rows; existing certificates must remain `free` with null Premium digests; and existing content rows must remain on `r2`. Compare pre/post aggregate row counts recorded during preflight. Use the authenticated readiness endpoint to verify the full required-column contract. These checks do not prove a content import or checkout readiness.
+Run the migration-ledger query and `SELECT` checks through Wrangler/D1. Wrangler's D1 execution rejected `PRAGMA integrity_check` and `PRAGMA foreign_key_check` with `SQLITE_AUTH` in the disposable local test, so this runbook does not prescribe those statements against remote D1. Integrity and foreign-key checks are instead run against the isolated SQLite databases by the offline migration preflight and backup verifier/rehearsal. The migration query must return exactly the 15 names above in order; duplicate queries must return no rows; existing certificates must remain `free` with null Premium digests; and existing content rows must remain on `r2`. Compare pre/post aggregate row counts recorded during preflight. Use the authenticated readiness endpoint to verify the full required-column contract. These checks do not prove a content import or checkout readiness.
 
 A green readiness endpoint proves schema presence, not complete course publication or end-to-end sale readiness.
 
