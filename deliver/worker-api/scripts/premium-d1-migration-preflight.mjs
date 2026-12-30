@@ -136,7 +136,7 @@ function verifySqlBackup(filePath) {
     if (!ledgerExists) fail("backup does not contain the d1_migrations ledger");
     const latest = db.prepare("SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1").get();
     if (latest?.name !== EXPECTED_BASELINE) fail(`backup is not at the expected pre-Premium baseline; latest migration is ${latest?.name ?? "unknown"}`);
-    const premiumRows = db.prepare("SELECT name FROM d1_migrations WHERE name >= '0041_learning_lesson_engagement.sql' AND name <= '0053_learning_premium_storage_provider.sql'").all();
+    const premiumRows = db.prepare("SELECT name FROM d1_migrations WHERE name >= '0041_learning_lesson_engagement.sql' AND name <= '0054_learning_premium_webhook_claims.sql'").all();
     if (premiumRows.length) fail("backup already contains one or more Premium migrations; expected the pre-migration baseline");
     return { path: absolute, bytes: stat.size, sha256: sha256(bytes), integrity: check.integrity, foreignKeyViolations: check.foreignKeyViolations, latestMigration: latest.name, premiumMigrationsApplied: 0 };
   } finally {
