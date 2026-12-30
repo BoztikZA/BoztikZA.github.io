@@ -194,15 +194,21 @@ async function seedAdminSession() {
     .run(tokenHash, "admin@example.test", createdAt, createdAt + 36000);
 }
 
-await test("checkout blocks overlapping sessions and concurrent verification remains idempotent", async () => {
+await test("concurrent checkout requests create only one PayPal order and verification remains idempotent", async () => {
   const learner = await signup();
-  const first = await checkout(learner.token);
   const beforeOrders = pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith("/v2/checkout/orders")).length;
-  const secondCheckout = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
-  assert.equal(secondCheckout.status, 409);
-  assert.equal(secondCheckout.data.code, "checkout_in_progress");
-  assert.equal(pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith("/v2/checkout/orders")).length, beforeOrders,
-    "a duplicate request must not create another PayPal order");
+  const attempts = await Promise.all([
+    call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } }),
+    call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } }),
+  ]);
+  assert.deepEqual(attempts.map((result) => result.status).sort(), [201, 409]);
+  const created = attempts.find((result) => result.status === 201)!;
+  const firstRow = env.DB.raw.prepare("SELECT * FROM learning_purchases WHERE reference = ?").get(created.data.reference) as any;
+  const first = { reference: created.data.reference as string, orderId: firstRow.paypal_order_id as string, id: firstRow.id as string };
+  const rejected = attempts.find((result) => result.status === 409)!;
+  assert.equal(rejected.data.code, "checkout_in_progress");
+  assert.equal(pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith("/v2/checkout/orders")).length, beforeOrders + 1,
+    "concurrent requests must not create two PayPal orders");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_purchases").get().n, 1);
 
   pp.approve(first.orderId);
