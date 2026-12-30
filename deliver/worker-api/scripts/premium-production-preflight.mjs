@@ -201,7 +201,7 @@ export function main({ env = process.env, cwd = process.cwd(), spawn = spawnSync
     }
     const indexResult = parseJson(runWrangler([
       "d1", "execute", EXPECTED_DATABASE.name, "--remote", "--json", "--command",
-      "SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND name = 'uq_learning_premium_one_open_attempt'",
+      "SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND name IN ('uq_learning_premium_one_open_attempt', 'uq_learning_purchases_one_open_per_learner_course')",
       "--config", "wrangler.toml",
     ], cwd, spawn), "D1 critical index query");
     const indexRows = rowsFromD1(indexResult);
@@ -212,7 +212,7 @@ export function main({ env = process.env, cwd = process.cwd(), spawn = spawnSync
       for (const failure of result.failures) err(` - ${failure}`);
       return 1;
     }
-    out("Production Worker preflight passed: authenticated account, D1 identity, all Premium migrations, required tables/columns, the concurrent-attempt integrity index, and required Worker secret names are present. Secret values were not read.");
+    out("Production Worker preflight passed: authenticated account, D1 identity, all Premium migrations, required tables/columns, the concurrent-attempt and one-open-checkout integrity indexes, and required Worker secret names are present. Secret values were not read.");
     return 0;
   } catch (error) {
     err(`REFUSED: production Worker preflight could not verify live state: ${error instanceof Error ? error.message : "unknown error"}`);
