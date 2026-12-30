@@ -160,7 +160,7 @@ function seedLegacyCompletedPurchase(learnerId: string, slug: string, suffix: st
   const orderId = `PP-LEGACY-${suffix.toUpperCase()}`;
   const now = Math.floor(Date.now() / 1000);
   pp.orders.set(orderId, {
-    id, status: "COMPLETED", customId: reference, value: "5.00", currency: "USD",
+    id: orderId, status: "COMPLETED", customId: reference, value: "5.00", currency: "USD",
     capture: { id: `CAP-${orderId}`, status: "COMPLETED", value: "5.00", currency: "USD", fee: "0.50" },
     refunds: [],
   });
