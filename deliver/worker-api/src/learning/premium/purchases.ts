@@ -186,10 +186,27 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
 
   let state = await fetchOrder(env, cfg, p.paypal_order_id);
   if (state.customId !== p.reference) {
-    // The server-stored PayPal order ID still identifies this purchase. A verified reversal
-    // removes access even if PayPal's custom_id is inconsistent; the amount is not credited
-    // to the reversal ledger because the reference mismatch requires manual review.
-    if (isReversedState(state) && p.status !== "refunded") {
+    // The server-stored PayPal order ID still identifies this purchase. A verified full
+    // refund must remove the access created by that order even when custom_id is inconsistent.
+    // Keep the purchase in review and only credit the refund ledger when the capture amount
+    // and currency still match the stored purchase.
+    const exactRefundedCapture = state.currency === p.currency && state.captureCents === p.amount_cents;
+    const confirmedFullRefund = state.captureStatus === "REFUNDED" || state.refundedCents >= p.amount_cents;
+    if (confirmedFullRefund && p.status !== "refunded") {
+      const creditedRefundCents = exactRefundedCapture
+        ? (state.refundedCents > 0 ? state.refundedCents : p.amount_cents)
+        : 0;
+      await revokeForPurchase(env, p, actor, "PayPal full refund with reference mismatch", "refund", {
+        sql: `UPDATE learning_purchases
+                 SET status = 'review', note = 'payment_refunded_reference_mismatch', refunded_cents = ?1,
+                     refunded_at = COALESCE(refunded_at, ?2), activation_status = 'revoked',
+                     last_checked_at = ?2, updated_at = ?2
+               WHERE id = ?3 AND status <> 'refunded'`,
+        binds: [creditedRefundCents, now, p.id],
+        auditAction: "purchase_refunded_reference_mismatch",
+        auditDetail: { refundedCents: creditedRefundCents, captureCents: state.captureCents, currency: state.currency },
+      });
+    } else if (isReversedState(state) && p.status !== "refunded") {
       await revokeForPurchase(env, p, actor, "PayPal payment reversal with reference mismatch", "reversal", {
         sql: `UPDATE learning_purchases
                  SET status = 'review', note = 'payment_reversed_amount_mismatch', reversed_cents = 0,
