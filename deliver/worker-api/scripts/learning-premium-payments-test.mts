@@ -59,6 +59,7 @@ class FakePayPal {
   captureOverride: { value?: string; currency?: string; status?: string } | null = null;
   captureDeclines = false;
   failOrderLookup = false;
+  failCreateAfterStore = false;
   orderLookupGate: { started: () => void; wait: Promise<void> } | null = null;
   customIdOverride: string | null = null;
   calls: { method: string; url: string; body?: string }[] = [];
@@ -71,6 +72,10 @@ class FakePayPal {
       const b = JSON.parse(String(init?.body)); const u = b.purchase_units[0];
       const id = `PP-ORDER-${++this.seq}`;
       this.orders.set(id, { id, status: "CREATED", customId: this.customIdOverride ?? u.custom_id, value: u.amount.value, currency: u.amount.currency_code, refunds: [] });
+      if (this.failCreateAfterStore) {
+        this.failCreateAfterStore = false;
+        throw new Error("simulated connection loss after PayPal created the order");
+      }
       return Response.json({ id, status: "CREATED", links: [{ rel: "payer-action", href: `https://www.sandbox.paypal.com/checkoutnow?token=${id}` }] });
     }
     const m = url.match(/\/v2\/checkout\/orders\/([^/]+)(\/capture)?$/);
@@ -120,8 +125,13 @@ class FakePayPal {
 }
 
 const HDR = { "paypal-auth-algo": "a", "paypal-cert-url": "https://api.paypal.com/cert", "paypal-transmission-id": "t", "paypal-transmission-sig": "s", "paypal-transmission-time": "2026-12-25T10:00:00Z" };
-const hook = (id: string, type: string, orderId: string, extra: Record<string, unknown> = {}) =>
-  call("POST", "/api/learning/paypal/webhook", { origin: null, headers: HDR, body: { id, event_type: type, resource: { id: orderId, supplementary_data: { related_ids: { order_id: orderId } }, ...extra } } });
+const hook = (id: string, type: string, orderId: string, extra: Record<string, unknown> = {}) => {
+  const order = pp.orders.get(orderId);
+  const resource = type.startsWith("CHECKOUT.ORDER.")
+    ? { id: orderId, purchase_units: order ? [{ custom_id: order.customId }] : undefined, ...extra }
+    : { id: order?.capture?.id ?? orderId, supplementary_data: { related_ids: { order_id: orderId } }, custom_id: order?.customId, ...extra };
+  return call("POST", "/api/learning/paypal/webhook", { origin: null, headers: HDR, body: { id, event_type: type, resource } });
+};
 
 let passed = 0, failed = 0;
 let pp = new FakePayPal();
