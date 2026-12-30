@@ -119,6 +119,10 @@ Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY
 
 It verifies that `premium-course-content` is private, JSON-only, and exactly 3 MiB, and that `premium-workbooks` is private, PDF-only, and allows at least 10 MiB. It prints only bounded status/failure codes, never the URL, key, or upstream response body. A successful check proves bucket policy only; it does not prove that approved course objects have been uploaded. Never paste credentials into chat, shell history, source files, or logs.
 
+### Premium checkout recovery support rule
+
+An ambiguous PayPal Orders v2 create response retains the original purchase row and idempotency key. The learner may retry that same checkout only inside a conservative 5.5-hour window; the retry reuses the same PayPal request ID and deterministic payload. PayPal documents a six-hour default retention period for Orders v2 create idempotency keys. After the safety window, Boztik must not send another create-order request for that purchase: leave it in manual review until a verified signed webhook links the order or an authorised operator resolves it. Never tell the learner to start a fresh checkout while the original purchase is unresolved.
+
 ## 3. Required offline checks
 
 From `deliver/worker-api`, on the reviewed `main` commit:
