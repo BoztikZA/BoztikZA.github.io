@@ -59,6 +59,8 @@ class FakePayPal {
   captureOverride: { value?: string; currency?: string; status?: string } | null = null;
   captureDeclines = false;
   failOrderLookup = false;
+  failCreateAfterPersist = false;
+  createRequestIds = new Map<string, string>();
   orderLookupGate: { started: () => void; wait: Promise<void> } | null = null;
   customIdOverride: string | null = null;
   calls: { method: string; url: string; body?: string }[] = [];
@@ -68,9 +70,20 @@ class FakePayPal {
     if (url.endsWith("/v1/oauth2/token")) return Response.json({ access_token: "tok", expires_in: 3600 });
     if (url.endsWith("/v1/notifications/verify-webhook-signature")) return Response.json({ verification_status: this.sigValid ? "SUCCESS" : "FAILURE" });
     if (url.endsWith("/v2/checkout/orders") && method === "POST") {
+      const requestId = new Headers(init?.headers).get("PayPal-Request-Id") ?? "";
+      const existingId = requestId ? this.createRequestIds.get(requestId) : undefined;
+      if (existingId) {
+        const existing = this.orders.get(existingId)!;
+        return Response.json({ id: existingId, status: existing.status, links: [{ rel: "payer-action", href: `https://www.sandbox.paypal.com/checkoutnow?token=${existingId}` }] });
+      }
       const b = JSON.parse(String(init?.body)); const u = b.purchase_units[0];
       const id = `PP-ORDER-${++this.seq}`;
       this.orders.set(id, { id, status: "CREATED", customId: this.customIdOverride ?? u.custom_id, value: u.amount.value, currency: u.amount.currency_code, refunds: [] });
+      if (requestId) this.createRequestIds.set(requestId, id);
+      if (this.failCreateAfterPersist) {
+        this.failCreateAfterPersist = false;
+        throw new Error("simulated connection loss after PayPal persisted the order");
+      }
       return Response.json({ id, status: "CREATED", links: [{ rel: "payer-action", href: `https://www.sandbox.paypal.com/checkoutnow?token=${id}` }] });
     }
     const m = url.match(/\/v2\/checkout\/orders\/([^/]+)(\/capture)?$/);
@@ -193,6 +206,43 @@ async function seedAdminSession() {
   env.DB.raw.prepare("INSERT INTO sessions(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)")
     .run(tokenHash, "admin@example.test", createdAt, createdAt + 36000);
 }
+
+await test("ambiguous PayPal create response retries the same purchase and idempotency key", async () => {
+  const learner = await signup();
+  pp.failCreateAfterPersist = true;
+  const first = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
+  assert.equal(first.status, 503);
+  const pending = env.DB.raw.prepare(
+    "SELECT * FROM learning_purchases WHERE learner_id = ? AND course_slug = ?",
+  ).get((env.DB.raw.prepare("SELECT id FROM learning_learners ORDER BY created_at DESC LIMIT 1").get() as any).id, COURSE) as any;
+  assert.equal(pending.status, "pending", "an ambiguous network failure must not free the checkout slot");
+  assert.equal(pending.paypal_order_id, null);
+  assert.equal(pending.note, "create_outcome_unknown");
+  assert.equal(pp.orders.size, 1, "PayPal persisted one order before the simulated response loss");
+
+  const retry = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
+  assert.equal(retry.status, 201);
+  assert.equal(retry.data.reference, pending.reference, "retry must reuse the original purchase reference");
+  assert.equal(pp.orders.size, 1, "PayPal idempotency must return the original order, not create a second one");
+  assert.equal(purchase(pending.reference).paypal_order_id, [...pp.orders.keys()][0]);
+  pp.approve([...pp.orders.keys()][0]!);
+  assert.equal((await verify(learner.token, pending.reference)).data.purchase.access, "active");
+});
+
+await test("verified PayPal webhook recovers an order ID after the checkout response was lost", async () => {
+  const learner = await signup();
+  pp.failCreateAfterPersist = true;
+  assert.equal((await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } })).status, 503);
+  const row = env.DB.raw.prepare(
+    "SELECT * FROM learning_purchases WHERE learner_id = ? ORDER BY created_at DESC LIMIT 1",
+  ).get((env.DB.raw.prepare("SELECT id FROM learning_learners ORDER BY created_at DESC LIMIT 1").get() as any).id) as any;
+  const orderId = [...pp.orders.keys()][0]!;
+  pp.approve(orderId);
+  const event = await hook("EV-CREATE-RECOVERY", "CHECKOUT.ORDER.APPROVED", orderId, { custom_id: row.reference });
+  assert.equal(event.status, 200);
+  assert.equal(purchase(row.reference).paypal_order_id, orderId);
+  assert.equal(purchase(row.reference).activation_status, "active");
+});
 
 await test("concurrent checkout requests create only one PayPal order and verification remains idempotent", async () => {
   const learner = await signup();
