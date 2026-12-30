@@ -1084,8 +1084,12 @@ await test("cron holds an old purchase without a saved PayPal order ID for revie
   assert.equal(result.checked, 0);
   assert.equal(purchase(c.reference).status, "review");
   assert.equal(purchase(c.reference).note, "create_outcome_unknown");
+  const ordersBeforeRecovery = pp.orders.size;
   const second = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
-  assert.equal(second.status, 409, "the uncertain order must block a second checkout");
+  assert.equal(second.status, 201, "the uncertain purchase should recover through the original idempotency key");
+  assert.equal(second.data.reference, c.reference, "recovery must reuse the original purchase row");
+  assert.equal(pp.orders.size, ordersBeforeRecovery, "recovery must not create a second PayPal order");
+  assert.equal(purchase(c.reference).paypal_order_id, c.orderId);
 });
 await test("cron re-verifies old PayPal orders before expiring never-approved checkouts", async () => {
   const l = await signup(); const staleLearner = await signup("Stale Checkout Learner");
