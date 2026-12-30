@@ -68,10 +68,13 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
 
   const origin = siteOrigin(env);
   const fail = async (note: string) => {
-    await env.DB.prepare("UPDATE learning_purchases SET status = 'failed', note = ?, updated_at = ? WHERE id = ? AND status = 'pending'").bind(note, nowSec(), id).run();
+    await env.DB.prepare("UPDATE learning_purchases SET status = 'failed', note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND paypal_order_id IS NULL").bind(note, nowSec(), id).run();
   };
-  const holdForReview = async (note: string) => {
-    await env.DB.prepare("UPDATE learning_purchases SET status = 'review', note = ?, updated_at = ? WHERE id = ? AND status = 'pending'").bind(note, nowSec(), id).run();
+  const holdForReview = async (note: string, onlyIfUnlinked = false) => {
+    const sql = onlyIfUnlinked
+      ? "UPDATE learning_purchases SET status = 'review', note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND paypal_order_id IS NULL"
+      : "UPDATE learning_purchases SET status = 'review', note = ?, updated_at = ? WHERE id = ? AND status = 'pending'";
+    await env.DB.prepare(sql).bind(note, nowSec(), id).run();
   };
 
   // Authentication failure occurs before an order-creation request, so a retry is safe.
@@ -105,7 +108,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
       }),
     });
   } catch (e) {
-    await holdForReview("create_outcome_unknown");
+    await holdForReview("create_outcome_unknown", true);
     throw new HttpError(502, "paypal_create_outcome_unknown", "We could not confirm whether PayPal created this checkout. Your purchase is held for review; do not start another checkout until it has been checked.");
   }
   if (!res.ok) {
@@ -121,7 +124,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   let order: { id?: string; links?: { rel: string; href: string }[] };
   try { order = (await res.json()) as { id?: string; links?: { rel: string; href: string }[] }; }
   catch {
-    await holdForReview("create_response_unknown");
+    await holdForReview("create_response_unknown", true);
     throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal's checkout response could not be confirmed. Your purchase is held for review; do not retry payment yet.");
   }
 
@@ -630,7 +633,7 @@ export async function verifyPurchaseForLearner(env: Env, learner: Learner, ref: 
 
 const RECHECK_AFTER_SEC = 5 * 60;
 
-/** Cron: re-verify stale open purchases and retry paid-but-not-activated ones. Bounded work per tick. */
+/** Cron: re-verify order-backed purchases, retry activation, and quarantine orphaned create attempts. */
 export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promise<{ checked: number; heldForReview: number }> {
   const cfg = premiumConfig(env);
   if (!cfg.enabled) return { checked: 0, heldForReview: 0 };
