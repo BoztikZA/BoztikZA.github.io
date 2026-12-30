@@ -257,14 +257,16 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
       return `[  ]  ${prompt}`;
     });
     const writingLineHeight = (label: string) =>
-      label ? wrapText(label, regular, 10, CONTENT_W).length * 14.2 + 48 : 42;
+      label ? wrapText(label, regular, 10, CONTENT_W).length * 14.2 + 24 : 18;
     const tailPrompts = prompts.slice(Math.max(0, prompts.length - 2));
     const reflectionText = b.reflection ? `Reflection: ${b.reflection}` : "";
     const reflectionLines = reflectionText ? wrapText(reflectionText, bold, 10, CONTENT_W).length : 0;
-    // paragraph() uses 14.2pt line spacing plus a 6pt gap; each blank
-    // writingLine consumes 42pt. Reserve the actual height, not 24pt per line.
-    const reflectionHeight = reflectionLines ? reflectionLines * 14.2 + 6 + 3 * 42 : 0;
-    const tailHeight = tailPrompts.reduce((total, prompt) => total + writingLineHeight(prompt), 0) + reflectionHeight + 8;
+    // paragraph() consumes 14.2pt per line plus a 6pt gap; each writingLine
+    // consumes an 18pt gap. The final 24pt reserve satisfies writingLine's
+    // last-page-fit check without charging that non-consuming check per row.
+    const reflectionHeight = reflectionLines ? reflectionLines * 14.2 + 6 + 3 * 18 + 24 : 0;
+    const tailHeight = tailPrompts.reduce((total, prompt) => total + writingLineHeight(prompt), 0) +
+      (reflectionText ? reflectionHeight : 24);
     if (tailHeight > 0 && tailHeight <= TOP - BOTTOM && shouldMoveExerciseTailToNewPage(y, tailHeight)) newPage();
 
     for (const prompt of prompts) writingLine(prompt);
