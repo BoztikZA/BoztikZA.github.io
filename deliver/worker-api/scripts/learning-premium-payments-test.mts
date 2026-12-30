@@ -326,6 +326,13 @@ await test("checkout recovery refuses to retry after PayPal's create-order idemp
   assert.equal(purchase(row.reference).note, "create_outcome_expired_manual_review");
   assert.equal(pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith("/v2/checkout/orders")).length, createCalls,
     "no create-order request may be sent after PayPal's idempotency retention window");
+
+  const orderId = [...pp.orders.keys()][0]!;
+  pp.approve(orderId);
+  const lateWebhook = await hook("EV-LATE-CREATE-RECOVERY", "CHECKOUT.ORDER.APPROVED", orderId, { custom_id: row.reference });
+  assert.equal(lateWebhook.status, 200);
+  assert.equal(purchase(row.reference).paypal_order_id, orderId, "a late verified webhook must still recover the original order");
+  assert.equal(purchase(row.reference).activation_status, "active");
 });
 await test("concurrent checkout requests create only one PayPal order and verification remains idempotent", async () => {
   const learner = await signup();
