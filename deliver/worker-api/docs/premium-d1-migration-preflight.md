@@ -6,7 +6,7 @@ Target: Cloudflare D1 database `boztik-deliver` (`280c1ef6-fdd7-4dda-90d9-55686e
 
 Expected production baseline: `0040_spotlight_cleanup_retries.sql`.
 
-Premium migration set: `0041` through `0053` (13 files). The read-only Premium readiness endpoint must remain blocked until every required migration and schema element is present. Checkout and Premium admin writes are deliberately fail-closed before then.
+Premium migration set: `0041` through `0054` (14 files). The read-only Premium readiness endpoint must remain blocked until every required migration and schema element is present. Checkout and Premium admin writes are deliberately fail-closed before then.
 
 ## Non-negotiable safety rules
 
@@ -26,7 +26,7 @@ npm run db:premium:preflight
 ```
 
 The preflight is offline-only. It:
-- checks the exact Premium migration filenames and sequence 0041–0053;
+- checks the exact Premium migration filenames and sequence 0041–0054;
 - checks for duplicate migration numbers and the expected 0040 baseline file;
 - replays every repository migration in an isolated in-memory SQLite database;
 - runs SQLite integrity and foreign-key checks;
@@ -37,13 +37,13 @@ Review and retain the JSON output with the change/release record. A checksum cha
 
 ### Migration dependency and rerun notes
 
-Production must be at the verified `0040_spotlight_cleanup_retries.sql` baseline before this batch. The Premium sequence depends on Free Learning schema from `0023_learning_hub.sql`: `0041` adds a learner-linked lesson visit table, and `0050` extends the existing certificate table. `0042`–`0049` add purchase, entitlement, private-content, exam, and progress schema in order; `0051` extends reversal state and rebuilds entitlements; `0052` adds exam draft revisions; `0053` adds an explicit content storage provider defaulting to `r2`.
+Production must be at the verified `0040_spotlight_cleanup_retries.sql` baseline before this batch. The Premium sequence depends on Free Learning schema from `0023_learning_hub.sql`: `0041` adds a learner-linked lesson visit table, and `0050` extends the existing certificate table. `0042`–`0049` add purchase, entitlement, private-content, exam, and progress schema in order; `0051` extends reversal state and rebuilds entitlements; `0052` adds exam draft revisions; `0053` adds an explicit content storage provider defaulting to `r2`; `0054` adds recoverable processing claims to Premium webhook events.
 
-`0041`–`0046` and `0049` use `IF NOT EXISTS` for their created objects and are tested for harmless re-execution. Do not manually replay any migration. `0047` rebuilds progress tables, while `0048`, `0050`–`0053` alter existing tables; these are one-time operations tracked by `d1_migrations`. Let Wrangler's migration ledger decide what remains pending and stop if the ledger does not match the approved baseline.
+`0041`–`0046` and `0049` use `IF NOT EXISTS` for their created objects and are tested for harmless re-execution. Do not manually replay any migration. `0047` rebuilds progress tables, while `0048`, `0050`–`0054` alter existing tables; these are one-time operations tracked by `d1_migrations`. Let Wrangler's migration ledger decide what remains pending and stop if the ledger does not match the approved baseline.
 
 `0046` only creates the one-open-attempt unique index. It intentionally does not expire or submit learner attempts. Duplicate open attempts make index creation fail; stop and reconcile those attempts explicitly without discarding their saved question order or answers. The Premium purchase, entitlement, event, exam, and progress records intentionally do not all use learner foreign keys: payment/history records must survive learner deletion, which is handled by the existing application deletion policy. `0041`'s engagement row does have an `ON DELETE CASCADE` learner foreign key.
 
-### Expected schema after 0041–0053
+### Expected schema after 0041–0054
 
 The Premium schema must include these new tables:
 
@@ -54,7 +54,7 @@ The Premium schema must include these new tables:
 - `learning_premium_lesson_visits`, `learning_premium_lesson_checks`, and `learning_premium_lesson_completions`;
 - `learning_premium_exam_review_unlocks`.
 
-The sequence also adds `reversed_cents` and `reversed_at` to `learning_purchases`; `course_sha256` to each Premium progress table; `option_orders_json` and `draft_version` to `learning_premium_exam_attempts`; `certificate_source`, `course_sha256`, and `exam_sha256` to `learning_certificates`; and `storage_provider` to `learning_premium_content`. Existing certificates default to `free`, existing content defaults to `r2`, and legacy Premium progress rows are retained with an empty content digest.
+The sequence also adds `reversed_cents` and `reversed_at` to `learning_purchases`; `course_sha256` to each Premium progress table; `option_orders_json` and `draft_version` to `learning_premium_exam_attempts`; `certificate_source`, `course_sha256`, and `exam_sha256` to `learning_certificates`; and `storage_provider` to `learning_premium_content`; `processing_token` and `processing_until` to `learning_premium_events`. Existing certificates default to `free`, existing content defaults to `r2`, and legacy Premium progress rows are retained with an empty content digest.
 
 Critical constraints include unique purchase references and uniqueness for any populated PayPal order/capture IDs, one entitlement per learner/course, one open exam attempt per learner/course, and the schema checks on payment state, entitlement/revocation state, certificate source, and storage provider. The offline preflight checks the required table/column contract; the authenticated read-only readiness endpoint checks the live runtime contract. Neither check implies that private course content has been imported.
 
@@ -93,7 +93,7 @@ npm run db:premium:rehearse-backup -- ./private-backups/boztik-deliver-pre-premi
 
 The verifier checks that the SQL can be replayed into an isolated in-memory SQLite database, SQLite integrity and foreign-key checks pass, the migration ledger exists, and its latest migration is the expected 0040 baseline. It prints the file size and SHA-256, but never prints database contents.
 
-The rehearsal command then restores the same export into a separate in-memory database and applies only the reviewed Premium migrations 0041–0053 in lexical order. It compares every pre-existing table's row count before and after, verifies that existing certificate rows remain free certificates with null Premium digests, confirms the new Premium tables are empty at this baseline, and runs integrity and foreign-key checks again. It prints aggregate counts and migration checksums only; it never prints learner, payment, delivery or other row contents and never modifies the original export.
+The rehearsal command then restores the same export into a separate in-memory database and applies only the reviewed Premium migrations 0041–0054 in lexical order. It compares every pre-existing table's row count before and after, verifies that existing certificate rows remain free certificates with null Premium digests, confirms the new Premium tables are empty at this baseline, and runs integrity and foreign-key checks again. It prints aggregate counts and migration checksums only; it never prints learner, payment, delivery or other row contents and never modifies the original export.
 
 The local SQL replay is capped at 512 MiB to avoid unbounded memory use. For a larger export, do not skip verification: perform a separately approved restore rehearsal into a disposable D1 database, import the SQL there, and compare schema and representative aggregate counts. Creating a disposable remote database is itself a Cloudflare resource change and needs approval.
 
@@ -119,6 +119,7 @@ Before any production approval, review the SQL and record pre-migration aggregat
 | 0051 | Adds payment reversal fields and rebuilds the entitlement table to allow `reversal` as a revocation source. Compare entitlement row counts and key aggregates. |
 | 0052 | Adds exam draft versioning. |
 | 0053 | Adds the storage provider column defaulting existing publication rows to `r2`; it does not upload or move workbook files to Supabase. |
+| 0054 | Adds a short-lived claim token and expiry to Premium webhook events, allowing one active processor and recovery after a crashed worker's lease expires. |
 
 Stop if the affected data counts are unexpected. Migration 0046 must not close or otherwise mutate an in-progress attempt; duplicate open attempts must block the migration for manual, learner-safe reconciliation. Migrations 0047 and 0051 rebuild tables and deserve explicit review.
 
@@ -126,7 +127,7 @@ Stop if the affected data counts are unexpected. Migration 0046 must not close o
 
 Only after phases 1–4 are complete:
 1. Agree on a maintenance window and announce that Learning writes may be interrupted.
-2. Confirm the exact pending migration set is only 0041–0053 and no unrelated migration will be applied.
+2. Confirm the exact pending migration set is only 0041–0054 and no unrelated migration will be applied.
 3. Capture a fresh Time Travel bookmark immediately before the migration; record it with the export checksum.
 4. Confirm the SQL export was independently verified and the restore operator has access.
 5. Obtain explicit approval from Clint for this exact production migration window.
@@ -137,7 +138,7 @@ No production command is included in the automated preflight and no command shou
 ## Phase 6 — post-migration verification
 
 Immediately after an approved migration:
-- re-run `npx wrangler d1 migrations list boztik-deliver --remote` and confirm 0041–0053 are recorded in order;
+- re-run `npx wrangler d1 migrations list boztik-deliver --remote` and confirm 0041–0054 are recorded in order;
 - call the authenticated Command Centre Premium database-readiness view and confirm all migrations, tables, and required columns are present;
 - compare pre/post row counts for `learning_premium_lesson_visits`, `learning_premium_lesson_checks`, `learning_premium_lesson_completions`, `learning_entitlements`, and `learning_certificates`;
 - confirm existing certificate rows remain `certificate_source='free'`;
@@ -166,7 +167,8 @@ WHERE name IN (
   '0050_learning_premium_certificates.sql',
   '0051_learning_premium_payment_reversals.sql',
   '0052_learning_premium_exam_draft_versions.sql',
-  '0053_learning_premium_storage_provider.sql'
+  '0053_learning_premium_storage_provider.sql',
+  '0054_learning_premium_webhook_claims.sql'
 )
 ORDER BY id;
 
