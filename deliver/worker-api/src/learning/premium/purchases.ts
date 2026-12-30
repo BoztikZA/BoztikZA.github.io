@@ -71,10 +71,12 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
     await env.DB.prepare("UPDATE learning_purchases SET status = 'failed', note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND paypal_order_id IS NULL").bind(note, nowSec(), id).run();
   };
   const holdForReview = async (note: string, onlyIfUnlinked = false) => {
+    const ownerGuard = " AND (reconciliation_token IS NULL OR reconciliation_until IS NULL OR reconciliation_until <= ?)";
     const sql = onlyIfUnlinked
-      ? "UPDATE learning_purchases SET status = 'review', note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND paypal_order_id IS NULL"
-      : "UPDATE learning_purchases SET status = 'review', note = ?, updated_at = ? WHERE id = ? AND status = 'pending'";
-    await env.DB.prepare(sql).bind(note, nowSec(), id).run();
+      ? "UPDATE learning_purchases SET status = 'review', note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND paypal_order_id IS NULL" + ownerGuard
+      : "UPDATE learning_purchases SET status = 'review', note = ?, updated_at = ? WHERE id = ? AND status = 'pending'" + ownerGuard;
+    const now = nowSec();
+    await env.DB.prepare(sql).bind(note, now, id, now).run();
   };
 
   // Authentication failure occurs before an order-creation request, so a retry is safe.
@@ -492,8 +494,8 @@ async function findPurchaseForEvent(env: Env, e: PaypalWebhookEvent): Promise<Pu
       eventId: e.id, eventOrderId: orderId, storedOrderId: byReference.paypal_order_id,
     });
     await env.DB.prepare(
-      "UPDATE learning_purchases SET status = 'review', note = 'paypal_order_id_mismatch', updated_at = ? WHERE id = ? AND paypal_order_id = ? AND status IN ('pending','approved','completed')",
-    ).bind(nowSec(), byReference.id, byReference.paypal_order_id).run();
+      "UPDATE learning_purchases SET status = 'review', note = 'paypal_order_id_mismatch', updated_at = ? WHERE id = ? AND paypal_order_id = ? AND status IN ('pending','approved','completed') AND (reconciliation_token IS NULL OR reconciliation_until IS NULL OR reconciliation_until <= ?)",
+    ).bind(nowSec(), byReference.id, byReference.paypal_order_id, nowSec()).run();
     return null;
   }
 
