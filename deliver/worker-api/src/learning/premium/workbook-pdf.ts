@@ -253,7 +253,7 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
     // a worksheet can strand its last prompts on a mostly empty page.
     const prompts = (b.tasks as string[]).map((task) => {
       // Tasks ending in a blank ("Label: ____") become a prompt followed by a writing line.
-      const prompt = task.replace(/[:\\s]*_{3,}\\s*$/, "").trim();
+      const prompt = task.replace(/[:\s]*_{3,}\s*$/, "").trim();
       return `[  ]  ${prompt}`;
     });
     const writingLineHeight = (label: string) =>
