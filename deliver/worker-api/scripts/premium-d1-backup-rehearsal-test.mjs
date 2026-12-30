@@ -74,7 +74,7 @@ try {
   // Prove the rehearsal detects a silent value mutation even when row counts stay unchanged.
   mkdirSync(corruptMigrations);
   for (const name of readdirSync(migrations)) {
-    if (name.endsWith(".sql") && /^00(?:4[1-9]|5[0-3])_/.test(name)) {
+    if (name.endsWith(".sql") && /^00(?:4[1-9]|5[0-4])_/.test(name)) {
       copyFileSync(join(migrations, name), join(corruptMigrations, name));
     }
   }
