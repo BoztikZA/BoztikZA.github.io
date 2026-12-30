@@ -71,6 +71,8 @@ A gate is complete only when its evidence is recorded against the exact content/
 - [ ] Confirm learner confirmation email, receipt/reference, support route and recovery process.
 - [ ] Do not use a real payment or enable live checkout until the user explicitly approves the live-payment step.
 
+**Ambiguous PayPal order creation recovery:** If the checkout request loses its connection after PayPal may have created an order, the purchase remains pending and retains its original purchase reference and PayPal idempotency key. The learner may retry the same checkout action within seven days; Boztik reuses that purchase and key rather than creating a second order. A verified PayPal webhook carrying the matching purchase reference can also recover a missing stored order ID. After seven days without a confirmed order ID, cron moves the purchase to manual review; it must not be treated as proof that no PayPal order exists. Support must reconcile the reference against PayPal before allowing another payment. Never tell a learner to create a separate checkout while the original is pending or under review.
+
 ### D. Private workbook and storage
 
 - [ ] The Worker now supports private Supabase Storage for all three Premium deliverables: course JSON and exam JSON in `premium-course-content`; workbook PDFs in `premium-workbooks`. D1 records the provider per published asset. Existing R2-backed records remain readable for compatibility and recovery.

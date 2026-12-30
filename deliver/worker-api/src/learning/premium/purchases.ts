@@ -30,6 +30,95 @@ export async function getPurchaseByReference(env: Env, ref: string): Promise<Pur
 // ---------------------------------------------------------------------------
 // Checkout
 // ---------------------------------------------------------------------------
+const CHECKOUT_CREATE_RETRY_WINDOW_SEC = 7 * 24 * 3600;
+const CHECKOUT_CREATE_LEASE_SEC = 120;
+
+async function createPaypalOrderForPurchase(
+  env: Env, cfg: PaypalConfig, course: ReturnType<typeof getPremiumCourse>, purchase: PurchaseRow,
+): Promise<string> {
+  const origin = siteOrigin(env);
+  let res: Response;
+  try {
+    const token = await accessToken(env, cfg);
+    res = await paypalFetch(`${cfg.base}/v2/checkout/orders`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `bzp-create-${purchase.id}` },
+      body: JSON.stringify({
+        intent: "CAPTURE",
+        purchase_units: [{
+          custom_id: purchase.reference, invoice_id: purchase.reference, description: `Boztik Learning Premium: ${course.title}`.slice(0, 127),
+          amount: { currency_code: PREMIUM_CURRENCY, value: centsToValue(PREMIUM_PRICE_CENTS) },
+        }],
+        payment_source: {
+          paypal: {
+            experience_context: {
+              brand_name: "Boztik Learning", user_action: "PAY_NOW", shipping_preference: "NO_SHIPPING", landing_page: "LOGIN",
+              return_url: `${origin}/learning/premium/return/?ref=${purchase.reference}`,
+              cancel_url: `${origin}/learning/premium/return/?ref=${purchase.reference}&cancelled=1`,
+            },
+          },
+        },
+      }),
+    });
+  } catch (e) {
+    // A network failure can happen after PayPal has created the order but before we receive
+    // its ID. Keep this exact purchase pending so the same PayPal-Request-Id can recover it.
+    await env.DB.prepare(
+      "UPDATE learning_purchases SET note = 'create_outcome_unknown', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+    ).bind(nowSec(), purchase.id).run();
+    throw new HttpError(503, "paypal_create_uncertain", "We could not confirm whether PayPal started checkout. Retry this checkout shortly; do not start a separate payment.");
+  }
+
+  if (!res.ok) {
+    const retryable = res.status === 408 || res.status === 409 || res.status === 429 || res.status >= 500;
+    if (retryable) {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET note = 'create_outcome_unknown', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+      ).bind(nowSec(), purchase.id).run();
+      throw new HttpError(503, "paypal_create_uncertain", "PayPal has not confirmed the checkout request. Retry this checkout shortly; do not start a separate payment.");
+    }
+    await env.DB.prepare(
+      "UPDATE learning_purchases SET status = 'failed', note = 'create_rejected', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+    ).bind(nowSec(), purchase.id).run();
+    throw new HttpError(502, "paypal_unavailable", "PayPal rejected the checkout request. No payment was started.");
+  }
+
+  let order: { id?: string; links?: { rel: string; href: string }[] };
+  try { order = await res.json() as { id?: string; links?: { rel: string; href: string }[] }; }
+  catch {
+    await env.DB.prepare(
+      "UPDATE learning_purchases SET note = 'create_outcome_unknown', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+    ).bind(nowSec(), purchase.id).run();
+    throw new HttpError(503, "paypal_create_uncertain", "PayPal's checkout response could not be confirmed. Retry this checkout shortly.");
+  }
+
+  if (!order.id) {
+    await env.DB.prepare(
+      "UPDATE learning_purchases SET note = 'create_outcome_unknown', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+    ).bind(nowSec(), purchase.id).run();
+    throw new HttpError(503, "paypal_create_uncertain", "PayPal's checkout response did not include an order reference. Retry this checkout shortly.");
+  }
+
+  const link = order.links?.find((l) => l.rel === "payer-action" || l.rel === "approve")?.href;
+  let host = "";
+  try { host = new URL(link ?? "").hostname; } catch { /* handled below */ }
+  if (!link || !PAYPAL_HOSTS.has(host)) {
+    await env.DB.prepare(
+      "UPDATE learning_purchases SET paypal_order_id = ?1, status = 'review', note = 'create_response_invalid', updated_at = ?2 WHERE id = ?3 AND status = 'pending' AND paypal_order_id IS NULL",
+    ).bind(order.id, nowSec(), purchase.id).run();
+    throw new HttpError(503, "paypal_create_response_invalid", "PayPal created an order but did not return a usable approval link. The payment is held for review; do not start another checkout.");
+  }
+
+  await env.DB.prepare(
+    "UPDATE learning_purchases SET paypal_order_id = ?1, note = NULL, updated_at = ?2 WHERE id = ?3 AND status = 'pending' AND paypal_order_id IS NULL",
+  ).bind(order.id, nowSec(), purchase.id).run();
+  const saved = await getPurchase(env, purchase.id);
+  if (saved?.paypal_order_id !== order.id) {
+    throw new HttpError(503, "paypal_create_save_uncertain", "PayPal created the checkout, but Boztik could not confirm the saved order reference. Retry this checkout shortly.");
+  }
+  return link;
+}
+
 export async function createPremiumCheckout(env: Env, learner: Learner, slugInput: unknown): Promise<{ reference: string; approveUrl: string }> {
   const cfg = premiumConfig(env);
   if (!cfg.enabled) throw new HttpError(503, "premium_unavailable", "Premium courses are not available to buy yet.");
@@ -40,67 +129,73 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   const databaseReadiness = await inspectPremiumDatabaseReadiness(env);
   if (!databaseReadiness.ready) throw new HttpError(503, "premium_database_not_ready", "Premium checkout is temporarily unavailable while the course database is being prepared.");
   if (await hasActiveEntitlement(env, learner.id, course.slug)) throw new HttpError(409, "already_owned", "You already have access to this course.");
-  const unresolved = await env.DB.prepare(
-    "SELECT status, activation_status FROM learning_purchases WHERE learner_id = ? AND course_slug = ? AND status NOT IN ('failed','refunded') ORDER BY created_at DESC LIMIT 1",
-  ).bind(learner.id, course.slug).first<{ status: string; activation_status: string }>();
-  if (unresolved) {
-    throw new HttpError(409, "checkout_in_progress", "A previous payment for this course is still being confirmed or reviewed. Check your Premium purchases before starting another checkout.");
-  }
-  // Never sell a course whose paid material is not published: a payment must always lead to something the learner can open.
-  if (!(await hasCompletePublishedCourse(env, course.slug))) throw new HttpError(503, "course_not_published", "This Premium course is not ready to buy yet. Its lessons, exam and PDF workbook must all be published first.");
 
-  const id = newRowId();
-  const reference = newPurchaseReference();
+  if (!(await hasCompletePublishedCourse(env, course.slug))) {
+    throw new HttpError(503, "course_not_published", "This Premium course is not ready to buy yet. Its lessons, exam and PDF workbook must all be published first.");
+  }
+
   const now = nowSec();
-  // Record the purchase BEFORE calling PayPal so an approved order can never exist without a row to match it.
-  try {
-    await env.DB.prepare(
-      `INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?8)`,
-    ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now).run();
-  } catch (e) {
-    const message = String((e as Error)?.message ?? e);
-    if (/UNIQUE constraint failed: learning_purchases\.learner_id, learning_purchases\.course_slug/i.test(message)) {
-      throw new HttpError(409, "checkout_in_progress", "A previous checkout for this course is already being created. Please check your Premium purchases before trying again.");
+  let purchase: PurchaseRow | null = await env.DB.prepare(
+    "SELECT * FROM learning_purchases WHERE learner_id = ? AND course_slug = ? AND status NOT IN ('failed','refunded') ORDER BY created_at DESC LIMIT 1",
+  ).bind(learner.id, course.slug).first<PurchaseRow>();
+
+  if (purchase) {
+    // Only an ambiguous create with no known PayPal order can be retried. Reuse the
+    // same purchase ID, reference and PayPal idempotency key; never mint a second order.
+    if (purchase.status !== "pending" || purchase.paypal_order_id) {
+      throw new HttpError(409, "checkout_in_progress", "A previous payment for this course is still being confirmed or reviewed. Check your Premium purchases before starting another checkout.");
     }
-    throw e;
+    if (purchase.created_at < now - CHECKOUT_CREATE_RETRY_WINDOW_SEC) {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET status = 'review', note = 'create_outcome_unknown', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+      ).bind(now, purchase.id).run();
+      throw new HttpError(409, "checkout_needs_review", "This earlier checkout could not be confirmed automatically. Contact Boztik support before trying another payment.");
+    }
+  } else {
+    const id = newRowId();
+    const reference = newPurchaseReference();
+    try {
+      await env.DB.prepare(
+        `INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?8)`,
+      ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now).run();
+      purchase = await getPurchase(env, id);
+    } catch (e) {
+      const message = String((e as Error)?.message ?? e);
+      if (/UNIQUE constraint failed: learning_purchases\.learner_id, learning_purchases\.course_slug/i.test(message)) {
+        throw new HttpError(409, "checkout_in_progress", "A previous checkout for this course is already being created. Please check your Premium purchases before trying again.");
+      }
+      throw e;
+    }
   }
 
-  const origin = siteOrigin(env);
-  const fail = async (note: string) => {
-    await env.DB.prepare("UPDATE learning_purchases SET status = 'failed', note = ?, updated_at = ? WHERE id = ? AND status = 'pending'").bind(note, nowSec(), id).run();
-  };
-  let res: Response;
+  if (!purchase) throw new HttpError(500, "purchase_create_failed", "Boztik could not prepare the checkout. Please try again.");
+  const claimToken = newRowId();
+  const claimed = await env.DB.prepare(
+    `UPDATE learning_purchases
+        SET reconciliation_token = ?1, reconciliation_until = ?2
+      WHERE id = ?3 AND (reconciliation_until IS NULL OR reconciliation_until <= ?4)`,
+  ).bind(claimToken, now + CHECKOUT_CREATE_LEASE_SEC, purchase.id, now).run();
+  if (claimed.meta?.changes !== 1) {
+    throw new HttpError(409, "checkout_in_progress", "This checkout is already being prepared. Please wait a moment and retry.");
+  }
+
   try {
-    const token = await accessToken(env, cfg);
-    res = await paypalFetch(`${cfg.base}/v2/checkout/orders`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `bzp-create-${id}` },
-      body: JSON.stringify({
-        intent: "CAPTURE",
-        purchase_units: [{
-          custom_id: reference, invoice_id: reference, description: `Boztik Learning Premium: ${course.title}`.slice(0, 127),
-          amount: { currency_code: PREMIUM_CURRENCY, value: centsToValue(PREMIUM_PRICE_CENTS) },
-        }],
-        payment_source: {
-          paypal: {
-            experience_context: {
-              brand_name: "Boztik Learning", user_action: "PAY_NOW", shipping_preference: "NO_SHIPPING", landing_page: "LOGIN",
-              return_url: `${origin}/learning/premium/return/?ref=${reference}`, cancel_url: `${origin}/learning/premium/return/?ref=${reference}&cancelled=1`,
-            },
-          },
-        },
-      }),
-    });
-  } catch (e) { await fail("create_unavailable"); throw e; }
-  if (!res.ok) { console.error("paypal premium create order failed", res.status); await fail("create_failed"); throw new HttpError(502, "paypal_unavailable", "PayPal could not start the checkout. Nothing was charged."); }
-  const order = (await res.json()) as { id?: string; links?: { rel: string; href: string }[] };
-  const link = order.links?.find((l) => l.rel === "payer-action" || l.rel === "approve")?.href;
-  let host = "";
-  try { host = new URL(link ?? "").hostname; } catch { /* handled below */ }
-  if (!order.id || !link || !PAYPAL_HOSTS.has(host)) { console.error("paypal premium order response unexpected"); await fail("create_unexpected"); throw new HttpError(502, "paypal_unavailable", "PayPal returned an unexpected response. Nothing was charged."); }
-  await env.DB.prepare("UPDATE learning_purchases SET paypal_order_id = ?, updated_at = ? WHERE id = ?").bind(order.id, nowSec(), id).run();
-  return { reference, approveUrl: link };
+    const fresh = await getPurchase(env, purchase.id);
+    if (!fresh || fresh.paypal_order_id || fresh.status !== "pending") {
+      throw new HttpError(409, "checkout_in_progress", "This payment is already being confirmed. Check your Premium purchases shortly.");
+    }
+    const approveUrl = await createPaypalOrderForPurchase(env, cfg, course, fresh);
+    return { reference: fresh.reference, approveUrl };
+  } finally {
+    try {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET reconciliation_token = NULL, reconciliation_until = NULL WHERE id = ? AND reconciliation_token = ?",
+      ).bind(purchase.id, claimToken).run();
+    } catch (e) {
+      console.error("premium checkout lease release failed", String((e as Error)?.message ?? e).slice(0, 120));
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -240,8 +335,9 @@ async function reconcilePurchaseOwned(env: Env, cfg: PaypalConfig, purchaseId: s
     return (await getPurchase(env, p.id))!;
   }
 
-  if (state.orderStatus === "APPROVED" && (OPEN.has(p.status))) {
-    await set("UPDATE learning_purchases SET status = 'approved', updated_at = ? WHERE id = ? AND status = 'pending'", now, p.id);
+  const recoverableCreateReview = p.status === "review" && p.note === "create_outcome_unknown";
+  if (state.orderStatus === "APPROVED" && (OPEN.has(p.status) || recoverableCreateReview)) {
+    await set("UPDATE learning_purchases SET status = 'approved', note = NULL, updated_at = ? WHERE id = ? AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown'))", now, p.id);
     if ((await captureOrder(env, cfg, p)) === "declined") {
       await set("UPDATE learning_purchases SET status = 'failed', note = 'instrument_declined', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved')", now, p.id);
       return (await getPurchase(env, p.id))!;
@@ -353,8 +449,8 @@ async function reconcilePurchaseOwned(env: Env, cfg: PaypalConfig, purchaseId: s
     return (await getPurchase(env, p.id))!;
   }
 
-  if (["pending", "approved", "failed"].includes(p.status)) {
-    await set("UPDATE learning_purchases SET status = 'completed', note = NULL, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved','failed')", now, p.id);
+  if (["pending", "approved", "failed"].includes(p.status) || recoverableCreateReview) {
+    await set("UPDATE learning_purchases SET status = 'completed', note = NULL, updated_at = ?1 WHERE id = ?2 AND (status IN ('pending','approved','failed') OR (status = 'review' AND note = 'create_outcome_unknown'))", now, p.id);
     p = (await getPurchase(env, p.id))!;
   }
   if (p.status === "completed" && (p.activation_status === "none" || p.activation_status === "failed")) {
@@ -472,9 +568,19 @@ export const premiumWebhookHook: PremiumWebhookHook = {
       let outcome: { handled: boolean; reason?: string };
       if (!HANDLED_TYPES.has(String(event.event_type))) outcome = { handled: false, reason: "ignored_event_type" };
       else {
-        const p = await findPurchaseForEvent(env, event);
+        let p = await findPurchaseForEvent(env, event);
         if (!p) outcome = { handled: false, reason: "unknown_order" };
         else {
+          const orderId = eventOrderId(event);
+          const customId = eventCustomId(event);
+          // A verified PayPal webhook can recover the order ID if PayPal created the order
+          // but the original checkout response was lost before Boztik stored that ID.
+          if (!p.paypal_order_id && orderId && customId === p.reference) {
+            await env.DB.prepare(
+              "UPDATE learning_purchases SET paypal_order_id = ?, updated_at = ? WHERE id = ? AND paypal_order_id IS NULL AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown'))",
+            ).bind(orderId, nowSec(), p.id).run();
+            p = (await getPurchase(env, p.id)) ?? p;
+          }
           const after = await reconcilePurchase(env, cfg, p.id, "system:paypal");
           // Paid but not activated: release the claim and let PayPal redeliver; cron also retries.
           if (after.activation_status === "failed") throw new HttpError(500, "activation_failed", "Payment verified but activation failed; will retry.");
@@ -559,8 +665,8 @@ export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promi
   if (!cfg.enabled) return { checked: 0, abandoned: 0 };
   const now = nowSec();
   const ab = await env.DB.prepare(
-    "UPDATE learning_purchases SET status = 'failed', note = 'create_failed', updated_at = ?1 WHERE status = 'pending' AND paypal_order_id IS NULL AND created_at < ?2",
-  ).bind(now, now - 3600).run();
+    "UPDATE learning_purchases SET status = 'review', note = 'create_outcome_unknown', updated_at = ?1 WHERE status = 'pending' AND paypal_order_id IS NULL AND created_at < ?2 AND (reconciliation_until IS NULL OR reconciliation_until <= ?1)",
+  ).bind(now, now - CHECKOUT_CREATE_RETRY_WINDOW_SEC).run();
   const rows = await env.DB.prepare(
     `SELECT id FROM learning_purchases
       WHERE paypal_order_id IS NOT NULL AND COALESCE(last_checked_at, 0) < ?1
