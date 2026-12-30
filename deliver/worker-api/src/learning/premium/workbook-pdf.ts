@@ -16,7 +16,7 @@ export interface WorkbookSource {
   howToUse: string[];
   chapters: { title: string; moduleId: string; objectives: string[]; blocks: Json[] }[];
   glossary: { term: string; definition: string }[];
-  furtherReading: { title: string; provider: string; url: string; note: string }[];
+  furtherReading: { id: string; title: string; provider: string; url: string; note: string }[];
 }
 type Json = Record<string, any>;
 
@@ -336,7 +336,7 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
   heading("Further reading", 16);
   paragraph(FURTHER_READING_INTRO, 9.5, regular, MUTED);
   for (const r of w.furtherReading) {
-    paragraph(sanitiseForPdf(r.title), 10.5, bold);
+    paragraph(sanitiseForPdf(`[${r.id}] ${r.title}`), 10.5, bold);
     paragraph(`${r.provider}. ${r.url}`, 9.5, regular, MUTED, 10);
     paragraph(r.note, 10, regular, INK, 10);
   }
