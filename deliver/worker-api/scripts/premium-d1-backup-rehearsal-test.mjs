@@ -49,7 +49,7 @@ try {
   assert.equal(report.mode, "offline-backup-migration-rehearsal");
   assert.equal(report.productionAccess, false);
   assert.equal(report.backup.latestMigration, "0040_spotlight_cleanup_retries.sql");
-  assert.equal(report.migrationsRehearsed.length, 15);
+  assert.equal(report.migrationsRehearsed.length, 16);
   assert.equal(report.baselineTableCountsPreserved, true);
   assert.equal(report.baselineTableRowsPreserved, true);
   assert.equal(report.baselineTableRowSnapshots.deliveries.rows, 1);
@@ -74,7 +74,7 @@ try {
   // Prove the rehearsal detects a silent value mutation even when row counts stay unchanged.
   mkdirSync(corruptMigrations);
   for (const name of readdirSync(migrations)) {
-    if (name.endsWith(".sql") && /^00(?:4[1-9]|5[0-5])_/.test(name)) {
+    if (name.endsWith(".sql") && /^00(?:4[1-9]|5[0-6])_/.test(name)) {
       copyFileSync(join(migrations, name), join(corruptMigrations, name));
     }
   }
