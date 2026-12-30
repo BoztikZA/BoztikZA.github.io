@@ -716,7 +716,7 @@ await test("partial refund amount confidence recovers when PayPal later supplies
   order.capture!.status = "PARTIALLY_REFUNDED";
   const uncertain = await verify(l.token, c.reference);
   assert.equal(uncertain.data.purchase.refundAmountKnown, false);
-  assert.equal(purchase(c.reference).note, "partial_refund_amount_unknown");
+  assert.equal(purchase(c.reference).note, "refund_amount_unknown");
   order.refunds.push({ value: "0.01", status: "COMPLETED" });
   const confirmed = await verify(l.token, c.reference);
   assert.equal(confirmed.data.purchase.refundAmountKnown, true);
