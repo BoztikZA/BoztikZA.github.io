@@ -15,8 +15,8 @@ check("sanitiser strips bold and code markers", sanitiseForPdf("**bold** and `co
 check("sanitiser replaces unsupported characters", sanitiseForPdf("a\u{1F510}b") === "a?b");
 check("section start reuses an already fresh page", !shouldStartSectionOnNewPage(777, 777));
 check("section start creates a page after content", shouldStartSectionOnNewPage(776, 777));
-check("exercise tail moves when the remaining page space is insufficient", shouldMoveExerciseToNewPage(180, 150, 60));
-check("exercise tail stays when all prompts and reflection fit", !shouldMoveExerciseToNewPage(260, 150, 60));
+check("exercise block moves when the remaining page space is insufficient", shouldMoveExerciseToNewPage(180, 150, 60));
+check("exercise block stays when all prompts and reflection fit", !shouldMoveExerciseToNewPage(260, 150, 60));
 check("further-reading wording does not claim publication", FURTHER_READING_INTRO.includes("during workbook preparation") && !FURTHER_READING_INTRO.includes("when the course was published"));
 
 // 2. Wrapping: long words are split rather than overflowing.
