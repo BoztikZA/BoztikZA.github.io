@@ -65,7 +65,7 @@ sqliteDb.exec("CREATE TABLE learning_premium_exam_attempts (id TEXT PRIMARY KEY,
 sqliteDb.exec(migrationSql);
 const storedIndexSql = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'uq_learning_premium_one_open_attempt'").get().sql;
 check("stored migration index SQL spans multiple lines", /\n/.test(storedIndexSql));
-const withIndexSql = (sql) => ({ ...valid, indexRows: [{ ...valid.indexRows[0], sql }] });
+const withIndexSql = (sql) => ({ ...valid, indexRows: valid.indexRows.map((row, index) => index === 0 ? { ...row, sql } : row) });
 check("accepts the exact index definition SQLite stores after applying migration 0046", evaluateProductionPreflight(withIndexSql(storedIndexSql)).ok);
 check("accepts whitespace-collapsed and IF NOT EXISTS forms of the same index", evaluateProductionPreflight(withIndexSql(storedIndexSql.replace(/\s+/g, " "))).ok &&
   evaluateProductionPreflight(withIndexSql(storedIndexSql.replace("INDEX ", "INDEX IF NOT EXISTS "))).ok);
