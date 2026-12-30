@@ -1,3 +1,15 @@
+> **Superseded historical assessment — 30 December 2026**
+>
+> This document records the original implementation proposal and must not be used as the current architecture or release checklist. Several decisions changed during implementation. In particular, the current Premium storage design uses **private Supabase Storage as the primary store**, with retained **private Cloudflare R2 recovery copies**; it is not the original R2-only design described below. Current implementation and release status are maintained in:
+>
+> - [Premium Course 1 release runbook](premium-course1-release-runbook.md) — authoritative release gates and current readiness status.
+> - [Premium cybersecurity release readiness](premium-cybersecurity-release-readiness.md) — evidence, validation history and outstanding approvals.
+> - The implemented Worker source under `deliver/worker-api/src/learning/premium/` — implementation truth for payment, entitlement, content and storage behavior.
+>
+> **Current-state corrections:** D1 remains the required transactional store for purchases, entitlements, exam attempts and audit history. Private Supabase buckets hold Premium course/exam JSON and workbook PDFs; R2 recovery copies are retained. The Worker verifies PayPal orders server-side before activation, uses the server catalogue price, and reconciles refunds/reversals. Premium publication and checkout remain fail-closed until database, storage, content and configuration readiness checks pass. No statement in this historical proposal authorises a production migration, upload, deployment, feature activation or live charge.
+>
+> The sections below are retained for historical design rationale only; where they conflict with the runbook or current source, the runbook and current source take precedence.
+
 # Boztik Learning Premium: architecture assessment and implementation plan
 
 Status: draft for independent review. Branch `feat/learning-premium-platform`. Nothing in this document is merged or deployed.
