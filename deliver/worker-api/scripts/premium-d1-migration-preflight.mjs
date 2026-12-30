@@ -32,6 +32,7 @@ const EXPECTED_PREMIUM = [
   "0051_learning_premium_payment_reversals.sql",
   "0052_learning_premium_exam_draft_versions.sql",
   "0053_learning_premium_storage_provider.sql",
+  "0054_learning_premium_webhook_claims.sql",
 ];
 const REQUIRED_TABLE_COLUMNS = {
   learning_lesson_visits: ["learner_id", "course_slug", "lesson_id", "started_at"],
