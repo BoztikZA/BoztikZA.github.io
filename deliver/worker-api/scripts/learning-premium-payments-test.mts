@@ -903,16 +903,18 @@ await test("learner return and cron safely defer while another worker owns purch
   assert.equal(held.reconciliation_until, now + 120);
 });
 
-await test("cron: stale approved purchases are re-verified and old unpaid ones are abandoned (not deleted)", async () => {
-  const l = await signup(); const paid = await checkout(l.token); const stale = await checkout(l.token, COURSE);
+await test("cron re-verifies old PayPal orders before expiring never-approved checkouts", async () => {
+  const l = await signup(); const paid = await checkout(l.token); const stale = await checkout(l.token, COURSE2);
   pp.approve(paid.orderId);
   const old = Math.floor(Date.now() / 1000) - 8 * 24 * 3600;
   env.DB.raw.prepare("UPDATE learning_purchases SET created_at = ? WHERE reference = ?").run(old, stale.reference);
   env.DB.raw.prepare("UPDATE learning_purchases SET created_at = ? WHERE reference = ?").run(Math.floor(Date.now() / 1000) - 1800, paid.reference);
   const r = await reconcileOutstandingPurchases(env);
-  assert.equal(r.abandoned, 1); assert.equal(r.checked, 1);
+  assert.equal(r.abandoned, 0, "an order-backed purchase is never failed without checking PayPal first");
+  assert.equal(r.checked, 2);
   assert.equal(purchase(paid.reference).activation_status, "active");
-  assert.equal(purchase(stale.reference).status, "failed"); assert.equal(purchase(stale.reference).note, "abandoned");
+  assert.equal(purchase(stale.reference).status, "failed");
+  assert.equal(purchase(stale.reference).note, "order_expired");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM learning_purchases").get().n, 2);
 });
 
