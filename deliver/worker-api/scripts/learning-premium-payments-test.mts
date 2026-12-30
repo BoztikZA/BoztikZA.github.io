@@ -507,6 +507,23 @@ await test("order whose custom_id is not our reference is never activated (accou
   assert.equal(entitlements().length, 0);
 });
 
+await test("verified full refund revokes access even when PayPal custom_id mismatches", async () => {
+  const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
+  assert.equal((await verify(l.token, c.reference)).data.purchase.access, "active");
+  // The stored PayPal order ID remains the identity for this purchase, but PayPal now
+  // reports an inconsistent custom_id. A confirmed full refund must still remove access.
+  pp.orders.get(c.orderId)!.customId = "BZP-OTHER-REFERENCE";
+  pp.refund(c.orderId, "5.00", true);
+  assert.equal((await verify(l.token, c.reference)).status, 200);
+  const row = purchase(c.reference);
+  assert.equal(row.status, "review", "reference mismatch remains visible for manual investigation");
+  assert.equal(row.note, "payment_refunded_reference_mismatch");
+  assert.equal(row.refunded_cents, 500, "exact capture refund is included in the refund ledger");
+  assert.equal(row.activation_status, "revoked");
+  assert.equal(entitlements()[0].status, "revoked", "a confirmed full refund must not leave paid access active");
+  assert.ok(env.DB.raw.prepare("SELECT 1 FROM learning_audit WHERE action = 'purchase_refunded_reference_mismatch' AND target = ?").get(c.reference));
+});
+
 await test("declined card: failed, no access, buyer can try again", async () => {
   const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId); pp.captureDeclines = true;
   const v = await verify(l.token, c.reference);
