@@ -13,7 +13,7 @@ This runbook is the release source of truth for Course 1. It is not permission t
 
 - PR #529 is merged and its recorded checks passed. That merge did not deploy the Cloudflare Worker or apply production D1 migrations.
 - The production Worker was observed running a version from 23 December 2026, before the Premium implementation merged.
-- The production D1 migration ledger was observed at `0040_spotlight_cleanup_retries.sql`; Premium migrations `0041`–`0053` were not applied at that inspection.
+- The production D1 migration ledger was observed at `0040_spotlight_cleanup_retries.sql`; Premium migrations `0041`–`0053` were not applied at that inspection. Later payment-safety work added migrations `0054`–`0056`; their production status must be rechecked before release.
 - The public Premium preview exists, but the live public config did not advertise Premium readiness. The current “server could not confirm course readiness” message is therefore a real backend readiness failure, not just a cosmetic frontend issue.
 - The private Library contains two competing Course 1 archive snapshots, not one reconciled release bundle:
   - `Boztik-Premium-Cybersecurity-Source-Package-Rev2.zip` contains the 52-question exam JSON, QA_REPORT(5), a 33-page workbook PDF and an older/different course JSON. Its README-FIRST says the editable workbook JSON was not found.
@@ -97,7 +97,7 @@ A gate is complete only when its evidence is recorded against the exact content/
 - [ ] Confirm current production Worker variables and secrets are preserved. Never print, copy into Git, or send secret values in chat.
 - [ ] Confirm the Worker config has `keep_vars = true`; review any proposed config diff before deployment.
 - [ ] Export a fresh D1 SQL backup outside the Git repository. It must be less than 24 hours old and its SHA-256 must be recorded.
-- [ ] Run the offline backup rehearsal against the exact backup. It must confirm baseline `0040_spotlight_cleanup_retries.sql`, SQLite integrity, foreign-key integrity, preservation of all existing baseline rows/views/triggers, and successful replay of Premium migrations `0041`–`0053`.
+- [ ] Run the offline backup rehearsal against the exact backup. It must confirm baseline `0040_spotlight_cleanup_retries.sql`, SQLite integrity, foreign-key integrity, preservation of all existing baseline rows/views/triggers, and successful replay of Premium migrations `0041`–`0056`.
 - [ ] Run the offline Premium migration preflight and inspect its full migration manifest.
 - [ ] Review the remote migration list with the guarded migration command. The review invocation must not apply anything.
 - [ ] Stop if the live migration ledger differs from the reviewed baseline or if any unexpected migration is pending/applied. Never fake, delete or manually edit the migration ledger to force a release.
