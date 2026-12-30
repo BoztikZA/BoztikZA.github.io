@@ -186,6 +186,7 @@ async function captureOrder(env: Env, cfg: PaypalConfig, p: PurchaseRow): Promis
 // reconcilePurchase: the single path that can change money state or grant access.
 // ---------------------------------------------------------------------------
 const OPEN = new Set(["pending", "approved"]);
+const ABANDON_AFTER_SEC = 7 * 24 * 3600;
 
 async function reconcilePurchaseOwned(env: Env, cfg: PaypalConfig, purchaseId: string, actor = "system:reconcile"): Promise<PurchaseRow> {
   let p = await getPurchase(env, purchaseId);
@@ -250,8 +251,17 @@ async function reconcilePurchaseOwned(env: Env, cfg: PaypalConfig, purchaseId: s
 
   const cap = state.captureStatus;
   if (cap === null) {
-    if (state.orderStatus === "VOIDED") await set("UPDATE learning_purchases SET status = 'failed', note = 'order_voided', updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved')", now, p.id);
-    await set("UPDATE learning_purchases SET last_checked_at = ? WHERE id = ?", now, p.id);
+    // Never abandon an order-backed purchase solely because it is old: first ask PayPal.
+    // An expired, never-approved CREATED order can be failed only after this server-side check.
+    const expiredCreatedOrder = state.orderStatus === "CREATED" && p.created_at < now - ABANDON_AFTER_SEC;
+    if (state.orderStatus === "VOIDED" || expiredCreatedOrder) {
+      await set(
+        "UPDATE learning_purchases SET status = 'failed', note = ?1, last_checked_at = ?2, updated_at = ?2 WHERE id = ?3 AND status IN ('pending','approved')",
+        state.orderStatus === "VOIDED" ? "order_voided" : "order_expired", now, p.id,
+      );
+    } else {
+      await set("UPDATE learning_purchases SET last_checked_at = ? WHERE id = ?", now, p.id);
+    }
     return (await getPurchase(env, p.id))!;
   }
   if (cap === "DECLINED" || cap === "FAILED") {
@@ -541,7 +551,6 @@ export async function verifyPurchaseForLearner(env: Env, learner: Learner, ref: 
   return publicPurchase(p, await hasActiveEntitlement(env, learner.id, p.course_slug), learner);
 }
 
-const ABANDON_AFTER_SEC = 7 * 24 * 3600;
 const RECHECK_AFTER_SEC = 5 * 60;
 
 /** Cron: re-verify stale open purchases and retry paid-but-not-activated ones. Bounded work per tick. */
@@ -550,15 +559,15 @@ export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promi
   if (!cfg.enabled) return { checked: 0, abandoned: 0 };
   const now = nowSec();
   const ab = await env.DB.prepare(
-    "UPDATE learning_purchases SET status = 'failed', note = CASE WHEN paypal_order_id IS NULL THEN 'create_failed' ELSE 'abandoned' END, updated_at = ?1 WHERE status = 'pending' AND created_at < ?2 AND (paypal_order_id IS NULL OR created_at < ?3)",
-  ).bind(now, now - 3600, now - ABANDON_AFTER_SEC).run();
+    "UPDATE learning_purchases SET status = 'failed', note = 'create_failed', updated_at = ?1 WHERE status = 'pending' AND paypal_order_id IS NULL AND created_at < ?2",
+  ).bind(now, now - 3600).run();
   const rows = await env.DB.prepare(
     `SELECT id FROM learning_purchases
       WHERE paypal_order_id IS NOT NULL AND COALESCE(last_checked_at, 0) < ?1
-        AND ((status IN ('pending','approved') AND created_at > ?2 AND created_at < ?3)
+        AND ((status IN ('pending','approved') AND created_at < ?2)
           OR (status = 'completed' AND activation_status IN ('none','failed')))
-      ORDER BY COALESCE(last_checked_at, 0) LIMIT ?4`,
-  ).bind(now - RECHECK_AFTER_SEC, now - ABANDON_AFTER_SEC, now - RECHECK_AFTER_SEC, limit).all<{ id: string }>();
+      ORDER BY COALESCE(last_checked_at, 0) LIMIT ?3`,
+  ).bind(now - RECHECK_AFTER_SEC, now - RECHECK_AFTER_SEC, limit).all<{ id: string }>();
   let checked = 0;
   for (const r of rows.results ?? []) {
     try { await reconcilePurchase(env, cfg, r.id, "system:reconcile"); checked++; }
