@@ -124,7 +124,7 @@ export function normaliseOrder(o: PpOrder): OrderState {
   for (const r of unit?.payments?.refunds ?? []) {
     if (r.status !== "COMPLETED") continue;
     const cents = moneyToCents(r.amount?.value);
-    if (cents === null || (capCurrency && r.amount?.currency_code && r.amount.currency_code !== capCurrency)) {
+    if (cents === null || !capCurrency || !r.amount?.currency_code || r.amount.currency_code !== capCurrency) {
       refundAmountUnknown = true;
     } else {
       refunded += cents;
