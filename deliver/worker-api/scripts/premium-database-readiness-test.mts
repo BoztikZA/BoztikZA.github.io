@@ -60,6 +60,14 @@ await test("missing critical column is reported", async () => {
   assert.deepEqual(result.missingColumns.find((row) => row.table === "learning_premium_content")?.columns, ["storage_provider"]);
 });
 
+await test("missing purchase reconciliation lease column blocks Premium readiness", async () => {
+  const db = makeDb();
+  db.raw.exec("ALTER TABLE learning_purchases DROP COLUMN reconciliation_until");
+  const result = await inspectPremiumDatabaseReadiness(envFor(db));
+  assert.equal(result.status, "blocked");
+  assert.deepEqual(result.missingColumns.find((row) => row.table === "learning_purchases")?.columns, ["reconciliation_until"]);
+});
+
 await test("missing migration ledger fails closed without exposing database errors", async () => {
   const db = new SqliteD1();
   const result = await inspectPremiumDatabaseReadiness(envFor(db));
