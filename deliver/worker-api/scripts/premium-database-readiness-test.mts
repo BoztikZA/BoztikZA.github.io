@@ -27,8 +27,8 @@ await test("complete migration ledger and actual schema report ready without wri
   const after = db.raw.prepare("SELECT COUNT(*) AS n FROM d1_migrations").get() as { n: number };
   assert.equal(result.status, "ready");
   assert.equal(result.ready, true);
-  assert.equal(result.expectedMigrationCount, 13);
-  assert.equal(result.appliedMigrationCount, 13);
+  assert.equal(result.expectedMigrationCount, 14);
+  assert.equal(result.appliedMigrationCount, 14);
   assert.deepEqual(result.missingMigrations, []);
   assert.deepEqual(result.missingTables, []);
   assert.deepEqual(result.missingColumns, []);
