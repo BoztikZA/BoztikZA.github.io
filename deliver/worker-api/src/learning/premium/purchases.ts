@@ -6,7 +6,7 @@
 //    access (webhook, return page, cron, admin "re-check") calls reconcilePurchase(), which asks PayPal's API for the order.
 //  * Access is granted only when PayPal reports a COMPLETED capture whose amount and currency equal the stored purchase
 //    and whose custom_id equals our payment reference. Anything else goes to status "review" with no access.
-//  * reconcilePurchase is idempotent. Duplicate webhooks, a return-page refresh and the cron may all run it concurrently.
+//  * reconcilePurchase is idempotent and serializes concurrent webhooks, learner returns and cron per purchase.
 //  * "Paid but not activated" is a recorded, visible, retried state (activation_status = 'failed'), never silent.
 import type { Env } from "../../types";
 import { HttpError } from "../../types";
