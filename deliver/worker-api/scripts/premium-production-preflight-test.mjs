@@ -47,6 +47,9 @@ check("rejects missing lesson progress content-version columns", !evaluateProduc
 check("rejects missing purchase reconciliation fields", !evaluateProductionPreflight({
   ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "paypal_fee_cents")),
 }).ok);
+check("rejects a missing per-purchase reconciliation lease column", !evaluateProductionPreflight({
+  ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "reconciliation_until")),
+}).ok);
 check("rejects a missing Premium column even when all tables and migrations exist", !evaluateProductionPreflight({ ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "reversed_at")) }).ok);
 check("rejects a missing concurrent-attempt unique index", !evaluateProductionPreflight({ ...valid, indexRows: [] }).ok);
 check("requires the one-open-checkout-per-course unique index", !evaluateProductionPreflight({
