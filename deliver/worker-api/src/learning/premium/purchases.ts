@@ -123,16 +123,16 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
     throw new HttpError(502, "paypal_unavailable", "PayPal could not start the checkout. Nothing was charged.");
   }
 
-  let order: { id?: string; links?: { rel: string; href: string }[] };
-  try { order = (await res.json()) as { id?: string; links?: { rel: string; href: string }[] }; }
+  let order: { id?: unknown; links?: unknown } | null;
+  try { order = (await res.json()) as { id?: unknown; links?: unknown } | null; }
   catch {
     await holdForReview("create_response_unknown", true);
     throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal's checkout response could not be confirmed. Your purchase is held for review; do not retry payment yet.");
   }
 
-  if (!order.id) {
+  if (!order || typeof order.id !== "string" || !order.id) {
     await holdForReview("create_response_unknown", true);
-    throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal's checkout response did not include an order ID. Your purchase is held for review.");
+    throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal's checkout response did not include a valid order ID. Your purchase is held for review.");
   }
 
   // A fast signed webhook may have linked this same order ID before the create
@@ -146,7 +146,9 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
     throw new HttpError(409, "paypal_order_id_mismatch", "PayPal returned an order that did not match the purchase record. The payment is held for review.");
   }
 
-  const link = order.links?.find((l) => l.rel === "payer-action" || l.rel === "approve")?.href;
+  const links = Array.isArray(order.links) ? order.links as { rel?: unknown; href?: unknown }[] : [];
+  const candidate = links.find((l) => l && (l.rel === "payer-action" || l.rel === "approve"))?.href;
+  const link = typeof candidate === "string" ? candidate : undefined;
   let host = "";
   try { host = new URL(link ?? "").hostname; } catch { /* handled below */ }
   if (!link || !PAYPAL_HOSTS.has(host)) {
