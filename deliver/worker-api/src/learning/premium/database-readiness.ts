@@ -28,7 +28,7 @@ const REQUIRED_COLUMNS: Record<string, readonly string[]> = {
     "paypal_order_id", "paypal_capture_id", "paypal_env", "status", "activation_status",
     "note", "activation_error", "paypal_fee_cents", "refunded_cents", "reversed_cents",
     "reversed_at", "created_at", "updated_at", "completed_at", "activated_at",
-    "refunded_at", "last_checked_at", "reconciliation_token", "reconciliation_until", "checkout_create_token", "checkout_create_until",
+    "refunded_at", "last_checked_at", "reconciliation_token", "reconciliation_until", "checkout_create_token", "checkout_create_until", "checkout_create_origin",
   ],
   learning_entitlements: [
     "id", "learner_id", "course_slug", "source", "purchase_id", "status",
