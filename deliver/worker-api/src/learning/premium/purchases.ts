@@ -49,9 +49,15 @@ async function claimCheckoutCreate(env: Env, purchaseId: string): Promise<string
 }
 
 async function releaseCheckoutCreate(env: Env, purchaseId: string, token: string): Promise<void> {
-  await env.DB.prepare(
-    "UPDATE learning_purchases SET checkout_create_token = NULL, checkout_create_until = NULL, updated_at = ?1 WHERE id = ?2 AND checkout_create_token = ?3",
-  ).bind(nowSec(), purchaseId, token).run();
+  try {
+    await env.DB.prepare(
+      "UPDATE learning_purchases SET checkout_create_token = NULL, checkout_create_until = NULL, updated_at = ?1 WHERE id = ?2 AND checkout_create_token = ?3",
+    ).bind(nowSec(), purchaseId, token).run();
+  } catch (error) {
+    // The lease is bounded and will expire. Do not turn a successfully saved order into
+    // a false checkout failure merely because lease cleanup was temporarily unavailable.
+    console.error("premium checkout lease release failed", String((error as Error)?.message ?? error).slice(0, 120));
+  }
 }
 
 export async function createPremiumCheckout(env: Env, learner: Learner, slugInput: unknown): Promise<{ reference: string; approveUrl: string }> {
@@ -111,8 +117,23 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
     purchase = (await getPurchase(env, id))!;
   }
 
-  const lease = await claimCheckoutCreate(env, purchase.id);
+  let lease: string | null;
+  try {
+    lease = await claimCheckoutCreate(env, purchase.id);
+  } catch (error) {
+    if (!isRetry) {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET status = 'failed', note = 'create_claim_unavailable', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+      ).bind(nowSec(), purchase.id).run();
+    }
+    throw error;
+  }
   if (!lease) {
+    if (!isRetry) {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET status = 'failed', note = 'create_claim_unavailable', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+      ).bind(nowSec(), purchase.id).run();
+    }
     throw new HttpError(409, "checkout_in_progress", "This checkout is already being created or recovered. Wait briefly and check your Premium purchases before trying again.");
   }
 
