@@ -47,6 +47,7 @@ check("rejects missing lesson progress content-version columns", !evaluateProduc
 check("rejects missing purchase reconciliation fields", !evaluateProductionPreflight({
   ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "paypal_fee_cents")),
 }).ok);
+check("rejects a missing persisted checkout origin", !evaluateProductionPreflight({ ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "checkout_create_origin")) }).ok);
 check("rejects a missing per-purchase checkout-create lease column", !evaluateProductionPreflight({ ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "checkout_create_until")) }).ok);
 check("rejects a missing per-purchase reconciliation lease column", !evaluateProductionPreflight({
   ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "reconciliation_until")),
