@@ -109,7 +109,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
         },
       }),
     });
-  } catch (e) {
+  } catch {
     await holdForReview("create_outcome_unknown", true);
     throw new HttpError(502, "paypal_create_outcome_unknown", "We could not confirm whether PayPal created this checkout. Your purchase is held for review; do not start another checkout until it has been checked.");
   }
