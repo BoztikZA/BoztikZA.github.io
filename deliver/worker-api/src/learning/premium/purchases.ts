@@ -406,7 +406,8 @@ export const premiumWebhookHook: PremiumWebhookHook = {
         const prior = await env.DB.prepare(
           "SELECT processed_at FROM learning_premium_events WHERE event_id = ?",
         ).bind(event.id).first<{ processed_at: number | null }>();
-        return { handled: false, reason: prior?.processed_at ? "duplicate" : "processing" };
+        if (prior?.processed_at) return { handled: false, reason: "duplicate" };
+        throw new HttpError(503, "webhook_processing", "This event is already being processed; PayPal should retry if needed.");
       }
     }
 
