@@ -46,7 +46,7 @@ export function shouldStartSectionOnNewPage(currentY: number, topY: number): boo
 }
 
 /** Return true when an exercise tail must move to a fresh page to remain together. */
-export function shouldMoveExerciseTailToNewPage(currentY: number, requiredHeight: number, bottomY = BOTTOM): boolean {
+export function shouldMoveExerciseToNewPage(currentY: number, requiredHeight: number, bottomY = BOTTOM): boolean {
   return currentY - requiredHeight < bottomY;
 }
 
@@ -243,32 +243,38 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
   };
 
   const exercise = (b: Json) => {
+    // Tasks ending in a blank ("Label: ____") become a prompt followed by a writing line.
+    const prompts = (b.tasks as string[]).map((task) => {
+      const prompt = task.replace(/[:\\s]*_{3,}\\s*$/, "").trim();
+      return `[  ]  ${prompt}`;
+    });
+    const writingLineHeight = (label: string) =>
+      label ? wrapText(label, regular, 10, CONTENT_W).length * 14.2 + 24 : 18;
+    const reflectionText = b.reflection ? `Reflection: ${b.reflection}` : "";
+    const reflectionLines = reflectionText ? wrapText(reflectionText, bold, 10, CONTENT_W).length : 0;
+    // paragraph() consumes 14.2pt per line plus a 6pt gap; each writingLine
+    // consumes an 18pt gap. The final 24pt reserve satisfies its last fit check.
+    const reflectionHeight = reflectionLines ? reflectionLines * 14.2 + 6 + 3 * 18 + 24 : 0;
+    const introHeight = wrapText(b.intro, regular, 10, CONTENT_W).length * 14.2 + 6;
+    const taskHeight = prompts.reduce((total, prompt) => total + writingLineHeight(prompt), 0);
+    const fullHeight = 30 + introHeight + taskHeight + (reflectionText ? reflectionHeight : 24) + 60 + 4;
+
+    // Prefer keeping a complete worksheet on one page whenever it fits.
+    // For larger exercises, keep the final two prompts and reflection together.
+    if (fullHeight <= TOP - BOTTOM && shouldMoveExerciseToNewPage(y, fullHeight)) {
+      newPage();
+    } else {
+      const tailPrompts = prompts.slice(Math.max(0, prompts.length - 2));
+      const tailHeight = tailPrompts.reduce((total, prompt) => total + writingLineHeight(prompt), 0) +
+        (reflectionText ? reflectionHeight : 24);
+      if (tailHeight > 0 && tailHeight <= TOP - BOTTOM && shouldMoveExerciseToNewPage(y, tailHeight)) newPage();
+    }
+
     need(60);
     page.drawRectangle({ x: MARGIN, y: y - 22, width: CONTENT_W, height: 22, color: HEAD_FILL });
     page.drawText(sanitiseForPdf(`Worksheet: ${b.title}`), { x: MARGIN + 8, y: y - 15, size: 10, font: bold, color: INK });
     y -= 30;
     paragraph(b.intro, 10);
-
-    // Keep the final two prompts and reflection together. Without this reserve,
-    // a worksheet can strand its last prompts on a mostly empty page.
-    const prompts = (b.tasks as string[]).map((task) => {
-      // Tasks ending in a blank ("Label: ____") become a prompt followed by a writing line.
-      const prompt = task.replace(/[:\s]*_{3,}\s*$/, "").trim();
-      return `[  ]  ${prompt}`;
-    });
-    const writingLineHeight = (label: string) =>
-      label ? wrapText(label, regular, 10, CONTENT_W).length * 14.2 + 24 : 18;
-    const tailPrompts = prompts.slice(Math.max(0, prompts.length - 2));
-    const reflectionText = b.reflection ? `Reflection: ${b.reflection}` : "";
-    const reflectionLines = reflectionText ? wrapText(reflectionText, bold, 10, CONTENT_W).length : 0;
-    // paragraph() consumes 14.2pt per line plus a 6pt gap; each writingLine
-    // consumes an 18pt gap. The final 24pt reserve satisfies writingLine's
-    // last-page-fit check without charging that non-consuming check per row.
-    const reflectionHeight = reflectionLines ? reflectionLines * 14.2 + 6 + 3 * 18 + 24 : 0;
-    const tailHeight = tailPrompts.reduce((total, prompt) => total + writingLineHeight(prompt), 0) +
-      (reflectionText ? reflectionHeight : 24);
-    if (tailHeight > 0 && tailHeight <= TOP - BOTTOM && shouldMoveExerciseTailToNewPage(y, tailHeight)) newPage();
-
     for (const prompt of prompts) writingLine(prompt);
     if (reflectionText) {
       need(reflectionHeight);
