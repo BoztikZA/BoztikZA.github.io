@@ -29,7 +29,31 @@ export async function getPurchaseByReference(env: Env, ref: string): Promise<Pur
 
 // ---------------------------------------------------------------------------
 // Checkout
-// ---------------------------------------------------------------------------
+// PayPal Orders v2 retains create-order idempotency keys for six hours by default.
+// Keep a safety margin: automatic retries stop after 5.5 hours. After that, only a
+// signed webhook or audited manual support resolution may attach an order ID.
+const PAYPAL_CREATE_RETRY_WINDOW_SEC = 5 * 60 * 60 + 30 * 60;
+const CHECKOUT_CREATE_LEASE_SEC = 180;
+
+async function claimCheckoutCreate(env: Env, purchaseId: string): Promise<string | null> {
+  const token = newRowId();
+  const now = nowSec();
+  const result = await env.DB.prepare(
+    `UPDATE learning_purchases
+        SET status = 'pending', checkout_create_token = ?1, checkout_create_until = ?2, updated_at = ?3
+      WHERE id = ?4 AND paypal_order_id IS NULL
+        AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown'))
+        AND (checkout_create_until IS NULL OR checkout_create_until <= ?3)`,
+  ).bind(token, now + CHECKOUT_CREATE_LEASE_SEC, now, purchaseId).run();
+  return (result.meta?.changes ?? 0) === 1 ? token : null;
+}
+
+async function releaseCheckoutCreate(env: Env, purchaseId: string, token: string): Promise<void> {
+  await env.DB.prepare(
+    "UPDATE learning_purchases SET checkout_create_token = NULL, checkout_create_until = NULL, updated_at = ?1 WHERE id = ?2 AND checkout_create_token = ?3",
+  ).bind(nowSec(), purchaseId, token).run();
+}
+
 export async function createPremiumCheckout(env: Env, learner: Learner, slugInput: unknown): Promise<{ reference: string; approveUrl: string }> {
   const cfg = premiumConfig(env);
   if (!cfg.enabled) throw new HttpError(503, "premium_unavailable", "Premium courses are not available to buy yet.");
@@ -40,127 +64,155 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   const databaseReadiness = await inspectPremiumDatabaseReadiness(env);
   if (!databaseReadiness.ready) throw new HttpError(503, "premium_database_not_ready", "Premium checkout is temporarily unavailable while the course database is being prepared.");
   if (await hasActiveEntitlement(env, learner.id, course.slug)) throw new HttpError(409, "already_owned", "You already have access to this course.");
+
+  let purchase: PurchaseRow;
+  let isRetry = false;
   const unresolved = await env.DB.prepare(
-    "SELECT status, activation_status FROM learning_purchases WHERE learner_id = ? AND course_slug = ? AND status NOT IN ('failed','refunded') ORDER BY created_at DESC LIMIT 1",
-  ).bind(learner.id, course.slug).first<{ status: string; activation_status: string }>();
+    "SELECT * FROM learning_purchases WHERE learner_id = ? AND course_slug = ? AND status NOT IN ('failed','refunded') ORDER BY created_at DESC LIMIT 1",
+  ).bind(learner.id, course.slug).first<PurchaseRow>();
+
   if (unresolved) {
-    throw new HttpError(409, "checkout_in_progress", "A previous payment for this course is still being confirmed or reviewed. Check your Premium purchases before starting another checkout.");
-  }
-  // Never sell a course whose paid material is not published: a payment must always lead to something the learner can open.
-  if (!(await hasCompletePublishedCourse(env, course.slug))) throw new HttpError(503, "course_not_published", "This Premium course is not ready to buy yet. Its lessons, exam and PDF workbook must all be published first.");
-
-  const id = newRowId();
-  const reference = newPurchaseReference();
-  const now = nowSec();
-  // Record the purchase BEFORE calling PayPal so an approved order can never exist without a row to match it.
-  try {
-    await env.DB.prepare(
-      `INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?8)`,
-    ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now).run();
-  } catch (e) {
-    const message = String((e as Error)?.message ?? e);
-    if (/UNIQUE constraint failed: learning_purchases\.learner_id, learning_purchases\.course_slug/i.test(message)) {
-      throw new HttpError(409, "checkout_in_progress", "A previous checkout for this course is already being created. Please check your Premium purchases before trying again.");
+    if (unresolved.paypal_order_id || unresolved.note !== "create_outcome_unknown") {
+      throw new HttpError(409, "checkout_in_progress", "A previous payment for this course is still being confirmed or reviewed. Check your Premium purchases before starting another checkout.");
     }
-    throw e;
+    if (nowSec() - unresolved.created_at >= PAYPAL_CREATE_RETRY_WINDOW_SEC) {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET status = 'review', note = 'create_outcome_expired_manual_review', updated_at = ?1 WHERE id = ?2 AND paypal_order_id IS NULL AND note = 'create_outcome_unknown'",
+      ).bind(nowSec(), unresolved.id).run();
+      throw new HttpError(409, "checkout_manual_review", "The safe PayPal retry window has expired. Do not try to pay again; contact support with your purchase reference.");
+    }
+    purchase = unresolved;
+    isRetry = true;
+  } else {
+    // Never sell a course whose paid material is not published: a payment must always lead to something the learner can open.
+    if (!(await hasCompletePublishedCourse(env, course.slug))) throw new HttpError(503, "course_not_published", "This Premium course is not ready to buy yet. Its lessons, exam and PDF workbook must all be published first.");
+    const id = newRowId();
+    const reference = newPurchaseReference();
+    const now = nowSec();
+    try {
+      await env.DB.prepare(
+        `INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?8)`,
+      ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now).run();
+    } catch (e) {
+      const message = String((e as Error)?.message ?? e);
+      if (/UNIQUE constraint failed: learning_purchases\\.learner_id, learning_purchases\\.course_slug/i.test(message)) {
+        throw new HttpError(409, "checkout_in_progress", "A previous checkout for this course is already being created. Please check your Premium purchases before trying again.");
+      }
+      throw e;
+    }
+    purchase = (await getPurchase(env, id))!;
   }
 
-  const origin = siteOrigin(env);
-  const fail = async (note: string) => {
-    await env.DB.prepare("UPDATE learning_purchases SET status = 'failed', note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND paypal_order_id IS NULL").bind(note, nowSec(), id).run();
-  };
-  const holdForReview = async (note: string, onlyIfUnlinked = false) => {
-    const ownerGuard = " AND (reconciliation_token IS NULL OR reconciliation_until IS NULL OR reconciliation_until <= ?)";
-    const sql = onlyIfUnlinked
-      ? "UPDATE learning_purchases SET status = 'review', note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND paypal_order_id IS NULL" + ownerGuard
-      : "UPDATE learning_purchases SET status = 'review', note = ?, updated_at = ? WHERE id = ? AND status = 'pending'" + ownerGuard;
-    const now = nowSec();
-    await env.DB.prepare(sql).bind(note, now, id, now).run();
-  };
+  const lease = await claimCheckoutCreate(env, purchase.id);
+  if (!lease) {
+    throw new HttpError(409, "checkout_in_progress", "This checkout is already being created or recovered. Wait briefly and check your Premium purchases before trying again.");
+  }
 
-  // Authentication failure occurs before an order-creation request, so a retry is safe.
-  let token: string;
-  try { token = await accessToken(env, cfg); }
-  catch (e) { await fail("create_auth_unavailable"); throw e; }
-
-  // Once the create request is sent, a timeout/network error is ambiguous: PayPal may
-  // have created the order even though this Worker never received its ID. Never mark
-  // that purchase failed and permit another charge; hold it until a signed webhook
-  // links the order ID or an operator resolves it.
-  let res: Response;
   try {
-    res = await paypalFetch(`${cfg.base}/v2/checkout/orders`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `bzp-create-${id}` },
-      body: JSON.stringify({
-        intent: "CAPTURE",
-        purchase_units: [{
-          custom_id: reference, invoice_id: reference, description: `Boztik Learning Premium: ${course.title}`.slice(0, 127),
-          amount: { currency_code: PREMIUM_CURRENCY, value: centsToValue(PREMIUM_PRICE_CENTS) },
-        }],
-        payment_source: {
-          paypal: {
-            experience_context: {
-              brand_name: "Boztik Learning", user_action: "PAY_NOW", shipping_preference: "NO_SHIPPING", landing_page: "LOGIN",
-              return_url: `${origin}/learning/premium/return/?ref=${reference}`, cancel_url: `${origin}/learning/premium/return/?ref=${reference}&cancelled=1`,
+    let token: string;
+    try {
+      token = await accessToken(env, cfg);
+    } catch (e) {
+      if (!isRetry) {
+        await env.DB.prepare(
+          "UPDATE learning_purchases SET status = 'failed', note = 'create_auth_unavailable', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+        ).bind(nowSec(), purchase.id).run();
+      }
+      throw e;
+    }
+
+    let res: Response;
+    try {
+      const origin = siteOrigin(env);
+      res = await paypalFetch(`${cfg.base}/v2/checkout/orders`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `bzp-create-${purchase.id}` },
+        // Keep this payload deterministic across retries: same purchase ID, reference, amount,
+        // currency, description and return URLs. Do not add mutable course-title data here.
+        body: JSON.stringify({
+          intent: "CAPTURE",
+          purchase_units: [{
+            custom_id: purchase.reference, invoice_id: purchase.reference, description: "Boztik Learning Premium course",
+            amount: { currency_code: purchase.currency, value: centsToValue(purchase.amount_cents) },
+          }],
+          payment_source: {
+            paypal: {
+              experience_context: {
+                brand_name: "Boztik Learning", user_action: "PAY_NOW", shipping_preference: "NO_SHIPPING", landing_page: "LOGIN",
+                return_url: `${origin}/learning/premium/return/?ref=${purchase.reference}`,
+                cancel_url: `${origin}/learning/premium/return/?ref=${purchase.reference}&cancelled=1`,
+              },
             },
           },
-        },
-      }),
-    });
-  } catch {
-    await holdForReview("create_outcome_unknown", true);
-    throw new HttpError(502, "paypal_create_outcome_unknown", "We could not confirm whether PayPal created this checkout. Your purchase is held for review; do not start another checkout until it has been checked.");
-  }
-  if (!res.ok) {
-    console.error("paypal premium create order failed", res.status);
-    if (res.status === 408 || res.status === 409 || res.status >= 500) {
-      await holdForReview("create_outcome_unknown", true);
-      throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal did not confirm whether this checkout was created. Your purchase is held for review; do not retry payment yet.");
+        }),
+      });
+    } catch {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET note = 'create_outcome_unknown', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+      ).bind(nowSec(), purchase.id).run();
+      throw new HttpError(502, "paypal_create_outcome_unknown", "We could not confirm whether PayPal created this checkout. Retry this same checkout shortly; do not start a separate payment.");
     }
-    await fail("create_failed");
-    throw new HttpError(502, "paypal_unavailable", "PayPal could not start the checkout. Nothing was charged.");
-  }
 
-  let order: { id?: unknown; links?: unknown } | null;
-  try { order = (await res.json()) as { id?: unknown; links?: unknown } | null; }
-  catch {
-    await holdForReview("create_response_unknown", true);
-    throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal's checkout response could not be confirmed. Your purchase is held for review; do not retry payment yet.");
-  }
+    if (!res.ok) {
+      console.error("paypal premium create order failed", res.status);
+      // Even a non-retryable response on a replay cannot prove the original request did not
+      // create an order. Preserve the original purchase and require webhook/manual recovery.
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET note = 'create_outcome_unknown', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+      ).bind(nowSec(), purchase.id).run();
+      throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal has not confirmed this checkout. Retry this same checkout within the safe recovery window; do not start another payment.");
+    }
 
-  if (!order || typeof order.id !== "string" || !order.id) {
-    await holdForReview("create_response_unknown", true);
-    throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal's checkout response did not include a valid order ID. Your purchase is held for review.");
-  }
+    let order: { id?: unknown; links?: unknown } | null;
+    try { order = (await res.json()) as { id?: unknown; links?: unknown } | null; }
+    catch {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET note = 'create_outcome_unknown', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+      ).bind(nowSec(), purchase.id).run();
+      throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal's checkout response could not be confirmed. Retry this same checkout within the safe recovery window.");
+    }
 
-  // A fast signed webhook may have linked this same order ID before the create
-  // response was persisted. Accept that exact match, but never overwrite a different ID.
-  await env.DB.prepare(
-    `UPDATE learning_purchases
-        SET paypal_order_id = ?1,
-            status = CASE WHEN status = 'review' AND note = 'create_outcome_unknown' THEN 'pending' ELSE status END,
-            note = CASE WHEN note = 'create_outcome_unknown' THEN NULL ELSE note END,
-            updated_at = ?2
-      WHERE id = ?3 AND (paypal_order_id IS NULL OR paypal_order_id = ?4)`,
-  ).bind(order.id, nowSec(), id, order.id).run();
-  const saved = await getPurchase(env, id);
-  if (!saved || saved.paypal_order_id !== order.id) {
-    await holdForReview("paypal_order_id_mismatch");
-    throw new HttpError(409, "paypal_order_id_mismatch", "PayPal returned an order that did not match the purchase record. The payment is held for review.");
-  }
+    if (!order || typeof order.id !== "string" || !order.id) {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET note = 'create_outcome_unknown', updated_at = ?1 WHERE id = ?2 AND status = 'pending' AND paypal_order_id IS NULL",
+      ).bind(nowSec(), purchase.id).run();
+      throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal's checkout response did not include a valid order ID. Retry this same checkout within the safe recovery window.");
+    }
 
-  const links = Array.isArray(order.links) ? order.links as { rel?: unknown; href?: unknown }[] : [];
-  const candidate = links.find((l) => l && (l.rel === "payer-action" || l.rel === "approve"))?.href;
-  const link = typeof candidate === "string" ? candidate : undefined;
-  let host = "";
-  try { host = new URL(link ?? "").hostname; } catch { /* handled below */ }
-  if (!link || !PAYPAL_HOSTS.has(host)) {
-    await holdForReview("create_unexpected");
-    throw new HttpError(502, "paypal_unavailable", "PayPal returned an unexpected checkout link. The order is held for review.");
+    // A signed webhook may have linked and reconciled the order while this response was in flight.
+    // Accept only the exact same ID and never downgrade completed/review states.
+    await env.DB.prepare(
+      `UPDATE learning_purchases
+          SET paypal_order_id = ?1,
+              status = CASE WHEN status = 'review' AND note = 'create_outcome_unknown' THEN 'pending' ELSE status END,
+              note = CASE WHEN note = 'create_outcome_unknown' THEN NULL ELSE note END,
+              updated_at = ?2
+        WHERE id = ?3 AND (paypal_order_id IS NULL OR paypal_order_id = ?1)`,
+    ).bind(order.id, nowSec(), purchase.id).run();
+    const saved = await getPurchase(env, purchase.id);
+    if (!saved || saved.paypal_order_id !== order.id) {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET status = 'review', note = 'paypal_order_id_mismatch', updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved') AND paypal_order_id IS NULL",
+      ).bind(nowSec(), purchase.id).run();
+      throw new HttpError(409, "paypal_order_id_mismatch", "PayPal returned an order that did not match the stored purchase. The payment is held for review.");
+    }
+
+    const links = Array.isArray(order.links) ? order.links as { rel?: unknown; href?: unknown }[] : [];
+    const candidate = links.find((l) => l && (l.rel === "payer-action" || l.rel === "approve"))?.href;
+    const approveUrl = typeof candidate === "string" ? candidate : undefined;
+    let host = "";
+    try { host = new URL(approveUrl ?? "").hostname; } catch { /* handled below */ }
+    if (!approveUrl || !PAYPAL_HOSTS.has(host)) {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET status = 'review', note = 'create_response_invalid', updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved') AND paypal_order_id = ?3",
+      ).bind(nowSec(), purchase.id, order.id).run();
+      throw new HttpError(502, "paypal_create_response_invalid", "PayPal created an order but returned no usable approval link. The payment is held for review; do not start another checkout.");
+    }
+    return { reference: purchase.reference, approveUrl };
+  } finally {
+    await releaseCheckoutCreate(env, purchase.id, lease);
   }
-  return { reference, approveUrl: link };
 }
 
 // ---------------------------------------------------------------------------
