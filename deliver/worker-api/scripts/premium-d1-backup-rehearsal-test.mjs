@@ -49,7 +49,7 @@ try {
   assert.equal(report.mode, "offline-backup-migration-rehearsal");
   assert.equal(report.productionAccess, false);
   assert.equal(report.backup.latestMigration, "0040_spotlight_cleanup_retries.sql");
-  assert.equal(report.migrationsRehearsed.length, 13);
+  assert.equal(report.migrationsRehearsed.length, 14);
   assert.equal(report.baselineTableCountsPreserved, true);
   assert.equal(report.baselineTableRowsPreserved, true);
   assert.equal(report.baselineTableRowSnapshots.deliveries.rows, 1);
