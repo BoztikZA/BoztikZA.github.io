@@ -218,6 +218,9 @@ await test("lost PayPal create response is held for review and recovered by a si
 
   const duplicateCheckout = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
   assert.equal(duplicateCheckout.status, 409, "an ambiguous PayPal create outcome must never permit a second payment");
+  const status = await verify(learner.token, held.reference);
+  assert.equal(status.status, 200);
+  assert.match(status.data.purchase.message, /Do not try to pay again/i);
 
   const recovered = await hook("EV-CREATE-RECOVERY", "CHECKOUT.ORDER.APPROVED", orderId);
   assert.equal(recovered.status, 200);
