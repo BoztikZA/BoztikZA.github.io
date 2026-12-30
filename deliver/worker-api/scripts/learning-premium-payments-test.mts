@@ -60,6 +60,7 @@ class FakePayPal {
   captureDeclines = false;
   failOrderLookup = false;
   failCreateAfterStore = false;
+  orderCreateGate: { started: () => void; wait: Promise<void> } | null = null;
   orderLookupGate: { started: () => void; wait: Promise<void> } | null = null;
   customIdOverride: string | null = null;
   calls: { method: string; url: string; body?: string }[] = [];
@@ -72,6 +73,12 @@ class FakePayPal {
       const b = JSON.parse(String(init?.body)); const u = b.purchase_units[0];
       const id = `PP-ORDER-${++this.seq}`;
       this.orders.set(id, { id, status: "CREATED", customId: this.customIdOverride ?? u.custom_id, value: u.amount.value, currency: u.amount.currency_code, refunds: [] });
+      const createGate = this.orderCreateGate;
+      if (createGate) {
+        this.orderCreateGate = null;
+        createGate.started();
+        await createGate.wait;
+      }
       if (this.failCreateAfterStore) {
         this.failCreateAfterStore = false;
         throw new Error("simulated connection loss after PayPal created the order");
@@ -218,6 +225,30 @@ await test("a signed event with a different order ID cannot replace the purchase
   assert.equal(purchase(c.reference).note, "paypal_order_id_mismatch");
   assert.equal(pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith(`/v2/checkout/orders/${otherId}/capture`)).length, 0,
     "an unlinked order must not be captured on the strength of a matching custom ID alone");
+});
+await test("an early signed webhook may link the order before the checkout response is saved", async () => {
+  const learner = await signup();
+  let markStarted!: () => void;
+  let releaseResponse!: () => void;
+  const started = new Promise<void>((resolve) => { markStarted = resolve; });
+  const wait = new Promise<void>((resolve) => { releaseResponse = resolve; });
+  pp.orderCreateGate = { started: markStarted, wait };
+
+  const checkoutPromise = call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
+  await started;
+  const orderId = [...pp.orders.keys()][0]!;
+  pp.approve(orderId);
+  const webhook = await hook("EV-EARLY-CREATE", "CHECKOUT.ORDER.APPROVED", orderId);
+  assert.equal(webhook.status, 200);
+  const beforeResponse = env.DB.raw.prepare("SELECT * FROM learning_purchases WHERE paypal_order_id = ?").get(orderId) as any;
+  assert.equal(beforeResponse.activation_status, "active");
+
+  releaseResponse();
+  const checkoutResult = await checkoutPromise;
+  assert.equal(checkoutResult.status, 201);
+  const afterResponse = env.DB.raw.prepare("SELECT * FROM learning_purchases WHERE paypal_order_id = ?").get(orderId) as any;
+  assert.equal(afterResponse.paypal_order_id, orderId);
+  assert.equal(afterResponse.status, "completed", "the delayed create response must not overwrite the webhook result");
 });
 await test("lost PayPal create response is held for review and recovered by a signed order webhook", async () => {
   const learner = await signup();
