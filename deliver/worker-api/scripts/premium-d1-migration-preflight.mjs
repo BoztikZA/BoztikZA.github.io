@@ -83,7 +83,7 @@ function inspectPremiumSchema(db) {
 function loadMigrations() {
   const names = readdirSync(MIGRATIONS_DIR).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
   if (!names.includes(EXPECTED_BASELINE)) fail(`expected production baseline migration ${EXPECTED_BASELINE} is missing`);
-  const premium = names.filter((name) => /^00(?:4[1-9]|5[0-3])_/.test(name));
+  const premium = names.filter((name) => /^00(?:4[1-9]|5[0-4])_/.test(name));
   if (JSON.stringify(premium) !== JSON.stringify(EXPECTED_PREMIUM)) {
     fail(`Premium migration sequence mismatch. Expected ${EXPECTED_PREMIUM.join(", ")}; found ${premium.join(", ")}`);
   }
