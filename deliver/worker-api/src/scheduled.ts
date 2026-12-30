@@ -70,7 +70,7 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
   }
   try {
     const premium = await reconcileOutstandingPurchases(env);
-    if (premium.checked || premium.abandoned) console.log("premium purchase reconcile", JSON.stringify(premium));
+    if (premium.checked || premium.heldForReview) console.log("premium purchase reconcile", JSON.stringify(premium));
   } catch (error) { console.error("premium purchase reconcile failed", error); }
   const report = await runMaintenance(env);
   try { const rotation = await rotateSpotlightFeature(env); if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation)); }
