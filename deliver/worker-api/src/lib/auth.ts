@@ -4,6 +4,17 @@ import { bytesToHex, hexToBytes, newSessionTokenRaw, sha256Hex, timingSafeEqual 
 
 const nowSec = () => Math.floor(Date.now() / 1000);
 
+/** Parse numeric security settings fail-closed: malformed values use a safe default, never NaN. */
+export function boundedIntegerSetting(raw: string | undefined, fallback: number, min: number, max: number): number {
+  if (typeof raw !== "string" || raw.trim() === "") return fallback;
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+export const sessionLifetimeHours = (env: Env): number => boundedIntegerSetting(env.SESSION_HOURS, 24, 1, 72);
+export const loginFailureLimit = (env: Env): number => boundedIntegerSetting(env.LOGIN_MAX_FAILURES, 8, 1, 100);
+
 /** Workers cap WebCrypto PBKDF2 at 100k iterations. */
 export const MAX_PBKDF2_ITERATIONS = 100_000;
 const MIN_PBKDF2_ITERATIONS = 10_000;
@@ -124,7 +135,7 @@ export const sessionTokenHash = (token: string, salt: string): Promise<string> =
 export async function createSession(env: Env, email: string): Promise<{ token: string; email: string; expires_at: number }> {
   const raw = newSessionTokenRaw();
   const hash = await sessionTokenHash(raw, env.AUTH_TOKEN_SALT);
-  const hours = Math.min(72, Math.max(1, Number(env.SESSION_HOURS || 24)));
+  const hours = sessionLifetimeHours(env);
   const created = nowSec();
   const expiresAt = created + hours * 3600;
   await env.DB.batch([
@@ -162,7 +173,7 @@ export async function getSessionDetails(request: Request, env: Env): Promise<{ e
   const now = nowSec();
   if (!row || row.revoked !== 0 || row.expires_at <= now) return null;
 
-  const hours = Math.min(72, Math.max(1, Number(env.SESSION_HOURS || 24)));
+  const hours = sessionLifetimeHours(env);
   const ttl = hours * 3600;
   let expiresAt = row.expires_at;
   // Sliding renewal: if less than half the session lifetime remains, extend it.
@@ -193,7 +204,7 @@ export async function revokeSession(request: Request, env: Env): Promise<void> {
 const THROTTLE_WINDOW = 15 * 60;
 
 export async function assertLoginAllowed(env: Env, ip: string): Promise<void> {
-  const max = Math.max(1, Number(env.LOGIN_MAX_FAILURES || 8));
+  const max = loginFailureLimit(env);
   const row = await env.DB.prepare("SELECT window_start, failures FROM auth_throttle WHERE key = ?")
     .bind(`ip:${ip}`)
     .first<{ window_start: number; failures: number }>();
