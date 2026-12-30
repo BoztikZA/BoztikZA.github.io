@@ -294,8 +294,8 @@ try {
   apply("0055_learning_premium_purchase_claims.sql");
   apply("0056_learning_premium_checkout_recovery.sql");
   assert.deepEqual(
-    row("SELECT reconciliation_token, reconciliation_until, checkout_create_token, checkout_create_until FROM learning_purchases WHERE id = ?", "purchase-fixture"),
-    { reconciliation_token: null, reconciliation_until: null, checkout_create_token: null, checkout_create_until: null },
+    row("SELECT reconciliation_token, reconciliation_until, checkout_create_token, checkout_create_until, checkout_create_origin FROM learning_purchases WHERE id = ?", "purchase-fixture"),
+    { reconciliation_token: null, reconciliation_until: null, checkout_create_token: null, checkout_create_until: null, checkout_create_origin: null },
     "existing purchases must begin with no active reconciliation claim",
   );
   assert.deepEqual(indexColumns("learning_purchases", "uq_learning_purchases_one_open_per_learner_course"),
