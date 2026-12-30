@@ -857,6 +857,19 @@ await test("refund accounting flags currency mismatch, malformed amounts, and to
   });
   assert.equal(curMismatch.refundAmountUnknown, true);
 
+  const missingRefundCurrency = normaliseOrder({
+    status: "COMPLETED",
+    purchase_units: [{
+      custom_id: "REF-1B",
+      payments: {
+        captures: [{ id: "C1B", status: "COMPLETED", amount: { value: "5.00", currency_code: "USD" } }],
+        refunds: [{ status: "COMPLETED", amount: { value: "2.00" } }],
+      },
+    }],
+  });
+  assert.equal(missingRefundCurrency.refundAmountUnknown, true,
+    "a refund without an explicit currency must not be treated as a confirmed USD refund");
+
   const malformed = normaliseOrder({
     status: "COMPLETED",
     purchase_units: [{
