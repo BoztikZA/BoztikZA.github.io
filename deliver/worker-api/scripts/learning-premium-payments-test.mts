@@ -212,9 +212,10 @@ await test("ambiguous PayPal create response retries the same purchase and idemp
   pp.failCreateAfterPersist = true;
   const first = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
   assert.equal(first.status, 503);
+  const learnerId = (env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref) as any).id;
   const pending = env.DB.raw.prepare(
     "SELECT * FROM learning_purchases WHERE learner_id = ? AND course_slug = ?",
-  ).get((env.DB.raw.prepare("SELECT id FROM learning_learners ORDER BY created_at DESC LIMIT 1").get() as any).id, COURSE) as any;
+  ).get(learnerId, COURSE) as any;
   assert.equal(pending.status, "pending", "an ambiguous network failure must not free the checkout slot");
   assert.equal(pending.paypal_order_id, null);
   assert.equal(pending.note, "create_outcome_unknown");
@@ -233,9 +234,10 @@ await test("verified PayPal webhook recovers an order ID after the checkout resp
   const learner = await signup();
   pp.failCreateAfterPersist = true;
   assert.equal((await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } })).status, 503);
+  const learnerId = (env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref) as any).id;
   const row = env.DB.raw.prepare(
     "SELECT * FROM learning_purchases WHERE learner_id = ? ORDER BY created_at DESC LIMIT 1",
-  ).get((env.DB.raw.prepare("SELECT id FROM learning_learners ORDER BY created_at DESC LIMIT 1").get() as any).id) as any;
+  ).get(learnerId) as any;
   const orderId = [...pp.orders.keys()][0]!;
   pp.approve(orderId);
   const event = await hook("EV-CREATE-RECOVERY", "CHECKOUT.ORDER.APPROVED", orderId, { custom_id: row.reference });
@@ -509,6 +511,22 @@ await test("Premium webhook claims reject concurrent duplicates and recover expi
   assert.equal(completed.attempts, 2);
   assert.equal(completed.processing_token, null);
   assert.equal(completed.processing_until, null);
+});
+
+await test("cron quarantines a very old unknown PayPal create outcome instead of marking it unpaid", async () => {
+  const learner = await signup();
+  pp.failCreateAfterPersist = true;
+  assert.equal((await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } })).status, 503);
+  const learnerId = (env.DB.raw.prepare("SELECT id FROM learning_learners WHERE public_ref = ?").get(learner.ref) as any).id;
+  const row = env.DB.raw.prepare(
+    "SELECT * FROM learning_purchases WHERE learner_id = ? AND course_slug = ?",
+  ).get(learnerId, COURSE) as any;
+  env.DB.raw.prepare("UPDATE learning_purchases SET created_at = created_at - ? WHERE id = ?").run(8 * 24 * 3600, row.id);
+  const result = await reconcileOutstandingPurchases(env);
+  assert.equal(result.abandoned, 1);
+  assert.equal(purchase(row.reference).status, "review");
+  assert.equal(purchase(row.reference).note, "create_outcome_unknown");
+  assert.equal(purchase(row.reference).paypal_order_id, null);
 });
 
 await test("expired Premium purchase reconciliation leases are reclaimed", async () => {
