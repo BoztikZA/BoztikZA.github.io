@@ -40,6 +40,12 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   const databaseReadiness = await inspectPremiumDatabaseReadiness(env);
   if (!databaseReadiness.ready) throw new HttpError(503, "premium_database_not_ready", "Premium checkout is temporarily unavailable while the course database is being prepared.");
   if (await hasActiveEntitlement(env, learner.id, course.slug)) throw new HttpError(409, "already_owned", "You already have access to this course.");
+  const unresolved = await env.DB.prepare(
+    "SELECT status, activation_status FROM learning_purchases WHERE learner_id = ? AND course_slug = ? AND status NOT IN ('failed','refunded') ORDER BY created_at DESC LIMIT 1",
+  ).bind(learner.id, course.slug).first<{ status: string; activation_status: string }>();
+  if (unresolved) {
+    throw new HttpError(409, "checkout_in_progress", "A previous payment for this course is still being confirmed or reviewed. Check your Premium purchases before starting another checkout.");
+  }
   // Never sell a course whose paid material is not published: a payment must always lead to something the learner can open.
   if (!(await hasCompletePublishedCourse(env, course.slug))) throw new HttpError(503, "course_not_published", "This Premium course is not ready to buy yet. Its lessons, exam and PDF workbook must all be published first.");
 
@@ -47,10 +53,18 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   const reference = newPurchaseReference();
   const now = nowSec();
   // Record the purchase BEFORE calling PayPal so an approved order can never exist without a row to match it.
-  await env.DB.prepare(
-    `INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?8)`,
-  ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now).run();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?8)`,
+    ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now).run();
+  } catch (e) {
+    const message = String((e as Error)?.message ?? e);
+    if (/UNIQUE constraint failed: learning_purchases\.learner_id, learning_purchases\.course_slug/i.test(message)) {
+      throw new HttpError(409, "checkout_in_progress", "A previous checkout for this course is already being created. Please check your Premium purchases before trying again.");
+    }
+    throw e;
+  }
 
   const origin = siteOrigin(env);
   const fail = async (note: string) => {
@@ -173,7 +187,7 @@ async function captureOrder(env: Env, cfg: PaypalConfig, p: PurchaseRow): Promis
 // ---------------------------------------------------------------------------
 const OPEN = new Set(["pending", "approved"]);
 
-export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId: string, actor = "system:reconcile"): Promise<PurchaseRow> {
+async function reconcilePurchaseOwned(env: Env, cfg: PaypalConfig, purchaseId: string, actor = "system:reconcile"): Promise<PurchaseRow> {
   let p = await getPurchase(env, purchaseId);
   if (!p) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
   if (!p.paypal_order_id) return p; // checkout never reached PayPal; nothing to verify
@@ -352,6 +366,39 @@ export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId:
   return p;
 }
 
+const PURCHASE_RECONCILIATION_LEASE_SEC = 120;
+
+/** One purchase-level lease serializes different PayPal events, cron and learner-return verification. */
+export async function reconcilePurchase(env: Env, cfg: PaypalConfig, purchaseId: string, actor = "system:reconcile"): Promise<PurchaseRow> {
+  const token = newRowId();
+  const now = nowSec();
+  const claim = await env.DB.prepare(
+    `UPDATE learning_purchases
+        SET reconciliation_token = ?1, reconciliation_until = ?2
+      WHERE id = ?3
+        AND (reconciliation_until IS NULL OR reconciliation_until <= ?4)`,
+  ).bind(token, now + PURCHASE_RECONCILIATION_LEASE_SEC, purchaseId, now).run();
+
+  if (claim.meta?.changes !== 1) {
+    if (!(await getPurchase(env, purchaseId))) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
+    throw new HttpError(503, "purchase_reconciling", "This payment is already being checked. Please retry shortly.");
+  }
+
+  try {
+    return await reconcilePurchaseOwned(env, cfg, purchaseId, actor);
+  } finally {
+    // Token fencing prevents an expired owner from clearing a newer worker's lease.
+    // If D1 is temporarily unavailable, the bounded lease expires and a later retry recovers it.
+    try {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET reconciliation_token = NULL, reconciliation_until = NULL WHERE id = ? AND reconciliation_token = ?",
+      ).bind(purchaseId, token).run();
+    } catch (e) {
+      console.error("premium reconciliation lease release failed", String((e as Error)?.message ?? e).slice(0, 120));
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Webhook integration
 // ---------------------------------------------------------------------------
@@ -489,7 +536,7 @@ export async function verifyPurchaseForLearner(env: Env, learner: Learner, ref: 
   let p = row;
   if (cfg.enabled && p.paypal_order_id) {
     try { p = await reconcilePurchase(env, cfg, p.id, "system:return"); }
-    catch (e) { if (!(e instanceof HttpError) || e.status !== 502) throw e; /* PayPal slow: report the stored state */ }
+    catch (e) { if (!(e instanceof HttpError) || (e.status !== 502 && !(e.status === 503 && e.code === "purchase_reconciling"))) throw e; /* PayPal slow or another worker owns the lease: report the stored state */ }
   }
   return publicPurchase(p, await hasActiveEntitlement(env, learner.id, p.course_slug), learner);
 }
