@@ -37,7 +37,7 @@ await test("complete migration ledger and actual schema report ready without wri
 
 await test("missing migration is reported even when tables happen to exist", async () => {
   const db = makeDb();
-  db.raw.prepare("DELETE FROM d1_migrations WHERE name = ?").run("0053_learning_premium_storage_provider.sql");
+  db.raw.prepare("DELETE FROM d1_migrations WHERE name = ?").run("0054_learning_premium_webhook_claims.sql");
   const result = await inspectPremiumDatabaseReadiness(envFor(db));
   assert.equal(result.status, "blocked");
   assert.equal(result.ready, false);
