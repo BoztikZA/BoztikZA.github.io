@@ -407,8 +407,7 @@ await test("Premium webhook claims reject concurrent duplicates and recover expi
 
   const lookupsBefore = pp.calls.filter((entry) => entry.method === "GET" && entry.url.includes("/v2/checkout/orders/")).length;
   const duplicate = await hook("EV-CLAIM-LEASE", "CHECKOUT.ORDER.APPROVED", c.orderId);
-  assert.equal(duplicate.status, 200);
-  assert.equal(duplicate.data.reason, "processing");
+  assert.equal(duplicate.status, 503, "an active claim asks PayPal to retry instead of acknowledging an event that could still be abandoned");
   assert.equal(pp.calls.filter((entry) => entry.method === "GET" && entry.url.includes("/v2/checkout/orders/")).length, lookupsBefore,
     "a second worker does not call PayPal while another worker owns the unexpired claim");
   const held = env.DB.raw.prepare("SELECT processed_at, attempts, processing_token FROM learning_premium_events WHERE event_id = ?")
