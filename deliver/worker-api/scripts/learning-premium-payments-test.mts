@@ -204,6 +204,21 @@ async function seedAdminSession() {
     .run(tokenHash, "admin@example.test", createdAt, createdAt + 36000);
 }
 
+await test("a signed event with a different order ID cannot replace the purchase order link", async () => {
+  const learner = await signup();
+  const c = await checkout(learner.token);
+  const otherId = "PP-ORDER-MISMATCH";
+  pp.orders.set(otherId, {
+    id: otherId, status: "APPROVED", customId: c.reference, value: "5.00", currency: "USD", refunds: [],
+  });
+  const result = await hook("EV-ORDER-MISMATCH", "CHECKOUT.ORDER.APPROVED", otherId);
+  assert.equal(result.status, 200);
+  assert.equal(purchase(c.reference).paypal_order_id, c.orderId, "the stored PayPal order ID must never be overwritten");
+  assert.equal(purchase(c.reference).status, "review");
+  assert.equal(purchase(c.reference).note, "paypal_order_id_mismatch");
+  assert.equal(pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith(`/v2/checkout/orders/${otherId}/capture`)).length, 0,
+    "an unlinked order must not be captured on the strength of a matching custom ID alone");
+});
 await test("lost PayPal create response is held for review and recovered by a signed order webhook", async () => {
   const learner = await signup();
   pp.failCreateAfterStore = true;
