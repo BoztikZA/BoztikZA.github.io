@@ -41,7 +41,7 @@ await test("missing migration is reported even when tables happen to exist", asy
   const result = await inspectPremiumDatabaseReadiness(envFor(db));
   assert.equal(result.status, "blocked");
   assert.equal(result.ready, false);
-  assert.deepEqual(result.missingMigrations, ["0053_learning_premium_storage_provider.sql"]);
+  assert.deepEqual(result.missingMigrations, ["0054_learning_premium_webhook_claims.sql"]);
 });
 
 await test("missing Premium table is reported", async () => {
