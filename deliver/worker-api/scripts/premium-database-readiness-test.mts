@@ -28,7 +28,7 @@ await test("complete migration ledger and actual schema report ready without wri
   assert.equal(result.status, "ready");
   assert.equal(result.ready, true);
   assert.equal(result.expectedMigrationCount, 16);
-  assert.equal(result.appliedMigrationCount, 15);
+  assert.equal(result.appliedMigrationCount, 16);
   assert.deepEqual(result.missingMigrations, []);
   assert.deepEqual(result.missingTables, []);
   assert.deepEqual(result.missingColumns, []);
