@@ -286,6 +286,7 @@ try {
       'content-digest-fixture', 1024, 1, 1700001100, 'admin-fixture')
   `).run();
   apply("0053_learning_premium_storage_provider.sql");
+  apply("0054_learning_premium_webhook_claims.sql");
 
   // Validate the remaining migration-created uniqueness, lookup indexes and CHECK constraints.
   assert.deepEqual(indexColumns("learning_certificates", "idx_learning_cert_source_learner"),
