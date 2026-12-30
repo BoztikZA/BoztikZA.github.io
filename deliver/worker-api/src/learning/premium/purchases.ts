@@ -335,8 +335,9 @@ async function reconcilePurchaseOwned(env: Env, cfg: PaypalConfig, purchaseId: s
     return (await getPurchase(env, p.id))!;
   }
 
-  if (state.orderStatus === "APPROVED" && (OPEN.has(p.status))) {
-    await set("UPDATE learning_purchases SET status = 'approved', updated_at = ? WHERE id = ? AND status = 'pending'", now, p.id);
+  const recoverableCreateReview = p.status === "review" && p.note === "create_outcome_unknown";
+  if (state.orderStatus === "APPROVED" && (OPEN.has(p.status) || recoverableCreateReview)) {
+    await set("UPDATE learning_purchases SET status = 'approved', note = NULL, updated_at = ? WHERE id = ? AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown'))", now, p.id);
     if ((await captureOrder(env, cfg, p)) === "declined") {
       await set("UPDATE learning_purchases SET status = 'failed', note = 'instrument_declined', last_checked_at = ?1, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved')", now, p.id);
       return (await getPurchase(env, p.id))!;
@@ -448,8 +449,8 @@ async function reconcilePurchaseOwned(env: Env, cfg: PaypalConfig, purchaseId: s
     return (await getPurchase(env, p.id))!;
   }
 
-  if (["pending", "approved", "failed"].includes(p.status)) {
-    await set("UPDATE learning_purchases SET status = 'completed', note = NULL, updated_at = ?1 WHERE id = ?2 AND status IN ('pending','approved','failed')", now, p.id);
+  if (["pending", "approved", "failed"].includes(p.status) || recoverableCreateReview) {
+    await set("UPDATE learning_purchases SET status = 'completed', note = NULL, updated_at = ?1 WHERE id = ?2 AND (status IN ('pending','approved','failed') OR (status = 'review' AND note = 'create_outcome_unknown'))", now, p.id);
     p = (await getPurchase(env, p.id))!;
   }
   if (p.status === "completed" && (p.activation_status === "none" || p.activation_status === "failed")) {
@@ -567,9 +568,19 @@ export const premiumWebhookHook: PremiumWebhookHook = {
       let outcome: { handled: boolean; reason?: string };
       if (!HANDLED_TYPES.has(String(event.event_type))) outcome = { handled: false, reason: "ignored_event_type" };
       else {
-        const p = await findPurchaseForEvent(env, event);
+        let p = await findPurchaseForEvent(env, event);
         if (!p) outcome = { handled: false, reason: "unknown_order" };
         else {
+          const orderId = eventOrderId(event);
+          const customId = eventCustomId(event);
+          // A verified PayPal webhook can recover the order ID if PayPal created the order
+          // but the original checkout response was lost before Boztik stored that ID.
+          if (!p.paypal_order_id && orderId && customId === p.reference) {
+            await env.DB.prepare(
+              "UPDATE learning_purchases SET paypal_order_id = ?, updated_at = ? WHERE id = ? AND paypal_order_id IS NULL AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown'))",
+            ).bind(orderId, nowSec(), p.id).run();
+            p = (await getPurchase(env, p.id)) ?? p;
+          }
           const after = await reconcilePurchase(env, cfg, p.id, "system:paypal");
           // Paid but not activated: release the claim and let PayPal redeliver; cron also retries.
           if (after.activation_status === "failed") throw new HttpError(500, "activation_failed", "Payment verified but activation failed; will retry.");
@@ -654,8 +665,8 @@ export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promi
   if (!cfg.enabled) return { checked: 0, abandoned: 0 };
   const now = nowSec();
   const ab = await env.DB.prepare(
-    "UPDATE learning_purchases SET status = 'failed', note = 'create_failed', updated_at = ?1 WHERE status = 'pending' AND paypal_order_id IS NULL AND created_at < ?2",
-  ).bind(now, now - 3600).run();
+    "UPDATE learning_purchases SET status = 'review', note = 'create_outcome_unknown', updated_at = ?1 WHERE status = 'pending' AND paypal_order_id IS NULL AND created_at < ?2 AND (reconciliation_until IS NULL OR reconciliation_until <= ?1)",
+  ).bind(now, now - CHECKOUT_CREATE_RETRY_WINDOW_SEC).run();
   const rows = await env.DB.prepare(
     `SELECT id FROM learning_purchases
       WHERE paypal_order_id IS NOT NULL AND COALESCE(last_checked_at, 0) < ?1
