@@ -52,4 +52,4 @@ Wrangler documents `whoami --json` as machine-readable authenticated user inform
 
 ## Production changes
 
-None were made by this change. No remote migration, production write, deployment, secret change or database change was performed. Migrations 0041–0053 are unchanged.
+None were made by this change. No remote migration, production write, deployment, secret change or database change was performed. Migrations 0041–0054 are unchanged.
