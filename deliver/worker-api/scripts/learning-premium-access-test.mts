@@ -207,7 +207,7 @@ await test("database readiness endpoint is admin-only and checks migration recor
   assert.equal(result.status, 200);
   assert.equal(result.data.readiness.status, "ready");
   assert.equal(result.data.readiness.ready, true);
-  assert.equal(result.data.readiness.appliedMigrationCount, 13);
+  assert.equal(result.data.readiness.appliedMigrationCount, 14);
   assert.deepEqual(result.data.readiness.missingMigrations, []);
   assert.deepEqual(result.data.readiness.missingTables, []);
   assert.deepEqual(result.data.readiness.missingColumns, []);
