@@ -17,7 +17,7 @@ export interface PurchaseRow {
   status: "pending" | "approved" | "completed" | "failed" | "review" | "refunded" | "partially_refunded";
   activation_status: "none" | "active" | "failed" | "revoked"; note: string | null; activation_error: string | null;
   paypal_fee_cents: number | null; refunded_cents: number; reversed_cents: number; created_at: number; updated_at: number;
-  completed_at: number | null; activated_at: number | null; refunded_at: number | null; reversed_at: number | null; last_checked_at: number | null; reconciliation_token: string | null; reconciliation_until: number | null;
+  completed_at: number | null; activated_at: number | null; refunded_at: number | null; reversed_at: number | null; last_checked_at: number | null; reconciliation_token: string | null; reconciliation_until: number | null; checkout_create_token: string | null; checkout_create_until: number | null;
 }
 
 export async function getEntitlement(env: Env, learnerId: string, slug: string): Promise<Entitlement | null> {
