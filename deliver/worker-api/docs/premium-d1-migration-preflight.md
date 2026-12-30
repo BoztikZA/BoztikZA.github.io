@@ -122,7 +122,7 @@ Before any production approval, review the SQL and record pre-migration aggregat
 | 0054 | Adds a short-lived claim token and expiry to Premium webhook events, allowing one active processor and recovery after a crashed worker lease expires. |
 | 0055 | Adds a recoverable per-purchase reconciliation lease and prevents more than one pending/approved checkout per learner/course. |
 
-Before applying migration 0055, run this read-only duplicate check against production:
+If migrations 0041–0054 are already applied and 0055 is the only pending migration, run this read-only duplicate check against production before applying 0055:
 ```sql
 SELECT learner_id, course_slug, COUNT(*) AS open_purchases
 FROM learning_purchases
@@ -130,7 +130,7 @@ WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')
 GROUP BY learner_id, course_slug
 HAVING COUNT(*) > 1;
 ```
-It must return no rows. If it returns duplicates, stop and review each payment against PayPal before applying 0055; do not delete or auto-fail financial records to force the index through.
+It must return no rows. If it returns duplicates, stop and review each payment against PayPal before applying 0055; do not delete or auto-fail financial records to force the index through. If the complete 0041–0055 batch is pending from the verified 0040 baseline, `learning_purchases` does not yet exist and will be created empty by migration 0042, so this query is not applicable before the batch. A ledger/schema mismatch is a stop condition, not a reason to skip verification.
 
 Stop if the affected data counts are unexpected. Migration 0046 must not close or otherwise mutate an in-progress attempt; duplicate open attempts must block the migration for manual, learner-safe reconciliation. Migrations 0047 and 0051 rebuild tables and deserve explicit review.
 
