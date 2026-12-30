@@ -138,7 +138,12 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   // A fast signed webhook may have linked this same order ID before the create
   // response was persisted. Accept that exact match, but never overwrite a different ID.
   await env.DB.prepare(
-    "UPDATE learning_purchases SET paypal_order_id = ?, updated_at = ? WHERE id = ? AND (paypal_order_id IS NULL OR paypal_order_id = ?)",
+    `UPDATE learning_purchases
+        SET paypal_order_id = ?1,
+            status = CASE WHEN status = 'review' AND note = 'create_outcome_unknown' THEN 'pending' ELSE status END,
+            note = CASE WHEN note = 'create_outcome_unknown' THEN NULL ELSE note END,
+            updated_at = ?2
+      WHERE id = ?3 AND (paypal_order_id IS NULL OR paypal_order_id = ?4)`,
   ).bind(order.id, nowSec(), id, order.id).run();
   const saved = await getPurchase(env, id);
   if (!saved || saved.paypal_order_id !== order.id) {
