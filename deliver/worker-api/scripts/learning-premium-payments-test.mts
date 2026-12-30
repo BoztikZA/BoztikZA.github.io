@@ -275,15 +275,16 @@ await test("lost PayPal create response retries the same purchase inside the ide
   assert.equal(held.paypal_order_id, null);
   const orderId = [...pp.orders.keys()][0]!;
   const createCallsBeforeRetry = pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith("/v2/checkout/orders")).length;
-  const originalOrigin = env.PUBLIC_ORIGIN;
-  env.PUBLIC_ORIGIN = "https://changed-origin.example";
+  const originalOrigin = env.LEARNING_SITE_ORIGIN;
+  const expectedOrigin = originalOrigin ?? "https://www.boztik.com";
+  env.LEARNING_SITE_ORIGIN = "https://changed-origin.example";
 
   const retry = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
-  env.PUBLIC_ORIGIN = originalOrigin;
+  env.LEARNING_SITE_ORIGIN = originalOrigin;
   assert.equal(retry.status, 201);
   assert.equal(retry.data.reference, held.reference, "retry must retain the original purchase reference");
   const retryPayload = JSON.parse(pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith("/v2/checkout/orders")).at(-1)!.body!);
-  assert.ok(retryPayload.payment_source.paypal.experience_context.return_url.startsWith(originalOrigin), "retry payload must retain the original return origin");
+  assert.ok(retryPayload.payment_source.paypal.experience_context.return_url.startsWith(expectedOrigin), "retry payload must retain the original return origin");
   assert.equal(pp.orders.size, 1, "PayPal idempotency must return the first order rather than create another");
   assert.equal(pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith("/v2/checkout/orders")).length, createCallsBeforeRetry + 1);
   assert.equal(purchase(held.reference).paypal_order_id, orderId);
