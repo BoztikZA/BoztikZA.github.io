@@ -113,7 +113,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   }
   if (!res.ok) {
     console.error("paypal premium create order failed", res.status);
-    if (res.status === 408 || res.status >= 500) {
+    if (res.status === 408 || res.status === 409 || res.status >= 500) {
       await holdForReview("create_outcome_unknown", true);
       throw new HttpError(502, "paypal_create_outcome_unknown", "PayPal did not confirm whether this checkout was created. Your purchase is held for review; do not retry payment yet.");
     }
@@ -492,8 +492,8 @@ async function findPurchaseForEvent(env: Env, e: PaypalWebhookEvent): Promise<Pu
       eventId: e.id, eventOrderId: orderId, storedOrderId: byReference.paypal_order_id,
     });
     await env.DB.prepare(
-      "UPDATE learning_purchases SET status = 'review', note = 'paypal_order_id_mismatch', updated_at = ? WHERE id = ? AND status IN ('pending','approved','completed')",
-    ).bind(nowSec(), byReference.id).run();
+      "UPDATE learning_purchases SET status = 'review', note = 'paypal_order_id_mismatch', updated_at = ? WHERE id = ? AND paypal_order_id = ? AND status IN ('pending','approved','completed')",
+    ).bind(nowSec(), byReference.id, byReference.paypal_order_id).run();
     return null;
   }
 
@@ -604,10 +604,14 @@ export function publicPurchase(p: PurchaseRow, hasAccess: boolean, learner: Pick
     message = hasAccess
       ? "PayPal recorded a partial refund. Your course access remains active while the payment is reviewed. The receipt shows the refund information available to Boztik."
       : "PayPal recorded a partial refund before course access was activated. Access is not available while this payment is reviewed. Keep your reference and contact Boztik support.";
+  } else if (p.note === "create_outcome_unknown") {
+    access = hasAccess ? "active" : "none";
+    message = hasAccess
+      ? "Your course access is active, but we could not confirm whether this additional checkout was created. Do not try to pay again; contact support with this payment reference while we check it."
+      : "We could not confirm whether PayPal created this checkout. Do not try to pay again; contact support with your payment reference while we check it."; 
   } else if (hasAccess) { access = "active"; message = "Payment confirmed. Your access is active."; }
   else if (p.status === "failed") { access = "failed"; message = "This payment did not go through. Nothing was charged. You can try again."; }
   else if (p.note === "payment_reversed") { access = "none"; message = "PayPal reversed this payment and course access was removed. Your earned certificate remains available; contact support if you believe this is incorrect."; }
-  else if (p.note === "create_outcome_unknown") { access = "none"; message = "We could not confirm whether PayPal created this checkout. Do not try to pay again; contact support with your payment reference while we check it."; }
   else if (p.note === "payment_reversed_amount_mismatch" || p.status === "review") { access = "none"; message = "This payment needs a manual check. Keep your payment reference and contact us."; }
   else if (p.status === "refunded") { access = "none"; message = "This payment was refunded and access was removed."; }
   else if (p.status === "completed" && p.activation_status === "failed") { access = "pending"; message = "Payment confirmed. Access is being set up and will appear shortly. Keep your payment reference."; }
