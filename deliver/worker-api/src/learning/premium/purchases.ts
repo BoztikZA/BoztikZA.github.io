@@ -479,8 +479,37 @@ async function findPurchaseForEvent(env: Env, e: PaypalWebhookEvent): Promise<Pu
     if (byOrder) return byOrder;
   }
   const custom = eventCustomId(e);
-  if (custom && custom.startsWith("BZP-")) return getPurchaseByReference(env, custom);
-  return null;
+  if (!custom || !custom.startsWith("BZP-")) return null;
+
+  const byReference = await getPurchaseByReference(env, custom);
+  if (!byReference || !orderId) return byReference;
+
+  if (byReference.paypal_order_id && byReference.paypal_order_id !== orderId) {
+    await audit(env, "system:paypal", "purchase_order_id_mismatch", byReference.reference, {
+      eventId: e.id, eventOrderId: orderId, storedOrderId: byReference.paypal_order_id,
+    });
+    await env.DB.prepare(
+      "UPDATE learning_purchases SET status = 'review', note = 'paypal_order_id_mismatch', updated_at = ? WHERE id = ? AND status IN ('pending','approved','completed')",
+    ).bind(nowSec(), byReference.id).run();
+    return null;
+  }
+
+  if (!byReference.paypal_order_id &&
+      (byReference.status === "pending" || (byReference.status === "review" && byReference.note === "create_outcome_unknown"))) {
+    await env.DB.prepare(
+      `UPDATE learning_purchases
+          SET paypal_order_id = ?1,
+              status = CASE WHEN status = 'review' AND note = 'create_outcome_unknown' THEN 'pending' ELSE status END,
+              note = CASE WHEN note = 'create_outcome_unknown' THEN NULL ELSE note END,
+              updated_at = ?2
+        WHERE id = ?3 AND paypal_order_id IS NULL
+          AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown'))`,
+    ).bind(orderId, nowSec(), byReference.id).run();
+    const linked = await getPurchase(env, byReference.id);
+    return linked?.paypal_order_id === orderId ? linked : null;
+  }
+
+  return byReference;
 }
 
 export const premiumWebhookHook: PremiumWebhookHook = {
@@ -602,12 +631,12 @@ export async function verifyPurchaseForLearner(env: Env, learner: Learner, ref: 
 const RECHECK_AFTER_SEC = 5 * 60;
 
 /** Cron: re-verify stale open purchases and retry paid-but-not-activated ones. Bounded work per tick. */
-export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promise<{ checked: number; abandoned: number }> {
+export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promise<{ checked: number; heldForReview: number }> {
   const cfg = premiumConfig(env);
-  if (!cfg.enabled) return { checked: 0, abandoned: 0 };
+  if (!cfg.enabled) return { checked: 0, heldForReview: 0 };
   const now = nowSec();
-  const ab = await env.DB.prepare(
-    "UPDATE learning_purchases SET status = 'failed', note = 'create_failed', updated_at = ?1 WHERE status = 'pending' AND paypal_order_id IS NULL AND created_at < ?2",
+  const held = await env.DB.prepare(
+    "UPDATE learning_purchases SET status = 'review', note = 'create_outcome_unknown', updated_at = ?1 WHERE status = 'pending' AND paypal_order_id IS NULL AND created_at < ?2",
   ).bind(now, now - 3600).run();
   const rows = await env.DB.prepare(
     `SELECT id FROM learning_purchases
@@ -621,5 +650,5 @@ export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promi
     try { await reconcilePurchase(env, cfg, r.id, "system:reconcile"); checked++; }
     catch (e) { console.error("premium reconcile failed", String((e as Error)?.message ?? e).slice(0, 120)); }
   }
-  return { checked, abandoned: ab.meta?.changes ?? 0 };
+  return { checked, heldForReview: held.meta?.changes ?? 0 };
 }
