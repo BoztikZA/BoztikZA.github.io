@@ -685,6 +685,7 @@ await test("over-capture refund totals are quarantined instead of over-crediting
   const p = purchase(c.reference);
   assert.equal(result.data.purchase.status, "review");
   assert.equal(result.data.purchase.refundAmountKnown, false);
+  assert.match(result.data.purchase.message, /refund details need a manual check/i);
   assert.equal(p.status, "review");
   assert.equal(p.note, "refund_amount_unknown");
   assert.equal(p.refunded_cents, 0, "uncertain totals must not be booked as a confirmed refund");
