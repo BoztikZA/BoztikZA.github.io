@@ -51,6 +51,7 @@ export const REQUIRED_COLUMNS = Object.freeze({
   ]),
   learning_premium_events: Object.freeze([
     "event_id", "event_type", "order_id", "received_at", "processed_at", "attempts", "last_error",
+    "processing_token", "processing_until",
   ]),
   learning_premium_content: Object.freeze([
     "course_slug", "kind", "r2_key", "sha256", "size_bytes", "version", "published_at",
