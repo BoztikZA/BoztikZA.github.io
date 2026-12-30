@@ -64,6 +64,9 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   const databaseReadiness = await inspectPremiumDatabaseReadiness(env);
   if (!databaseReadiness.ready) throw new HttpError(503, "premium_database_not_ready", "Premium checkout is temporarily unavailable while the course database is being prepared.");
   if (await hasActiveEntitlement(env, learner.id, course.slug)) throw new HttpError(409, "already_owned", "You already have access to this course.");
+  // A retry must still lead to a published deliverable; do not reopen an old order for a withdrawn course.
+  if (!(await hasCompletePublishedCourse(env, course.slug))) throw new HttpError(503, "course_not_published", "This Premium course is not ready to buy yet. Its lessons, exam and PDF workbook must all be published first.");
+  const createOrigin = siteOrigin(env);
 
   let purchase: PurchaseRow;
   let isRetry = false;
@@ -72,8 +75,11 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   ).bind(learner.id, course.slug).first<PurchaseRow>();
 
   if (unresolved) {
-    if (unresolved.note === "create_outcome_expired_manual_review") {
-      throw new HttpError(409, "checkout_manual_review", "The safe PayPal retry window has expired. Do not try to pay again; contact support with your purchase reference.");
+    if (unresolved.note === "create_outcome_expired_manual_review" || !unresolved.checkout_create_origin) {
+      await env.DB.prepare(
+        "UPDATE learning_purchases SET status = 'review', note = 'create_outcome_expired_manual_review', updated_at = ?1 WHERE id = ?2 AND paypal_order_id IS NULL",
+      ).bind(nowSec(), unresolved.id).run();
+      throw new HttpError(409, "checkout_manual_review", "This checkout cannot be retried safely. Do not try to pay again; contact support with your purchase reference.");
     }
     if (unresolved.paypal_order_id || unresolved.note !== "create_outcome_unknown") {
       throw new HttpError(409, "checkout_in_progress", "A previous payment for this course is still being confirmed or reviewed. Check your Premium purchases before starting another checkout.");
@@ -87,16 +93,14 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
     purchase = unresolved;
     isRetry = true;
   } else {
-    // Never sell a course whose paid material is not published: a payment must always lead to something the learner can open.
-    if (!(await hasCompletePublishedCourse(env, course.slug))) throw new HttpError(503, "course_not_published", "This Premium course is not ready to buy yet. Its lessons, exam and PDF workbook must all be published first.");
     const id = newRowId();
     const reference = newPurchaseReference();
     const now = nowSec();
     try {
       await env.DB.prepare(
-        `INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?8)`,
-      ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now).run();
+        `INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at, checkout_create_origin)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?8, ?9)`,
+      ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now, createOrigin).run();
     } catch (e) {
       const message = String((e as Error)?.message ?? e);
       if (/UNIQUE constraint failed: learning_purchases\.learner_id, learning_purchases\.course_slug/i.test(message)) {
@@ -127,7 +131,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
 
     let res: Response;
     try {
-      const origin = siteOrigin(env);
+      const origin = purchase.checkout_create_origin!;
       res = await paypalFetch(`${cfg.base}/v2/checkout/orders`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `bzp-create-${purchase.id}` },
