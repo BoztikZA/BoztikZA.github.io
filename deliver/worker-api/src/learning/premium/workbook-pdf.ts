@@ -245,7 +245,7 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
   const exercise = (b: Json) => {
     // Tasks ending in a blank ("Label: ____") become a prompt followed by a writing line.
     const prompts = (b.tasks as string[]).map((task) => {
-      const prompt = task.replace(/[:\\s]*_{3,}\\s*$/, "").trim();
+      const prompt = task.replace(/[:\s]*_{3,}\s*$/, "").trim();
       return `[  ]  ${prompt}`;
     });
     const writingLineHeight = (label: string) =>
