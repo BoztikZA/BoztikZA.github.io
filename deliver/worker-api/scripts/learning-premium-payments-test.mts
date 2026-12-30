@@ -204,6 +204,29 @@ async function seedAdminSession() {
     .run(tokenHash, "admin@example.test", createdAt, createdAt + 36000);
 }
 
+await test("lost PayPal create response is held for review and recovered by a signed order webhook", async () => {
+  const learner = await signup();
+  pp.failCreateAfterStore = true;
+  const result = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
+  assert.equal(result.status, 502);
+  const held = env.DB.raw.prepare("SELECT * FROM learning_purchases").get() as any;
+  assert.equal(held.status, "review");
+  assert.equal(held.note, "create_outcome_unknown");
+  assert.equal(held.paypal_order_id, null);
+  const orderId = [...pp.orders.keys()][0]!;
+  pp.approve(orderId);
+
+  const duplicateCheckout = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
+  assert.equal(duplicateCheckout.status, 409, "an ambiguous PayPal create outcome must never permit a second payment");
+
+  const recovered = await hook("EV-CREATE-RECOVERY", "CHECKOUT.ORDER.APPROVED", orderId);
+  assert.equal(recovered.status, 200);
+  const purchaseAfter = env.DB.raw.prepare("SELECT * FROM learning_purchases").get() as any;
+  assert.equal(purchaseAfter.paypal_order_id, orderId, "the signed event order ID is linked to the pre-created purchase row");
+  assert.equal(purchaseAfter.status, "completed");
+  assert.equal(purchaseAfter.activation_status, "active");
+  assert.equal(entitlements().filter((entry) => entry.status === "active").length, 1);
+});
 await test("concurrent checkout requests create only one PayPal order and verification remains idempotent", async () => {
   const learner = await signup();
   const beforeOrders = pp.calls.filter((entry) => entry.method === "POST" && entry.url.endsWith("/v2/checkout/orders")).length;
@@ -937,6 +960,20 @@ await test("learner return and cron safely defer while another worker owns purch
   assert.equal(held.reconciliation_until, now + 120);
 });
 
+await test("cron holds an old purchase without a saved PayPal order ID for review", async () => {
+  const learner = await signup();
+  const c = await checkout(learner.token);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare("UPDATE learning_purchases SET paypal_order_id = NULL, created_at = ?, last_checked_at = 0 WHERE id = ?")
+    .run(now - 7200, c.id);
+  const result = await reconcileOutstandingPurchases(env);
+  assert.equal(result.heldForReview, 1);
+  assert.equal(result.checked, 0);
+  assert.equal(purchase(c.reference).status, "review");
+  assert.equal(purchase(c.reference).note, "create_outcome_unknown");
+  const second = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
+  assert.equal(second.status, 409, "the uncertain order must block a second checkout");
+});
 await test("cron re-verifies old PayPal orders before expiring never-approved checkouts", async () => {
   const l = await signup(); const staleLearner = await signup("Stale Checkout Learner");
   const paid = await checkout(l.token); const stale = await checkout(staleLearner.token);
@@ -945,7 +982,7 @@ await test("cron re-verifies old PayPal orders before expiring never-approved ch
   env.DB.raw.prepare("UPDATE learning_purchases SET created_at = ? WHERE reference = ?").run(old, stale.reference);
   env.DB.raw.prepare("UPDATE learning_purchases SET created_at = ? WHERE reference = ?").run(Math.floor(Date.now() / 1000) - 1800, paid.reference);
   const r = await reconcileOutstandingPurchases(env);
-  assert.equal(r.abandoned, 0, "an order-backed purchase is never failed without checking PayPal first");
+  assert.equal(r.heldForReview, 0, "an order-backed purchase is never failed without checking PayPal first");
   assert.equal(r.checked, 2);
   assert.equal(purchase(paid.reference).activation_status, "active");
   assert.equal(purchase(stale.reference).status, "failed");
