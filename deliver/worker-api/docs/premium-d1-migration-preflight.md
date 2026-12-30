@@ -119,6 +119,7 @@ Before any production approval, review the SQL and record pre-migration aggregat
 | 0051 | Adds payment reversal fields and rebuilds the entitlement table to allow `reversal` as a revocation source. Compare entitlement row counts and key aggregates. |
 | 0052 | Adds exam draft versioning. |
 | 0053 | Adds the storage provider column defaulting existing publication rows to `r2`; it does not upload or move workbook files to Supabase. |
+| 0054 | Adds a short-lived claim token and expiry to Premium webhook events, allowing one active processor and recovery after a crashed worker lease expires. |
 | 0054 | Adds a short-lived claim token and expiry to Premium webhook events, allowing one active processor and recovery after a crashed worker's lease expires. |
 
 Stop if the affected data counts are unexpected. Migration 0046 must not close or otherwise mutate an in-progress attempt; duplicate open attempts must block the migration for manual, learner-safe reconciliation. Migrations 0047 and 0051 rebuild tables and deserve explicit review.
