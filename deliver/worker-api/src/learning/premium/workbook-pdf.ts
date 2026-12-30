@@ -45,7 +45,7 @@ export function shouldStartSectionOnNewPage(currentY: number, topY: number): boo
   return currentY < topY;
 }
 
-/** Return true when an exercise tail must move to a fresh page to remain together. */
+/** Return true when an exercise block must move to a fresh page to remain together. */
 export function shouldMoveExerciseToNewPage(currentY: number, requiredHeight: number, bottomY = BOTTOM): boolean {
   return currentY - requiredHeight < bottomY;
 }
