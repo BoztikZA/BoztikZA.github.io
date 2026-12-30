@@ -42,7 +42,7 @@ async function claimCheckoutCreate(env: Env, purchaseId: string): Promise<string
     `UPDATE learning_purchases
         SET status = 'pending', checkout_create_token = ?1, checkout_create_until = ?2, updated_at = ?3
       WHERE id = ?4 AND paypal_order_id IS NULL
-        AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown'))
+        AND (status = 'pending' OR (status = 'review' AND note IN ('create_outcome_unknown','create_outcome_expired_manual_review')))
         AND (checkout_create_until IS NULL OR checkout_create_until <= ?3)`,
   ).bind(token, now + CHECKOUT_CREATE_LEASE_SEC, now, purchaseId).run();
   return (result.meta?.changes ?? 0) === 1 ? token : null;
@@ -185,8 +185,8 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
     await env.DB.prepare(
       `UPDATE learning_purchases
           SET paypal_order_id = ?1,
-              status = CASE WHEN status = 'review' AND note = 'create_outcome_unknown' THEN 'pending' ELSE status END,
-              note = CASE WHEN note = 'create_outcome_unknown' THEN NULL ELSE note END,
+              status = CASE WHEN status = 'review' AND note IN ('create_outcome_unknown','create_outcome_expired_manual_review') THEN 'pending' ELSE status END,
+              note = CASE WHEN note IN ('create_outcome_unknown','create_outcome_expired_manual_review') THEN NULL ELSE note END,
               updated_at = ?2
         WHERE id = ?3 AND (paypal_order_id IS NULL OR paypal_order_id = ?1)`,
     ).bind(order.id, nowSec(), purchase.id).run();
@@ -559,7 +559,7 @@ async function findPurchaseForEvent(env: Env, e: PaypalWebhookEvent): Promise<Pu
   }
 
   if (!byReference.paypal_order_id &&
-      (byReference.status === "pending" || (byReference.status === "review" && byReference.note === "create_outcome_unknown"))) {
+      (byReference.status === "pending" || (byReference.status === "review" && ["create_outcome_unknown", "create_outcome_expired_manual_review"].includes(byReference.note ?? "")))) {
     await env.DB.prepare(
       `UPDATE learning_purchases
           SET paypal_order_id = ?1,
@@ -665,7 +665,7 @@ export function publicPurchase(p: PurchaseRow, hasAccess: boolean, learner: Pick
     message = hasAccess
       ? "PayPal recorded a partial refund. Your course access remains active while the payment is reviewed. The receipt shows the refund information available to Boztik."
       : "PayPal recorded a partial refund before course access was activated. Access is not available while this payment is reviewed. Keep your reference and contact Boztik support.";
-  } else if (p.note === "create_outcome_unknown") {
+  } else if ((p.note === "create_outcome_unknown" || p.note === "create_outcome_expired_manual_review")) {
     access = hasAccess ? "active" : "none";
     message = hasAccess
       ? "Your course access is active, but we could not confirm whether this additional checkout was created. Do not try to pay again; contact support with this payment reference while we check it."
@@ -705,8 +705,8 @@ export async function reconcileOutstandingPurchases(env: Env, limit = 10): Promi
   if (!cfg.enabled) return { checked: 0, heldForReview: 0 };
   const now = nowSec();
   const held = await env.DB.prepare(
-    "UPDATE learning_purchases SET status = 'review', note = 'create_outcome_unknown', updated_at = ?1 WHERE status = 'pending' AND paypal_order_id IS NULL AND created_at < ?2",
-  ).bind(now, now - 3600).run();
+    "UPDATE learning_purchases SET status = 'review', note = CASE WHEN created_at < ?2 THEN 'create_outcome_expired_manual_review' ELSE 'create_outcome_unknown' END, updated_at = ?1 WHERE status = 'pending' AND paypal_order_id IS NULL AND created_at < ?3",
+  ).bind(now, now - PAYPAL_CREATE_RETRY_WINDOW_SEC, now - 3600).run();
   const rows = await env.DB.prepare(
     `SELECT id FROM learning_purchases
       WHERE paypal_order_id IS NOT NULL AND COALESCE(last_checked_at, 0) < ?1
