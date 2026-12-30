@@ -33,7 +33,7 @@ const REQUIRED_COLUMNS: Record<string, readonly string[]> = {
     "revoke_source", "email_hash", "granted_at", "revoked_at", "updated_at",
   ],
   learning_entitlement_events: ["id", "at", "learner_id", "course_slug", "purchase_id", "actor", "action", "reason"],
-  learning_premium_events: ["event_id", "event_type", "order_id", "received_at", "processed_at", "attempts", "last_error"],
+  learning_premium_events: ["event_id", "event_type", "order_id", "received_at", "processed_at", "attempts", "last_error", "processing_token", "processing_until"],
   learning_premium_content: ["course_slug", "kind", "r2_key", "sha256", "size_bytes", "version", "published_at", "published_by", "storage_provider"],
   learning_workbook_downloads: ["id", "at", "learner_id", "course_slug", "bytes", "sha256"],
   learning_premium_exam_attempts: [
