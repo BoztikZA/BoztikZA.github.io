@@ -45,6 +45,11 @@ export function shouldStartSectionOnNewPage(currentY: number, topY: number): boo
   return currentY < topY;
 }
 
+/** Return true when an exercise tail must move to a fresh page to remain together. */
+export function shouldMoveExerciseTailToNewPage(currentY: number, requiredHeight: number, bottomY = BOTTOM): boolean {
+  return currentY - requiredHeight < bottomY;
+}
+
 /** Replace characters that WinAnsi cannot encode, so drawing never throws. */
 export function sanitiseForPdf(text: string): string {
   const map: Record<string, string> = { "\u2018": "'", "\u2019": "'", "\u201C": '"', "\u201D": '"', "\u2022": "\u2022", "\u2013": "-", "\u2014": "-", "\u2026": "...", "\u2192": "->", "\u2264": "<=", "\u2265": ">=" };
@@ -243,15 +248,29 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
     page.drawText(sanitiseForPdf(`Worksheet: ${b.title}`), { x: MARGIN + 8, y: y - 15, size: 10, font: bold, color: INK });
     y -= 30;
     paragraph(b.intro, 10);
-    for (const task of b.tasks as string[]) {
+
+    // Keep the final two prompts and reflection together. Without this reserve,
+    // a worksheet can strand its last prompts on a mostly empty page.
+    const prompts = (b.tasks as string[]).map((task) => {
       // Tasks ending in a blank ("Label: ____") become a prompt followed by a writing line.
-      const prompt = task.replace(/[:\s]*_{3,}\s*$/, "").trim();
-      writingLine(`[  ]  ${prompt}`);
-    }
-    if (b.reflection) {
-      const reflectionLines = wrapText(`Reflection: ${b.reflection}`, bold, 10, CONTENT_W).length;
-      need(reflectionLines * 14 + 6 + 3 * 24);
-      paragraph(`Reflection: ${b.reflection}`, 10, bold, MUTED);
+      const prompt = task.replace(/[:\\s]*_{3,}\\s*$/, "").trim();
+      return `[  ]  ${prompt}`;
+    });
+    const writingLineHeight = (label: string) =>
+      label ? wrapText(label, regular, 10, CONTENT_W).length * 14.2 + 48 : 42;
+    const tailPrompts = prompts.slice(Math.max(0, prompts.length - 2));
+    const reflectionText = b.reflection ? `Reflection: ${b.reflection}` : "";
+    const reflectionLines = reflectionText ? wrapText(reflectionText, bold, 10, CONTENT_W).length : 0;
+    // paragraph() uses 14.2pt line spacing plus a 6pt gap; each blank
+    // writingLine consumes 42pt. Reserve the actual height, not 24pt per line.
+    const reflectionHeight = reflectionLines ? reflectionLines * 14.2 + 6 + 3 * 42 : 0;
+    const tailHeight = tailPrompts.reduce((total, prompt) => total + writingLineHeight(prompt), 0) + reflectionHeight + 8;
+    if (tailHeight > 0 && tailHeight <= TOP - BOTTOM && shouldMoveExerciseTailToNewPage(y, tailHeight)) newPage();
+
+    for (const prompt of prompts) writingLine(prompt);
+    if (reflectionText) {
+      need(reflectionHeight);
+      paragraph(reflectionText, 10, bold, MUTED);
       for (let i = 0; i < 3; i++) writingLine("");
     }
     gap(4);
