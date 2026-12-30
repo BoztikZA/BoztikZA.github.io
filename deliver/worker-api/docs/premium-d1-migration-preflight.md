@@ -54,9 +54,9 @@ The Premium schema must include these new tables:
 - `learning_premium_lesson_visits`, `learning_premium_lesson_checks`, and `learning_premium_lesson_completions`;
 - `learning_premium_exam_review_unlocks`.
 
-The sequence also adds `reversed_cents` and `reversed_at` to `learning_purchases`; `course_sha256` to each Premium progress table; `option_orders_json` and `draft_version` to `learning_premium_exam_attempts`; `certificate_source`, `course_sha256`, and `exam_sha256` to `learning_certificates`; and `storage_provider` to `learning_premium_content`; `processing_token` and `processing_until` to `learning_premium_events`. Existing certificates default to `free`, existing content defaults to `r2`, and legacy Premium progress rows are retained with an empty content digest.
+The sequence also adds `reversed_cents` and `reversed_at` to `learning_purchases`; `course_sha256` to each Premium progress table; `option_orders_json` and `draft_version` to `learning_premium_exam_attempts`; `certificate_source`, `course_sha256`, and `exam_sha256` to `learning_certificates`; and `storage_provider` to `learning_premium_content`; `processing_token` and `processing_until` to `learning_premium_events`; and `reconciliation_token` and `reconciliation_until` to `learning_purchases`. Existing certificates default to `free`, existing content defaults to `r2`, and legacy Premium progress rows are retained with an empty content digest.
 
-Critical constraints include unique purchase references and uniqueness for any populated PayPal order/capture IDs, one entitlement per learner/course, one open exam attempt per learner/course, and the schema checks on payment state, entitlement/revocation state, certificate source, and storage provider. The offline preflight checks the required table/column contract; the authenticated read-only readiness endpoint checks the live runtime contract. Neither check implies that private course content has been imported.
+Critical constraints include unique purchase references and uniqueness for any populated PayPal order/capture IDs, one entitlement per learner/course, one open exam attempt per learner/course, one pending/approved checkout per learner/course, and the schema checks on payment state, entitlement/revocation state, certificate source, and storage provider. The offline preflight checks the required table/column contract; the authenticated read-only readiness endpoint checks the live runtime contract. Neither check implies that private course content has been imported.
 
 ## Phase 2 — inspect the live database (read-only)
 
@@ -138,7 +138,7 @@ Stop if the affected data counts are unexpected. Migration 0046 must not close o
 
 Only after phases 1–4 are complete:
 1. Agree on a maintenance window and announce that Learning writes may be interrupted.
-2. Confirm the exact pending migration set is only 0041–0054 and no unrelated migration will be applied.
+2. Confirm the exact pending migration set is only 0041–0055 and no unrelated migration will be applied.
 3. Capture a fresh Time Travel bookmark immediately before the migration; record it with the export checksum.
 4. Confirm the SQL export was independently verified and the restore operator has access.
 5. Obtain explicit approval from Clint for this exact production migration window.
@@ -179,6 +179,7 @@ WHERE name IN (
   '0051_learning_premium_payment_reversals.sql',
   '0052_learning_premium_exam_draft_versions.sql',
   '0053_learning_premium_storage_provider.sql',
+  '0054_learning_premium_webhook_claims.sql',
   '0055_learning_premium_purchase_claims.sql'
 )
 ORDER BY id;
