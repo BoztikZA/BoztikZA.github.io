@@ -42,7 +42,7 @@ async function claimCheckoutCreate(env: Env, purchaseId: string): Promise<string
     `UPDATE learning_purchases
         SET status = 'pending', checkout_create_token = ?1, checkout_create_until = ?2, updated_at = ?3
       WHERE id = ?4 AND paypal_order_id IS NULL
-        AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown')))
+        AND (status = 'pending' OR (status = 'review' AND note IN ('create_outcome_unknown','create_outcome_expired_manual_review'))))
         AND (checkout_create_until IS NULL OR checkout_create_until <= ?3)`,
   ).bind(token, now + CHECKOUT_CREATE_LEASE_SEC, now, purchaseId).run();
   return (result.meta?.changes ?? 0) === 1 ? token : null;
@@ -96,7 +96,7 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
       ).bind(id, reference, learner.id, course.slug, PREMIUM_PRICE_CENTS, PREMIUM_CURRENCY, cfg.env, now).run();
     } catch (e) {
       const message = String((e as Error)?.message ?? e);
-      if (/UNIQUE constraint failed: learning_purchases\\.learner_id, learning_purchases\\.course_slug/i.test(message)) {
+      if (/UNIQUE constraint failed: learning_purchases\.learner_id, learning_purchases\.course_slug/i.test(message)) {
         throw new HttpError(409, "checkout_in_progress", "A previous checkout for this course is already being created. Please check your Premium purchases before trying again.");
       }
       throw e;
@@ -563,11 +563,11 @@ async function findPurchaseForEvent(env: Env, e: PaypalWebhookEvent): Promise<Pu
     await env.DB.prepare(
       `UPDATE learning_purchases
           SET paypal_order_id = ?1,
-              status = CASE WHEN status = 'review' AND note = 'create_outcome_unknown' THEN 'pending' ELSE status END,
-              note = CASE WHEN note = 'create_outcome_unknown' THEN NULL ELSE note END,
+              status = CASE WHEN status = 'review' AND note IN ('create_outcome_unknown','create_outcome_expired_manual_review') THEN 'pending' ELSE status END,
+              note = CASE WHEN note IN ('create_outcome_unknown','create_outcome_expired_manual_review') THEN NULL ELSE note END,
               updated_at = ?2
         WHERE id = ?3 AND paypal_order_id IS NULL
-          AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown'))`,
+          AND (status = 'pending' OR (status = 'review' AND note IN ('create_outcome_unknown','create_outcome_expired_manual_review')))`,
     ).bind(orderId, nowSec(), byReference.id).run();
     const linked = await getPurchase(env, byReference.id);
     return linked?.paypal_order_id === orderId ? linked : null;
