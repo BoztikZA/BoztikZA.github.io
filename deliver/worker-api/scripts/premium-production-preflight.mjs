@@ -26,6 +26,7 @@ export const REQUIRED_MIGRATIONS = Object.freeze([
   "0051_learning_premium_payment_reversals.sql",
   "0052_learning_premium_exam_draft_versions.sql",
   "0053_learning_premium_storage_provider.sql",
+  "0054_learning_premium_webhook_claims.sql",
 ]);
 export const REQUIRED_COLUMNS = Object.freeze({
   // Keep this contract aligned with database-readiness.ts. The deployment preflight
