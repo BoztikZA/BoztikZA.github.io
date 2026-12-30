@@ -42,7 +42,7 @@ async function claimCheckoutCreate(env: Env, purchaseId: string): Promise<string
     `UPDATE learning_purchases
         SET status = 'pending', checkout_create_token = ?1, checkout_create_until = ?2, updated_at = ?3
       WHERE id = ?4 AND paypal_order_id IS NULL
-        AND (status = 'pending' OR (status = 'review' AND note IN ('create_outcome_unknown','create_outcome_expired_manual_review')))
+        AND (status = 'pending' OR (status = 'review' AND note = 'create_outcome_unknown')))
         AND (checkout_create_until IS NULL OR checkout_create_until <= ?3)`,
   ).bind(token, now + CHECKOUT_CREATE_LEASE_SEC, now, purchaseId).run();
   return (result.meta?.changes ?? 0) === 1 ? token : null;
