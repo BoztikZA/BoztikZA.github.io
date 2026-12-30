@@ -72,6 +72,9 @@ export async function createPremiumCheckout(env: Env, learner: Learner, slugInpu
   ).bind(learner.id, course.slug).first<PurchaseRow>();
 
   if (unresolved) {
+    if (unresolved.note === "create_outcome_expired_manual_review") {
+      throw new HttpError(409, "checkout_manual_review", "The safe PayPal retry window has expired. Do not try to pay again; contact support with your purchase reference.");
+    }
     if (unresolved.paypal_order_id || unresolved.note !== "create_outcome_unknown") {
       throw new HttpError(409, "checkout_in_progress", "A previous payment for this course is still being confirmed or reviewed. Check your Premium purchases before starting another checkout.");
     }
