@@ -191,7 +191,7 @@ await test("published course availability is loaded with one bounded D1 query", 
 adminHash = await sessionTokenHash(ADMIN, SALT);
 
 await test("Premium admin writes fail closed when the production migration ledger is incomplete", async () => {
-  env.DB.raw.prepare("DELETE FROM d1_migrations WHERE name = ?").run("0053_learning_premium_storage_provider.sql");
+  env.DB.raw.prepare("DELETE FROM d1_migrations WHERE name = ?").run("0054_learning_premium_webhook_claims.sql");
   const response = await admin("POST", `premium/content/${COURSE}/course`, fixtureCourse(COURSE));
   assert.equal(response.status, 503);
   assert.equal(response.data.code, "premium_database_not_ready");
@@ -207,7 +207,7 @@ await test("database readiness endpoint is admin-only and checks migration recor
   assert.equal(result.status, 200);
   assert.equal(result.data.readiness.status, "ready");
   assert.equal(result.data.readiness.ready, true);
-  assert.equal(result.data.readiness.appliedMigrationCount, 13);
+  assert.equal(result.data.readiness.appliedMigrationCount, 14);
   assert.deepEqual(result.data.readiness.missingMigrations, []);
   assert.deepEqual(result.data.readiness.missingTables, []);
   assert.deepEqual(result.data.readiness.missingColumns, []);

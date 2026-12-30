@@ -17,7 +17,7 @@ The command with no arguments is **review-only**. It never applies migrations.
    - target database ID;
    - local migration digest;
    - SHA-256 of the exact remote migration-list output.
-5. **Stop and inspect the displayed list.** Confirm that the pending migrations are exactly the reviewed set (for the initial Premium release, the expected pending set is 0041–0053). If anything is unexpected, do not continue.
+5. **Stop and inspect the displayed list.** Confirm that the pending migrations are exactly the reviewed set (for the initial Premium release, the expected pending set is 0041–0054). If anything is unexpected, do not continue.
 6. Only after inspection, run a separate command, manually copying the three values printed by the review-only command:
 
 ```sh
@@ -52,4 +52,4 @@ Wrangler documents `whoami --json` as machine-readable authenticated user inform
 
 ## Production changes
 
-None were made by this change. No remote migration, production write, deployment, secret change or database change was performed. Migrations 0041–0053 are unchanged.
+None were made by this change. No remote migration, production write, deployment, secret change or database change was performed. Migrations 0041–0054 are unchanged.

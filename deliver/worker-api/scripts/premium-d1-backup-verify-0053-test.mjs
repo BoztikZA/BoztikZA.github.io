@@ -11,7 +11,7 @@ const migrations = resolve(HERE, "../migrations");
 const dir = mkdtempSync(join(tmpdir(), "boztik-premium-d1-verify-0053-"));
 
 const allMigrations = readdirSync(migrations)
-  .filter((name) => /^\d{4}_.+\.sql$/.test(name))
+  .filter((name) => /^\d{4}_.+\.sql$/.test(name) && name <= "0053_learning_premium_storage_provider.sql")
   .sort();
 assert.equal(allMigrations.at(-1), "0053_learning_premium_storage_provider.sql");
 

@@ -394,6 +394,66 @@ await test("webhook path: signed APPROVED event captures and activates; duplicat
   assert.equal(rows.length, 2); assert.ok(rows.every((r) => r.processed_at));
 });
 
+await test("Premium webhook claims reject concurrent duplicates and recover expired claims", async () => {
+  const l = await signup();
+  const c = await checkout(l.token);
+  pp.approve(c.orderId);
+  const now = Math.floor(Date.now() / 1000);
+  env.DB.raw.prepare(
+    `INSERT INTO learning_premium_events
+      (event_id, event_type, order_id, received_at, attempts, processing_token, processing_until)
+     VALUES (?, ?, ?, ?, 1, ?, ?)`,
+  ).run("EV-CLAIM-LEASE", "CHECKOUT.ORDER.APPROVED", c.orderId, now, "worker-already-processing", now + 120);
+
+  const lookupsBefore = pp.calls.filter((entry) => entry.method === "GET" && entry.url.includes("/v2/checkout/orders/")).length;
+  const duplicate = await hook("EV-CLAIM-LEASE", "CHECKOUT.ORDER.APPROVED", c.orderId);
+  assert.equal(duplicate.status, 503, "an active claim asks PayPal to retry instead of acknowledging an event that could still be abandoned");
+  assert.equal(pp.calls.filter((entry) => entry.method === "GET" && entry.url.includes("/v2/checkout/orders/")).length, lookupsBefore,
+    "a second worker does not call PayPal while another worker owns the unexpired claim");
+  const held = env.DB.raw.prepare("SELECT processed_at, attempts, processing_token FROM learning_premium_events WHERE event_id = ?")
+    .get("EV-CLAIM-LEASE") as any;
+  assert.equal(held.processed_at, null);
+  assert.equal(held.attempts, 1);
+  assert.equal(held.processing_token, "worker-already-processing");
+
+  env.DB.raw.prepare("UPDATE learning_premium_events SET processing_until = ? WHERE event_id = ?")
+    .run(now - 1, "EV-CLAIM-LEASE");
+  const recovered = await hook("EV-CLAIM-LEASE", "CHECKOUT.ORDER.APPROVED", c.orderId);
+  assert.equal(recovered.status, 200);
+  assert.equal(purchase(c.reference).activation_status, "active");
+  const completed = env.DB.raw.prepare("SELECT processed_at, attempts, processing_token, processing_until FROM learning_premium_events WHERE event_id = ?")
+    .get("EV-CLAIM-LEASE") as any;
+  assert.ok(completed.processed_at);
+  assert.equal(completed.attempts, 2);
+  assert.equal(completed.processing_token, null);
+  assert.equal(completed.processing_until, null);
+});
+
+await test("Premium webhook failure releases its claim for immediate PayPal retry", async () => {
+  const l = await signup();
+  const c = await checkout(l.token);
+  pp.approve(c.orderId);
+  pp.failOrderLookup = true;
+  const failed = await hook("EV-CLAIM-RETRY", "CHECKOUT.ORDER.APPROVED", c.orderId);
+  assert.equal(failed.status, 502);
+  const released = env.DB.raw.prepare("SELECT processed_at, processing_token, processing_until, last_error FROM learning_premium_events WHERE event_id = ?")
+    .get("EV-CLAIM-RETRY") as any;
+  assert.equal(released.processed_at, null);
+  assert.equal(released.processing_token, null);
+  assert.equal(released.processing_until, null);
+  assert.ok(released.last_error);
+
+  pp.failOrderLookup = false;
+  const retried = await hook("EV-CLAIM-RETRY", "CHECKOUT.ORDER.APPROVED", c.orderId);
+  assert.equal(retried.status, 200);
+  assert.equal(purchase(c.reference).activation_status, "active");
+  const done = env.DB.raw.prepare("SELECT processed_at, attempts, processing_token FROM learning_premium_events WHERE event_id = ?")
+    .get("EV-CLAIM-RETRY") as any;
+  assert.ok(done.processed_at);
+  assert.equal(done.attempts, 2);
+  assert.equal(done.processing_token, null);
+});
+
 await test("webhook security: unsigned and badly signed calls change nothing", async () => {
   const l = await signup(); const c = await checkout(l.token); pp.approve(c.orderId);
   assert.equal((await call("POST", "/api/learning/paypal/webhook", { origin: null, body: { id: "E1", event_type: "PAYMENT.CAPTURE.COMPLETED", resource: { custom_id: c.reference } } })).status, 401, "no signature headers");

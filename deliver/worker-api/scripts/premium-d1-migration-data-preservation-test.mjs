@@ -286,6 +286,20 @@ try {
       'content-digest-fixture', 1024, 1, 1700001100, 'admin-fixture')
   `).run();
   apply("0053_learning_premium_storage_provider.sql");
+  db.prepare(`
+    INSERT INTO learning_premium_events (event_id, event_type, order_id, received_at, processed_at, attempts, last_error)
+    VALUES ('event-before-0054', 'PAYMENT.CAPTURE.COMPLETED', 'order-fixture', 1700001400, NULL, 2, 'previous retry')
+  `).run();
+  apply("0054_learning_premium_webhook_claims.sql");
+  assert.deepEqual(
+    row("SELECT event_id, event_type, order_id, received_at, processed_at, attempts, last_error, processing_token, processing_until FROM learning_premium_events WHERE event_id = ?", "event-before-0054"),
+    {
+      event_id: "event-before-0054", event_type: "PAYMENT.CAPTURE.COMPLETED", order_id: "order-fixture",
+      received_at: 1700001400, processed_at: null, attempts: 2, last_error: "previous retry",
+      processing_token: null, processing_until: null,
+    },
+    "the additive claim migration preserves existing webhook history and starts old rows unclaimed",
+  );
 
   // Validate the remaining migration-created uniqueness, lookup indexes and CHECK constraints.
   assert.deepEqual(indexColumns("learning_certificates", "idx_learning_cert_source_learner"),

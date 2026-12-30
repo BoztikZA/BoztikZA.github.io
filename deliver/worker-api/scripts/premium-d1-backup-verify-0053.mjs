@@ -51,7 +51,7 @@ function quoteIdentifier(value) { return '"' + String(value).replace(/"/g, '""')
 
 function expectedMigrationNames(migrationsDir) {
   return readdirSync(migrationsDir)
-    .filter((name) => /^\d{4}_.+\.sql$/.test(name))
+    .filter((name) => /^\d{4}_.+\.sql$/.test(name) && name <= EXPECTED_LATEST)
     .sort();
 }
 
