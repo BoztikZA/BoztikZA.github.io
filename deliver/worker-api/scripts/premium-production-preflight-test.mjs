@@ -14,7 +14,13 @@ const valid = {
   migrationRows: REQUIRED_MIGRATIONS.map((name) => ({ name })),
   tableRows: REQUIRED_TABLES.map((name) => ({ name })),
   columnRows: Object.entries(REQUIRED_COLUMNS).flatMap(([table_name, columns]) => columns.map((name) => ({ table_name, name }))),
-  indexRows: REQUIRED_INDEXES.map((index) => ({ name: index.name, tbl_name: index.table, sql: "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL" })),
+  indexRows: REQUIRED_INDEXES.map((index) => ({
+    name: index.name,
+    tbl_name: index.table,
+    sql: index.name === "uq_learning_premium_one_open_attempt"
+      ? "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL"
+      : "CREATE UNIQUE INDEX uq_learning_purchases_one_open_per_learner_course ON learning_purchases(learner_id, course_slug) WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')",
+  })),
   secretList: REQUIRED_SECRETS.map((name) => ({ name })),
 };
 check("accepts the exact production account, database, Premium migrations, schema and secrets", evaluateProductionPreflight(valid).ok);
@@ -43,6 +49,13 @@ check("rejects missing purchase reconciliation fields", !evaluateProductionPrefl
 }).ok);
 check("rejects a missing Premium column even when all tables and migrations exist", !evaluateProductionPreflight({ ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "reversed_at")) }).ok);
 check("rejects a missing concurrent-attempt unique index", !evaluateProductionPreflight({ ...valid, indexRows: [] }).ok);
+check("requires the one-open-checkout-per-course unique index", !evaluateProductionPreflight({
+  ...valid, indexRows: valid.indexRows.filter((x) => x.name !== "uq_learning_purchases_one_open_per_learner_course"),
+}).ok);
+check("rejects a checkout index with an unsafe or broader predicate", !evaluateProductionPreflight({
+  ...valid, indexRows: valid.indexRows.map((x) => x.name === "uq_learning_purchases_one_open_per_learner_course"
+    ? { ...x, sql: x.sql.replace("status IN ('pending', 'approved')", "status = 'completed'") } : x),
+}).ok);
 check("rejects a non-unique or incorrectly scoped concurrent-attempt index", !evaluateProductionPreflight({ ...valid, indexRows: [{ ...valid.indexRows[0], sql: "CREATE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug)" }] }).ok);
 // Regression: SQLite stores the migration text verbatim (line breaks and indentation included),
 // so the preflight must accept the real stored definition, not just a hand-written single line.
@@ -84,7 +97,13 @@ const fakeSpawn = (_command, args) => {
     return { status: 0, stdout: JSON.stringify([{ results: (REQUIRED_COLUMNS[table] ?? []).map((name) => ({ name })) }]) };
   }
   if (cliArgs[0] === "d1" && cliArgs[1] === "execute" && cliArgs.some((arg) => String(arg).includes("uq_learning_premium_one_open_attempt"))) {
-    return { status: 0, stdout: JSON.stringify([{ results: [{ name: REQUIRED_INDEXES[0].name, tbl_name: REQUIRED_INDEXES[0].table, sql: "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL" }] }]) };
+    return { status: 0, stdout: JSON.stringify([{ results: REQUIRED_INDEXES.map((index) => ({
+      name: index.name,
+      tbl_name: index.table,
+      sql: index.name === "uq_learning_premium_one_open_attempt"
+        ? "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL"
+        : "CREATE UNIQUE INDEX uq_learning_purchases_one_open_per_learner_course ON learning_purchases(learner_id, course_slug) WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')",
+    })) }]) };
   }
   if (cliArgs[0] === "secret" && cliArgs[1] === "list") return { status: 0, stdout: JSON.stringify(REQUIRED_SECRETS.map((name) => ({ name }))) };
   return { status: 1, stdout: "" };
