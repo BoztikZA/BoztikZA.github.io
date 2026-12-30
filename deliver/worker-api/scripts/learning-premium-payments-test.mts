@@ -928,7 +928,8 @@ await test("learner return and cron safely defer while another worker owns purch
 });
 
 await test("cron re-verifies old PayPal orders before expiring never-approved checkouts", async () => {
-  const l = await signup(); const paid = await checkout(l.token); const stale = await checkout(l.token, COURSE2);
+  const l = await signup(); const staleLearner = await signup("Stale Checkout Learner");
+  const paid = await checkout(l.token); const stale = await checkout(staleLearner.token);
   pp.approve(paid.orderId);
   const old = Math.floor(Date.now() / 1000) - 8 * 24 * 3600;
   env.DB.raw.prepare("UPDATE learning_purchases SET created_at = ? WHERE reference = ?").run(old, stale.reference);
