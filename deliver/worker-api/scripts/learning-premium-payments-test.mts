@@ -75,6 +75,12 @@ class FakePayPal {
       const priorId = requestId ? this.createRequestIds.get(requestId) : undefined;
       if (priorId) {
         const prior = this.orders.get(priorId)!;
+        const replayGate = this.orderCreateGate;
+        if (replayGate) {
+          this.orderCreateGate = null;
+          replayGate.started();
+          await replayGate.wait;
+        }
         return Response.json({ id: priorId, status: prior.status, links: [{ rel: "payer-action", href: `https://www.sandbox.paypal.com/checkoutnow?token=${priorId}` }] });
       }
       const b = JSON.parse(String(init?.body)); const u = b.purchase_units[0];
@@ -285,6 +291,26 @@ await test("lost PayPal create response retries the same purchase inside the ide
   assert.equal(purchaseAfter.status, "completed");
   assert.equal(purchaseAfter.activation_status, "active");
   assert.equal(entitlements().filter((entry) => entry.status === "active").length, 1);
+});
+
+await test("concurrent recovery requests are serialized and only one retry reaches PayPal", async () => {
+  const learner = await signup();
+  pp.failCreateAfterStore = true;
+  assert.equal((await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } })).status, 502);
+  let started!: () => void;
+  let release!: () => void;
+  const startedPromise = new Promise<void>((resolve) => { started = resolve; });
+  const wait = new Promise<void>((resolve) => { release = resolve; });
+  pp.orderCreateGate = { started, wait };
+  const firstRetry = call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
+  await startedPromise;
+  const secondRetry = await call("POST", "/api/learning/premium/checkout", { token: learner.token, body: { courseSlug: COURSE } });
+  assert.equal(secondRetry.status, 409, "an active create lease must reject a concurrent retry");
+  release();
+  const firstResult = await firstRetry;
+  assert.equal(firstResult.status, 201);
+  assert.equal(pp.orders.size, 1);
+  assert.equal(purchase(firstResult.data.reference).paypal_order_id, [...pp.orders.keys()][0]);
 });
 
 await test("checkout recovery refuses to retry after PayPal's create-order idempotency window", async () => {
