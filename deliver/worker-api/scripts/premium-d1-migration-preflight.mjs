@@ -37,6 +37,7 @@ const EXPECTED_PREMIUM = [
 const REQUIRED_TABLE_COLUMNS = {
   learning_lesson_visits: ["learner_id", "course_slug", "lesson_id", "started_at"],
   learning_purchases: ["id", "reference", "learner_id", "course_slug", "amount_cents", "status", "activation_status", "reversed_cents", "reversed_at"],
+  learning_premium_events: ["event_id", "event_type", "order_id", "received_at", "processed_at", "attempts", "last_error", "processing_token", "processing_until"],
   learning_entitlements: ["id", "learner_id", "course_slug", "source", "purchase_id", "status", "revoke_source", "email_hash", "granted_at", "revoked_at", "updated_at"],
   learning_premium_content: ["course_slug", "kind", "r2_key", "sha256", "size_bytes", "version", "published_at", "published_by", "storage_provider"],
   learning_premium_exam_attempts: ["id", "learner_id", "course_slug", "exam_sha256", "question_ids", "option_orders_json", "draft_version"],
