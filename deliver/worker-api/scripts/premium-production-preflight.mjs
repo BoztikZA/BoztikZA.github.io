@@ -27,6 +27,7 @@ export const REQUIRED_MIGRATIONS = Object.freeze([
   "0052_learning_premium_exam_draft_versions.sql",
   "0053_learning_premium_storage_provider.sql",
   "0054_learning_premium_webhook_claims.sql",
+  "0055_learning_premium_purchase_claims.sql",
 ]);
 export const REQUIRED_COLUMNS = Object.freeze({
   // Keep this contract aligned with database-readiness.ts. The deployment preflight
@@ -40,7 +41,7 @@ export const REQUIRED_COLUMNS = Object.freeze({
     "paypal_order_id", "paypal_capture_id", "paypal_env", "status", "activation_status",
     "note", "activation_error", "paypal_fee_cents", "refunded_cents", "reversed_cents",
     "reversed_at", "created_at", "updated_at", "completed_at", "activated_at",
-    "refunded_at", "last_checked_at",
+    "refunded_at", "last_checked_at", "reconciliation_token", "reconciliation_until",
   ]),
   learning_entitlements: Object.freeze([
     "id", "learner_id", "course_slug", "source", "purchase_id", "status", "revoke_source",
@@ -91,6 +92,12 @@ export const REQUIRED_INDEXES = Object.freeze([
     // sqlite_master.sql keeps the migration's original line breaks and indentation, so every
     // token gap must tolerate arbitrary whitespace. Tokens, column order and predicate stay exact.
     pattern: /create\s+unique\s+index(?:\s+if\s+not\s+exists)?\s+uq_learning_premium_one_open_attempt\s+on\s+learning_premium_exam_attempts\s*\(\s*learner_id\s*,\s*course_slug\s*\)\s*where\s+submitted_at\s+is\s+null/i,
+  },
+  {
+    name: "uq_learning_purchases_one_open_per_learner_course",
+    table: "learning_purchases",
+    // One pending/approved PayPal order per learner and course; completed history remains unrestricted.
+    pattern: /create\s+unique\s+index(?:\s+if\s+not\s+exists)?\s+uq_learning_purchases_one_open_per_learner_course\s+on\s+learning_purchases\s*\(\s*learner_id\s*,\s*course_slug\s*\)\s*where\s+learner_id\s+is\s+not\s+null\s+and\s+status\s+in\s*\(\s*'pending'\s*,\s*'approved'\s*\)/i,
   },
 ]);
 export const REQUIRED_SECRETS = Object.freeze([
