@@ -132,6 +132,7 @@ class FakePayPal {
 }
 
 const HDR = { "paypal-auth-algo": "a", "paypal-cert-url": "https://api.paypal.com/cert", "paypal-transmission-id": "t", "paypal-transmission-sig": "s", "paypal-transmission-time": "2026-12-25T10:00:00Z" };
+let pp = new FakePayPal();
 const hook = (id: string, type: string, orderId: string, extra: Record<string, unknown> = {}) => {
   const order = pp.orders.get(orderId);
   const resource = type.startsWith("CHECKOUT.ORDER.")
@@ -141,7 +142,6 @@ const hook = (id: string, type: string, orderId: string, extra: Record<string, u
 };
 
 let passed = 0, failed = 0;
-let pp = new FakePayPal();
 const realFetch = globalThis.fetch;
 async function publishFixtureAsset(slug: string, kind: "course" | "exam" | "workbook") {
   const workbook = kind === "workbook";
