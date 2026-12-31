@@ -149,7 +149,7 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
     errors.push("every configured R2 bucket must have an explicit non-production name");
   }
   if (config.routesText.includes(PRODUCTION.route)) errors.push("isolated Worker config must not route the production hostname");
-  if (/^\\s*routes\\s*=/im.test(config.routesText)) {
+  if (/^\s*routes\s*=/im.test(config.routesText)) {
     errors.push("isolated Worker config must not declare custom routes; use its workers.dev hostname only");
   }
 

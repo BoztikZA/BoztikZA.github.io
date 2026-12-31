@@ -61,6 +61,9 @@ refuse("production R2 bucket", args, config.replace("boztik-deliveries-rehearsal
 refuse("production route", args, config + `
 routes = [{ pattern = "deliver-api.boztik.com", custom_domain = true }]
 `);
+refuse("arbitrary custom route", args, config + `
+routes = [{ pattern = "rehearsal.example.com", custom_domain = true }]
+`);
 refuse("account mismatch", args, config.replace(ACCOUNT, "ffffffffffffffffffffffffffffffff"));
 refuse("backup digest mismatch", { ...args, backupSha256: "b".repeat(64) });
 refuse("stale backup", args, config, () => ({ ok: true, sha256: BACKUP_SHA, mtimeMs: Date.now() - 25 * 60 * 60 * 1000 }));
