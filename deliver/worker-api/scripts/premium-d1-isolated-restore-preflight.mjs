@@ -17,7 +17,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const VERIFY_SCRIPT = resolve(HERE, "premium-d1-backup-verify-0056.mjs");
-const REPO_ROOT = resolve(HERE, "../..");
+const WORKER_ROOT = resolve(HERE, "..");
+const REPO_ROOT = resolve(HERE, "../../..");
 const PRODUCTION = Object.freeze({
   worker: "boztik-deliver-api",
   databaseName: "boztik-deliver",
@@ -62,7 +63,7 @@ export function inspectIsolatedConfig(configText) {
   let worker = null;
   const d1 = [];
   const r2 = [];
-  let routesText = "";
+  let routesText = configText;
   let accountId = null;
   for (const raw of lines) {
     const line = raw.replace(/\s+#.*$/, "").trim();
@@ -76,7 +77,7 @@ export function inspectIsolatedConfig(configText) {
     const stringValue = /^"([^"]*)"/.exec(value)?.[1] ?? null;
     if (section === "root" && key === "name") worker = stringValue;
     if (section === "root" && key === "account_id") accountId = stringValue;
-    if (section === "root" && key === "routes") routesText = value;
+    
     if (section === "d1" && ["binding", "database_name", "database_id"].includes(key)) d1.at(-1)[key] = stringValue;
     if (section === "r2" && key === "bucket_name") r2.at(-1)[key] = stringValue;
   }
@@ -85,7 +86,7 @@ export function inspectIsolatedConfig(configText) {
 
 function defaultWrangler(args, { accountId } = {}) {
   const res = spawnSync("npx", ["wrangler", ...args], {
-    cwd: REPO_ROOT,
+    cwd: WORKER_ROOT,
     encoding: "utf8",
     env: { ...process.env, ...(accountId ? { CLOUDFLARE_ACCOUNT_ID: accountId } : {}) },
     shell: process.platform === "win32",
@@ -149,7 +150,7 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
 
   const configPath = resolve(args.configPath);
   const rel = relative(REPO_ROOT, configPath);
-  if (!rel.startsWith("..") && !isAbsolute(rel) && configPath.toLowerCase() === resolve(REPO_ROOT, "wrangler.toml").toLowerCase()) {
+  if (configPath.toLowerCase() === resolve(WORKER_ROOT, "wrangler.toml").toLowerCase()) {
     errors.push("the production wrangler.toml cannot be used for an isolated rehearsal");
   }
 
