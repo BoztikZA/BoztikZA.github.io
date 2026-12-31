@@ -141,7 +141,7 @@ const code = main({
 });
 assert.equal(code, 0, errors.join("\n"));
 assert.equal(calls.length, 3);
-assert.deepEqual(calls.map((item) => item.command.slice(0, 2)), [["whoami"], ["d1", "info"], ["d1", "execute"]]);
+assert.deepEqual(calls.map((item) => item.command.slice(0, 2)), [["whoami", "--json"], ["d1", "info"], ["d1", "execute"]]);
 assert.match(calls[2].command[calls[2].command.indexOf("--command") + 1], /sqlite_master/);
 assert.ok(calls[2].command.includes("--remote"));
 assert.ok(!calls.some(({ command }) => command.includes("execute") || command.includes("migrations")));
