@@ -132,8 +132,9 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
   if(info.status!==0||remote?.uuid?.toLowerCase()!==args.databaseId.toLowerCase()){err("REFUSED: remote D1 UUID mismatch.");return 1;}
   const query=async(sql)=>{const r=run(["d1","execute",args.databaseName,"--remote","--json","--command",sql,"--config",resolve(args.configPath)],args.accountId);if(r.status!==0)throw new Error("read-only D1 query failed");const rows=parseRows(r.stdout);if(!rows)throw new Error("D1 query returned an unrecognised JSON result");return rows;};
   try {
-    const ledger=await query("SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1");
-    if(ledger.length!==1||ledger[0].name!=="0056_learning_premium_checkout_recovery.sql")throw new Error("migration ledger is not at 0056");
+    const ledger=await query("SELECT name FROM d1_migrations ORDER BY id ASC");
+    const remoteLedger=ledger.map((row)=>row.name);
+    if(JSON.stringify(remoteLedger)!==JSON.stringify(backupReport.expectedMigrationLedger))throw new Error("restored D1 migration ledger does not exactly match the 0053 backup plus 0054–0056");
     const schema=await query("SELECT name, type FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%'");
     const remoteTables=new Set(schema.filter(x=>x.type==="table").map(x=>x.name));
     const backupTables=new Set(Object.keys(backupReport.tableCounts));
