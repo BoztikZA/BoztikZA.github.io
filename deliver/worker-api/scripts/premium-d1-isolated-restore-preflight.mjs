@@ -194,7 +194,7 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
       if (age < -CLOCK_SKEW_MS) errors.push("backup timestamp is more than five minutes in the future");
     }
   }
-  return { ok: errors.length === 0, errors, config, backup: backup?.ok ? { sha256: backup.sha256, mtimeMs: backup.mtimeMs } : null };
+  return { ok: errors.length === 0, errors, config, backup: backup?.ok ? { sha256: backup.sha256, mtimeMs: backup.mtimeMs, schemaObjects: backup.schemaObjects } : null };
 }
 
 /** Read-only remote checks only. This function never invokes D1 execute/import or migrations apply. */
