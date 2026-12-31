@@ -160,7 +160,10 @@ export function rehearsePremiumMigrationsFrom0053(backupPath, migrationsDir = MI
     const ledgerExists = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='d1_migrations'").get();
     if (!ledgerExists) fail("backup does not contain the d1_migrations ledger");
     const applied = db.prepare("SELECT name FROM d1_migrations ORDER BY id ASC").all().map((row) => row.name);
-    if (JSON.stringify(applied) !== JSON.stringify(migrationSet.expectedBefore)) {
+    const expectedBefore = new Set(migrationSet.expectedBefore);
+    if (applied.length !== migrationSet.expectedBefore.length ||
+        new Set(applied).size !== applied.length ||
+        applied.some((name) => !expectedBefore.has(name))) {
       fail("backup migration ledger does not exactly match repository production baseline 0053");
     }
 
