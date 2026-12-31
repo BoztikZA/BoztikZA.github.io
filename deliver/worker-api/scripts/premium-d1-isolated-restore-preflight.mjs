@@ -108,6 +108,16 @@ function defaultVerifyBackup(path) {
   }
 }
 
+/** Reject every active Wrangler route declaration, including array-of-table forms. */
+export function hasCustomRoutes(configText) {
+  return configText.split(/\r?\n/).some((raw) => {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) return false;
+    if (/^\[\[?[^\]]*routes[^\]]*\]\]?$/i.test(line)) return true;
+    return /^routes\s*=/i.test(line);
+  });
+}
+
 export function evaluateGate({ args, configText, env, now = Date.now(), verifyBackup = defaultVerifyBackup }) {
   const errors = [];
   if (!args) return { ok: false, errors: ["required arguments are missing, duplicated, or invalid"] };
@@ -149,7 +159,7 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
     errors.push("every configured R2 bucket must have an explicit non-production name");
   }
   if (config.routesText.includes(PRODUCTION.route)) errors.push("isolated Worker config must not route the production hostname");
-  if (/^\\s*routes\\s*=/im.test(config.routesText)) {
+  if (hasCustomRoutes(config.routesText)) {
     errors.push("isolated Worker config must not declare custom routes; use its workers.dev hostname only");
   }
 
