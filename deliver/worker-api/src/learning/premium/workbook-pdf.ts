@@ -56,6 +56,17 @@ export function estimateExerciseReflectionHeight(reflectionLineCount: number): n
   return reflectionLineCount > 0 ? reflectionLineCount * 14.2 + 6 + 3 * 18 : 0;
 }
 
+/** Keep a table caption, its header and the first data-row segment together. */
+export function shouldMoveTableStartToNewPage(
+  currentY: number,
+  captionHeight: number,
+  headerHeight: number,
+  firstRowHeight: number,
+  bottomY = BOTTOM,
+): boolean {
+  return currentY - captionHeight - headerHeight - firstRowHeight < bottomY;
+}
+
 /** Replace characters that WinAnsi cannot encode, so drawing never throws. */
 export function sanitiseForPdf(text: string): string {
   const map: Record<string, string> = { "\u2018": "'", "\u2019": "'", "\u201C": '"', "\u201D": '"', "\u2022": "\u2022", "\u2013": "-", "\u2014": "-", "\u2026": "...", "\u2192": "->", "\u2264": "<=", "\u2265": ">=" };
@@ -174,7 +185,6 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
   };
 
   const table = (headers: string[], rows: string[][], caption?: string) => {
-    if (caption) paragraph(caption, 9, bold, MUTED);
     const colCount = headers.length;
     const size = 9;
     // Each column is at least as wide as its longest word, so short words never break mid-word.
@@ -189,15 +199,34 @@ export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> 
       ? minWidths.map((m) => (m * CONTENT_W) / minTotal)
       : minWidths.map((m, i) => m + (spare * (weights[i] ?? 0)) / weightTotal);
     const lh = 11.5;
+    const maxLinesPerPage = Math.max(1, Math.floor((TOP - BOTTOM - 20) / lh));
+    const headerLines = Math.max(1, ...headers.map((cell, i) => wrapText(cell, bold, size, (widths[i] ?? 0) - 10).length));
+    const headerHeight = headerLines * lh + 10;
+    const firstRowLines = rows.length
+      ? Math.max(1, ...rows[0]!.map((cell, i) => wrapText(cell ?? "", regular, size, (widths[i] ?? 0) - 10).length))
+      : 0;
+    const firstRowChunkLines = firstRowLines
+      ? Math.max(1, Math.min(firstRowLines, maxLinesPerPage - headerLines))
+      : 0;
+    const firstRowHeight = firstRowChunkLines * lh + (firstRowLines ? 10 : 0);
+    const captionHeight = caption
+      ? wrapText(caption, bold, 9, CONTENT_W).length * 9 * 1.42 + 6
+      : 0;
+
+    // Preflight the complete table start, not just its header row. Otherwise a
+    // header can fit at the bottom of a page while the first data row moves to
+    // the next page, leaving a stranded header behind.
+    if (shouldMoveTableStartToNewPage(y, captionHeight, headerHeight, firstRowHeight)) newPage();
+    if (caption) paragraph(caption, 9, bold, MUTED);
+
     const drawRow = (cells: string[], isHead: boolean) => {
       const wrapped = cells.map((c, i) => wrapText(c ?? "", isHead ? bold : regular, size, (widths[i] ?? 0) - 10));
       const rowLines = Math.max(1, ...wrapped.map((l) => l.length));
       // Keep ordinary rows together. Split exceptionally tall rows into aligned
       // continuation segments so a single long cell cannot draw below the footer.
       // Reserve padding for both the data row and a repeated header on continuation pages.
-      const maxLinesPerPage = Math.max(1, Math.floor((TOP - BOTTOM - 20) / lh));
-      const headerLines = isHead ? 0 : Math.max(1, ...headers.map((cell, i) => wrapText(cell, bold, size, (widths[i] ?? 0) - 10).length));
-      const chunkSize = Math.max(1, Math.min(rowLines, maxLinesPerPage - headerLines));
+      const headerLinesForRow = isHead ? 0 : headerLines;
+      const chunkSize = Math.max(1, Math.min(rowLines, maxLinesPerPage - headerLinesForRow));
       let offset = 0;
       while (offset < rowLines) {
         const count = Math.min(chunkSize, rowLines - offset);
