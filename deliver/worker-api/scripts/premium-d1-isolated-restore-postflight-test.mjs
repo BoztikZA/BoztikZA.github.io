@@ -11,6 +11,11 @@ const ACCOUNT="0123456789abcdef0123456789abcdef";
 const DB_ID="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
 const SHA="a".repeat(64);
 const tables=["d1_migrations","learning_lesson_visits","learning_purchases","learning_entitlements","learning_entitlement_events","learning_premium_events","learning_premium_content","learning_workbook_downloads","learning_premium_exam_attempts","learning_premium_lesson_visits","learning_premium_lesson_checks","learning_premium_lesson_completions","learning_premium_exam_review_unlocks","learning_learners","learning_certificates"];
+const indexes=[
+ {name:"uq_learning_premium_one_open_attempt",tbl_name:"learning_premium_exam_attempts",sql:"CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL"},
+ {name:"uq_learning_purchases_one_open_per_learner_course",tbl_name:"learning_purchases",sql:"CREATE UNIQUE INDEX uq_learning_purchases_one_open_per_learner_course ON learning_purchases(learner_id, course_slug) WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')"},
+ {name:"idx_learning_premium_events_claim",tbl_name:"learning_premium_events",sql:"CREATE INDEX idx_learning_premium_events_claim ON learning_premium_events(processing_until, received_at) WHERE processed_at IS NULL"}
+];
 const required={
  learning_purchases:["id","reference","learner_id","course_slug","amount_cents","currency","status","activation_status","reversed_cents","reversed_at","reconciliation_token","reconciliation_until","checkout_create_token","checkout_create_until","checkout_create_origin"],
  learning_entitlements:["id","learner_id","course_slug","source","status","revoke_source"],
@@ -60,6 +65,9 @@ const code=await main({
   const sql=command[command.indexOf("--command")+1];
   if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:expectedMigrationLedger.map(name=>({name}))}])};
   if(sql.startsWith("SELECT name, type FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:tables.map(name=>({name,type:"table"}))}])};
+  if(sql.startsWith("SELECT name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:indexes}])};
+  if(sql==="PRAGMA integrity_check")return {status:0,stdout:JSON.stringify([{results:[{integrity_check:"ok"}]}])};
+  if(sql==="PRAGMA foreign_key_check")return {status:0,stdout:JSON.stringify([{results:[]}])};
   if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\('([^']+)'\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
   if(sql.startsWith("SELECT COUNT(*)")){const table=sql.match(/FROM "([^"]+)"/)[1];return {status:0,stdout:JSON.stringify([{results:[{count:backupReport.tableCounts[table]}]}])};}
   return {status:1,stdout:""};
@@ -73,6 +81,9 @@ assert.equal(report.latestMigration,"0056_learning_premium_checkout_recovery.sql
 assert.equal(report.migrationLedgerRowsMatched,58);
 assert.equal(report.remoteMutationPerformed,false);
 assert.equal(report.aggregateTableCountsMatched,tables.length);
+assert.equal(report.criticalIndexesVerified,3);
+assert.equal(report.integrityCheck,"ok");
+assert.equal(report.foreignKeyViolations,0);
 assert.ok(calls.every(c=>!c.includes("import")&&!c.includes("apply")&&!c.includes("deploy")));
 assert.ok(calls.filter(c=>c[0]==="d1"&&c[1]==="execute").every(c=>c.includes("--remote")&&c.includes("--command")));
 const mismatchCalls=[];
@@ -86,6 +97,9 @@ const mismatchCode=await main({
   const sql=command[command.indexOf("--command")+1];
   if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:expectedMigrationLedger.map(name=>({name}))}])};
   if(sql.startsWith("SELECT name, type FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:tables.map(name=>({name,type:"table"}))}])};
+  if(sql.startsWith("SELECT name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:indexes}])};
+  if(sql==="PRAGMA integrity_check")return {status:0,stdout:JSON.stringify([{results:[{integrity_check:"ok"}]}])};
+  if(sql==="PRAGMA foreign_key_check")return {status:0,stdout:JSON.stringify([{results:[]}])};
   if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\('([^']+)'\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
   if(sql.startsWith("SELECT COUNT(*)"))return {status:0,stdout:JSON.stringify([{results:[{count:2}]}])};
   return {status:1,stdout:""};
