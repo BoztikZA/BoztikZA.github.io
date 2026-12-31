@@ -1,0 +1,74 @@
+# Premium isolated D1 restore rehearsal
+
+## Purpose and safety boundary
+
+This procedure closes the gap between offline SQLite verification and a real Cloudflare D1 recovery rehearsal. It is for a **dedicated non-production Worker and D1 database only**. It must never target `boztik-deliver-api`, `boztik-deliver`, the production R2 bucket, or the production hostname.
+
+The automated preflight is read-only. It verifies the exact backup, Worker config identity, authenticated Cloudflare account and remote D1 UUID. It does **not** import SQL, apply migrations, deploy a Worker, change secrets, or modify any database. A successful preflight is not evidence that a restore has occurred.
+
+## Required isolated resources
+
+Create or identify these separately from production:
+
+- A Worker whose name includes an explicit marker such as `rehearsal`, `staging`, or `test`.
+- A dedicated D1 database with a unique UUID and a non-production name.
+- A separate Wrangler TOML config file. Its single D1 binding must point to that database. Do not copy production routes, production R2 bindings, production secrets, or production hostnames into it.
+- A separate R2 bucket if the rehearsal Worker requires R2. Never bind `boztik-deliveries`.
+- A Cloudflare account identity with access to the isolated resources. Record the account ID privately; never paste credentials or secrets into chat.
+
+The source production D1 identity is documented in the repository and hard-blocked by the preflight. The target database ID must be independently checked in Cloudflare before any restore is approved.
+
+## Phase 1 — verify the source backup locally
+
+1. Export the source D1 SQL backup using the approved operator procedure. Keep it outside the Git repository and restrict file permissions.
+2. Do not edit the export. Calculate its SHA-256 and record the export time.
+3. Require a backup less than 24 hours old for the rehearsal.
+4. From `deliver/worker-api`, run:
+   ```sh
+   node scripts/premium-d1-backup-verify-0056.mjs /secure/path/backup.sql
+   ```
+5. Confirm the report ends at `0056_learning_premium_checkout_recovery.sql`, has `integrity: "ok"`, and reports zero foreign-key violations. Preserve the report securely; it contains aggregate table counts and backup metadata.
+
+## Phase 2 — read-only isolated target preflight
+
+Use the isolated TOML file, not `wrangler.toml`. The config must contain exactly one D1 binding and must not reference the production R2 bucket or hostname.
+
+Run the preflight from `deliver/worker-api` (replace placeholders locally; do not share the account ID or private paths):
+
+```sh
+node scripts/premium-d1-isolated-restore-preflight.mjs \
+  --config /secure/path/wrangler.rehearsal.toml \
+  --database-name boztik-deliver-rehearsal \
+  --database-id <isolated-d1-uuid> \
+  --confirm-account-id <cloudflare-account-id> \
+  --backup /secure/path/backup.sql \
+  --confirm-backup-sha256 <64-character-sha256>
+```
+
+Expected result: `READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE`, with `remoteMutationPerformed: false` and `restorePerformed: false`. Any mismatch is a hard stop. Do not work around a refusal by editing the guard or pointing it at production.
+
+## Phase 3 — separately approved restore (manual operation)
+
+**This phase is intentionally not automated by the preflight.** Before executing any restore, the operator must present the exact isolated account ID, database name and UUID, Worker name, backup SHA-256, backup age, and preflight output for owner approval.
+
+After explicit approval for that exact target only:
+
+1. Confirm the isolated database contains no valuable data; the restore/import is destructive to that target.
+2. Use the approved Wrangler D1 SQL import/execute procedure with the explicit isolated config and database name. Never use the production config, and never run a broad migration or deployment command as part of this restore.
+3. Capture the command output and verify the D1 migration ledger, table/column readiness and aggregate counts using read-only queries. Do not run unsupported PRAGMA checks through remote D1; integrity and foreign-key checks are covered by the offline verifier.
+4. Run the Worker against the isolated D1 only. Verify health, authenticated database readiness, representative read paths, and that no production hostname or production storage is used.
+5. Record start/end timestamps, exact Worker build SHA, database UUID, backup SHA, command outcomes, verification results and any recovery limitations. Redact learner identifiers, emails, tokens, purchase references and secrets.
+
+If any identity, ledger, count or health check differs from expectation, stop. Do not point production traffic at the rehearsal Worker and do not attempt a production restore.
+
+## Acceptance criteria
+
+- [ ] Fresh source backup independently verified through migration 0056.
+- [ ] Read-only preflight confirms authenticated account and exact non-production D1 UUID.
+- [ ] Restore performed only after separate explicit approval.
+- [ ] Migration ledger and schema match migration 0056.
+- [ ] Existing baseline aggregate counts and critical read paths reconcile.
+- [ ] Isolated Worker health and authenticated readiness checks pass.
+- [ ] Evidence is retained without learner PII, payment identifiers or secrets.
+
+Until the restore phase is actually performed and evidence recorded, the release status remains **offline backup verified; live D1 restore rehearsal outstanding**.
