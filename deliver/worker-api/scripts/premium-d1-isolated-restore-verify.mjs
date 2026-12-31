@@ -113,14 +113,17 @@ export function verifySnapshot({args,configText,backupReport,now=Date.now()}) {
   return {ok:errors.length===0,errors,config:c};
 }
 
-export function main({argv=process.argv.slice(2),runner=run,out=console.log,err=console.error,readFile=readFileSync}={}) {
+export function main({argv=process.argv.slice(2),runner=run,out=console.log,err=console.error,readFile=readFileSync,verifyBackup=null}={}) {
   const args=parseArgs(argv);
   if(!args){err("REFUSED: all six named arguments are required; no remote operation performed.");return 2;}
   let configText, backupReport;
   try { configText=readFile(args.configPath,"utf8"); }
   catch { err("REFUSED: isolated config unavailable.");return 1; }
-  const backup=spawnSync(process.execPath,[VERIFY,args.backupPath],{cwd:WORKER_ROOT,encoding:"utf8"});
-  if(backup.status===0) backupReport=parseJson(backup.stdout);
+  if(verifyBackup) backupReport=verifyBackup(args.backupPath);
+  else {
+    const backup=spawnSync(process.execPath,[VERIFY,args.backupPath],{cwd:WORKER_ROOT,encoding:"utf8"});
+    if(backup.status===0) backupReport=parseJson(backup.stdout);
+  }
   const gate=verifySnapshot({args,configText,backupReport});
   if(!gate.ok){err("REFUSED: restore verification blocked; no remote operation performed.");for(const e of gate.errors)err(" - "+e);return 1;}
 
