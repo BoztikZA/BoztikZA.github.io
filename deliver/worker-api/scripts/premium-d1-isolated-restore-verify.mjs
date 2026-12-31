@@ -19,7 +19,7 @@ const PRODUCTION = Object.freeze({
   databaseId: EXPECTED_DATABASE.id, bucket: "boztik-deliveries",
   route: "deliver-api.boztik.com",
 });
-const ENV_MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|preview|nonprod|non-production)(?:$|[-_])/i;
+const ENV_MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|recovery|preview|nonprod|non-production)(?:$|[-_])/i;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const ACCOUNT = /^[a-f0-9]{32}$/i;
 

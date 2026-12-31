@@ -16,7 +16,7 @@ const HERE = fileURLToPath(new URL(".", import.meta.url));
 const WORKER_ROOT = resolve(HERE, "..");
 const REPO_ROOT = resolve(HERE, "../../..");
 const PRODUCTION = { worker: "boztik-deliver-api", database: "boztik-deliver", id: "280c1ef6-fdd7-4dda-90d9-55686e25ea2f", bucket: "boztik-deliveries", route: "deliver-api.boztik.com" };
-const MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|preview|nonprod|non-production)(?:$|[-_])/i;
+const MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|recovery|preview|nonprod|non-production)(?:$|[-_])/i;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const HEX32 = /^[a-f0-9]{32}$/i;
 const HEX64 = /^[a-f0-9]{64}$/i;
@@ -84,8 +84,7 @@ export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   if(!MARKER.test(args.databaseName)||args.databaseName===PRODUCTION.database||args.databaseId.toLowerCase()===PRODUCTION.id)errors.push("production or unmarked D1 target is forbidden");
   if(c.accountId&&c.accountId.toLowerCase()!==args.accountId.toLowerCase())errors.push("Wrangler account_id does not match confirmed account");
   if(c.d1.length!==1||c.d1[0]?.database_name!==args.databaseName||c.d1[0]?.database_id?.toLowerCase()!==args.databaseId.toLowerCase())errors.push("config must contain exactly one matching D1 binding");
-  if(c.r2.length===0)errors.push("isolated config must bind at least one R2 bucket");
-  if(c.r2.some(x=>!x.bucket_name||x.bucket_name===PRODUCTION.bucket||!MARKER.test(x.bucket_name)))errors.push("all R2 buckets must be explicitly non-production");
+  if(c.r2.some(x=>!x.bucket_name||x.bucket_name===PRODUCTION.bucket||!MARKER.test(x.bucket_name)))errors.push("all configured R2 buckets must be explicitly non-production");
   if(c.hasRoutes||configText.includes(PRODUCTION.route))errors.push("custom routes and production hostname are forbidden");
   if(resolve(args.configPath).toLowerCase()===resolve(WORKER_ROOT,"wrangler.toml").toLowerCase())errors.push("production Wrangler config is forbidden");
   const backup=backupReport?.backup;

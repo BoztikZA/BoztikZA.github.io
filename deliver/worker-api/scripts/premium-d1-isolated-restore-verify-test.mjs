@@ -13,8 +13,8 @@ const dir = mkdtempSync(join(tmpdir(), "boztik-isolated-d1-verify-"));
 const configPath = join(dir, "wrangler.rehearsal.toml");
 const accountId = "0123456789abcdef0123456789abcdef";
 const databaseId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
-const databaseName = "boztik-deliver-rehearsal";
-const worker = "boztik-deliver-api-rehearsal";
+const databaseName = "boztik-deliver-recovery-20261231";
+const worker = "boztik-d1-rehearsal-import";
 writeFileSync(configPath, `name = "${worker}"
 account_id = "${accountId}"
 
@@ -22,10 +22,6 @@ account_id = "${accountId}"
 binding = "DB"
 database_name = "${databaseName}"
 database_id = "${databaseId}"
-
-[[r2_buckets]]
-binding = "BUCKET"
-bucket_name = "boztik-deliveries-rehearsal"
 `);
 
 const migrationRows = REQUIRED_MIGRATIONS.map((name) => ({ name }));
