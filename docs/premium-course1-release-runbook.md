@@ -116,6 +116,18 @@ For the isolated non-production restore procedure and read-only target guard, fo
 - [ ] Stop if the live migration ledger differs from the reviewed baseline or if any unexpected migration is pending/applied. Never fake, delete or manually edit the migration ledger to force a release.
 - [ ] Record a tested rollback/recovery plan for Worker version and database backup. D1 schema migrations are not assumed reversible merely because a Worker version can be rolled back.
 
+### Explicit launch-approval gates
+
+The aggregated endpoint now returns a separate `launchApproval` section. Its status is intentionally independent of the technical checkout preflight:
+
+- `ready` at the top level means only that the current technical checks passed; it does not authorize publication, sale or production changes.
+- `launchApproval.status` remains `blocked` until every required external gate has documented evidence and the appropriate owner/reviewer accepts it.
+- The current register records legal/privacy review, human accessibility review, learner pilot, exact-version content-owner approval, isolated D1 restore rehearsal, incomplete PayPal Sandbox acceptance and explicit live-release approval as outstanding.
+- Independent cybersecurity SME review is recorded as `waived_by_owner`, not completed. No expert approval, accreditation or professional certification is claimed.
+- The endpoint is read-only. It does not accept evidence uploads, change gate status, activate checkout or grant release authority.
+
+The Sandbox record is deliberately partial: the owner confirmed one successful Sandbox purchase visible in Command Centre records. Other scenarios in the acceptance matrix are not inferred from that purchase.
+
 ### Aggregated Command Centre release-readiness preflight
 
 The authenticated Command Centre now exposes a single read-only operator endpoint:

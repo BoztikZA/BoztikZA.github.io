@@ -23,6 +23,20 @@ type PublishedAsset = {
 
 const ASSET_KINDS: readonly AssetKind[] = ["course", "exam", "workbook"];
 
+// Human, operational and payment evidence is deliberately separate from technical readiness.
+// These states are conservative release-record defaults; they cannot be changed by a green
+// infrastructure preflight. Update only when the corresponding evidence has been reviewed.
+const EXTERNAL_RELEASE_GATES = [
+  { id: "legal_privacy_review", status: "pending", requiredEvidence: "Documented legal/privacy review of learner terms, privacy disclosures, payment/refund handling and data retention." },
+  { id: "human_accessibility_review", status: "pending", requiredEvidence: "Human accessibility review of the semantic HTML workbook alternative and learner flows; the PDF is currently untagged." },
+  { id: "learner_pilot", status: "pending", requiredEvidence: "Recorded learner pilot covering comprehension, timing, ambiguity, assessment usability and issue resolution." },
+  { id: "content_owner_approval", status: "pending", requiredEvidence: "Explicit owner approval tied to exact Course 1 source manifest and final learner artifact hashes." },
+  { id: "isolated_restore_rehearsal", status: "pending", requiredEvidence: "Successful isolated D1 restore, schema/data reconciliation and Worker recovery evidence for a named non-production target." },
+  { id: "paypal_sandbox_acceptance", status: "partial", requiredEvidence: "Owner-confirmed successful purchase/payment recording exists; cancellation, duplicate delivery, refund, reversal and recovery scenarios remain unevidenced." },
+  { id: "live_payment_and_release_approval", status: "not_authorized", requiredEvidence: "Separate explicit approval for production migration, asset publication, live payment configuration, checkout activation and release." },
+  { id: "independent_cybersecurity_sme_review", status: "waived_by_owner", requiredEvidence: "Owner explicitly waived this review because no reviewer was available. No independent expert approval, accreditation or professional certification is claimed." },
+] as const;
+
 export async function inspectPremiumReleaseReadiness(env: Env, fetcher: typeof fetch = fetch) {
   const [database, workbookStorage, contentStorage] = await Promise.all([
     inspectPremiumDatabaseReadiness(env),
@@ -103,5 +117,16 @@ export async function inspectPremiumReleaseReadiness(env: Env, fetcher: typeof f
     database,
     storage: { workbook: workbookStorage, courseContent: contentStorage },
     publication: { status: publicationStatus, courses },
+    // This is the actual launch-control view. "ready" above means technical checkout
+    // preflight only; it never implies legal, human, operational or owner approval.
+    launchApproval: {
+      status: "blocked" as const,
+      authorized: false,
+      gates: EXTERNAL_RELEASE_GATES,
+      blockingGateCount: EXTERNAL_RELEASE_GATES.filter((gate) =>
+        gate.status !== "waived_by_owner"
+      ).length,
+      note: "Technical readiness is not launch authorization. Every pending/partial/not_authorized gate requires its own evidence and review. The owner-directed SME review waiver is disclosed, not represented as completed.",
+    },
   };
 }

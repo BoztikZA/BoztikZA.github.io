@@ -338,7 +338,36 @@ function init() {
         );
       });
       const payment = state.payments || {};
+      const launch = state.launchApproval || { status: "unavailable", authorized: false, gates: [], note: "Launch approval evidence register is unavailable. Treat launch as blocked." };
+      const gateLabels = {
+        legal_privacy_review: "Legal and privacy review",
+        human_accessibility_review: "Human accessibility review",
+        learner_pilot: "Learner pilot and assessment-quality review",
+        content_owner_approval: "Exact-version content-owner approval",
+        isolated_restore_rehearsal: "Isolated D1 restore and recovery rehearsal",
+        paypal_sandbox_acceptance: "PayPal Sandbox acceptance",
+        live_payment_and_release_approval: "Live payment and release authorization",
+        independent_cybersecurity_sme_review: "Independent cybersecurity SME review"
+      };
+      const gateRows = (launch.gates || []).map((gate) => {
+        const status = gate.status || "unknown";
+        const statusLabel = status === "waived_by_owner" ? "Waived by owner" :
+          status === "not_authorized" ? "Not authorized" :
+          status === "partial" ? "Partial evidence" :
+          status === "pending" ? "Pending evidence" : status.replace(/_/g, " ");
+        return h("tr", {},
+          h("td", { text: gateLabels[gate.id] || gate.id }),
+          h("td", {}, h("span", { class: `lm-pill ${status === "waived_by_owner" ? "warn" : "bad"}`, text: statusLabel })),
+          h("td", { text: gate.requiredEvidence || "Evidence requirement not supplied." })
+        );
+      });
       releaseOutput.replaceChildren(
+        h("p", { class: "lm-error", role: "status", text: launch.authorized === true
+          ? "Launch approval explicitly authorized."
+          : "LAUNCH BLOCKED — technical readiness is not launch authorization. Outstanding external evidence and approvals remain." }),
+        gateRows.length ? table(["Launch gate", "Status", "Required evidence"], gateRows) : h("p", { class: "lm-error", text: "Launch gate register unavailable. Treat launch as blocked." }),
+        h("p", { class: "cc-muted", text: launch.note || "This evidence register is read-only and cannot authorize release." }),
+
         h("p", { class: state.ready ? "lm-note" : "lm-error", role: "status", text: state.ready
           ? "Technical preflight passed at this point in time. This is not launch approval."
           : `Blocked: ${blockers.length} technical blocker(s) identified. Resolve these before any release decision.` }),
