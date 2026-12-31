@@ -1,5 +1,9 @@
 # Premium Cybersecurity Course 1 — independent Revision 2.2 source reconciliation
 
+> **Current authoritative status (2026-12-31):** use [Premium Course 1 v2.7.0 — authoritative release status](premium-course1-v2-7-release-status.md). This supersedes earlier “current candidate” claims, old source hashes, 52-question/13-per-module statements, and the old q28 answer-length warning. The v2.7.0 source manifest is an internal review candidate with `releaseApproved: false`; Course 1 is **not approved for sale or publication**. Historical detail below is retained for audit provenance only.
+
+**Historical audit scope:** the source reconstruction and 52-question findings below describe the earlier archive candidate only. They are not a review of the v2.7.0 candidate.
+
 **Status:** audit record only. This document does not approve the course for sale, publication, upload, deployment, or checkout activation.
 
 > **Supersession note (2026-12-29): exam question count.** Statements below that describe a 52-question exam with 13 questions per module (exam JSON hash beginning `da0386…`) record a *historical* candidate. They are **not** the current Rev 2.2 requirement. Since PR #583 (commit `4d249f0`, 2026-12-28), the repository validator (`deliver/worker-api/src/learning/premium/content-schema.ts`) requires the Course 1 exam to have exactly 60 questions, 15 per module (m01–m04), made up of 56 single/scenario and 4 multi-select questions, with 30 questions per attempt, a 70% pass mark, and each of the four answer positions correct exactly 14 times across the 56 single/scenario questions. The 52-question candidate would not pass the current validator. The original text and hashes in this record are preserved unchanged. **The authoritative 60-question exam package and its SHA-256 are not recorded in this repository and still require owner verification; no hash is asserted here.**
@@ -75,11 +79,6 @@ Static source alignment does not prove runtime behavior. Exam sampling, option s
 
 ## Release gates still open
 
-1. Recover the exact private candidate referenced by PR #573 or formally adopt a newly reviewed private candidate; verify its SHA-256 values.
-2. Run the official repository validator and the relevant Premium regression suites on the approved candidate.
-3. Resolve the detailed addendum disposition and establish the definitive workbook edition.
-4. Complete independent cybersecurity SME review, jurisdiction-specific legal/privacy review, accessibility review, and an assessment pilot/psychometric review.
-5. Complete the master PDF's accessibility, rendered-page, and content-owner review.
-6. Produce a signed/versioned private release manifest identifying the approved course, exam, workbook JSON, master PDF, and all companion assets.
+The six release gates in the [authoritative v2.7.0 status record](premium-course1-v2-7-release-status.md) supersede this historical list. The current private source manifest and integrity validator are merged; the manifest deliberately remains `releaseApproved: false`. Independent SME, legal/privacy, accessibility, learner-pilot/assessment-quality, final artifact and content-owner approvals are still outstanding.
 
 The course remains non-accredited unless and until a recognised accrediting body confirms otherwise. No private asset upload, database migration, production storage change, checkout activation, payment activity, Worker deployment, publication, or merge is authorised by this audit record.
