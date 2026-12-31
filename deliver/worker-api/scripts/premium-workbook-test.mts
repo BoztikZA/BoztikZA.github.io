@@ -83,12 +83,16 @@ const oversizedBytes = await renderWorkbookPdf(oversizedFixture);
 const oversizedDoc = await PDFDocument.load(oversizedBytes);
 check("oversized callout and table row render as a valid multi-page PDF", oversizedDoc.getPageCount() >= 8, `${oversizedDoc.getPageCount()} pages`);
 
-// 4. Repeat-render validity: PDF serialization may vary in byte length between runs
-// (for example, document metadata/serialization details); validate the actual contract instead.
+// 4. Repeat-render validity and deterministic release-mode serialization.
 const again = await renderWorkbookPdf(fixture);
 const againDoc = await PDFDocument.load(again);
-check("repeat render produces a valid PDF", new TextDecoder().decode(again.slice(0, 5)) === "%PDF-" && againDoc.getPageCount() === doc.getPageCount(), `${againDoc.getPageCount()} pages`);
+check("repeat render produces a valid PDF", new TextDecoder().decode(again.slice(0, 5)) === "%PDF-" && againDoc.getPageCount() === doc.getPageCount(), againDoc.getPageCount() + " pages");
 check("repeat render preserves document metadata", againDoc.getTitle() === "Test Workbook" && again.byteLength > 0);
+const fixedDate = new Date("2026-12-31T00:00:00.000Z");
+const deterministicA = await renderWorkbookPdf(fixture, fixedDate);
+const deterministicB = await renderWorkbookPdf(fixture, fixedDate);
+check("fixed metadata date produces byte-identical PDF renders", Buffer.compare(Buffer.from(deterministicA), Buffer.from(deterministicB)) === 0);
+check("invalid deterministic metadata date is rejected", await renderWorkbookPdf(fixture, new Date(Number.NaN)).then(() => false).catch(() => true));
 
 
 

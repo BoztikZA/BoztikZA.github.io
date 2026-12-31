@@ -104,8 +104,15 @@ export function wrapText(text: string, font: PDFFont, size: number, maxWidth: nu
   return lines;
 }
 
-export async function renderWorkbookPdf(w: WorkbookSource): Promise<Uint8Array> {
+export async function renderWorkbookPdf(w: WorkbookSource, metadataDate: Date = new Date()): Promise<Uint8Array> {
+  if (!(metadataDate instanceof Date) || !Number.isFinite(metadataDate.getTime())) {
+    throw new Error("workbook_pdf_metadata_date_invalid");
+  }
   const doc = await PDFDocument.create();
+  // Explicit metadata timestamps make offline release renders reproducible when
+  // the caller supplies SOURCE_DATE_EPOCH; Worker personalisation keeps its normal current date.
+  doc.setCreationDate(metadataDate);
+  doc.setModificationDate(metadataDate);
   doc.setTitle(sanitiseForPdf(w.title));
   doc.setAuthor("Boztik Learning");
   doc.setSubject(sanitiseForPdf(w.subtitle));
