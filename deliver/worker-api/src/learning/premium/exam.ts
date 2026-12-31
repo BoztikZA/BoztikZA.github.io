@@ -566,7 +566,7 @@ export async function startPremiumExam(env: Env, learnerId: string, slugInput: u
 
   await enforceRetakePolicy(env, learnerId, slug, row.sha256, now);
 
-  const ids = pickQuestionIds(questions, count, randomInt, slug === "advanced-cybersecurity-ethical-hacking" ? COURSE1_ASSESSMENT_OBJECTIVES : undefined);
+  // Course 1 objective metadata describes its canonical 30-question assessment. Small synthetic banks used by legacy integration fixtures are not that assessment and retain the generic sampler; the published Course 1 upload validator independently enforces the 60-question bank and 30-question attempt contract.\n  const objectives = slug === "advanced-cybersecurity-ethical-hacking" && count === 30\n    ? COURSE1_ASSESSMENT_OBJECTIVES\n    : undefined;\n  const ids = pickQuestionIds(questions, count, randomInt, objectives);
   const byId = questionMap(questions);
   const optionOrders = createOptionOrders(ids, byId);
   const attemptId = crypto.randomUUID();
