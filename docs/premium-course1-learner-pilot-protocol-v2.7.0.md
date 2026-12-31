@@ -14,7 +14,7 @@ Collect evidence on whether representative learners can:
 
 1. Understand the course instructions, terminology, lesson explanations and practical activities without facilitator interpretation.
 2. Navigate the course and workbook and understand the relationship between lessons, workbook tasks and the final assessment.
-3. Complete the 30-question assessment within its configured 45-minute limit (verify the live candidate configuration before a pilot; stop if it differs from the source contract).
+3. Complete the 30-question assessment within the current Worker-configured 90-minute limit. Verify the exact non-production build exposes the same limit before a pilot; stop if it differs.
 4. Interpret single-select, scenario and multi-select questions consistently with the instructions.
 5. Understand result feedback, pass threshold and the stated limits of the certificate and course.
 6. Identify confusing, ambiguous, misleading, technically inaccurate or potentially unsafe content.
@@ -25,17 +25,17 @@ The pilot is formative usability and instructional QA. A small convenience sampl
 
 Before recruiting or exposing any learner to the candidate, the coordinator must verify and record:
 
-- Course JSON SHA-256: `cd5bf9ec28293452acd232079e23565b8af216a537a8933511217a5460c52432`
+- Course JSON SHA-256: `aa9bf6d956516c3364d36d04bbb6f0cbda1ced5dddb08d4c50779d5ab4f3e43a`
 - Exam JSON SHA-256: `8c06f83cc6036b10a94b97a8ac3039892a043d3073b6ea053ae7a7dddbacb86d`
-- Workbook JSON SHA-256: `8d4394b79cc90895a03abca7040775dc57b5715f6b5eb0926305126c2e8c1c8a`
+- Workbook JSON SHA-256: `0ced85bc9d91ddf3d7cab5a9a23b464f41f992a0998bc7940f9bc0eee384c046`
 - Assessment blueprint SHA-256: `248a8fcd025faabe523afc4b454653efcd51241037ec68d6bc7bdbcfdd60402a`
 - Assessment manifest SHA-256: `7317399e5be3270670770500841c95fa24133109a6fc9c5fabb5a775306c5b5c`
-- Learner PDF SHA-256: `0e98ff88777dc8ebba16c95a82db2bf31921ac02ac4773778e0223da28cffed3`
-- Semantic HTML SHA-256: `57d6756f67d49b141d5c5f2b75eec112d8c6595754f423f0dbd975df54153617`
+- Learner PDF SHA-256: `0df5587764589711d4757ca38365b6b903f2ea0ec16a38b1cddd926576dd90a1`
+- Semantic HTML SHA-256: `c716f30b69860194e73a010457aeaebb39d0575afe759d41ea2b56a568b609ec`
 
-Also record the exact pilot delivery build/revision, delivery method, date, facilitator, and whether the learner used PDF or HTML. If any source, renderer, artifact, exam sampling, pass mark or runtime behavior differs, stop and create a new pilot identity; do not combine observations across versions without explicit version separation.
+Workbook content revision: 2.2.1. Private source `main` merge commit: `438013fb050563a6d17a772d2d810453d168c7e3`. The pinned render used source commit `6dba530ac9c4982eae4fb2f681d768ed30ce23d1`, renderer commit `c9663f038f9ae17724e7760d217b0b4a7739fcc0`, workflow run `52979049016`, artifact ID `18335437296`, and archive SHA-256 `cd0a3b7fec2e5b1df1f3c0e343616705c83c353e17b51047485f09baaaae9d7d`. Also record the exact pilot delivery build/revision, delivery method, date, facilitator, and whether the learner used PDF or HTML. If any source, renderer, artifact, exam sampling, pass mark or runtime behavior differs, stop and create a new pilot identity; do not combine observations across versions without explicit version separation.
 
-The candidate contract is four modules, ten lessons, four workbook chapters, 60 unique questions (15 per module), 30 questions per attempt and a 70% pass mark. The bank comprises 33 scenario, 23 single-select and 4 multi-select questions, with 14 mapped objectives. These are structural facts, not evidence of item quality.
+The candidate contract is four modules, ten lessons, four workbook chapters, 60 unique questions (15 per module), 30 questions per attempt, a 70% pass mark and a 90-minute runtime limit. The bank comprises 33 scenario, 23 single-select and 4 multi-select questions, with 14 mapped objectives. The owner-approved workload estimate is 14–18 hours overall (approximately 9 guided lesson hours plus 5–9 hours for lab setup, workbook activities and independent practice); the optional capstone is additional. These are structural/owner-estimate facts, not evidence of learner workload or item quality.
 
 ## 3. Participants and consent
 
@@ -49,12 +49,12 @@ The candidate contract is four modules, ten lessons, four workbook chapters, 60 
 
 ## 4. Session procedure
 
-Each session should take approximately 60–90 minutes, with breaks as needed.
+Plan approximately 60–150 minutes for the initial formative session when the assessment is included; split the session across two appointments if needed. This session does not validate the full 14–18-hour workload estimate.
 
 1. **Orientation (5–10 min):** explain the pilot, consent, course scope, authorised-lab-only boundary, certificate limitations and how to report a concern. Do not teach answers or coach assessment choices.
 2. **Unaided course use (20–30 min):** ask the participant to navigate the four modules and ten lessons, locate key instructions, and complete selected workbook activities. Ask them to think aloud where comfortable. Record points of hesitation and requests for clarification.
 3. **Comprehension probes (10–15 min):** ask the learner to explain selected concepts in their own words and describe when an activity must not be performed without explicit authorisation. Do not disclose or solicit operational attack instructions against real systems.
-4. **Assessment usability (up to 45 min):** only if the isolated test environment is confirmed and the exact assessment candidate is loaded. Let the participant work independently. Record start/end times, interruptions, technical faults and whether instructions or item wording caused confusion. Do not provide answers.
+4. **Assessment usability (up to 90 min):** only if the isolated test environment is confirmed and the exact assessment candidate is loaded. Let the participant work independently. Record start/end times, interruptions, technical faults and whether instructions or item wording caused confusion. Do not provide answers.
 5. **Debrief (5–10 min):** ask which explanations, terms, examples, options or instructions were unclear; which distractors seemed plausible and why; whether feedback made sense; and what should be corrected before release.
 
 Do not ask participants to scan, probe, exploit, access, or test any real network, website, device, account or third-party system. All practical activity remains limited to explicitly authorised, isolated training environments. The pilot is not a penetration test.
@@ -88,7 +88,7 @@ For each item, where sample size permits, examine:
 - **Multi-select scoring:** confirm that instructions explain whether all and only correct choices are required; inspect whether learners misunderstand partial-credit/no-partial-credit behavior.
 - **Timing:** identify items that consume disproportionate time because of reading burden or unclear wording, separating that from legitimate reasoning time.
 
-Report denominators for every percentage. If fewer than five responses exist for an item, show counts and qualitative observations rather than interpreting percentages. Do not set universal pass/fail item thresholds from this small pilot. Every suspected technical/security inaccuracy, unsafe instruction, materially ambiguous item, scoring defect or answer-key defect is a blocking issue regardless of frequency.
+Report denominators for every percentage. If fewer than five responses exist for an item, show counts and qualitative observations rather than interpreting percentages. Do not set universal pass/fail item thresholds from this small pilot. The initial 60–150-minute session cannot validate the full 14–18-hour workload estimate; if workload evidence is required, participants must complete the full course and workbook with time-on-task recorded across all lessons and independent activities. Every suspected technical/security inaccuracy, unsafe instruction, materially ambiguous item, scoring defect or answer-key defect is a blocking issue regardless of frequency.
 
 ## 7. Review thresholds and decisions
 
