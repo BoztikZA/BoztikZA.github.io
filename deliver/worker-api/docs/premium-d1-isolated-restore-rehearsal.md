@@ -48,7 +48,7 @@ node scripts/premium-d1-isolated-restore-preflight.mjs \
   --confirm-backup-sha256 <64-character-sha256>
 ```
 
-Expected result: `READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE`, with the authenticated account and exact UUID confirmed, `remoteTargetEmpty: true`, `remoteUserTablesFound: 0`, `remoteMutationPerformed: false` and `restorePerformed: false`. The preflight now queries the remote SQLite catalogue and refuses if even one user table exists or if emptiness cannot be established. Any mismatch is a hard stop. Do not work around a refusal by editing the guard or pointing it at production.
+Expected result: `READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE`, with the authenticated account and exact UUID confirmed, `remoteTargetEmpty: true`, `remoteSchemaObjectsFound: 0`, `remoteMutationPerformed: false` and `restorePerformed: false`. The preflight now queries the remote SQLite catalogue and refuses if any user table, index, view or trigger exists, or if emptiness cannot be established. Any mismatch is a hard stop. Do not work around a refusal by editing the guard or pointing it at production.
 
 ## Phase 3 — separately approved restore (manual operation)
 
@@ -98,7 +98,7 @@ The verifier reads the same fresh production-baseline `0053` SQL backup used for
 ## Acceptance criteria
 
 - [ ] Fresh source backup at baseline 0053 independently verified with exact offline replay of 0054–0056.
-- [ ] Read-only preflight confirms authenticated account, exact non-production D1 UUID, and zero existing user tables.
+- [ ] Read-only preflight confirms authenticated account, exact non-production D1 UUID, and zero existing user schema objects.
 - [ ] Restore performed only after separate explicit approval.
 - [ ] Only migrations 0054–0056 applied to the isolated target; migration ledger, schema, critical indexes and aggregate row counts match the offline rehearsal.
 - [ ] Existing baseline aggregate counts and critical read paths reconcile.
