@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { buildWranglerInvocation, resolveWranglerCli } from "./premium-wrangler-runner.mjs";
 import { evaluateGate, hasCustomRoutes, inspectIsolatedConfig, main } from "./premium-d1-isolated-restore-preflight.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "boztik-isolated-d1-preflight-"));
@@ -10,6 +11,23 @@ const backupPath = join(dir, "backup.sql");
 const ACCOUNT = "0123456789abcdef0123456789abcdef";
 const DB_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
 const BACKUP_SHA = "a".repeat(64);
+const wranglerCli = resolveWranglerCli(resolve(process.cwd()));
+assert.ok(wranglerCli.endsWith(join("wrangler", "bin", "wrangler.js")));
+const spacedConfigPath = String.raw`D:\Boztik Website\deliver\worker-api\wrangler.recovery-temp.toml`;
+const sqlWithQuotes = "SELECT COUNT(*) FROM learning_purchases WHERE status IN ('pending', 'approved')";
+const invocation = buildWranglerInvocation(wranglerCli, [
+  "d1", "execute", "boztik-deliver-recovery-20261231",
+  "--remote", "--json", "--command", sqlWithQuotes,
+  "--config", spacedConfigPath,
+]);
+assert.equal(invocation.command, process.execPath);
+assert.deepEqual(invocation.args, [wranglerCli,
+  "d1", "execute", "boztik-deliver-recovery-20261231",
+  "--remote", "--json", "--command", sqlWithQuotes,
+  "--config", spacedConfigPath,
+]);
+assert.equal(invocation.options.shell, false);
+
 const config = `name = "boztik-deliver-api-rehearsal"
 account_id = "${ACCOUNT}"
 
