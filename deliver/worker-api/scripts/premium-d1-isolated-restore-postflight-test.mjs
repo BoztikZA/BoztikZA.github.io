@@ -101,7 +101,7 @@ const mismatchCode=await main({
   if(command[0]==="d1"&&command[1]==="info")return {status:0,stdout:JSON.stringify({uuid:DB_ID})};
   const sql=command[command.indexOf("--command")+1];
   if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:expectedMigrationLedger.map(name=>({name}))}])};
-  if(sql.startsWith("SELECT name, type FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:tables.map(name=>({name,type:"table"}))}])};
+  if(sql.startsWith("SELECT type, name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:schemaObjects}])};
   if(sql.startsWith("SELECT name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:indexes}])};
   if(sql==="PRAGMA integrity_check")return {status:0,stdout:JSON.stringify([{results:[{integrity_check:"ok"}]}])};
   if(sql==="PRAGMA foreign_key_check")return {status:0,stdout:JSON.stringify([{results:[]}])};
