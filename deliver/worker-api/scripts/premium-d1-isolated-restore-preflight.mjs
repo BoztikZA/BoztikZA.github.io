@@ -11,7 +11,7 @@
  */
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
+import { runWranglerCli } from "./premium-wrangler-runner.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { rehearsePremiumMigrationsFrom0053 } from "./premium-d1-backup-rehearsal-0053.mjs";
 
@@ -81,13 +81,7 @@ export function inspectIsolatedConfig(configText) {
 }
 
 function defaultWrangler(args, { accountId } = {}) {
-  const res = spawnSync("npx", ["wrangler", ...args], {
-    cwd: WORKER_ROOT,
-    encoding: "utf8",
-    env: { ...process.env, ...(accountId ? { CLOUDFLARE_ACCOUNT_ID: accountId } : {}) },
-    shell: process.platform === "win32",
-  });
-  return { status: res.status ?? 1, stdout: res.stdout ?? "" };
+  return runWranglerCli(args, { cwd: WORKER_ROOT, accountId });
 }
 
 function defaultVerifyBackup(path) {
