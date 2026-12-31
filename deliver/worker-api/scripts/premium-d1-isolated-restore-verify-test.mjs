@@ -30,7 +30,7 @@ bucket_name = "boztik-deliveries-rehearsal"
 `;
 writeFileSync(configPath,config);
 writeFileSync(backupPath,"synthetic backup bytes");
-const migrations=readdirSync(resolve("migrations")).filter(n=>/^\\d{4}_.+\\.sql$/.test(n)&&n<="0056_learning_premium_checkout_recovery.sql").sort();
+const migrations=readdirSync(resolve("migrations")).filter(n=>/^\d{4}_.+\.sql$/.test(n)&&n<="0056_learning_premium_checkout_recovery.sql").sort();
 const tableCounts=Object.fromEntries(tables.map(t=>[t,0]));
 const backupReport={integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0056_learning_premium_checkout_recovery.sql"},tableCounts};
 const args={configPath,databaseName:database,databaseId:DB,accountId:ACCOUNT,backupPath,backupSha256:SHA};
@@ -38,7 +38,7 @@ const good=verifySnapshot({args,configText:config,backupReport});
 assert.equal(good.ok,true,good.errors?.join("; "));
 assert.equal(verifySnapshot({args:{...args,databaseName:"boztik-deliver"},configText:config,backupReport}).ok,false);
 assert.equal(verifySnapshot({args,configText:config.replace(worker,"boztik-api"),backupReport}).ok,false);
-assert.equal(verifySnapshot({args,configText:config+"\\nroutes = [{ pattern = \"test.example.com\" }]\\n",backupReport}).ok,false);
+assert.equal(verifySnapshot({args,configText:config+"\nroutes = [{ pattern = \"test.example.com\" }]\n",backupReport}).ok,false);
 assert.equal(verifySnapshot({args,configText:config,backupReport:{...backupReport,integrity:"failed"}}).ok,false);
 
 const calls=[];
@@ -57,7 +57,7 @@ const runner=(command)=>{
  return response([{count:0}]);
 };
 const code=main({argv:["--config",configPath,"--database-name",database,"--database-id",DB,"--confirm-account-id",ACCOUNT,"--backup",backupPath,"--confirm-backup-sha256",SHA],runner,verifyBackup:()=>backupReport,out:x=>output.push(x),err:x=>errors.push(x)});
-assert.equal(code,0,errors.join("\\n"));
+assert.equal(code,0,errors.join("\n"));
 const report=JSON.parse(output[0]);
 assert.equal(report.status,"ISOLATED_D1_RESTORE_VERIFIED");
 assert.equal(report.aggregateCountsMatchOfflineBackup,true);
@@ -69,7 +69,7 @@ assert.ok(calls.every(x=>!x.includes("import")&&!x.includes("deploy")&&!x.includ
 const mismatchErrors=[];
 const mismatch=main({argv:["--config",configPath,"--database-name",database,"--database-id",DB,"--confirm-account-id",ACCOUNT,"--backup",backupPath,"--confirm-backup-sha256",SHA],runner:(cmd)=>cmd[0]==="whoami"?{status:0,stdout:JSON.stringify({loggedIn:true,accounts:[{id:ACCOUNT}]})}:{status:0,stdout:JSON.stringify({uuid:"ffffffff-ffff-ffff-ffff-ffffffffffff"})},verifyBackup:()=>backupReport,out:()=>{},err:x=>mismatchErrors.push(x)});
 assert.equal(mismatch,1);
-assert.match(mismatchErrors.join("\\n"),/UUID mismatch/);
+assert.match(mismatchErrors.join("\n"),/UUID mismatch/);
 
 rmSync(dir,{recursive:true,force:true});
 console.log("Premium isolated D1 restore verification tests passed");
