@@ -11,9 +11,9 @@ const migrations = resolve(HERE, "../migrations");
 const dir = mkdtempSync(join(tmpdir(), "boztik-premium-d1-verify-0056-"));
 
 const allMigrations = readdirSync(migrations)
-  .filter((name) => /^\d{4}_.+\.sql$/.test(name) && name <= "0056_learning_premium_storage_provider.sql")
+  .filter((name) => /^\d{4}_.+\.sql$/.test(name) && name <= "0056_learning_premium_checkout_recovery.sql")
   .sort();
-assert.equal(allMigrations.at(-1), "0056_learning_premium_storage_provider.sql");
+assert.equal(allMigrations.at(-1), "0056_learning_premium_checkout_recovery.sql");
 
 function buildFixture(names = allMigrations, extraSql = "") {
   return [
@@ -39,7 +39,7 @@ try {
 
   assert.equal(report.mode, "offline-migrated-backup-verify-0056");
   assert.equal(report.productionAccess, false);
-  assert.equal(report.backup.latestMigration, "0056_learning_premium_storage_provider.sql");
+  assert.equal(report.backup.latestMigration, "0056_learning_premium_checkout_recovery.sql");
   assert.equal(report.backup.migrationCount, allMigrations.length);
   assert.equal(report.schema.requiredTablesPresent, true);
   assert.equal(report.schema.requiredColumnsPresent, true);
@@ -87,14 +87,14 @@ try {
   );
   writeFileSync(histPath, histSql, { mode: 0o600 });
   const histReport = verifyMigratedBackup0056(histPath, migrations);
-  assert.equal(histReport.backup.latestMigration, "0056_learning_premium_storage_provider.sql");
+  assert.equal(histReport.backup.latestMigration, "0056_learning_premium_checkout_recovery.sql");
   assert.equal(histReport.backup.migrationCount, allMigrations.length);
 
   // 4c. Duplicate migration record (simulated without UNIQUE constraint in ledger).
   const dupPath = join(dir, "duplicate.sql");
   const dupSql = buildFixture(allMigrations)
     .replace("name TEXT UNIQUE NOT NULL", "name TEXT NOT NULL")
-    .replace("PRAGMA foreign_keys = ON;", "INSERT INTO d1_migrations (name) VALUES ('0056_learning_premium_storage_provider.sql');\nPRAGMA foreign_keys = ON;");
+    .replace("PRAGMA foreign_keys = ON;", "INSERT INTO d1_migrations (name) VALUES ('0056_learning_premium_checkout_recovery.sql');\nPRAGMA foreign_keys = ON;");
   writeFileSync(dupPath, dupSql, { mode: 0o600 });
   assert.throws(() => verifyMigratedBackup0056(dupPath, migrations), /duplicate migration/);
 
