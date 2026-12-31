@@ -9,6 +9,7 @@ import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.t
 import { loadCourseWithVersion, publishedRow, putPremiumObject } from "../src/learning/premium/content.ts";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck } from "../src/learning/premium/progress.ts";
 import { isAnswerCorrect, pickQuestionIds, validateAnswers } from "../src/learning/premium/exam.ts";
+import { COURSE1_ASSESSMENT_OBJECTIVES } from "../src/learning/premium/assessment-objectives.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-exam-salt", ADMIN = "admin-token";
@@ -1030,6 +1031,35 @@ await test("Premium certificate claim requires active entitlement", async () => 
     assert.deepEqual([...counts.values()].sort((a, b) => a - b), [7, 7, 8, 8],
       `the 60-question Course 1 Rev 2.2 bank must allocate 7/8 questions per module: ${JSON.stringify([...counts.entries()])}`);
   }
+  const objectiveAwareBank = Array.from({ length: 60 }, (_, i) => ({
+    id: `q${String(i + 1).padStart(2, "0")}`,
+    module: `m${String(Math.floor(i / 15) + 1).padStart(2, "0")}`,
+    kind: "single", prompt: "p", options: ["a", "b"], correct: [0], explain: "e",
+  }));
+  for (let run = 0; run < 100; run++) {
+    const sample = pickQuestionIds(objectiveAwareBank as any, 30, undefined, COURSE1_ASSESSMENT_OBJECTIVES);
+    assert.equal(sample.length, 30, "objective-aware attempts must contain exactly 30 questions");
+    assert.equal(new Set(sample).size, 30, "objective-aware attempts must not repeat questions");
+    for (const objective of COURSE1_ASSESSMENT_OBJECTIVES) {
+      assert.ok(sample.some((id) => objective.questionIds.includes(id)),
+        `attempt ${run + 1} must cover objective ${objective.id}`);
+    }
+    const counts = new Map<string, number>();
+    for (const id of sample) {
+      const module = objectiveAwareBank.find((q) => q.id === id)!.module;
+      counts.set(module, (counts.get(module) ?? 0) + 1);
+    }
+    assert.deepEqual([...counts.values()].sort((a, b) => a - b), [7, 7, 8, 8],
+      "objective-aware attempts must preserve the existing 7/8 module allocation");
+  }
+  assert.throws(
+    () => pickQuestionIds(objectiveAwareBank.slice(0, 59) as any, 30, undefined, COURSE1_ASSESSMENT_OBJECTIVES),
+    /missing or cross-module question/,
+    "a stale objective blueprint must fail closed instead of silently dropping coverage",
+  );
+  passed++;
+  console.log("ok   Course 1 objective-aware sampling: 100 attempts cover all 14 objectives and retain 7/8 module quotas");
+
   assert.equal(pickQuestionIds(course1Rev22BankShape as any, 999).length, 60,
     "requesting more questions than exist must return the complete 60-question bank without duplicates");
   passed++;
