@@ -146,7 +146,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
     const ledger=await query("SELECT name FROM d1_migrations ORDER BY id ASC");
     const remoteLedger=ledger.map((row)=>row.name);
     if(JSON.stringify(remoteLedger)!==JSON.stringify(backupReport.expectedMigrationLedger))throw new Error("restored D1 migration ledger does not exactly match the 0053 backup plus 0054–0056");
-    const schema=await query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' ORDER BY type, name");
+    const schema=await query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' AND name != '_cf_KV' ORDER BY type, name");
     const remoteTables=new Set(schema.filter(x=>x.type==="table").map(x=>x.name));
     const backupTables=new Set(Object.keys(backupReport.tableCounts));
     const missing=REQUIRED_TABLES.filter(x=>!remoteTables.has(x));if(missing.length)throw new Error("required tables missing: "+missing.join(", "));
