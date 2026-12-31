@@ -1050,8 +1050,8 @@ await test("Premium certificate claim requires active entitlement", async () => 
     let module = objectiveModuleByQuestion.get(id);
     if (!module) {
       module = [...remainingModuleSlots].find(([, remaining]) => remaining > 0)![0];
+      remainingModuleSlots.set(module, remainingModuleSlots.get(module)! - 1);
     }
-    remainingModuleSlots.set(module, remainingModuleSlots.get(module)! - 1);
     return {
       id, module,
       kind: "single", prompt: "p", options: ["a", "b"], correct: [0], explain: "e",
