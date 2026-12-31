@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { evaluateGate, inspectIsolatedConfig, main } from "./premium-d1-isolated-restore-preflight.mjs";
+import { evaluateGate, hasCustomRoutes, inspectIsolatedConfig, main } from "./premium-d1-isolated-restore-preflight.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "boztik-isolated-d1-preflight-"));
 const configPath = join(dir, "wrangler.rehearsal.toml");
@@ -61,6 +61,12 @@ refuse("production R2 bucket", args, config.replace("boztik-deliveries-rehearsal
 refuse("production route", args, config + `
 routes = [{ pattern = "deliver-api.boztik.com", custom_domain = true }]
 `);
+refuse("custom route array with unrelated hostname", args, config + `\nroutes = [{ pattern = "rehearsal.example.com" }]\n`);
+refuse("custom route array-of-table declaration", args, config + `\n[[routes]]\npattern = "rehearsal.example.com"\ncustom_domain = true\n`);
+refuse("environment route override", args, config + `\n[env.rehearsal]\nroutes = [{ pattern = "rehearsal.example.com" }]\n`);
+assert.equal(hasCustomRoutes("# routes = [{ pattern = \"comment.example.com\" }]"), false);
+assert.equal(hasCustomRoutes("  # [[routes]]"), false);
+assert.equal(hasCustomRoutes("routes = [\n  { pattern = \"rehearsal.example.com\" }\n]"), true);
 refuse("account mismatch", args, config.replace(ACCOUNT, "ffffffffffffffffffffffffffffffff"));
 refuse("backup digest mismatch", { ...args, backupSha256: "b".repeat(64) });
 refuse("stale backup", args, config, () => ({ ok: true, sha256: BACKUP_SHA, mtimeMs: Date.now() - 25 * 60 * 60 * 1000 }));
