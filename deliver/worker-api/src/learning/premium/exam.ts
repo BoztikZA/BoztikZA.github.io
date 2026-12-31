@@ -6,6 +6,7 @@ import { nowSec } from "../core";
 import { requireEntitlement } from "./entitlements";
 import { loadExam, publishedRow } from "./content";
 import { assertPremiumCourseComplete } from "./progress";
+import { COURSE1_ASSESSMENT_OBJECTIVES, type AssessmentObjective } from "./assessment-objectives";
 
 type ExamQuestion = { id: string; module: string; kind: string; prompt: string; options: string[]; correct: number[]; explain: string };
 type AttemptRow = {
@@ -58,53 +59,125 @@ function randomInt(max: number): number {
 }
 
 /**
- * Picks `count` questions, spreading them across modules so that every module is represented as evenly as possible.
- * Within a module, questions are shuffled with a Fisher-Yates pass using the platform random source.
+ * Picks a balanced random sample. When objective metadata is supplied, every
+ * objective must be represented while preserving the existing module quotas.
  */
-export function pickQuestionIds(questions: ExamQuestion[], count: number, random = randomInt): string[] {
-  if (!Number.isSafeInteger(count) || count < 0) {
-    throw new RangeError("Question count must be a non-negative safe integer.");
-  }
+export function pickQuestionIds(
+  questions: ExamQuestion[],
+  count: number,
+  random = randomInt,
+  objectives?: readonly AssessmentObjective[],
+): string[] {
+  if (!Number.isSafeInteger(count) || count < 0) throw new RangeError("Question count must be a non-negative safe integer.");
   const byModule = new Map<string, ExamQuestion[]>();
+  const byId = new Map<string, ExamQuestion>();
   for (const q of questions) {
+    if (byId.has(q.id)) throw new Error(`Duplicate exam question ID: ${q.id}`);
+    byId.set(q.id, q);
     const list = byModule.get(q.module) ?? [];
     list.push(q);
     byModule.set(q.module, list);
   }
-  const queues = [...byModule.values()].map((list) => {
-    const copy = [...list];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = random(i + 1);
-      [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+
+  if (objectives) {
+    const seen = new Set<string>();
+    for (const objective of objectives) {
+      if (!objective.id || seen.has(objective.id) || !byModule.has(objective.module) || objective.questionIds.length === 0) {
+        throw new Error("Assessment objective metadata is invalid.");
+      }
+      seen.add(objective.id);
+      for (const id of objective.questionIds) {
+        if (byId.get(id)?.module !== objective.module) {
+          throw new Error(`Assessment objective ${objective.id} references missing or cross-module question ${id}.`);
+        }
+      }
     }
-    return copy;
-  });
-  // Shuffle module order too. Otherwise the first modules in the bank always
-  // receive the remainder when count is not divisible by the module count
-  // (for example, 8/8/7/7 for a 30-question attempt).
-  for (let i = queues.length - 1; i > 0; i--) {
-    const j = random(i + 1);
-    [queues[i], queues[j]] = [queues[j]!, queues[i]!];
   }
+
+  // Randomise module priority so the two extra places in a 30-question sample
+  // are not permanently assigned to the same modules.
+  const modules = [...byModule.keys()];
+  for (let i = modules.length - 1; i > 0; i--) {
+    const j = random(i + 1);
+    [modules[i], modules[j]] = [modules[j]!, modules[i]!];
+  }
+  const moduleCounts = new Map(modules.map((module) => [module, 0]));
+  const target = Math.min(count, questions.length);
+  for (let i = 0; i < target; i++) {
+    const module = modules[i % modules.length]!;
+    moduleCounts.set(module, (moduleCounts.get(module) ?? 0) + 1);
+  }
+
   const picked: string[] = [];
-  let round = 0;
-  while (picked.length < count && queues.some((q) => q.length)) {
-    for (const queue of queues) {
-      if (picked.length >= count) break;
-      const next = queue.shift();
-      if (next) picked.push(next.id);
+  for (const module of modules) {
+    const candidates = [...(byModule.get(module) ?? [])];
+    const needed = moduleCounts.get(module) ?? 0;
+    if (objectives) {
+      const moduleObjectives = objectives.filter((objective) => objective.module === module);
+      const subset = chooseObjectiveCoveredSubset(candidates, needed, moduleObjectives, random);
+      if (!subset) throw new Error(`Cannot satisfy objective coverage for module ${module} with ${needed} questions.`);
+      picked.push(...subset.map((q) => q.id));
+    } else {
+      shuffle(candidates, random);
+      picked.push(...candidates.slice(0, needed).map((q) => q.id));
     }
-    round++;
-    if (round > 10_000) break;
   }
-  // Round-robin selection balances module coverage, but its output order is
-  // predictable. Shuffle the final sample so module positions do not reveal
-  // the selection pattern described in the course authoring contract.
-  for (let i = picked.length - 1; i > 0; i--) {
-    const j = random(i + 1);
-    [picked[i], picked[j]] = [picked[j]!, picked[i]!];
-  }
+  shuffle(picked, random);
   return picked;
+}
+
+function shuffle<T>(values: T[], random: (max: number) => number): void {
+  for (let i = values.length - 1; i > 0; i--) {
+    const j = random(i + 1);
+    [values[i], values[j]] = [values[j]!, values[i]!];
+  }
+}
+
+/** Randomised exhaustive search is bounded by the small per-module bank (15 choose 7/8). */
+function chooseObjectiveCoveredSubset(
+  candidates: ExamQuestion[],
+  count: number,
+  objectives: readonly AssessmentObjective[],
+  random: (max: number) => number,
+): ExamQuestion[] | null {
+  if (count === 0) return objectives.length === 0 ? [] : null;
+  shuffle(candidates, random);
+  const covers = objectives.map((objective) => new Set(objective.questionIds));
+  const selected: ExamQuestion[] = [];
+  const covered = covers.map(() => false);
+  let answer: ExamQuestion[] | null = null;
+
+  const search = (start: number): boolean => {
+    if (selected.length === count) {
+      if (covered.every(Boolean)) {
+        answer = [...selected];
+        return true;
+      }
+      return false;
+    }
+    const remaining = count - selected.length;
+    if (candidates.length - start < remaining) return false;
+    // Prune when an uncovered objective has no remaining candidate.
+    for (let oi = 0; oi < covers.length; oi++) {
+      if (!covered[oi] && !candidates.slice(start).some((q) => covers[oi]!.has(q.id))) return false;
+    }
+    for (let i = start; i <= candidates.length - remaining; i++) {
+      const q = candidates[i]!;
+      const newlyCovered: number[] = [];
+      for (let oi = 0; oi < covers.length; oi++) {
+        if (!covered[oi] && covers[oi]!.has(q.id)) {
+          covered[oi] = true;
+          newlyCovered.push(oi);
+        }
+      }
+      selected.push(q);
+      if (search(i + 1)) return true;
+      selected.pop();
+      for (const oi of newlyCovered) covered[oi] = false;
+    }
+    return false;
+  };
+  return search(0) ? answer : null;
 }
 
 /** Grades one answer. The answer must match the correct set exactly; a partial match of a multi-answer question is wrong. */
@@ -471,7 +544,7 @@ export async function startPremiumExam(env: Env, learnerId: string, slugInput: u
 
   await enforceRetakePolicy(env, learnerId, slug, row.sha256, now);
 
-  const ids = pickQuestionIds(questions, count);
+  const ids = pickQuestionIds(questions, count, randomInt, slug === "advanced-cybersecurity-ethical-hacking" ? COURSE1_ASSESSMENT_OBJECTIVES : undefined);
   const byId = questionMap(questions);
   const optionOrders = createOptionOrders(ids, byId);
   const attemptId = crypto.randomUUID();
