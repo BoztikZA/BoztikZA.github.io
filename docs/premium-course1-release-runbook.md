@@ -15,7 +15,7 @@ This runbook is the release source of truth for Course 1. It is not permission t
 
 - PR #529 is merged and its recorded checks passed. That merge did not deploy the Cloudflare Worker or apply production D1 migrations.
 - The production Worker was observed running a version from 23 December 2026, before the Premium implementation merged.
-- The production D1 migration ledger was observed at `0040_spotlight_cleanup_retries.sql`; Premium migrations `0041`–`0053` were not applied at that inspection. Later payment-safety work added migrations `0054`–`0056`; their production status must be rechecked before release.
+- The production D1 migration ledger was most recently observed at `0053_learning_premium_storage_provider.sql` (55 ledger entries). Migrations `0054`–`0056` are required by current `main` but are not applied in production. Use a fresh backup at `0053` and rehearse only the incremental `0054`–`0056` transition before any separately approved migration.
 - The public Premium preview exists, but the live public config did not advertise Premium readiness. The current “server could not confirm course readiness” message is therefore a real backend readiness failure, not just a cosmetic frontend issue.
 - The private Library contains two competing Course 1 archive snapshots, not one reconciled release bundle:
   - `Boztik-Premium-Cybersecurity-Source-Package-Rev2.zip` contains the 52-question exam JSON, QA_REPORT(5), a 33-page workbook PDF and an older/different course JSON. Its README-FIRST says the editable workbook JSON was not found.
@@ -110,11 +110,12 @@ For the isolated non-production restore procedure and read-only target guard, fo
 - [ ] Confirm current production Worker variables and secrets are preserved. Never print, copy into Git, or send secret values in chat.
 - [ ] Confirm the Worker config has `keep_vars = true`; review any proposed config diff before deployment.
 - [ ] Export a fresh D1 SQL backup outside the Git repository. It must be less than 24 hours old and its SHA-256 must be recorded.
-- [ ] Run the offline backup rehearsal against the exact backup. It must confirm baseline `0040_spotlight_cleanup_retries.sql`, SQLite integrity, foreign-key integrity, preservation of all existing baseline rows/views/triggers, and successful replay of Premium migrations `0041`–`0056`.
+- [ ] Export a fresh production D1 backup at baseline `0053_learning_premium_storage_provider.sql` (less than 24 hours old) and run `node scripts/premium-d1-backup-rehearsal-0053.mjs <backup.sql>`. It must confirm exact ledger parity, SQLite/foreign-key integrity, preservation of existing rows/views/triggers/indexes, required Premium schema/indexes, and successful replay of only `0054`–`0056`.
 - [ ] Run the offline Premium migration preflight and inspect its full migration manifest.
 - [ ] Review the remote migration list with the guarded migration command. The review invocation must not apply anything.
 - [ ] Stop if the live migration ledger differs from the reviewed baseline or if any unexpected migration is pending/applied. Never fake, delete or manually edit the migration ledger to force a release.
 - [ ] Record a tested rollback/recovery plan for Worker version and database backup. D1 schema migrations are not assumed reversible merely because a Worker version can be rolled back.
+- [ ] After the separately approved isolated restore and migration replay, run `npm run db:premium:isolated-restore-postflight` with the same raw baseline-0053 backup, isolated config, D1 UUID, account ID and backup SHA used for the rehearsal. The script replays migrations 0054–0056 in memory to derive expected counts, then compares the isolated D1 row counts using read-only queries. Retain the redacted `ISOLATED_RESTORE_VERIFIED` report; the script does not perform the restore.
 
 ### Explicit launch-approval gates
 
@@ -122,7 +123,7 @@ The aggregated endpoint now returns a separate `launchApproval` section. Its sta
 
 - `ready` at the top level means only that the current technical checks passed; it does not authorize publication, sale or production changes.
 - `launchApproval.status` remains `blocked` until every required external gate has documented evidence and the appropriate owner/reviewer accepts it.
-- The current register records legal/privacy review, human accessibility review, learner pilot, exact-version content-owner approval, isolated D1 restore rehearsal, incomplete PayPal Sandbox acceptance and explicit live-release approval as outstanding.
+- The current register records qualified legal/privacy review, learner pilot, exact-version content-owner approval, isolated D1 restore rehearsal, incomplete PayPal Sandbox acceptance and explicit live-release approval as outstanding. Formal human accessibility review is owner-waived for this candidate; the PDF remains untagged and no screen-reader certification or full accessibility conformance is claimed.
 - Independent cybersecurity SME review is recorded as `waived_by_owner`, not completed. No expert approval, accreditation or professional certification is claimed.
 - The endpoint is read-only. It does not accept evidence uploads, change gate status, activate checkout or grant release authority.
 
@@ -140,7 +141,7 @@ It aggregates the actual Premium D1 migration/schema inspection, the private wor
 - `readiness.blockers` contains bounded blocker codes suitable for an operator checklist. Credential values, raw upstream errors, learner records and PayPal transaction identifiers are not returned.
 - The endpoint performs read-only database queries and authenticated bucket-metadata GET requests. It does not apply migrations, write audit or payment records, publish or migrate content, grant access, change feature flags, or make PayPal API calls.
 - The response explicitly keeps `livePaymentsAuthorised = false`. Live checkout still requires separate explicit owner approval and the remaining release gates below.
-- This preflight does not replace the controlled Sandbox acceptance matrix, legal/privacy review, human accessibility review, learner pilot, exact-asset content-owner approval, backup/recovery rehearsal or production deployment review.
+- This preflight does not replace the controlled Sandbox acceptance matrix, qualified legal/privacy review, learner pilot, exact-asset content-owner approval, backup/recovery rehearsal or production deployment review. Formal human accessibility review is owner-waived and is not represented as completed.
 
 Run it before any proposed release activity and retain a redacted response tied to the exact Worker build. Re-run after any schema, configuration, storage policy or published-content change.
 
@@ -206,7 +207,7 @@ This is a high-impact production operation. It must be performed by an authorise
 The repository guard is intentionally fail-closed:
 
 1. Store a fresh SQL export outside the repository.
-2. Run `node scripts/premium-d1-backup-rehearsal.mjs <backup.sql>` and retain the complete result securely.
+2. Run `node scripts/premium-d1-backup-rehearsal-0053.mjs <fresh-0053-backup.sql>` and retain the complete result securely.
 3. Run `node scripts/premium-d1-migration-preflight.mjs --verify-backup <backup.sql>`.
 4. Obtain and review the local migration digest with `npm run db:migrate:remote:digest`.
 5. Set the guard's required local environment variables: `CLOUDFLARE_ACCOUNT_ID`, `BOZTIK_CONFIRM_CLOUDFLARE_ACCOUNT_ID`, `BOZTIK_CONFIRM_D1_DATABASE_ID`, `BOZTIK_PLAN_REVIEWED_DIGEST`, `BOZTIK_VERIFIED_BACKUP_PATH` and `BOZTIK_CONFIRM_BACKUP_SHA256`. Keep these in the operator's local session only; never commit or share them.

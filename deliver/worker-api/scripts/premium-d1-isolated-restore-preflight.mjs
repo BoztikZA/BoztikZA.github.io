@@ -7,15 +7,15 @@
  * node scripts/premium-d1-isolated-restore-preflight.mjs \
  *   --config <isolated-wrangler.toml> --database-name <isolated-db-name> \
  *   --database-id <isolated-db-uuid> --confirm-account-id <cloudflare-account-id> \
- *   --backup <fresh-0056-backup.sql> --confirm-backup-sha256 <sha256>
+ *   --backup <fresh-0053-backup.sql> --confirm-backup-sha256 <sha256>
  */
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { rehearsePremiumMigrationsFrom0053 } from "./premium-d1-backup-rehearsal-0053.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
-const VERIFY_SCRIPT = resolve(HERE, "premium-d1-backup-verify-0056.mjs");
 const WORKER_ROOT = resolve(HERE, "..");
 const REPO_ROOT = resolve(HERE, "../../..");
 const PRODUCTION = Object.freeze({
@@ -91,21 +91,19 @@ function defaultWrangler(args, { accountId } = {}) {
 }
 
 function defaultVerifyBackup(path) {
+  const report = rehearsePremiumMigrationsFrom0053(path);
   const stat = statSync(path);
-  const result = spawnSync(process.execPath, [VERIFY_SCRIPT, path], { encoding: "utf8" });
-  if (result.status !== 0) return { ok: false, reason: "migration-0056 backup verification failed" };
-  try {
-    const report = JSON.parse(result.stdout);
-    return {
-      ok: report?.backup?.latestMigration === "0056_learning_premium_checkout_recovery.sql" &&
-        report?.integrity === "ok" && report?.foreignKeyViolations === 0
-        ? true : false,
-      sha256: report?.backup?.sha256,
-      mtimeMs: stat.mtimeMs,
-    };
-  } catch {
-    return { ok: false, reason: "backup verification report was invalid" };
-  }
+  return {
+    ok: report?.integrity === "ok" &&
+      report?.foreignKeyViolations === 0 &&
+      report?.backup?.latestMigration === "0053_learning_premium_storage_provider.sql" &&
+      report?.migrationsRehearsed?.length === 3 &&
+      report?.migrationsRehearsed?.at(-1)?.name === "0056_learning_premium_checkout_recovery.sql",
+    sha256: report?.backup?.sha256,
+    mtimeMs: stat.mtimeMs,
+    latestMigration: report?.backup?.latestMigration,
+    migrationsRehearsed: report?.migrationsRehearsed,
+  };
 }
 
 /** Reject every active Wrangler route declaration, including array-of-table forms. */
@@ -175,9 +173,14 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
   if (!errors.length) {
     try { backup = verifyBackup(backupPath); }
     catch { backup = { ok: false, reason: "backup file could not be verified" }; }
-    if (!backup?.ok) errors.push(backup?.reason || "backup verification failed");
+    if (!backup?.ok) errors.push(backup?.reason || "fresh 0053 backup or 0054–0056 offline replay verification failed");
     else {
       if (backup.sha256?.toLowerCase() !== args.backupSha256.toLowerCase()) errors.push("confirmed backup SHA-256 does not match the verified backup");
+      if (backup.latestMigration !== "0053_learning_premium_storage_provider.sql" ||
+          backup.migrationsRehearsed?.length !== 3 ||
+          backup.migrationsRehearsed?.at(-1)?.name !== "0056_learning_premium_checkout_recovery.sql") {
+        errors.push("fresh backup must be at production baseline 0053 and offline replay must cover exactly 0054–0056");
+      }
       const age = now - backup.mtimeMs;
       if (age > MAX_BACKUP_AGE_MS) errors.push("backup is older than 24 hours");
       if (age < -CLOCK_SKEW_MS) errors.push("backup timestamp is more than five minutes in the future");
@@ -226,7 +229,8 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
     databaseName: args.databaseName,
     databaseId: args.databaseId,
     backupSha256: gate.backup.sha256,
-    backupLatestMigration: "0056_learning_premium_checkout_recovery.sql",
+    backupLatestMigration: "0053_learning_premium_storage_provider.sql",
+    migrationsRehearsedThrough: "0056_learning_premium_checkout_recovery.sql",
     accountConfirmed: true,
     remoteDatabaseIdentityConfirmed: true,
     remoteMutationPerformed: false,

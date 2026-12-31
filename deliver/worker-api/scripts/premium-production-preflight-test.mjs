@@ -19,7 +19,9 @@ const valid = {
     tbl_name: index.table,
     sql: index.name === "uq_learning_premium_one_open_attempt"
       ? "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL"
-      : "CREATE UNIQUE INDEX uq_learning_purchases_one_open_per_learner_course ON learning_purchases(learner_id, course_slug) WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')",
+      : index.name === "uq_learning_purchases_one_open_per_learner_course"
+        ? "CREATE UNIQUE INDEX uq_learning_purchases_one_open_per_learner_course ON learning_purchases(learner_id, course_slug) WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')"
+        : "CREATE INDEX idx_learning_premium_events_claim ON learning_premium_events(processing_until, received_at) WHERE processed_at IS NULL",
   })),
   secretList: REQUIRED_SECRETS.map((name) => ({ name })),
 };
@@ -54,6 +56,12 @@ check("rejects a missing per-purchase reconciliation lease column", !evaluatePro
 }).ok);
 check("rejects a missing Premium column even when all tables and migrations exist", !evaluateProductionPreflight({ ...valid, columnRows: valid.columnRows.filter((x) => !(x.table_name === "learning_purchases" && x.name === "reversed_at")) }).ok);
 check("rejects a missing concurrent-attempt unique index", !evaluateProductionPreflight({ ...valid, indexRows: [] }).ok);
+check("requires the unprocessed Premium webhook claim index", !evaluateProductionPreflight({ ...valid, indexRows: valid.indexRows.filter((x) => x.name !== "idx_learning_premium_events_claim") }).ok);
+check("rejects an incorrectly scoped Premium webhook claim index", !evaluateProductionPreflight({
+  ...valid, indexRows: valid.indexRows.map((x) => x.name === "idx_learning_premium_events_claim"
+    ? { ...x, sql: "CREATE INDEX idx_learning_premium_events_claim ON learning_premium_events(processing_until, received_at) WHERE processed_at IS NOT NULL" }
+    : x),
+}).ok);
 check("requires the one-open-checkout-per-course unique index", !evaluateProductionPreflight({
   ...valid, indexRows: valid.indexRows.filter((x) => x.name !== "uq_learning_purchases_one_open_per_learner_course"),
 }).ok);
@@ -107,7 +115,9 @@ const fakeSpawn = (_command, args) => {
       tbl_name: index.table,
       sql: index.name === "uq_learning_premium_one_open_attempt"
         ? "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL"
-        : "CREATE UNIQUE INDEX uq_learning_purchases_one_open_per_learner_course ON learning_purchases(learner_id, course_slug) WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')",
+        : index.name === "uq_learning_purchases_one_open_per_learner_course"
+          ? "CREATE UNIQUE INDEX uq_learning_purchases_one_open_per_learner_course ON learning_purchases(learner_id, course_slug) WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')"
+          : "CREATE INDEX idx_learning_premium_events_claim ON learning_premium_events(processing_until, received_at) WHERE processed_at IS NULL",
     })) }]) };
   }
   if (cliArgs[0] === "secret" && cliArgs[1] === "list") return { status: 0, stdout: JSON.stringify(REQUIRED_SECRETS.map((name) => ({ name }))) };
