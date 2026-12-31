@@ -4,7 +4,7 @@
 **Candidate:** Advanced Cybersecurity & Ethical Hacking, course revision 2.2 / assessment v2.7.0  
 **Gate:** G02 — Scope, learning outcomes and instructional design  
 **Review type:** Internal documentary review of the pinned source and public catalogue metadata  
-**Disposition:** IN REVIEW — NOT PASSED; owner clarification required
+**Disposition:** IN REVIEW — owner decisions recorded; exact revised candidate and learner artefacts still require revalidation
 
 ## Evidence examined
 
@@ -36,19 +36,18 @@ These checks support structural traceability. They do not establish learner comp
 ### G02-01 — Course-level label differs between private source and public catalogue
 
 **Severity:** Medium  
-**Private source:** `level: "Advanced"`  
-**Public catalogue:** `level: "Intermediate to advanced"`
+**Owner decision (2026-12-31):** Use `Intermediate to advanced` consistently in the authoritative private source and public catalogue.
 
-The learner-facing catalogue and the actual course source currently describe different levels. The course prerequisites require basic networking concepts, command-line comfort and sufficient hardware for the lab; the source itself labels the course Advanced. The public catalogue label may be more accessible, but the mismatch should not be resolved by silently changing either asset.
+The course prerequisites require command-line comfort, basic networking knowledge and suitable hardware for the lab. Its stated audience includes learners with foundational cybersecurity study or equivalent self-study, alongside IT support staff, developers and administrators. `Intermediate to advanced` is the more defensible learner-facing level: it signals that this is not a beginner course without overstating that every learner must already be an advanced practitioner. The course title remains unchanged.
 
-**Required action:** Content owner must choose the intended learner-facing level after considering the prerequisite burden and actual lesson difficulty. Then update the appropriate source/catalogue field, regenerate affected artifacts if course source changes, refresh hashes and rerun the relevant validations. Until reconciled, catalogue-to-product consistency remains open.
+**Decision:** Owner selected `Intermediate to advanced`. The private source update is proposed in assessment-source PR #25; the public catalogue update is proposed in the companion site PR. Revalidate both against the exact merged source before marking this finding closed.
 
 ### G02-02 — Guided lesson time and total study estimate need an explicit explanation
 
 **Severity:** Low / clarification  
-The ten lesson durations total 540 minutes (9 hours). The course estimates 14–18 hours overall. The difference may reasonably represent lab setup, workbook exercises, independent practice and the optional capstone, but the inspected metadata does not itself explain the allocation.
+The ten lesson durations total 540 minutes (9 hours). The course estimates 14–18 hours overall. The owner-approved explanation is 14–18 hours total: approximately 9 hours of guided lesson content plus 5–9 hours for lab setup, workbook activities and independent practice. The optional portfolio capstone is additional self-guided enrichment and is not required for course completion or certificate eligibility.
 
-**Required action:** Confirm that 14–18 hours is the intended total learner workload, distinguish guided lesson time from independent practice, and ensure the learner-facing course page does not imply that all 14–18 hours are guided instruction. If the current course introduction already explains this clearly, cite the exact section and retain the existing estimate.
+**Decision:** Owner confirmed the 14–18-hour total and approved the explicit 9-hour guided / 5–9-hour independent-work breakdown. The source and public catalogue updates are proposed; confirm the rendered learner-facing page and regenerated workbook metadata before closing this finding.
 
 ### G02-03 — Practical portfolio outcome must remain distinct from certificate eligibility
 
@@ -59,12 +58,13 @@ The course includes a portfolio-report outcome, while the learner platform's cer
 
 ## G02 decision
 
-**IN REVIEW — NOT PASSED.**
+**IN REVIEW — NOT PASSED.** Owner clarifications are now recorded; exact-source, render and learner-surface revalidation remains outstanding.
 
-Structural traceability is documented, but G02 cannot be marked PASS until:
-1. The course-level label discrepancy is resolved by the content owner and reconciled across source and catalogue.
-2. The 9-hour guided / 14–18-hour total workload distinction is confirmed and clearly explained to learners.
-3. The final exact-version course, workbook, assessment and catalogue are rechecked after any resulting edits.
+Structural traceability is documented. The owner decisions resolve the two policy questions, but G02 cannot be marked PASS until:
+1. The private source and public catalogue changes are merged and consistent.
+2. The updated source manifest and render-artifact receipt pass validation, and the workbook is regenerated from the exact revised source.
+3. The learner-facing page clearly distinguishes 9 hours of guided lessons from the 14–18-hour total estimate.
+4. The final exact-version course, workbook, assessment and catalogue are rechecked together.
 
 No learner pilot has been conducted. No learner-comprehension or psychometric claim is made. The independent cybersecurity SME review remains owner-waived and is not represented as completed. The accessibility waiver and its limitations remain unchanged.
 
