@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+/**
+ * Read-only post-restore verifier for an isolated Premium D1 rehearsal.
+ * It checks account/database identity, migration 0056, required schema and
+ * exact aggregate row counts against the independently verified source backup.
+ * It never writes to D1, applies migrations, imports SQL, or deploys a Worker.
+ */
+import { createHash } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = fileURLToPath(new URL(".", import.meta.url));
+const WORKER_ROOT = resolve(HERE, "..");
+const REPO_ROOT = resolve(HERE, "../../..");
+const VERIFY_SCRIPT = resolve(HERE, "premium-d1-backup-verify-0056.mjs");
+const PRODUCTION = { worker: "boztik-deliver-api", database: "boztik-deliver", id: "280c1ef6-fdd7-4dda-90d9-55686e25ea2f", bucket: "boztik-deliveries", route: "deliver-api.boztik.com" };
+const MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|preview|nonprod|non-production)(?:$|[-_])/i;
+const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const HEX32 = /^[a-f0-9]{32}$/i;
+const HEX64 = /^[a-f0-9]{64}$/i;
+const REQUIRED_COLUMNS = {
+  learning_purchases: ["id","reference","learner_id","course_slug","amount_cents","currency","status","activation_status","reversed_cents","reversed_at","reconciliation_token","reconciliation_until","checkout_create_token","checkout_create_until","checkout_create_origin"],
+  learning_entitlements: ["id","learner_id","course_slug","source","status","revoke_source"],
+  learning_premium_content: ["course_slug","kind","r2_key","sha256","size_bytes","version","storage_provider"],
+  learning_premium_exam_attempts: ["id","learner_id","course_slug","exam_sha256","pass_mark","started_at","submitted_at","score_percent","passed","option_orders_json"],
+  learning_certificates: ["id","certificate_id","learner_id","course_slug","certificate_source","course_sha256","exam_sha256"]
+};
+const REQUIRED_TABLES = ["learning_lesson_visits","learning_purchases","learning_entitlements","learning_entitlement_events","learning_premium_events","learning_premium_content","learning_workbook_downloads","learning_premium_exam_attempts","learning_premium_lesson_visits","learning_premium_lesson_checks","learning_premium_lesson_completions","learning_premium_exam_review_unlocks","learning_learners","learning_certificates"];
+
+function parseArgs(argv) {
+  const allowed = ["--config","--database-name","--database-id","--confirm-account-id","--backup","--confirm-backup-sha256"];
+  if (argv.length !== allowed.length * 2) return null;
+  const values = {};
+  for (let i=0;i<argv.length;i+=2) {
+    if (!allowed.includes(argv[i]) || values[argv[i]] || !argv[i+1] || argv[i+1].startsWith("--")) return null;
+    values[argv[i]]=argv[i+1];
+  }
+  if (allowed.some(k=>!values[k])) return null;
+  return {configPath:values["--config"],databaseName:values["--database-name"],databaseId:values["--database-id"],accountId:values["--confirm-account-id"],backupPath:values["--backup"],backupSha256:values["--confirm-backup-sha256"]};
+}
+function parseConfig(text) {
+  const lines=text.split(/\r?\n/); let section="root", worker=null, accountId=null; const d1=[],r2=[];
+  for (const raw of lines) {
+    const line=raw.replace(/\s+#.*$/,"").trim(); if(!line||line.startsWith("#")) continue;
+    if(line==="[[d1_databases]]"){section="d1";d1.push({});continue;}
+    if(line==="[[r2_buckets]]"){section="r2";r2.push({});continue;}
+    if(/^\[/.test(line)){section="other";continue;}
+    const m=/^([A-Za-z0-9_-]+)\s*=\s*(.*)$/.exec(line); if(!m) continue;
+    const v=/^"([^"]*)"/.exec(m[2])?.[1]??null;
+    if(section==="root"&&m[1]==="name")worker=v;
+    if(section==="root"&&m[1]==="account_id")accountId=v;
+    if(section==="d1"&&["database_name","database_id"].includes(m[1]))d1.at(-1)[m[1]]=v;
+    if(section==="r2"&&m[1]==="bucket_name")r2.at(-1)[m[1]]=v;
+  }
+  return {worker,accountId,d1,r2,hasRoutes:/^\s*routes\s*=/im.test(text)};
+}
+function sha(bytes){return createHash("sha256").update(bytes).digest("hex");}
+function defaultRun(args, accountId) {
+  const r=spawnSync("npx",["wrangler",...args],{cwd:WORKER_ROOT,encoding:"utf8",env:{...process.env,CLOUDFLARE_ACCOUNT_ID:accountId},shell:process.platform==="win32"});
+  return {status:r.status??1,stdout:r.stdout??""};
+}
+function parseRows(stdout) {
+  let value; try { value=JSON.parse(stdout); } catch { return null; }
+  if(Array.isArray(value)) {
+    for(const item of value) if(Array.isArray(item?.results)) return item.results;
+    return null;
+  }
+  if(Array.isArray(value?.results)) return value.results;
+  if(Array.isArray(value?.result?.results)) return value.result.results;
+  return null;
+}
+function quote(name){return '"'+name.replace(/"/g,'""')+'"';}
+export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
+  const errors=[];
+  if(!args)return {ok:false,errors:["required named arguments are missing or invalid"]};
+  if(!UUID.test(args.databaseId)||!HEX32.test(args.accountId)||!HEX64.test(args.backupSha256))errors.push("database UUID, account ID, or backup SHA-256 is invalid");
+  const c=parseConfig(configText);
+  if(!c.worker||c.worker===PRODUCTION.worker||!MARKER.test(c.worker))errors.push("Worker name must be explicitly non-production");
+  if(!MARKER.test(args.databaseName)||args.databaseName===PRODUCTION.database||args.databaseId.toLowerCase()===PRODUCTION.id)errors.push("production or unmarked D1 target is forbidden");
+  if(c.accountId&&c.accountId.toLowerCase()!==args.accountId.toLowerCase())errors.push("Wrangler account_id does not match confirmed account");
+  if(c.d1.length!==1||c.d1[0]?.database_name!==args.databaseName||c.d1[0]?.database_id?.toLowerCase()!==args.databaseId.toLowerCase())errors.push("config must contain exactly one matching D1 binding");
+  if(c.r2.some(x=>!x.bucket_name||x.bucket_name===PRODUCTION.bucket||!MARKER.test(x.bucket_name)))errors.push("all R2 buckets must be explicitly non-production");
+  if(c.hasRoutes||configText.includes(PRODUCTION.route))errors.push("custom routes and production hostname are forbidden");
+  if(resolve(args.configPath).toLowerCase()===resolve(WORKER_ROOT,"wrangler.toml").toLowerCase())errors.push("production Wrangler config is forbidden");
+  const backup=backupReport?.backup;
+  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!=="0056_learning_premium_checkout_recovery.sql")errors.push("source backup has not passed the migration-0056 offline verifier");
+  if(backup?.sha256?.toLowerCase()!==args.backupSha256.toLowerCase())errors.push("source backup SHA-256 mismatch");
+  const age=now-backupReport?.backupMtimeMs;
+  if(!Number.isFinite(age)||age<-(5*60*1000)||age>24*60*60*1000)errors.push("source backup must be timestamped within the last 24 hours");
+  const rel=relative(REPO_ROOT,resolve(args.backupPath));
+  if(!rel.startsWith("..")&&!isAbsolute(rel))errors.push("backup must be outside the repository");
+  if(!backupReport?.tableCounts||typeof backupReport.tableCounts!=="object")errors.push("source backup aggregate counts are missing");
+  return {ok:errors.length===0,errors,config:c};
+}
+export function main({argv=process.argv.slice(2),run=defaultRun,readFile=readFileSync,out=console.log,err=console.error,now=Date.now()}={}) {
+  const args=parseArgs(argv);
+  if(!args){err("REFUSED: provide all six named arguments exactly once.");return 2;}
+  let configText, backupBytes, backupReport;
+  try {
+    configText=readFile(args.configPath,"utf8");
+    const stat=statSync(args.backupPath); backupBytes=readFile(args.backupPath);
+    const r=spawnSync(process.execPath,[VERIFY_SCRIPT,args.backupPath],{encoding:"utf8"});
+    if(r.status!==0)throw new Error("offline backup verifier failed");
+    backupReport=JSON.parse(r.stdout); backupReport.backupMtimeMs=stat.mtimeMs;
+  } catch {err("REFUSED: config or source backup could not be independently verified.");return 1;}
+  const gate=verifyEvidence({args,configText,backupReport,now});
+  if(!gate.ok){err("REFUSED: post-restore verification blocked; no remote query was issued.");for(const e of gate.errors)err(" - "+e);return 1;}
+  const who=run(["whoami","--json"],args.accountId); let identity;
+  try{identity=JSON.parse(who.stdout);}catch{identity=null;}
+  const accountIds=Array.isArray(identity?.accounts)?identity.accounts.map(x=>x?.id).filter(Boolean):[];
+  if(who.status!==0||identity?.loggedIn===false||!accountIds.some(x=>x.toLowerCase()===args.accountId.toLowerCase())){err("REFUSED: authenticated Cloudflare account mismatch.");return 1;}
+  const info=run(["d1","info",args.databaseName,"--json","--config",resolve(args.configPath)],args.accountId);let remote;
+  try{remote=JSON.parse(info.stdout);}catch{remote=null;}
+  if(info.status!==0||remote?.uuid?.toLowerCase()!==args.databaseId.toLowerCase()){err("REFUSED: remote D1 UUID mismatch.");return 1;}
+  const query=async(sql)=>{const r=run(["d1","execute",args.databaseName,"--remote","--json","--command",sql,"--config",resolve(args.configPath)],args.accountId);if(r.status!==0)throw new Error("read-only D1 query failed");const rows=parseRows(r.stdout);if(!rows)throw new Error("D1 query returned an unrecognised JSON result");return rows;};
+  try {
+    const ledger=await query("SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1");
+    if(ledger.length!==1||ledger[0].name!=="0056_learning_premium_checkout_recovery.sql")throw new Error("migration ledger is not at 0056");
+    const schema=await query("SELECT name, type FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%'");
+    const tables=new Set(schema.filter(x=>x.type==="table").map(x=>x.name));
+    const missing=REQUIRED_TABLES.filter(x=>!tables.has(x));if(missing.length)throw new Error("required tables missing: "+missing.join(", "));
+    const columns={};
+    for(const [table,required] of Object.entries(REQUIRED_COLUMNS)){
+      const rows=await query("PRAGMA table_info("+quote(table)+")");
+      const actual=new Set(rows.map(x=>x.name));const absent=required.filter(x=>!actual.has(x));
+      if(absent.length)throw new Error("required columns missing from "+table+": "+absent.join(", "));
+      columns[table]=rows.length;
+    }
+    const counts={};
+    for(const table of Object.keys(backupReport.tableCounts)){
+      if(!tables.has(table))throw new Error("source backup table absent after restore: "+table);
+      const rows=await query("SELECT COUNT(*) AS count FROM "+quote(table));
+      const count=Number(rows[0]?.count);
+      if(rows.length!==1||!Number.isSafeInteger(count)||count!==Number(backupReport.tableCounts[table]))throw new Error("aggregate row-count mismatch for table "+table);
+      counts[table]=count;
+    }
+    const report={status:"ISOLATED_RESTORE_VERIFIED",worker:gate.config.worker,databaseName:args.databaseName,databaseId:args.databaseId,backupSha256:backupReport.backup.sha256,latestMigration:ledger[0].name,requiredTablesPresent:true,requiredColumnSetsVerified:Object.keys(columns).length,aggregateTableCountsMatched:Object.keys(counts).length,remoteQueriesReadOnly:true,remoteMutationPerformed:false,restorePerformedByThisScript:false,tableCounts:counts};
+    out(JSON.stringify(report,null,2));return 0;
+  }catch(e){err("RESTORE VERIFICATION FAILED: "+e.message+"; do not route traffic to this Worker.");return 1;}
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){process.exitCode=await main({argv:process.argv.slice(2)});}
