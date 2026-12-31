@@ -82,7 +82,7 @@ export function pickQuestionIds(
   if (objectives) {
     const seen = new Set<string>();
     for (const objective of objectives) {
-      if (!objective.id || seen.has(objective.id) || !byModule.has(objective.module) || objective.questionIds.length === 0) {
+      if (!objective.id || seen.has(objective.id) || !byModule.has(objective.module)) {
         throw new Error("Assessment objective metadata is invalid.");
       }
       seen.add(objective.id);
