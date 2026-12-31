@@ -125,10 +125,6 @@ export function pickQuestionIds(
   }
   const moduleCounts = new Map(modules.map((module) => [module, 0]));
   const target = Math.min(count, questions.length);
-  if (modules.length === 0) {
-    if (target === 0) return [];
-    throw new Error("Cannot sample an exam with no modules.");
-  }
   for (let i = 0; i < target; i++) {
     const module = modules[i % modules.length]!;
     moduleCounts.set(module, (moduleCounts.get(module) ?? 0) + 1);
@@ -168,7 +164,7 @@ function chooseObjectiveCoveredSubset(
 ): ExamQuestion[] | null {
   if (count === 0) return objectives.length === 0 ? [] : null;
   shuffle(candidates, random);
-  const covers = objectives.map((objective) => new Set(objective.questionIds));
+  const covers: Set<string>[] = objectives.map((objective) => new Set<string>(objective.questionIds));
   const selected: ExamQuestion[] = [];
   const covered = covers.map(() => false);
   let answer: ExamQuestion[] | null = null;
