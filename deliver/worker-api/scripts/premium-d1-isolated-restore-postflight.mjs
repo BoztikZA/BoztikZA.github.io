@@ -80,7 +80,7 @@ function schemaObjectSignature(item) {
     item?.type,
     item?.name,
     item?.tbl_name,
-    typeof item?.sql === "string" ? item.sql.trim().replace(/\\s+/g, " ") : null,
+    typeof item?.sql === "string" ? item.sql.trim().replace(/\s+/g, " ") : null,
   ]);
 }
 export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
