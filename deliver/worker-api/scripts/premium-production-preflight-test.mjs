@@ -134,6 +134,7 @@ const code = main({
 });
 if (code !== 0 || errors.length) console.error("preflight diagnostic:", JSON.stringify({ code, errors, out, commandLog }, null, 2));
 check("read-only live preflight accepts complete remote state", code === 0 && errors.length === 0);
+check("preflight queries the Premium webhook claim index from the live database", commandLog.some((args) => args[0] === "d1" && args[1] === "execute" && String(args[args.indexOf("--command") + 1] ?? "").includes("idx_learning_premium_events_claim")));
 check("preflight performs only read-only D1 queries and schema inspection", commandLog.every((args) =>
   !(args[0] === "d1" && args[1] === "migrations" && args[2] === "apply") &&
   !(args[0] === "d1" && args[1] === "execute" && !args.includes("--command"))));
