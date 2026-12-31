@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { main, verifyEvidence } from "./premium-d1-isolated-restore-postflight.mjs";
+import { main, verifyEvidence, expectedTableCounts } from "./premium-d1-isolated-restore-postflight.mjs";
 
 const dir=mkdtempSync(join(tmpdir(),"boztik-d1-postflight-"));
 const configPath=join(dir,"wrangler.rehearsal.toml");
@@ -10,7 +10,7 @@ const backupPath=join(dir,"backup.sql");
 const ACCOUNT="0123456789abcdef0123456789abcdef";
 const DB_ID="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
 const SHA="a".repeat(64);
-const tables=["learning_lesson_visits","learning_purchases","learning_entitlements","learning_entitlement_events","learning_premium_events","learning_premium_content","learning_workbook_downloads","learning_premium_exam_attempts","learning_premium_lesson_visits","learning_premium_lesson_checks","learning_premium_lesson_completions","learning_premium_exam_review_unlocks","learning_learners","learning_certificates"];
+const tables=["d1_migrations","learning_lesson_visits","learning_purchases","learning_entitlements","learning_entitlement_events","learning_premium_events","learning_premium_content","learning_workbook_downloads","learning_premium_exam_attempts","learning_premium_lesson_visits","learning_premium_lesson_checks","learning_premium_lesson_completions","learning_premium_exam_review_unlocks","learning_learners","learning_certificates"];
 const required={
  learning_purchases:["id","reference","learner_id","course_slug","amount_cents","currency","status","activation_status","reversed_cents","reversed_at","reconciliation_token","reconciliation_until","checkout_create_token","checkout_create_until","checkout_create_origin"],
  learning_entitlements:["id","learner_id","course_slug","source","status","revoke_source"],
@@ -31,6 +31,14 @@ bucket_name = "boztik-deliveries-rehearsal"
 writeFileSync(configPath,config);writeFileSync(backupPath,"offline backup fixture");
 const args={configPath,databaseName:"boztik-deliver-rehearsal",databaseId:DB_ID,accountId:ACCOUNT,backupPath,backupSha256:SHA};
 const tableCounts=Object.fromEntries(tables.map(t=>[t,1]));
+const derivedCounts=expectedTableCounts({
+ baselineTableCounts:{d1_migrations:41,learning_learners:3},
+ newPremiumTableCounts:{learning_purchases:0,learning_entitlements:0},
+ migrationsRehearsed
+});
+assert.equal(derivedCounts.d1_migrations,57,"expected migration ledger count includes the 16 replayed migrations");
+assert.equal(derivedCounts.learning_learners,3);
+assert.equal(derivedCounts.learning_purchases,0);
 const migrationsRehearsed=["0041_learning_lesson_engagement.sql","0042_learning_premium.sql","0043_learning_premium_content.sql","0044_learning_premium_exam.sql","0045_learning_premium_progress.sql","0046_learning_premium_exam_integrity.sql","0047_learning_premium_progress_versions.sql","0048_learning_premium_exam_option_orders.sql","0049_learning_premium_exam_review_unlocks.sql","0050_learning_premium_certificates.sql","0051_learning_premium_payment_reversals.sql","0052_learning_premium_exam_draft_versions.sql","0053_learning_premium_storage_provider.sql","0054_learning_premium_webhook_claims.sql","0055_learning_premium_purchase_claims.sql","0056_learning_premium_checkout_recovery.sql"].map(name=>({name,bytes:1,sha256:SHA}));
 const backupReport={integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0040_spotlight_cleanup_retries.sql"},migrationsRehearsed,backupMtimeMs:Date.now(),tableCounts};
 assert.equal(verifyEvidence({args,configText:config,backupReport}).ok,true);
