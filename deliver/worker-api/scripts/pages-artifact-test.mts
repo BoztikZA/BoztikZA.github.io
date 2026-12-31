@@ -58,6 +58,11 @@ async function verifyStagedLearningArtifact(artifactRoot: string) {
   assert.match(stagedHome, /\/learning\/premium\/#course-advanced-cybersecurity-ethical-hacking/);
   assert.match(stagedPremium, /\/learning\/premium\/js\/catalogue\.js/);
   assert.match(stagedCatalogueScript, /from "\.\/api-helpers\.js/);
+  assert.match(stagedCatalogueScript, /optional self-guided capstone \(not submitted to or graded by Boztik\)/, "Course 1 preview discloses that the capstone is not graded");
+  assert.match(stagedCatalogueScript, /does not certify practical penetration-testing competence/, "Course 1 preview limits the certificate claim to learning and exam achievement");
+  assert.match(stagedCatalogueScript, /all 14 mapped learning objectives represented/, "Course 1 exam description matches the objective-aware sampler");
+  assert.match(stagedCatalogueScript, /does not affect certificate eligibility/, "Course 1 capstone is not presented as a certificate requirement");
+
   assert.match(stagedApiHelpers, /from "\.\.\/\.\.\/js\/core\.js/);
   assert.ok(existsSync(join(artifact, "learning/js/core.js")), "Premium catalogue's shared JS dependency is staged");
   assert.ok(existsSync(join(artifact, "learning/learning.css")), "Learning stylesheet is staged");
