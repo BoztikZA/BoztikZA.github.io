@@ -82,3 +82,10 @@ This is a source/release-status reconciliation, not a production preflight or la
 ## Owner-directed accessibility-review waiver (2026-12-31)
 
 The course owner has directed that the formal human accessibility review be skipped for this candidate. The release register records this as `waived_by_owner`, not completed or approved. This does **not** establish accessibility conformance: the 47-page PDF remains untagged, and the semantic HTML alternative has automated structural/keyboard checks only. No human assistive-technology review, screen-reader certification or full accessibility conformance is claimed. Preserve these limitations in learner-facing disclosures. Other release gates remain independently applicable, and launch remains blocked until the remaining required gates and explicit release authorization are addressed.
+
+
+## G02 instructional-design review — 2026-12-31
+
+The internal G02 documentary review is recorded in [the Course 1 v2.7.0 instructional-design review](premium-course1-g02-instructional-design-review-v2.7.0.md).
+
+**Disposition: IN REVIEW — NOT PASSED.** Structural traceability across the four modules, ten lessons, four workbook chapters and fourteen assessment objectives is documented. Two owner clarifications remain: the private source labels the course **Advanced** while the public catalogue says **Intermediate to advanced**, and the source's nine hours of lesson time needs to be distinguished clearly from the 14–18-hour total study estimate. No source content was changed and no learner pilot or psychometric claim is made. G02 must be rechecked against the exact candidate after the owner decision and any resulting source/catalogue update.
