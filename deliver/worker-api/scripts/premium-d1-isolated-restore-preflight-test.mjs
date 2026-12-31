@@ -148,7 +148,7 @@ assert.ok(!calls.some(({ command }) => command.includes("execute") || command.in
 const report = JSON.parse(output[0]);
 assert.equal(report.status, "READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE");
 assert.equal(report.remoteTargetEmpty, true);
-assert.equal(report.remoteUserTablesFound, 0);
+assert.equal(report.remoteSchemaObjectsFound, 0);
 assert.equal(report.remoteMutationPerformed, false);
 assert.equal(report.restorePerformed, false);
 assert.equal(report.backupLatestMigration, "0053_learning_premium_storage_provider.sql");
