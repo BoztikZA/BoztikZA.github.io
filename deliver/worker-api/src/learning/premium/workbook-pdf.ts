@@ -50,6 +50,12 @@ export function shouldMoveExerciseToNewPage(currentY: number, requiredHeight: nu
   return currentY - requiredHeight < bottomY;
 }
 
+/** Reserve the actual vertical space consumed by the reflection paragraph and its three writing lines. */
+export function estimateExerciseReflectionHeight(reflectionLineCount: number): number {
+  if (!Number.isInteger(reflectionLineCount) || reflectionLineCount < 0) throw new Error("reflection_line_count_invalid");
+  return reflectionLineCount > 0 ? reflectionLineCount * 14.2 + 6 + 3 * 18 : 0;
+}
+
 /** Replace characters that WinAnsi cannot encode, so drawing never throws. */
 export function sanitiseForPdf(text: string): string {
   const map: Record<string, string> = { "\u2018": "'", "\u2019": "'", "\u201C": '"', "\u201D": '"', "\u2022": "\u2022", "\u2013": "-", "\u2014": "-", "\u2026": "...", "\u2192": "->", "\u2264": "<=", "\u2265": ">=" };
