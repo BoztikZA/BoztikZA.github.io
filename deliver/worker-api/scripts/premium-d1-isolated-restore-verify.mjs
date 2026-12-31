@@ -140,7 +140,18 @@ export function main({argv=process.argv.slice(2),runner=run,out=console.log,err=
     if(!migrations) throw new Error("migration ledger query returned invalid JSON");
     const applied=migrations.map(x=>x.name);
     const expected=expectedMigrations();
-    if(applied.length!==expected.length||applied.some((n,i)=>n!==expected[i])) throw new Error("remote migration ledger does not exactly match repository migrations through 0056");
+    const expectedSet=new Set(expected);
+    const seen=new Set();
+    let previousPrefix=-1;
+    for(const name of applied){
+      const match=/^(\\d{4})_/.exec(name);
+      if(!match||!expectedSet.has(name)||seen.has(name)) throw new Error("remote migration ledger contains an unknown or duplicate migration");
+      const prefix=Number(match[1]);
+      if(prefix<previousPrefix) throw new Error("remote migration ledger is out of numeric order");
+      previousPrefix=prefix;
+      seen.add(name);
+    }
+    if(seen.size!==expectedSet.size||[...expectedSet].some(name=>!seen.has(name))) throw new Error("remote migration ledger does not match repository migrations through 0056");
 
     const tableRows=query(args.databaseName,resolve(args.configPath),args.accountId,"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",runner);
     const tableNames=new Set(tableRows.map(x=>x.name));
