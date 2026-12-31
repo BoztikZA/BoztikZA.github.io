@@ -88,6 +88,9 @@ await test("complete isolated setup reports ready without writes or secret discl
   assert.equal(result.launchApproval.authorized, false);
   assert.ok(result.launchApproval.blockingGateCount >= 6);
   assert.equal(result.launchApproval.gates.find((gate) => gate.id === "isolated_restore_rehearsal")?.status, "partial");
+  assert.equal(result.launchApproval.gates.find((gate) => gate.id === "storage_delivery_verification")?.status, "partial");
+  assert.equal(result.launchApproval.gates.find((gate) => gate.id === "runtime_configuration_preflight")?.status, "partial");
+  assert.equal(result.launchApproval.gates.find((gate) => gate.id === "observability_alerting")?.status, "partial");
   assert.equal(result.launchApproval.gates.find((gate) => gate.id === "paypal_sandbox_acceptance")?.status, "partial");
   assert.equal(result.launchApproval.gates.find((gate) => gate.id === "independent_cybersecurity_sme_review")?.status, "waived_by_owner");
   assert.ok(result.launchApproval.gates.every((gate) => gate.status !== "completed"));
@@ -97,8 +100,8 @@ await test("complete isolated setup reports ready without writes or secret discl
     "G18", "G19", "G20", "G21", "G22", "G23", "G24", "G25",
   ]);
   assert.equal(result.launchApproval.gates.length, 24);
-  assert.equal(result.launchApproval.pendingGateCount, 19);
-  assert.equal(result.launchApproval.partialGateCount, 2);
+  assert.equal(result.launchApproval.pendingGateCount, 16);
+  assert.equal(result.launchApproval.partialGateCount, 5);
   assert.equal(result.launchApproval.notAuthorizedGateCount, 1);
   assert.equal(result.launchApproval.waivedGateCount, 2);
   assert.equal(result.launchApproval.blockingGateCount, 22);
