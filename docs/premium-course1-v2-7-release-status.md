@@ -45,6 +45,19 @@ The private source manifest and validator enforce:
 
 The objective-aware public sampler was merged in public PR #625 and the public assessment-version marker was updated to 2.7.0 in PR #626. Private source integrity validation and workbook rendering both passed on PR #20's exact head before merge. These checks establish structural consistency and reproducible validation; they do not establish instructional quality, psychometric validity, accessibility conformance or release approval.
 
+## Exact rendered learner-artifact candidate
+
+The latest private render workflow completed successfully on 2026-12-31 (run `52969663432`), using source commit `2f4f1e4371361dbc0d0433d6f99f574906e8383b` and the merged public renderer commit `c9663f038f9ae17724e7760d217b0b4a7739fcc0`. The private render-artifact receipt is maintained at `courses/premium/cybersecurity-course-1/rev-2.2/release/render-artifact-receipt-v2.7.0.json`.
+
+| Output | Bytes | SHA-256 | Current limitations |
+|---|---:|---|---|
+| Learner PDF | 135,080 | `0e98ff88777dc8ebba16c95a82db2bf31921ac02ac4773778e0223da28cffed3` | 47-page A4; PDF is untagged |
+| Semantic HTML alternative | 142,253 | `57d6756f67d49b141d5c5f2b75eec112d8c6595754f423f0dbd975df54153617` | Automated Chromium structural/keyboard checks passed; human assistive-technology review remains pending |
+
+The PDF and HTML output hashes are now checked against the committed private receipt during the render workflow. The renderer uses a fixed `SOURCE_DATE_EPOCH` for this release candidate, making the PDF bytes reproducible. The generated archive's SHA-256 is `ab5e9d99dc4b575fabb0bccaf92647b10714de79ca9ddd4ff0c616cdb0c2de46`.
+
+**This is exact-artifact provenance, not publication approval.** The selected PDF still needs human visual/print and accessibility disposition; the HTML alternative still needs human assistive-technology review. The exact outputs remain an internal QA candidate until the content owner approves these hashes and all other release gates are satisfied.
+
 ## Corrections to earlier audit notes
 
 - The historical 52-question / 13-per-module candidate and its `da0386…` exam hash are obsolete and ineligible for release.
