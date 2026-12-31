@@ -72,6 +72,7 @@ function parseRows(stdout) {
   return null;
 }
 function quote(name){return '"'+name.replace(/"/g,'""')+'"';}
+function quoteLiteral(value){return "'" + value.replace(/'/g, "''") + "'";}
 export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   const errors=[];
   if(!args)return {ok:false,errors:["required named arguments are missing or invalid"]};
@@ -123,7 +124,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
     const missing=REQUIRED_TABLES.filter(x=>!tables.has(x));if(missing.length)throw new Error("required tables missing: "+missing.join(", "));
     const columns={};
     for(const [table,required] of Object.entries(REQUIRED_COLUMNS)){
-      const rows=await query("SELECT name FROM pragma_table_info("+quote(table)+")");
+      const rows=await query("SELECT name FROM pragma_table_info("+quoteLiteral(table)+")");
       const actual=new Set(rows.map(x=>x.name));const absent=required.filter(x=>!actual.has(x));
       if(absent.length)throw new Error("required columns missing from "+table+": "+absent.join(", "));
       columns[table]=rows.length;
