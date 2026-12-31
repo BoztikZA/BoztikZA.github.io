@@ -9,7 +9,7 @@ import { hasCustomRoutes } from "./premium-d1-isolated-restore-preflight.mjs";
 import { rehearsePremiumMigrationsFrom0053 } from "./premium-d1-backup-rehearsal-0053.mjs";
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
+import { runWranglerCli } from "./premium-wrangler-runner.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -60,8 +60,7 @@ function parseConfig(text) {
   return {worker,accountId,d1,r2,hasRoutes:hasCustomRoutes(text)};
 }
 function defaultRun(args, accountId) {
-  const r=spawnSync("npx",["wrangler",...args],{cwd:WORKER_ROOT,encoding:"utf8",env:{...process.env,CLOUDFLARE_ACCOUNT_ID:accountId},shell:process.platform==="win32"});
-  return {status:r.status??1,stdout:r.stdout??""};
+  return runWranglerCli(args, { cwd: WORKER_ROOT, accountId });
 }
 function parseRows(stdout) {
   let value; try { value=JSON.parse(stdout); } catch { return null; }
