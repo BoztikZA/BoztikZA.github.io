@@ -131,7 +131,7 @@ async function assertFaultRejected(fault) {
    }
    if(sql==="PRAGMA integrity_check")return {status:0,stdout:JSON.stringify([{results:[{integrity_check:fault==="integrity"?"corrupt":"ok"}]}])};
    if(sql==="PRAGMA foreign_key_check")return {status:0,stdout:JSON.stringify([{results:fault==="foreign-key"?[{table:"child",rowid:1,parent:"parent",fkid:0}]:[]}])};
-   if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\\('([^']+)'\\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
+   if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\('([^']+)'\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
    if(sql.startsWith("SELECT COUNT(*)")){const table=sql.match(/FROM "([^"]+)"/)[1];return {status:0,stdout:JSON.stringify([{results:[{count:backupReport.tableCounts[table]}]}])};}
    return {status:1,stdout:""};
   },
