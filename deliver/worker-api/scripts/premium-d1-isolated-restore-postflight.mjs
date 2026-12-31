@@ -27,7 +27,7 @@ const REQUIRED_COLUMNS = {
   learning_premium_exam_attempts: ["id","learner_id","course_slug","exam_sha256","pass_mark","started_at","submitted_at","score_percent","passed","option_orders_json"],
   learning_certificates: ["id","certificate_id","learner_id","course_slug","certificate_source","course_sha256","exam_sha256"]
 };
-const REQUIRED_TABLES = ["learning_lesson_visits","learning_purchases","learning_entitlements","learning_entitlement_events","learning_premium_events","learning_premium_content","learning_workbook_downloads","learning_premium_exam_attempts","learning_premium_lesson_visits","learning_premium_lesson_checks","learning_premium_lesson_completions","learning_premium_exam_review_unlocks","learning_learners","learning_certificates"];
+const REQUIRED_TABLES = ["d1_migrations","learning_lesson_visits","learning_purchases","learning_entitlements","learning_entitlement_events","learning_premium_events","learning_premium_content","learning_workbook_downloads","learning_premium_exam_attempts","learning_premium_lesson_visits","learning_premium_lesson_checks","learning_premium_lesson_completions","learning_premium_exam_review_unlocks","learning_learners","learning_certificates"];
 
 function parseArgs(argv) {
   const allowed = ["--config","--database-name","--database-id","--confirm-account-id","--backup","--confirm-backup-sha256"];
@@ -73,6 +73,15 @@ function parseRows(stdout) {
 }
 function quote(name){return '"'+name.replace(/"/g,'""')+'"';}
 function quoteLiteral(value){return "'" + value.replace(/'/g, "''") + "'";}
+export function expectedTableCounts(rehearsal) {
+  if (!rehearsal?.baselineTableCounts || !rehearsal?.newPremiumTableCounts || !Array.isArray(rehearsal.migrationsRehearsed)) {
+    throw new Error("offline backup rehearsal did not provide baseline, Premium and migration evidence");
+  }
+  const counts = {...rehearsal.baselineTableCounts, ...rehearsal.newPremiumTableCounts};
+  if (!Number.isSafeInteger(Number(counts.d1_migrations))) throw new Error("offline backup rehearsal is missing the baseline migration-ledger count");
+  counts.d1_migrations = Number(counts.d1_migrations) + rehearsal.migrationsRehearsed.length;
+  return counts;
+}
 export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   const errors=[];
   if(!args)return {ok:false,errors:["required named arguments are missing or invalid"]};
@@ -115,7 +124,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
     if(verifyBackup) backupReport=verifyBackup(args.backupPath);
     else {
       const rehearsal=rehearsePremiumMigrationsAgainstBackup(args.backupPath);
-      backupReport={...rehearsal,tableCounts:{...rehearsal.baselineTableCounts,...rehearsal.newPremiumTableCounts}};
+      backupReport={...rehearsal,tableCounts:expectedTableCounts(rehearsal)};
     }
     backupReport.backupMtimeMs=stat.mtimeMs;
   } catch {err("REFUSED: config or source backup could not be independently verified.");return 1;}
