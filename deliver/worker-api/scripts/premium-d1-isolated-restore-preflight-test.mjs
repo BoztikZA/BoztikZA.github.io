@@ -61,12 +61,11 @@ database_id = "${DB_ID}"
 `;
 const recoveryArgs = { ...args, databaseName: "boztik-deliver-recovery-20261231" };
 assert.equal(evaluateGate({ args: recoveryArgs, configText: recoveryConfig, verifyBackup: verifiedBackup }).ok, true);
-refuse("production R2 remains forbidden", recoveryArgs, recoveryConfig + `\\n[[r2_buckets]]\\nbinding = "BUCKET"\\nbucket_name = "boztik-deliveries"\\n`);
-
 const refuse = (label, changedArgs = args, changedConfig = config, verify = verifiedBackup) => {
   const result = evaluateGate({ args: changedArgs, configText: changedConfig, verifyBackup: verify });
   assert.equal(result.ok, false, label);
 };
+refuse("production R2 remains forbidden", recoveryArgs, recoveryConfig + `\n[[r2_buckets]]\nbinding = "BUCKET"\nbucket_name = "boztik-deliveries"\n`);
 refuse("production Worker name", args, config.replace("boztik-deliver-api-rehearsal", "boztik-deliver-api"));
 refuse("unmarked Worker name", args, config.replace("boztik-deliver-api-rehearsal", "boztik-api"));
 refuse("unmarked D1 name", { ...args, databaseName: "boztik-deliver" }, config.replace("boztik-deliver-rehearsal", "boztik-deliver"));
