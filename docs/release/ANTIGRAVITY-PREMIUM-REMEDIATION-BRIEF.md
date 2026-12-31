@@ -190,3 +190,53 @@ Finish with a concise, evidence-based table using these statuses:
 Conclude with the shortest safe sequence to finish release readiness.
 
 **Success means all possible engineering work has been completed and evidenced, while production remains unchanged and Premium remains disabled until the owner explicitly approves the remaining release actions.**
+
+---
+
+## Verified State Log — 2026-12-31 (read-only inspection + isolated tests)
+
+### Git & Branch
+- Working branch: `antigravity/premium-release-blockers-2026-12-31` at `b4554416ccbeb16ad2b7e66b9a913a97f3043d8b` (1 commit ahead of `origin/main`).
+- `origin/main` (`FETCH_HEAD`): `f6d7f48d349d7dcf932c182f5e3ad4c9bcbacffc` (PR #668 merged — `idx_learning_premium_events_claim` added to `scripts/premium-production-preflight.mjs`).
+- `BoztikZA/boztik-assessment-source`: not accessible via current GitHub integration token (`Resource not accessible by integration`).
+
+### Cloudflare Production (read-only)
+- Worker `boztik-deliver-api`: deployed version `9767c6a2-9280-488c-94e3-ea26a0c0e327` (`2026-12-29T23:29:16.830271Z`), older than the 2026-12-31 checkout-recovery/preflight commits.
+- D1 `boztik-deliver`: migrated through `0056_learning_premium_checkout_recovery.sql` (id `58`, applied `2026-12-31 21:27:26`). `0054` and `0055` applied at `2026-12-31 21:27:13` and `21:27:20`.
+- Index `idx_learning_premium_events_claim`: present on `learning_premium_events`.
+- `learning_premium_content` row count: `0`.
+- `LEARNING_PREMIUM_ENABLED`: not present in Worker bindings (Premium disabled).
+- Secret bindings present (values not read): `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV`, `PAYPAL_WEBHOOK_ID`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`.
+
+### Supabase Production (`hwcxxotgtqchcriascti`, read-only)
+- `increment_delivery_downloads`, `record_delivery_download`, `record_delivery_view`: `SECURITY DEFINER`, owner `postgres`, `EXECUTE` granted only to `postgres` and `service_role`. `PUBLIC`, `anon`, and `authenticated` have no `EXECUTE`.
+- `pg_net`: version `0.20.4`, schema `extensions`, owner `supabase_admin`, `extrelocatable: false`.
+- Storage buckets:
+  - `premium-course-content`: `public: false`, 3 MiB limit, `["application/json"]`, `0` objects.
+  - `premium-workbooks`: `public: false`, 50 MiB limit, `["application/pdf"]`, `0` objects.
+  - `storage.objects` policies grant no `anon`/`authenticated` access to either Premium bucket.
+- Security advisors: `auth_leaked_password_protection` disabled (WARN); `rls_enabled_no_policy` on `public.delivery_files_orphan_archive` (INFO).
+
+### Isolated Automated Validation Results (all exit code `0`)
+- `node scripts/premium-production-preflight-test.mjs`: PASS
+- `node scripts/premium-d1-migration-preflight.mjs`: PASS (58 migrations replayed offline, integrity `ok`, 0 FK violations, `premiumSchema: complete`)
+- `node scripts/premium-supabase-bucket-preflight-test.mjs`: PASS
+- `node scripts/premium-d1-remote-migration-guard-test.mjs`: PASS
+- `npm run typecheck`: PASS
+- `npm run test:learning-premium`: PASS
+- `npm run test:learning-premium-access`: PASS (51 passed, 0 failed)
+- `npm run test:learning-premium-adversarial`: PASS
+- `npm run test:learning-premium-progress-integrity`: PASS
+- `npm run test:premium-database-readiness`: PASS (8 passed)
+- `npm run test:premium-storage-readiness`: PASS
+- `npm run test:premium-content-storage`: PASS (10 passed)
+- `npm run test:premium-content-schema`: PASS (15 assertions passed)
+- `npm run test:premium-workbook`: PASS
+- `npm run test:premium-release-readiness`: PASS (6 passed)
+
+### Remaining Gates (no production changes performed)
+- Worker production deployment (`boztik-deliver-api` still at `2026-12-29` version).
+- Course 1 Revision 2.2 asset hash verification, `releaseApproved` / PDF publication approval, and private bucket upload (`BoztikZA/boztik-assessment-source` not accessible here).
+- Real PayPal Sandbox account/credentials acceptance testing (mock tests do not prove live/Sandbox connectivity).
+- Supabase leaked-password protection (requires plan upgrade or owner decision).
+- Explicit owner authorization before enabling `LEARNING_PREMIUM_ENABLED` or switching `PAYPAL_ENV` to live.
