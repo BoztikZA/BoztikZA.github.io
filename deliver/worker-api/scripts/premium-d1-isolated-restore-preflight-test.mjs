@@ -130,22 +130,54 @@ const code = main({
   runWrangler: (command, options) => {
     calls.push({ command, options });
     if (command[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) };
-    return { status: 0, stdout: JSON.stringify({ uuid: DB_ID }) };
+    if (command[0] === "d1" && command[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: DB_ID }) };
+    if (command[0] === "d1" && command[1] === "execute") return { status: 0, stdout: JSON.stringify([{ results: [] }]) };
+    return { status: 1, stdout: "" };
   },
   verifyBackup: verifiedBackup,
   out: (value) => output.push(value),
   err: (value) => errors.push(value),
 });
 assert.equal(code, 0, errors.join("\n"));
-assert.equal(calls.length, 2);
-assert.deepEqual(calls.map((item) => item.command[0]), ["whoami", "d1"]);
+assert.equal(calls.length, 3);
+assert.deepEqual(calls.map((item) => item.command.slice(0, 2)), [["whoami"], ["d1", "info"], ["d1", "execute"]]);
+assert.match(calls[2].command[calls[2].command.indexOf("--command") + 1], /sqlite_master/);
+assert.ok(calls[2].command.includes("--remote"));
 assert.ok(!calls.some(({ command }) => command.includes("execute") || command.includes("migrations")));
 const report = JSON.parse(output[0]);
 assert.equal(report.status, "READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE");
+assert.equal(report.remoteTargetEmpty, true);
+assert.equal(report.remoteUserTablesFound, 0);
 assert.equal(report.remoteMutationPerformed, false);
 assert.equal(report.restorePerformed, false);
 assert.equal(report.backupLatestMigration, "0053_learning_premium_storage_provider.sql");
 assert.equal(report.migrationsRehearsedThrough, "0056_learning_premium_checkout_recovery.sql");
+
+// A correctly identified but non-empty target is not a safe restore destination.
+const occupiedCalls = [];
+const occupiedErrors = [];
+const occupiedCode = main({
+  argv: [
+    "--config", configPath,
+    "--database-name", args.databaseName,
+    "--database-id", args.databaseId,
+    "--confirm-account-id", args.accountId,
+    "--backup", backupPath,
+    "--confirm-backup-sha256", BACKUP_SHA,
+  ],
+  runWrangler: (command) => {
+    occupiedCalls.push(command);
+    if (command[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) };
+    if (command[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: DB_ID }) };
+    return { status: 0, stdout: JSON.stringify([{ results: [{ name: "existing_table" }] }]) };
+  },
+  verifyBackup: verifiedBackup,
+  out: () => {},
+  err: (value) => occupiedErrors.push(value),
+});
+assert.equal(occupiedCode, 1);
+assert.equal(occupiedCalls.length, 3);
+assert.match(occupiedErrors.join("\\n"), /not empty/);
 
 // Wrong remote D1 identity must stop after read-only identity lookup.
 const mismatchCalls = [];
