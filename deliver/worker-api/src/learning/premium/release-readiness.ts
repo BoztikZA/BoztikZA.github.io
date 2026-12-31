@@ -28,7 +28,7 @@ const ASSET_KINDS: readonly AssetKind[] = ["course", "exam", "workbook"];
 // infrastructure preflight. Update only when the corresponding evidence has been reviewed.
 const EXTERNAL_RELEASE_GATES = [
   { id: "legal_privacy_review", status: "pending", requiredEvidence: "Documented legal/privacy review of learner terms, privacy disclosures, payment/refund handling and data retention." },
-  { id: "human_accessibility_review", status: "pending", requiredEvidence: "Human accessibility review of the semantic HTML workbook alternative and learner flows; the PDF is currently untagged." },
+  { id: "human_accessibility_review", status: "waived_by_owner", requiredEvidence: "Owner directed that the formal human accessibility review be skipped for this candidate. This is a waiver, not an accessibility approval: the PDF remains untagged and the HTML alternative has automated checks only; do not claim screen-reader certification or full accessibility conformance." },
   { id: "learner_pilot", status: "pending", requiredEvidence: "Recorded learner pilot covering comprehension, timing, ambiguity, assessment usability and issue resolution." },
   { id: "content_owner_approval", status: "pending", requiredEvidence: "Explicit owner approval tied to exact Course 1 source manifest and final learner artifact hashes." },
   { id: "isolated_restore_rehearsal", status: "pending", requiredEvidence: "Successful isolated D1 restore, schema/data reconciliation and Worker recovery evidence for a named non-production target." },
@@ -126,7 +126,7 @@ export async function inspectPremiumReleaseReadiness(env: Env, fetcher: typeof f
       blockingGateCount: EXTERNAL_RELEASE_GATES.filter((gate) =>
         gate.status !== "waived_by_owner"
       ).length,
-      note: "Technical readiness is not launch authorization. Every pending/partial/not_authorized gate requires its own evidence and review. The owner-directed SME review waiver is disclosed, not represented as completed.",
+      note: "Technical readiness is not launch authorization. Every pending/partial/not_authorized gate requires its own evidence and review. The owner-directed SME and accessibility-review waivers are disclosed, not represented as completed reviews. The PDF remains untagged; automated HTML checks are not a human accessibility assessment.",
     },
   };
 }
