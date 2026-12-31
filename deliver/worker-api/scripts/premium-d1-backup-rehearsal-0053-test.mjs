@@ -69,6 +69,9 @@ try {
   assert.ok(report.schema.tables >= 14);
   assert.ok(report.schema.columns > 0);
   assert.ok(report.schema.indexes > 0);
+  assert.ok(report.schemaObjects.length >= report.schema.tables + report.schema.indexes);
+  assert.ok(report.schemaObjects.every((item) => ["table", "index", "view", "trigger"].includes(item.type) && item.name && item.tbl_name));
+  assert.ok(report.schemaObjects.some((item) => item.type === "index" && item.name === "uq_learning_purchases_one_open_per_learner_course"));
   assert.equal(createHash("sha256").update(readFileSync(backupPath)).digest("hex"), originalHash, "source backup must remain byte-for-byte unchanged");
 
   const wrongLedgerPath = join(temp, "wrong-ledger.sql");

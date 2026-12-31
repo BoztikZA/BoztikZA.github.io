@@ -81,6 +81,12 @@ function assertRowsPreserved(before, after) {
   if (changed.length) fail("incremental migrations changed pre-existing row data: " + changed.join(", "));
 }
 
+function snapshotSchemaObjects(db) {
+  return db.prepare(
+    "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' ORDER BY type, name"
+  ).all().map((row) => ({ type: row.type, name: row.name, tbl_name: row.tbl_name, sql: row.sql }));
+}
+
 function snapshotNamedObjects(db, type) {
   return db.prepare(
     "SELECT name, tbl_name, sql FROM sqlite_master WHERE type=? AND name NOT LIKE 'sqlite_%' ORDER BY name"
@@ -193,6 +199,7 @@ export function rehearsePremiumMigrationsFrom0053(backupPath, migrationsDir = MI
     assertObjectsPreserved(baselineTriggers, snapshotNamedObjects(db, "trigger"), "triggers");
     assertObjectsPreserved(baselineIndexes, snapshotNamedObjects(db, "index"), "indexes");
     const schema = verifyRequiredSchema(db);
+    const schemaObjects = snapshotSchemaObjects(db);
 
     // Wrangler records each successfully applied migration in d1_migrations.
     // The in-memory SQL replay deliberately does not mutate that ledger.
@@ -208,6 +215,7 @@ export function rehearsePremiumMigrationsFrom0053(backupPath, migrationsDir = MI
       baselineTableCounts: beforeCounts,
       tableCounts: expectedTableCounts,
       schema,
+      schemaObjects,
       baselineTableRowsPreserved: true,
       baselineViewsPreserved: true,
       baselineTriggersPreserved: true,

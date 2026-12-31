@@ -84,6 +84,18 @@ function defaultWrangler(args, { accountId } = {}) {
   return runWranglerCli(args, { cwd: WORKER_ROOT, accountId });
 }
 
+function parseRows(stdout) {
+  let value;
+  try { value = JSON.parse(stdout); } catch { return null; }
+  if (Array.isArray(value)) {
+    for (const item of value) if (Array.isArray(item?.results)) return item.results;
+    return null;
+  }
+  if (Array.isArray(value?.results)) return value.results;
+  if (Array.isArray(value?.result?.results)) return value.result.results;
+  return null;
+}
+
 function defaultVerifyBackup(path) {
   const report = rehearsePremiumMigrationsFrom0053(path);
   const stat = statSync(path);
@@ -92,11 +104,13 @@ function defaultVerifyBackup(path) {
       report?.foreignKeyViolations === 0 &&
       report?.backup?.latestMigration === "0053_learning_premium_storage_provider.sql" &&
       report?.migrationsRehearsed?.length === 3 &&
-      report?.migrationsRehearsed?.at(-1)?.name === "0056_learning_premium_checkout_recovery.sql",
+      report?.migrationsRehearsed?.at(-1)?.name === "0056_learning_premium_checkout_recovery.sql" &&
+      Array.isArray(report?.schemaObjects) && report.schemaObjects.length > 0,
     sha256: report?.backup?.sha256,
     mtimeMs: stat.mtimeMs,
     latestMigration: report?.backup?.latestMigration,
     migrationsRehearsed: report?.migrationsRehearsed,
+    schemaObjects: report?.schemaObjects,
   };
 }
 
@@ -175,12 +189,18 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
           backup.migrationsRehearsed?.at(-1)?.name !== "0056_learning_premium_checkout_recovery.sql") {
         errors.push("fresh backup must be at production baseline 0053 and offline replay must cover exactly 0054–0056");
       }
+      if (!Array.isArray(backup.schemaObjects) || backup.schemaObjects.length === 0 ||
+          backup.schemaObjects.some((item) => !item || !["table", "index", "view", "trigger"].includes(item.type) ||
+            typeof item.name !== "string" || typeof item.tbl_name !== "string" ||
+            !(typeof item.sql === "string" || item.sql === null))) {
+        errors.push("offline replay must provide a complete schema-object manifest");
+      }
       const age = now - backup.mtimeMs;
       if (age > MAX_BACKUP_AGE_MS) errors.push("backup is older than 24 hours");
       if (age < -CLOCK_SKEW_MS) errors.push("backup timestamp is more than five minutes in the future");
     }
   }
-  return { ok: errors.length === 0, errors, config, backup: backup?.ok ? { sha256: backup.sha256, mtimeMs: backup.mtimeMs } : null };
+  return { ok: errors.length === 0, errors, config, backup: backup?.ok ? { sha256: backup.sha256, mtimeMs: backup.mtimeMs, schemaObjects: backup.schemaObjects } : null };
 }
 
 /** Read-only remote checks only. This function never invokes D1 execute/import or migrations apply. */
@@ -217,6 +237,21 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
     return 1;
   }
 
+  const tableCheck = runWrangler([
+    "d1", "execute", args.databaseName, "--remote", "--json",
+    "--command", "SELECT type, name FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' ORDER BY type, name",
+    "--config", resolve(args.configPath),
+  ], { accountId: args.accountId });
+  const existingObjects = tableCheck.status === 0 ? parseRows(tableCheck.stdout) : null;
+  if (!existingObjects) {
+    err("REFUSED: isolated D1 emptiness could not be verified; no restore may proceed.");
+    return 1;
+  }
+  if (existingObjects.length !== 0) {
+    err("REFUSED: isolated D1 is not empty (" + existingObjects.length + " user schema object(s) found); no restore may proceed.");
+    return 1;
+  }
+
   out(JSON.stringify({
     status: "READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE",
     worker: gate.config.worker,
@@ -225,11 +260,14 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
     backupSha256: gate.backup.sha256,
     backupLatestMigration: "0053_learning_premium_storage_provider.sql",
     migrationsRehearsedThrough: "0056_learning_premium_checkout_recovery.sql",
+    sourceSchemaObjectsVerified: gate.backup.schemaObjects.length,
     accountConfirmed: true,
     remoteDatabaseIdentityConfirmed: true,
+    remoteTargetEmpty: true,
+    remoteSchemaObjectsFound: 0,
     remoteMutationPerformed: false,
     restorePerformed: false,
-    nextStep: "Obtain explicit operator approval, then perform the documented restore manually against this isolated D1 only.",
+    nextStep: "Keep this isolated target unchanged until the separately approved restore is performed manually.",
   }, null, 2));
   return 0;
 }
