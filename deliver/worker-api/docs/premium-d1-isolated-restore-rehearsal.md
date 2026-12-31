@@ -48,7 +48,7 @@ node scripts/premium-d1-isolated-restore-preflight.mjs \
   --confirm-backup-sha256 <64-character-sha256>
 ```
 
-Expected result: `READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE`, with `remoteMutationPerformed: false` and `restorePerformed: false`. Any mismatch is a hard stop. Do not work around a refusal by editing the guard or pointing it at production.
+Expected result: `READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE`, with the authenticated account and exact UUID confirmed, `remoteTargetEmpty: true`, `remoteUserTablesFound: 0`, `remoteMutationPerformed: false` and `restorePerformed: false`. The preflight now queries the remote SQLite catalogue and refuses if even one user table exists or if emptiness cannot be established. Any mismatch is a hard stop. Do not work around a refusal by editing the guard or pointing it at production.
 
 ## Phase 3 — separately approved restore (manual operation)
 
@@ -98,11 +98,11 @@ The verifier reads the same fresh production-baseline `0053` SQL backup used for
 ## Acceptance criteria
 
 - [ ] Fresh source backup at baseline 0053 independently verified with exact offline replay of 0054–0056.
-- [ ] Read-only preflight confirms authenticated account and exact non-production D1 UUID.
+- [ ] Read-only preflight confirms authenticated account, exact non-production D1 UUID, and zero existing user tables.
 - [ ] Restore performed only after separate explicit approval.
 - [ ] Only migrations 0054–0056 applied to the isolated target; migration ledger, schema, critical indexes and aggregate row counts match the offline rehearsal.
 - [ ] Existing baseline aggregate counts and critical read paths reconcile.
-- [ ] Read-only postflight confirms the exact migration ledger/table set, required columns and critical indexes, SQLite integrity, zero foreign-key violations, and all aggregate row counts.
+- [ ] Read-only postflight confirms the exact migration ledger/table set, complete schema-object manifest and definitions, required columns and critical indexes, SQLite integrity, zero foreign-key violations, and all aggregate row counts.
 - [ ] Isolated Worker health and authenticated readiness checks pass.
 - [ ] Evidence is retained without learner PII, payment identifiers or secrets.
 
