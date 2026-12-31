@@ -26,7 +26,7 @@ for (const name of baselineNames) fixtureParts.push(readFileSync(join(MIGRATIONS
 fixtureParts.push(
   "CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);",
   ...baselineNames.map((name) => "INSERT INTO d1_migrations (name) VALUES (" + sqlQuote(name) + ");"),
-  "INSERT INTO learning_learners (id, public_ref, token_hash, recovery_hash, name, created_at, last_seen_at) VALUES ('learner-fixture', 'BZL-FIXTURE-0001', 'token-hash', NULL, 'Fixture Learner', 1700000000, 1700000000);",
+  "INSERT INTO learning_learners (id, public_ref, token_hash, recovery_hash, name, created_at, last_seen_at) VALUES ('learner-fixture', 'BZL-FIXTURE-0001', 'token-hash', 'recovery-hash', 'Fixture Learner', 1700000000, 1700000000);",
   "INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, activation_status, refunded_cents, reversed_cents, created_at, updated_at) VALUES ('purchase-fixture', 'BZP-FIXTURE-0001', 'learner-fixture', 'advanced-cybersecurity-ethical-hacking', 500, 'USD', 'sandbox', 'pending', 'none', 0, 0, 1700000000, 1700000000);",
   "INSERT INTO learning_entitlements (id, learner_id, course_slug, source, status, granted_at, updated_at) VALUES ('entitlement-fixture', 'learner-fixture', 'advanced-cybersecurity-ethical-hacking', 'manual', 'active', 1700000000, 1700000000);",
   "INSERT INTO learning_premium_events (event_id, event_type, order_id, received_at, processed_at, attempts, last_error) VALUES ('event-fixture', 'CHECKOUT.ORDER.APPROVED', 'ORDER-FIXTURE', 1700000000, NULL, 1, NULL);",
