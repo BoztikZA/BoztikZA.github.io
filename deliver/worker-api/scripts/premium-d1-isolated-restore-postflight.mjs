@@ -6,6 +6,7 @@
  * It never writes to D1, applies migrations, imports SQL, or deploys a Worker.
  */
 import { hasCustomRoutes } from "./premium-d1-isolated-restore-preflight.mjs";
+import { rehearsePremiumMigrationsAgainstBackup } from "./premium-d1-backup-rehearsal.mjs";
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -14,7 +15,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const WORKER_ROOT = resolve(HERE, "..");
 const REPO_ROOT = resolve(HERE, "../../..");
-const VERIFY_SCRIPT = resolve(HERE, "premium-d1-backup-verify-0056.mjs");
 const PRODUCTION = { worker: "boztik-deliver-api", database: "boztik-deliver", id: "280c1ef6-fdd7-4dda-90d9-55686e25ea2f", bucket: "boztik-deliveries", route: "deliver-api.boztik.com" };
 const MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|preview|nonprod|non-production)(?:$|[-_])/i;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -87,7 +87,8 @@ export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   if(c.hasRoutes||configText.includes(PRODUCTION.route))errors.push("custom routes and production hostname are forbidden");
   if(resolve(args.configPath).toLowerCase()===resolve(WORKER_ROOT,"wrangler.toml").toLowerCase())errors.push("production Wrangler config is forbidden");
   const backup=backupReport?.backup;
-  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!=="0056_learning_premium_checkout_recovery.sql")errors.push("source backup has not passed the migration-0056 offline verifier");
+  const rehearsed=Array.isArray(backupReport?.migrationsRehearsed)?backupReport.migrationsRehearsed:[];
+  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!=="0040_spotlight_cleanup_retries.sql"||rehearsed.length!==16||rehearsed.at(-1)?.name!=="0056_learning_premium_checkout_recovery.sql")errors.push("source backup must be verified at baseline 0040 with the exact 0041–0056 migration sequence replayed offline");
   if(backup?.sha256?.toLowerCase()!==args.backupSha256.toLowerCase())errors.push("source backup SHA-256 mismatch");
   const age=now-backupReport?.backupMtimeMs;
   if(!Number.isFinite(age)||age<-(5*60*1000)||age>24*60*60*1000)errors.push("source backup must be timestamped within the last 24 hours");
@@ -112,7 +113,10 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
     configText=readFile(args.configPath,"utf8");
     const stat=statSync(args.backupPath);
     if(verifyBackup) backupReport=verifyBackup(args.backupPath);
-    else { const r=spawnSync(process.execPath,[VERIFY_SCRIPT,args.backupPath],{encoding:"utf8"}); if(r.status!==0)throw new Error("offline backup verifier failed"); backupReport=JSON.parse(r.stdout); }
+    else {
+      const rehearsal=rehearsePremiumMigrationsAgainstBackup(args.backupPath);
+      backupReport={...rehearsal,tableCounts:{...rehearsal.baselineTableCounts,...rehearsal.newPremiumTableCounts}};
+    }
     backupReport.backupMtimeMs=stat.mtimeMs;
   } catch {err("REFUSED: config or source backup could not be independently verified.");return 1;}
   const gate=verifyEvidence({args,configText,backupReport,now});
@@ -151,7 +155,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
       if(rows.length!==1||!Number.isSafeInteger(count)||count!==Number(backupReport.tableCounts[table]))throw new Error("aggregate row-count mismatch for table "+table);
       counts[table]=count;
     }
-    const report={status:"ISOLATED_RESTORE_VERIFIED",worker:gate.config.worker,databaseName:args.databaseName,databaseId:args.databaseId,backupSha256:backupReport.backup.sha256,latestMigration:ledger[0].name,requiredTablesPresent:true,requiredColumnSetsVerified:Object.keys(columns).length,aggregateTableCountsMatched:Object.keys(counts).length,remoteQueriesReadOnly:true,remoteMutationPerformed:false,restorePerformedByThisScript:false,tableCounts:counts};
+    const report={status:"ISOLATED_RESTORE_VERIFIED",worker:gate.config.worker,databaseName:args.databaseName,databaseId:args.databaseId,sourceBackupSha256:backupReport.backup.sha256,sourceBackupBaseline:backupReport.backup.latestMigration,migrationsRehearsedThrough:backupReport.migrationsRehearsed.at(-1).name,latestMigration:ledger[0].name,requiredTablesPresent:true,requiredColumnSetsVerified:Object.keys(columns).length,aggregateTableCountsMatched:Object.keys(counts).length,remoteQueriesReadOnly:true,remoteMutationPerformed:false,restorePerformedByThisScript:false,tableCounts:counts};
     out(JSON.stringify(report,null,2));return 0;
   }catch(e){err("RESTORE VERIFICATION FAILED: "+e.message+"; do not route traffic to this Worker.");return 1;}
 }
