@@ -56,7 +56,16 @@ After explicit approval for that exact target only:
 
 1. Confirm the isolated database contains no valuable data; the restore/import is destructive to that target.
 2. Use the approved Wrangler D1 SQL import/execute procedure with the explicit isolated config and database name. Never use the production config, and never run a broad migration or deployment command as part of this restore.
-3. Capture the command output and verify the D1 migration ledger, table/column readiness and aggregate counts using read-only queries. Do not run unsupported PRAGMA checks through remote D1; integrity and foreign-key checks are covered by the offline verifier.
+3. Capture the command output. Then run the new read-only post-restore verifier from `deliver/worker-api`:
+   ```sh
+   npm run db:premium:isolated-restore-verify -- \
+     --config /secure/path/wrangler.rehearsal.toml \
+     --worker boztik-deliver-api-rehearsal \
+     --database-name boztik-deliver-rehearsal \
+     --database-id <isolated-d1-uuid> \
+     --confirm-account-id <cloudflare-account-id>
+   ```
+   It confirms the authenticated account and exact D1 UUID, all Premium migrations through `0056`, every Premium runtime table and required column, and both critical partial unique indexes. It emits schema/identity status only, not learner or payment rows. A successful result is `ISOLATED_D1_RESTORE_VERIFIED`; missing or altered items fail closed. The verifier performs read-only D1 queries only. Do not run unsupported PRAGMA checks through remote D1; integrity and foreign-key checks are covered by the offline verifier.
 4. Run the Worker against the isolated D1 only. Verify health, authenticated database readiness, representative read paths, and that no production hostname or production storage is used.
 5. Record start/end timestamps, exact Worker build SHA, database UUID, backup SHA, command outcomes, verification results and any recovery limitations. Redact learner identifiers, emails, tokens, purchase references and secrets.
 
