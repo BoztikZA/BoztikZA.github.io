@@ -27,8 +27,8 @@ await test("complete migration ledger and actual schema report ready without wri
   const after = db.raw.prepare("SELECT COUNT(*) AS n FROM d1_migrations").get() as { n: number };
   assert.equal(result.status, "ready");
   assert.equal(result.ready, true);
-  assert.equal(result.expectedMigrationCount, 14);
-  assert.equal(result.appliedMigrationCount, 14);
+  assert.equal(result.expectedMigrationCount, 16);
+  assert.equal(result.appliedMigrationCount, 16);
   assert.deepEqual(result.missingMigrations, []);
   assert.deepEqual(result.missingTables, []);
   assert.deepEqual(result.missingColumns, []);
@@ -37,11 +37,11 @@ await test("complete migration ledger and actual schema report ready without wri
 
 await test("missing migration is reported even when tables happen to exist", async () => {
   const db = makeDb();
-  db.raw.prepare("DELETE FROM d1_migrations WHERE name = ?").run("0054_learning_premium_webhook_claims.sql");
+  db.raw.prepare("DELETE FROM d1_migrations WHERE name = ?").run("0056_learning_premium_checkout_recovery.sql");
   const result = await inspectPremiumDatabaseReadiness(envFor(db));
   assert.equal(result.status, "blocked");
   assert.equal(result.ready, false);
-  assert.deepEqual(result.missingMigrations, ["0054_learning_premium_webhook_claims.sql"]);
+  assert.deepEqual(result.missingMigrations, ["0056_learning_premium_checkout_recovery.sql"]);
 });
 
 await test("missing Premium table is reported", async () => {
@@ -58,6 +58,22 @@ await test("missing critical column is reported", async () => {
   const result = await inspectPremiumDatabaseReadiness(envFor(db));
   assert.equal(result.status, "blocked");
   assert.deepEqual(result.missingColumns.find((row) => row.table === "learning_premium_content")?.columns, ["storage_provider"]);
+});
+
+await test("missing persisted checkout origin blocks Premium readiness", async () => {
+  const db = makeDb();
+  db.raw.exec("ALTER TABLE learning_purchases DROP COLUMN checkout_create_origin");
+  const result = await inspectPremiumDatabaseReadiness(envFor(db));
+  assert.equal(result.status, "blocked");
+  assert.deepEqual(result.missingColumns.find((row) => row.table === "learning_purchases")?.columns, ["checkout_create_origin"]);
+});
+
+await test("missing purchase reconciliation lease column blocks Premium readiness", async () => {
+  const db = makeDb();
+  db.raw.exec("ALTER TABLE learning_purchases DROP COLUMN reconciliation_until");
+  const result = await inspectPremiumDatabaseReadiness(envFor(db));
+  assert.equal(result.status, "blocked");
+  assert.deepEqual(result.missingColumns.find((row) => row.table === "learning_purchases")?.columns, ["reconciliation_until"]);
 });
 
 await test("missing migration ledger fails closed without exposing database errors", async () => {

@@ -31,6 +31,8 @@ const PREMIUM_MIGRATIONS = [
   "0052_learning_premium_exam_draft_versions.sql",
   "0053_learning_premium_storage_provider.sql",
   "0054_learning_premium_webhook_claims.sql",
+  "0055_learning_premium_purchase_claims.sql",
+  "0056_learning_premium_checkout_recovery.sql",
 ];
 const NEW_PREMIUM_TABLES = [
   "learning_lesson_visits",
@@ -141,9 +143,9 @@ function assertBaselineRowsPreserved(before, after) {
 
 function readPremiumMigrations(migrationsDir) {
   const names = readdirSync(migrationsDir).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
-  const actual = names.filter((name) => /^00(?:4[1-9]|5[0-4])_/.test(name));
+  const actual = names.filter((name) => /^00(?:4[1-9]|5[0-6])_/.test(name));
   if (JSON.stringify(actual) !== JSON.stringify(PREMIUM_MIGRATIONS)) {
-    fail("repository Premium migration sequence is not exactly 0041–0054");
+    fail("repository Premium migration sequence is not exactly 0041–0056");
   }
   return PREMIUM_MIGRATIONS.map((name) => ({
     name,

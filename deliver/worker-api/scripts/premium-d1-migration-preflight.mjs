@@ -33,10 +33,12 @@ const EXPECTED_PREMIUM = [
   "0052_learning_premium_exam_draft_versions.sql",
   "0053_learning_premium_storage_provider.sql",
   "0054_learning_premium_webhook_claims.sql",
+  "0055_learning_premium_purchase_claims.sql",
+  "0056_learning_premium_checkout_recovery.sql",
 ];
 const REQUIRED_TABLE_COLUMNS = {
   learning_lesson_visits: ["learner_id", "course_slug", "lesson_id", "started_at"],
-  learning_purchases: ["id", "reference", "learner_id", "course_slug", "amount_cents", "status", "activation_status", "reversed_cents", "reversed_at"],
+  learning_purchases: ["id", "reference", "learner_id", "course_slug", "amount_cents", "status", "activation_status", "reversed_cents", "reversed_at", "reconciliation_token", "reconciliation_until", "checkout_create_token", "checkout_create_until", "checkout_create_origin"],
   learning_premium_events: ["event_id", "event_type", "order_id", "received_at", "processed_at", "attempts", "last_error", "processing_token", "processing_until"],
   learning_entitlements: ["id", "learner_id", "course_slug", "source", "purchase_id", "status", "revoke_source", "email_hash", "granted_at", "revoked_at", "updated_at"],
   learning_premium_content: ["course_slug", "kind", "r2_key", "sha256", "size_bytes", "version", "published_at", "published_by", "storage_provider"],
@@ -84,7 +86,7 @@ function inspectPremiumSchema(db) {
 function loadMigrations() {
   const names = readdirSync(MIGRATIONS_DIR).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
   if (!names.includes(EXPECTED_BASELINE)) fail(`expected production baseline migration ${EXPECTED_BASELINE} is missing`);
-  const premium = names.filter((name) => /^00(?:4[1-9]|5[0-4])_/.test(name));
+  const premium = names.filter((name) => /^00(?:4[1-9]|5[0-6])_/.test(name));
   if (JSON.stringify(premium) !== JSON.stringify(EXPECTED_PREMIUM)) {
     fail(`Premium migration sequence mismatch. Expected ${EXPECTED_PREMIUM.join(", ")}; found ${premium.join(", ")}`);
   }
@@ -136,7 +138,7 @@ function verifySqlBackup(filePath) {
     if (!ledgerExists) fail("backup does not contain the d1_migrations ledger");
     const latest = db.prepare("SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1").get();
     if (latest?.name !== EXPECTED_BASELINE) fail(`backup is not at the expected pre-Premium baseline; latest migration is ${latest?.name ?? "unknown"}`);
-    const premiumRows = db.prepare("SELECT name FROM d1_migrations WHERE name >= '0041_learning_lesson_engagement.sql' AND name <= '0054_learning_premium_webhook_claims.sql'").all();
+    const premiumRows = db.prepare("SELECT name FROM d1_migrations WHERE name >= '0041_learning_lesson_engagement.sql' AND name <= '0056_learning_premium_checkout_recovery.sql'").all();
     if (premiumRows.length) fail("backup already contains one or more Premium migrations; expected the pre-migration baseline");
     return { path: absolute, bytes: stat.size, sha256: sha256(bytes), integrity: check.integrity, foreignKeyViolations: check.foreignKeyViolations, latestMigration: latest.name, premiumMigrationsApplied: 0 };
   } finally {

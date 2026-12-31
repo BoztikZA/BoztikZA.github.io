@@ -116,11 +116,11 @@ for (const [label, text] of [["id swapped", realConfig.replace(EXPECTED.database
 refused("plan review digest missing", [], goodEnv({ [ENV.planReviewed]: undefined }));
 const staleDir = join(tmp, "migrations-changed"); mkdirSync(staleDir);
 for (const n of readdirSync(join(ROOT, "migrations"))) copyFileSync(join(ROOT, "migrations", n), join(staleDir, n));
-const target = readdirSync(staleDir).filter((n) => n.startsWith("0054_"))[0];
+const target = readdirSync(staleDir).filter((n) => n.startsWith("0055_"))[0];
 writeFileSync(join(staleDir, target), readFileSync(join(staleDir, target), "utf8") + "\n-- edited after approval\n");
 ok("digest changes when a migration byte changes, and when a file is added", () => {
   assert.notEqual(computeReleaseDigest(staleDir), digest);
-  writeFileSync(join(staleDir, "0054_new.sql"), "SELECT 1;");
+  writeFileSync(join(staleDir, "0055_new.sql"), "SELECT 1;");
   assert.notEqual(computeReleaseDigest(staleDir), computeReleaseDigest(join(ROOT, "migrations")));
 });
 refused("stale plan review after migration edit", [], goodEnv(), { main: { migrationsDir: staleDir } });

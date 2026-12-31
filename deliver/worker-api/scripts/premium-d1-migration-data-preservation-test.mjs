@@ -291,6 +291,26 @@ try {
     VALUES ('event-before-0054', 'PAYMENT.CAPTURE.COMPLETED', 'order-fixture', 1700001400, NULL, 2, 'previous retry')
   `).run();
   apply("0054_learning_premium_webhook_claims.sql");
+  apply("0055_learning_premium_purchase_claims.sql");
+  apply("0056_learning_premium_checkout_recovery.sql");
+  assert.deepEqual(
+    row("SELECT reconciliation_token, reconciliation_until, checkout_create_token, checkout_create_until, checkout_create_origin FROM learning_purchases WHERE id = ?", "purchase-fixture"),
+    { reconciliation_token: null, reconciliation_until: null, checkout_create_token: null, checkout_create_until: null, checkout_create_origin: null },
+    "existing purchases must begin with no active reconciliation claim",
+  );
+  assert.deepEqual(indexColumns("learning_purchases", "uq_learning_purchases_one_open_per_learner_course"),
+    { unique: true, partial: true, columns: ["learner_id", "course_slug"] });
+  db.prepare(`
+    INSERT INTO learning_purchases
+      (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
+    VALUES ('open-purchase-one', 'BZP-OPEN-ONE', 'learner-fixture', 'open-course', 500, 'USD', 'sandbox', 'pending', 1700001500, 1700001500)
+  `).run();
+  assert.throws(() => db.prepare(`
+    INSERT INTO learning_purchases
+      (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, created_at, updated_at)
+    VALUES ('open-purchase-two', 'BZP-OPEN-TWO', 'learner-fixture', 'open-course', 500, 'USD', 'sandbox', 'approved', 1700001501, 1700001501)
+  `).run(), /UNIQUE constraint failed/,
+    "a learner cannot hold two pending or approved checkouts for the same course");
   assert.deepEqual(
     row("SELECT event_id, event_type, order_id, received_at, processed_at, attempts, last_error, processing_token, processing_until FROM learning_premium_events WHERE event_id = ?", "event-before-0054"),
     {
