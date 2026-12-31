@@ -114,6 +114,22 @@ A gate is complete only when its evidence is recorded against the exact content/
 - [ ] Stop if the live migration ledger differs from the reviewed baseline or if any unexpected migration is pending/applied. Never fake, delete or manually edit the migration ledger to force a release.
 - [ ] Record a tested rollback/recovery plan for Worker version and database backup. D1 schema migrations are not assumed reversible merely because a Worker version can be rolled back.
 
+### Aggregated Command Centre release-readiness preflight
+
+The authenticated Command Centre now exposes a single read-only operator endpoint:
+
+`GET /api/admin/learning/premium/release-readiness`
+
+It aggregates the actual Premium D1 migration/schema inspection, the private workbook and course-content bucket policy checks, Premium PayPal/feature-switch configuration, and publication metadata for each configured Premium course. It identifies whether every required learner deliverable (course JSON, exam JSON and workbook PDF) is published with valid version/digest metadata, and whether the explicitly purchasable course is technically checkout-ready.
+
+- `readiness.status = ready` means the inspected technical prerequisites passed at the time of the request; it is not permission to launch.
+- `readiness.blockers` contains bounded blocker codes suitable for an operator checklist. Credential values, raw upstream errors, learner records and PayPal transaction identifiers are not returned.
+- The endpoint performs read-only database queries and authenticated bucket-metadata GET requests. It does not apply migrations, write audit or payment records, publish or migrate content, grant access, change feature flags, or make PayPal API calls.
+- The response explicitly keeps `livePaymentsAuthorised = false`. Live checkout still requires separate explicit owner approval and the remaining release gates below.
+- This preflight does not replace the controlled Sandbox acceptance matrix, legal/privacy review, human accessibility review, learner pilot, exact-asset content-owner approval, backup/recovery rehearsal or production deployment review.
+
+Run it before any proposed release activity and retain a redacted response tied to the exact Worker build. Re-run after any schema, configuration, storage policy or published-content change.
+
 ### Read-only Supabase bucket policy preflight
 
 Before a production Worker deployment, verify both private Supabase bucket policies directly using the existing server-side credentials loaded from the approved operator secret manager. The script is read-only: it performs authenticated bucket-metadata GET requests only. It does not list objects, upload files, or change bucket settings.
