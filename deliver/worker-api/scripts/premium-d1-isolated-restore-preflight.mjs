@@ -239,16 +239,16 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
 
   const tableCheck = runWrangler([
     "d1", "execute", args.databaseName, "--remote", "--json",
-    "--command", "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+    "--command", "SELECT type, name FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' ORDER BY type, name",
     "--config", resolve(args.configPath),
   ], { accountId: args.accountId });
-  const existingTables = tableCheck.status === 0 ? parseRows(tableCheck.stdout) : null;
-  if (!existingTables) {
+  const existingObjects = tableCheck.status === 0 ? parseRows(tableCheck.stdout) : null;
+  if (!existingObjects) {
     err("REFUSED: isolated D1 emptiness could not be verified; no restore may proceed.");
     return 1;
   }
-  if (existingTables.length !== 0) {
-    err("REFUSED: isolated D1 is not empty (" + existingTables.length + " user table(s) found); no restore may proceed.");
+  if (existingObjects.length !== 0) {
+    err("REFUSED: isolated D1 is not empty (" + existingObjects.length + " user schema object(s) found); no restore may proceed.");
     return 1;
   }
 
@@ -264,7 +264,7 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
     accountConfirmed: true,
     remoteDatabaseIdentityConfirmed: true,
     remoteTargetEmpty: true,
-    remoteUserTablesFound: 0,
+    remoteSchemaObjectsFound: 0,
     remoteMutationPerformed: false,
     restorePerformed: false,
     nextStep: "Keep this isolated target unchanged until the separately approved restore is performed manually.",
