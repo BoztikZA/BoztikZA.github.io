@@ -46,6 +46,8 @@ const refuse = (label, changedArgs = args, changedConfig = config, verify = veri
 };
 refuse("production Worker name", args, config.replace("boztik-deliver-api-rehearsal", "boztik-deliver-api"));
 refuse("unmarked Worker name", args, config.replace("boztik-deliver-api-rehearsal", "boztik-api"));
+refuse("unmarked D1 name", { ...args, databaseName: "boztik-deliver" }, config.replace("boztik-deliver-rehearsal", "boztik-deliver"));
+refuse("unmarked R2 bucket", args, config.replace("boztik-deliveries-rehearsal", "uploads"));
 refuse("production D1 name", { ...args, databaseName: "boztik-deliver" }, config.replace("boztik-deliver-rehearsal", "boztik-deliver"));
 refuse("production D1 UUID", { ...args, databaseId: "280c1ef6-fdd7-4dda-90d9-55686e25ea2f" }, config.replace(DB_ID, "280c1ef6-fdd7-4dda-90d9-55686e25ea2f"));
 refuse("config and CLI D1 mismatch", { ...args, databaseName: "another-db" });
