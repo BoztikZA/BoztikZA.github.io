@@ -28,7 +28,7 @@ const PRODUCTION = Object.freeze({
 const HEX32 = /^[a-f0-9]{32}$/i;
 const HEX64 = /^[a-f0-9]{64}$/i;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const ENV_MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|preview|nonprod|non-production)(?:$|[-_])/i;
+const ENV_MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|recovery|preview|nonprod|non-production)(?:$|[-_])/i;
 const MAX_BACKUP_AGE_MS = 24 * 60 * 60 * 1000;
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
 
@@ -129,10 +129,10 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
   catch { return { ok: false, errors: ["isolated Wrangler config could not be parsed"] }; }
 
   if (!config.worker || config.worker === PRODUCTION.worker || !ENV_MARKER.test(config.worker)) {
-    errors.push("Worker name must be explicitly non-production and include a staging/test/sandbox/rehearsal/preview marker");
+    errors.push("Worker name must be explicitly non-production and include a staging/test/sandbox/rehearsal/recovery/preview marker");
   }
   if (!ENV_MARKER.test(args.databaseName)) {
-    errors.push("D1 database name must include an explicit staging/test/sandbox/rehearsal/preview/non-production marker");
+    errors.push("D1 database name must include an explicit staging/test/sandbox/rehearsal/recovery/preview/non-production marker");
   }
   if (config.accountId && config.accountId.toLowerCase() !== args.accountId.toLowerCase()) {
     errors.push("Wrangler config account_id does not match the confirmed account");
