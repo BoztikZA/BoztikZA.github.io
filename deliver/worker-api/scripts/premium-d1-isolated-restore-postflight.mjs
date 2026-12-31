@@ -90,7 +90,8 @@ export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   if(resolve(args.configPath).toLowerCase()===resolve(WORKER_ROOT,"wrangler.toml").toLowerCase())errors.push("production Wrangler config is forbidden");
   const backup=backupReport?.backup;
   const rehearsed=Array.isArray(backupReport?.migrationsRehearsed)?backupReport.migrationsRehearsed:[];
-  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!==EXPECTED_BASELINE_MIGRATION||rehearsed.length!==3||rehearsed.at(-1)?.name!==EXPECTED_LATEST_MIGRATION)errors.push("fresh source backup must match production baseline 0053 with exact 0054–0056 migration replay evidence");
+  const expectedLedger=Array.isArray(backupReport?.expectedMigrationLedger)?backupReport.expectedMigrationLedger:[];
+  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!==EXPECTED_BASELINE_MIGRATION||rehearsed.length!==3||rehearsed.at(-1)?.name!==EXPECTED_LATEST_MIGRATION||expectedLedger.length!==58||expectedLedger.at(-4)!==EXPECTED_BASELINE_MIGRATION||expectedLedger.at(-1)!==EXPECTED_LATEST_MIGRATION)errors.push("fresh source backup must match production baseline 0053 with exact 0054–0056 migration replay and ledger evidence");
   if(backup?.sha256?.toLowerCase()!==args.backupSha256.toLowerCase())errors.push("source backup SHA-256 mismatch");
   const age=now-backupReport?.backupMtimeMs;
   if(!Number.isFinite(age)||age<-(5*60*1000)||age>24*60*60*1000)errors.push("source backup must be timestamped within the last 24 hours");
@@ -156,7 +157,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
       if(rows.length!==1||!Number.isSafeInteger(count)||count!==Number(backupReport.tableCounts[table]))throw new Error("aggregate row-count mismatch for table "+table);
       counts[table]=count;
     }
-    const report={status:"ISOLATED_RESTORE_VERIFIED",worker:gate.config.worker,databaseName:args.databaseName,databaseId:args.databaseId,sourceBackupSha256:backupReport.backup.sha256,sourceBackupBaseline:backupReport.backup.latestMigration,migrationsRehearsedThrough:backupReport.migrationsRehearsed.at(-1).name,latestMigration:ledger[0].name,requiredTablesPresent:true,requiredColumnSetsVerified:Object.keys(columns).length,aggregateTableCountsMatched:Object.keys(counts).length,remoteQueriesReadOnly:true,remoteMutationPerformed:false,restorePerformedByThisScript:false,tableCounts:counts};
+    const report={status:"ISOLATED_RESTORE_VERIFIED",worker:gate.config.worker,databaseName:args.databaseName,databaseId:args.databaseId,sourceBackupSha256:backupReport.backup.sha256,sourceBackupBaseline:backupReport.backup.latestMigration,migrationsRehearsedThrough:backupReport.migrationsRehearsed.at(-1).name,latestMigration:remoteLedger.at(-1),migrationLedgerRowsMatched:remoteLedger.length,requiredTablesPresent:true,requiredColumnSetsVerified:Object.keys(columns).length,aggregateTableCountsMatched:Object.keys(counts).length,remoteQueriesReadOnly:true,remoteMutationPerformed:false,restorePerformedByThisScript:false,tableCounts:counts};
     out(JSON.stringify(report,null,2));return 0;
   }catch(e){err("RESTORE VERIFICATION FAILED: "+e.message+"; do not route traffic to this Worker.");return 1;}
 }
