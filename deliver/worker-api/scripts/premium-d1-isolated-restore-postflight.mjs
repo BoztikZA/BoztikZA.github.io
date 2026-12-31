@@ -94,16 +94,16 @@ export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   if(!backupReport?.tableCounts||typeof backupReport.tableCounts!=="object")errors.push("source backup aggregate counts are missing");
   return {ok:errors.length===0,errors,config:c};
 }
-export function main({argv=process.argv.slice(2),run=defaultRun,readFile=readFileSync,out=console.log,err=console.error,now=Date.now()}={}) {
+export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=readFileSync,verifyBackup=null,out=console.log,err=console.error,now=Date.now()}={}) {
   const args=parseArgs(argv);
   if(!args){err("REFUSED: provide all six named arguments exactly once.");return 2;}
-  let configText, backupBytes, backupReport;
+  let configText, backupReport;
   try {
     configText=readFile(args.configPath,"utf8");
-    const stat=statSync(args.backupPath); backupBytes=readFile(args.backupPath);
-    const r=spawnSync(process.execPath,[VERIFY_SCRIPT,args.backupPath],{encoding:"utf8"});
-    if(r.status!==0)throw new Error("offline backup verifier failed");
-    backupReport=JSON.parse(r.stdout); backupReport.backupMtimeMs=stat.mtimeMs;
+    const stat=statSync(args.backupPath);
+    if(verifyBackup) backupReport=verifyBackup(args.backupPath);
+    else { const r=spawnSync(process.execPath,[VERIFY_SCRIPT,args.backupPath],{encoding:"utf8"}); if(r.status!==0)throw new Error("offline backup verifier failed"); backupReport=JSON.parse(r.stdout); }
+    backupReport.backupMtimeMs=stat.mtimeMs;
   } catch {err("REFUSED: config or source backup could not be independently verified.");return 1;}
   const gate=verifyEvidence({args,configText,backupReport,now});
   if(!gate.ok){err("REFUSED: post-restore verification blocked; no remote query was issued.");for(const e of gate.errors)err(" - "+e);return 1;}
@@ -140,4 +140,4 @@ export function main({argv=process.argv.slice(2),run=defaultRun,readFile=readFil
     out(JSON.stringify(report,null,2));return 0;
   }catch(e){err("RESTORE VERIFICATION FAILED: "+e.message+"; do not route traffic to this Worker.");return 1;}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){process.exitCode=await main({argv:process.argv.slice(2)});}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){main({argv:process.argv.slice(2)}).then(code=>{process.exitCode=code;});}
