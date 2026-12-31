@@ -115,7 +115,9 @@ const fakeSpawn = (_command, args) => {
       tbl_name: index.table,
       sql: index.name === "uq_learning_premium_one_open_attempt"
         ? "CREATE UNIQUE INDEX uq_learning_premium_one_open_attempt ON learning_premium_exam_attempts(learner_id, course_slug) WHERE submitted_at IS NULL"
-        : "CREATE UNIQUE INDEX uq_learning_purchases_one_open_per_learner_course ON learning_purchases(learner_id, course_slug) WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')",
+        : index.name === "uq_learning_purchases_one_open_per_learner_course"
+          ? "CREATE UNIQUE INDEX uq_learning_purchases_one_open_per_learner_course ON learning_purchases(learner_id, course_slug) WHERE learner_id IS NOT NULL AND status IN ('pending', 'approved')"
+          : "CREATE INDEX idx_learning_premium_events_claim ON learning_premium_events(processing_until, received_at) WHERE processed_at IS NULL",
     })) }]) };
   }
   if (cliArgs[0] === "secret" && cliArgs[1] === "list") return { status: 0, stdout: JSON.stringify(REQUIRED_SECRETS.map((name) => ({ name }))) };
