@@ -33,7 +33,17 @@ const args = {
   backupPath,
   backupSha256: BACKUP_SHA,
 };
-const verifiedBackup = () => ({ ok: true, sha256: BACKUP_SHA, mtimeMs: Date.now() });
+const verifiedBackup = () => ({
+  ok: true,
+  sha256: BACKUP_SHA,
+  mtimeMs: Date.now(),
+  latestMigration: "0053_learning_premium_storage_provider.sql",
+  migrationsRehearsed: [
+    { name: "0054_learning_premium_webhook_claims.sql" },
+    { name: "0055_learning_premium_purchase_claims.sql" },
+    { name: "0056_learning_premium_checkout_recovery.sql" },
+  ],
+});
 const parsed = inspectIsolatedConfig(config);
 assert.equal(parsed.worker, "boztik-deliver-api-rehearsal");
 assert.equal(parsed.d1.length, 1);
@@ -71,6 +81,8 @@ refuse("account mismatch", args, config.replace(ACCOUNT, "ffffffffffffffffffffff
 refuse("backup digest mismatch", { ...args, backupSha256: "b".repeat(64) });
 refuse("stale backup", args, config, () => ({ ok: true, sha256: BACKUP_SHA, mtimeMs: Date.now() - 25 * 60 * 60 * 1000 }));
 refuse("unverified backup", args, config, () => ({ ok: false, reason: "backup invalid" }));
+refuse("backup at the wrong migration baseline", args, config, () => ({ ...verifiedBackup(), latestMigration: "0052_learning_premium_exam_draft_versions.sql" }));
+refuse("incomplete incremental migration replay", args, config, () => ({ ...verifiedBackup(), migrationsRehearsed: verifiedBackup().migrationsRehearsed.slice(0, 2) }));
 
 // Exercise the full read-only remote ceremony with fakes; no Wrangler/network is used.
 const calls = [];
@@ -102,6 +114,8 @@ const report = JSON.parse(output[0]);
 assert.equal(report.status, "READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE");
 assert.equal(report.remoteMutationPerformed, false);
 assert.equal(report.restorePerformed, false);
+assert.equal(report.backupLatestMigration, "0053_learning_premium_storage_provider.sql");
+assert.equal(report.migrationsRehearsedThrough, "0056_learning_premium_checkout_recovery.sql");
 
 // Wrong remote D1 identity must stop after read-only identity lookup.
 const mismatchCalls = [];
