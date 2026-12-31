@@ -91,6 +91,23 @@ await test("complete isolated setup reports ready without writes or secret discl
   assert.equal(result.launchApproval.gates.find((gate) => gate.id === "paypal_sandbox_acceptance")?.status, "partial");
   assert.equal(result.launchApproval.gates.find((gate) => gate.id === "independent_cybersecurity_sme_review")?.status, "waived_by_owner");
   assert.ok(result.launchApproval.gates.every((gate) => gate.status !== "completed"));
+  assert.deepEqual(result.launchApproval.gates.map((gate) => gate.gateId), [
+    "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G09",
+    "G10", "G11", "G12", "G13", "G14", "G15", "G16", "G17",
+    "G18", "G19", "G20", "G21", "G22", "G23", "G24", "G25",
+  ]);
+  assert.equal(result.launchApproval.gates.length, 24);
+  assert.equal(result.launchApproval.pendingGateCount, 20);
+  assert.equal(result.launchApproval.partialGateCount, 1);
+  assert.equal(result.launchApproval.notAuthorizedGateCount, 1);
+  assert.equal(result.launchApproval.waivedGateCount, 2);
+  assert.equal(result.launchApproval.blockingGateCount, 22);
+  assert.equal(result.launchApproval.gates.find((gate) => gate.gateId === "G24")?.status, "not_authorized");
+  assert.ok(result.launchApproval.gates.every((gate) =>
+    typeof gate.title === "string" && gate.title.length > 0 &&
+    typeof gate.requiredEvidence === "string" && gate.requiredEvidence.length > 0
+  ));
+  assert.equal(result.launchApproval.authorized, false, "technical preflight must never authorize launch");
   assert.equal(after.n, before.n, "preflight must not write to D1");
   const serialized = JSON.stringify(result);
   for (const secret of ["private-service-role-secret", "private-paypal-client-secret", "private-paypal-webhook-id"]) {
