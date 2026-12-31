@@ -1,7 +1,7 @@
 // Offline tests for the Premium workbook PDF renderer. No network, no R2, no D1.
 //   npx tsx scripts/premium-workbook-test.mts
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { FURTHER_READING_INTRO, MAX_PERSONALIZED_WORKBOOK_BYTES, estimateExerciseReflectionHeight, personaliseWorkbookPdf, renderWorkbookPdf, sanitiseForPdf, shouldMoveExerciseToNewPage, shouldStartSectionOnNewPage, wrapText, type WorkbookSource } from "../src/learning/premium/workbook-pdf.ts";
+import { FURTHER_READING_INTRO, MAX_PERSONALIZED_WORKBOOK_BYTES, estimateExerciseReflectionHeight, personaliseWorkbookPdf, renderWorkbookPdf, sanitiseForPdf, shouldMoveExerciseToNewPage, shouldMoveTableStartToNewPage, shouldStartSectionOnNewPage, wrapText, type WorkbookSource } from "../src/learning/premium/workbook-pdf.ts";
 
 let failed = 0;
 const check = (name: string, ok: boolean, detail = "") => {
@@ -22,6 +22,9 @@ check("multi-line reflection reserves each text line and all writing lines", est
 check("missing reflection reserves no reflection space", estimateExerciseReflectionHeight(0) === 0);
 check("reflection height rejects invalid line counts", (() => { try { estimateExerciseReflectionHeight(-1); return false; } catch { return true; } })());
 check("further-reading wording does not claim publication", FURTHER_READING_INTRO.includes("during workbook preparation") && !FURTHER_READING_INTRO.includes("when the course was published"));
+check("table moves when its header fits but the first data row would not", shouldMoveTableStartToNewPage(100, 0, 20, 21, 60));
+check("table caption moves with its header and first data row", shouldMoveTableStartToNewPage(100, 12, 20, 21, 60));
+check("table start stays when caption, header and first data row fit", !shouldMoveTableStartToNewPage(130, 12, 20, 21, 60));
 
 // 2. Wrapping: long words are split rather than overflowing.
 const font = await PDFDocument.create().then((d) => d.embedFont(StandardFonts.Helvetica));
