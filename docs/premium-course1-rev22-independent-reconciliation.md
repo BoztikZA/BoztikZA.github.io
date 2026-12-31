@@ -6,7 +6,7 @@
 
 **Status:** audit record only. This document does not approve the course for sale, publication, upload, deployment, or checkout activation.
 
-> **Supersession note (2026-12-29): exam question count.** Statements below that describe a 52-question exam with 13 questions per module (exam JSON hash beginning `da0386…`) record a *historical* candidate. They are **not** the current Rev 2.2 requirement. Since PR #583 (commit `4d249f0`, 2026-12-28), the repository validator (`deliver/worker-api/src/learning/premium/content-schema.ts`) requires the Course 1 exam to have exactly 60 questions, 15 per module (m01–m04), made up of 56 single/scenario and 4 multi-select questions, with 30 questions per attempt, a 70% pass mark, and each of the four answer positions correct exactly 14 times across the 56 single/scenario questions. The 52-question candidate would not pass the current validator. The original text and hashes in this record are preserved unchanged. **The authoritative 60-question exam package and its SHA-256 are not recorded in this repository and still require owner verification; no hash is asserted here.**
+> **Historical note (2026-12-29):** This audit-era discussion records the superseded 52-question candidate and its historical hashes. The authoritative 60-question v2.7.0 candidate, exact source hashes and current release gates are documented in [the current release-status record](premium-course1-v2-7-release-status.md).
 
 
 ## Scope and source provenance
