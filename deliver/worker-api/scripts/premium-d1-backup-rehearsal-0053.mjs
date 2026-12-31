@@ -17,7 +17,6 @@ import {
 } from "./premium-production-preflight.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
-const WORKER_ROOT = resolve(HERE, "..");
 const REPO_ROOT = resolve(HERE, "../../..");
 const MIGRATIONS_DIR = resolve(HERE, "../migrations");
 const BASELINE = "0053_learning_premium_storage_provider.sql";
