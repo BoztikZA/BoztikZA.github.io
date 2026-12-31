@@ -48,7 +48,7 @@ node scripts/premium-d1-isolated-restore-preflight.mjs \
   --confirm-backup-sha256 <64-character-sha256>
 ```
 
-Expected result: `READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE`, with the authenticated account and exact UUID confirmed, `remoteTargetEmpty: true`, `remoteSchemaObjectsFound: 0`, `remoteMutationPerformed: false` and `restorePerformed: false`. The preflight now queries the remote SQLite catalogue and refuses if any user table, index, view or trigger exists, or if emptiness cannot be established. Any mismatch is a hard stop. Do not work around a refusal by editing the guard or pointing it at production.
+Expected result: `READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE`, with the authenticated account and exact UUID confirmed, `remoteTargetEmpty: true`, `remoteSchemaObjectsFound: 0`, `remoteMutationPerformed: false` and `restorePerformed: false`. The preflight queries the remote SQLite catalogue and refuses if any user table, index, view or trigger exists, or if emptiness cannot be established. It explicitly excludes Cloudflare's internal `_cf_KV` catalogue table, which can appear in `sqlite_master` even when Cloudflare reports `num_tables: 0`; it does not broadly ignore other `_cf_` names. Any mismatch is a hard stop. Do not work around a refusal by editing the guard or pointing it at production.
 
 ## Phase 3 — separately approved restore (manual operation)
 
@@ -102,7 +102,7 @@ The verifier reads the same fresh production-baseline `0053` SQL backup used for
 - [ ] Restore performed only after separate explicit approval.
 - [ ] Only migrations 0054–0056 applied to the isolated target; migration ledger, schema, critical indexes and aggregate row counts match the offline rehearsal.
 - [ ] Existing baseline aggregate counts and critical read paths reconcile.
-- [ ] Read-only postflight confirms the exact migration ledger/table set, complete schema-object manifest and definitions, required columns and critical indexes, SQLite integrity, zero foreign-key violations, and all aggregate row counts.
+- [ ] Read-only postflight confirms the exact migration ledger/table set, complete schema-object manifest and definitions (excluding only Cloudflare's internal `_cf_KV` table), required columns and critical indexes, SQLite integrity, zero foreign-key violations, and all aggregate row counts.
 - [ ] Isolated Worker health and authenticated readiness checks pass.
 - [ ] Evidence is retained without learner PII, payment identifiers or secrets.
 
