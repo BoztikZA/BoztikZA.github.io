@@ -31,7 +31,7 @@ bucket_name = "boztik-deliveries-rehearsal"
 writeFileSync(configPath,config);
 writeFileSync(backupPath,"synthetic backup bytes");
 const migrations=readdirSync(resolve("migrations")).filter(n=>/^\d{4}_.+\.sql$/.test(n)&&n<="0056_learning_premium_checkout_recovery.sql").sort();
-const tableCounts=Object.fromEntries(tables.map(t=>[t,0]));
+const ledgerRows=[...migrations];\nconst duplicatePrefix=ledgerRows.findIndex((name,i)=>i>0&&name.slice(0,4)===ledgerRows[i-1].slice(0,4));\nif(duplicatePrefix>0) [ledgerRows[duplicatePrefix-1],ledgerRows[duplicatePrefix]]=[ledgerRows[duplicatePrefix],ledgerRows[duplicatePrefix-1]];\nconst tableCounts=Object.fromEntries(tables.map(t=>[t,0]));
 const backupReport={integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0056_learning_premium_checkout_recovery.sql"},tableCounts};
 const args={configPath,databaseName:database,databaseId:DB,accountId:ACCOUNT,backupPath,backupSha256:SHA};
 const good=verifySnapshot({args,configText:config,backupReport});
@@ -50,7 +50,7 @@ const runner=(command)=>{
  if(command[0]==="whoami") return {status:0,stdout:JSON.stringify({loggedIn:true,accounts:[{id:ACCOUNT}]})};
  if(command[0]==="d1"&&command[1]==="info") return {status:0,stdout:JSON.stringify({uuid:DB})};
  const sql=command[command.indexOf("--command")+1];
- if(sql==="SELECT name FROM d1_migrations ORDER BY id ASC") return response(migrations.map(name=>({name})));
+ if(sql==="SELECT name FROM d1_migrations ORDER BY id ASC") return response(ledgerRows.map(name=>({name})));
  if(sql.includes("sqlite_master")) return response(tables.map(name=>({name})));
  const table=sql.match(/FROM "([^"]+)"/)?.[1];
  assert.ok(tables.includes(table),"unexpected SQL table: "+sql);
