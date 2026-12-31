@@ -53,6 +53,11 @@ try {
   assert.equal(report.backup.latestMigration, BASELINE);
   assert.equal(report.migrationsRehearsed.length, 3);
   assert.deepEqual(report.migrationsRehearsed.map((item) => item.name), pendingNames);
+  assert.deepEqual(
+    report.expectedMigrationLedger,
+    [...appliedNames, ...pendingNames],
+    "expected ledger must preserve original backup application order before appending pending migrations"
+  );
   assert.equal(report.baselineTableRowsPreserved, true);
   assert.equal(report.baselineViewsPreserved, true);
   assert.equal(report.baselineTriggersPreserved, true);

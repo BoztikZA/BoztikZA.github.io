@@ -73,7 +73,7 @@ const code=await main({
    return {status:0,stdout:JSON.stringify([{results:sql.includes("name != '_cf_KV'")?catalogue.filter(item=>item.name!=="_cf_KV"):catalogue}])};
   }
   if(sql.startsWith("SELECT name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:indexes}])};
-  if(sql==="PRAGMA integrity_check")return {status:0,stdout:JSON.stringify([{results:[{integrity_check:"ok"}]}])};
+  if(sql==="PRAGMA quick_check")return {status:0,stdout:JSON.stringify([{results:[{quick_check:"ok"}]}])};
   if(sql==="PRAGMA foreign_key_check")return {status:0,stdout:JSON.stringify([{results:[]}])};
   if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\('([^']+)'\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
   if(sql.startsWith("SELECT COUNT(*)")){const table=sql.match(/FROM "([^"]+)"/)[1];return {status:0,stdout:JSON.stringify([{results:[{count:backupReport.tableCounts[table]}]}])};}
@@ -91,7 +91,7 @@ assert.equal(report.aggregateTableCountsMatched,tables.length);
 assert.equal(report.schemaObjectsVerified,schemaObjects.length);
 assert.ok(calls.some(c=>c.includes("--command") && c[c.indexOf("--command")+1].includes("name != '_cf_KV'")));
 assert.equal(report.criticalIndexesVerified,3);
-assert.equal(report.integrityCheck,"ok");
+assert.equal(report.quickCheck,"ok");
 assert.equal(report.foreignKeyViolations,0);
 assert.ok(calls.every(c=>!c.includes("import")&&!c.includes("apply")&&!c.includes("deploy")));
 assert.ok(calls.filter(c=>c[0]==="d1"&&c[1]==="execute").every(c=>c.includes("--remote")&&c.includes("--command")));
@@ -107,7 +107,7 @@ const mismatchCode=await main({
   if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:expectedMigrationLedger.map(name=>({name}))}])};
   if(sql.startsWith("SELECT type, name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:schemaObjects}])};
   if(sql.startsWith("SELECT name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:indexes}])};
-  if(sql==="PRAGMA integrity_check")return {status:0,stdout:JSON.stringify([{results:[{integrity_check:"ok"}]}])};
+  if(sql==="PRAGMA quick_check")return {status:0,stdout:JSON.stringify([{results:[{quick_check:"ok"}]}])};
   if(sql==="PRAGMA foreign_key_check")return {status:0,stdout:JSON.stringify([{results:[]}])};
   if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\('([^']+)'\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
   if(sql.startsWith("SELECT COUNT(*)"))return {status:0,stdout:JSON.stringify([{results:[{count:2}]}])};
@@ -137,7 +137,7 @@ async function assertFaultRejected(fault) {
     const rows=fault==="missing-index"?indexes.slice(1):fault==="altered-index"?indexes.map((item,index)=>index===0?{...item,sql:item.sql+" /* altered */"}:item):indexes;
     return {status:0,stdout:JSON.stringify([{results:rows}])};
    }
-   if(sql==="PRAGMA integrity_check")return {status:0,stdout:JSON.stringify([{results:[{integrity_check:fault==="integrity"?"corrupt":"ok"}]}])};
+   if(sql==="PRAGMA quick_check")return {status:0,stdout:JSON.stringify([{results:[{quick_check:fault==="integrity"?"corrupt":"ok"}]}])};
    if(sql==="PRAGMA foreign_key_check")return {status:0,stdout:JSON.stringify([{results:fault==="foreign-key"?[{table:"child",rowid:1,parent:"parent",fkid:0}]:[]}])};
    if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\('([^']+)'\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
    if(sql.startsWith("SELECT COUNT(*)")){const table=sql.match(/FROM "([^"]+)"/)[1];return {status:0,stdout:JSON.stringify([{results:[{count:backupReport.tableCounts[table]}]}])};}
