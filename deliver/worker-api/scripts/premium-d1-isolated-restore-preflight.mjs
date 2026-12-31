@@ -239,7 +239,7 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
 
   const tableCheck = runWrangler([
     "d1", "execute", args.databaseName, "--remote", "--json",
-    "--command", "SELECT type, name FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' ORDER BY type, name",
+    "--command", "SELECT type, name FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' AND name != '_cf_KV' ORDER BY type, name",
     "--config", resolve(args.configPath),
   ], { accountId: args.accountId });
   const existingObjects = tableCheck.status === 0 ? parseRows(tableCheck.stdout) : null;
@@ -265,6 +265,7 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
     remoteDatabaseIdentityConfirmed: true,
     remoteTargetEmpty: true,
     remoteSchemaObjectsFound: 0,
+    ignoredCloudflareInternalObjects: ["_cf_KV"],
     remoteMutationPerformed: false,
     restorePerformed: false,
     nextStep: "Keep this isolated target unchanged until the separately approved restore is performed manually.",
