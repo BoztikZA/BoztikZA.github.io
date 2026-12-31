@@ -94,6 +94,28 @@ export function pickQuestionIds(
     }
   }
 
+  if (!objectives) {
+    const queues = [...byModule.values()].map((list) => {
+      const copy = [...list];
+      shuffle(copy, random);
+      return copy;
+    });
+    for (let i = queues.length - 1; i > 0; i--) {
+      const j = random(i + 1);
+      [queues[i], queues[j]] = [queues[j]!, queues[i]!];
+    }
+    const picked: string[] = [];
+    while (picked.length < count && queues.some((queue) => queue.length)) {
+      for (const queue of queues) {
+        if (picked.length >= count) break;
+        const next = queue.shift();
+        if (next) picked.push(next.id);
+      }
+    }
+    shuffle(picked, random);
+    return picked;
+  }
+
   // Randomise module priority so the two extra places in a 30-question sample
   // are not permanently assigned to the same modules.
   const modules = [...byModule.keys()];
