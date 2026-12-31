@@ -93,7 +93,7 @@ npm run db:premium:isolated-restore-postflight -- \
   --confirm-backup-sha256 <64-character-sha256>
 ~~~
 
-The verifier reads the same fresh production-baseline `0053` SQL backup used for the rehearsal. It replays exactly `0054`–`0056` in an in-memory SQLite database to derive expected table counts; it does not create or modify a migrated backup file. It then verifies the authenticated account and exact isolated D1 UUID and issues read-only SELECT queries to confirm the remote `0056` ledger, exact table set, required tables/columns and aggregate row counts. The expected `d1_migrations` count includes the three entries Wrangler records during remote migration apply. Missing/extra tables, count mismatches or any identity/schema error are hard failures. It never imports, writes, migrates or deploys.
+The verifier reads the same fresh production-baseline `0053` SQL backup used for the rehearsal. It replays exactly `0054`–`0056` in an in-memory SQLite database to derive expected table counts; it does not create or modify a migrated backup file. It then verifies the authenticated account and exact isolated D1 UUID and issues read-only queries to confirm the remote `0056` ledger, exact table set, required tables/columns, all critical partial unique/claim indexes, SQLite `integrity_check`, zero `foreign_key_check` violations, and aggregate row counts. The expected `d1_migrations` count includes the three entries Wrangler records during remote migration apply. Missing/extra tables, altered/missing indexes, integrity or foreign-key failures, count mismatches or any identity/schema error are hard failures. It never imports, writes, migrates or deploys.
 
 ## Acceptance criteria
 
@@ -102,6 +102,7 @@ The verifier reads the same fresh production-baseline `0053` SQL backup used for
 - [ ] Restore performed only after separate explicit approval.
 - [ ] Only migrations 0054–0056 applied to the isolated target; migration ledger, schema, critical indexes and aggregate row counts match the offline rehearsal.
 - [ ] Existing baseline aggregate counts and critical read paths reconcile.
+- [ ] Read-only postflight confirms the exact migration ledger/table set, required columns and critical indexes, SQLite integrity, zero foreign-key violations, and all aggregate row counts.
 - [ ] Isolated Worker health and authenticated readiness checks pass.
 - [ ] Evidence is retained without learner PII, payment identifiers or secrets.
 
