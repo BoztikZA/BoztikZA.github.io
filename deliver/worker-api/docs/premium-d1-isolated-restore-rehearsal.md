@@ -85,7 +85,7 @@ npm run db:premium:isolated-restore-postflight -- \
   --confirm-backup-sha256 <64-character-sha256>
 ```
 
-The verifier independently checks the offline migration-0056 backup report, authenticated account and exact isolated D1 UUID. It then issues read-only SELECT queries to verify the 0056 ledger, required tables/columns and exact aggregate row counts for every table in the backup. Missing/extra tables, count mismatches or any identity/schema error are hard failures. It never imports, writes, migrates or deploys. The separate post-restore schema/index verifier and isolated Worker health/read-path checks are still required.
+The verifier reads the same raw pre-Premium baseline 0040 SQL backup used by the offline rehearsal. It replays the exact 0041–0056 migration sequence in an in-memory SQLite database to derive expected table counts; it does not create or modify a migrated backup file. It then verifies the authenticated account and exact isolated D1 UUID and issues read-only SELECT queries to confirm the remote 0056 ledger, required tables/columns and exact aggregate row counts for all baseline and newly created Premium tables. Missing/extra tables, count mismatches or any identity/schema error are hard failures. It never imports, writes, migrates or deploys. The separate post-restore schema/index verifier and isolated Worker health/read-path checks are still required.
 
 
 ## Acceptance criteria
