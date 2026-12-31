@@ -17,7 +17,7 @@ import { DatabaseSync } from "node:sqlite";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const MIGRATIONS_DIR = resolve(HERE, "../migrations");
-const EXPECTED_LATEST = "0056_learning_premium_storage_provider.sql";
+const EXPECTED_LATEST = "0056_learning_premium_checkout_recovery.sql";
 const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
 
 const REQUIRED_PREMIUM_TABLES = [
