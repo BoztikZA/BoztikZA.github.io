@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+/**
+ * Read-only identity and backup gate for an isolated Premium D1 restore rehearsal.
+ * This script NEVER imports SQL, applies migrations, deploys a Worker, or changes D1.
+ *
+ * Usage:
+ * node scripts/premium-d1-isolated-restore-preflight.mjs \
+ *   --config <isolated-wrangler.toml> --database-name <isolated-db-name> \
+ *   --database-id <isolated-db-uuid> --confirm-account-id <cloudflare-account-id> \
+ *   --backup <fresh-0056-backup.sql> --confirm-backup-sha256 <sha256>
+ */
+import { createHash } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = fileURLToPath(new URL(".", import.meta.url));
+const VERIFY_SCRIPT = resolve(HERE, "premium-d1-backup-verify-0056.mjs");
+const REPO_ROOT = resolve(HERE, "../..");
+const PRODUCTION = Object.freeze({
+  worker: "boztik-deliver-api",
+  databaseName: "boztik-deliver",
+  databaseId: "280c1ef6-fdd7-4dda-90d9-55686e25ea2f",
+  bucket: "boztik-deliveries",
+  route: "deliver-api.boztik.com",
+});
+const HEX32 = /^[a-f0-9]{32}$/i;
+const HEX64 = /^[a-f0-9]{64}$/i;
+const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const ENV_MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|preview|nonprod|non-production)(?:$|[-_])/i;
+const MAX_BACKUP_AGE_MS = 24 * 60 * 60 * 1000;
+const CLOCK_SKEW_MS = 5 * 60 * 1000;
+
+function fail(message) { throw new Error(message); }
+function sha256(bytes) { return createHash("sha256").update(bytes).digest("hex"); }
+
+function parseArgs(argv) {
+  const values = {};
+  const allowed = new Set(["--config", "--database-name", "--database-id", "--confirm-account-id", "--backup", "--confirm-backup-sha256"]);
+  if (argv.length !== allowed.size * 2) return null;
+  for (let i = 0; i < argv.length; i += 2) {
+    if (!allowed.has(argv[i]) || values[argv[i]]) return null;
+    values[argv[i]] = argv[i + 1];
+    if (!argv[i + 1] || argv[i + 1].startsWith("--")) return null;
+  }
+  if ([...allowed].some((key) => !values[key])) return null;
+  return {
+    configPath: values["--config"],
+    databaseName: values["--database-name"],
+    databaseId: values["--database-id"],
+    accountId: values["--confirm-account-id"],
+    backupPath: values["--backup"],
+    backupSha256: values["--confirm-backup-sha256"],
+  };
+}
+
+/** Parse only the identity-bearing TOML fields; fail closed on ambiguous D1 configuration. */
+export function inspectIsolatedConfig(configText) {
+  const lines = configText.split(/\r?\n/);
+  let section = "root";
+  let worker = null;
+  const d1 = [];
+  const r2 = [];
+  let routesText = "";
+  let accountId = null;
+  for (const raw of lines) {
+    const line = raw.replace(/\s+#.*$/, "").trim();
+    if (!line || line.startsWith("#")) continue;
+    if (line === "[[d1_databases]]") { section = "d1"; d1.push({}); continue; }
+    if (line === "[[r2_buckets]]") { section = "r2"; r2.push({}); continue; }
+    if (/^\[/.test(line)) { section = "other"; continue; }
+    const match = /^([A-Za-z0-9_-]+)\s*=\s*(.*)$/.exec(line);
+    if (!match) continue;
+    const [, key, value] = match;
+    const stringValue = /^"([^"]*)"/.exec(value)?.[1] ?? null;
+    if (section === "root" && key === "name") worker = stringValue;
+    if (section === "root" && key === "account_id") accountId = stringValue;
+    if (section === "root" && key === "routes") routesText = value;
+    if (section === "d1" && ["binding", "database_name", "database_id"].includes(key)) d1.at(-1)[key] = stringValue;
+    if (section === "r2" && key === "bucket_name") r2.at(-1)[key] = stringValue;
+  }
+  return { worker, accountId, d1, r2, routesText };
+}
+
+function defaultWrangler(args, { accountId } = {}) {
+  const res = spawnSync("npx", ["wrangler", ...args], {
+    cwd: REPO_ROOT,
+    encoding: "utf8",
+    env: { ...process.env, ...(accountId ? { CLOUDFLARE_ACCOUNT_ID: accountId } : {}) },
+    shell: process.platform === "win32",
+  });
+  return { status: res.status ?? 1, stdout: res.stdout ?? "" };
+}
+
+function defaultVerifyBackup(path) {
+  const stat = statSync(path);
+  const result = spawnSync(process.execPath, [VERIFY_SCRIPT, path], { encoding: "utf8" });
+  if (result.status !== 0) return { ok: false, reason: "migration-0056 backup verification failed" };
+  try {
+    const report = JSON.parse(result.stdout);
+    return {
+      ok: report?.backup?.latestMigration === "0056_learning_premium_checkout_recovery.sql" &&
+        report?.integrity === "ok" && report?.foreignKeyViolations === 0
+        ? true : false,
+      sha256: report?.backup?.sha256,
+      mtimeMs: stat.mtimeMs,
+    };
+  } catch {
+    return { ok: false, reason: "backup verification report was invalid" };
+  }
+}
+
+export function evaluateGate({ args, configText, env, now = Date.now(), verifyBackup = defaultVerifyBackup }) {
+  const errors = [];
+  if (!args) return { ok: false, errors: ["required arguments are missing, duplicated, or invalid"] };
+  if (!UUID.test(args.databaseId)) errors.push("--database-id must be a UUID");
+  if (!HEX32.test(args.accountId)) errors.push("--confirm-account-id must be a 32-character account ID");
+  if (!HEX64.test(args.backupSha256)) errors.push("--confirm-backup-sha256 must be a SHA-256 digest");
+  if (!/^[a-z0-9][a-z0-9_-]{2,62}$/i.test(args.databaseName)) errors.push("--database-name is invalid");
+
+  let config;
+  try { config = inspectIsolatedConfig(configText); }
+  catch { return { ok: false, errors: ["isolated Wrangler config could not be parsed"] }; }
+
+  if (!config.worker || config.worker === PRODUCTION.worker || !ENV_MARKER.test(config.worker)) {
+    errors.push("Worker name must be explicitly non-production and include a staging/test/sandbox/rehearsal/preview marker");
+  }
+  if (config.accountId && config.accountId.toLowerCase() !== args.accountId.toLowerCase()) {
+    errors.push("Wrangler config account_id does not match the confirmed account");
+  }
+  if (config.d1.length !== 1) errors.push("isolated config must contain exactly one D1 binding");
+  else {
+    const target = config.d1[0];
+    if (target.database_name !== args.databaseName || target.database_id?.toLowerCase() !== args.databaseId.toLowerCase()) {
+      errors.push("D1 name/ID arguments do not match the isolated Wrangler config");
+    }
+    if (target.database_name === PRODUCTION.databaseName || target.database_id?.toLowerCase() === PRODUCTION.databaseId) {
+      errors.push("production D1 is explicitly forbidden");
+    }
+  }
+  if (args.databaseName === PRODUCTION.databaseName || args.databaseId.toLowerCase() === PRODUCTION.databaseId) {
+    errors.push("production D1 is explicitly forbidden");
+  }
+  if (config.r2.some((bucket) => bucket.bucket_name === PRODUCTION.bucket)) {
+    errors.push("isolated Worker config must not bind the production R2 bucket");
+  }
+  if (config.routesText.includes(PRODUCTION.route)) errors.push("isolated Worker config must not route the production hostname");
+
+  const configPath = resolve(args.configPath);
+  const rel = relative(REPO_ROOT, configPath);
+  if (!rel.startsWith("..") && !isAbsolute(rel) && configPath.toLowerCase() === resolve(REPO_ROOT, "wrangler.toml").toLowerCase()) {
+    errors.push("the production wrangler.toml cannot be used for an isolated rehearsal");
+  }
+
+  const backupPath = resolve(args.backupPath);
+  const backupRel = relative(REPO_ROOT, backupPath);
+  if (!backupRel.startsWith("..") && !isAbsolute(backupRel)) errors.push("backup must be stored outside the Git repository");
+  let backup;
+  if (!errors.length) {
+    try { backup = verifyBackup(backupPath); }
+    catch { backup = { ok: false, reason: "backup file could not be verified" }; }
+    if (!backup?.ok) errors.push(backup?.reason || "backup verification failed");
+    else {
+      if (backup.sha256?.toLowerCase() !== args.backupSha256.toLowerCase()) errors.push("confirmed backup SHA-256 does not match the verified backup");
+      const age = now - backup.mtimeMs;
+      if (age > MAX_BACKUP_AGE_MS) errors.push("backup is older than 24 hours");
+      if (age < -CLOCK_SKEW_MS) errors.push("backup timestamp is more than five minutes in the future");
+    }
+  }
+  return { ok: errors.length === 0, errors, config, backup: backup?.ok ? { sha256: backup.sha256, mtimeMs: backup.mtimeMs } : null };
+}
+
+/** Read-only remote checks only. This function never invokes D1 execute/import or migrations apply. */
+export function main({ argv, env = process.env, runWrangler = defaultWrangler, verifyBackup = defaultVerifyBackup, now = Date.now(), out = console.log, err = console.error, readFile = readFileSync } = {}) {
+  const args = parseArgs(argv);
+  if (!args) {
+    err("REFUSED: supply all six named arguments exactly once; no remote operation was performed.");
+    return 2;
+  }
+  let configText;
+  try { configText = readFile(args.configPath, "utf8"); }
+  catch { err("REFUSED: isolated Wrangler config could not be read; no remote operation was performed."); return 1; }
+  const gate = evaluateGate({ args, configText, env, now, verifyBackup });
+  if (!gate.ok) {
+    err("REFUSED: isolated D1 preflight blocked; no remote operation was performed.");
+    for (const message of gate.errors) err(" - " + message);
+    return 1;
+  }
+
+  const whoami = runWrangler(["whoami", "--json"], { accountId: args.accountId });
+  let identity;
+  try { identity = JSON.parse(whoami.stdout); } catch { identity = null; }
+  const accounts = Array.isArray(identity?.accounts) ? identity.accounts.map((item) => item?.id).filter(Boolean) : [];
+  if (whoami.status !== 0 || identity?.loggedIn === false || !accounts.includes(args.accountId)) {
+    err("REFUSED: Wrangler identity did not confirm the explicitly selected Cloudflare account; no remote operation was performed.");
+    return 1;
+  }
+
+  const info = runWrangler(["d1", "info", args.databaseName, "--json", "--remote", "--config", resolve(args.configPath)], { accountId: args.accountId });
+  let live;
+  try { live = JSON.parse(info.stdout); } catch { live = null; }
+  if (info.status !== 0 || live?.uuid?.toLowerCase() !== args.databaseId.toLowerCase()) {
+    err("REFUSED: remote D1 identity did not match the isolated database ID; no remote operation was performed.");
+    return 1;
+  }
+
+  out(JSON.stringify({
+    status: "READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE",
+    worker: gate.config.worker,
+    databaseName: args.databaseName,
+    databaseId: args.databaseId,
+    backupSha256: gate.backup.sha256,
+    backupLatestMigration: "0056_learning_premium_checkout_recovery.sql",
+    accountConfirmed: true,
+    remoteDatabaseIdentityConfirmed: true,
+    remoteMutationPerformed: false,
+    restorePerformed: false,
+    nextStep: "Obtain explicit operator approval, then perform the documented restore manually against this isolated D1 only.",
+  }, null, 2));
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  process.exitCode = main({ argv: process.argv.slice(2), env: process.env });
+}
