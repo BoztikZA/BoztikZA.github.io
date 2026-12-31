@@ -123,7 +123,7 @@ The aggregated endpoint now returns a separate `launchApproval` section. Its sta
 
 - `ready` at the top level means only that the current technical checks passed; it does not authorize publication, sale or production changes.
 - `launchApproval.status` remains `blocked` until every required external gate has documented evidence and the appropriate owner/reviewer accepts it.
-- The current register records legal/privacy review, human accessibility review, learner pilot, exact-version content-owner approval, isolated D1 restore rehearsal, incomplete PayPal Sandbox acceptance and explicit live-release approval as outstanding.
+- The current register records qualified legal/privacy review, learner pilot, exact-version content-owner approval, isolated D1 restore rehearsal, incomplete PayPal Sandbox acceptance and explicit live-release approval as outstanding. Formal human accessibility review is owner-waived for this candidate; the PDF remains untagged and no screen-reader certification or full accessibility conformance is claimed.
 - Independent cybersecurity SME review is recorded as `waived_by_owner`, not completed. No expert approval, accreditation or professional certification is claimed.
 - The endpoint is read-only. It does not accept evidence uploads, change gate status, activate checkout or grant release authority.
 
@@ -141,7 +141,7 @@ It aggregates the actual Premium D1 migration/schema inspection, the private wor
 - `readiness.blockers` contains bounded blocker codes suitable for an operator checklist. Credential values, raw upstream errors, learner records and PayPal transaction identifiers are not returned.
 - The endpoint performs read-only database queries and authenticated bucket-metadata GET requests. It does not apply migrations, write audit or payment records, publish or migrate content, grant access, change feature flags, or make PayPal API calls.
 - The response explicitly keeps `livePaymentsAuthorised = false`. Live checkout still requires separate explicit owner approval and the remaining release gates below.
-- This preflight does not replace the controlled Sandbox acceptance matrix, legal/privacy review, human accessibility review, learner pilot, exact-asset content-owner approval, backup/recovery rehearsal or production deployment review.
+- This preflight does not replace the controlled Sandbox acceptance matrix, qualified legal/privacy review, learner pilot, exact-asset content-owner approval, backup/recovery rehearsal or production deployment review. Formal human accessibility review is owner-waived and is not represented as completed.
 
 Run it before any proposed release activity and retain a redacted response tied to the exact Worker build. Re-run after any schema, configuration, storage policy or published-content change.
 
