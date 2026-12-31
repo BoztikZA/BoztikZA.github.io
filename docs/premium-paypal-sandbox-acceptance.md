@@ -1,6 +1,6 @@
 # Premium PayPal Sandbox acceptance procedure
 
-**Status: NOT RUN — procedure only.** This document is an execution checklist, not evidence that a PayPal Sandbox transaction has been completed. It does not authorize production configuration, live checkout, deployment, migration or charges.
+**Status: PARTIALLY EXECUTED — owner-confirmed happy path only.** The course owner reports that a real PayPal Sandbox Premium purchase completed successfully during the week before 2026-12-31 and appeared in Command Centre records. This is owner-reported evidence; the exact purchase reference, test Worker SHA and webhook event evidence have not yet been independently matched. The remaining scenarios below are not evidenced as complete. This document does not authorize production configuration, live checkout, deployment, migration or charges.
 
 ## Purpose and safety boundary
 
@@ -102,4 +102,4 @@ No production payment configuration or learner records were changed by recording
 - [ ] Keep production `LEARNING_PREMIUM_ENABLED` and live PayPal configuration unchanged until separate explicit release approval.
 - [ ] Obtain owner approval for the exact tested Worker SHA and the next release stage.
 
-**Current result: NOT RUN. No Sandbox purchase, refund, reversal, deployment or production operation is implied by this checklist.**
+**Current result: PARTIALLY EXECUTED.** SB-01 and the payment-confirmation/recording portion of SB-03 are owner-confirmed as successful, but their exact environment and transaction evidence remain to be independently reconciled. All other scenarios remain **NOT EVIDENCED** unless separately recorded above. No refund, reversal, deployment or production operation is implied by this checklist.
