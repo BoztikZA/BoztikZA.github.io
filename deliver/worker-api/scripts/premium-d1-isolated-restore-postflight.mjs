@@ -54,6 +54,7 @@ function parseConfig(text) {
     if(section==="d1"&&["database_name","database_id"].includes(m[1]))d1.at(-1)[m[1]]=v;
     if(section==="r2"&&m[1]==="bucket_name")r2.at(-1)[m[1]]=v;
   }
+  // Reuse the preflight parser so both routes = [...] and [[routes]] are rejected.
   return {worker,accountId,d1,r2,hasRoutes:hasCustomRoutes(text)};
 }
 function defaultRun(args, accountId) {
@@ -131,6 +132,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
     const remoteTables=new Set(schema.filter(x=>x.type==="table").map(x=>x.name));
     const backupTables=new Set(Object.keys(backupReport.tableCounts));
     const missing=REQUIRED_TABLES.filter(x=>!remoteTables.has(x));if(missing.length)throw new Error("required tables missing: "+missing.join(", "));
+    // Schema-only checks cannot detect a restore that silently omitted or added data tables.
     const backupMissing=[...backupTables].filter(x=>!remoteTables.has(x));
     const unexpected=[...remoteTables].filter(x=>!backupTables.has(x));
     if(backupMissing.length||unexpected.length)throw new Error("restored table set differs from verified backup (missing: "+backupMissing.join(", ")+"; unexpected: "+unexpected.join(", ")+")");
