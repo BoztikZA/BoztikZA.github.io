@@ -62,6 +62,32 @@ After explicit approval for that exact target only:
 
 If any identity, ledger, count or health check differs from expectation, stop. Do not point production traffic at the rehearsal Worker and do not attempt a production restore.
 
+
+## Phase 4 — read-only post-restore reconciliation
+
+Only after Phase 3 has been separately approved and completed against the exact isolated database, run the post-restore verifier. It repeats the backup verification and target/account identity checks, then uses **read-only SELECT queries** against the isolated D1 database to verify:
+
+- the remote migration ledger exactly matches the repository migration sequence through 0056;
+- all required Premium tables exist;
+- aggregate row counts for the critical Premium tables match the offline-verified backup;
+- the authenticated Cloudflare account and remote D1 UUID still match the confirmed target.
+
+Run from `deliver/worker-api` with the same private paths and exact identities used for the preflight:
+
+```sh
+npm run db:premium:isolated-restore-verify -- \
+  --config /secure/path/wrangler.rehearsal.toml \
+  --database-name boztik-deliver-rehearsal \
+  --database-id <isolated-d1-uuid> \
+  --confirm-account-id <cloudflare-account-id> \
+  --backup /secure/path/backup.sql \
+  --confirm-backup-sha256 <64-character-sha256>
+```
+
+Expected status: `ISOLATED_D1_RESTORE_VERIFIED`. The report contains aggregate counts only; it does not print learner names, email addresses, payment references, tokens or certificate IDs. A mismatch is a hard stop. The verifier does not repair, migrate, import, or modify the database.
+
+This check does **not** replace isolated Worker health checks, storage-binding checks, browser/learner smoke tests, PayPal Sandbox acceptance, or owner approval. It also does not run remote SQLite integrity or foreign-key PRAGMAs; those checks remain part of the offline backup verification because remote D1 does not support the same PRAGMA workflow.
+
 ## Acceptance criteria
 
 - [ ] Fresh source backup independently verified through migration 0056.
