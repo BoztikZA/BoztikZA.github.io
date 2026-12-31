@@ -54,7 +54,7 @@ The ten lesson durations total 540 minutes (9 hours). The course estimates 14–
 **Severity:** High consequence if misrepresented; correction already documented  
 The course includes a portfolio-report outcome, while the learner platform's certificate eligibility is based on lesson completion and passing the final exam. The v2.7.0 internal audit records the correction that the capstone is optional, self-guided, ungraded by Boztik and not a certificate condition.
 
-**Disposition:** No new change proposed. Preserve this exact distinction in course copy, workbook, catalogue, certificate wording and marketing. Reopen if any downstream surface implies that a certificate proves practical penetration-testing competence or capstone assessment.
+**Disposition: PASS.** The source, workbook and public course copy consistently describe the capstone as optional, self-guided and ungraded by Boztik; it does not affect certificate eligibility. The learner-facing certificate explanation states that the certificate records lesson completion and the final knowledge exam, not practical penetration-testing competence, professional qualification, accreditation or independent expert review. Preserve this boundary on every downstream surface.
 
 ## G02 decision
 
