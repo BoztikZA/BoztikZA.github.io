@@ -11,6 +11,7 @@ Read-only Cloudflare inspection of `boztik-deliver-api` confirmed:
 
 - Deployed version: `9767c6a2-9280-488c-94e3-ea26a0c0e327`, created 2026-12-29.
 - The Worker is bound to the production D1 database and R2 bucket.
+- A read-only query of the production D1 migration ledger confirms the database remains at `0053_learning_premium_storage_provider.sql`; migrations 0054–0056 were applied only to the isolated recovery database, not production.
 - PayPal client, secret, webhook ID and environment are configured as secret bindings. Secret values are not exposed by the API and were not retrieved.
 - `LEARNING_PREMIUM_ENABLED` is absent. Premium therefore remains disabled.
 - Worker logs are enabled and persisted; traces are disabled; query-string redaction is disabled in the deployed version.
