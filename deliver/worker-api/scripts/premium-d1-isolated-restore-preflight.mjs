@@ -9,7 +9,6 @@
  *   --database-id <isolated-db-uuid> --confirm-account-id <cloudflare-account-id> \
  *   --backup <fresh-0056-backup.sql> --confirm-backup-sha256 <sha256>
  */
-import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -32,9 +31,6 @@ const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const ENV_MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|preview|nonprod|non-production)(?:$|[-_])/i;
 const MAX_BACKUP_AGE_MS = 24 * 60 * 60 * 1000;
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
-
-function fail(message) { throw new Error(message); }
-function sha256(bytes) { return createHash("sha256").update(bytes).digest("hex"); }
 
 function parseArgs(argv) {
   const values = {};
@@ -149,7 +145,6 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
   if (config.routesText.includes(PRODUCTION.route)) errors.push("isolated Worker config must not route the production hostname");
 
   const configPath = resolve(args.configPath);
-  const rel = relative(REPO_ROOT, configPath);
   if (configPath.toLowerCase() === resolve(WORKER_ROOT, "wrangler.toml").toLowerCase()) {
     errors.push("the production wrangler.toml cannot be used for an isolated rehearsal");
   }
@@ -198,7 +193,7 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
     return 1;
   }
 
-  const info = runWrangler(["d1", "info", args.databaseName, "--json", "--remote", "--config", resolve(args.configPath)], { accountId: args.accountId });
+  const info = runWrangler(["d1", "info", args.databaseName, "--json", "--config", resolve(args.configPath)], { accountId: args.accountId });
   let live;
   try { live = JSON.parse(info.stdout); } catch { live = null; }
   if (info.status !== 0 || live?.uuid?.toLowerCase() !== args.databaseId.toLowerCase()) {
