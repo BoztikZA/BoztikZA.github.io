@@ -90,7 +90,9 @@
     "test:premium-content-schema": "tsx scripts/premium-content-schema-test.mts",
     "test:learning-premium-adversarial": "tsx scripts/learning-premium-adversarial-test.mts",
     "test:learning-premium-progress-integrity": "tsx scripts/learning-premium-progress-integrity-test.mts",
-    "test:premium-release-readiness": "tsx scripts/premium-release-readiness-test.mts"
+    "test:premium-release-readiness": "tsx scripts/premium-release-readiness-test.mts",
+    "db:premium:verify-backup-current": "node scripts/premium-d1-backup-verify-0056.mjs",
+    "test:premium-d1-backup-verify-current": "node scripts/premium-d1-backup-verify-0056-test.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260901.0",
