@@ -52,11 +52,11 @@ The latest private render workflow completed successfully on 2026-12-31 (run `52
 | Output | Bytes | SHA-256 | Current limitations |
 |---|---:|---|---|
 | Learner PDF | 135,080 | `0e98ff88777dc8ebba16c95a82db2bf31921ac02ac4773778e0223da28cffed3` | 47-page A4; PDF is untagged |
-| Semantic HTML alternative | 142,253 | `57d6756f67d49b141d5c5f2b75eec112d8c6595754f423f0dbd975df54153617` | Automated Chromium structural/keyboard checks passed; human assistive-technology review remains pending |
+| Semantic HTML alternative | 142,253 | `57d6756f67d49b141d5c5f2b75eec112d8c6595754f423f0dbd975df54153617` | Automated Chromium structural/keyboard checks passed; formal human accessibility review waived by owner (not approved) |
 
 The PDF and HTML output hashes are now checked against the committed private receipt during the render workflow. The renderer uses a fixed `SOURCE_DATE_EPOCH` for this release candidate, making the PDF bytes reproducible. The generated archive's SHA-256 is `ab5e9d99dc4b575fabb0bccaf92647b10714de79ca9ddd4ff0c616cdb0c2de46`.
 
-**This is exact-artifact provenance, not publication approval.** The selected PDF still needs human visual/print and accessibility disposition; the HTML alternative still needs human assistive-technology review. The exact outputs remain an internal QA candidate until the content owner approves these hashes and all other release gates are satisfied.
+**This is exact-artifact provenance, not publication approval.** The PDF remains untagged. The owner has waived the formal human accessibility review for this candidate; no human assistive-technology review, screen-reader certification or full accessibility conformance is claimed. Any remaining visual/print checks are separate from that waiver. The exact outputs remain an internal QA candidate until the content owner approves these hashes and all other release gates are satisfied.
 
 ## Corrections to earlier audit notes
 
@@ -73,7 +73,7 @@ The PDF and HTML output hashes are now checked against the committed private rec
 The following release gates remain open and are not waived:
 
 1. **Legal and privacy review:** review jurisdiction-neutral authorisation language, legal caveats, evidence handling and learner-data practices.
-2. **Accessibility review:** human keyboard and screen-reader review of the semantic HTML alternative, plus a tagged PDF or an approved equivalent accessible learner format. The previously rendered PDF was untagged; no accessibility certification is claimed.
+2. **Accessibility disposition:** the owner has directed that the formal human accessibility review be skipped for this candidate. This is recorded as `waived_by_owner`, not completed or approved. The PDF remains untagged; the HTML has automated structural/keyboard checks only. No screen-reader certification or full accessibility conformance is claimed.
 3. **Learner pilot and assessment-quality review:** test comprehension, item performance, timing, ambiguity, distractor quality and scoring; do not claim psychometric validation before evidence exists.
 4. **Content-owner approval:** approve the exact five source hashes above and the exact final learner artifacts, including the selected PDF/accessible alternative. Any source or renderer change requires refreshed hashes and review.
 5. **Production readiness:** separately verify current Pages/Worker revisions, public config/catalogue behavior, learner access controls, assessment runtime, certificates, private storage, D1 migration and backup/recovery.
