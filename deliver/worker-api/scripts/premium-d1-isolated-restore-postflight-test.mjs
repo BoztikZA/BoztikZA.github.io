@@ -124,7 +124,10 @@ async function assertFaultRejected(fault) {
    if(command[0]==="d1"&&command[1]==="info")return {status:0,stdout:JSON.stringify({uuid:DB_ID})};
    const sql=command[command.indexOf("--command")+1];
    if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:expectedMigrationLedger.map((name,index)=>({name:fault==="ledger"&&index===56?"0054_tampered.sql":name}))}])};
-   if(sql.startsWith("SELECT type, name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:fault==="schema"?schemaObjects.slice(1):schemaObjects}])};
+   if(sql.startsWith("SELECT type, name, tbl_name, sql FROM sqlite_master")){
+    const remoteSchema=fault==="schema"?schemaObjects.slice(1):fault==="altered-index"?schemaObjects.map((item)=>item.name===indexes[0].name?{...item,sql:item.sql+" /* altered */"}:item):schemaObjects;
+    return {status:0,stdout:JSON.stringify([{results:remoteSchema}])};
+   }
    if(sql.startsWith("SELECT name, tbl_name, sql FROM sqlite_master")){
     const rows=fault==="missing-index"?indexes.slice(1):fault==="altered-index"?indexes.map((item,index)=>index===0?{...item,sql:item.sql+" /* altered */"}:item):indexes;
     return {status:0,stdout:JSON.stringify([{results:rows}])};
