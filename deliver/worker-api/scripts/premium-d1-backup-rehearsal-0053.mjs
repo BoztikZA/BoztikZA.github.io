@@ -196,6 +196,7 @@ export function rehearsePremiumMigrationsFrom0053(backupPath, migrationsDir = MI
       productionAccess: false,
       backup: { bytes: stat.size, sha256: sha256(backupBytes), latestMigration: BASELINE },
       migrationsRehearsed: migrationSet.pending.map(({ name, bytes, sha256: hash }) => ({ name, bytes, sha256: hash })),
+      expectedMigrationLedger: [...migrationSet.expectedBefore, ...migrationSet.pending.map((item) => item.name)],
       baselineTableCounts: beforeCounts,
       tableCounts: expectedTableCounts,
       schema,
