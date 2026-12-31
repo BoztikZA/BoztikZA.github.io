@@ -18,18 +18,15 @@ const required={
  learning_premium_exam_attempts:["id","learner_id","course_slug","exam_sha256","pass_mark","started_at","submitted_at","score_percent","passed","option_orders_json"],
  learning_certificates:["id","certificate_id","learner_id","course_slug","certificate_source","course_sha256","exam_sha256"]
 };
-const config=`name = "boztik-deliver-api-rehearsal"
+const config=`name = "boztik-d1-rehearsal-import"
 account_id = "${ACCOUNT}"
 [[d1_databases]]
 binding = "DB"
-database_name = "boztik-deliver-rehearsal"
+database_name = "boztik-deliver-recovery-20261231"
 database_id = "${DB_ID}"
-[[r2_buckets]]
-binding = "BUCKET"
-bucket_name = "boztik-deliveries-rehearsal"
 `;
 writeFileSync(configPath,config);writeFileSync(backupPath,"offline backup fixture");
-const args={configPath,databaseName:"boztik-deliver-rehearsal",databaseId:DB_ID,accountId:ACCOUNT,backupPath,backupSha256:SHA};
+const args={configPath,databaseName:"boztik-deliver-recovery-20261231",databaseId:DB_ID,accountId:ACCOUNT,backupPath,backupSha256:SHA};
 const tableCounts=Object.fromEntries(tables.map(t=>[t,1]));
 tableCounts.d1_migrations=58;
 const migrationsRehearsed=["0054_learning_premium_webhook_claims.sql","0055_learning_premium_purchase_claims.sql","0056_learning_premium_checkout_recovery.sql"].map(name=>({name,bytes:1,sha256:SHA}));
@@ -47,7 +44,9 @@ assert.equal(verifyEvidence({args,configText:config,backupReport:alteredLedger})
 assert.equal(verifyEvidence({args,configText:config+"\nroutes = [{ pattern = \"example.com\" }]\n",backupReport}).ok,false);
 assert.equal(verifyEvidence({args,configText:config+"\n[[routes]]\npattern = \"example.com\"\n",backupReport}).ok,false);
 const noR2Config=config.replace(/\[\[r2_buckets\]\][\s\S]*$/,"");
-assert.equal(verifyEvidence({args,configText:noR2Config,backupReport}).ok,false);
+assert.equal(verifyEvidence({args,configText:noR2Config,backupReport}).ok,true);
+const productionR2Config=noR2Config+`\n[[r2_buckets]]\nbinding = "BUCKET"\nbucket_name = "boztik-deliveries"\n`;
+assert.equal(verifyEvidence({args,configText:productionR2Config,backupReport}).ok,false,"production R2 must remain forbidden");
 assert.equal(verifyEvidence({args:{...args,databaseName:"boztik-deliver"},configText:config,backupReport}).ok,false);
 
 const calls=[],out=[],errors=[];
