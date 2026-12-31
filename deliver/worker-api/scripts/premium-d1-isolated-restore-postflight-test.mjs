@@ -34,8 +34,8 @@ const tableCounts=Object.fromEntries(tables.map(t=>[t,1]));
 const backupReport={integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0056_learning_premium_checkout_recovery.sql"},backupMtimeMs:Date.now(),tableCounts};
 assert.equal(verifyEvidence({args,configText:config,backupReport}).ok,true);
 assert.equal(verifyEvidence({args,configText:config+"\nroutes = [{ pattern = \"example.com\" }]\n",backupReport}).ok,false);
-assert.equal(verifyEvidence({args,configText:config+"\\n[[routes]]\\npattern = \\\"example.com\\\"\\n",backupReport}).ok,false);
-const noR2Config=config.replace(/\\[\\[r2_buckets\\]\\][\\s\\S]*$/,"");
+assert.equal(verifyEvidence({args,configText:config+"\n[[routes]]\npattern = \"example.com\"\n",backupReport}).ok,false);
+const noR2Config=config.replace(/\[\[r2_buckets\]\][\s\S]*$/,"");
 assert.equal(verifyEvidence({args,configText:noR2Config,backupReport}).ok,false);
 assert.equal(verifyEvidence({args:{...args,databaseName:"boztik-deliver"},configText:config,backupReport}).ok,false);
 
