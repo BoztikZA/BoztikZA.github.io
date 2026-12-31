@@ -91,7 +91,7 @@ export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   const backup=backupReport?.backup;
   const rehearsed=Array.isArray(backupReport?.migrationsRehearsed)?backupReport.migrationsRehearsed:[];
   const expectedLedger=Array.isArray(backupReport?.expectedMigrationLedger)?backupReport.expectedMigrationLedger:[];
-  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!==EXPECTED_BASELINE_MIGRATION||rehearsed.length!==3||rehearsed.at(-1)?.name!==EXPECTED_LATEST_MIGRATION||expectedLedger.length!==58||expectedLedger.at(-4)!==EXPECTED_BASELINE_MIGRATION||expectedLedger.at(-1)!==EXPECTED_LATEST_MIGRATION||JSON.stringify(expectedLedger.slice(-3))!==JSON.stringify(rehearsed.map((item)=>item.name))errors.push("fresh source backup must match production baseline 0053 with exact 0054–0056 migration replay and ledger evidence");
+  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!==EXPECTED_BASELINE_MIGRATION||rehearsed.length!==3||rehearsed.at(-1)?.name!==EXPECTED_LATEST_MIGRATION||expectedLedger.length!==58||expectedLedger.at(-4)!==EXPECTED_BASELINE_MIGRATION||expectedLedger.at(-1)!==EXPECTED_LATEST_MIGRATION||JSON.stringify(expectedLedger.slice(-3))!==JSON.stringify(rehearsed.map((item)=>item.name)))errors.push("fresh source backup must match production baseline 0053 with exact 0054–0056 migration replay and ledger evidence");
   if(backup?.sha256?.toLowerCase()!==args.backupSha256.toLowerCase())errors.push("source backup SHA-256 mismatch");
   const age=now-backupReport?.backupMtimeMs;
   if(!Number.isFinite(age)||age<-(5*60*1000)||age>24*60*60*1000)errors.push("source backup must be timestamped within the last 24 hours");
