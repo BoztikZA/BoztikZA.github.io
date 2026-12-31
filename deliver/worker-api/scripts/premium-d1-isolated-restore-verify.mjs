@@ -6,7 +6,7 @@
  * Worker secret values, or deploys a Worker.
  */
 import { readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { runWranglerCli } from "./premium-wrangler-runner.mjs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { inspectIsolatedConfig } from "./premium-d1-isolated-restore-preflight.mjs";
@@ -88,13 +88,13 @@ export function evaluateRestoreVerification({
   };
 }
 
-function runWrangler(args, cwd, spawn = spawnSync, accountId) {
-  const result = spawn("npx", ["wrangler", ...args], {
-    cwd, encoding: "utf8", shell: process.platform === "win32",
-    env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: accountId }, maxBuffer: 8 * 1024 * 1024,
-  });
-  if (result.status !== 0) throw new Error(`Wrangler read-only verification command failed: wrangler ${args.slice(0, 3).join(" ")}`);
-  return result.stdout || "";
+function runWrangler(args, cwd, spawn, accountId) {
+  const result = runWranglerCli(args, { cwd, accountId, spawn });
+  if (result.status !== 0) {
+    const detail = result.stderr.trim().slice(0, 1200);
+    throw new Error(`Wrangler read-only verification command failed: wrangler ${args.slice(0, 3).join(" ")}${detail ? ` — ${detail}` : ""}`);
+  }
+  return result.stdout;
 }
 function parseJson(output, label) {
   try { return JSON.parse(output); }
@@ -102,7 +102,7 @@ function parseJson(output, label) {
 }
 
 export function main({
-  argv = process.argv.slice(2), cwd = process.cwd(), spawn = spawnSync,
+  argv = process.argv.slice(2), cwd = process.cwd(), spawn,
   out = console.log, err = console.error, run = runWrangler,
 } = {}) {
   const values = {};
