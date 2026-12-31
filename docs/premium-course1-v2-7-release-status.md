@@ -68,16 +68,11 @@ The PDF and HTML output hashes are now checked against the committed private rec
 
 ## Release status and remaining gates
 
-**Independent cybersecurity SME review is waived for this candidate by the content owner's explicit direction.** No independent cybersecurity SME review was obtained, and no independent expert approval, professional certification or accreditation is claimed. This is not silently treated as a completed review. The learner-facing course and marketing copy must preserve this limitation.
+The release controls have been expanded into a 25-gate register covering instructional design, technical safety, assessment, learner materials, accessibility, pilot evidence, legal/privacy, application security, identity and entitlements, payment integrity, private delivery/storage, migration and recovery, runtime configuration, functional regression, browser/performance/resilience, observability, support, marketing claims, analytics, change management, owner acceptance, launch authorization and post-launch monitoring.
 
-The following release gates remain open and are not waived:
+See the [expanded v2.7.0 release-gate register](premium-course1-expanded-release-gate-register-v2.7.0.md) for evidence requirements, current dispositions, stop conditions and waiver boundaries.
 
-1. **Legal and privacy review:** review jurisdiction-neutral authorisation language, legal caveats, evidence handling and learner-data practices.
-2. **Accessibility disposition:** the owner has directed that the formal human accessibility review be skipped for this candidate. This is recorded as `waived_by_owner`, not completed or approved. The PDF remains untagged; the HTML has automated structural/keyboard checks only. No screen-reader certification or full accessibility conformance is claimed.
-3. **Learner pilot and assessment-quality review:** [the v2.7.0 formative learner-pilot protocol](premium-course1-learner-pilot-protocol-v2.7.0.md) is prepared. The pilot has not been conducted; participant consent, isolated non-production delivery, learner evidence, analysis and a de-identified report remain outstanding. Test comprehension, item performance, timing, ambiguity, distractor quality and scoring; do not claim psychometric validation before evidence exists.
-4. **Content-owner approval:** approve the exact five source hashes above and the exact final learner artifacts, including the selected PDF/accessible alternative. Any source or renderer change requires refreshed hashes and review.
-5. **Production readiness:** separately verify current Pages/Worker revisions, public config/catalogue behavior, learner access controls, assessment runtime, certificates, private storage, D1 migration and backup/recovery.
-6. **Payment and release authorization:** complete PayPal Sandbox purchase/webhook/refund/reversal/recovery tests. Keep live checkout, publication, migrations, uploads, feature flags and production deployments disabled until the relevant step is explicitly approved.
+**Current decision: NO-GO — internal review candidate only.** The existence of the register or its protocols does not mean any gate has passed. Each gate requires evidence tied to the exact candidate and a recorded reviewer decision. Only the independent cybersecurity SME review and formal human accessibility review are owner-waived, with limitations disclosed. All other gates remain open until evidence is reviewed. Production operations remain separately approval-controlled.
 
 ## Operational boundary
 
