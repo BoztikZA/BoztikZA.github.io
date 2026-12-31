@@ -123,6 +123,9 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
   if (!config.worker || config.worker === PRODUCTION.worker || !ENV_MARKER.test(config.worker)) {
     errors.push("Worker name must be explicitly non-production and include a staging/test/sandbox/rehearsal/preview marker");
   }
+  if (!ENV_MARKER.test(args.databaseName)) {
+    errors.push("D1 database name must include an explicit staging/test/sandbox/rehearsal/preview/non-production marker");
+  }
   if (config.accountId && config.accountId.toLowerCase() !== args.accountId.toLowerCase()) {
     errors.push("Wrangler config account_id does not match the confirmed account");
   }
@@ -142,7 +145,13 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
   if (config.r2.some((bucket) => bucket.bucket_name === PRODUCTION.bucket)) {
     errors.push("isolated Worker config must not bind the production R2 bucket");
   }
+  if (config.r2.some((bucket) => !bucket.bucket_name || !ENV_MARKER.test(bucket.bucket_name))) {
+    errors.push("every configured R2 bucket must have an explicit non-production name");
+  }
   if (config.routesText.includes(PRODUCTION.route)) errors.push("isolated Worker config must not route the production hostname");
+  if (/^\\s*routes\\s*=/im.test(config.routesText)) {
+    errors.push("isolated Worker config must not declare custom routes; use its workers.dev hostname only");
+  }
 
   const configPath = resolve(args.configPath);
   if (configPath.toLowerCase() === resolve(WORKER_ROOT, "wrangler.toml").toLowerCase()) {
