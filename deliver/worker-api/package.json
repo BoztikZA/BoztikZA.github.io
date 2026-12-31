@@ -94,7 +94,9 @@
     "db:premium:verify-backup-current": "node scripts/premium-d1-backup-verify-0056.mjs",
     "test:premium-d1-backup-verify-current": "node scripts/premium-d1-backup-verify-0056-test.mjs",
     "db:premium:isolated-restore-preflight": "node scripts/premium-d1-isolated-restore-preflight.mjs",
-    "test:premium-isolated-restore-preflight": "node scripts/premium-d1-isolated-restore-preflight-test.mjs"
+    "test:premium-isolated-restore-preflight": "node scripts/premium-d1-isolated-restore-preflight-test.mjs",
+    "db:premium:isolated-restore-verify": "node scripts/premium-d1-isolated-restore-verify.mjs",
+    "test:premium-isolated-restore-verify": "node scripts/premium-d1-isolated-restore-verify-test.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260901.0",
