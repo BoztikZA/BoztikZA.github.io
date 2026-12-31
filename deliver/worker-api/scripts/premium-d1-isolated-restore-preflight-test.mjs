@@ -132,7 +132,11 @@ const code = main({
     calls.push({ command, options });
     if (command[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) };
     if (command[0] === "d1" && command[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: DB_ID }) };
-    if (command[0] === "d1" && command[1] === "execute") return { status: 0, stdout: JSON.stringify([{ results: [{ type: "table", name: "_cf_KV" }] }]) };
+    if (command[0] === "d1" && command[1] === "execute") {
+      const sql = command[command.indexOf("--command") + 1];
+      const catalogue = [{ type: "table", name: "_cf_KV" }];
+      return { status: 0, stdout: JSON.stringify([{ results: sql.includes("name != '_cf_KV'") ? catalogue.filter((item) => item.name !== "_cf_KV") : catalogue }]) };
+    }
     return { status: 1, stdout: "" };
   },
   verifyBackup: verifiedBackup,
