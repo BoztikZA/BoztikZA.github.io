@@ -125,6 +125,10 @@ export function pickQuestionIds(
   }
   const moduleCounts = new Map(modules.map((module) => [module, 0]));
   const target = Math.min(count, questions.length);
+  if (modules.length === 0) {
+    if (target === 0) return [];
+    throw new Error("Cannot sample an exam with no modules.");
+  }
   for (let i = 0; i < target; i++) {
     const module = modules[i % modules.length]!;
     moduleCounts.set(module, (moduleCounts.get(module) ?? 0) + 1);
