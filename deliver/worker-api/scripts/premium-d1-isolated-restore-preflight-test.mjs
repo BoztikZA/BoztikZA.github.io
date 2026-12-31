@@ -132,7 +132,11 @@ const code = main({
     calls.push({ command, options });
     if (command[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) };
     if (command[0] === "d1" && command[1] === "info") return { status: 0, stdout: JSON.stringify({ uuid: DB_ID }) };
-    if (command[0] === "d1" && command[1] === "execute") return { status: 0, stdout: JSON.stringify([{ results: [] }]) };
+    if (command[0] === "d1" && command[1] === "execute") {
+      const sql = command[command.indexOf("--command") + 1];
+      const catalogue = [{ type: "table", name: "_cf_KV" }];
+      return { status: 0, stdout: JSON.stringify([{ results: sql.includes("name != '_cf_KV'") ? catalogue.filter((item) => item.name !== "_cf_KV") : catalogue }]) };
+    }
     return { status: 1, stdout: "" };
   },
   verifyBackup: verifiedBackup,
@@ -143,6 +147,7 @@ assert.equal(code, 0, errors.join("\n"));
 assert.equal(calls.length, 3);
 assert.deepEqual(calls.map((item) => item.command.slice(0, 2)), [["whoami", "--json"], ["d1", "info"], ["d1", "execute"]]);
 assert.match(calls[2].command[calls[2].command.indexOf("--command") + 1], /sqlite_master/);
+assert.ok(calls[2].command[calls[2].command.indexOf("--command") + 1].includes("name != '_cf_KV'"));
 assert.ok(calls[2].command.includes("--remote"));
 assert.ok(!calls.some(({ command }) => command.some((arg) => ["import", "apply", "deploy"].includes(arg))));
 assert.ok(calls.some(({ command }) => command.includes("execute") && command.includes("--remote") &&
@@ -151,6 +156,7 @@ const report = JSON.parse(output[0]);
 assert.equal(report.status, "READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE");
 assert.equal(report.remoteTargetEmpty, true);
 assert.equal(report.remoteSchemaObjectsFound, 0);
+assert.deepEqual(report.ignoredCloudflareInternalObjects, ["_cf_KV"]);
 assert.equal(report.remoteMutationPerformed, false);
 assert.equal(report.restorePerformed, false);
 assert.equal(report.backupLatestMigration, "0053_learning_premium_storage_provider.sql");

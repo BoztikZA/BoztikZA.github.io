@@ -68,7 +68,10 @@ const code=await main({
   if(command[0]==="d1"&&command[1]==="info")return {status:0,stdout:JSON.stringify({uuid:DB_ID})};
   const sql=command[command.indexOf("--command")+1];
   if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:expectedMigrationLedger.map(name=>({name}))}])};
-  if(sql.startsWith("SELECT type, name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:schemaObjects}])};
+  if(sql.startsWith("SELECT type, name, tbl_name, sql FROM sqlite_master")) {
+   const catalogue=[...schemaObjects,{type:"table",name:"_cf_KV",tbl_name:"_cf_KV",sql:"CREATE TABLE _cf_KV (key TEXT)"}];
+   return {status:0,stdout:JSON.stringify([{results:sql.includes("name != '_cf_KV'")?catalogue.filter(item=>item.name!=="_cf_KV"):catalogue}])};
+  }
   if(sql.startsWith("SELECT name, tbl_name, sql FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:indexes}])};
   if(sql==="PRAGMA integrity_check")return {status:0,stdout:JSON.stringify([{results:[{integrity_check:"ok"}]}])};
   if(sql==="PRAGMA foreign_key_check")return {status:0,stdout:JSON.stringify([{results:[]}])};
@@ -86,6 +89,7 @@ assert.equal(report.migrationLedgerRowsMatched,58);
 assert.equal(report.remoteMutationPerformed,false);
 assert.equal(report.aggregateTableCountsMatched,tables.length);
 assert.equal(report.schemaObjectsVerified,schemaObjects.length);
+assert.ok(calls.some(c=>c.includes("--command") && c[c.indexOf("--command")+1].includes("name != '_cf_KV'")));
 assert.equal(report.criticalIndexesVerified,3);
 assert.equal(report.integrityCheck,"ok");
 assert.equal(report.foreignKeyViolations,0);
@@ -126,7 +130,8 @@ async function assertFaultRejected(fault) {
    if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:expectedMigrationLedger.map((name,index)=>({name:fault==="ledger"&&index===56?"0054_tampered.sql":name}))}])};
    if(sql.startsWith("SELECT type, name, tbl_name, sql FROM sqlite_master")){
     const remoteSchema=fault==="schema"?schemaObjects.slice(1):fault==="altered-index"?schemaObjects.map((item)=>item.name===indexes[0].name?{...item,sql:item.sql+" /* altered */"}:item):schemaObjects;
-    return {status:0,stdout:JSON.stringify([{results:remoteSchema}])};
+    const catalogue=[...remoteSchema,{type:"table",name:"_cf_KV",tbl_name:"_cf_KV",sql:"CREATE TABLE _cf_KV (key TEXT)"}];
+    return {status:0,stdout:JSON.stringify([{results:sql.includes("name != '_cf_KV'")?catalogue.filter(item=>item.name!=="_cf_KV"):catalogue}])};
    }
    if(sql.startsWith("SELECT name, tbl_name, sql FROM sqlite_master")){
     const rows=fault==="missing-index"?indexes.slice(1):fault==="altered-index"?indexes.map((item,index)=>index===0?{...item,sql:item.sql+" /* altered */"}:item):indexes;
