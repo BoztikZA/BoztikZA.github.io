@@ -22,7 +22,7 @@ if (errors.length) {
 const sourceDateEpoch = process.env.SOURCE_DATE_EPOCH;
 let metadataDate = new Date();
 if (sourceDateEpoch !== undefined) {
-  if (!/^\\d+$/.test(sourceDateEpoch)) throw new Error("SOURCE_DATE_EPOCH must be a non-negative Unix timestamp in seconds.");
+  if (!/^\d+$/.test(sourceDateEpoch)) throw new Error("SOURCE_DATE_EPOCH must be a non-negative Unix timestamp in seconds.");
   metadataDate = new Date(Number(sourceDateEpoch) * 1000);
   if (!Number.isFinite(metadataDate.getTime())) throw new Error("SOURCE_DATE_EPOCH is outside the supported date range.");
 }
