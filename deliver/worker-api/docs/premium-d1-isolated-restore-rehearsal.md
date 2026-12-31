@@ -71,6 +71,23 @@ After explicit approval for that exact target only:
 
 If any identity, ledger, count or health check differs from expectation, stop. Do not point production traffic at the rehearsal Worker and do not attempt a production restore.
 
+## Phase 4 — read-only post-restore row-count verification
+
+After the separately approved isolated restore, run the postflight verifier with the same isolated Wrangler config, D1 name/UUID, account ID and exact backup SHA used in the preflight:
+
+```sh
+npm run db:premium:isolated-restore-postflight -- \
+  --config /secure/path/wrangler.rehearsal.toml \
+  --database-name boztik-deliver-rehearsal \
+  --database-id <isolated-d1-uuid> \
+  --confirm-account-id <cloudflare-account-id> \
+  --backup /secure/path/backup.sql \
+  --confirm-backup-sha256 <64-character-sha256>
+```
+
+The verifier independently checks the offline migration-0056 backup report, authenticated account and exact isolated D1 UUID. It then issues read-only SELECT queries to verify the 0056 ledger, required tables/columns and exact aggregate row counts for every table in the backup. Missing/extra tables, count mismatches or any identity/schema error are hard failures. It never imports, writes, migrates or deploys. The separate post-restore schema/index verifier and isolated Worker health/read-path checks are still required.
+
+
 ## Acceptance criteria
 
 - [ ] Fresh source backup independently verified through migration 0056.
