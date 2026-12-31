@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { evaluateGate, inspectIsolatedConfig, main } from "./premium-d1-isolated-restore-preflight.mjs";
+
+const dir = mkdtempSync(join(tmpdir(), "boztik-isolated-d1-preflight-"));
+const configPath = join(dir, "wrangler.rehearsal.toml");
+const backupPath = join(dir, "backup.sql");
+const ACCOUNT = "0123456789abcdef0123456789abcdef";
+const DB_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
+const BACKUP_SHA = "a".repeat(64);
+const config = `name = "boztik-deliver-api-rehearsal"
+account_id = "${ACCOUNT}"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "boztik-deliver-rehearsal"
+database_id = "${DB_ID}"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "boztik-deliveries-rehearsal"
+`;
+writeFileSync(configPath, config);
+writeFileSync(backupPath, "synthetic backup fixture");
+
+const args = {
+  configPath,
+  databaseName: "boztik-deliver-rehearsal",
+  databaseId: DB_ID,
+  accountId: ACCOUNT,
+  backupPath,
+  backupSha256: BACKUP_SHA,
+};
+const verifiedBackup = () => ({ ok: true, sha256: BACKUP_SHA, mtimeMs: Date.now() });
+const parsed = inspectIsolatedConfig(config);
+assert.equal(parsed.worker, "boztik-deliver-api-rehearsal");
+assert.equal(parsed.d1.length, 1);
+assert.equal(parsed.d1[0].database_id, DB_ID);
+assert.equal(evaluateGate({ args, configText: config, verifyBackup: verifiedBackup }).ok, true);
+
+const refuse = (label, changedArgs = args, changedConfig = config, verify = verifiedBackup) => {
+  const result = evaluateGate({ args: changedArgs, configText: changedConfig, verifyBackup: verify });
+  assert.equal(result.ok, false, label);
+};
+refuse("production Worker name", args, config.replace("boztik-deliver-api-rehearsal", "boztik-deliver-api"));
+refuse("unmarked Worker name", args, config.replace("boztik-deliver-api-rehearsal", "boztik-api"));
+refuse("production D1 name", { ...args, databaseName: "boztik-deliver" }, config.replace("boztik-deliver-rehearsal", "boztik-deliver"));
+refuse("production D1 UUID", { ...args, databaseId: "280c1ef6-fdd7-4dda-90d9-55686e25ea2f" }, config.replace(DB_ID, "280c1ef6-fdd7-4dda-90d9-55686e25ea2f"));
+refuse("config and CLI D1 mismatch", { ...args, databaseName: "another-db" });
+refuse("duplicate D1 bindings", args, config + `
+[[d1_databases]]
+binding = "OTHER"
+database_name = "other"
+database_id = "bbbbbbbb-cccc-dddd-eeee-ffffffffffff"
+`);
+refuse("production R2 bucket", args, config.replace("boztik-deliveries-rehearsal", "boztik-deliveries"));
+refuse("production route", args, config + `
+routes = [{ pattern = "deliver-api.boztik.com", custom_domain = true }]
+`);
+refuse("account mismatch", args, config.replace(ACCOUNT, "ffffffffffffffffffffffffffffffff"));
+refuse("backup digest mismatch", { ...args, backupSha256: "b".repeat(64) });
+refuse("stale backup", args, config, () => ({ ok: true, sha256: BACKUP_SHA, mtimeMs: Date.now() - 25 * 60 * 60 * 1000 }));
+refuse("unverified backup", args, config, () => ({ ok: false, reason: "backup invalid" }));
+
+// Exercise the full read-only remote ceremony with fakes; no Wrangler/network is used.
+const calls = [];
+const output = [];
+const errors = [];
+const code = main({
+  argv: [
+    "--config", configPath,
+    "--database-name", args.databaseName,
+    "--database-id", args.databaseId,
+    "--confirm-account-id", args.accountId,
+    "--backup", backupPath,
+    "--confirm-backup-sha256", BACKUP_SHA,
+  ],
+  runWrangler: (command, options) => {
+    calls.push({ command, options });
+    if (command[0] === "whoami") return { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) };
+    return { status: 0, stdout: JSON.stringify({ uuid: DB_ID }) };
+  },
+  verifyBackup: verifiedBackup,
+  out: (value) => output.push(value),
+  err: (value) => errors.push(value),
+});
+assert.equal(code, 0, errors.join("\n"));
+assert.equal(calls.length, 2);
+assert.deepEqual(calls.map((item) => item.command[0]), ["whoami", "d1"]);
+assert.ok(!calls.some(({ command }) => command.includes("execute") || command.includes("migrations")));
+const report = JSON.parse(output[0]);
+assert.equal(report.status, "READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE");
+assert.equal(report.remoteMutationPerformed, false);
+assert.equal(report.restorePerformed, false);
+
+// Wrong remote D1 identity must stop after read-only identity lookup.
+const mismatchCalls = [];
+const mismatchErrors = [];
+const mismatchCode = main({
+  argv: [
+    "--config", configPath,
+    "--database-name", args.databaseName,
+    "--database-id", args.databaseId,
+    "--confirm-account-id", args.accountId,
+    "--backup", backupPath,
+    "--confirm-backup-sha256", BACKUP_SHA,
+  ],
+  runWrangler: (command) => {
+    mismatchCalls.push(command);
+    return command[0] === "whoami"
+      ? { status: 0, stdout: JSON.stringify({ loggedIn: true, accounts: [{ id: ACCOUNT }] }) }
+      : { status: 0, stdout: JSON.stringify({ uuid: "ffffffff-ffff-ffff-ffff-ffffffffffff" }) };
+  },
+  verifyBackup: verifiedBackup,
+  out: () => {},
+  err: (value) => mismatchErrors.push(value),
+});
+assert.equal(mismatchCode, 1);
+assert.equal(mismatchCalls.length, 2);
+assert.match(mismatchErrors.join("\n"), /REFUSED/);
+
+// No mutation command is ever issued, including on the successful path.
+assert.ok(!calls.flatMap((item) => item.command).some((arg) => ["execute", "import", "apply", "deploy"].includes(arg)));
+
+rmSync(dir, { recursive: true, force: true });
+console.log("Premium isolated D1 restore preflight tests passed");

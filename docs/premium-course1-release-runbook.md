@@ -104,6 +104,8 @@ A gate is complete only when its evidence is recorded against the exact content/
 
 ### E. Production infrastructure and recovery
 
+For the isolated non-production restore procedure and read-only target guard, follow [the Premium isolated D1 restore rehearsal](../deliver/worker-api/docs/premium-d1-isolated-restore-rehearsal.md). A green preflight does not mean a restore was performed; the destructive restore step requires separate explicit approval.
+
 - [ ] Confirm the target Worker is `boztik-deliver-api`, the target D1 is `boztik-deliver`, and the existing private R2 bucket is `boztik-deliveries`.
 - [ ] Confirm current production Worker variables and secrets are preserved. Never print, copy into Git, or send secret values in chat.
 - [ ] Confirm the Worker config has `keep_vars = true`; review any proposed config diff before deployment.
