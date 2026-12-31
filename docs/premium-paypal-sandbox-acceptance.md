@@ -83,6 +83,17 @@ The Sandbox lifecycle is accepted only when:
 
 A single successful purchase is not sufficient. Any unexplained mismatch, duplicate charge/order, entitlement inconsistency, missing webhook, invalid signature acceptance, or inability to prove environment isolation is a **release blocker**.
 
+
+## Owner-reported prior Sandbox run (partial evidence)
+
+**Status: PARTIALLY EXECUTED — owner-confirmed happy path; remaining scenarios not yet evidenced here.**
+
+The course owner reports that a real PayPal Sandbox Premium purchase was completed successfully during the week before 2026-12-31 and that the resulting transaction appeared in the Boztik Command Centre records. This supersedes the original blanket **NOT RUN** status for the basic checkout and successful-payment/recording path (SB-01 and the payment-confirmation portion of SB-03).
+
+This is an owner-reported result, not an independently inspected evidence artifact in this repository. The exact test date, purchase reference, Worker build SHA, webhook event identifier, and before/after entitlement evidence have not been attached here. Do not infer that refund, duplicate delivery, replay, cancellation, outage recovery, delayed reconciliation, invalid-signature, partial-refund, or reversal scenarios were tested. Record those separately; do not repeat the already-successful basic purchase solely to prove the same happy path again.
+
+No production payment configuration or learner records were changed by recording this note.
+
 ## Closeout
 
 - [ ] Attach the restricted, redacted evidence record and test report to the release review.
