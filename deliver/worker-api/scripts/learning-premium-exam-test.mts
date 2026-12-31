@@ -1031,11 +1031,34 @@ await test("Premium certificate claim requires active entitlement", async () => 
     assert.deepEqual([...counts.values()].sort((a, b) => a - b), [7, 7, 8, 8],
       `the 60-question Course 1 Rev 2.2 bank must allocate 7/8 questions per module: ${JSON.stringify([...counts.entries()])}`);
   }
-  const objectiveAwareBank = Array.from({ length: 60 }, (_, i) => ({
-    id: `q${String(i + 1).padStart(2, "0")}`,
-    module: `m${String(Math.floor(i / 15) + 1).padStart(2, "0")}`,
-    kind: "single", prompt: "p", options: ["a", "b"], correct: [0], explain: "e",
-  }));
+  // Build the fixture's module assignments from the same objective map being tested.
+  // Course 1 question IDs are not grouped into sequential blocks of 15 by module.
+  const objectiveModuleByQuestion = new Map<string, string>();
+  for (const objective of COURSE1_ASSESSMENT_OBJECTIVES) {
+    for (const id of objective.questionIds) {
+      const previous = objectiveModuleByQuestion.get(id);
+      assert.ok(!previous || previous === objective.module, `question ${id} cannot map to two modules`);
+      objectiveModuleByQuestion.set(id, objective.module);
+    }
+  }
+  const remainingModuleSlots = new Map([["m01", 15], ["m02", 15], ["m03", 15], ["m04", 15]]);
+  for (const module of objectiveModuleByQuestion.values()) {
+    remainingModuleSlots.set(module, remainingModuleSlots.get(module)! - 1);
+  }
+  const objectiveAwareBank = Array.from({ length: 60 }, (_, i) => {
+    const id = `q${String(i + 1).padStart(2, "0")}`;
+    let module = objectiveModuleByQuestion.get(id);
+    if (!module) {
+      module = [...remainingModuleSlots].find(([, remaining]) => remaining > 0)![0];
+    }
+    remainingModuleSlots.set(module, remainingModuleSlots.get(module)! - 1);
+    return {
+      id, module,
+      kind: "single", prompt: "p", options: ["a", "b"], correct: [0], explain: "e",
+    };
+  });
+  assert.ok([...remainingModuleSlots.values()].every((remaining) => remaining === 0),
+    "the objective fixture must allocate exactly 15 questions to each module");
   for (let run = 0; run < 100; run++) {
     const sample = pickQuestionIds(objectiveAwareBank as any, 30, undefined, COURSE1_ASSESSMENT_OBJECTIVES);
     assert.equal(sample.length, 30, "objective-aware attempts must contain exactly 30 questions");
