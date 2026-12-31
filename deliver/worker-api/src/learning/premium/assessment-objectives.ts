@@ -1,7 +1,7 @@
 /**
  * Public-safe Course 1 assessment sampling metadata.
  * This contains question-to-objective IDs only: never answer keys, prompts or explanations.
- * Keep aligned with the approved private assessment blueprint (version 2.6.0).
+ * Keep aligned with the approved private assessment blueprint (version 2.7.0).
  */
 export const COURSE1_ASSESSMENT_OBJECTIVES = [
   { id: "m01-authority-law-scope", module: "m01", questionIds: ["q01", "q02", "q05", "q49", "q53"] },
