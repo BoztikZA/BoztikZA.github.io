@@ -84,6 +84,18 @@ function defaultWrangler(args, { accountId } = {}) {
   return runWranglerCli(args, { cwd: WORKER_ROOT, accountId });
 }
 
+function parseRows(stdout) {
+  let value;
+  try { value = JSON.parse(stdout); } catch { return null; }
+  if (Array.isArray(value)) {
+    for (const item of value) if (Array.isArray(item?.results)) return item.results;
+    return null;
+  }
+  if (Array.isArray(value?.results)) return value.results;
+  if (Array.isArray(value?.result?.results)) return value.result.results;
+  return null;
+}
+
 function defaultVerifyBackup(path) {
   const report = rehearsePremiumMigrationsFrom0053(path);
   const stat = statSync(path);
@@ -217,6 +229,21 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
     return 1;
   }
 
+  const tableCheck = runWrangler([
+    "d1", "execute", args.databaseName, "--remote", "--json",
+    "--command", "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+    "--config", resolve(args.configPath),
+  ], { accountId: args.accountId });
+  const existingTables = tableCheck.status === 0 ? parseRows(tableCheck.stdout) : null;
+  if (!existingTables) {
+    err("REFUSED: isolated D1 emptiness could not be verified; no restore may proceed.");
+    return 1;
+  }
+  if (existingTables.length !== 0) {
+    err("REFUSED: isolated D1 is not empty (" + existingTables.length + " user table(s) found); no restore may proceed.");
+    return 1;
+  }
+
   out(JSON.stringify({
     status: "READY_FOR_SEPARATELY_APPROVED_ISOLATED_RESTORE",
     worker: gate.config.worker,
@@ -227,9 +254,11 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
     migrationsRehearsedThrough: "0056_learning_premium_checkout_recovery.sql",
     accountConfirmed: true,
     remoteDatabaseIdentityConfirmed: true,
+    remoteTargetEmpty: true,
+    remoteUserTablesFound: 0,
     remoteMutationPerformed: false,
     restorePerformed: false,
-    nextStep: "Obtain explicit operator approval, then perform the documented restore manually against this isolated D1 only.",
+    nextStep: "Keep this isolated target unchanged until the separately approved restore is performed manually.",
   }, null, 2));
   return 0;
 }
