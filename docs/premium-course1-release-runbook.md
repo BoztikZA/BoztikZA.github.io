@@ -115,6 +115,7 @@ For the isolated non-production restore procedure and read-only target guard, fo
 - [ ] Review the remote migration list with the guarded migration command. The review invocation must not apply anything.
 - [ ] Stop if the live migration ledger differs from the reviewed baseline or if any unexpected migration is pending/applied. Never fake, delete or manually edit the migration ledger to force a release.
 - [ ] Record a tested rollback/recovery plan for Worker version and database backup. D1 schema migrations are not assumed reversible merely because a Worker version can be rolled back.
+- [ ] After the separately approved isolated restore, run `npm run db:premium:isolated-restore-postflight` with the same isolated config, D1 UUID, account ID and backup SHA. Retain the redacted `ISOLATED_RESTORE_VERIFIED` report; the verifier compares aggregate row counts and performs read-only queries only. It does not perform the restore.
 
 ### Explicit launch-approval gates
 
