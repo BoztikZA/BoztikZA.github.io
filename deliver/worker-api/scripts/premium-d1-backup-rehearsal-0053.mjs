@@ -6,7 +6,7 @@
  */
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { resolve, join } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -17,6 +17,8 @@ import {
 } from "./premium-production-preflight.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
+const WORKER_ROOT = resolve(HERE, "..");
+const REPO_ROOT = resolve(HERE, "../../..");
 const MIGRATIONS_DIR = resolve(HERE, "../migrations");
 const BASELINE = "0053_learning_premium_storage_provider.sql";
 const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
@@ -142,6 +144,10 @@ export function rehearsePremiumMigrationsFrom0053(backupPath, migrationsDir = MI
   const absolute = resolve(backupPath);
   const stat = statSync(absolute);
   if (!stat.isFile() || stat.size === 0) fail("backup path is not a non-empty regular file");
+  const relativePath = relative(REPO_ROOT, absolute);
+  const backupIsInsideRepository = !isAbsolute(relativePath) && relativePath !== ".." && !relativePath.startsWith(".." + sep);
+  if (backupIsInsideRepository) fail("backup must be stored outside the Git repository");
+  if (Date.now() - stat.mtimeMs > 24 * 60 * 60 * 1000) fail("backup must be less than 24 hours old");
   if (stat.size > MAX_BACKUP_BYTES) fail("backup exceeds 512 MiB; use an approved isolated D1 restore rehearsal instead");
   const backupBytes = readFileSync(absolute);
   const migrationSet = readPendingMigrations(migrationsDir);
