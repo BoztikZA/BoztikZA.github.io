@@ -392,7 +392,7 @@ function init() {
         } finally { button.disabled = false; }
       } })),
       releaseOutput,
-      h("p", { class: "cc-muted", text: "A green technical result is not permission to launch. Legal/privacy review, human accessibility review, learner pilot, exact-version owner approval, Sandbox acceptance evidence, recovery rehearsal and explicit live-payment/release approval remain separate gates." })
+      h("p", { class: "cc-muted", text: "A green technical result is not permission to launch. Legal/privacy review, learner pilot, exact-version owner approval, Sandbox acceptance evidence, recovery rehearsal and explicit live-payment/release approval remain separate gates. The owner waived the formal human accessibility review for this candidate; the PDF remains untagged and automated HTML checks are not human accessibility approval." })
     );
 
     const kpis = h("div", { class: "cc-kpis" },

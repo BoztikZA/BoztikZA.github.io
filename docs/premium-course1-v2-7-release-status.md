@@ -82,3 +82,8 @@ The following release gates remain open and are not waived:
 ## Operational boundary
 
 This is a source/release-status reconciliation, not a production preflight or launch approval. No production deployment, D1 migration, R2/Supabase upload, content publication, payment activation, learner entitlement grant or live charge is authorized by this document. Recheck live infrastructure immediately before any separately approved release operation.
+
+
+## Owner-directed accessibility-review waiver (2026-12-31)
+
+The course owner has directed that the formal human accessibility review be skipped for this candidate. The release register records this as `waived_by_owner`, not completed or approved. This does **not** establish accessibility conformance: the 47-page PDF remains untagged, and the semantic HTML alternative has automated structural/keyboard checks only. No human assistive-technology review, screen-reader certification or full accessibility conformance is claimed. Preserve these limitations in learner-facing disclosures. Other release gates remain independently applicable, and launch remains blocked until the remaining required gates and explicit release authorization are addressed.
