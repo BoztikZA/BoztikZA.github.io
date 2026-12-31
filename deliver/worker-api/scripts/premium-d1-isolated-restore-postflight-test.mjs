@@ -33,12 +33,17 @@ const args={configPath,databaseName:"boztik-deliver-rehearsal",databaseId:DB_ID,
 const tableCounts=Object.fromEntries(tables.map(t=>[t,1]));
 tableCounts.d1_migrations=58;
 const migrationsRehearsed=["0054_learning_premium_webhook_claims.sql","0055_learning_premium_purchase_claims.sql","0056_learning_premium_checkout_recovery.sql"].map(name=>({name,bytes:1,sha256:SHA}));
-const backupReport={integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0053_learning_premium_storage_provider.sql"},migrationsRehearsed,backupMtimeMs:Date.now(),tableCounts};
+const expectedMigrationLedger=Array.from({length:55},(_,index)=>"baseline-migration-"+index);
+expectedMigrationLedger[54]="0053_learning_premium_storage_provider.sql";
+expectedMigrationLedger.push(...migrationsRehearsed.map(item=>item.name));
+const backupReport={integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0053_learning_premium_storage_provider.sql"},migrationsRehearsed,expectedMigrationLedger,backupMtimeMs:Date.now(),tableCounts};
 assert.equal(verifyEvidence({args,configText:config,backupReport}).ok,true);
 const wrongBaseline={...backupReport,backup:{...backupReport.backup,latestMigration:"0052_learning_premium_exam_draft_versions.sql"}};
 assert.equal(verifyEvidence({args,configText:config,backupReport:wrongBaseline}).ok,false);
 const incompleteReplay={...backupReport,migrationsRehearsed:migrationsRehearsed.slice(0,-1)};
 assert.equal(verifyEvidence({args,configText:config,backupReport:incompleteReplay}).ok,false);
+const alteredLedger={...backupReport,expectedMigrationLedger:expectedMigrationLedger.map((name,index)=>index===56?"0054_wrong.sql":name)};
+assert.equal(verifyEvidence({args,configText:config,backupReport:alteredLedger}).ok,false);
 assert.equal(verifyEvidence({args,configText:config+"\nroutes = [{ pattern = \"example.com\" }]\n",backupReport}).ok,false);
 assert.equal(verifyEvidence({args,configText:config+"\n[[routes]]\npattern = \"example.com\"\n",backupReport}).ok,false);
 const noR2Config=config.replace(/\[\[r2_buckets\]\][\s\S]*$/,"");
@@ -54,7 +59,7 @@ const code=await main({
   if(command[0]==="whoami")return {status:0,stdout:JSON.stringify({loggedIn:true,accounts:[{id:ACCOUNT}]})};
   if(command[0]==="d1"&&command[1]==="info")return {status:0,stdout:JSON.stringify({uuid:DB_ID})};
   const sql=command[command.indexOf("--command")+1];
-  if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:[{name:"0056_learning_premium_checkout_recovery.sql"}]}])};
+  if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:expectedMigrationLedger.map(name=>({name}))}])};
   if(sql.startsWith("SELECT name, type FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:tables.map(name=>({name,type:"table"}))}])};
   if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\('([^']+)'\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
   if(sql.startsWith("SELECT COUNT(*)"))return {status:0,stdout:JSON.stringify([{results:[{count:1}]}])};
@@ -79,7 +84,7 @@ const mismatchCode=await main({
   if(command[0]==="whoami")return {status:0,stdout:JSON.stringify({loggedIn:true,accounts:[{id:ACCOUNT}]})};
   if(command[0]==="d1"&&command[1]==="info")return {status:0,stdout:JSON.stringify({uuid:DB_ID})};
   const sql=command[command.indexOf("--command")+1];
-  if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:[{name:"0056_learning_premium_checkout_recovery.sql"}]}])};
+  if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:expectedMigrationLedger.map(name=>({name}))}])};
   if(sql.startsWith("SELECT name, type FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:tables.map(name=>({name,type:"table"}))}])};
   if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\('([^']+)'\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
   if(sql.startsWith("SELECT COUNT(*)"))return {status:0,stdout:JSON.stringify([{results:[{count:2}]}])};
