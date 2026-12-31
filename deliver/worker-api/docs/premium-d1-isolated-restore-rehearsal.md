@@ -11,9 +11,10 @@ The automated preflight is read-only. It verifies the exact backup, Worker confi
 Create or identify these separately from production:
 
 - A Worker whose name includes an explicit marker such as `rehearsal`, `staging`, or `test`.
-- A dedicated D1 database with a unique UUID and a non-production name.
+- A dedicated D1 database with a unique UUID and a name that also includes an explicit non-production marker (for example, `boztik-deliver-rehearsal`).
 - A separate Wrangler TOML config file. Its single D1 binding must point to that database. Do not copy production routes, production R2 bindings, production secrets, or production hostnames into it.
-- A separate R2 bucket if the rehearsal Worker requires R2. Never bind `boztik-deliveries`.
+- A separate R2 bucket if the rehearsal Worker requires R2. Its name must include an explicit non-production marker; never bind `boztik-deliveries`.
+- Do not configure custom routes on the rehearsal Worker. Use its `workers.dev` hostname to prevent accidental traffic routing.
 - A Cloudflare account identity with access to the isolated resources. Record the account ID privately; never paste credentials or secrets into chat.
 
 The source production D1 identity is documented in the repository and hard-blocked by the preflight. The target database ID must be independently checked in Cloudflare before any restore is approved.
@@ -31,7 +32,7 @@ The source production D1 identity is documented in the repository and hard-block
 
 ## Phase 2 — read-only isolated target preflight
 
-Use the isolated TOML file, not `wrangler.toml`. The config must contain exactly one D1 binding and must not reference the production R2 bucket or hostname.
+Use the isolated TOML file, not `wrangler.toml`. The config must contain exactly one D1 binding; the Worker, D1 and any R2 resource names must carry explicit non-production markers. The config must not declare custom routes or reference the production R2 bucket or hostname.
 
 Run the preflight from `deliver/worker-api` (replace placeholders locally; do not share the account ID or private paths):
 
