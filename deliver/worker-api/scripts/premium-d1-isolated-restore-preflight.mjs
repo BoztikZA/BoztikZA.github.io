@@ -104,11 +104,13 @@ function defaultVerifyBackup(path) {
       report?.foreignKeyViolations === 0 &&
       report?.backup?.latestMigration === "0053_learning_premium_storage_provider.sql" &&
       report?.migrationsRehearsed?.length === 3 &&
-      report?.migrationsRehearsed?.at(-1)?.name === "0056_learning_premium_checkout_recovery.sql",
+      report?.migrationsRehearsed?.at(-1)?.name === "0056_learning_premium_checkout_recovery.sql" &&
+      Array.isArray(report?.schemaObjects) && report.schemaObjects.length > 0,
     sha256: report?.backup?.sha256,
     mtimeMs: stat.mtimeMs,
     latestMigration: report?.backup?.latestMigration,
     migrationsRehearsed: report?.migrationsRehearsed,
+    schemaObjects: report?.schemaObjects,
   };
 }
 
@@ -252,6 +254,7 @@ export function main({ argv, env = process.env, runWrangler = defaultWrangler, v
     backupSha256: gate.backup.sha256,
     backupLatestMigration: "0053_learning_premium_storage_provider.sql",
     migrationsRehearsedThrough: "0056_learning_premium_checkout_recovery.sql",
+    sourceSchemaObjectsVerified: gate.backup.schemaObjects.length,
     accountConfirmed: true,
     remoteDatabaseIdentityConfirmed: true,
     remoteTargetEmpty: true,
