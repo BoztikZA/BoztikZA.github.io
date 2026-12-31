@@ -6,7 +6,7 @@
  * It never writes to D1, applies migrations, imports SQL, or deploys a Worker.
  */
 import { hasCustomRoutes } from "./premium-d1-isolated-restore-preflight.mjs";
-import { rehearsePremiumMigrationsAgainstBackup } from "./premium-d1-backup-rehearsal.mjs";
+import { rehearsePremiumMigrationsFrom0053 } from "./premium-d1-backup-rehearsal-0053.mjs";
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -73,15 +73,6 @@ function parseRows(stdout) {
 }
 function quote(name){return '"'+name.replace(/"/g,'""')+'"';}
 function quoteLiteral(value){return "'" + value.replace(/'/g, "''") + "'";}
-export function expectedTableCounts(rehearsal) {
-  if (!rehearsal?.baselineTableCounts || !rehearsal?.newPremiumTableCounts || !Array.isArray(rehearsal.migrationsRehearsed)) {
-    throw new Error("offline backup rehearsal did not provide baseline, Premium and migration evidence");
-  }
-  const counts = {...rehearsal.baselineTableCounts, ...rehearsal.newPremiumTableCounts};
-  if (!Number.isSafeInteger(Number(counts.d1_migrations))) throw new Error("offline backup rehearsal is missing the baseline migration-ledger count");
-  counts.d1_migrations = Number(counts.d1_migrations) + rehearsal.migrationsRehearsed.length;
-  return counts;
-}
 export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   const errors=[];
   if(!args)return {ok:false,errors:["required named arguments are missing or invalid"]};
@@ -97,7 +88,7 @@ export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   if(resolve(args.configPath).toLowerCase()===resolve(WORKER_ROOT,"wrangler.toml").toLowerCase())errors.push("production Wrangler config is forbidden");
   const backup=backupReport?.backup;
   const rehearsed=Array.isArray(backupReport?.migrationsRehearsed)?backupReport.migrationsRehearsed:[];
-  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!=="0040_spotlight_cleanup_retries.sql"||rehearsed.length!==16||rehearsed.at(-1)?.name!=="0056_learning_premium_checkout_recovery.sql")errors.push("source backup must be verified at baseline 0040 with the exact 0041–0056 migration sequence replayed offline");
+  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!==EXPECTED_BASELINE_MIGRATION||rehearsed.length!==3||rehearsed.at(-1)?.name!==EXPECTED_LATEST_MIGRATION)errors.push("fresh source backup must match production baseline 0053 with exact 0054–0056 migration replay evidence");
   if(backup?.sha256?.toLowerCase()!==args.backupSha256.toLowerCase())errors.push("source backup SHA-256 mismatch");
   const age=now-backupReport?.backupMtimeMs;
   if(!Number.isFinite(age)||age<-(5*60*1000)||age>24*60*60*1000)errors.push("source backup must be timestamped within the last 24 hours");
@@ -123,8 +114,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
     const stat=statSync(args.backupPath);
     if(verifyBackup) backupReport=verifyBackup(args.backupPath);
     else {
-      const rehearsal=rehearsePremiumMigrationsAgainstBackup(args.backupPath);
-      backupReport={...rehearsal,tableCounts:expectedTableCounts(rehearsal)};
+      backupReport=rehearsePremiumMigrationsFrom0053(args.backupPath);
     }
     backupReport.backupMtimeMs=stat.mtimeMs;
   } catch {err("REFUSED: config or source backup could not be independently verified.");return 1;}
