@@ -54,7 +54,7 @@ function parseConfig(text) {
     if(section==="d1"&&["database_name","database_id"].includes(m[1]))d1.at(-1)[m[1]]=v;
     if(section==="r2"&&m[1]==="bucket_name")r2.at(-1)[m[1]]=v;
   }
-  return {worker,accountId,d1,r2,hasRoutes:/^\s*routes\s*=/im.test(text)};
+  return {worker,accountId,d1,r2,hasRoutes:hasCustomRoutes(text)};
 }
 function defaultRun(args, accountId) {
   const r=spawnSync("npx",["wrangler",...args],{cwd:WORKER_ROOT,encoding:"utf8",env:{...process.env,CLOUDFLARE_ACCOUNT_ID:accountId},shell:process.platform==="win32"});
@@ -143,7 +143,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
     }
     const counts={};
     for(const table of Object.keys(backupReport.tableCounts)){
-      if(!tables.has(table))throw new Error("source backup table absent after restore: "+table);
+      if(!remoteTables.has(table))throw new Error("source backup table absent after restore: "+table);
       const rows=await query("SELECT COUNT(*) AS count FROM "+quote(table));
       const count=Number(rows[0]?.count);
       if(rows.length!==1||!Number.isSafeInteger(count)||count!==Number(backupReport.tableCounts[table]))throw new Error("aggregate row-count mismatch for table "+table);
