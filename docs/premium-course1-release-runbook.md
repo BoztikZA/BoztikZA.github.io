@@ -73,6 +73,8 @@ A gate is complete only when its evidence is recorded against the exact content/
 
 ### C. Payment and customer support
 
+- [ ] Complete the controlled, isolated PayPal Sandbox acceptance procedure in [Premium PayPal Sandbox acceptance](premium-paypal-sandbox-acceptance.md). Record the exact Worker build SHA and redacted evidence; the procedure is not evidence until executed. Do not point Sandbox webhooks at production or enable live checkout.
+
 - [ ] Confirm the USD 5 price is consistent across catalogue, checkout creation, server-side payment verification and receipt.
 - [ ] Complete PayPal sandbox purchase, webhook verification, duplicate webhook/idempotency, wrong amount/currency, cancellation, timeout and refund/reversal tests.
 - [ ] Confirm entitlement is created only from a verified server-side payment event or an audited administrator grant.
