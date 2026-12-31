@@ -71,6 +71,7 @@ assert.equal(code,0,errors.join("\n"));
 const report=JSON.parse(out[0]);
 assert.equal(report.status,"ISOLATED_RESTORE_VERIFIED");
 assert.equal(report.latestMigration,"0056_learning_premium_checkout_recovery.sql");
+assert.equal(report.migrationLedgerRowsMatched,58);
 assert.equal(report.remoteMutationPerformed,false);
 assert.equal(report.aggregateTableCountsMatched,tables.length);
 assert.ok(calls.every(c=>!c.includes("import")&&!c.includes("apply")&&!c.includes("deploy")));
