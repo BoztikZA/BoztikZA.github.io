@@ -31,8 +31,13 @@ bucket_name = "boztik-deliveries-rehearsal"
 writeFileSync(configPath,config);writeFileSync(backupPath,"offline backup fixture");
 const args={configPath,databaseName:"boztik-deliver-rehearsal",databaseId:DB_ID,accountId:ACCOUNT,backupPath,backupSha256:SHA};
 const tableCounts=Object.fromEntries(tables.map(t=>[t,1]));
-const backupReport={integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0056_learning_premium_checkout_recovery.sql"},backupMtimeMs:Date.now(),tableCounts};
+const migrationsRehearsed=["0041_learning_lesson_engagement.sql","0042_learning_premium.sql","0043_learning_premium_content.sql","0044_learning_premium_exam.sql","0045_learning_premium_progress.sql","0046_learning_premium_exam_integrity.sql","0047_learning_premium_progress_versions.sql","0048_learning_premium_exam_option_orders.sql","0049_learning_premium_exam_review_unlocks.sql","0050_learning_premium_certificates.sql","0051_learning_premium_payment_reversals.sql","0052_learning_premium_exam_draft_versions.sql","0053_learning_premium_storage_provider.sql","0054_learning_premium_webhook_claims.sql","0055_learning_premium_purchase_claims.sql","0056_learning_premium_checkout_recovery.sql"].map(name=>({name,bytes:1,sha256:SHA}));
+const backupReport={integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0040_spotlight_cleanup_retries.sql"},migrationsRehearsed,backupMtimeMs:Date.now(),tableCounts};
 assert.equal(verifyEvidence({args,configText:config,backupReport}).ok,true);
+const wrongBaseline={...backupReport,backup:{...backupReport.backup,latestMigration:"0053_learning_premium_storage_provider.sql"}};
+assert.equal(verifyEvidence({args,configText:config,backupReport:wrongBaseline}).ok,false);
+const incompleteReplay={...backupReport,migrationsRehearsed:migrationsRehearsed.slice(0,-1)};
+assert.equal(verifyEvidence({args,configText:config,backupReport:incompleteReplay}).ok,false);
 assert.equal(verifyEvidence({args,configText:config+"\nroutes = [{ pattern = \"example.com\" }]\n",backupReport}).ok,false);
 assert.equal(verifyEvidence({args,configText:config+"\n[[routes]]\npattern = \"example.com\"\n",backupReport}).ok,false);
 const noR2Config=config.replace(/\[\[r2_buckets\]\][\s\S]*$/,"");
