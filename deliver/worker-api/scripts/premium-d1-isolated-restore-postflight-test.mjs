@@ -47,7 +47,7 @@ const code=await main({
   const sql=command[command.indexOf("--command")+1];
   if(sql.startsWith("SELECT name FROM d1_migrations"))return {status:0,stdout:JSON.stringify([{results:[{name:"0056_learning_premium_checkout_recovery.sql"}]}])};
   if(sql.startsWith("SELECT name, type FROM sqlite_master"))return {status:0,stdout:JSON.stringify([{results:tables.map(name=>({name,type:"table"}))}])};
-  if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\("([^"]+)"\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
+  if(sql.startsWith("SELECT name FROM pragma_table_info")){const table=sql.match(/pragma_table_info\('([^']+)'\)/)[1];return {status:0,stdout:JSON.stringify([{results:(required[table]??["id"]).map(name=>({name}))}])};}
   if(sql.startsWith("SELECT COUNT(*)"))return {status:0,stdout:JSON.stringify([{results:[{count:1}]}])};
   return {status:1,stdout:""};
  },
