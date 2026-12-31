@@ -189,6 +189,12 @@ export function evaluateGate({ args, configText, env, now = Date.now(), verifyBa
           backup.migrationsRehearsed?.at(-1)?.name !== "0056_learning_premium_checkout_recovery.sql") {
         errors.push("fresh backup must be at production baseline 0053 and offline replay must cover exactly 0054–0056");
       }
+      if (!Array.isArray(backup.schemaObjects) || backup.schemaObjects.length === 0 ||
+          backup.schemaObjects.some((item) => !item || !["table", "index", "view", "trigger"].includes(item.type) ||
+            typeof item.name !== "string" || typeof item.tbl_name !== "string" ||
+            !(typeof item.sql === "string" || item.sql === null))) {
+        errors.push("offline replay must provide a complete schema-object manifest");
+      }
       const age = now - backup.mtimeMs;
       if (age > MAX_BACKUP_AGE_MS) errors.push("backup is older than 24 hours");
       if (age < -CLOCK_SKEW_MS) errors.push("backup timestamp is more than five minutes in the future");
