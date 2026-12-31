@@ -85,7 +85,7 @@ assert.ok(!calls.some((command) => command.includes("import") || command.include
 
 const blockedCalls = [];
 const blocked = main({
-  argv: [...args.slice(0, 6), "boztik-deliver", ...args.slice(7)],
+  argv: [...args.slice(0, 5), "boztik-deliver", ...args.slice(6)],
   cwd: dir, run: (...values) => { blockedCalls.push(values); return ""; },
   out: () => {}, err: (value) => errors.push(value),
 });
