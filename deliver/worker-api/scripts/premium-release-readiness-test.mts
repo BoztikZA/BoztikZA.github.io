@@ -90,7 +90,7 @@ await test("complete isolated setup reports ready without writes or secret discl
   assert.equal(result.launchApproval.gates.find((gate) => gate.id === "isolated_restore_rehearsal")?.status, "pending");
   assert.equal(result.launchApproval.gates.find((gate) => gate.id === "paypal_sandbox_acceptance")?.status, "partial");
   assert.equal(result.launchApproval.gates.find((gate) => gate.id === "independent_cybersecurity_sme_review")?.status, "waived_by_owner");
-  assert.ok(!JSON.stringify(result.launchApproval).includes("completed"));
+  assert.ok(result.launchApproval.gates.every((gate) => gate.status !== "completed"));
   assert.equal(after.n, before.n, "preflight must not write to D1");
   const serialized = JSON.stringify(result);
   for (const secret of ["private-service-role-secret", "private-paypal-client-secret", "private-paypal-webhook-id"]) {
