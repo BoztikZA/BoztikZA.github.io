@@ -13,6 +13,7 @@ import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { rehearsePremiumMigrationsFrom0053 } from "./premium-d1-backup-rehearsal-0053.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const WORKER_ROOT = resolve(HERE, "..");
