@@ -20,6 +20,8 @@ const MARKER = /(?:^|[-_])(?:staging|stage|test|sandbox|rehearsal|preview|nonpro
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const HEX32 = /^[a-f0-9]{32}$/i;
 const HEX64 = /^[a-f0-9]{64}$/i;
+const EXPECTED_BASELINE_MIGRATION = "0053_learning_premium_storage_provider.sql";
+const EXPECTED_LATEST_MIGRATION = "0056_learning_premium_checkout_recovery.sql";
 const REQUIRED_COLUMNS = {
   learning_purchases: ["id","reference","learner_id","course_slug","amount_cents","currency","status","activation_status","reversed_cents","reversed_at","reconciliation_token","reconciliation_until","checkout_create_token","checkout_create_until","checkout_create_origin"],
   learning_entitlements: ["id","learner_id","course_slug","source","status","revoke_source"],
