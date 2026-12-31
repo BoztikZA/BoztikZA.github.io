@@ -61,6 +61,7 @@ const verifiedBackup = () => ({
     { name: "0055_learning_premium_purchase_claims.sql" },
     { name: "0056_learning_premium_checkout_recovery.sql" },
   ],
+  schemaObjects: [{ type: "table", name: "d1_migrations", tbl_name: "d1_migrations", sql: "CREATE TABLE d1_migrations (name TEXT)" }],
 });
 const parsed = inspectIsolatedConfig(config);
 assert.equal(parsed.worker, "boztik-deliver-api-rehearsal");
@@ -152,8 +153,11 @@ assert.equal(report.remoteMutationPerformed, false);
 assert.equal(report.restorePerformed, false);
 assert.equal(report.backupLatestMigration, "0053_learning_premium_storage_provider.sql");
 assert.equal(report.migrationsRehearsedThrough, "0056_learning_premium_checkout_recovery.sql");
+assert.equal(report.sourceSchemaObjectsVerified, 1);
 
 // A correctly identified but non-empty target is not a safe restore destination.
+refuse("missing offline schema manifest", args, config, () => ({ ...verifiedBackup(), schemaObjects: [] }));
+
 const occupiedCalls = [];
 const occupiedErrors = [];
 const occupiedCode = main({
