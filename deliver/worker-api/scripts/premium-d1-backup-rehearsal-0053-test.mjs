@@ -13,6 +13,14 @@ const BASELINE = "0053_learning_premium_storage_provider.sql";
 const names = readdirSync(MIGRATIONS).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
 const baselineNames = names.filter((name) => name <= BASELINE);
 const pendingNames = names.filter((name) => name > BASELINE);
+const appliedNames = [...baselineNames];
+// Production's migration ledger records application order, which can differ from
+// filename sort order when a migration with an existing numeric prefix is added later.
+const feedbackIndex = appliedNames.indexOf("0033_learning_feedback.sql");
+const retirementIndex = appliedNames.indexOf("0033_retire_store_promotions.sql");
+assert.ok(feedbackIndex >= 0 && retirementIndex >= 0);
+[appliedNames[feedbackIndex], appliedNames[retirementIndex]] =
+  [appliedNames[retirementIndex], appliedNames[feedbackIndex]];
 assert.equal(baselineNames.at(-1), BASELINE);
 assert.deepEqual(pendingNames, [
   "0054_learning_premium_webhook_claims.sql",
@@ -25,7 +33,7 @@ const fixtureParts = ["PRAGMA foreign_keys=OFF;"];
 for (const name of baselineNames) fixtureParts.push(readFileSync(join(MIGRATIONS, name), "utf8"));
 fixtureParts.push(
   "CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);",
-  ...baselineNames.map((name) => "INSERT INTO d1_migrations (name) VALUES (" + sqlQuote(name) + ");"),
+  ...appliedNames.map((name) => "INSERT INTO d1_migrations (name) VALUES (" + sqlQuote(name) + ");"),
   "INSERT INTO learning_learners (id, public_ref, token_hash, recovery_hash, name, created_at, last_seen_at) VALUES ('learner-fixture', 'BZL-FIXTURE-0001', 'token-hash', 'recovery-hash', 'Fixture Learner', 1700000000, 1700000000);",
   "INSERT INTO learning_purchases (id, reference, learner_id, course_slug, amount_cents, currency, paypal_env, status, activation_status, refunded_cents, reversed_cents, created_at, updated_at) VALUES ('purchase-fixture', 'BZP-FIXTURE-0001', 'learner-fixture', 'advanced-cybersecurity-ethical-hacking', 500, 'USD', 'sandbox', 'pending', 'none', 0, 0, 1700000000, 1700000000);",
   "INSERT INTO learning_entitlements (id, learner_id, course_slug, source, status, granted_at, updated_at) VALUES ('entitlement-fixture', 'learner-fixture', 'advanced-cybersecurity-ethical-hacking', 'manual', 'active', 1700000000, 1700000000);",
