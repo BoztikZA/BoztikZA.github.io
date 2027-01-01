@@ -42,6 +42,7 @@
     "test:spotlight-seo": "tsx scripts/spotlight-seo-test.mts",
     "test:spotlight-featured": "tsx scripts/spotlight-rotation-test.mts",
     "test:spotlight-payments": "tsx scripts/spotlight-payments-test.mts",
+    "test:spotlight-isolation": "tsx scripts/spotlight-payments-isolation-test.mts",
     "test:spotlight-membership": "tsx scripts/spotlight-membership-test.mts",
     "test:spotlight-membership-migration": "tsx scripts/spotlight-membership-migration-test.mts",
     "test:spotlight-cleanup-retry": "tsx scripts/spotlight-cleanup-retry-test.mts",
