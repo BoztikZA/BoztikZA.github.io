@@ -1,0 +1,152 @@
+// Aggregated, read-only Premium release preflight for the authenticated Command Centre.
+// This is an operator diagnostic only: it never applies migrations, publishes assets, enables checkout,
+// changes entitlements, or authorises live payments.
+import type { Env } from "../../types";
+import {
+  PREMIUM_COURSES,
+  PREMIUM_PURCHASABLE_COURSE_SLUGS,
+  premiumConfig,
+} from "./catalogue";
+import { inspectPremiumDatabaseReadiness } from "./database-readiness";
+import { inspectPremiumStorageReadiness } from "./storage";
+import { inspectPremiumContentStorageReadiness } from "./supabase-content-storage";
+
+type AssetKind = "course" | "exam" | "workbook";
+type PublishedAsset = {
+  course_slug: string;
+  kind: AssetKind;
+  sha256: string;
+  size_bytes: number;
+  version: number;
+  storage_provider: "r2" | "supabase" | null;
+};
+
+const ASSET_KINDS: readonly AssetKind[] = ["course", "exam", "workbook"];
+
+// Human, operational and payment evidence is deliberately separate from technical readiness.
+// These states are conservative release-record defaults; they cannot be changed by a green
+// infrastructure preflight. Update only when the corresponding evidence has been reviewed.
+const EXTERNAL_RELEASE_GATES = [
+  { gateId: "G02", id: "scope_and_learning_design", title: "Scope, outcomes and learning design", status: "pending", requiredEvidence: "Owner review and learner-facing revalidation of the final course scope, outcomes, workload and learning design." },
+  { gateId: "G03", id: "independent_cybersecurity_sme_review", title: "Independent cybersecurity subject-matter review", status: "waived_by_owner", requiredEvidence: "Owner explicitly waived this review because no reviewer was available. No independent expert approval, accreditation or professional certification is claimed." },
+  { gateId: "G04", id: "assessment_quality", title: "Assessment blueprint and item quality", status: "pending", requiredEvidence: "Final assessment blueprint, coverage and item-quality evidence, including pilot findings and disposition of ambiguous or defective questions." },
+  { gateId: "G05", id: "workbook_quality", title: "Workbook visual and functional quality", status: "pending", requiredEvidence: "Final visual and functional inspection of the exact learner workbook PDF, including page layout, links, text extraction and artifact hash." },
+  { gateId: "G06", id: "human_accessibility_review", title: "Human accessibility review", status: "waived_by_owner", requiredEvidence: "Owner directed that the formal human accessibility review be skipped for this candidate. This is a waiver, not an accessibility approval: the PDF remains untagged and the HTML alternative has automated checks only; do not claim screen-reader certification or full accessibility conformance." },
+  { gateId: "G07", id: "learner_pilot", title: "Learner pilot", status: "pending", requiredEvidence: "Recorded adult-volunteer pilot covering comprehension, timing, ambiguity, assessment usability, consent, anonymised findings and issue resolution. Do not claim psychometric validation." },
+  { gateId: "G08", id: "legal_privacy_review", title: "Legal and learner-terms review", status: "pending", requiredEvidence: "Qualified review of learner terms, digital-content terms, payment/refund handling and applicable legal obligations, with documented decisions and required revisions." },
+  { gateId: "G09", id: "privacy_review", title: "Privacy and data-protection review", status: "pending", requiredEvidence: "Qualified review of privacy disclosures, personal-data flows, retention, processors, learner rights and incident handling, with documented decisions and required revisions." },
+  { gateId: "G10", id: "application_security_review", title: "Release-specific application security", status: "pending", requiredEvidence: "Consolidated release-specific threat model and security review covering identity, entitlements, checkout, webhooks, content delivery, admin operations and abuse cases." },
+  { gateId: "G11", id: "identity_entitlement_verification", title: "Identity and entitlement verification", status: "pending", requiredEvidence: "Evidence from the exact release build for learner identity, purchase-to-entitlement transitions, access denial, expiry, revocation and negative-path verification." },
+  { gateId: "G12", id: "paypal_sandbox_acceptance", title: "PayPal Sandbox acceptance", status: "partial", requiredEvidence: "Owner-confirmed successful purchase/payment recording exists; cancellation, duplicate delivery, refund, reversal, webhook retry and recovery scenarios remain unevidenced." },
+  { gateId: "G13", id: "storage_delivery_verification", title: "Private storage and content delivery", status: "pending", requiredEvidence: "Exact release-build verification of private Supabase buckets, content/workbook integrity, access controls, bounded delivery and recovery-copy behavior." },
+  { gateId: "G14", id: "isolated_restore_rehearsal", title: "D1 backup restore and recovery rehearsal", status: "pending", requiredEvidence: "Successful official 0053-to-0056 backup rehearsal plus isolated D1 restore, schema/data reconciliation and Worker recovery evidence for a named non-production target. Production D1 must remain untouched." },
+  { gateId: "G15", id: "runtime_configuration_preflight", title: "Runtime and production configuration", status: "pending", requiredEvidence: "Read-only production release preflight against the exact release build, confirming required bindings, secret names, feature switches, deployment revision and safe disabled-by-default launch state." },
+  { gateId: "G16", id: "functional_integration_testing", title: "End-to-end functional integration", status: "pending", requiredEvidence: "End-to-end verification of preview, checkout, webhook, learner access, lessons, exam, workbook generation, receipt, certificate, dashboard and support paths." },
+  { gateId: "G17", id: "device_performance_testing", title: "Device, browser and performance testing", status: "pending", requiredEvidence: "Recorded responsive, browser, accessibility-automation, load and performance checks on representative supported devices, with failures resolved or accepted." },
+  { gateId: "G18", id: "observability_alerting", title: "Observability and alerting", status: "pending", requiredEvidence: "Verified operational logs, actionable alerts, failure visibility, correlation identifiers and runbooks without exposing learner data, credentials or payment secrets." },
+  { gateId: "G19", id: "support_operations_readiness", title: "Support and operational readiness", status: "pending", requiredEvidence: "Published support ownership, learner issue handling, refund/escalation process, incident response, backup ownership and recovery responsibilities." },
+  { gateId: "G20", id: "marketing_claims_review", title: "Marketing and product-claims review", status: "pending", requiredEvidence: "Review of public course, pricing, credential and outcome claims for accuracy; remove unsupported certification, accreditation, job-outcome or guaranteed-results claims." },
+  { gateId: "G21", id: "analytics_validation", title: "Analytics and privacy validation", status: "pending", requiredEvidence: "Verification of event accuracy, consent/disclosure behavior, minimisation, retention and separation of operational analytics from learner-sensitive records." },
+  { gateId: "G22", id: "release_traceability", title: "Release evidence and traceability", status: "pending", requiredEvidence: "A traceable release manifest linking source commit, course JSON, exam JSON, workbook PDF, policy versions, test evidence, known limitations and resolved/deferred issues." },
+  { gateId: "G23", id: "content_owner_approval", title: "Content-owner acceptance", status: "pending", requiredEvidence: "Explicit dated owner approval tied to exact Course 1 source manifest and final learner artifact hashes, pilot report, limitations, policies and issue disposition." },
+  { gateId: "G24", id: "live_payment_and_release_approval", title: "Production payment and launch authorization", status: "not_authorized", requiredEvidence: "Separate explicit approval for production migration, asset publication, live payment configuration, checkout activation and public release. This register never grants that approval." },
+  { gateId: "G25", id: "post_launch_monitoring_plan", title: "Post-launch monitoring and review", status: "pending", requiredEvidence: "Approved post-launch monitoring window, health indicators, support escalation, rollback criteria, owner responsibilities and review schedule. This gate becomes actionable only after separately authorized launch." },
+] as const;
+
+export async function inspectPremiumReleaseReadiness(env: Env, fetcher: typeof fetch = fetch) {
+  const [database, workbookStorage, contentStorage] = await Promise.all([
+    inspectPremiumDatabaseReadiness(env),
+    inspectPremiumStorageReadiness(env, fetcher),
+    inspectPremiumContentStorageReadiness(env, fetcher),
+  ]);
+  const config = premiumConfig(env);
+  const blockers: string[] = [];
+
+  if (!database.ready) blockers.push("premium_database_not_ready");
+  if (workbookStorage.status !== "ready") blockers.push("premium_workbook_storage_not_ready");
+  if (contentStorage.status !== "ready") blockers.push("premium_content_storage_not_ready");
+  if (!config.enabled) blockers.push("premium_payments_not_enabled");
+
+  let publishedAssets: PublishedAsset[] = [];
+  let publicationStatus: "available" | "unavailable" | "not_checked" = "not_checked";
+  if (database.ready) {
+    try {
+      const rows = await env.DB.prepare(
+        `SELECT course_slug, kind, sha256, size_bytes, version, storage_provider
+           FROM learning_premium_content
+          WHERE course_slug IN (${PREMIUM_COURSES.map(() => "?").join(", ")})
+            AND kind IN ('course', 'exam', 'workbook')`,
+      ).bind(...PREMIUM_COURSES.map((course) => course.slug)).all<PublishedAsset>();
+      publishedAssets = rows.results ?? [];
+      publicationStatus = "available";
+    } catch {
+      publicationStatus = "unavailable";
+      blockers.push("premium_publication_inventory_unavailable");
+    }
+  }
+
+  const courses = PREMIUM_COURSES.map((course) => {
+    const rows = publishedAssets.filter((row) => row.course_slug === course.slug);
+    const assets = Object.fromEntries(ASSET_KINDS.map((kind) => {
+      const row = rows.find((item) => item.kind === kind);
+      const validMetadata = !!row &&
+        /^[a-f0-9]{64}$/.test(row.sha256) &&
+        Number.isSafeInteger(row.size_bytes) && row.size_bytes > 0 &&
+        Number.isSafeInteger(row.version) && row.version > 0 &&
+        (row.storage_provider === "r2" || row.storage_provider === "supabase");
+      return [kind, row ? {
+        published: true,
+        metadataValid: validMetadata,
+        version: Number.isSafeInteger(row.version) ? row.version : null,
+        sha256: /^[a-f0-9]{64}$/.test(row.sha256) ? row.sha256 : null,
+        sizeBytes: Number.isSafeInteger(row.size_bytes) ? row.size_bytes : null,
+        storageProvider: row.storage_provider === "r2" || row.storage_provider === "supabase" ? row.storage_provider : null,
+      } : { published: false, metadataValid: false, version: null, sha256: null, sizeBytes: null, storageProvider: null }];
+    })) as Record<AssetKind, { published: boolean; metadataValid: boolean; version: number | null; sha256: string | null; sizeBytes: number | null; storageProvider: "r2" | "supabase" | null }>;
+    const complete = ASSET_KINDS.every((kind) => assets[kind].published && assets[kind].metadataValid);
+    const purchasable = PREMIUM_PURCHASABLE_COURSE_SLUGS.has(course.slug);
+    if (purchasable && !complete) blockers.push(`premium_course_assets_incomplete:${course.slug}`);
+    return {
+      slug: course.slug,
+      title: course.title,
+      purchasable,
+      assets,
+      publicationComplete: complete,
+      checkoutReady: purchasable && complete && config.enabled && database.ready &&
+        workbookStorage.status === "ready" && contentStorage.status === "ready",
+    };
+  });
+
+  const ready = blockers.length === 0 && courses.some((course) => course.checkoutReady);
+  return {
+    status: ready ? "ready" as const : "blocked" as const,
+    ready,
+    checkedAt: new Date().toISOString(),
+    blockers: [...new Set(blockers)],
+    payments: {
+      enabled: config.enabled,
+      environment: config.env,
+      missingConfiguration: config.missing,
+      livePaymentsRequireSeparateExplicitApproval: true,
+      livePaymentsAuthorised: false,
+    },
+    database,
+    storage: { workbook: workbookStorage, courseContent: contentStorage },
+    publication: { status: publicationStatus, courses },
+    // This is the actual launch-control view. "ready" above means technical checkout
+    // preflight only; it never implies legal, human, operational or owner approval.
+    launchApproval: {
+      status: "blocked" as const,
+      authorized: false,
+      gates: EXTERNAL_RELEASE_GATES,
+      blockingGateCount: EXTERNAL_RELEASE_GATES.filter((gate) =>
+        gate.status !== "waived_by_owner"
+      ).length,
+      pendingGateCount: EXTERNAL_RELEASE_GATES.filter((gate) => gate.status === "pending").length,
+      partialGateCount: EXTERNAL_RELEASE_GATES.filter((gate) => gate.status === "partial").length,
+      notAuthorizedGateCount: EXTERNAL_RELEASE_GATES.filter((gate) => gate.status === "not_authorized").length,
+      waivedGateCount: EXTERNAL_RELEASE_GATES.filter((gate) => gate.status === "waived_by_owner").length,
+      note: "Technical readiness is not launch authorization. Every pending/partial/not_authorized gate requires its own evidence and review. The owner-directed SME and accessibility-review waivers are disclosed, not represented as completed reviews. The PDF remains untagged; automated HTML checks are not a human accessibility assessment.",
+    },
+  };
+}
