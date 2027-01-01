@@ -22,6 +22,9 @@ const MIGRATIONS_DIR = resolve(HERE, "../migrations");
 const BASELINE = "0053_learning_premium_storage_provider.sql";
 const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
 const PENDING_MIGRATIONS = REQUIRED_MIGRATIONS.slice(-3);
+const INDEPENDENT_MIGRATIONS = Object.freeze([
+  "0057_spotlight_membership.sql",
+]);
 
 function fail(message) { throw new Error(message); }
 function sha256(bytes) { return createHash("sha256").update(bytes).digest("hex"); }
@@ -106,9 +109,23 @@ function readPendingMigrations(migrationsDir) {
   const allNames = readdirSync(migrationsDir).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
   if (!allNames.includes(BASELINE)) fail("repository is missing the expected 0053 production baseline migration");
   const expectedBefore = allNames.filter((name) => name <= BASELINE);
-  const pendingNames = allNames.filter((name) => name > BASELINE);
+  const postBaselineNames = allNames.filter((name) => name > BASELINE);
+
+  // Premium recovery covers 0054–0056 only. Spotlight 0057 is independent.
+  const pendingNames = postBaselineNames.filter((name) => PENDING_MIGRATIONS.includes(name));
+  const independentNames = postBaselineNames.filter((name) => INDEPENDENT_MIGRATIONS.includes(name));
+  const unexpectedNames = postBaselineNames.filter((name) =>
+    !PENDING_MIGRATIONS.includes(name) && !INDEPENDENT_MIGRATIONS.includes(name)
+  );
+
   if (JSON.stringify(pendingNames) !== JSON.stringify(PENDING_MIGRATIONS)) {
-    fail("pending migration sequence must be exactly 0054–0056; found " + pendingNames.join(", "));
+    fail("Premium pending migration sequence must be exactly 0054–0056; found " + pendingNames.join(", "));
+  }
+  if (JSON.stringify(independentNames) !== JSON.stringify(INDEPENDENT_MIGRATIONS)) {
+    fail("independent migration sequence is unexpected; found " + independentNames.join(", "));
+  }
+  if (unexpectedNames.length) {
+    fail("unexpected migration(s) after Premium baseline 0053: " + unexpectedNames.join(", "));
   }
   return { expectedBefore, pending: pendingNames.map((name) => {
     const bytes = readFileSync(join(migrationsDir, name));

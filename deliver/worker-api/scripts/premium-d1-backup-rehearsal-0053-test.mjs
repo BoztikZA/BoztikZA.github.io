@@ -12,7 +12,20 @@ const MIGRATIONS = resolve(HERE, "../migrations");
 const BASELINE = "0053_learning_premium_storage_provider.sql";
 const names = readdirSync(MIGRATIONS).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
 const baselineNames = names.filter((name) => name <= BASELINE);
-const pendingNames = names.filter((name) => name > BASELINE);
+const postBaselineNames = names.filter((name) => name > BASELINE);
+const pendingNames = [
+  "0054_learning_premium_webhook_claims.sql",
+  "0055_learning_premium_purchase_claims.sql",
+  "0056_learning_premium_checkout_recovery.sql",
+];
+const independentNames = ["0057_spotlight_membership.sql"];
+
+assert.deepEqual(
+  postBaselineNames,
+  [...pendingNames, ...independentNames],
+  "Premium migrations 0054–0056 must remain separate from Spotlight migration 0057"
+);
+
 const appliedNames = [...baselineNames];
 // Production's migration ledger records application order, which can differ from
 // filename sort order when a migration with an existing numeric prefix is added later.
@@ -22,11 +35,7 @@ assert.ok(feedbackIndex >= 0 && retirementIndex >= 0);
 [appliedNames[feedbackIndex], appliedNames[retirementIndex]] =
   [appliedNames[retirementIndex], appliedNames[feedbackIndex]];
 assert.equal(baselineNames.at(-1), BASELINE);
-assert.deepEqual(pendingNames, [
-  "0054_learning_premium_webhook_claims.sql",
-  "0055_learning_premium_purchase_claims.sql",
-  "0056_learning_premium_checkout_recovery.sql",
-]);
+
 
 function sqlQuote(value) { return "'" + String(value).replace(/'/g, "''") + "'"; }
 const fixtureParts = ["PRAGMA foreign_keys=OFF;"];
@@ -91,6 +100,16 @@ try {
   for (const name of names) if (name !== "0055_learning_premium_purchase_claims.sql") copyFileSync(join(MIGRATIONS, name), join(missingMigrationDir, name));
   assert.throws(() => rehearsePremiumMigrationsFrom0053(backupPath, missingMigrationDir), /pending migration sequence must be exactly 0054/);
 
+  const unexpectedMigrationDir = join(temp, "unexpected-migration");
+  mkdirSync(unexpectedMigrationDir);
+  for (const name of names) {
+    copyFileSync(join(MIGRATIONS, name), join(unexpectedMigrationDir, name));
+  }
+  writeFileSync(join(unexpectedMigrationDir, "0058_unexpected_migration.sql"), "-- unexpected migration\n");
+  assert.throws(
+    () => rehearsePremiumMigrationsFrom0053(backupPath, unexpectedMigrationDir),
+    /unexpected migration\(s\) after Premium baseline 0053/
+  );
   const corruptMigrationDir = join(temp, "corrupt-migration");
   mkdirSync(corruptMigrationDir);
   for (const name of names) copyFileSync(join(MIGRATIONS, name), join(corruptMigrationDir, name));
