@@ -40,6 +40,7 @@ crons = ["*/10 * * * *", "* * * * *"]
 
 [observability]
 enabled = true
+redact_query_string = true
 
 # ---------------------------------------------------------------------------
 # Non-secret configuration

@@ -10,6 +10,7 @@ import { rehearsePremiumMigrationsFrom0053 } from "./premium-d1-backup-rehearsal
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { runWranglerCli } from "./premium-wrangler-runner.mjs";
+import { REQUIRED_INDEXES } from "./premium-production-preflight.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -74,6 +75,14 @@ function parseRows(stdout) {
 }
 function quote(name){return '"'+name.replace(/"/g,'""')+'"';}
 function quoteLiteral(value){return "'" + value.replace(/'/g, "''") + "'";}
+function schemaObjectSignature(item) {
+  return JSON.stringify([
+    item?.type,
+    item?.name,
+    item?.tbl_name,
+    typeof item?.sql === "string" ? item.sql.trim().replace(/\s+/g, " ") : null,
+  ]);
+}
 export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   const errors=[];
   if(!args)return {ok:false,errors:["required named arguments are missing or invalid"]};
@@ -104,6 +113,10 @@ export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
       if(typeof table!=="string"||!Number.isSafeInteger(Number(count))||Number(count)<0) errors.push("source backup contains an invalid aggregate count");
     }
   }
+  if(!Array.isArray(backupReport?.schemaObjects)||backupReport.schemaObjects.length===0||
+     backupReport.schemaObjects.some((item)=>!item||!["table","index","view","trigger"].includes(item.type)||typeof item.name!=="string"||typeof item.tbl_name!=="string"||!(typeof item.sql==="string"||item.sql===null))) {
+    errors.push("verified source schema object manifest is missing or invalid");
+  }
   return {ok:errors.length===0,errors,config:c};
 }
 export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=readFileSync,verifyBackup=null,out=console.log,err=console.error,now=Date.now()}={}) {
@@ -133,7 +146,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
     const ledger=await query("SELECT name FROM d1_migrations ORDER BY id ASC");
     const remoteLedger=ledger.map((row)=>row.name);
     if(JSON.stringify(remoteLedger)!==JSON.stringify(backupReport.expectedMigrationLedger))throw new Error("restored D1 migration ledger does not exactly match the 0053 backup plus 0054–0056");
-    const schema=await query("SELECT name, type FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%'");
+    const schema=await query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' AND name != '_cf_KV' ORDER BY type, name");
     const remoteTables=new Set(schema.filter(x=>x.type==="table").map(x=>x.name));
     const backupTables=new Set(Object.keys(backupReport.tableCounts));
     const missing=REQUIRED_TABLES.filter(x=>!remoteTables.has(x));if(missing.length)throw new Error("required tables missing: "+missing.join(", "));
@@ -141,6 +154,9 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
     const backupMissing=[...backupTables].filter(x=>!remoteTables.has(x));
     const unexpected=[...remoteTables].filter(x=>!backupTables.has(x));
     if(backupMissing.length||unexpected.length)throw new Error("restored table set differs from verified backup (missing: "+backupMissing.join(", ")+"; unexpected: "+unexpected.join(", ")+")");
+    const expectedObjects=backupReport.schemaObjects.map(schemaObjectSignature).sort();
+    const actualObjects=schema.map(schemaObjectSignature).sort();
+    if(JSON.stringify(actualObjects)!==JSON.stringify(expectedObjects))throw new Error("restored schema objects differ from the verified backup rehearsal (missing, extra, or altered table/index/view/trigger definition)");
     const columns={};
     for(const [table,required] of Object.entries(REQUIRED_COLUMNS)){
       const rows=await query("SELECT name FROM pragma_table_info("+quoteLiteral(table)+")");
@@ -148,6 +164,21 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
       if(absent.length)throw new Error("required columns missing from "+table+": "+absent.join(", "));
       columns[table]=rows.length;
     }
+    const indexNames=REQUIRED_INDEXES.map((item)=>"'"+item.name.replace(/'/g,"''")+"'").join(", ");
+    const indexes=await query("SELECT name, tbl_name, sql FROM sqlite_master WHERE type='index' AND name IN ("+indexNames+")");
+    const indexesByName=new Map(indexes.filter((item)=>typeof item?.name==="string").map((item)=>[item.name,item]));
+    const missingIndexes=[];
+    for(const required of REQUIRED_INDEXES){
+      const actual=indexesByName.get(required.name);
+      if(!actual||actual.tbl_name!==required.table||typeof actual.sql!=="string"||!required.pattern.test(actual.sql))missingIndexes.push(required.name);
+    }
+    if(missingIndexes.length)throw new Error("required integrity indexes missing or altered: "+missingIndexes.join(", "));
+
+    const integrity=await query("PRAGMA quick_check");
+    if(integrity.length!==1||integrity[0]?.quick_check!=="ok")throw new Error("remote SQLite quick_check did not return exactly ok");
+    const foreignKeys=await query("PRAGMA foreign_key_check");
+    if(foreignKeys.length!==0)throw new Error("remote SQLite foreign_key_check found "+foreignKeys.length+" violation(s)");
+
     const counts={};
     for(const table of Object.keys(backupReport.tableCounts)){
       if(!remoteTables.has(table))throw new Error("source backup table absent after restore: "+table);
@@ -156,7 +187,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
       if(rows.length!==1||!Number.isSafeInteger(count)||count!==Number(backupReport.tableCounts[table]))throw new Error("aggregate row-count mismatch for table "+table);
       counts[table]=count;
     }
-    const report={status:"ISOLATED_RESTORE_VERIFIED",worker:gate.config.worker,databaseName:args.databaseName,databaseId:args.databaseId,sourceBackupSha256:backupReport.backup.sha256,sourceBackupBaseline:backupReport.backup.latestMigration,migrationsRehearsedThrough:backupReport.migrationsRehearsed.at(-1).name,latestMigration:remoteLedger.at(-1),migrationLedgerRowsMatched:remoteLedger.length,requiredTablesPresent:true,requiredColumnSetsVerified:Object.keys(columns).length,aggregateTableCountsMatched:Object.keys(counts).length,remoteQueriesReadOnly:true,remoteMutationPerformed:false,restorePerformedByThisScript:false,tableCounts:counts};
+    const report={status:"ISOLATED_RESTORE_VERIFIED",worker:gate.config.worker,databaseName:args.databaseName,databaseId:args.databaseId,sourceBackupSha256:backupReport.backup.sha256,sourceBackupBaseline:backupReport.backup.latestMigration,migrationsRehearsedThrough:backupReport.migrationsRehearsed.at(-1).name,latestMigration:remoteLedger.at(-1),migrationLedgerRowsMatched:remoteLedger.length,requiredTablesPresent:true,schemaObjectsVerified:schema.length,requiredColumnSetsVerified:Object.keys(columns).length,criticalIndexesVerified:REQUIRED_INDEXES.length,quickCheck:"ok",fullIntegrityCheck:"not_available_via_remote_query_api",foreignKeyViolations:0,aggregateTableCountsMatched:Object.keys(counts).length,remoteQueriesReadOnly:true,remoteMutationPerformed:false,restorePerformedByThisScript:false};
     out(JSON.stringify(report,null,2));return 0;
   }catch(e){err("RESTORE VERIFICATION FAILED: "+e.message+"; do not route traffic to this Worker.");return 1;}
 }

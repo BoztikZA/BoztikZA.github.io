@@ -208,7 +208,7 @@ export function main({ env = process.env, cwd = process.cwd(), spawn = spawnSync
     }
     const indexResult = parseJson(runWrangler([
       "d1", "execute", EXPECTED_DATABASE.name, "--remote", "--json", "--command",
-      "SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND name IN ('uq_learning_premium_one_open_attempt', 'uq_learning_purchases_one_open_per_learner_course')",
+      "SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND name IN ('uq_learning_premium_one_open_attempt', 'uq_learning_purchases_one_open_per_learner_course', 'idx_learning_premium_events_claim')",
       "--config", "wrangler.toml",
     ], cwd, spawn), "D1 critical index query");
     const indexRows = rowsFromD1(indexResult);
