@@ -5,9 +5,11 @@ import { getSpotlightPaypalConfig } from "../src/spotlight-membership/config.ts"
 import { createSpotlightCheckout, newSpotlightReference, centsToValue } from "../src/spotlight-membership/checkout.ts";
 import { parsePayPalAmount, reconcileSpotlightPurchase } from "../src/spotlight-membership/reconcile.ts";
 import { handleSpotlightPaypalWebhook } from "../src/spotlight-membership/webhook.ts";
+import { handleSpotlightMembershipPublic } from "../src/spotlight-membership/routes.ts";
 import { approveSpotlightMembership, expireSpotlightMemberships, rejectSpotlightMembership } from "../src/spotlight-membership/activation.ts";
 import { getReceiptView, issueReceipt } from "../src/spotlight-membership/receipts.ts";
 import { effectiveTier } from "../src/spotlight-membership/eligibility.ts";
+import { hashOwnerToken } from "../src/lib/spotlight-owner.ts";
 import { HttpError } from "../src/types.ts";
 
 class Statement {
@@ -49,6 +51,7 @@ let passed = 0;
 let envNumber = 0;
 const NOW = 1_800_000_000;
 const DAY = 86_400;
+const testOwnerHash = (id: string) => `spotlight-test-owner-hash-${id}`;
 const test = async (name: string, fn: () => void | Promise<void>) => {
   await fn();
   passed++;
@@ -67,10 +70,10 @@ const baseEnv = (db: TestD1, flags: Record<string, string> = {}) => ({
 const seedProfile = (db: TestD1, id = profileId()) => {
   db.raw.prepare(
     `INSERT INTO spotlight_profiles
-      (id,slug,display_name,tagline,description,category,contact_email,status,application_status,created_at,updated_at,published_at,listing_expires_at)
-     VALUES(?,?,?,?,?,?,?,'published','published',?,?,?,?)`,
+      (id,slug,display_name,tagline,description,category,contact_email,status,application_status,created_at,updated_at,published_at,listing_expires_at,owner_token_hash)
+     VALUES(?,?,?,?,?,?,?,'published','published',?,?,?,?,?)`,
   ).run(id, `slug-${id}`, `Studio ${id}`, "tag", "A description long enough for a profile.", "creator", `${id}@example.test`,
-    NOW - DAY, NOW - DAY, NOW - DAY, NOW + 60 * DAY);
+    NOW - DAY, NOW - DAY, NOW - DAY, NOW + 60 * DAY, testOwnerHash(id));
 };
 const purchaseRef = (id: string) => newSpotlightReference(id);
 const seedPurchase = (db: TestD1, options: {
@@ -165,6 +168,44 @@ const seedVerifiedReceipt = async (db: TestD1, purchase: ReturnType<typeof seedP
 };
 const eventRow = (db: TestD1, id: string) => db.raw.prepare("SELECT * FROM spotlight_paypal_events WHERE event_id=?").get(id) as any;
 const purchaseRow = (db: TestD1, id: string) => db.raw.prepare("SELECT * FROM spotlight_purchases WHERE id=?").get(id) as any;
+
+await test("receipt numbers are not public credentials and only the owning profile token can read them", async () => {
+  const db = newDb();
+  const profile = profileId(7);
+  seedProfile(db, profile);
+  const ownerToken = "O".repeat(43);
+  const ownerTokenHash = await hashOwnerToken(ownerToken);
+  db.raw.prepare("UPDATE spotlight_profiles SET owner_token_hash=? WHERE id=?").run(ownerTokenHash, profile);
+  const purchase = seedPurchase(db, { id: "private-receipt", profile, status: "completed", completedAt: NOW });
+  await seedVerifiedReceipt(db, purchase);
+  const receiptNumber = (db.raw.prepare("SELECT receipt_number FROM spotlight_receipts WHERE purchase_id=?")
+    .get(purchase.id) as { receipt_number: string }).receipt_number;
+  const env = baseEnv(db, { ALLOWED_ORIGINS: "https://www.boztik.com" });
+  const route = (request: Request) => handleSpotlightMembershipPublic(request, ["receipt", receiptNumber], env);
+  const request = (token?: string, method = "POST") => new Request(
+    `https://worker.test/api/spotlight/receipt/${receiptNumber}`,
+    {
+      method,
+      headers: {
+        Origin: "https://www.boztik.com",
+        "Content-Type": "application/json",
+      },
+      ...(method === "POST" ? { body: JSON.stringify(token ? { token } : {}) } : {}),
+    },
+  );
+
+  await assert.rejects(() => route(request(undefined, "GET")),
+    (error: any) => error instanceof HttpError && error.status === 405);
+  await assert.rejects(() => route(request()),
+    (error: any) => error instanceof HttpError && error.status === 404);
+  await assert.rejects(() => route(request("W".repeat(43))),
+    (error: any) => error instanceof HttpError && error.status === 404);
+  const response = await route(request(ownerToken));
+  assert.equal(response?.status, 200);
+  const body = await response!.json() as { receipt: { receiptNumber: string; profileName: string; paypalRef: string | null } };
+  assert.deepEqual([body.receipt.receiptNumber, body.receipt.profileName, body.receipt.paypalRef],
+    [receiptNumber, `Studio ${profile}`, purchase.captureId]);
+});
 
 await test("payments default off: the Spotlight kill switch is required", () => {
   const cfg = getSpotlightPaypalConfig({ PAYPAL_CLIENT_ID: "id", PAYPAL_CLIENT_SECRET: "secret", PAYPAL_WEBHOOK_ID: "hook" } as never);
@@ -748,7 +789,7 @@ await test("a full refund revokes active benefits and resolves a rejected member
     const membership = db.raw.prepare("SELECT state,resolution FROM spotlight_memberships WHERE purchase_id=?").get(purchase.id) as any;
     assert.deepEqual([updated.status, updated.refunded_cents], ["refunded", 500]);
     assert.deepEqual([membership.state, membership.resolution], ["revoked", "refunded"]);
-    assert.equal((await getReceiptView({ DB: db } as never, receiptId))?.paymentStatus, "refunded");
+    assert.equal((await getReceiptView({ DB: db } as never, receiptId, testOwnerHash(purchase.profile)))?.paymentStatus, "refunded");
     assert.equal(effectiveTier({ tier: "premium", state: membership.state, activatedAt: NOW, expiresAt: NOW + 30 * DAY }, {
       published: true, listingExpiresAt: NOW + 60 * DAY, suspended: false,
     }, NOW), "free");

@@ -39,10 +39,14 @@ export async function handleSpotlightMembershipPublic(request: Request, seg: str
       state: membership.state, activatedAt: membership.activated_at, expiresAt: membership.expires_at,
     } : null }, 200, { "Cache-Control": "no-store" });
   }
-  if (request.method === "GET" && seg[0] === "receipt" && seg.length === 2) {
+  if (seg[0] === "receipt" && seg.length === 2) {
+    if (request.method !== "POST") throw new HttpError(405, "method_not_allowed", "Method not allowed.");
     const receiptId = seg[1];
     if (!receiptId) return null;
-    const view = await getReceiptView(env, receiptId);
+    assertSameSiteOrigin(request, env); requireJson(request);
+    const body = await readJson(request, 4096);
+    if (!isOwnerToken(body.token)) throw new HttpError(404, "receipt_not_found", "Receipt not found.");
+    const view = await getReceiptView(env, receiptId, await hashOwnerToken(body.token));
     if (!view) throw new HttpError(404, "receipt_not_found", "Receipt not found.");
     return json({ ok: true, receipt: view }, 200, { "Cache-Control": "no-store" });
   }

@@ -74,16 +74,17 @@ const APPROVAL_STATUS: Readonly<Record<string, ReceiptApprovalStatus>> = Object.
   awaiting_review: "awaiting_review", active: "approved", expired: "approved", rejected: "rejected", revoked: "revoked",
 });
 
-/** Looks a receipt up by its id or its BZ-RC number. Returns null when it does not exist. */
-export async function getReceiptView(env: Db, idOrNumber: string): Promise<ReceiptView | null> {
+/** Looks up a receipt for the profile owner; receipt ids and numbers are not access credentials. */
+export async function getReceiptView(env: Db, idOrNumber: string, ownerTokenHash: string): Promise<ReceiptView | null> {
   const row = await env.DB.prepare(
     `SELECT r.*, p.status AS payment_status, p.profile_name AS profile_name,
             m.state AS membership_state, m.activated_at AS activated_at, m.expires_at AS expires_at, m.resolution AS resolution
        FROM spotlight_receipts r
        JOIN spotlight_purchases p ON p.id = r.purchase_id
+       JOIN spotlight_profiles owner ON owner.id = r.profile_id AND owner.owner_token_hash = ?2
        LEFT JOIN spotlight_memberships m ON m.purchase_id = r.purchase_id
-      WHERE r.id = ?1 OR r.receipt_number = ?1`,
-  ).bind(idOrNumber).first<ReceiptRow & { payment_status: string; profile_name: string; membership_state: string | null; activated_at: number | null; expires_at: number | null; resolution: string | null }>();
+      WHERE (r.id = ?1 OR r.receipt_number = ?1)`,
+  ).bind(idOrNumber, ownerTokenHash).first<ReceiptRow & { payment_status: string; profile_name: string; membership_state: string | null; activated_at: number | null; expires_at: number | null; resolution: string | null }>();
   if (!row) return null;
   return {
     receiptNumber: row.receipt_number, userSerial: row.user_serial, profileName: row.profile_name,
