@@ -4,7 +4,15 @@
  * It checks account/database identity, migration 0056, required schema and
  * exact aggregate row counts against the independently verified source backup.
  * It never writes to D1, applies migrations, imports SQL, or deploys a Worker.
+ *
+ * Baselines (selected with the optional --baseline argument):
+ *   0056 (default, CURRENT): the source backup already ends at migration 0056 (production was
+ *        verified read-only at 0056). The restored ledger, schema and row counts must equal the
+ *        backup exactly; no migration is applied after import.
+ *   0053 (HISTORICAL): the 2026-12-31 recovery path, where a 0053 backup was imported and
+ *        migrations 0054-0056 were then applied. Kept unchanged for traceability.
  */
+import { expectedMigrationNames, verifyMigratedBackup0056 } from "./premium-d1-backup-verify-0056.mjs";
 import { hasCustomRoutes } from "./premium-d1-isolated-restore-preflight.mjs";
 import { rehearsePremiumMigrationsFrom0053 } from "./premium-d1-backup-rehearsal-0053.mjs";
 import { readFileSync, statSync } from "node:fs";
@@ -32,16 +40,38 @@ const REQUIRED_COLUMNS = {
 };
 const REQUIRED_TABLES = ["d1_migrations","learning_lesson_visits","learning_purchases","learning_entitlements","learning_entitlement_events","learning_premium_events","learning_premium_content","learning_workbook_downloads","learning_premium_exam_attempts","learning_premium_lesson_visits","learning_premium_lesson_checks","learning_premium_lesson_completions","learning_premium_exam_review_unlocks","learning_learners","learning_certificates"];
 
+const BASELINES = ["0056","0053"];
 function parseArgs(argv) {
-  const allowed = ["--config","--database-name","--database-id","--confirm-account-id","--backup","--confirm-backup-sha256"];
-  if (argv.length !== allowed.length * 2) return null;
+  const required = ["--config","--database-name","--database-id","--confirm-account-id","--backup","--confirm-backup-sha256"];
+  const allowed = [...required,"--baseline"];
   const values = {};
   for (let i=0;i<argv.length;i+=2) {
     if (!allowed.includes(argv[i]) || values[argv[i]] || !argv[i+1] || argv[i+1].startsWith("--")) return null;
     values[argv[i]]=argv[i+1];
   }
-  if (allowed.some(k=>!values[k])) return null;
-  return {configPath:values["--config"],databaseName:values["--database-name"],databaseId:values["--database-id"],accountId:values["--confirm-account-id"],backupPath:values["--backup"],backupSha256:values["--confirm-backup-sha256"]};
+  if (argv.length%2!==0 || required.some(k=>!values[k])) return null;
+  const baseline=values["--baseline"]??"0056";
+  if (!BASELINES.includes(baseline)) return null;
+  return {configPath:values["--config"],databaseName:values["--database-name"],databaseId:values["--database-id"],accountId:values["--confirm-account-id"],backupPath:values["--backup"],backupSha256:values["--confirm-backup-sha256"],baseline};
+}
+const CURRENT_MODE="offline-migrated-backup-verify-0056";
+const HISTORICAL_MODE="offline-incremental-backup-rehearsal-0053-to-0056";
+const MIGRATION_NAME=/^(\d{4})_.+\.sql$/;
+/** Exact ledger gate for a backup that already ends at 0056: every repository migration once, in numeric order. */
+export function ledgerErrors(ledger, expectedNames) {
+  if(!Array.isArray(ledger)||ledger.length===0||ledger.some((n)=>typeof n!=="string"||!MIGRATION_NAME.test(n)))return ["migration ledger is missing or contains malformed names"];
+  const errors=[];
+  const seen=new Set();
+  const duplicates=ledger.filter((n)=>seen.size===seen.add(n).size);
+  if(duplicates.length)errors.push("migration ledger contains duplicate entries: "+[...new Set(duplicates)].join(", "));
+  const missing=expectedNames.filter((n)=>!seen.has(n));
+  if(missing.length)errors.push("migration ledger is missing: "+missing.join(", "));
+  const unexpected=ledger.filter((n)=>!expectedNames.includes(n));
+  if(unexpected.length)errors.push("migration ledger has unexpected entries: "+[...new Set(unexpected)].join(", "));
+  let prev=-1;
+  for(const n of ledger){const prefix=Number(MIGRATION_NAME.exec(n)[1]);if(prefix<prev){errors.push("migration ledger is out of order at "+n);break;}prev=prefix;}
+  if(ledger.at(-1)!==EXPECTED_LATEST_MIGRATION)errors.push("migration ledger must end at "+EXPECTED_LATEST_MIGRATION);
+  return errors;
 }
 function parseConfig(text) {
   const lines=text.split(/\r?\n/); let section="root", worker=null, accountId=null; const d1=[],r2=[];
@@ -83,7 +113,7 @@ function schemaObjectSignature(item) {
     typeof item?.sql === "string" ? item.sql.trim().replace(/\s+/g, " ") : null,
   ]);
 }
-export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
+export function verifyEvidence({args,configText,backupReport,now=Date.now(),repoMigrations=null}) {
   const errors=[];
   if(!args)return {ok:false,errors:["required named arguments are missing or invalid"]};
   if(!UUID.test(args.databaseId)||!HEX32.test(args.accountId)||!HEX64.test(args.backupSha256))errors.push("database UUID, account ID, or backup SHA-256 is invalid");
@@ -98,7 +128,17 @@ export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
   const backup=backupReport?.backup;
   const rehearsed=Array.isArray(backupReport?.migrationsRehearsed)?backupReport.migrationsRehearsed:[];
   const expectedLedger=Array.isArray(backupReport?.expectedMigrationLedger)?backupReport.expectedMigrationLedger:[];
-  if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!==EXPECTED_BASELINE_MIGRATION||rehearsed.length!==3||rehearsed.at(-1)?.name!==EXPECTED_LATEST_MIGRATION||expectedLedger.length!==58||expectedLedger.at(-4)!==EXPECTED_BASELINE_MIGRATION||expectedLedger.at(-1)!==EXPECTED_LATEST_MIGRATION||JSON.stringify(expectedLedger.slice(-3))!==JSON.stringify(rehearsed.map((item)=>item.name)))errors.push("fresh source backup must match production baseline 0053 with exact 0054–0056 migration replay and ledger evidence");
+  const baseline=args.baseline??"0056";
+  if(baseline==="0056") {
+    // CURRENT baseline: the backup itself must end at 0056 with the complete repository ledger.
+    if(backupReport?.mode!==CURRENT_MODE)errors.push("baseline 0056 requires the offline 0056 backup verifier report");
+    if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0)errors.push("source backup integrity or foreign-key verification did not pass");
+    if(backup?.latestMigration!==EXPECTED_LATEST_MIGRATION)errors.push("source backup must end at "+EXPECTED_LATEST_MIGRATION+" (stale or incorrect baseline rejected)");
+    if(rehearsed.length!==0)errors.push("a 0056 backup must not carry pending-migration replay evidence");
+    for(const e of ledgerErrors(expectedLedger,repoMigrations??expectedMigrationNames()))errors.push(e);
+    if(backup?.migrationCount!==expectedLedger.length)errors.push("backup migration count does not match the ledger evidence");
+  } else if(backupReport?.mode!==HISTORICAL_MODE)errors.push("baseline 0053 requires the historical 0053-to-0056 rehearsal report");
+  else if(backupReport?.integrity!=="ok"||backupReport?.foreignKeyViolations!==0||backup?.latestMigration!==EXPECTED_BASELINE_MIGRATION||rehearsed.length!==3||rehearsed.at(-1)?.name!==EXPECTED_LATEST_MIGRATION||expectedLedger.length!==58||expectedLedger.at(-4)!==EXPECTED_BASELINE_MIGRATION||expectedLedger.at(-1)!==EXPECTED_LATEST_MIGRATION||JSON.stringify(expectedLedger.slice(-3))!==JSON.stringify(rehearsed.map((item)=>item.name)))errors.push("fresh source backup must match production baseline 0053 with exact 0054–0056 migration replay and ledger evidence");
   if(backup?.sha256?.toLowerCase()!==args.backupSha256.toLowerCase())errors.push("source backup SHA-256 mismatch");
   const age=now-backupReport?.backupMtimeMs;
   if(!Number.isFinite(age)||age<-(5*60*1000)||age>24*60*60*1000)errors.push("source backup must be timestamped within the last 24 hours");
@@ -121,14 +161,14 @@ export function verifyEvidence({args,configText,backupReport,now=Date.now()}) {
 }
 export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=readFileSync,verifyBackup=null,out=console.log,err=console.error,now=Date.now()}={}) {
   const args=parseArgs(argv);
-  if(!args){err("REFUSED: provide all six named arguments exactly once.");return 2;}
+  if(!args){err("REFUSED: provide the six required named arguments exactly once (optional --baseline 0056|0053, default 0056).");return 2;}
   let configText, backupReport;
   try {
     configText=readFile(args.configPath,"utf8");
     const stat=statSync(args.backupPath);
     if(verifyBackup) backupReport=verifyBackup(args.backupPath);
     else {
-      backupReport=rehearsePremiumMigrationsFrom0053(args.backupPath);
+      backupReport=args.baseline==="0053"?rehearsePremiumMigrationsFrom0053(args.backupPath):verifyMigratedBackup0056(args.backupPath);
     }
     backupReport.backupMtimeMs=stat.mtimeMs;
   } catch {err("REFUSED: config or source backup could not be independently verified.");return 1;}
@@ -145,7 +185,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
   try {
     const ledger=await query("SELECT name FROM d1_migrations ORDER BY id ASC");
     const remoteLedger=ledger.map((row)=>row.name);
-    if(JSON.stringify(remoteLedger)!==JSON.stringify(backupReport.expectedMigrationLedger))throw new Error("restored D1 migration ledger does not exactly match the 0053 backup plus 0054–0056");
+    if(JSON.stringify(remoteLedger)!==JSON.stringify(backupReport.expectedMigrationLedger))throw new Error(args.baseline==="0053"?"restored D1 migration ledger does not exactly match the 0053 backup plus 0054–0056":"restored D1 migration ledger does not exactly match the verified 0056 backup ledger");
     const schema=await query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' AND name != '_cf_KV' ORDER BY type, name");
     const remoteTables=new Set(schema.filter(x=>x.type==="table").map(x=>x.name));
     const backupTables=new Set(Object.keys(backupReport.tableCounts));
@@ -187,7 +227,7 @@ export async function main({argv=process.argv.slice(2),run=defaultRun,readFile=r
       if(rows.length!==1||!Number.isSafeInteger(count)||count!==Number(backupReport.tableCounts[table]))throw new Error("aggregate row-count mismatch for table "+table);
       counts[table]=count;
     }
-    const report={status:"ISOLATED_RESTORE_VERIFIED",worker:gate.config.worker,databaseName:args.databaseName,databaseId:args.databaseId,sourceBackupSha256:backupReport.backup.sha256,sourceBackupBaseline:backupReport.backup.latestMigration,migrationsRehearsedThrough:backupReport.migrationsRehearsed.at(-1).name,latestMigration:remoteLedger.at(-1),migrationLedgerRowsMatched:remoteLedger.length,requiredTablesPresent:true,schemaObjectsVerified:schema.length,requiredColumnSetsVerified:Object.keys(columns).length,criticalIndexesVerified:REQUIRED_INDEXES.length,quickCheck:"ok",fullIntegrityCheck:"not_available_via_remote_query_api",foreignKeyViolations:0,aggregateTableCountsMatched:Object.keys(counts).length,remoteQueriesReadOnly:true,remoteMutationPerformed:false,restorePerformedByThisScript:false};
+    const report={status:"ISOLATED_RESTORE_VERIFIED",worker:gate.config.worker,databaseName:args.databaseName,databaseId:args.databaseId,sourceBackupSha256:backupReport.backup.sha256,baseline:args.baseline,sourceBackupBaseline:backupReport.backup.latestMigration,migrationsRehearsedThrough:backupReport.migrationsRehearsed?.at(-1)?.name??null,latestMigration:remoteLedger.at(-1),migrationLedgerRowsMatched:remoteLedger.length,requiredTablesPresent:true,schemaObjectsVerified:schema.length,requiredColumnSetsVerified:Object.keys(columns).length,criticalIndexesVerified:REQUIRED_INDEXES.length,quickCheck:"ok",fullIntegrityCheck:"not_available_via_remote_query_api",foreignKeyViolations:0,aggregateTableCountsMatched:Object.keys(counts).length,remoteQueriesReadOnly:true,remoteMutationPerformed:false,restorePerformedByThisScript:false};
     out(JSON.stringify(report,null,2));return 0;
   }catch(e){err("RESTORE VERIFICATION FAILED: "+e.message+"; do not route traffic to this Worker.");return 1;}
 }

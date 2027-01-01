@@ -7,6 +7,10 @@
  * Note: An in-memory SQLite replay verifies SQL syntax, schema, ledger, and integrity,
  *       NOT a live Cloudflare D1 restore.
  *
+ * This is the CURRENT-baseline verifier: production D1 was verified (read-only) at
+ * migration 0056, so a genuine backup must end at 0056 with the exact repository ledger.
+ * The historical 0053 -> 0056 recovery path lives in premium-d1-backup-rehearsal-0053.mjs.
+ *
  * Usage: node scripts/premium-d1-backup-verify-0056.mjs /private/path/backup-0056.sql
  */
 import { createHash } from "node:crypto";
@@ -14,6 +18,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { REQUIRED_INDEXES } from "./premium-production-preflight.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const MIGRATIONS_DIR = resolve(HERE, "../migrations");
@@ -45,11 +50,14 @@ const REQUIRED_COLUMNS = {
   learning_certificates: ["id", "certificate_id", "learner_id", "course_slug", "certificate_source", "course_sha256", "exam_sha256"],
 };
 
+// Cloudflare's internal catalogue table; excluded by exact name only (no broad `_cf_` prefix).
+const CLOUDFLARE_INTERNAL_TABLES = new Set(["_cf_KV"]);
+
 function fail(message) { throw new Error(message); }
 function sha256(bytes) { return createHash("sha256").update(bytes).digest("hex"); }
 function quoteIdentifier(value) { return '"' + String(value).replace(/"/g, '""') + '"'; }
 
-function expectedMigrationNames(migrationsDir) {
+export function expectedMigrationNames(migrationsDir = MIGRATIONS_DIR) {
   return readdirSync(migrationsDir)
     .filter((name) => /^\d{4}_.+\.sql$/.test(name) && name <= EXPECTED_LATEST)
     .sort();
@@ -118,8 +126,12 @@ export function verifyMigratedBackup0056(backupPath, migrationsDir = MIGRATIONS_
       prevPrefix = prefix;
     }
 
+    if (applied.length !== expected.length || applied.at(-1) !== EXPECTED_LATEST) {
+      fail("backup ledger must end at " + EXPECTED_LATEST + " with exactly " + expected.length + " entries (found " + applied.length + ", latest " + applied.at(-1) + ")");
+    }
+
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
-      .all().map((row) => row.name);
+      .all().map((row) => row.name).filter((name) => !CLOUDFLARE_INTERNAL_TABLES.has(name));
     const missingTables = REQUIRED_PREMIUM_TABLES.filter((name) => !tables.includes(name));
     if (missingTables.length) fail("backup is missing required table(s): " + missingTables.join(", "));
 
@@ -131,7 +143,14 @@ export function verifyMigratedBackup0056(backupPath, migrationsDir = MIGRATIONS_
       }
     }
 
-    const indexes = db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'").get().count;
+    const indexRows = db.prepare("SELECT name, tbl_name, sql FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'").all();
+    const indexesByName = new Map(indexRows.map((row) => [row.name, row]));
+    const invalidIndexes = REQUIRED_INDEXES.filter((required) => {
+      const actual = indexesByName.get(required.name);
+      return !actual || actual.tbl_name !== required.table || typeof actual.sql !== "string" || !required.pattern.test(actual.sql);
+    }).map((required) => required.name);
+    if (invalidIndexes.length) fail("backup is missing or has altered required integrity index(es): " + invalidIndexes.join(", "));
+    const indexes = indexRows.length;
     const views = db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='view'").get().count;
     const triggers = db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='trigger'").get().count;
 
@@ -140,6 +159,12 @@ export function verifyMigratedBackup0056(backupPath, migrationsDir = MIGRATIONS_
     for (const name of tables) {
       tableCounts[name] = db.prepare("SELECT COUNT(*) AS count FROM " + quoteIdentifier(name)).get().count;
     }
+
+    const schemaObjects = db.prepare(
+      "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' ORDER BY type, name"
+    ).all()
+      .filter((row) => !(row.type === "table" && CLOUDFLARE_INTERNAL_TABLES.has(row.name)))
+      .map((row) => ({ type: row.type, name: row.name, tbl_name: row.tbl_name, sql: row.sql }));
 
     return {
       mode: "offline-migrated-backup-verify-0056",
@@ -151,7 +176,12 @@ export function verifyMigratedBackup0056(backupPath, migrationsDir = MIGRATIONS_
         latestMigration: applied.at(-1),
         migrationCount: applied.length,
       },
+      // Exact applied ledger (ordered), used by the postflight to compare a restored D1 row-for-row.
+      expectedMigrationLedger: applied,
+      backupMtimeMs: stat.mtimeMs,
+      schemaObjects,
       schema: {
+        requiredIndexesPresent: true,
         tables: tables.length,
         indexes,
         views,

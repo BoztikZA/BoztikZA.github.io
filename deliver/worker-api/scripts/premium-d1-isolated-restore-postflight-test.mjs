@@ -31,7 +31,7 @@ database_name = "boztik-deliver-recovery-20261231"
 database_id = "${DB_ID}"
 `;
 writeFileSync(configPath,config);writeFileSync(backupPath,"offline backup fixture");
-const args={configPath,databaseName:"boztik-deliver-recovery-20261231",databaseId:DB_ID,accountId:ACCOUNT,backupPath,backupSha256:SHA};
+const args={configPath,databaseName:"boztik-deliver-recovery-20261231",databaseId:DB_ID,accountId:ACCOUNT,backupPath,backupSha256:SHA,baseline:"0053"};
 const tableCounts=Object.fromEntries(tables.map(t=>[t,1]));
 tableCounts.d1_migrations=58;
 const migrationsRehearsed=["0054_learning_premium_webhook_claims.sql","0055_learning_premium_purchase_claims.sql","0056_learning_premium_checkout_recovery.sql"].map(name=>({name,bytes:1,sha256:SHA}));
@@ -42,7 +42,7 @@ const schemaObjects=[
  ...tables.map(name=>({type:"table",name,tbl_name:name,sql:'CREATE TABLE "'+name+'" ("id" TEXT)'})),
  ...indexes.map(item=>({type:"index",name:item.name,tbl_name:item.tbl_name,sql:item.sql}))
 ].sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name));
-const backupReport={integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0053_learning_premium_storage_provider.sql"},migrationsRehearsed,expectedMigrationLedger,backupMtimeMs:Date.now(),tableCounts,schemaObjects};
+const backupReport={mode:"offline-incremental-backup-rehearsal-0053-to-0056",integrity:"ok",foreignKeyViolations:0,backup:{sha256:SHA,latestMigration:"0053_learning_premium_storage_provider.sql"},migrationsRehearsed,expectedMigrationLedger,backupMtimeMs:Date.now(),tableCounts,schemaObjects};
 assert.equal(verifyEvidence({args,configText:config,backupReport}).ok,true);
 const wrongBaseline={...backupReport,backup:{...backupReport.backup,latestMigration:"0052_learning_premium_exam_draft_versions.sql"}};
 assert.equal(verifyEvidence({args,configText:config,backupReport:wrongBaseline}).ok,false);
@@ -60,7 +60,7 @@ assert.equal(verifyEvidence({args:{...args,databaseName:"boztik-deliver"},config
 
 const calls=[],out=[],errors=[];
 const code=await main({
- argv:["--config",configPath,"--database-name",args.databaseName,"--database-id",DB_ID,"--confirm-account-id",ACCOUNT,"--backup",backupPath,"--confirm-backup-sha256",SHA],
+ argv:["--config",configPath,"--database-name",args.databaseName,"--database-id",DB_ID,"--confirm-account-id",ACCOUNT,"--backup",backupPath,"--confirm-backup-sha256",SHA,"--baseline","0053"],
  verifyBackup:()=>({...backupReport}),
  run:(command)=>{
   calls.push(command);
@@ -97,7 +97,7 @@ assert.ok(calls.every(c=>!c.includes("import")&&!c.includes("apply")&&!c.include
 assert.ok(calls.filter(c=>c[0]==="d1"&&c[1]==="execute").every(c=>c.includes("--remote")&&c.includes("--command")));
 const mismatchCalls=[];
 const mismatchCode=await main({
- argv:["--config",configPath,"--database-name",args.databaseName,"--database-id",DB_ID,"--confirm-account-id",ACCOUNT,"--backup",backupPath,"--confirm-backup-sha256",SHA],
+ argv:["--config",configPath,"--database-name",args.databaseName,"--database-id",DB_ID,"--confirm-account-id",ACCOUNT,"--backup",backupPath,"--confirm-backup-sha256",SHA,"--baseline","0053"],
  verifyBackup:()=>({...backupReport}),
  run:(command)=>{
   mismatchCalls.push(command);
@@ -121,7 +121,7 @@ assert.equal(mismatchCode,1,"aggregate row-count mismatch must fail closed");
 async function assertFaultRejected(fault) {
  const faultErrors=[];
  const result=await main({
-  argv:["--config",configPath,"--database-name",args.databaseName,"--database-id",DB_ID,"--confirm-account-id",ACCOUNT,"--backup",backupPath,"--confirm-backup-sha256",SHA],
+  argv:["--config",configPath,"--database-name",args.databaseName,"--database-id",DB_ID,"--confirm-account-id",ACCOUNT,"--backup",backupPath,"--confirm-backup-sha256",SHA,"--baseline","0053"],
   verifyBackup:()=>({...backupReport}),
   run:(command)=>{
    if(command[0]==="whoami")return {status:0,stdout:JSON.stringify({loggedIn:true,accounts:[{id:ACCOUNT}]})};
@@ -151,4 +151,4 @@ async function assertFaultRejected(fault) {
 for(const fault of ["ledger","schema","missing-index","altered-index","integrity","foreign-key"]) await assertFaultRejected(fault);
 
 rmSync(dir,{recursive:true,force:true});
-console.log("Premium D1 isolated restore postflight tests passed");
+console.log("Premium D1 isolated restore postflight tests passed (historical 0053 baseline)");
