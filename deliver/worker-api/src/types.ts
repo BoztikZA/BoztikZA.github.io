@@ -51,6 +51,9 @@ export interface Env {
   PAYPAL_ENV?: string;             // "sandbox" (default) | "live"
   LEARNING_CONTRIBUTIONS_ENABLED?: string; // "1" to show/accept contributions
   LEARNING_PREMIUM_ENABLED?: string; // "1" to sell and serve Premium courses (also needs the PAYPAL_* values)
+  /** Spotlight payments are disabled unless both flags are deliberately enabled. Live is always additionally guarded. */
+  SPOTLIGHT_PAYMENTS_ENABLED?: string;
+  SPOTLIGHT_PAYMENTS_ALLOW_LIVE?: string;
   LEARNING_EMAIL_DAILY_CAP?: string; // site-wide verification emails per 24 h (default 80)
   LEARNING_EMAIL_HMAC_KEY?: string; // dedicated stable HMAC key for verified-email identity hashes; never commit
   LEARNING_SITE_ORIGIN?: string;   // public origin used in certificate verification URLs (default https://www.boztik.com)

@@ -205,9 +205,11 @@ const seedPurchase = (db: TestD1, o: { id: string; profile: string; product?: st
       "ORDER-" + o.id, o.capture === undefined ? "CAP-" + o.id : o.capture, o.status ?? "completed", o.refunded ?? 0, NOW - 100, NOW - 100, o.completedAt === undefined ? NOW - 50 : o.completedAt);
 
 await test("receipts: refused for a purchase PayPal has not verified (pending, failed, review, abandoned, or unknown)", async () => {
-  const db = newDb(); const env = { DB: db } as never; seedProfile(db, "p1");
+  const db = newDb(); const env = { DB: db } as never;
   for (const status of ["pending", "approved", "failed", "review", "abandoned"]) {
-    seedPurchase(db, { id: "x" + status, profile: "p1", status, completedAt: null, capture: null });
+    const profile = "p-" + status;
+    seedProfile(db, profile);
+    seedPurchase(db, { id: "x" + status, profile, status, completedAt: null, capture: null });
     await assert.rejects(() => issueReceipt(env, "x" + status, NOW), (e: any) => e.status === 409 && e.code === "payment_not_verified", status);
   }
   await assert.rejects(() => issueReceipt(env, "missing", NOW), (e: any) => e.status === 404);
@@ -334,10 +336,16 @@ await test("database: the reconciliation and expiry queries use their partial in
 });
 
 // ---------------------------------------------------------------- structural isolation from Learning
-await test("isolation: the membership module imports nothing from the Learning code", () => {
+await test("isolation: only paypal-transport.ts may import from Learning", () => {
   const dir = new URL("../src/spotlight-membership/", import.meta.url);
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".ts"))) {
-    assert.doesNotMatch(readFileSync(new URL(f, dir), "utf8"), /from\s+["'][^"']*learning\//, f + " must not import Learning modules");
+    const source = readFileSync(new URL(f, dir), "utf8");
+    if (f === "paypal-transport.ts") {
+      const imports = [...source.matchAll(/import\s+(?:type\s+)?(?:{[^}]*}|\w+)\s+from\s+["']([^"']+)["']/g)].map((m) => m[1]);
+      assert.ok(imports.every((p) => !p.includes("learning/") || p === "../learning/paypal"), f + " may use only the approved transport adapter");
+    } else {
+      assert.doesNotMatch(source, /from\s+["'][^"']*learning\//, f + " must not import Learning modules");
+    }
   }
 });
 console.log(passed + " membership tests passed");

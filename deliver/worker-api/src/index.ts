@@ -11,6 +11,7 @@ import { corsHeaders, error, json } from "./routes/util";
 import { captureFlags, recordActivity } from "./lib/activity";
 import { workerBuildSha } from "./lib/build-info";
 import { scheduled as runScheduled } from "./scheduled";
+import { handleSpotlightPaypalWebhook } from "./spotlight-membership/webhook";
 
 const API = "/api";
 
@@ -32,7 +33,9 @@ export default {
 
     let response: Response;
     try {
-      if (path === `${API}/health` || path === "/health") {
+      if (path === `${API}/spotlight/paypal/webhook` && request.method === "POST") {
+        response = json({ ok: true, ...(await handleSpotlightPaypalWebhook(env, request)) });
+      } else if (path === `${API}/health` || path === "/health") {
         response = json({ status: "ok", service: "boztik-deliver-api", buildSha: workerBuildSha(env), time: new Date().toISOString() });
       } else if (path.startsWith(`${API}/public/`)) {
         const publicPath = path.slice(`${API}/public/`.length);
