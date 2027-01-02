@@ -103,7 +103,7 @@ function buildPremiumCard(profile) {
 async function mountFeaturedCreators(host) {
   const result = await fetchFeaturedProfiles();
   const profiles = result.profiles || [];
-  // Prefer verified Premium profiles; if the live backend has not yet rolled out PR #620 tiers,
+  // Prefer verified Premium profiles; if the live backend does not yet return separate tier metadata,
   // display currently featured profiles honestly with their actual Featured badge.
   const premiumOnly = profiles.filter((p) => normalizeTier(p) === "premium");
   const showcaseList = premiumOnly.length > 0 ? premiumOnly : profiles;
@@ -234,9 +234,14 @@ async function mountFeaturedCreators(host) {
   section.append(foot);
   host.append(section);
 
-  window.addEventListener("beforeunload", () => {
-    if (timer) window.clearInterval(timer);
-  }, { once: true });
+  const cleanup = () => {
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  };
+  window.addEventListener("pagehide", cleanup, { once: true });
+  window.addEventListener("beforeunload", cleanup, { once: true });
 }
 
 async function mountWeeklyEditorial(host) {
@@ -286,11 +291,16 @@ async function mountWeeklyEditorial(host) {
 
     const actions = el("div", "sp-weekly-editorial__actions");
     const story = el("a", "sp-btn-solid", "Read full feature →");
-    story.href = "spotlight/weekly/";
+    const weeklySlug = typeof current.slug === "string" && /^[a-z0-9-]{3,120}$/.test(current.slug) ? current.slug : "";
+    story.href = weeklySlug ? `spotlight/weekly/?w=${encodeURIComponent(weeklySlug)}` : "spotlight/weekly/";
     actions.append(story);
-    if (typeof current.profile_slug === "string" && /^[a-z0-9-]{3,120}$/.test(current.profile_slug)) {
+    const linkedSlug =
+      typeof current.profile_slug === "string" && /^[a-z0-9-]{3,120}$/.test(current.profile_slug)
+        ? current.profile_slug
+        : weeklySlug;
+    if (linkedSlug) {
       const profile = el("a", "sp-btn-ghost", "View profile");
-      profile.href = `spotlight/profile.html?slug=${encodeURIComponent(current.profile_slug)}`;
+      profile.href = `spotlight/profile.html?slug=${encodeURIComponent(linkedSlug)}`;
       actions.append(profile);
     }
     content.append(actions);

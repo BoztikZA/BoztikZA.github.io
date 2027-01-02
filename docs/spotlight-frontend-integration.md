@@ -1,47 +1,48 @@
-# Boztik Spotlight — Frontend Integration & Backend Contract Matrix
+# Boztik Spotlight — Backend Dependency & Integration Contract Matrix
 
-Branch: `feat/spotlight-frontend` (branched from `origin/main` at `2767f50682f98e65b33f0886a787115cc70de00c`)
-Backend dependencies (not modified by this branch):
-- PR #620: `feat/spotlight-redesign-membership-foundation`
-- PR #670: `feat/spotlight-payments-pr`
+Branch: `feat/spotlight-frontend` (Draft PR #671)
+Separate backend PRs (untouched):
+- **PR #620**: `feat/spotlight-redesign-membership-foundation`
+- **PR #670**: `feat/spotlight-payments-pr`
 
-## 1. Real Endpoints Reused (Live on `main`)
+## 1. Verified Live Endpoints (`main`)
 
-| Feature | Method & Path |
-| --- | --- |
-| Public directory listing | `GET /api/public/spotlight` |
-| Public profile lookup | `GET /api/public/spotlight/profile/:slug` |
-| Public featured profiles | `GET /api/public/spotlight/featured` |
-| Spotlight of the Week & archive | `GET /api/public/spotlight/weekly` |
-| Profile submission | `POST /api/public/spotlight/submit` |
-| Owner application status | `POST /api/public/spotlight/owner` |
-| Owner info-request reply | `POST /api/public/spotlight/owner/respond` |
-| Owner analytics | `POST /api/public/spotlight/owner/analytics` |
-| Public event tracking | `POST /api/public/spotlight/event` |
-| Featured impression tracking | `POST /api/public/spotlight/impression` |
+| Endpoint | Method | Auth | Key Response Fields |
+| --- | --- | --- | --- |
+| `/api/public/spotlight` | `GET` | Public | `{ ok, profiles[], next_cursor, has_more }` |
+| `/api/public/spotlight/profile/:slug` | `GET` | Public | `{ ok, profile }` |
+| `/api/public/spotlight/featured` | `GET` | Public | `{ ok, profiles[] }` |
+| `/api/public/spotlight/weekly` | `GET` | Public | `{ ok, current, archive[] }` (`current.slug`, `editorial_image_url`, `main_image_url`, `category_label`, `starts_at`, `ends_at`) |
+| `/api/public/spotlight/weekly/archive` | `GET` | Public | `{ ok, entries[] }` |
+| `/api/public/spotlight/share/:slug` | `GET` | Public | Server-rendered OG HTML (`X-Robots-Tag: noindex`) |
+| `/api/public/spotlight/submit` | `POST` | Same-site origin | Application submission |
+| `/api/public/spotlight/owner` | `POST` | Owner token in body | Owner status view |
+| `/api/public/spotlight/owner/respond` | `POST` | Owner token in body | Reply to info request |
+| `/api/public/spotlight/owner/analytics` | `POST` | Owner token in body | Owner performance stats |
+| `/api/public/spotlight/event` | `POST` | Public (rate-limited) | Outbound/profile event |
+| `/api/public/spotlight/impression` | `POST` | Public (rate-limited) | Featured impression |
 
-## 2. PR #670 Contracts (Awaiting Merge & Deployment)
+## 2. PR #670 Contracts (Not Yet Merged/Deployed)
 
-| Feature | Method & Path | Notes |
-| --- | --- | --- |
-| Start PayPal checkout | `POST /api/public/spotlight/paypal/checkout/:profileId` | Accepts `{ token, product }`; server controls price (`SPOTLIGHT_FEATURED` $2 USD / `SPOTLIGHT_PREMIUM` $5 USD, one-time, 30 days from admin activation) |
-| Purchase status | `GET /api/public/spotlight/paypal/status/:purchaseId` | Reconciles and returns purchase + membership state |
-| Receipt view | `POST /api/public/spotlight/receipt/:receiptId` | Requires owner token in POST body |
+| Endpoint | Method | Request | Auth | Response |
+| --- | --- | --- | --- | --- |
+| `/api/public/spotlight/paypal/checkout/:profileId` | `POST` | `{ token, product }` (`SPOTLIGHT_FEATURED` or `SPOTLIGHT_PREMIUM`) | Same-site origin + owner token in body | PayPal checkout order payload (server controls price, currency, reference, 30-day term starting at activation) |
+| `/api/public/spotlight/paypal/status/:purchaseId` | `GET` | — | Public purchase ID lookup | `{ ok, purchase, membership }` |
+| `/api/public/spotlight/receipt/:receiptId` | `POST` | `{ token }` | Same-site origin + owner token in body | `{ ok, receipt }` |
 
-## 3. Missing Backend Endpoints (Frontend Stubbed Only — No Fake Data)
+## 3. Missing Backend Endpoints (Exact Requirements)
 
-| Feature | Proposed Contract | Current Frontend State |
-| --- | --- | --- |
-| Central active promotional campaign | `GET /api/public/spotlight/campaigns/active` | `fetchActivePromotionalCampaign()` returns `{ available: false, campaign: null }`. No popup is displayed until backend returns an approved, active Premium campaign. |
-| Campaign impression logging | `POST /api/public/spotlight/campaigns/:id/impression` | Client enforces 1/24h per campaign and max 3/7d rolling window in `localStorage`. |
-| Creator of the Week FIFO queue status | `POST /api/public/spotlight/owner/weekly-status` | `fetchOwnerWeeklyQueueStatus()` returns `{ available: false, application: null }`. No queue positions or dates are fabricated. |
-| Owner profile edit-draft submission | `POST /api/public/spotlight/owner/edit-draft` | `submitOwnerProfileEditDraft()` returns `{ available: false }`. UI documents that pending edits require admin review while last approved version stays live. |
-| Owner purchase history list | `POST /api/public/spotlight/owner/purchases` | `fetchOwnerPurchaseHistory()` returns `{ available: false, purchases: [] }`. |
-| Owner gallery management | `POST /api/public/spotlight/owner/gallery` | Awaits backend owner-authenticated media management. |
+| Capability | Method & Path | Request | Auth | Validation / Eligibility | DB Requirements |
+| --- | --- | --- | --- | --- | --- |
+| Auto-prepare campaign draft on Premium activation | Internal trigger on membership approval | Approved `profile_id` + `membership_id` | Server-only | Only `status='published'`, `suspended=0`, active `premium` membership | `spotlight_campaigns` table (`status`: `pending_admin_review`/`approved`/`paused`/`rejected`/`removed`) |
+| Admin campaign review | `GET/PATCH /api/admin/spotlight/campaigns` | `{ status, headline, supporting_copy, image_url, active }` | Admin session | Only approved + active + currently eligible Premium profile can enter rotation | Index on `(status, active, priority)` |
+| Central active popup campaign | `GET /api/public/spotlight/campaigns/active` | — | Public (rate-limited) | Returns at most **1** approved, active, eligible Premium campaign; excludes expired/suspended/unpublished; enforces server-side frequency caps where feasible | Same table + server-side impression log |
+| Campaign impression tracking | `POST /api/public/spotlight/campaigns/:id/impression` | `{ event_id }` | Public (rate-limited) | Deduplicate by `event_id`; cap 1/campaign/24h and 3/7d server-side | `spotlight_campaign_impressions` |
+| Creator of the Week FIFO queue status | `POST /api/public/spotlight/owner/weekly-status` | `{ token }` | Same-site origin + owner token in body | Returns status, FIFO position, expected week, pause reason, cooldown end | Weekly queue table (`queued`/`scheduled`/`paused`/`cancelled`/`completed`) |
+| Owner profile edit draft | `POST /api/public/spotlight/owner/edit-draft` | `{ token, ...fields }` | Same-site origin + owner token in body | Writes to pending draft row; **never overwrites** live approved public row until admin approves | `spotlight_profile_edit_drafts` |
+| Owner purchase history | `POST /api/public/spotlight/owner/purchases` | `{ token }` | Same-site origin + owner token in body | Owner-scoped query only; returns serial, product, amount, currency, status, activation/expiry dates | Query `spotlight_purchases` + `spotlight_memberships` |
+| Owner gallery management | `POST /api/public/spotlight/owner/gallery` | `{ token, action, position, image }` | Same-site origin + owner token in body | Active Premium entitlement only; pending admin review before live | Staged R2 key + review flag |
+| Indexable SSR profile route | `GET /spotlight/p/:slug/` | — | Public | `status='published'`, not suspended, not expired; `404`/`410` + `noindex` otherwise | Read existing `spotlight_profiles` + gallery |
+| Dynamic Spotlight sitemap | `GET /sitemap-spotlight.xml` | — | Public | Published, live, non-suspended profiles only | Read existing `spotlight_profiles` |
 
-## 4. Safety & SEO Compliance
-
-- Zero PayPal secrets, owner tokens, or production credentials in frontend code.
-- No simulated payments, approvals, receipts, or fake creator profiles.
-- Public `spotlight/index.html` is `index,follow`, carries canonical URL, Open Graph tags, and `CollectionPage` + `BreadcrumbList` JSON-LD.
-- Query-parameter `spotlight/profile.html` shell, empty `spotlight/weekly/index.html` placeholder, and private `spotlight/status/index.html` remain `noindex` and excluded from `sitemap.xml`.
+> **Security Note:** Client-side `localStorage` campaign frequency limits are UX conveniences only. Real campaign eligibility, approval state, expiry, and impression limits must be enforced by the backend.

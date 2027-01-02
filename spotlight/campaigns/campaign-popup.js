@@ -1,21 +1,25 @@
 /**
  * Boztik Spotlight — Centrally Managed Premium Promotional Popup System.
  *
- * Enforces every approved campaign governance rule:
+ * Governance & security rules:
  *  - One central rotation; at most ONE campaign displayed at a time.
  *  - Only active, admin-approved, eligible Premium profiles may be promoted.
- *  - Frequency cap: 1 impression per campaign per visitor per 24 hours.
- *  - Rolling cap: max 3 campaign impressions per visitor in any 7-day window.
+ *  - Frequency caps (1 per campaign / 24h; max 3 campaigns / rolling 7 days) are enforced
+ *    here for visitor UX. NOTE: client-side localStorage caps are NOT security enforcement;
+ *    the backend must enforce campaign eligibility, approval state, and impression limits.
  *  - Never interrupts payments, learning, forms/submit flows, or status pages.
  *  - Supports Escape close, dismiss button, focus return, and prefers-reduced-motion.
- *  - Includes buildCampaignDraftFromProfile() for truthful admin-review preparation.
- *  - Never shows fake/mock campaigns when the backend endpoint is unavailable.
+ *  - buildCampaignDraftFromProfile() prepares truthful admin-review drafts only from
+ *    approved, published, non-suspended Premium profiles — never auto-published.
+ *  - Never renders fake/mock campaigns when the backend endpoint is unavailable.
  */
 import {
   CAMPAIGN_FREQUENCY_CAPS,
+  SLUG_PATTERN,
   fetchActivePromotionalCampaign,
   isPremiumEligible,
   safeSpotlightImageUrl,
+  safeSpotlightRelativeUrl,
 } from "../services/spotlight-api.js";
 import { categoryLabel, cleanSpotlightText, truncateSpotlightText } from "../home-cards.js";
 
@@ -30,45 +34,66 @@ const BLOCKED_PATH_PREFIXES = [
   "/support",
 ];
 
-function readHistory() {
+function readHistory(nowMs = Date.now()) {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     if (!Array.isArray(raw)) return [];
-    const cutoff = Date.now() - CAMPAIGN_FREQUENCY_CAPS.rollingWindowMs;
-    return raw.filter((item) => item && typeof item.id === "string" && Number(item.at) >= cutoff);
+    const cutoff = nowMs - CAMPAIGN_FREQUENCY_CAPS.rollingWindowMs;
+    return raw.filter((item) => item && typeof item.id === "string" && Number.isFinite(Number(item.at)) && Number(item.at) >= cutoff);
   } catch {
     return [];
   }
 }
 
-function recordImpression(campaignId) {
-  const next = [...readHistory(), { id: campaignId, at: Date.now() }];
+function recordImpression(campaignId, nowMs = Date.now()) {
+  const next = [...readHistory(nowMs), { id: campaignId, at: nowMs }];
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next.slice(-30)));
   } catch { /* storage disabled */ }
 }
 
-export function canShowCampaignNow(campaignId, pathname = window.location.pathname) {
+export function canShowCampaignNow(campaignId, pathname = window.location.pathname, nowMs = Date.now()) {
   if (!campaignId || typeof campaignId !== "string") return false;
   if (BLOCKED_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
-  const history = readHistory();
+  const history = readHistory(nowMs);
   if (history.length >= CAMPAIGN_FREQUENCY_CAPS.maxImpressionsPerWeek) return false;
-  const perCampaignCutoff = Date.now() - CAMPAIGN_FREQUENCY_CAPS.perCampaignMs;
-  if (history.some((entry) => entry.id === campaignId && entry.at >= perCampaignCutoff)) return false;
+  const perCampaignCutoff = nowMs - CAMPAIGN_FREQUENCY_CAPS.perCampaignMs;
+  if (history.some((entry) => entry.id === campaignId && Number(entry.at) >= perCampaignCutoff)) return false;
   return true;
 }
 
 /**
+ * Selects the best approved image for a campaign draft: primary profile image first,
+ * otherwise the first valid approved gallery image.
+ */
+function pickApprovedCampaignImage(profile) {
+  const primary = safeSpotlightImageUrl(profile?.image_url);
+  if (primary) return primary;
+  if (Array.isArray(profile?.images)) {
+    const sorted = [...profile.images]
+      .sort((a, b) => Number(a?.position || 0) - Number(b?.position || 0));
+    for (const img of sorted) {
+      const safe = safeSpotlightImageUrl(img?.url);
+      if (safe) return safe;
+    }
+  }
+  return "";
+}
+
+/**
  * Prepares a truthful promotional campaign draft strictly from approved public profile data.
+ * Fails closed unless the profile is published, not suspended, and currently Premium-eligible.
  * Intended for administrative review inside the Command Centre — never auto-published.
  */
-export function buildCampaignDraftFromProfile(profile) {
-  if (!isPremiumEligible(profile)) return null;
+export function buildCampaignDraftFromProfile(profile, nowSeconds = Math.floor(Date.now() / 1000)) {
+  if (!isPremiumEligible(profile, nowSeconds)) return null;
+  if (profile.status && profile.status !== "published") return null;
+  if (profile.suspended === true) return null;
   const name = String(profile.display_name || "").trim();
   const slug = String(profile.slug || "").trim();
-  if (!name || !/^[a-z0-9-]{3,120}$/.test(slug)) return null;
+  if (!name || !SLUG_PATTERN.test(slug)) return null;
   const category = categoryLabel(profile.category) || "Independent Creator";
-  const imageUrl = safeSpotlightImageUrl(profile.image_url);
+  const imageUrl = pickApprovedCampaignImage(profile);
   const copySource = cleanSpotlightText(profile.tagline || profile.description || "");
   const supportingCopy = copySource
     ? truncateSpotlightText(copySource, 140)
@@ -105,7 +130,15 @@ function renderCampaignPopup(campaign) {
   closeBtn.setAttribute("aria-label", "Close promotional feature");
   closeBtn.textContent = "×";
 
+  let closed = false;
+  const onKeyDown = (event) => {
+    if (event.key === "Escape") dismiss();
+  };
+
   const dismiss = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener("keydown", onKeyDown);
     card.classList.remove("is-open");
     window.setTimeout(() => {
       overlay.remove();
@@ -127,6 +160,7 @@ function renderCampaignPopup(campaign) {
     img.alt = campaign.profileName ? `${campaign.profileName} on Boztik Spotlight` : "Spotlight Premium member";
     img.loading = "eager";
     img.decoding = "async";
+    img.onerror = () => media.remove();
     media.append(img);
     const badge = document.createElement("span");
     badge.className = "sp-campaign-badge";
@@ -155,9 +189,7 @@ function renderCampaignPopup(campaign) {
 
   const cta = document.createElement("a");
   cta.className = "sp-campaign-cta";
-  cta.href = typeof campaign.ctaUrl === "string" && campaign.ctaUrl.startsWith("/spotlight/")
-    ? campaign.ctaUrl
-    : "/spotlight/";
+  cta.href = safeSpotlightRelativeUrl(campaign.ctaUrl) || "/spotlight/";
   cta.textContent = campaign.ctaLabel || "View profile →";
 
   const dismissBtn = document.createElement("button");
@@ -172,12 +204,6 @@ function renderCampaignPopup(campaign) {
   overlay.append(card);
   document.body.append(overlay);
 
-  const onKeyDown = (event) => {
-    if (event.key === "Escape") {
-      document.removeEventListener("keydown", onKeyDown);
-      dismiss();
-    }
-  };
   document.addEventListener("keydown", onKeyDown);
 
   recordImpression(campaign.id);

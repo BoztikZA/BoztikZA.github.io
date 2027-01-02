@@ -2,15 +2,18 @@
  * Boztik Spotlight — Unified Frontend API & Membership Contract Layer.
  *
  * Strict integration rules:
- *  - Reuses ONLY verified endpoints from main (deliver/worker-api/src/routes/spotlight.ts)
- *    and contract constants from PR #620 (catalogue.ts) / PR #670 (routes.ts).
+ *  - Reuses ONLY verified endpoints from main (deliver/worker-api/src/routes/spotlight.ts
+ *    and spotlight-v2.ts) and contract constants from PR #620 (catalogue.ts) / PR #670 (routes.ts).
  *  - NEVER fabricates payments, approvals, receipts, queue positions, or featured creators.
  *  - Missing backend endpoints return { available: false, ... } so the UI renders honest
- *    empty/pending states until the backend lands.
+ *    empty/pending states until the backend deploys them.
  */
 
 export const SPOTLIGHT_API_BASE = "https://deliver-api.boztik.com/api/public/spotlight";
 export const SPOTLIGHT_SITE_ORIGIN = "https://www.boztik.com";
+export const OWNER_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+export const SLUG_PATTERN = /^[a-z0-9-]{3,120}$/;
+export const SAFE_ID_PATTERN = /^[A-Za-z0-9_-]{6,80}$/;
 
 /**
  * Mirrors deliver/worker-api/src/spotlight-membership/catalogue.ts (PR #620).
@@ -78,14 +81,16 @@ export const SPOTLIGHT_MEMBERSHIP_CATALOGUE = Object.freeze({
 });
 
 /**
- * Documents endpoints that exist today on `main`, in PR #670 (not yet merged),
- * or are still missing from the backend.
+ * Documents verified endpoints across `main`, stacked payment branch (PR #670),
+ * and still-missing backend capabilities.
  */
 export const SPOTLIGHT_ENDPOINT_STATUS = Object.freeze({
   publicDirectory: { status: "live", path: "GET /api/public/spotlight" },
   publicProfile: { status: "live", path: "GET /api/public/spotlight/profile/:slug" },
   publicFeatured: { status: "live", path: "GET /api/public/spotlight/featured" },
   publicWeekly: { status: "live", path: "GET /api/public/spotlight/weekly" },
+  publicWeeklyArchive: { status: "live", path: "GET /api/public/spotlight/weekly/archive" },
+  publicShare: { status: "live", path: "GET /api/public/spotlight/share/:slug" },
   publicSubmit: { status: "live", path: "POST /api/public/spotlight/submit" },
   ownerStatus: { status: "live", path: "POST /api/public/spotlight/owner" },
   ownerRespond: { status: "live", path: "POST /api/public/spotlight/owner/respond" },
@@ -131,11 +136,26 @@ export function normalizeTier(profile) {
   return "free";
 }
 
+export function isProfileLive(profile, nowSeconds = Math.floor(Date.now() / 1000)) {
+  if (!profile || typeof profile !== "object") return false;
+  if (profile.status && profile.status !== "published") return false;
+  if (profile.suspended === true) return false;
+  if (profile.listing_expires_at != null && Number(profile.listing_expires_at) <= nowSeconds) return false;
+  return true;
+}
+
+export function isFeaturedActive(profile, nowSeconds = Math.floor(Date.now() / 1000)) {
+  if (!isProfileLive(profile, nowSeconds)) return false;
+  if (profile.featured === false) return false;
+  if (profile.featured_until != null && Number(profile.featured_until) <= nowSeconds) return false;
+  return profile.featured === true || (profile.featured_until != null && Number(profile.featured_until) > nowSeconds);
+}
+
 export function isPremiumEligible(profile, nowSeconds = Math.floor(Date.now() / 1000)) {
-  if (!profile) return false;
+  if (!isProfileLive(profile, nowSeconds)) return false;
   if (normalizeTier(profile) !== "premium") return false;
-  if (profile.featured_until && Number(profile.featured_until) <= nowSeconds) return false;
-  if (profile.membership_expires_at && Number(profile.membership_expires_at) <= nowSeconds) return false;
+  if (profile.featured_until != null && Number(profile.featured_until) <= nowSeconds) return false;
+  if (profile.membership_expires_at != null && Number(profile.membership_expires_at) <= nowSeconds) return false;
   return true;
 }
 
@@ -150,18 +170,37 @@ export function safeHttpsUrl(value) {
   }
 }
 
+/**
+ * Restricts image URLs strictly to Boztik's Spotlight image endpoints only
+ * (`/api/public/spotlight/image/` and `/api/public/spotlight/weekly/image/`).
+ */
 export function safeSpotlightImageUrl(value) {
   const href = safeHttpsUrl(value);
   if (!href) return "";
   try {
     const url = new URL(href);
-    if (
-      url.hostname !== "deliver-api.boztik.com" ||
-      !url.pathname.startsWith("/api/public/spotlight/")
-    ) {
+    const allowedPath =
+      url.pathname.startsWith("/api/public/spotlight/image/") ||
+      url.pathname.startsWith("/api/public/spotlight/weekly/image/");
+    if (url.hostname !== "deliver-api.boztik.com" || !allowedPath) return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Validates that a relative CTA path stays strictly inside `/spotlight/` on the same origin.
+ */
+export function safeSpotlightRelativeUrl(value) {
+  if (typeof value !== "string" || !value.startsWith("/spotlight/")) return "";
+  try {
+    const base = typeof window !== "undefined" ? window.location.origin : SPOTLIGHT_SITE_ORIGIN;
+    const url = new URL(value, base);
+    if (url.origin !== base || !url.pathname.startsWith("/spotlight/") || url.pathname.includes("..")) {
       return "";
     }
-    return url.href;
+    return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return "";
   }
@@ -187,12 +226,13 @@ async function fetchJson(url, { timeoutMs = 10000, ...options } = {}) {
 
 export async function fetchPublicProfiles({ limit = 50, category = "", q = "", cursor = "" } = {}) {
   const params = new URLSearchParams();
-  params.set("limit", String(limit));
-  if (category && category !== "all") params.set("category", category);
-  if (q && q.trim()) params.set("q", q.trim());
-  if (cursor) params.set("cursor", cursor);
+  const safeLimit = Math.min(50, Math.max(1, Math.trunc(Number(limit) || 30)));
+  params.set("limit", String(safeLimit));
+  if (category && category !== "all") params.set("category", String(category).slice(0, 40));
+  if (q && q.trim()) params.set("q", q.trim().slice(0, 80));
+  if (cursor) params.set("cursor", String(cursor).slice(0, 300));
   const res = await fetchJson(`${SPOTLIGHT_API_BASE}?${params.toString()}`);
-  if (!res.ok || !res.data) {
+  if (!res.ok || !res.data || typeof res.data !== "object") {
     return { ok: false, profiles: [], nextCursor: null, status: res.status };
   }
   const profiles = Array.isArray(res.data.profiles) ? res.data.profiles : [];
@@ -206,32 +246,36 @@ export async function fetchPublicProfiles({ limit = 50, category = "", q = "", c
 
 export async function fetchFeaturedProfiles() {
   const res = await fetchJson(`${SPOTLIGHT_API_BASE}/featured`);
-  if (!res.ok || !res.data) {
+  if (!res.ok || !res.data || typeof res.data !== "object") {
     return { ok: false, profiles: [], status: res.status };
   }
-  const profiles = Array.isArray(res.data.profiles) ? res.data.profiles : [];
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const profiles = Array.isArray(res.data.profiles)
+    ? res.data.profiles.filter((p) => isFeaturedActive(p, nowSeconds))
+    : [];
   return { ok: true, profiles, status: res.status };
 }
 
 export async function fetchWeeklyFeature() {
   const res = await fetchJson(`${SPOTLIGHT_API_BASE}/weekly`);
-  if (!res.ok || !res.data) {
+  if (!res.ok || !res.data || typeof res.data !== "object") {
     return { ok: false, current: null, archive: [], status: res.status };
   }
+  const current = res.data.current && typeof res.data.current === "object" ? res.data.current : null;
   return {
     ok: true,
-    current: res.data.current || null,
+    current,
     archive: Array.isArray(res.data.archive) ? res.data.archive : [],
     status: res.status,
   };
 }
 
 export async function fetchProfileBySlug(slug) {
-  if (typeof slug !== "string" || !/^[a-z0-9-]{3,120}$/.test(slug)) {
+  if (typeof slug !== "string" || !SLUG_PATTERN.test(slug)) {
     return { ok: false, profile: null, status: 400 };
   }
   const res = await fetchJson(`${SPOTLIGHT_API_BASE}/profile/${encodeURIComponent(slug)}`);
-  if (!res.ok || !res.data?.profile) {
+  if (!res.ok || !res.data?.profile || typeof res.data.profile !== "object") {
     return { ok: false, profile: null, status: res.status };
   }
   return { ok: true, profile: res.data.profile, status: res.status };
@@ -251,36 +295,49 @@ export async function fetchActivePromotionalCampaign() {
 }
 
 /**
- * Contract stub for PR #670 checkout initiation.
- * Never simulates payment or entitlement changes.
+ * Initiates Spotlight PayPal checkout against the server-controlled membership route.
+ * Never simulates payment or entitlement changes; never exposes owner tokens in URLs.
  */
 export async function startMembershipCheckout({ profileId, token, productCode }) {
-  if (!profileId || !token || (productCode !== "SPOTLIGHT_FEATURED" && productCode !== "SPOTLIGHT_PREMIUM")) {
+  if (
+    !SAFE_ID_PATTERN.test(String(profileId || "")) ||
+    !OWNER_TOKEN_PATTERN.test(String(token || "")) ||
+    (productCode !== "SPOTLIGHT_FEATURED" && productCode !== "SPOTLIGHT_PREMIUM")
+  ) {
     return { ok: false, available: false, error: "Invalid membership checkout request." };
   }
   const res = await fetchJson(`${SPOTLIGHT_API_BASE}/paypal/checkout/${encodeURIComponent(profileId)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token, product: productCode }),
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
   });
   if (res.status === 404 || res.status === 405 || res.status === 501 || res.status === 0) {
     return {
       ok: false,
       available: false,
       endpoint: SPOTLIGHT_ENDPOINT_STATUS.membershipCheckout.path,
-      error: "Online membership checkout is awaiting backend deployment (PR #670).",
+      error: "Online membership checkout is not enabled yet. Please check back once payments open.",
     };
   }
   return { ok: res.ok && res.data?.ok === true, available: true, data: res.data, status: res.status };
 }
 
 /**
- * Contract stub for PR #670 purchase status lookup.
+ * Purchase status lookup against the server-authoritative reconciliation route.
  */
 export async function fetchMembershipPurchaseStatus(purchaseId) {
-  if (!purchaseId) return { ok: false, available: false, data: null };
+  if (!SAFE_ID_PATTERN.test(String(purchaseId || ""))) {
+    return { ok: false, available: false, data: null, status: 400 };
+  }
   const res = await fetchJson(`${SPOTLIGHT_API_BASE}/paypal/status/${encodeURIComponent(purchaseId)}`, {
+    credentials: "omit",
     cache: "no-store",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
   });
   if (res.status === 404 || res.status === 405 || res.status === 501 || res.status === 0) {
     return { ok: false, available: false, data: null, status: res.status };
@@ -290,6 +347,7 @@ export async function fetchMembershipPurchaseStatus(purchaseId) {
 
 /**
  * Contract stub for missing Creator of the Week FIFO queue status endpoint.
+ * When live, MUST use POST with `{ token }` in the body, `credentials: "omit"`, and `no-referrer`.
  */
 export async function fetchOwnerWeeklyQueueStatus() {
   return {
@@ -309,12 +367,13 @@ export async function submitOwnerProfileEditDraft() {
     ok: false,
     available: false,
     endpoint: SPOTLIGHT_ENDPOINT_STATUS.ownerProfileEditDraft.path,
-    error: "Self-service profile edit review is awaiting backend integration.",
+    error: "Self-service profile edit review is not enabled yet.",
   };
 }
 
 /**
  * Contract stub for missing owner purchase history list endpoint.
+ * When live, MUST use POST with `{ token }` in the body, `credentials: "omit"`, and `no-referrer`.
  */
 export async function fetchOwnerPurchaseHistory() {
   return {

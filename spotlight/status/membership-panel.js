@@ -2,11 +2,11 @@
  * Boztik Spotlight — Owner Dashboard Membership, Edit Review & Campaign Status Panel.
  *
  * Strictly truthful & safe:
- *  - Never exposes owner tokens or sensitive fields in the DOM or console.
+ *  - Never exposes owner tokens or sensitive fields in URLs, DOM, or console.
  *  - Never simulates successful payments, approvals, receipts, or queue dates.
- *  - Clearly explains the edit-review rule: edits go back to admin review while the
- *    last approved public version remains live.
- *  - Shows honest backend availability states for PR #670 / missing endpoints.
+ *  - Uses clean, customer-facing copy with no internal engineering references.
+ *  - Clearly explains the edit-review rule: pending edits go back to admin review
+ *    while the last approved public version remains live.
  */
 import {
   SPOTLIGHT_DISCLOSURE,
@@ -37,7 +37,7 @@ async function mountMembershipPanel(host) {
     el(
       "p",
       "sp-member-lead",
-      "Manage your Spotlight visibility, review pending edit rules, and check eligibility for campaigns and Creator of the Week."
+      "Review Spotlight membership options, how profile edits are handled, and the availability of billing and promotional tracking."
     )
   );
   host.append(header);
@@ -67,14 +67,14 @@ async function mountMembershipPanel(host) {
     el(
       "p",
       "",
-      "You will be able to submit profile and gallery updates for review here once the self-service edit endpoint is connected."
+      "Self-service profile and gallery editing is not yet enabled on this page. To request an update right now, reply to your confirmation email."
     )
   );
   editCard.append(
     el(
       "p",
       "sp-member-note",
-      "While updates are pending admin review, your last approved public version stays live and unchanged."
+      "When editing is enabled, updates return to admin review while your last approved public version stays live and unchanged."
     )
   );
   grid.append(editCard);
@@ -88,7 +88,7 @@ async function mountMembershipPanel(host) {
       "",
       purchasesRes.available
         ? "Your verified purchases are listed below."
-        : "Purchase history and receipt downloads are awaiting backend deployment (PR #670)."
+        : "Online membership purchases and receipt downloads are not yet open. Once enabled, owner-verified receipts will appear here."
     )
   );
   billingCard.append(el("p", "sp-member-note", SPOTLIGHT_DISCLOSURE.noMidTermUpgrade));
@@ -103,7 +103,7 @@ async function mountMembershipPanel(host) {
       "",
       queueRes.available
         ? "Live queue status loaded."
-        : "Promotional popup campaign status and Creator of the Week FIFO queue tracking are awaiting backend endpoints."
+        : "Promotional popup campaign tracking and live Creator of the Week queue status are not yet connected to this dashboard."
     )
   );
   const weeklyLink = el("a", "sp-button sp-button-outline", "View Creator of the Week rules ↗");
