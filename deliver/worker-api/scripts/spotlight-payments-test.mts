@@ -1020,4 +1020,32 @@ await test("the PayPal adapter removes Learning-specific payment errors", async 
   } finally { console.error = oldError; restore(); }
 });
 
+await test("PUBLIC_ORIGIN validation fails before creating purchases, leases or PayPal orders", async () => {
+  const cases = [
+    { label: "missing PUBLIC_ORIGIN", flags: { PUBLIC_ORIGIN: "" }, code: "missing_public_origin" },
+    { label: "malformed PUBLIC_ORIGIN", flags: { PUBLIC_ORIGIN: "not-a-valid-url" }, code: "invalid_public_origin" },
+    {
+      label: "HTTP origin in live mode",
+      flags: { PAYPAL_ENV: "live", SPOTLIGHT_PAYMENTS_ALLOW_LIVE: "1", PUBLIC_ORIGIN: "http://www.boztik.com" },
+      code: "invalid_public_origin",
+    },
+  ];
+  for (const item of cases) {
+    const db = newDb(); seedProfile(db);
+    let paypalCalls = 0;
+    const restore = installFakePaypal(() => { paypalCalls++; return Response.json({}); });
+    try {
+      const env = baseEnv(db, item.flags);
+      await assert.rejects(
+        () => createSpotlightCheckout(env, profileId(), "SPOTLIGHT_PREMIUM", NOW),
+        (error: any) => error instanceof HttpError && error.status === 500 && error.code === item.code,
+        item.label,
+      );
+      assert.equal((db.raw.prepare("SELECT COUNT(*) c FROM spotlight_purchases").get() as any).c, 0, item.label);
+      assert.equal((db.raw.prepare("SELECT COUNT(*) c FROM spotlight_purchases WHERE checkout_create_token IS NOT NULL").get() as any).c, 0, item.label);
+      assert.equal(paypalCalls, 0, item.label);
+    } finally { restore(); }
+  }
+});
+
 console.log(passed + " Spotlight payment tests passed");
