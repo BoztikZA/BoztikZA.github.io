@@ -8,6 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 const dir = new URL("../migrations/", import.meta.url);
 const files = readdirSync(dir).filter((n) => n.endsWith(".sql")).sort();
 const FILE = "0057_spotlight_membership.sql";
+const COMPLETION_FILE = "0058_spotlight_backend_completion.sql";
 const NEW_TABLES = ["spotlight_counters", "spotlight_customers", "spotlight_purchases", "spotlight_memberships", "spotlight_membership_events", "spotlight_receipts", "spotlight_paypal_events"];
 let passed = 0;
 const test = (name: string, fn: () => void) => { fn(); passed += 1; console.log("  ok  " + name); };
@@ -52,8 +53,10 @@ console.log("Migration " + FILE + " on a database holding existing Spotlight and
 
 db.exec(readFileSync(new URL(FILE, dir), "utf8"));
 
-test("0057 is the newest migration and follows 0054 or later without renumbering existing files", () => {
-  assert.equal(files.at(-1), FILE);
+test("0057 remains present in sequence before backend completion migration 0058", () => {
+  assert.ok(files.includes(FILE), FILE + " must remain in the migration history");
+  assert.ok(files.includes(COMPLETION_FILE), COMPLETION_FILE + " must remain in the migration history");
+  assert.ok(files.indexOf(COMPLETION_FILE) > files.indexOf(FILE), "0058 must follow 0057 without renumbering either migration");
   assert.ok(files.includes("0054_learning_premium_webhook_claims.sql"));
 });
 test("it creates exactly the seven new tables", () => {
