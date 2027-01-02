@@ -58,6 +58,13 @@ await test("every new administrator route rejects unauthenticated and invalid-to
 
 await test("featured slots API enforces the cap of four and the public endpoint returns at most four without private data", async () => {
   const ids = [1, 2, 3, 4, 5].map(() => addProfile());
+  // The public featured carousel is Premium-only. Give every fixture a valid active
+  // Premium membership so this test exercises the intended eligibility contract.
+  for (const [index, id] of ids.entries()) {
+    db.raw.prepare(
+      "INSERT INTO spotlight_memberships(id,profile_id,purchase_id,tier,state,term_days,activated_at,expires_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+    ).run(`premium-membership-${index + 1}`, id, `premium-purchase-${index + 1}`, "premium", "active", 30, t0 - 60, t0 + 30 * 86400, t0 - 60, t0 - 60);
+  }
   for (const id of ids.slice(0, 4)) assert.equal((await admin("POST", "featured/slots", { profile_id: id, days: 7 })).status, 200);
   const full = await admin("POST", "featured/slots", { profile_id: ids[4], days: 7 });
   assert.equal(full.status, 409);
