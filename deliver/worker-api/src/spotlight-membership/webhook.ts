@@ -414,20 +414,103 @@ export async function handleSpotlightPaypalWebhook(
       return { handled, reason: refund.resolution === "refund_due" ? "partial_refund_review" : undefined };
     }
 
-    if (type === "PAYMENT.CAPTURE.REVERSED" || type === "CUSTOMER.DISPUTE.CREATED" ||
-        type === "CUSTOMER.DISPUTE.UPDATED" || type === "CUSTOMER.DISPUTE.RESOLVED") {
+    if (type === "PAYMENT.CAPTURE.REVERSED") {
       if (!ids.captureId || purchase.paypal_capture_id !== ids.captureId) {
         await releaseEvent(env, event.id, eventToken, "capture_id_mismatch");
         return { handled: false, reason: "capture_id_mismatch" };
       }
-      const status = type === "PAYMENT.CAPTURE.REVERSED" ? "reversed" : "reversed";
-      const purchaseUpdate = `UPDATE spotlight_purchases SET status='${status}',reversed_cents=amount_cents,
+      const purchaseUpdate = `UPDATE spotlight_purchases SET status='reversed',reversed_cents=amount_cents,
         note='payment_disputed',reversed_at=?,updated_at=? WHERE id=? AND status<>'refunded' AND ${eventOwnership}`;
       const handled = await finishWithPurchaseUpdates(
         env, event, purchase, eventToken, financialTime, purchaseUpdate,
         [financialTime, financialTime, purchase.id], "disputed",
       );
       return { handled, reason: "payment_disputed" };
+    }
+
+    if (type === "CUSTOMER.DISPUTE.CREATED" || type === "CUSTOMER.DISPUTE.UPDATED") {
+      if (!ids.captureId || purchase.paypal_capture_id !== ids.captureId) {
+        await releaseEvent(env, event.id, eventToken, "capture_id_mismatch");
+        return { handled: false, reason: "capture_id_mismatch" };
+      }
+      // Do not classify an open/updated dispute as a completed reversal or overwrite a final state.
+      const purchaseUpdate = env.DB.prepare(
+        `UPDATE spotlight_purchases SET status=CASE WHEN status IN ('refunded','reversed') THEN status ELSE 'review' END,
+           note=CASE WHEN status IN ('refunded','reversed') THEN note ELSE 'dispute_open' END,
+           updated_at=? WHERE id=? AND ${eventOwnership}`,
+      ).bind(financialTime, purchase.id, event.id, eventToken, financialTime);
+      const historyUpdate = env.DB.prepare(
+        `INSERT INTO spotlight_membership_events(at,profile_id,membership_id,purchase_id,actor,action,reason)
+         SELECT ?,p.profile_id,m.id,p.id,'system:paypal','dispute_open',?
+           FROM spotlight_purchases p LEFT JOIN spotlight_memberships m ON m.purchase_id=p.id
+          WHERE p.id=? AND ${eventOwnership}
+            AND NOT EXISTS (SELECT 1 FROM spotlight_membership_events e WHERE e.purchase_id=p.id AND e.reason=?)`,
+      ).bind(financialTime, `PayPal event ${event.id}`, purchase.id, event.id, eventToken, financialTime, `PayPal event ${event.id}`);
+      const eventUpdate = env.DB.prepare(
+        "UPDATE spotlight_paypal_events SET processed_at=?,processing_token=NULL,processing_until=NULL,last_error=NULL WHERE event_id=? AND processing_token=? AND processing_until>? AND processed_at IS NULL",
+      ).bind(financialTime, event.id, eventToken, financialTime);
+      const results = await env.DB.batch([purchaseUpdate, historyUpdate, eventUpdate]);
+      return { handled: (results[2]?.meta?.changes || 0) === 1, reason: "dispute_open" };
+    }
+
+    if (type === "CUSTOMER.DISPUTE.RESOLVED") {
+      if (!ids.captureId || purchase.paypal_capture_id !== ids.captureId) {
+        await releaseEvent(env, event.id, eventToken, "capture_id_mismatch");
+        return { handled: false, reason: "capture_id_mismatch" };
+      }
+      const outcomeCode = isObject(resource) && isObject((resource as Record<string, unknown>).dispute_outcome)
+        ? String(((resource as Record<string, unknown>).dispute_outcome as Record<string, unknown>).outcome_code ?? "")
+        : "";
+      if (outcomeCode === "RESOLVED_BUYER_FAVOUR") {
+        const purchaseUpdate = `UPDATE spotlight_purchases SET status='reversed',reversed_cents=amount_cents,
+          note='payment_disputed',reversed_at=?,updated_at=? WHERE id=? AND status<>'refunded' AND ${eventOwnership}`;
+        const handled = await finishWithPurchaseUpdates(
+          env, event, purchase, eventToken, financialTime, purchaseUpdate,
+          [financialTime, financialTime, purchase.id], "disputed",
+        );
+        return { handled, reason: "payment_disputed" };
+      }
+      if (outcomeCode === "RESOLVED_SELLER_FAVOUR" || outcomeCode === "CANCELED_BY_BUYER") {
+        const purchaseUpdate = env.DB.prepare(
+          `UPDATE spotlight_purchases SET status='completed',note=NULL,updated_at=?
+            WHERE id=? AND status='review' AND note IN ('dispute_open','dispute_outcome_review') AND ${eventOwnership}`,
+        ).bind(financialTime, purchase.id, event.id, eventToken, financialTime);
+        const membershipRestore = env.DB.prepare(
+          `UPDATE spotlight_memberships SET state='active',resolution=NULL,reason=NULL,updated_at=?
+            WHERE purchase_id=? AND state='revoked' AND reason IN ('payment_disputed','dispute_open')
+              AND expires_at IS NOT NULL AND expires_at>? AND ${eventOwnership}`,
+        ).bind(financialTime, purchase.id, financialTime, event.id, eventToken, financialTime);
+        const historyUpdate = env.DB.prepare(
+          `INSERT INTO spotlight_membership_events(at,profile_id,membership_id,purchase_id,actor,action,reason)
+           SELECT ?,p.profile_id,m.id,p.id,'system:paypal','dispute_resolved_seller',?
+             FROM spotlight_purchases p LEFT JOIN spotlight_memberships m ON m.purchase_id=p.id
+            WHERE p.id=? AND ${eventOwnership}
+              AND NOT EXISTS (SELECT 1 FROM spotlight_membership_events e WHERE e.purchase_id=p.id AND e.reason=?)`,
+        ).bind(financialTime, `PayPal event ${event.id}`, purchase.id, event.id, eventToken, financialTime, `PayPal event ${event.id}`);
+        const eventUpdate = env.DB.prepare(
+          "UPDATE spotlight_paypal_events SET processed_at=?,processing_token=NULL,processing_until=NULL,last_error=NULL WHERE event_id=? AND processing_token=? AND processing_until>? AND processed_at IS NULL",
+        ).bind(financialTime, event.id, eventToken, financialTime);
+        const results = await env.DB.batch([purchaseUpdate, membershipRestore, historyUpdate, eventUpdate]);
+        return { handled: (results[3]?.meta?.changes || 0) === 1, reason: outcomeCode.toLowerCase() };
+      }
+      // Unknown or ambiguous dispute outcome: hold for admin review rather than guessing.
+      const purchaseUpdate = env.DB.prepare(
+        `UPDATE spotlight_purchases SET status=CASE WHEN status IN ('refunded','reversed') THEN status ELSE 'review' END,
+           note=CASE WHEN status IN ('refunded','reversed') THEN note ELSE 'dispute_outcome_review' END,
+           updated_at=? WHERE id=? AND ${eventOwnership}`,
+      ).bind(financialTime, purchase.id, event.id, eventToken, financialTime);
+      const historyUpdate = env.DB.prepare(
+        `INSERT INTO spotlight_membership_events(at,profile_id,membership_id,purchase_id,actor,action,reason)
+         SELECT ?,p.profile_id,m.id,p.id,'system:paypal','dispute_outcome_review',?
+           FROM spotlight_purchases p LEFT JOIN spotlight_memberships m ON m.purchase_id=p.id
+          WHERE p.id=? AND ${eventOwnership}
+            AND NOT EXISTS (SELECT 1 FROM spotlight_membership_events e WHERE e.purchase_id=p.id AND e.reason=?)`,
+      ).bind(financialTime, `PayPal event ${event.id}`, purchase.id, event.id, eventToken, financialTime, `PayPal event ${event.id}`);
+      const eventUpdate = env.DB.prepare(
+        "UPDATE spotlight_paypal_events SET processed_at=?,processing_token=NULL,processing_until=NULL,last_error=NULL WHERE event_id=? AND processing_token=? AND processing_until>? AND processed_at IS NULL",
+      ).bind(financialTime, event.id, eventToken, financialTime);
+      const results = await env.DB.batch([purchaseUpdate, historyUpdate, eventUpdate]);
+      return { handled: (results[2]?.meta?.changes || 0) === 1, reason: "dispute_outcome_review" };
     }
 
     if (type === "PAYMENT.CAPTURE.DENIED" || type === "PAYMENT.CAPTURE.DECLINED") {

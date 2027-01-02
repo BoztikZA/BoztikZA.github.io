@@ -39,6 +39,7 @@ interface PurchaseRow {
   currency: string;
   paypal_order_id: string | null;
   paypal_capture_id: string | null;
+  paypal_env: string;
   status: string;
   completed_at: number | null;
   note: string | null;
@@ -167,6 +168,9 @@ export async function reconcileSpotlightPurchase(
 
   if (!purchase.paypal_order_id) return holdForReview(env, purchaseId, token, "missing_order_id", clock());
   const cfg = getSpotlightPaypalConfig(env);
+  if (purchase.paypal_env && purchase.paypal_env !== cfg.env) {
+    return holdForReview(env, purchaseId, token, "paypal_env_mismatch", clock());
+  }
   if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_CLIENT_SECRET) {
     await releaseLease(env, purchaseId, token, now);
     throw new HttpError(503, "paypal_unavailable", "Payment verification is temporarily unavailable.");
