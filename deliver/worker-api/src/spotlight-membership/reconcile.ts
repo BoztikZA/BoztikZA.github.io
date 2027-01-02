@@ -257,9 +257,11 @@ export async function reconcileSpotlightPurchase(
     }
     captures = capturedList;
   } else if (order.status === "VOIDED") {
+    const voidTime = clock();
+    if (voidTime >= now + 300) return holdForReview(env, purchaseId, token, "reconciliation_lease_expired", voidTime);
     const failed = await env.DB.prepare(
       "UPDATE spotlight_purchases SET status='failed',note='paypal_order_voided',reconciliation_token=NULL,reconciliation_until=NULL,updated_at=? WHERE id=? AND status IN ('pending','approved') AND reconciliation_token=? AND reconciliation_until>?",
-    ).bind(clock(), purchaseId, token, clock()).run();
+    ).bind(voidTime, purchaseId, token, voidTime).run();
     return { status: (failed.meta.changes || 0) === 1 ? "failed" : "reconciliation_lease_lost" };
   } else if (order.status === "CREATED" || order.status === "SAVED" || order.status === "PAYER_ACTION_REQUIRED") {
     if (clock() >= now + 300) return holdForReview(env, purchaseId, token, "reconciliation_lease_expired", clock());
