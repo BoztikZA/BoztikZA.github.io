@@ -102,30 +102,50 @@ async function mountMembershipPanel(host) {
   // 3. Purchase history & receipts
   const billingCard = el("article", "sp-member-card");
   billingCard.append(el("h3", "", "Purchases & receipts"));
-  billingCard.append(
-    el(
-      "p",
-      "",
-      purchasesRes.available
-        ? "Your verified purchases are listed below."
-        : "Online membership purchases and receipt downloads are not yet open. Once enabled, owner-verified receipts will appear here."
-    )
-  );
+  if (!ownerToken) {
+    billingCard.append(el("p", "", "Open your private status link to view your verified purchase history and receipts."));
+  } else if (!purchasesRes.available) {
+    billingCard.append(el("p", "", "Online membership purchases and receipt downloads are not yet open. Once enabled, owner-verified receipts will appear here."));
+  } else if (!purchasesRes.ok) {
+    billingCard.append(el("p", "", "We could not load your purchase history right now. Please try again later."));
+  } else if (!Array.isArray(purchasesRes.purchases) || purchasesRes.purchases.length === 0) {
+    billingCard.append(el("p", "", "No verified purchases found for this profile yet."));
+  } else {
+    const list = el("ul", "sp-member-list");
+    for (const purchase of purchasesRes.purchases) {
+      const label = purchase.product === "SPOTLIGHT_PREMIUM" ? "Premium Spotlight" : purchase.product === "SPOTLIGHT_FEATURED" ? "Featured Spotlight" : String(purchase.product || "Spotlight");
+      const amount = Number.isFinite(Number(purchase.amount_cents)) ? `$${(Number(purchase.amount_cents) / 100).toFixed(2)} ${purchase.currency || "USD"}` : "";
+      const status = String(purchase.payment_status || "unknown");
+      const when = Number.isFinite(Number(purchase.completed_at || purchase.created_at))
+        ? new Date(Number(purchase.completed_at || purchase.created_at) * 1000).toISOString().slice(0, 10)
+        : "";
+      const parts = [label, amount, status, when].filter(Boolean);
+      if (purchase.receipt_reference) parts.push(`Receipt: ${purchase.receipt_reference}`);
+      list.append(el("li", "", parts.join(" · ")));
+    }
+    billingCard.append(list);
+  }
   billingCard.append(el("p", "sp-member-note", SPOTLIGHT_DISCLOSURE.noMidTermUpgrade));
   grid.append(billingCard);
 
   // 4. Promotional campaign & Creator of the Week status
   const promoCard = el("article", "sp-member-card");
   promoCard.append(el("h3", "", "Campaigns & Creator of the Week"));
-  promoCard.append(
-    el(
-      "p",
-      "",
-      queueRes.available
-        ? "Live queue status loaded."
-        : "Promotional popup campaign tracking and live Creator of the Week queue status are not yet connected to this dashboard."
-    )
-  );
+  if (!ownerToken) {
+    promoCard.append(el("p", "", "Open your private status link to check your Creator of the Week queue status."));
+  } else if (!queueRes.available) {
+    promoCard.append(el("p", "", "Promotional popup campaign tracking and live Creator of the Week queue status are not yet connected to this dashboard."));
+  } else if (!queueRes.ok) {
+    promoCard.append(el("p", "", "We could not load your Creator of the Week queue status right now. Please try again later."));
+  } else if (!queueRes.application) {
+    promoCard.append(el("p", "", "No Creator of the Week application is on record for this profile yet."));
+  } else {
+    const app = queueRes.application;
+    const details = [`Status: ${String(app.state || "unknown")}`];
+    if (app.queue_position != null) details.push(`Queue position: #${Number(app.queue_position)}`);
+    if (app.expected_feature_date) details.push(`Expected week: ${String(app.expected_feature_date)}`);
+    promoCard.append(el("p", "", details.join(" · ")));
+  }
   const weeklyLink = el("a", "sp-button sp-button-outline", "View Creator of the Week rules ↗");
   weeklyLink.href = "../weekly/";
   promoCard.append(weeklyLink);
