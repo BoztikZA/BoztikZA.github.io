@@ -9,6 +9,7 @@ import { PREMIUM_MIGRATIONS } from "../src/learning/premium/database-readiness.t
 import { loadCourseWithVersion, publishedRow, putPremiumObject } from "../src/learning/premium/content.ts";
 import { beginPremiumLessonVisit, completePremiumLesson, premiumCourseProgress, submitPremiumLessonCheck } from "../src/learning/premium/progress.ts";
 import { isAnswerCorrect, pickQuestionIds, validateAnswers } from "../src/learning/premium/exam.ts";
+import { COURSE1_ASSESSMENT_OBJECTIVES } from "../src/learning/premium/assessment-objectives.ts";
 import { SqliteD1 } from "./lib/sqlite-d1.mts";
 
 const ORIGIN = "https://www.boztik.com", SALT = "premium-exam-salt", ADMIN = "admin-token";
@@ -1030,6 +1031,58 @@ await test("Premium certificate claim requires active entitlement", async () => 
     assert.deepEqual([...counts.values()].sort((a, b) => a - b), [7, 7, 8, 8],
       `the 60-question Course 1 Rev 2.2 bank must allocate 7/8 questions per module: ${JSON.stringify([...counts.entries()])}`);
   }
+  // Build the fixture's module assignments from the same objective map being tested.
+  // Course 1 question IDs are not grouped into sequential blocks of 15 by module.
+  const objectiveModuleByQuestion = new Map<string, string>();
+  for (const objective of COURSE1_ASSESSMENT_OBJECTIVES) {
+    for (const id of objective.questionIds) {
+      const previous = objectiveModuleByQuestion.get(id);
+      assert.ok(!previous || previous === objective.module, `question ${id} cannot map to two modules`);
+      objectiveModuleByQuestion.set(id, objective.module);
+    }
+  }
+  const remainingModuleSlots = new Map([["m01", 15], ["m02", 15], ["m03", 15], ["m04", 15]]);
+  for (const module of objectiveModuleByQuestion.values()) {
+    remainingModuleSlots.set(module, remainingModuleSlots.get(module)! - 1);
+  }
+  const objectiveAwareBank = Array.from({ length: 60 }, (_, i) => {
+    const id = `q${String(i + 1).padStart(2, "0")}`;
+    let module = objectiveModuleByQuestion.get(id);
+    if (!module) {
+      module = [...remainingModuleSlots].find(([, remaining]) => remaining > 0)![0];
+      remainingModuleSlots.set(module, remainingModuleSlots.get(module)! - 1);
+    }
+    return {
+      id, module,
+      kind: "single", prompt: "p", options: ["a", "b"], correct: [0], explain: "e",
+    };
+  });
+  assert.ok([...remainingModuleSlots.values()].every((remaining) => remaining === 0),
+    "the objective fixture must allocate exactly 15 questions to each module");
+  for (let run = 0; run < 100; run++) {
+    const sample = pickQuestionIds(objectiveAwareBank as any, 30, undefined, COURSE1_ASSESSMENT_OBJECTIVES);
+    assert.equal(sample.length, 30, "objective-aware attempts must contain exactly 30 questions");
+    assert.equal(new Set(sample).size, 30, "objective-aware attempts must not repeat questions");
+    for (const objective of COURSE1_ASSESSMENT_OBJECTIVES) {
+      assert.ok(sample.some((id) => objective.questionIds.includes(id)),
+        `attempt ${run + 1} must cover objective ${objective.id}`);
+    }
+    const counts = new Map<string, number>();
+    for (const id of sample) {
+      const module = objectiveAwareBank.find((q) => q.id === id)!.module;
+      counts.set(module, (counts.get(module) ?? 0) + 1);
+    }
+    assert.deepEqual([...counts.values()].sort((a, b) => a - b), [7, 7, 8, 8],
+      "objective-aware attempts must preserve the existing 7/8 module allocation");
+  }
+  assert.throws(
+    () => pickQuestionIds(objectiveAwareBank.slice(0, 59) as any, 30, undefined, COURSE1_ASSESSMENT_OBJECTIVES),
+    /missing or cross-module question/,
+    "a stale objective blueprint must fail closed instead of silently dropping coverage",
+  );
+  passed++;
+  console.log("ok   Course 1 objective-aware sampling: 100 attempts cover all 14 objectives and retain 7/8 module quotas");
+
   assert.equal(pickQuestionIds(course1Rev22BankShape as any, 999).length, 60,
     "requesting more questions than exist must return the complete 60-question bank without duplicates");
   passed++;

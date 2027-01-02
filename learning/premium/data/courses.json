@@ -6,7 +6,7 @@
       "title": "Advanced Cybersecurity and Ethical Hacking",
       "category": "Cybersecurity",
       "level": "Intermediate to advanced",
-      "summary": "Authorised, controlled-lab security testing built on OWASP, NIST and CISA guidance, from reconnaissance to a professional report.",
+      "summary": "Authorised, controlled-lab security testing built on OWASP, NIST and CISA guidance, from reconnaissance to a professional report. Allow 14–18 hours overall: approximately 9 hours of guided lessons plus 5–9 hours for lab setup, workbook activities and independent practice; the optional portfolio capstone is additional.",
       "targetLearner": "IT and security staff, developers who want to test their own applications, and small-business owners who need a defensible view of their own systems.",
       "outcomes": [
         "Plan a security test with written scope, authorisation and rules of engagement",
@@ -14,8 +14,19 @@
         "Recognise common web application weaknesses and explain how to fix them",
         "Write a professional test report that a client or manager can act on"
       ],
-      "skills": ["Authorised testing", "Web application security", "Vulnerability triage", "Secure configuration", "Report writing"],
-      "modules": ["Authorised testing foundations", "Reconnaissance and vulnerability assessment", "Web application security", "Defence, detection, response and reporting"],
+      "skills": [
+        "Authorised testing",
+        "Web application security",
+        "Vulnerability triage",
+        "Secure configuration",
+        "Report writing"
+      ],
+      "modules": [
+        "Authorised testing foundations",
+        "Reconnaissance and vulnerability assessment",
+        "Web application security",
+        "Defence, detection, response and reporting"
+      ],
       "notFor": "Anyone who wants to test systems they do not own or have written permission to test. The course does not teach attacks on real systems."
     },
     {
@@ -31,8 +42,20 @@
         "Plan a four-week content calendar and a small paid campaign",
         "Report results honestly, within the limits of attribution"
       ],
-      "skills": ["Marketing strategy", "SEO", "Social media planning", "Email sequences", "Analytics and reporting", "Compliance"],
-      "modules": ["Strategy and measurement", "Search engine optimisation", "Social media, content and email", "Optimisation, reporting and compliance"],
+      "skills": [
+        "Marketing strategy",
+        "SEO",
+        "Social media planning",
+        "Email sequences",
+        "Analytics and reporting",
+        "Compliance"
+      ],
+      "modules": [
+        "Strategy and measurement",
+        "Search engine optimisation",
+        "Social media, content and email",
+        "Optimisation, reporting and compliance"
+      ],
       "notFor": "Anyone looking for guaranteed results or income. The course teaches method; outcomes depend on the business and the work put in."
     },
     {
@@ -48,8 +71,19 @@
         "Build a workflow with error handling, logging and a rollback plan",
         "Measure the real time saved and document each automation for others to run"
       ],
-      "skills": ["Process mapping", "Prompt specification", "Evaluation", "No-code automation", "Risk and governance"],
-      "modules": ["Finding work worth automating", "Using language models reliably", "Building automations", "Governance, security and rollout"],
+      "skills": [
+        "Process mapping",
+        "Prompt specification",
+        "Evaluation",
+        "No-code automation",
+        "Risk and governance"
+      ],
+      "modules": [
+        "Finding work worth automating",
+        "Using language models reliably",
+        "Building automations",
+        "Governance, security and rollout"
+      ],
       "notFor": "Anyone who wants to automate decisions that affect people without human review, or who would paste confidential client data into a tool without checking its terms."
     }
   ]

@@ -295,11 +295,12 @@ function init() {
   }
 
   async function premiumView() {
-    const [ov, inc, purchases, databaseReadiness, contentRows] = await Promise.all([
+    const [ov, inc, purchases, databaseReadiness, releaseReadiness, contentRows] = await Promise.all([
       api("premium/overview"),
       api("premium/inconsistencies"),
       api("premium/purchases"),
       api("premium/database-readiness").catch(() => null),
+      api("premium/release-readiness").catch(() => null),
       Promise.all(PREMIUM_COURSES.map(([slug]) => api(`premium/content/${slug}`).then((d) => ({ slug, published: d.published })).catch(() => ({ slug, published: [], error: true })))),
     ]);
     const r = ov.revenue;
@@ -307,6 +308,92 @@ function init() {
     const cfgNote = ov.config.enabled
       ? h("p", { class: "cc-muted", text: "Premium is on. PayPal is configured." })
       : h("p", { class: "lm-error", role: "status", text: `Premium is off. Missing: ${ov.config.missing.join(", ")}.` });
+
+    const releaseState = releaseReadiness?.readiness || null;
+    const blockerLabels = {
+      premium_database_not_ready: "Premium database migrations or schema are incomplete.",
+      premium_workbook_storage_not_ready: "Private workbook storage policy is not ready.",
+      premium_content_storage_not_ready: "Private course-content storage policy is not ready.",
+      premium_payments_not_enabled: "Premium payment configuration is not enabled in this Worker.",
+      premium_publication_inventory_unavailable: "Published asset inventory could not be read.",
+    };
+    const releaseOutput = h("div", { "aria-live": "polite" });
+    const renderReleaseReadiness = (state) => {
+      if (!state) {
+        releaseOutput.replaceChildren(h("p", { class: "lm-error", role: "alert", text: "Aggregated release readiness could not be retrieved. Treat Premium as blocked until the check succeeds." }));
+        return;
+      }
+      const blockers = state.blockers || [];
+      const courseRows = (state.publication?.courses || []).map((course) => {
+        const assets = course.assets || {};
+        const assetSummary = ["course", "exam", "workbook"].map((kind) => {
+          const asset = assets[kind];
+          return `${kind}: ${asset?.published && asset?.metadataValid ? "ready" : "missing / invalid"}`;
+        }).join(" · ");
+        return h("tr", {},
+          h("th", { scope: "row", text: course.title || course.slug }),
+          h("td", { text: course.purchasable ? "Yes" : "No" }),
+          h("td", { text: assetSummary }),
+          h("td", {}, h("span", { class: `lm-pill ${course.checkoutReady ? "ok" : "bad"}`, text: course.checkoutReady ? "Technical checks passed" : "Blocked" }))
+        );
+      });
+      const payment = state.payments || {};
+      const launch = state.launchApproval || { status: "unavailable", authorized: false, gates: [], note: "Launch approval evidence register is unavailable. Treat launch as blocked." };
+      const gateLabels = {
+        legal_privacy_review: "Legal and privacy review",
+        human_accessibility_review: "Human accessibility review",
+        learner_pilot: "Learner pilot and assessment-quality review",
+        content_owner_approval: "Exact-version content-owner approval",
+        isolated_restore_rehearsal: "Isolated D1 restore and recovery rehearsal",
+        paypal_sandbox_acceptance: "PayPal Sandbox acceptance",
+        live_payment_and_release_approval: "Live payment and release authorization",
+        independent_cybersecurity_sme_review: "Independent cybersecurity SME review"
+      };
+      const gateRows = (launch.gates || []).map((gate) => {
+        const status = gate.status || "unknown";
+        const statusLabel = status === "waived_by_owner" ? "Waived by owner" :
+          status === "not_authorized" ? "Not authorized" :
+          status === "partial" ? "Partial evidence" :
+          status === "pending" ? "Pending evidence" : status.replace(/_/g, " ");
+        return h("tr", {},
+          h("td", { text: gateLabels[gate.id] || gate.id }),
+          h("td", {}, h("span", { class: `lm-pill ${status === "waived_by_owner" ? "warn" : "bad"}`, text: statusLabel })),
+          h("td", { text: gate.requiredEvidence || "Evidence requirement not supplied." })
+        );
+      });
+      releaseOutput.replaceChildren(
+        h("p", { class: "lm-error", role: "status", text: launch.authorized === true
+          ? "Launch approval explicitly authorized."
+          : "LAUNCH BLOCKED — technical readiness is not launch authorization. Outstanding external evidence and approvals remain." }),
+        gateRows.length ? table(["Launch gate", "Status", "Required evidence"], gateRows) : h("p", { class: "lm-error", text: "Launch gate register unavailable. Treat launch as blocked." }),
+        h("p", { class: "cc-muted", text: launch.note || "This evidence register is read-only and cannot authorize release." }),
+
+        h("p", { class: state.ready ? "lm-note" : "lm-error", role: "status", text: state.ready
+          ? "Technical preflight passed at this point in time. This is not launch approval."
+          : `Blocked: ${blockers.length} technical blocker(s) identified. Resolve these before any release decision.` }),
+        blockers.length ? h("ul", {}, blockers.map((code) => h("li", { text: blockerLabels[code] || (code.startsWith("premium_course_assets_incomplete:") ? `Required learner assets are incomplete for ${code.split(":")[1]}.` : code.replace(/_/g, " ")) }))) : h("p", { class: "cc-muted", text: "No technical blockers were reported." }),
+        courseRows.length ? table(["Course", "Purchasable", "Required assets", "Technical status"], courseRows) : h("p", { class: "cc-muted", text: "Publication inventory was not checked." }),
+        h("p", { class: "cc-muted", text: `PayPal environment: ${payment.environment || "unknown"} · Premium switch: ${payment.enabled ? "enabled" : "disabled"} · Live payments authorised: no.` }),
+        h("p", { class: "cc-muted", text: `Checked: ${state.checkedAt ? new Date(state.checkedAt).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" }) : "unknown"}. This read-only check does not publish assets, apply migrations, grant access, change feature flags or contact PayPal.` })
+      );
+    };
+    renderReleaseReadiness(releaseState);
+    const releaseReadinessCard = card("Aggregated Premium launch preflight",
+      h("p", { class: "cc-muted", text: "One point-in-time check of D1 schema, both private storage policies, Premium payment configuration and all configured course, exam and workbook publication metadata." }),
+      h("div", { class: "lm-toolbar" }, h("button", { type: "button", class: "dash-btn dash-btn-primary", text: "Re-check all launch prerequisites", onclick: async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        releaseOutput.replaceChildren(h("p", { class: "cc-muted", text: "Checking database, storage, configuration and publication metadata. No settings or learner records will be changed." }));
+        try {
+          const result = await api("premium/release-readiness");
+          renderReleaseReadiness(result.readiness);
+        } catch (e) {
+          releaseOutput.replaceChildren(h("p", { class: "lm-error", role: "alert", text: e.message }));
+        } finally { button.disabled = false; }
+      } })),
+      releaseOutput,
+      h("p", { class: "cc-muted", text: "A green technical result is not permission to launch. Legal/privacy review, learner pilot, exact-version owner approval, Sandbox acceptance evidence, recovery rehearsal and explicit live-payment/release approval remain separate gates. The owner waived the formal human accessibility review for this candidate; the PDF remains untagged and automated HTML checks are not human accessibility approval." })
+    );
 
     const kpis = h("div", { class: "cc-kpis" },
       kpi("Gross captured", money(r.grossCents), "Every captured payment, including ones whose activation needs attention."),
@@ -575,6 +662,7 @@ function init() {
 
     body.replaceChildren(
       card("Premium overview", cfgNote, kpis, h("p", { class: "cc-muted", text: r.note })),
+      releaseReadinessCard,
       incCard,
       databaseReadinessCard,
       storageInventoryCard,
