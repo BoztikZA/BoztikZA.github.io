@@ -21,20 +21,20 @@ export interface ReceiptRow {
 
 interface PurchaseRow {
   id: string; profile_id: string; product: string; amount_cents: number; currency: string;
-  paypal_capture_id: string | null; status: string; completed_at: number | null;
+  paypal_capture_id: string | null; status: string; completed_at: number | null; note: string | null;
 }
-
-const VERIFIED_STATUSES = new Set(["completed", "partially_refunded", "refunded", "reversed"]);
 
 export async function issueReceipt(env: Db, purchaseId: string, now: number = Math.floor(Date.now() / 1000)): Promise<ReceiptRow> {
   const readReceipt = () => env.DB.prepare("SELECT * FROM spotlight_receipts WHERE purchase_id = ?1").bind(purchaseId).first<ReceiptRow>();
   const existing = await readReceipt();
   if (existing) return existing;
 
-  const purchase = await env.DB.prepare("SELECT id, profile_id, product, amount_cents, currency, paypal_capture_id, status, completed_at FROM spotlight_purchases WHERE id = ?1")
+  const purchase = await env.DB.prepare("SELECT id, profile_id, product, amount_cents, currency, paypal_capture_id, status, completed_at, note FROM spotlight_purchases WHERE id = ?1")
     .bind(purchaseId).first<PurchaseRow>();
   if (!purchase) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
-  if (purchase.completed_at == null || !VERIFIED_STATUSES.has(purchase.status)) {
+  const verified = purchase.status === "completed" ||
+    (purchase.status === "review" && purchase.note === "duplicate_payment" && purchase.paypal_capture_id != null);
+  if (purchase.completed_at == null || !verified || !purchase.paypal_capture_id) {
     throw new HttpError(409, "payment_not_verified", "A receipt is issued only after PayPal has confirmed the payment.");
   }
   // Defence in depth: the verified amount must be the catalogue price for the product. Anything else is a bug or tampering.
@@ -74,16 +74,17 @@ const APPROVAL_STATUS: Readonly<Record<string, ReceiptApprovalStatus>> = Object.
   awaiting_review: "awaiting_review", active: "approved", expired: "approved", rejected: "rejected", revoked: "revoked",
 });
 
-/** Looks a receipt up by its id or its BZ-RC number. Returns null when it does not exist. */
-export async function getReceiptView(env: Db, idOrNumber: string): Promise<ReceiptView | null> {
+/** Looks up a receipt for the profile owner; receipt ids and numbers are not access credentials. */
+export async function getReceiptView(env: Db, idOrNumber: string, ownerTokenHash: string): Promise<ReceiptView | null> {
   const row = await env.DB.prepare(
     `SELECT r.*, p.status AS payment_status, p.profile_name AS profile_name,
             m.state AS membership_state, m.activated_at AS activated_at, m.expires_at AS expires_at, m.resolution AS resolution
        FROM spotlight_receipts r
        JOIN spotlight_purchases p ON p.id = r.purchase_id
+       JOIN spotlight_profiles owner ON owner.id = r.profile_id AND owner.owner_token_hash = ?2
        LEFT JOIN spotlight_memberships m ON m.purchase_id = r.purchase_id
-      WHERE r.id = ?1 OR r.receipt_number = ?1`,
-  ).bind(idOrNumber).first<ReceiptRow & { payment_status: string; profile_name: string; membership_state: string | null; activated_at: number | null; expires_at: number | null; resolution: string | null }>();
+      WHERE (r.id = ?1 OR r.receipt_number = ?1)`,
+  ).bind(idOrNumber, ownerTokenHash).first<ReceiptRow & { payment_status: string; profile_name: string; membership_state: string | null; activated_at: number | null; expires_at: number | null; resolution: string | null }>();
   if (!row) return null;
   return {
     receiptNumber: row.receipt_number, userSerial: row.user_serial, profileName: row.profile_name,

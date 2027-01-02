@@ -36,6 +36,7 @@ let passed = 0;
 const test = async (name: string, fn: () => void | Promise<void>) => { await fn(); passed += 1; console.log("  ok  " + name); };
 const NOW = 1_800_000_000;
 const DAY = 86400;
+const ownerHash = (id: string) => "owner-hash-" + id;
 
 // ---------------------------------------------------------------- catalogue
 await test("catalogue: exactly two paid products at USD 2 and USD 5, one-time, 30 days", () => {
@@ -197,17 +198,19 @@ await test("serials: the customer cannot choose a serial (invalid profile ids ar
 
 // ---------------------------------------------------------------- receipts
 const seedProfile = (db: TestD1, id: string) =>
-  db.raw.prepare("INSERT INTO spotlight_profiles(id,slug,display_name,tagline,description,category,contact_email,status,application_status,created_at,updated_at,published_at,listing_expires_at) VALUES(?,?,?,?,?,?,?,'published','published',?,?,?,?)")
-    .run(id, "s-" + id, "Studio " + id, "t", "A description that is long enough.", "creator", id + "@example.test", NOW - DAY, NOW - DAY, NOW - DAY, NOW + 20 * DAY);
+  db.raw.prepare("INSERT INTO spotlight_profiles(id,slug,display_name,tagline,description,category,contact_email,status,application_status,created_at,updated_at,published_at,listing_expires_at,owner_token_hash) VALUES(?,?,?,?,?,?,?,'published','published',?,?,?,?,?)")
+    .run(id, "s-" + id, "Studio " + id, "t", "A description that is long enough.", "creator", id + "@example.test", NOW - DAY, NOW - DAY, NOW - DAY, NOW + 20 * DAY, ownerHash(id));
 const seedPurchase = (db: TestD1, o: { id: string; profile: string; product?: string; status?: string; completedAt?: number | null; refunded?: number; capture?: string | null }) =>
   db.raw.prepare("INSERT INTO spotlight_purchases(id,reference,profile_id,profile_name,product,amount_cents,paypal_order_id,paypal_capture_id,status,refunded_cents,created_at,updated_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)")
     .run(o.id, "BZS-" + o.id.toUpperCase().padEnd(12, "X").slice(0, 4) + "-AAAA-BBBB", o.profile, "Studio " + o.profile, o.product ?? "SPOTLIGHT_PREMIUM", (o.product ?? "SPOTLIGHT_PREMIUM") === "SPOTLIGHT_PREMIUM" ? 500 : 200,
       "ORDER-" + o.id, o.capture === undefined ? "CAP-" + o.id : o.capture, o.status ?? "completed", o.refunded ?? 0, NOW - 100, NOW - 100, o.completedAt === undefined ? NOW - 50 : o.completedAt);
 
 await test("receipts: refused for a purchase PayPal has not verified (pending, failed, review, abandoned, or unknown)", async () => {
-  const db = newDb(); const env = { DB: db } as never; seedProfile(db, "p1");
+  const db = newDb(); const env = { DB: db } as never;
   for (const status of ["pending", "approved", "failed", "review", "abandoned"]) {
-    seedPurchase(db, { id: "x" + status, profile: "p1", status, completedAt: null, capture: null });
+    const profile = "p-" + status;
+    seedProfile(db, profile);
+    seedPurchase(db, { id: "x" + status, profile, status, completedAt: null, capture: null });
     await assert.rejects(() => issueReceipt(env, "x" + status, NOW), (e: any) => e.status === 409 && e.code === "payment_not_verified", status);
   }
   await assert.rejects(() => issueReceipt(env, "missing", NOW), (e: any) => e.status === 404);
@@ -241,7 +244,7 @@ await test("receipts: the stored receipt carries the catalogue price and product
 await test("receipts: the view separates payment confirmation from publication approval and activation", async () => {
   const db = newDb(); const env = { DB: db } as never; seedProfile(db, "p1"); seedPurchase(db, { id: "buy1", profile: "p1" });
   const r = await issueReceipt(env, "buy1", NOW);
-  let v = (await getReceiptView(env, r.id))!;
+  let v = (await getReceiptView(env, r.id, ownerHash("p1")))!;
   assert.equal(v.paymentStatus, "confirmed");
   assert.equal(v.approvalStatus, "pending", "no membership row yet");
   assert.equal(v.activatedAt, null); assert.equal(v.expiresAt, null);
@@ -249,13 +252,13 @@ await test("receipts: the view separates payment confirmation from publication a
   assert.equal(v.productName, "Premium Spotlight"); assert.equal(v.profileName, "Studio p1"); assert.equal(v.paypalRef, "CAP-buy1");
   const mid = db.raw.prepare("INSERT INTO spotlight_memberships(id,profile_id,purchase_id,tier,state,created_at,updated_at) VALUES('m1','p1','buy1','premium','awaiting_review',?,?)");
   mid.run(NOW, NOW);
-  v = (await getReceiptView(env, r.id))!;
+  v = (await getReceiptView(env, r.id, ownerHash("p1")))!;
   assert.equal(v.approvalStatus, "awaiting_review"); assert.equal(v.activatedAt, null, "no clock while waiting");
   db.raw.prepare("UPDATE spotlight_memberships SET state='active',activated_at=?,expires_at=? WHERE id='m1'").run(NOW + 3 * DAY, NOW + 33 * DAY);
-  v = (await getReceiptView(env, r.id))!;
+  v = (await getReceiptView(env, r.id, ownerHash("p1")))!;
   assert.equal(v.approvalStatus, "approved"); assert.equal(v.activatedAt, NOW + 3 * DAY); assert.equal(v.expiresAt, NOW + 33 * DAY);
   db.raw.prepare("UPDATE spotlight_memberships SET state='rejected',activated_at=NULL,expires_at=NULL,resolution='refund_due' WHERE id='m1'").run();
-  v = (await getReceiptView(env, r.id))!;
+  v = (await getReceiptView(env, r.id, ownerHash("p1")))!;
   assert.equal(v.approvalStatus, "rejected"); assert.equal(v.resolution, "refund_due");
 });
 await test("receipts: payment status follows refunds and reversals without rewriting the receipt", async () => {
@@ -263,7 +266,7 @@ await test("receipts: payment status follows refunds and reversals without rewri
   const r = await issueReceipt(env, "buy1", NOW);
   for (const [status, expected] of [["partially_refunded", "partially_refunded"], ["refunded", "refunded"], ["reversed", "reversed"], ["review", "under_review"]] as const) {
     db.raw.prepare("UPDATE spotlight_purchases SET status=? WHERE id='buy1'").run(status);
-    assert.equal((await getReceiptView(env, r.id))!.paymentStatus, expected, status);
+    assert.equal((await getReceiptView(env, r.id, ownerHash("p1")))!.paymentStatus, expected, status);
   }
   assert.equal((db.raw.prepare("SELECT COUNT(*) c FROM spotlight_receipts").get() as any).c, 1);
 });
@@ -271,9 +274,9 @@ await test("receipts: the view never leaks contact details, tokens or internal n
   const db = newDb(); const env = { DB: db } as never; seedProfile(db, "p1"); seedPurchase(db, { id: "buy1", profile: "p1" });
   db.raw.prepare("UPDATE spotlight_purchases SET note='amount_mismatch' WHERE id='buy1'").run();
   const r = await issueReceipt(env, "buy1", NOW);
-  const json = JSON.stringify(await getReceiptView(env, r.id));
+  const json = JSON.stringify(await getReceiptView(env, r.id, ownerHash("p1")));
   assert.doesNotMatch(json, /@example\.test|owner_token|amount_mismatch|note|contact/i);
-  assert.equal(await getReceiptView(env, "does-not-exist"), null);
+  assert.equal(await getReceiptView(env, "does-not-exist", ownerHash("p1")), null);
 });
 
 // ---------------------------------------------------------------- database constraints
@@ -334,10 +337,16 @@ await test("database: the reconciliation and expiry queries use their partial in
 });
 
 // ---------------------------------------------------------------- structural isolation from Learning
-await test("isolation: the membership module imports nothing from the Learning code", () => {
+await test("isolation: only paypal-transport.ts may import from Learning", () => {
   const dir = new URL("../src/spotlight-membership/", import.meta.url);
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".ts"))) {
-    assert.doesNotMatch(readFileSync(new URL(f, dir), "utf8"), /from\s+["'][^"']*learning\//, f + " must not import Learning modules");
+    const source = readFileSync(new URL(f, dir), "utf8");
+    if (f === "paypal-transport.ts") {
+      const imports = [...source.matchAll(/import\s+(?:type\s+)?(?:{[^}]*}|\w+)\s+from\s+["']([^"']+)["']/g)].map((m) => m[1]);
+      assert.ok(imports.every((p) => !p.includes("learning/") || p === "../learning/paypal"), f + " may use only the approved transport adapter");
+    } else {
+      assert.doesNotMatch(source, /from\s+["'][^"']*learning\//, f + " must not import Learning modules");
+    }
   }
 });
 console.log(passed + " membership tests passed");

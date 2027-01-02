@@ -49,13 +49,22 @@ CREATE TABLE IF NOT EXISTS spotlight_purchases (
   completed_at      INTEGER,
   refunded_at       INTEGER,
   reversed_at       INTEGER,
-  last_checked_at   INTEGER
+  last_checked_at   INTEGER,
+  reconciliation_token  TEXT,
+  reconciliation_until  INTEGER,
+  checkout_create_token TEXT,
+  checkout_create_until INTEGER,
+  checkout_create_origin TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_spotlight_purchases_profile ON spotlight_purchases (profile_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_spotlight_purchases_status ON spotlight_purchases (status, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_spotlight_purchases_one_open ON spotlight_purchases (profile_id)
+  WHERE status IN ('pending', 'approved', 'review');
 -- The scheduled reconciliation only ever reads unfinished checkouts, so keep that scan tiny.
 CREATE INDEX IF NOT EXISTS idx_spotlight_purchases_open ON spotlight_purchases (status, created_at)
   WHERE status IN ('pending', 'approved');
+CREATE INDEX IF NOT EXISTS idx_spotlight_purchases_receipt_recovery ON spotlight_purchases (status, completed_at)
+  WHERE completed_at IS NOT NULL AND paypal_capture_id IS NOT NULL;
 
 -- The paid entitlement. Payment verification and publication approval are separate steps:
 --   awaiting_review: paid and verified, no clock running yet (the customer loses no days while waiting);
@@ -72,7 +81,7 @@ CREATE TABLE IF NOT EXISTS spotlight_memberships (
   activated_at  INTEGER,
   expires_at    INTEGER,
   -- How a rejected or revoked paid application was resolved, so money is never silently retained.
-  resolution    TEXT CHECK (resolution IS NULL OR resolution IN ('refund_due', 'refunded', 'waived')),
+  resolution    TEXT CHECK (resolution IS NULL OR resolution IN ('refund_due', 'refunded', 'waived', 'disputed')),
   reason        TEXT,
   created_at    INTEGER NOT NULL,
   updated_at    INTEGER NOT NULL,

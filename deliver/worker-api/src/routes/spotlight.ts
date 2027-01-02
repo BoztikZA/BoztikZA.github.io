@@ -22,6 +22,7 @@ import { weeklyProtectedKeys } from "../lib/spotlight-retention";
 import { MAX_FEATURED_SLOTS, activeFeatured, addFeatured } from "../lib/spotlight-featured";
 import { handleSpotlightV2Admin, handleSpotlightV2Public } from "./spotlight-v2";
 import { assertSameSiteOrigin, checkPublicRate, error, json, readJson, requireJson, segments, wrap } from "./util";
+import { handleSpotlightMembershipPublic, handleSpotlightMembershipAdmin } from "../spotlight-membership/routes";
 
 const CATEGORIES = new Set(["small-business","youtube","twitch","gaming","photography","design","music","creator","freelance","other"]);
 const SPOTLIGHT_TERM_SECONDS = 30 * 24 * 60 * 60;
@@ -217,6 +218,8 @@ export function publicDto(row: any, gallery: any[] = [], options: DtoOptions = {
 export function handleSpotlightPublic(request: Request, path: string, env: Env, ctx: ExecutionContext): Promise<Response> {
   return wrap(async () => {
     const seg = segments(path);
+    const membership = await handleSpotlightMembershipPublic(request, seg, env);
+    if (membership) return membership;
     const v2 = await handleSpotlightV2Public(request, seg, env);
     if (v2) return v2;
     if (request.method === "GET" && seg.length === 0) {
@@ -633,6 +636,8 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
   return wrap(async () => {
     const actor = await requireSession(request, env);
     const seg = segments(path);
+    const membership = await handleSpotlightMembershipAdmin(request, seg, env);
+    if (membership) return membership;
     const v2 = await handleSpotlightV2Admin(request, seg, env, actor);
     if (v2) return v2;
     // Explicit editorial action: publish ONE approved, published creator as the main featured creator.

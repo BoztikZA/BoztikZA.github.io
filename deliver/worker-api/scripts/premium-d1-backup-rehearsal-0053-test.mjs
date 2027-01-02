@@ -12,7 +12,12 @@ const MIGRATIONS = resolve(HERE, "../migrations");
 const BASELINE = "0053_learning_premium_storage_provider.sql";
 const names = readdirSync(MIGRATIONS).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
 const baselineNames = names.filter((name) => name <= BASELINE);
-const pendingNames = names.filter((name) => name > BASELINE);
+// Validate only the Premium 0054–0056 release window. Later independent
+// feature migrations, such as Spotlight 0057, are outside this rehearsal.
+const pendingNames = names.filter((name) => {
+  const sequence = Number(name.slice(0, 4));
+  return sequence >= 54 && sequence <= 56;
+});
 const appliedNames = [...baselineNames];
 // Production's migration ledger records application order, which can differ from
 // filename sort order when a migration with an existing numeric prefix is added later.

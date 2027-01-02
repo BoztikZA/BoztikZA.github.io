@@ -3,6 +3,8 @@ import { cleanupSpotlightEngagementEvents, rotateSpotlightFeature, runMaintenanc
 import { runDiscoverTick } from "./lib/discover-collect";
 import { computeUsage } from "./learning/usage";
 import { reconcileOutstandingPurchases } from "./learning/premium/purchases";
+import { reconcileSpotlightPurchase } from "./spotlight-membership/reconcile";
+import { expireSpotlightMemberships } from "./spotlight-membership/activation";
 
 /** Remove expired one-time codes and verified assessment identities inactive for 12 months.
  * Deleting the parent identity cascades to its learner links, attempt ledger, reapplications and allowances.
@@ -72,6 +74,29 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     const premium = await reconcileOutstandingPurchases(env);
     if (premium.checked || premium.heldForReview) console.log("premium purchase reconcile", JSON.stringify(premium));
   } catch (error) { console.error("premium purchase reconcile failed", error); }
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const open = await env.DB.prepare(
+      "SELECT id FROM spotlight_purchases WHERE status IN ('pending','approved') AND (reconciliation_until IS NULL OR reconciliation_until<=?) LIMIT 50",
+    ).bind(now).all<{ id: string }>();
+    for (const purchase of open.results ?? []) {
+      try { await reconcileSpotlightPurchase(env, purchase.id, now); }
+      catch (error) { console.error("Spotlight purchase reconcile failed", { purchaseId: purchase.id, error: String(error) }); }
+    }
+    const missingReceipts = await env.DB.prepare(
+      `SELECT p.id FROM spotlight_purchases p
+        WHERE p.status IN ('completed','review') AND p.completed_at IS NOT NULL AND p.paypal_capture_id IS NOT NULL
+          AND (p.status='completed' OR p.note='duplicate_payment')
+          AND NOT EXISTS (SELECT 1 FROM spotlight_receipts r WHERE r.purchase_id=p.id)
+        LIMIT 50`,
+    ).all<{ id: string }>();
+    for (const purchase of missingReceipts.results ?? []) {
+      try { await reconcileSpotlightPurchase(env, purchase.id, now); }
+      catch (error) { console.error("Spotlight receipt recovery failed", { purchaseId: purchase.id, error: String(error) }); }
+    }
+    const expired = await expireSpotlightMemberships(env, now);
+    if (expired) console.log("spotlight memberships expired", JSON.stringify({ expired }));
+  } catch (error) { console.error("Spotlight reconciliation maintenance failed", error); }
   const report = await runMaintenance(env);
   try { const rotation = await rotateSpotlightFeature(env); if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation)); }
   catch (error) { console.error("spotlight featured rotation failed",error); }
