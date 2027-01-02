@@ -65,6 +65,7 @@ const baseEnv = (db: TestD1, flags: Record<string, string> = {}) => ({
   PAYPAL_WEBHOOK_ID: "fake-webhook",
   PAYPAL_ENV: "sandbox",
   SPOTLIGHT_PAYMENTS_ENABLED: "1",
+  PUBLIC_ORIGIN: "https://www.boztik.com",
   ...flags,
 }) as never;
 const seedProfile = (db: TestD1, id = profileId()) => {

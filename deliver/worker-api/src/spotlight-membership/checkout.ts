@@ -111,14 +111,19 @@ export async function createSpotlightCheckout(env: Env, profileId: string, produ
   if (!purchase) throw new Error("spotlight_purchase_missing_after_claim");
   const product = getSpotlightProduct(purchase.product);
   const requestId = purchase.checkout_create_origin ?? `bzs-create-${purchase.id}`;
-  const rawOrigin = (env.PUBLIC_ORIGIN || "https://www.boztik.com").trim().replace(/\/+$/, "");
+  const rawOrigin = typeof env.PUBLIC_ORIGIN === "string" ? env.PUBLIC_ORIGIN.trim() : "";
+  if (!rawOrigin) {
+    throw new HttpError(500, "missing_public_origin", "PUBLIC_ORIGIN must be explicitly configured for checkout redirects.");
+  }
   let returnOrigin: URL;
   try { returnOrigin = new URL(rawOrigin); } catch {
     throw new HttpError(500, "invalid_public_origin", "Configured PUBLIC_ORIGIN is invalid.");
   }
   if ((cfg.env === "live" && returnOrigin.protocol !== "https:") ||
       (returnOrigin.protocol !== "https:" && returnOrigin.protocol !== "http:") ||
-      returnOrigin.username || returnOrigin.password) {
+      returnOrigin.username || returnOrigin.password ||
+      returnOrigin.search || returnOrigin.hash ||
+      (returnOrigin.pathname !== "/" && returnOrigin.pathname !== "")) {
     throw new HttpError(500, "invalid_public_origin", "Configured PUBLIC_ORIGIN is invalid for checkout redirects.");
   }
   const returnBase = `${returnOrigin.origin}/spotlight/payment.html`;

@@ -9,11 +9,25 @@
  *    while the last approved public version remains live.
  */
 import {
+  OWNER_TOKEN_PATTERN,
   SPOTLIGHT_DISCLOSURE,
   SPOTLIGHT_MEMBERSHIP_CATALOGUE,
   fetchOwnerPurchaseHistory,
   fetchOwnerWeeklyQueueStatus,
 } from "../services/spotlight-api.js";
+
+function readOwnerToken() {
+  try {
+    const match = /(?:^#|&)t=([A-Za-z0-9_-]{43})(?:&|$)/.exec(window.location.hash || "");
+    if (match && OWNER_TOKEN_PATTERN.test(match[1])) return match[1];
+  } catch { /* ignore hash read errors */ }
+  try {
+    const stored = localStorage.getItem("boztik-spotlight-owner") || "";
+    return OWNER_TOKEN_PATTERN.test(stored) ? stored : "";
+  } catch {
+    return "";
+  }
+}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -24,10 +38,16 @@ function el(tag, className, text) {
 
 async function mountMembershipPanel(host) {
   if (!host) return;
-  const [purchasesRes, queueRes] = await Promise.all([
-    fetchOwnerPurchaseHistory(),
-    fetchOwnerWeeklyQueueStatus(),
-  ]);
+  const ownerToken = readOwnerToken();
+  const [purchasesRes, queueRes] = ownerToken
+    ? await Promise.all([
+        fetchOwnerPurchaseHistory(ownerToken),
+        fetchOwnerWeeklyQueueStatus(ownerToken),
+      ])
+    : [
+        { ok: false, available: false, purchases: [] },
+        { ok: false, available: false, application: null },
+      ];
 
   host.replaceChildren();
 

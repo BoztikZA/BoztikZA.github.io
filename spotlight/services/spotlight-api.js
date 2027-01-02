@@ -175,7 +175,8 @@ export function safeHttpsUrl(value) {
 
 /**
  * Restricts image URLs strictly to Boztik's Spotlight image endpoints only
- * (`/api/public/spotlight/image/` and `/api/public/spotlight/weekly/image/`).
+ * (`/api/public/spotlight/image/`, `/api/public/spotlight/weekly/image/`, and
+ * `/api/public/spotlight/campaign-image/`).
  */
 export function safeSpotlightImageUrl(value) {
   const href = safeHttpsUrl(value);
@@ -184,7 +185,8 @@ export function safeSpotlightImageUrl(value) {
     const url = new URL(href);
     const allowedPath =
       url.pathname.startsWith("/api/public/spotlight/image/") ||
-      url.pathname.startsWith("/api/public/spotlight/weekly/image/");
+      url.pathname.startsWith("/api/public/spotlight/weekly/image/") ||
+      /^\/api\/public\/spotlight\/campaign-image\/[A-Za-z0-9_-]{6,80}$/.test(url.pathname);
     if (url.hostname !== "deliver-api.boztik.com" || !allowedPath) return "";
     return url.href;
   } catch {
