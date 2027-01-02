@@ -106,7 +106,13 @@ function readPendingMigrations(migrationsDir) {
   const allNames = readdirSync(migrationsDir).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
   if (!allNames.includes(BASELINE)) fail("repository is missing the expected 0053 production baseline migration");
   const expectedBefore = allNames.filter((name) => name <= BASELINE);
-  const pendingNames = allNames.filter((name) => name > BASELINE);
+  // This rehearsal is deliberately scoped to the Premium 0054–0056 release.
+  // Later migrations for independent features (for example Spotlight 0057) must
+  // not be replayed against, or block validation of, the 0053 Premium baseline.
+  const pendingNames = allNames.filter((name) => {
+    const sequence = Number(name.slice(0, 4));
+    return sequence >= 54 && sequence <= 56;
+  });
   if (JSON.stringify(pendingNames) !== JSON.stringify(PENDING_MIGRATIONS)) {
     fail("pending migration sequence must be exactly 0054–0056; found " + pendingNames.join(", "));
   }
