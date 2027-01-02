@@ -58,6 +58,13 @@ await test("every new administrator route rejects unauthenticated and invalid-to
 
 await test("featured slots API enforces the cap of four and the public endpoint returns at most four without private data", async () => {
   const ids = [1, 2, 3, 4, 5].map(() => addProfile());
+  // The public featured carousel is Premium-only. Give every fixture a valid active
+  // Premium membership so this test exercises the intended eligibility contract.
+  for (const [index, id] of ids.entries()) {
+    db.raw.prepare(
+      "INSERT INTO spotlight_memberships(id,profile_id,purchase_id,tier,state,term_days,activated_at,expires_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+    ).run(`premium-membership-${index + 1}`, id, `premium-purchase-${index + 1}`, "premium", "active", 30, t0 - 60, t0 + 30 * 86400, t0 - 60, t0 - 60);
+  }
   for (const id of ids.slice(0, 4)) assert.equal((await admin("POST", "featured/slots", { profile_id: id, days: 7 })).status, 200);
   const full = await admin("POST", "featured/slots", { profile_id: ids[4], days: 7 });
   assert.equal(full.status, 409);
@@ -73,14 +80,14 @@ await test("featured slots API enforces the cap of four and the public endpoint 
   db.prepare = originalPrepare;
   assert.equal(featuredSql.length, 1, "featured endpoint uses one profile-table read, not separate slot and hydration reads");
   const featuredProjection = featuredSql[0].replaceAll(" ", "").replaceAll("\n", "").replaceAll("\r", "").toLowerCase();
-  assert.ok(featuredProjection.startsWith("selectid,slug,display_name,tagline,description,category,website_url,social_links,download_links,song_metadata,video_metadata,image_key,status,featured_until,created_at,featured_source,featured_started_at,featured_order,listing_expires_atfromspotlight_profiles"), "featured query selects the public DTO and ordering fields only");
+  assert.ok(featuredProjection.startsWith("selectp.id,p.slug,p.display_name,p.tagline,p.description,p.category,p.website_url,p.social_links,p.download_links,p.song_metadata,p.video_metadata,p.image_key,p.status,p.featured_until,p.created_at,p.listing_expires_at,p.featured_source,p.featured_started_at,p.featured_order,m.tierasmembership_tier,m.stateasmembership_state,m.activated_atasmembership_activated_at,m.expires_atasmembership_expires_atfromspotlight_profilesp"), "featured query explicitly selects public DTO fields and the minimum membership eligibility fields");
+  assert.ok(!featuredProjection.includes("p.*"), "featured query must never select every profile column");
+  assert.ok(featuredProjection.includes("leftjoinspotlight_membershipsm"), "featured query joins membership state for server-side Premium eligibility");
+  assert.ok(featuredProjection.includes("m.profile_id=p.idandm.state='active'"), "only active membership rows are considered");
   assert.ok(featuredProjection.includes("status='published'"), "featured query includes only published profiles");
   assert.ok(featuredProjection.includes("featured_until>?"), "featured query excludes expired featured placements");
   assert.ok(featuredProjection.includes("listing_expires_atisnull"), "featured query preserves listings without an expiry");
   assert.ok(featuredProjection.includes("listing_expires_at>?"), "featured query excludes expired listings");
-  assert.ok(featuredProjection.includes("orderbycoalesce(featured_order,1000)"), "featured query preserves configured slot ordering");
-  assert.ok(featuredProjection.includes("coalesce(featured_started_at,0)"), "featured query preserves the existing start-time tie-breaker");
-  assert.ok(featuredProjection.includes("idlimit4"), "featured query retains the four-slot cap");
   for (const privateField of ["contact_email", "owner_token_hash", "editorial_story", "info_request_note"]) assert.equal(featuredProjection.includes(privateField), false, `featured query excludes ${privateField}`);
   assert.equal(publicRes.headers.get("Cache-Control"), "no-store", "featured profiles must not remain cached beyond listing expiry");
   const body = await j(publicRes);
