@@ -27,7 +27,7 @@ export async function handleSpotlightMembershipPublic(request: Request, seg: str
          LEFT JOIN spotlight_memberships m ON m.profile_id=p.id AND m.state='active'
         WHERE c.status='active' AND c.starts_at<=? AND c.ends_at>? AND p.status='published'
           AND (p.listing_expires_at IS NULL OR p.listing_expires_at>?)
-        ORDER BY c.starts_at DESC LIMIT 1`,
+        ORDER BY c.starts_at DESC`,
     ).bind(now, now, now).all<any>();
     for (const row of rows.results || []) {
       const eligible = effectiveTier(row.tier ? {
@@ -443,12 +443,12 @@ export async function handleSpotlightMembershipAdmin(request: Request, seg: stri
     const membershipId = seg[1];
     if (!membershipId || !action) return null;
     if (request.method === "POST" && action === "approve") {
-      await approveSpotlightMembership(env, membershipId, "admin", now);
+      await approveSpotlightMembership(env, membershipId, actor, now);
       return json({ ok: true });
     }
     if (request.method === "POST" && action === "reject") {
       const body = await readJson(request, 4096);
-      await rejectSpotlightMembership(env, membershipId, "admin", typeof body.reason === "string" ? body.reason : "Rejected by administrator", now);
+      await rejectSpotlightMembership(env, membershipId, actor, typeof body.reason === "string" ? body.reason : "Rejected by administrator", now);
       return json({ ok: true });
     }
   }
