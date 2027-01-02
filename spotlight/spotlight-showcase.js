@@ -11,6 +11,7 @@
 import {
   fetchFeaturedProfiles,
   fetchWeeklyFeature,
+  isPremiumEligible,
   normalizeTier,
   safeHttpsUrl,
   safeSpotlightImageUrl,
@@ -334,8 +335,10 @@ async function mountWeeklyEditorial(host) {
   host.append(card);
 }
 
-const premiumHost = document.getElementById("sp-home-featured-creators");
-if (premiumHost) mountFeaturedCreators(premiumHost);
+if (typeof document !== "undefined") {
+  const premiumHost = document.getElementById("sp-home-featured-creators");
+  if (premiumHost) mountFeaturedCreators(premiumHost);
 
-const weeklyHost = document.getElementById("sp-home-weekly-editorial");
-if (weeklyHost) mountWeeklyEditorial(weeklyHost);
+  const weeklyHost = document.getElementById("sp-home-weekly-editorial");
+  if (weeklyHost) mountWeeklyEditorial(weeklyHost);
+}

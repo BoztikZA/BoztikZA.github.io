@@ -154,8 +154,11 @@ export function isFeaturedActive(profile, nowSeconds = Math.floor(Date.now() / 1
 export function isPremiumEligible(profile, nowSeconds = Math.floor(Date.now() / 1000)) {
   if (!isProfileLive(profile, nowSeconds)) return false;
   if (normalizeTier(profile) !== "premium") return false;
-  if (profile.featured_until != null && Number(profile.featured_until) <= nowSeconds) return false;
-  if (profile.membership_expires_at != null && Number(profile.membership_expires_at) <= nowSeconds) return false;
+  const hasMembershipExpiry = typeof profile.membership_expires_at === "number" && Number.isFinite(profile.membership_expires_at);
+  const hasFeaturedUntil = typeof profile.featured_until === "number" && Number.isFinite(profile.featured_until);
+  if (!hasMembershipExpiry && !hasFeaturedUntil) return false;
+  if (hasFeaturedUntil && profile.featured_until <= nowSeconds) return false;
+  if (hasMembershipExpiry && profile.membership_expires_at <= nowSeconds) return false;
   return true;
 }
 

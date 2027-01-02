@@ -10,6 +10,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
 
 import * as api from "../services/spotlight-api.js";
 import { buildCampaignDraftFromProfile, canShowCampaignNow } from "../campaigns/campaign-popup.js";
+import { filterPremiumShowcaseProfiles } from "../spotlight-showcase.js";
 
 let passed = 0;
 async function test(name, fn) {
@@ -145,11 +146,24 @@ await test("missing backend stubs return available: false without fake data", as
   assert.deepEqual(purchases.purchases, []);
 });
 
-await test("homepage Premium carousel excludes Featured, Free, expired, suspended and unpublished profiles", () => {
-  const src = read("spotlight/spotlight-showcase.js");
-  assert.match(src, /filterPremiumShowcaseProfiles/);
-  assert.match(src, /isPremiumEligible/);
-  assert.doesNotMatch(src, /premiumOnly\.length > 0 \? premiumOnly : profiles/);
+await test("homepage Premium carousel excludes Featured, Free, expired, suspended and unpublished profiles at runtime", () => {
+  const now = 1_800_000_000;
+  const fixture = [
+    { id: "p-active", slug: "active-premium", effective_tier: "premium", status: "published", suspended: false, membership_expires_at: now + 3600 },
+    { id: "p-featured", slug: "active-featured", effective_tier: "featured", featured: true, status: "published", featured_until: now + 3600 },
+    { id: "p-free", slug: "free-member", effective_tier: "free", featured: false, status: "published" },
+    { id: "p-expired", slug: "expired-premium", effective_tier: "premium", status: "published", membership_expires_at: now - 1 },
+    { id: "p-suspended", slug: "suspended-premium", effective_tier: "premium", status: "published", suspended: true, membership_expires_at: now + 3600 },
+    { id: "p-unpub", slug: "pending-premium", effective_tier: "premium", status: "pending", membership_expires_at: now + 3600 },
+    { id: "p-no-expiry", slug: "missing-expiry-premium", effective_tier: "premium", status: "published" },
+  ];
+  const result = filterPremiumShowcaseProfiles(fixture, now);
+  assert.deepEqual(result.map((p) => p.id), ["p-active"]);
+  assert.deepEqual(filterPremiumShowcaseProfiles([], now), []);
+  assert.deepEqual(filterPremiumShowcaseProfiles(null, now), []);
+  assert.deepEqual(filterPremiumShowcaseProfiles(undefined, now), []);
+  const featuredOnly = fixture.filter((p) => p.id === "p-featured");
+  assert.deepEqual(filterPremiumShowcaseProfiles(featuredOnly, now), []);
 });
 
 console.log(`\nspotlight-frontend-audit: ${passed} tests passed`);
