@@ -23,6 +23,7 @@ import { MAX_FEATURED_SLOTS, activeFeatured, addFeatured } from "../lib/spotligh
 import { handleSpotlightV2Admin, handleSpotlightV2Public } from "./spotlight-v2";
 import { assertSameSiteOrigin, checkPublicRate, error, json, readJson, requireJson, segments, wrap } from "./util";
 import { handleSpotlightMembershipPublic, handleSpotlightMembershipAdmin } from "../spotlight-membership/routes";
+import { effectiveTier } from "../spotlight-membership/eligibility";
 
 const CATEGORIES = new Set(["small-business","youtube","twitch","gaming","photography","design","music","creator","freelance","other"]);
 const SPOTLIGHT_TERM_SECONDS = 30 * 24 * 60 * 60;
@@ -192,6 +193,18 @@ function publicSong(song: SpotifyMedia | null): Omit<SpotifyMedia, "verified"> |
 /** Exported for tests: the second layer of defence behind the `status='published'` SQL filters. */
 export function publicDto(row: any, gallery: any[] = [], options: DtoOptions = {}) {
   const imageUrl = row.image_key && row.status === "published" ? publicImageUrl(row.id) : null;
+  const at = now();
+  const membership = row.membership_tier ? {
+    tier: row.membership_tier,
+    state: row.membership_state,
+    activatedAt: row.membership_activated_at,
+    expiresAt: row.membership_expires_at,
+  } : null;
+  const tier = effectiveTier(membership, {
+    published: row.status === "published",
+    listingExpiresAt: row.listing_expires_at ?? null,
+    suspended: row.status === "archived",
+  }, at);
   // Media is only playable/visible once the profile has been approved and published. Admin views opt in.
   const mediaVisible = options.moderator === true || row.status === "published";
   const song = mediaVisible ? normalizeSong(row.song_metadata) : null;
@@ -212,6 +225,9 @@ export function publicDto(row: any, gallery: any[] = [], options: DtoOptions = {
     featured: Number(row.featured_until || 0) > now(), featured_until: Number(row.featured_until || 0) > now() ? row.featured_until : null,
     featured_open_ended: false,
     created_at: row.created_at,
+    effective_tier: tier,
+    membership_expiry: tier === "free" ? null : (row.membership_expires_at ?? null),
+    publication_status: row.status,
   };
 }
 
@@ -283,6 +299,19 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
         next_cursor: nextCursor,
         has_more: hasMore,
       }, 200, { "Cache-Control": "no-store" });
+    }
+    if (request.method === "GET" && seg[0] === "campaign-image" && seg.length === 2) {
+      checkPublicRate(request, env, "spotlight-campaign-image", 3);
+      const campaignId = seg[1]!;
+      if (!/^[a-f0-9]{20}$/i.test(campaignId)) return error("Image not found", 404);
+      const now = Math.floor(Date.now()/1000);
+      const row = await env.DB.prepare(
+        "SELECT image_key,image_content_type FROM spotlight_campaigns WHERE id=? AND status='active' AND starts_at<=? AND ends_at>?",
+      ).bind(campaignId, now, now).first<any>();
+      if (!row?.image_key) return error("Image not found",404);
+      const object = await env.BUCKET.get(row.image_key);
+      if (!object) return error("Image not found",404);
+      return new Response(object.body,{headers:{"Content-Type":row.image_content_type || "image/jpeg","Cache-Control":"public, max-age=300","X-Content-Type-Options":"nosniff"}});
     }
     if (request.method === "GET" && seg[0] === "image" && (seg.length === 2 || seg.length === 3)) {
       // Public profile images read from R2; apply the same abuse-damping policy as other public resources.
@@ -518,6 +547,47 @@ export function handleSpotlightPublic(request: Request, path: string, env: Env, 
             : "Your profile has been safely received for review, but the email alert could not be queued. You do not need to submit it again."
       }, 201);
     }
+    if (seg[0] === "owner" && seg[1] === "gallery") {
+      checkPublicRate(request, env, "spotlight-owner-gallery", 1);
+      assertSameSiteOrigin(request, env);
+      let token: unknown = request.headers.get("X-Spotlight-Owner-Token");
+      let body: any = null;
+      if (request.method === "POST") {
+        requireJson(request);
+        body = await readJson(request, 4096);
+        token = body.token;
+      }
+      if (!isOwnerToken(token)) return error("Profile not found", 404);
+      const tokenHash = await hashOwnerToken(token);
+      const profile = await env.DB.prepare(
+        `SELECT p.id,p.status,p.listing_expires_at,m.tier,m.state,m.activated_at,m.expires_at
+           FROM spotlight_profiles p
+           LEFT JOIN spotlight_memberships m ON m.profile_id=p.id AND m.state='active'
+          WHERE p.owner_token_hash=?`,
+      ).bind(tokenHash).first<any>();
+      if (!profile) return error("Profile not found", 404);
+      const tier = effectiveTier(profile.tier ? {
+        tier: profile.tier, state: profile.state, activatedAt: profile.activated_at, expiresAt: profile.expires_at,
+      } : null, {
+        published: profile.status === "published",
+        listingExpiresAt: profile.listing_expires_at,
+        suspended: profile.status === "archived",
+      }, now());
+      if (tier !== "premium") throw new HttpError(403, "premium_required", "An active Premium membership is required.");
+      if (request.method === "PUT" && seg.length === 3) {
+        const position = Number(seg[2]);
+        if (!Number.isInteger(position) || position < 1 || position > 4) throw new HttpError(422, "invalid_position", "Gallery position is invalid.");
+        return uploadSpotlightImage(request, env, profile.id, position);
+      }
+      if (request.method === "POST" && seg.length === 2) {
+        if (body?.action !== "remove") throw new HttpError(422, "invalid_gallery_action", "Choose remove for a gallery deletion.");
+        const position = Number(body.position);
+        if (!Number.isInteger(position) || position < 1 || position > 4) throw new HttpError(422, "invalid_position", "Gallery position is invalid.");
+        await deleteSpotlightGalleryImage(env, profile.id, position);
+        return json({ ok: true, removed: true });
+      }
+      return error("Not found", 404);
+    }
     if (request.method === "POST" && seg[0] === "owner" && (seg.length === 1 || (seg.length === 2 && (seg[1] === "respond" || seg[1] === "analytics")))) {
       checkPublicRate(request, env, "spotlight-owner", seg.length === 1 ? 1 : 0.5);
       assertSameSiteOrigin(request, env); requireJson(request);
@@ -636,7 +706,7 @@ export function handleSpotlightAdmin(request: Request, path: string, env: Env): 
   return wrap(async () => {
     const actor = await requireSession(request, env);
     const seg = segments(path);
-    const membership = await handleSpotlightMembershipAdmin(request, seg, env);
+    const membership = await handleSpotlightMembershipAdmin(request, seg, env, actor);
     if (membership) return membership;
     const v2 = await handleSpotlightV2Admin(request, seg, env, actor);
     if (v2) return v2;
@@ -1182,7 +1252,7 @@ async function rollbackSpotlightUpload(env: Env, uploadId: string, key: string, 
 
 export async function uploadSpotlightImage(request:Request,env:Env,profileId:string,position=0):Promise<Response>{
   if(!/^[a-f0-9]{20}$/i.test(profileId))return error("Profile not found",404);
-  if(!Number.isInteger(position)||!(position===EDITORIAL_SLOT||(position>=0&&position<=2)))return error("Image slot not found",404);
+  if(!Number.isInteger(position)||!(position===EDITORIAL_SLOT||(position>=0&&position<=4)))return error("Image slot not found",404);
   const profile=await env.DB.prepare("SELECT id,image_key,image_size,editorial_image_key,editorial_image_size,application_status FROM spotlight_profiles WHERE id=?").bind(profileId).first<any>();
   if(!profile)return error("Profile not found",404);
   if(["declined","expired"].includes(String(profile.application_status)))return error("This application is no longer accepting image changes.",409);

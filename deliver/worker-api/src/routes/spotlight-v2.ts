@@ -3,6 +3,7 @@
 // authentication (admin routes only ever run after requireSession) and error handling (wrap()).
 import type { Env } from "../types";
 import { HttpError } from "../types";
+import { effectiveTier } from "../spotlight-membership/eligibility";
 import {
   MAX_FEATURED_SLOTS, activeFeatured, addFeatured, getAutoFill, removeFeatured, reorderFeatured, rotateLead, setAutoFill,
 } from "../lib/spotlight-featured";
@@ -31,22 +32,96 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function handleSpotlightV2Public(request: Request, seg: string[], env: Env): Promise<Response | null> {
   const get = request.method === "GET";
 
+  if (get && seg.length === 1 && seg[0] === "sitemap-spotlight.xml") {
+    const at = nowSec();
+    const rows = await env.DB.prepare(
+      `SELECT slug,COALESCE(published_at,created_at) AS updated_at
+         FROM spotlight_profiles
+        WHERE status='published'
+          AND (listing_expires_at IS NULL OR listing_expires_at>?)
+        ORDER BY COALESCE(published_at,created_at) DESC, slug ASC LIMIT 10000`,
+    ).bind(at).all<any>();
+    const escapeXml = (value: unknown) => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const urls = (rows.results || []).map(row => {
+      const date = new Date(Number(row.updated_at) * 1000).toISOString().slice(0,10);
+      return `<url><loc>https://www.boztik.com/spotlight/p/${encodeURIComponent(row.slug)}/</loc><lastmod>${escapeXml(date)}</lastmod></url>`;
+    }).join("");
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, {
+      headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" },
+    });
+  }
+
+  if (get && seg.length === 2 && seg[0] === "p") {
+    checkPublicRate(request, env, "spotlight-profile-seo", 2);
+    const slug = seg[1]!;
+    if (!SLUG.test(slug)) return error("Profile not found", 404);
+    const at = nowSec();
+    const row = await env.DB.prepare(
+      `SELECT id,slug,display_name,tagline,description,category,website_url,social_links,image_key,status,listing_expires_at,created_at,published_at
+         FROM spotlight_profiles
+        WHERE slug=? AND status='published' AND (listing_expires_at IS NULL OR listing_expires_at>?)`,
+    ).bind(slug, at).first<any>();
+    if (!row) return new Response("<!doctype html><title>Profile unavailable</title><meta name=\"robots\" content=\"noindex,nofollow\">", {
+      status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" },
+    });
+    const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char] || char));
+    const title = `${text(row.display_name,80)} — Boztik Spotlight`;
+    const description = text(row.tagline,180) || text(row.description,180);
+    const canonical = `https://www.boztik.com/spotlight/p/${encodeURIComponent(row.slug)}/`;
+    const image = row.image_key ? `https://deliver-api.boztik.com/api/public/spotlight/image/${row.id}` : "https://www.boztik.com/images/boztik-mark.png";
+    const person = {
+      "@context":"https://schema.org","@type":"Person","name":row.display_name,"description":description,
+      "url":canonical,"image":image,
+    };
+    const breadcrumb = {
+      "@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":"Spotlight","item":"https://www.boztik.com/spotlight/"},
+        {"@type":"ListItem","position":2,"name":row.display_name,"item":canonical},
+      ],
+    };
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${escapeHtml(canonical)}">
+<meta property="og:type" content="profile"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${escapeHtml(image)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}">
+<script type="application/ld+json">${JSON.stringify(person).replace(/</g,"\\u003c")}</script><script type="application/ld+json">${JSON.stringify(breadcrumb).replace(/</g,"\\u003c")}</script></head>
+<body><main><h1>${escapeHtml(row.display_name)}</h1><p>${escapeHtml(description)}</p></main></body></html>`;
+    return new Response(html, { headers: { "Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=300","X-Robots-Tag":"index, follow" } });
+  }
+
   // Up to four featured placements, with the lead position rotating daily so every placement gets prime exposure.
   if (get && seg.length === 1 && seg[0] === "featured") {
     checkPublicRate(request, env, "spotlight-featured", 2);
-    // Fetch the four active placements and their public DTO fields in one D1 read.
-    // This is equivalent to activeFeatured() plus its hydration query, but avoids a second
-    // profile-table read on every public featured request.
     const at = nowSec();
-    const rows = await env.DB.prepare(`SELECT id,slug,display_name,tagline,description,category,website_url,social_links,download_links,
-      song_metadata,video_metadata,image_key,status,featured_until,created_at,featured_source,featured_started_at,featured_order,listing_expires_at
-      FROM spotlight_profiles
-      WHERE status='published' AND featured_until>?
-        AND (listing_expires_at IS NULL OR listing_expires_at>?)
-      ORDER BY COALESCE(featured_order,1000),COALESCE(featured_started_at,0),id
-      LIMIT ${MAX_FEATURED_SLOTS}`)
-      .bind(at, at).all<any>();
-    const ordered = rotateLead(rows.results || []);
+    const rows = await env.DB.prepare(
+      `SELECT p.id,p.slug,p.display_name,p.tagline,p.description,p.category,p.website_url,
+              p.social_links,p.download_links,p.song_metadata,p.video_metadata,p.image_key,
+              p.status,p.featured_until,p.created_at,p.listing_expires_at,p.featured_source,
+              p.featured_started_at,p.featured_order,
+              m.tier AS membership_tier,m.state AS membership_state,
+              m.activated_at AS membership_activated_at,m.expires_at AS membership_expires_at
+         FROM spotlight_profiles p
+         LEFT JOIN spotlight_memberships m
+           ON m.profile_id=p.id AND m.state='active'
+        WHERE p.status='published'
+          AND (p.listing_expires_at IS NULL OR p.listing_expires_at>?)
+          AND p.featured_until>?`,
+    ).bind(at, at).all<any>();
+    const eligible = (rows.results || []).filter(row => effectiveTier(
+      row.membership_tier ? {
+        tier: row.membership_tier,
+        state: row.membership_state,
+        activatedAt: row.membership_activated_at,
+        expiresAt: row.membership_expires_at,
+      } : null,
+      {
+        published: row.status === "published",
+        listingExpiresAt: row.listing_expires_at,
+        suspended: row.status === "archived",
+      },
+      at,
+    ) === "premium");
+    const ordered = rotateLead(eligible).slice(0, MAX_FEATURED_SLOTS);
     if (!ordered.length) return json({ ok: true, profiles: [], max: MAX_FEATURED_SLOTS }, 200, NO_STORE);
     const gallery = await spotlightGalleryByProfile(env, ordered.map(row => row.id));
     // Do not let a browser retain a public profile response beyond its listing's expiry.

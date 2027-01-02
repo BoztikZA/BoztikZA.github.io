@@ -5,6 +5,7 @@ import { computeUsage } from "./learning/usage";
 import { reconcileOutstandingPurchases } from "./learning/premium/purchases";
 import { reconcileSpotlightPurchase } from "./spotlight-membership/reconcile";
 import { expireSpotlightMemberships } from "./spotlight-membership/activation";
+import { processSpotlightWeeklyQueue } from "./lib/spotlight-weekly-queue";
 
 /** Remove expired one-time codes and verified assessment identities inactive for 12 months.
  * Deleting the parent identity cascades to its learner links, attempt ledger, reapplications and allowances.
@@ -96,6 +97,8 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
     }
     const expired = await expireSpotlightMemberships(env, now);
     if (expired) console.log("spotlight memberships expired", JSON.stringify({ expired }));
+    const weeklyQueue = await processSpotlightWeeklyQueue(env, now);
+    if (weeklyQueue.paused || weeklyQueue.completed) console.log("spotlight weekly queue", JSON.stringify(weeklyQueue));
   } catch (error) { console.error("Spotlight reconciliation maintenance failed", error); }
   const report = await runMaintenance(env);
   try { const rotation = await rotateSpotlightFeature(env); if (rotation.rotated) console.log("spotlight featured rotation",JSON.stringify(rotation)); }
