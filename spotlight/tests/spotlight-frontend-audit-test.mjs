@@ -166,4 +166,63 @@ await test("homepage Premium carousel excludes Featured, Free, expired, suspende
   assert.deepEqual(filterPremiumShowcaseProfiles(featuredOnly, now), []);
 });
 
+await test("fetchMembershipPurchaseStatus rejects missing or invalid purchaseId/token without network call", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    throw new Error("network must not be called for invalid inputs");
+  };
+  try {
+    const validToken = "a".repeat(43);
+    for (const [id, tok] of [
+      ["../bad", validToken],
+      ["", validToken],
+      ["valid-purchase-id", "short"],
+      ["valid-purchase-id", ""],
+      ["valid-purchase-id", undefined],
+    ]) {
+      const res = await api.fetchMembershipPurchaseStatus(id, tok);
+      assert.equal(res.ok, false);
+      assert.equal(res.available, false);
+      assert.equal(res.status, 400);
+    }
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+await test("fetchMembershipPurchaseStatus uses POST with JSON token body and no query-string token", async () => {
+  const originalFetch = globalThis.fetch;
+  const captured = [];
+  globalThis.fetch = async (url, init) => {
+    captured.push({ url: String(url), init });
+    return new Response(JSON.stringify({ ok: true, purchase: { id: "purchase-123", status: "completed" } }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+  try {
+    const token = "A".repeat(43);
+    const res = await api.fetchMembershipPurchaseStatus("purchase-123", token);
+    assert.equal(res.ok, true);
+    assert.equal(res.available, true);
+    assert.equal(captured.length, 1);
+    const [{ url, init }] = captured;
+    assert.equal(url, "https://deliver-api.boztik.com/api/public/spotlight/paypal/status/purchase-123");
+    assert.ok(!url.includes("?token="), "owner token must not appear in query string");
+    assert.ok(!url.includes(token), "owner token must not appear in URL");
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers["Content-Type"], "application/json");
+    assert.deepEqual(JSON.parse(init.body), { token });
+    assert.equal(init.credentials, "omit");
+    assert.equal(init.cache, "no-store");
+    assert.equal(init.redirect, "error");
+    assert.equal(init.referrerPolicy, "no-referrer");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 console.log(`\nspotlight-frontend-audit: ${passed} tests passed`);

@@ -98,7 +98,7 @@ export const SPOTLIGHT_ENDPOINT_STATUS = Object.freeze({
   publicEvent: { status: "live", path: "POST /api/public/spotlight/event" },
   publicImpression: { status: "live", path: "POST /api/public/spotlight/impression" },
   membershipCheckout: { status: "pr-670", path: "POST /api/public/spotlight/paypal/checkout/:profileId" },
-  membershipStatus: { status: "pr-670", path: "GET /api/public/spotlight/paypal/status/:purchaseId" },
+  membershipStatus: { status: "pr-670", path: "POST /api/public/spotlight/paypal/status/:purchaseId" },
   membershipReceipt: { status: "pr-670", path: "POST /api/public/spotlight/receipt/:receiptId" },
   campaignActive: { status: "missing", path: "GET /api/public/spotlight/campaigns/active" },
   campaignImpression: { status: "missing", path: "POST /api/public/spotlight/campaigns/:id/impression" },
@@ -331,12 +331,19 @@ export async function startMembershipCheckout({ profileId, token, productCode })
 
 /**
  * Purchase status lookup against the server-authoritative reconciliation route.
+ * Sends the owner token in the JSON POST body; never exposes tokens in URLs.
  */
-export async function fetchMembershipPurchaseStatus(purchaseId) {
-  if (!SAFE_ID_PATTERN.test(String(purchaseId || ""))) {
+export async function fetchMembershipPurchaseStatus(purchaseId, token) {
+  if (
+    !SAFE_ID_PATTERN.test(String(purchaseId || "")) ||
+    !OWNER_TOKEN_PATTERN.test(String(token || ""))
+  ) {
     return { ok: false, available: false, data: null, status: 400 };
   }
   const res = await fetchJson(`${SPOTLIGHT_API_BASE}/paypal/status/${encodeURIComponent(purchaseId)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
     credentials: "omit",
     cache: "no-store",
     redirect: "error",
