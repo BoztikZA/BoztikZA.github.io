@@ -179,10 +179,16 @@ export async function handleSpotlightMembershipPublic(request: Request, seg: str
     if (!profile) throw new HttpError(404, "profile_not_found", "Profile not found.");
     return json({ ok: true, ...(await createSpotlightCheckout(env, profile.id, body.product)) }, 201);
   }
-  if (request.method === "GET" && seg[0] === "paypal" && seg[1] === "status" && seg.length === 3) {
+  if (seg[0] === "paypal" && seg[1] === "status" && seg.length === 3) {
+    if (request.method !== "POST") throw new HttpError(405, "method_not_allowed", "Method not allowed.");
+    assertSameSiteOrigin(request, env);
+    requireJson(request);
+    const body = await readJson(request, 4096);
     const purchaseId = seg[2];
-    if (!purchaseId) return null;
-    const token = new URL(request.url).searchParams.get("token");
+    if (!purchaseId || !/^[A-Za-z0-9_-]{6,80}$/.test(purchaseId)) {
+      throw new HttpError(404, "purchase_not_found", "Purchase not found.");
+    }
+    const token = body.token;
     if (!isOwnerToken(token)) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
     const tokenHash = await hashOwnerToken(token);
     const purchase = await env.DB.prepare("SELECT id,reference,status,profile_id,profile_name,product,amount_cents,currency,paypal_order_id,completed_at,note FROM spotlight_purchases WHERE id=?")
