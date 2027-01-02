@@ -1,0 +1,165 @@
+/* Boztik Spotlight — Centrally Managed Premium Promotional Popup Creative */
+.sp-campaign-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: grid;
+  place-items: end end;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.sp-campaign-card {
+  pointer-events: auto;
+  position: relative;
+  width: min(410px, calc(100vw - 32px));
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #11181b 0%, #090d0f 100%);
+  border: 1px solid rgba(142, 255, 61, 0.36);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+  color: #f3f6f4;
+  transform: translateY(18px);
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+.sp-campaign-card.is-open {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.sp-campaign-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 11, 13, 0.82);
+  color: #f3f6f4;
+  font: 600 1.05rem/1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.sp-campaign-close:hover,
+.sp-campaign-close:focus-visible {
+  border-color: #8eff3d;
+  color: #8eff3d;
+  outline: none;
+}
+
+.sp-campaign-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0d1316;
+  overflow: hidden;
+}
+
+.sp-campaign-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sp-campaign-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(8, 13, 10, 0.86);
+  border: 1px solid rgba(142, 255, 61, 0.5);
+  color: #8eff3d;
+  font: 700 0.64rem/1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sp-campaign-body {
+  padding: 18px 20px 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.sp-campaign-kicker {
+  margin: 0;
+  font: 700 0.68rem/1.2 Inter, system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9aa7a2;
+}
+
+.sp-campaign-title {
+  margin: 0;
+  font: 800 1.15rem/1.2 "Plus Jakarta Sans", Inter, sans-serif;
+  letter-spacing: -0.02em;
+  color: #f3f6f4;
+}
+
+.sp-campaign-copy {
+  margin: 0;
+  font: 400 0.88rem/1.52 Inter, system-ui, sans-serif;
+  color: #c2ccc8;
+}
+
+.sp-campaign-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.sp-campaign-cta {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #8eff3d;
+  color: #071005;
+  text-decoration: none;
+  font: 700 0.84rem/1.1 Inter, system-ui, sans-serif;
+}
+
+.sp-campaign-dismiss {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #c2ccc8;
+  font: 600 0.8rem/1.1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.sp-campaign-dismiss:hover,
+.sp-campaign-dismiss:focus-visible {
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #f3f6f4;
+  outline: none;
+}
+
+@media (max-width: 560px) {
+  .sp-campaign-overlay {
+    place-items: end center;
+    padding: 12px;
+  }
+  .sp-campaign-card {
+    width: 100%;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-campaign-card,
+  .sp-campaign-close {
+    transition: none;
+  }
+}
