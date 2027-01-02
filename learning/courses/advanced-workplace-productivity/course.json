@@ -177,11 +177,7 @@
                 "It proves to a manager that you are busy",
                 "It replaces the need for any weekly plan",
                 "It lets you track colleagues who interrupt you"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Memory overlooks interruptions and small tasks. A short record gives you evidence of where time goes, which makes the redesigned schedule realistic."
+              ]
             },
             {
               "type": "check",
@@ -193,11 +189,7 @@
                 "Add context to the unusual days and collect a more representative sample if needed",
                 "Remove every interruption from the record",
                 "Copy a colleague's time pattern instead"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A time audit is evidence, not a universal average. Record unusual conditions and gather more representative days before making a schedule that depends on the pattern."
+              ]
             }
           ]
         },
@@ -359,11 +351,7 @@
                 "Plan: important but not yet urgent work",
                 "Drop or park",
                 "Do now: urgent and important work"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Important but not urgent tasks, such as maintaining systems or training, are easy to postpone until they become crises. Booking them early is what prevents the crisis."
+              ]
             },
             {
               "type": "check",
@@ -375,11 +363,7 @@
                 "Start it immediately and leave the existing deadlines unchanged",
                 "Explain the capacity conflict and agree which existing task or deadline should move",
                 "Reject it without checking its impact"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A full schedule has a real capacity limit. Making the trade-off visible lets the responsible people choose priorities instead of hiding the cost in missed work or unsustainable overtime."
+              ]
             }
           ]
         }
@@ -491,11 +475,7 @@
                 "Reports and follow-ups",
                 "Email the revised Q3 budget to Mr Carter for sign-off by Wednesday noon",
                 "Finance things for the team"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A usable task starts with a verb, names a clear outcome and has a date. The other entries are topics that could mean many different pieces of work."
+              ]
             },
             {
               "type": "check",
@@ -507,11 +487,7 @@
                 "Rewrite it with a specific output, one owner and a due date",
                 "Move it to the top of every team member's list",
                 "Add several unrelated subtasks without owners"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A usable task describes an observable result and makes responsibility and timing clear. Colour and position do not tell the team what completion means."
+              ]
             }
           ]
         },
@@ -635,12 +611,7 @@
                 "Leaving owners blank until the work is nearly finished",
                 "Answering status questions by pointing to the card",
                 "Keeping the real plan in a private list and updating the board monthly"
-              ],
-              "correct": [
-                0,
-                2
-              ],
-              "explain": "A board is trusted when it is current and when it is the place people look. Blank owners and private lists make it unreliable."
+              ]
             },
             {
               "type": "check",
@@ -652,11 +623,7 @@
                 "Leave it unchanged until the whole project ends",
                 "Create a second card with a different title",
                 "Delete the card to keep the board tidy"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "The board must reflect the current state. Recording the dependency makes blocked work visible and helps the team follow up without treating it as active work."
+              ]
             }
           ]
         }
@@ -772,11 +739,7 @@
                 "The file stays available to the team when one person is away or leaves",
                 "It removes the need for any naming convention",
                 "It stops anyone from editing the document"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Personal storage depends on its owner. A team library belongs to the team, so access and the files survive absences and staff changes."
+              ]
             },
             {
               "type": "check",
@@ -788,11 +751,7 @@
                 "Create a public link with no sign-in required",
                 "Grant the colleague view-only access to that document",
                 "Send the entire team folder with owner permissions"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Grant only the access needed for the task. View-only access to the specific document supports review without giving broader editing or sharing rights."
+              ]
             }
           ]
         },
@@ -916,11 +875,7 @@
                 "Post it in a relevant channel and send a short email summary",
                 "Mention it in conversation at the next tea break",
                 "Post it in a personal note on your own storage"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A channel post keeps the decision visible and searchable, and the email summary creates a clear record for people who do not follow the channel."
+              ]
             },
             {
               "type": "check",
@@ -932,11 +887,7 @@
                 "Record the decision, owner and actions in the agreed shared channel or record",
                 "Repeat the meeting only when everyone is available",
                 "Keep the decision in the organiser's private notes"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A shared written decision record gives absent colleagues the same information, identifies agreed actions and provides a traceable reference when the team later needs to confirm what was decided."
+              ]
             }
           ]
         }
@@ -1066,11 +1017,7 @@
                 "Manual formatting is not allowed in business documents",
                 "Styles let you change every heading at once and build contents and navigation automatically",
                 "Styles stop other people from reviewing the document"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Heading styles carry structure, so one change updates all headings and tools can generate a contents list and a navigation pane from them."
+              ]
             },
             {
               "type": "check",
@@ -1082,11 +1029,7 @@
                 "Make the old figures smaller so they are less noticeable",
                 "Remove headings so the document looks different",
                 "Ask readers to ignore figures that appear familiar"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A controlled template makes reusable structure distinct from content that must be replaced. A review checklist catches stale values before the document is issued."
+              ]
             }
           ]
         },
@@ -1253,11 +1196,7 @@
                 "Merged title cells and subtotals scattered through the data",
                 "Each person's tasks in a separate coloured block with spacing between them",
                 "Several tasks typed into one cell, separated by commas"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "Consistent rows and columns are what filters, sorting and formulas rely on. Merged cells, blocks and packed cells break those tools."
+              ]
             },
             {
               "type": "check",
@@ -1269,11 +1208,7 @@
                 "Delete rows until the total looks reasonable",
                 "Check the source records, define the duplicate rule and reconcile the corrected total",
                 "Replace the formula with a typed number"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A plausible result can still be wrong when source data is duplicated. Establish which records are valid, document the treatment and reconcile the calculation before reporting."
+              ]
             }
           ]
         }
@@ -1399,11 +1334,7 @@
                 "Quick question about something",
                 "Update",
                 "Reply needed by Friday 12:00: venue choice for staff training"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A strong subject line names the topic and what is needed from the reader, including the deadline. The others give the reader nothing to act on."
+              ]
             },
             {
               "type": "check",
@@ -1415,11 +1346,7 @@
                 "'Schedule'",
                 "'Can you look at this when you have time?'",
                 "'Please approve the attached revised rota by 14:00 Thursday; flag any coverage conflict in your reply.'"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "The fourth message identifies the requested action, the item to review, a deadline and how to raise a problem. The other messages leave the recipient to guess what is needed."
+              ]
             }
           ]
         },
@@ -1544,11 +1471,7 @@
                 "Assume the attendees will explain it informally when they next see them",
                 "Repeat the decision only in a private chat with the manager",
                 "Wait until the next monthly meeting before sharing any notes"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "A shared, accessible decision record gives absent colleagues the same information, preserves the reason for the change and makes follow-up responsibilities clear. Check that access is appropriate."
+              ]
             },
             {
               "type": "check",
@@ -1560,11 +1483,7 @@
                 "Add more discussion topics to the agenda",
                 "Wait for people to volunteer after the meeting",
                 "Record only the points people agreed with"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "An action without an owner or due date is difficult to follow up. Confirming responsibility and timing turns discussion into work that can be tracked."
+              ]
             }
           ]
         }
@@ -1672,11 +1591,7 @@
                 "Paste only the contract terms, since the name is the only sensitive part",
                 "Ask which tools are approved, and until then describe the situation with placeholders instead of the real details",
                 "Ask a colleague to paste it from their personal account instead"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Without confirmation that a tool is approved for that data, keep real details out of it. Placeholders and a quick question to the right person solve the problem without exposing anything."
+              ]
             },
             {
               "type": "check",
@@ -1688,11 +1603,7 @@
                 "Use another public service and remove only the client's name",
                 "Use placeholders and non-sensitive context, or ask for an approved process before entering restricted information",
                 "Upload the record from a personal device instead"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "Approval for one type of information does not imply approval for another. Keep restricted details out, use placeholders, and confirm the approved handling route before processing client records."
+              ]
             }
           ]
         },
@@ -1797,13 +1708,7 @@
                 "The facts you want included, with placeholders for sensitive names and figures",
                 "A request for the assistant to supply any figures it thinks are suitable",
                 "The format and length you want"
-              ],
-              "correct": [
-                0,
-                1,
-                3
-              ],
-              "explain": "A strong prompt carries your facts, audience and format. Asking the tool to invent figures invites errors you then have to find."
+              ]
             },
             {
               "type": "check",
@@ -1815,11 +1720,7 @@
                 "Check the relevant current policy or authoritative source and compare the exact requirement",
                 "Ask the assistant to repeat the same answer more firmly",
                 "Remove the uncertainty wording and send the summary"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Fluent wording is not verification. Check the current authoritative source, confirm that the summary matches the actual requirement and correct or discard unsupported claims."
+              ]
             }
           ]
         },
@@ -1922,11 +1823,7 @@
                 "Replace the figure with an estimate and remove the source note",
                 "Hold the report, verify the figure against the authoritative record, correct it and explain the discrepancy before release",
                 "Send it and correct the number in the next month's report"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "The person preparing or releasing a report remains responsible for its accuracy. Verify the figure against the authoritative source, retain a traceable correction and escalate unresolved discrepancies before publication."
+              ]
             },
             {
               "type": "check",
@@ -1938,11 +1835,7 @@
                 "Allow the tool to send every message automatically",
                 "Test representative cases, define approval and escalation rules, and monitor errors before expanding use",
                 "Assume the successful test covers every future situation"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "A small successful test does not prove that every future case is safe. Define boundaries, human approval and escalation, then monitor real outcomes before increasing automation."
+              ]
             }
           ]
         }
@@ -2065,11 +1958,7 @@
                 "Most of the six days is waiting between steps, not work on the invoice",
                 "Invoices need many more steps than were listed",
                 "The 35 minutes was measured wrongly"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Thirty-five minutes of work spread across 2 700 minutes of elapsed time shows that nearly all of the time is spent waiting, so the improvement should target the waits."
+              ]
             },
             {
               "type": "check",
@@ -2081,11 +1970,7 @@
                 "Add more status colours to the process map",
                 "Remove the approval without checking why it exists",
                 "Find out why approvals queue up and whether the review route or delegated authority can be improved safely"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "The map identifies waiting as the likely bottleneck. Investigate its cause and any required control before changing the route; speeding up unrelated steps will not remove the main delay."
+              ]
             }
           ]
         },
@@ -2185,11 +2070,7 @@
                 "The completion rate is 75 percent",
                 "The completion rate is 133 percent",
                 "The completion rate cannot be calculated without cycle times"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Calculate completion as completed tasks divided by planned tasks: 30 divided by 40 equals 0.75, which is 75 percent; keep the denominator and reporting period clear."
+              ]
             },
             {
               "type": "check",
@@ -2201,11 +2082,7 @@
                 "The reporting period, what counts as complete, overdue or blocked work, and decisions needed",
                 "A longer description of every task regardless of status",
                 "A comparison with an unrelated team's task count"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A percentage needs a clear denominator and reporting period. Exceptions and decisions explain what the number means and where management action may be required."
+              ]
             }
           ]
         }
@@ -2337,11 +2214,7 @@
                 "Trace a single task through the schedule, the board, its document and the report",
                 "Ask a colleague to admire the formatting",
                 "Add more columns to the board"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "Tracing one task across all components shows breaks in names, dates, owners and links that a review of each component alone would not reveal."
+              ]
             },
             {
               "type": "check",
@@ -2353,11 +2226,7 @@
                 "Leave it because each component works on its own",
                 "Create a second task so the report count stays unchanged",
                 "Remove the document link from every card"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "The system is only reliable when connected records agree. Correct the source mismatch and repeat the end-to-end trace to confirm the schedule, board, document and report remain consistent."
+              ]
             }
           ]
         },
@@ -2448,11 +2317,7 @@
                 "It made the messages look more formal",
                 "Clients prefer shorter emails",
                 "It replaced the need for a board"
-              ],
-              "correct": [
-                0
-              ],
-              "explain": "His own report showed that blocked items were mostly waiting on clients. A stated deadline for feedback addresses the actual source of delay."
+              ]
             },
             {
               "type": "check",
@@ -2464,11 +2329,7 @@
                 "Add another private spreadsheet for each staff member",
                 "Create one controlled shared status register and a predictable update or enquiry routine",
                 "Stop recording application status"
-              ],
-              "correct": [
-                2
-              ],
-              "explain": "The repeated calls are a symptom of missing shared status information. A controlled register and a clear update routine address the cause while keeping access limited to authorised staff."
+              ]
             }
           ]
         },
@@ -2558,11 +2419,7 @@
                 "Were deadlines met more often, and did you spend less time hunting for files and chasing people?",
                 "Did you use every feature of the tools?",
                 "Is the report longer than before?"
-              ],
-              "correct": [
-                1
-              ],
-              "explain": "A system is working when work gets finished on time with less wasted effort. Features, colours and length do not show that."
+              ]
             },
             {
               "type": "check",
@@ -2574,11 +2431,7 @@
                 "Increasing the number of weekly meetings",
                 "Removing the document review process",
                 "Checking ownership, storage location, naming and links, then assigning a maintenance owner"
-              ],
-              "correct": [
-                3
-              ],
-              "explain": "A current board does not guarantee that document controls work. Review the file structure and links, and assign responsibility for keeping the shared system usable."
+              ]
             }
           ]
         }
