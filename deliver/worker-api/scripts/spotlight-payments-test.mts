@@ -169,6 +169,52 @@ const seedVerifiedReceipt = async (db: TestD1, purchase: ReturnType<typeof seedP
 const eventRow = (db: TestD1, id: string) => db.raw.prepare("SELECT * FROM spotlight_paypal_events WHERE event_id=?").get(id) as any;
 const purchaseRow = (db: TestD1, id: string) => db.raw.prepare("SELECT * FROM spotlight_purchases WHERE id=?").get(id) as any;
 
+await test("owner payment status requires POST, JSON, same-site origin and the owning token", async () => {
+  const db = newDb();
+  const profile = profileId(6);
+  seedProfile(db, profile);
+  const ownerToken = "P".repeat(43);
+  db.raw.prepare("UPDATE spotlight_profiles SET owner_token_hash=? WHERE id=?")
+    .run(await hashOwnerToken(ownerToken), profile);
+  const purchase = seedPurchase(db, { id: "owner-status-1", profile, status: "completed", completedAt: NOW });
+  const env = baseEnv(db, { ALLOWED_ORIGINS: "https://www.boztik.com" });
+  const route = (request: Request) => handleSpotlightMembershipPublic(request, ["paypal", "status", purchase.id], env);
+  const request = (options: { token?: string; method?: string; origin?: string; contentType?: string; queryToken?: string } = {}) =>
+    new Request(`https://worker.test/api/public/spotlight/paypal/status/${purchase.id}${options.queryToken ? `?token=${options.queryToken}` : ""}`, {
+      method: options.method ?? "POST",
+      headers: {
+        Origin: options.origin ?? "https://www.boztik.com",
+        "Content-Type": options.contentType ?? "application/json",
+      },
+      body: options.method === "GET" ? undefined : JSON.stringify(options.token ? { token: options.token } : {}),
+    });
+
+  await assert.rejects(() => route(request({ method: "GET" })),
+    (error: any) => error instanceof HttpError && error.status === 405);
+  await assert.rejects(() => route(request({ token: ownerToken, contentType: "text/plain" })),
+    (error: any) => error instanceof HttpError && error.status === 415);
+  await assert.rejects(() => route(request({ token: ownerToken, origin: "https://evil.example" })),
+    (error: any) => error instanceof HttpError && error.status === 403);
+  await assert.rejects(() => route(request()),
+    (error: any) => error instanceof HttpError && error.status === 404);
+  await assert.rejects(() => route(request({ token: "W".repeat(43) })),
+    (error: any) => error instanceof HttpError && error.status === 404);
+  await assert.rejects(() => route(request({ queryToken: ownerToken })),
+    (error: any) => error instanceof HttpError && error.status === 404);
+
+  const mismatchProfile = profileId(8);
+  seedProfile(db, mismatchProfile);
+  db.raw.prepare("UPDATE spotlight_profiles SET owner_token_hash=? WHERE id=?")
+    .run(await hashOwnerToken("M".repeat(43)), mismatchProfile);
+  await assert.rejects(() => route(request({ token: "M".repeat(43) })),
+    (error: any) => error instanceof HttpError && error.status === 404);
+
+  const response = await route(request({ token: ownerToken }));
+  assert.equal(response?.status, 200);
+  const body = await response!.json() as { purchase: { id: string }; membership: unknown };
+  assert.equal(body.purchase.id, purchase.id);
+});
+
 await test("receipt numbers are not public credentials and only the owning profile token can read them", async () => {
   const db = newDb();
   const profile = profileId(7);
