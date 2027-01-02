@@ -50,6 +50,11 @@ const REQUIRED_COLUMNS: Record<string, readonly string[]> = {
   learning_certificates: ["certificate_source", "course_sha256", "exam_sha256"],
 };
 
+const REQUIRED_INDEXES = [
+  "idx_learning_premium_events_claim",
+  "uq_learning_purchases_one_open_per_learner_course",
+] as const;
+
 export type PremiumDatabaseReadiness = {
   status: "ready" | "blocked" | "unavailable";
   ready: boolean;
@@ -59,6 +64,7 @@ export type PremiumDatabaseReadiness = {
   missingMigrations: string[];
   missingTables: string[];
   missingColumns: Array<{ table: string; columns: string[] }>;
+  missingIndexes: string[];
   detailCode: string | null;
 };
 
@@ -71,6 +77,7 @@ const unavailable = (): PremiumDatabaseReadiness => ({
   missingMigrations: [...PREMIUM_MIGRATIONS],
   missingTables: [],
   missingColumns: [],
+  missingIndexes: [],
   detailCode: "migration_tracking_unavailable",
 });
 
@@ -88,13 +95,17 @@ export async function inspectPremiumDatabaseReadiness(env: Env): Promise<Premium
 
   try {
     const tables = Object.keys(REQUIRED_COLUMNS);
-    const columnResults = await Promise.all(
-      tables.map((table) => env.DB.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>()),
-    );
+    const [columnResults, indexRows] = await Promise.all([
+      Promise.all(tables.map((table) => env.DB.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>())),
+      env.DB.prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'index' AND name IN (" + REQUIRED_INDEXES.map(() => "?").join(", ") + ")",
+      ).bind(...REQUIRED_INDEXES).all<{ name: string }>(),
+    ]);
     const columnsByTable = new Map<string, Set<string>>();
     tables.forEach((table, index) => {
       columnsByTable.set(table, new Set((columnResults[index]?.results ?? []).map((r) => r.name)));
     });
+    const presentIndexes = new Set((indexRows.results ?? []).map((row) => row.name));
 
     const missingTables: string[] = [];
     const missingColumns: Array<{ table: string; columns: string[] }> = [];
@@ -107,9 +118,10 @@ export async function inspectPremiumDatabaseReadiness(env: Env): Promise<Premium
       const missing = required.filter((column) => !present.has(column));
       if (missing.length) missingColumns.push({ table, columns: missing });
     }
+    const missingIndexes = REQUIRED_INDEXES.filter((name) => !presentIndexes.has(name));
 
     const missingMigrations = PREMIUM_MIGRATIONS.filter((name) => !applied.has(name));
-    const ready = missingMigrations.length === 0 && missingTables.length === 0 && missingColumns.length === 0;
+    const ready = missingMigrations.length === 0 && missingTables.length === 0 && missingColumns.length === 0 && missingIndexes.length === 0;
     return {
       status: ready ? "ready" : "blocked",
       ready,
@@ -119,6 +131,7 @@ export async function inspectPremiumDatabaseReadiness(env: Env): Promise<Premium
       missingMigrations,
       missingTables,
       missingColumns,
+      missingIndexes,
       detailCode: null,
     };
   } catch {
