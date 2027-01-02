@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS spotlight_profile_edit_drafts (
 );
 CREATE INDEX IF NOT EXISTS idx_spotlight_edit_drafts_profile
   ON spotlight_profile_edit_drafts(profile_id, status, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_spotlight_edit_drafts_one_pending
+  ON spotlight_profile_edit_drafts(profile_id) WHERE status='pending';
 
 CREATE TABLE IF NOT EXISTS spotlight_campaigns (
   id TEXT PRIMARY KEY,
@@ -38,12 +40,15 @@ CREATE INDEX IF NOT EXISTS idx_spotlight_campaigns_active
   ON spotlight_campaigns(status, starts_at, ends_at);
 CREATE INDEX IF NOT EXISTS idx_spotlight_campaigns_profile
   ON spotlight_campaigns(profile_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_spotlight_campaign_one_active
+  ON spotlight_campaigns(status) WHERE status='active';
 
 CREATE TABLE IF NOT EXISTS spotlight_campaign_impressions (
   campaign_id TEXT NOT NULL,
   visitor_key TEXT NOT NULL,
   viewed_at INTEGER NOT NULL,
-  PRIMARY KEY(campaign_id, visitor_key, viewed_at),
+  window_key TEXT NOT NULL,
+  PRIMARY KEY(campaign_id, visitor_key, window_key),
   FOREIGN KEY(campaign_id) REFERENCES spotlight_campaigns(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_spotlight_campaign_impressions_window
