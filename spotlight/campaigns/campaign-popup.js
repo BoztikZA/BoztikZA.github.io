@@ -15,7 +15,9 @@
  */
 import {
   CAMPAIGN_FREQUENCY_CAPS,
+  SAFE_ID_PATTERN,
   SLUG_PATTERN,
+  SPOTLIGHT_API_BASE,
   fetchActivePromotionalCampaign,
   isPremiumEligible,
   safeSpotlightImageUrl,
@@ -24,6 +26,23 @@ import {
 import { categoryLabel, cleanSpotlightText, truncateSpotlightText } from "../home-cards.js";
 
 const STORAGE_KEY = "boztik-spotlight-campaign-history-v1";
+const sentImpressions = new Set();
+
+async function reportServerImpression(campaignId) {
+  if (!SAFE_ID_PATTERN.test(String(campaignId || "")) || sentImpressions.has(campaignId)) return;
+  sentImpressions.add(campaignId);
+  try {
+    await fetch(`${SPOTLIGHT_API_BASE}/campaigns/${encodeURIComponent(campaignId)}/impression`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: "{}",
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+      referrerPolicy: "no-referrer",
+    });
+  } catch { /* non-blocking UX telemetry; server remains authoritative */ }
+}
 const BLOCKED_PATH_PREFIXES = [
   "/learning",
   "/spotlight/submit",
@@ -207,6 +226,7 @@ function renderCampaignPopup(campaign) {
   document.addEventListener("keydown", onKeyDown);
 
   recordImpression(campaign.id);
+  void reportServerImpression(campaign.id);
   requestAnimationFrame(() => card.classList.add("is-open"));
 }
 

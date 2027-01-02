@@ -910,27 +910,81 @@ await test("unverifiable refund currency revokes benefits and holds payment for 
   } finally { restore(); }
 });
 
-await test("capture reversal and PayPal dispute events revoke the paid entitlement", async () => {
-  for (const [eventType, eventId] of [
-    ["PAYMENT.CAPTURE.REVERSED", "EV-REVERSAL"],
-    ["CUSTOMER.DISPUTE.CREATED", "EV-CHARGEBACK"],
-  ]) {
+await test("capture reversal revokes entitlement; disputes follow documented outcome lifecycle", async () => {
+  // 1. PAYMENT.CAPTURE.REVERSED immediately reverses and revokes.
+  {
     const db = newDb(); seedProfile(db);
-    const purchase = seedPurchase(db, { id: `negative-${eventId}`, status: "completed", completedAt: NOW });
+    const purchase = seedPurchase(db, { id: "negative-EV-REVERSAL", status: "completed", completedAt: NOW });
     seedMembership(db, purchase, "active", NOW);
     const env = baseEnv(db);
     const restore = installFakePaypal(() => Response.json({}));
     try {
       const event = {
-        id: eventId, event_type: eventType,
+        id: "EV-REVERSAL", event_type: "PAYMENT.CAPTURE.REVERSED",
         resource: {
-          id: eventType === "PAYMENT.CAPTURE.REVERSED" ? purchase.captureId : "DISPUTE-ID",
-          custom_id: purchase.reference,
+          id: purchase.captureId, custom_id: purchase.reference,
           seller_transaction_id: purchase.captureId,
           supplementary_data: { related_ids: { order_id: purchase.orderId } },
         },
       };
       assert.equal((await handleSpotlightPaypalWebhook(env, webhookRequest(event), NOW, () => NOW)).handled, true);
+      assert.deepEqual([purchaseRow(db, purchase.id).status, purchaseRow(db, purchase.id).reversed_cents], ["reversed", 500]);
+      const membership = db.raw.prepare("SELECT state,resolution FROM spotlight_memberships WHERE purchase_id=?").get(purchase.id) as any;
+      assert.deepEqual([membership.state, membership.resolution], ["revoked", "disputed"]);
+    } finally { restore(); }
+  }
+  // 2. CUSTOMER.DISPUTE.CREATED holds for review (does not reverse), and RESOLVED_SELLER_FAVOUR restores.
+  {
+    const db = newDb(); seedProfile(db);
+    const purchase = seedPurchase(db, { id: "dispute-seller-win", status: "completed", completedAt: NOW });
+    seedMembership(db, purchase, "active", NOW);
+    const before = db.raw.prepare("SELECT expires_at FROM spotlight_memberships WHERE purchase_id=?").get(purchase.id) as any;
+    const env = baseEnv(db);
+    const restore = installFakePaypal(() => Response.json({}));
+    try {
+      const created = {
+        id: "EV-DISP-OPEN", event_type: "CUSTOMER.DISPUTE.CREATED",
+        resource: {
+          id: "DISPUTE-1", custom_id: purchase.reference,
+          seller_transaction_id: purchase.captureId,
+          supplementary_data: { related_ids: { order_id: purchase.orderId } },
+        },
+      };
+      assert.equal((await handleSpotlightPaypalWebhook(env, webhookRequest(created), NOW, () => NOW)).handled, true);
+      assert.deepEqual([purchaseRow(db, purchase.id).status, purchaseRow(db, purchase.id).reversed_cents, purchaseRow(db, purchase.id).note], ["review", 0, "dispute_open"]);
+      const resolved = {
+        id: "EV-DISP-SELLER", event_type: "CUSTOMER.DISPUTE.RESOLVED",
+        resource: {
+          id: "DISPUTE-1", custom_id: purchase.reference,
+          seller_transaction_id: purchase.captureId,
+          dispute_outcome: { outcome_code: "RESOLVED_SELLER_FAVOUR" },
+          supplementary_data: { related_ids: { order_id: purchase.orderId } },
+        },
+      };
+      assert.equal((await handleSpotlightPaypalWebhook(env, webhookRequest(resolved), NOW + 10, () => NOW + 10)).handled, true);
+      assert.equal(purchaseRow(db, purchase.id).status, "completed");
+      const after = db.raw.prepare("SELECT state,expires_at FROM spotlight_memberships WHERE purchase_id=?").get(purchase.id) as any;
+      assert.deepEqual([after.state, after.expires_at], ["active", before.expires_at]);
+    } finally { restore(); }
+  }
+  // 3. RESOLVED_BUYER_FAVOUR reverses and revokes; unknown outcome holds for review.
+  {
+    const db = newDb(); seedProfile(db);
+    const purchase = seedPurchase(db, { id: "dispute-buyer-win", status: "completed", completedAt: NOW });
+    seedMembership(db, purchase, "active", NOW);
+    const env = baseEnv(db);
+    const restore = installFakePaypal(() => Response.json({}));
+    try {
+      const resolved = {
+        id: "EV-DISP-BUYER", event_type: "CUSTOMER.DISPUTE.RESOLVED",
+        resource: {
+          id: "DISPUTE-2", custom_id: purchase.reference,
+          seller_transaction_id: purchase.captureId,
+          dispute_outcome: { outcome_code: "RESOLVED_BUYER_FAVOUR" },
+          supplementary_data: { related_ids: { order_id: purchase.orderId } },
+        },
+      };
+      assert.equal((await handleSpotlightPaypalWebhook(env, webhookRequest(resolved), NOW, () => NOW)).handled, true);
       assert.deepEqual([purchaseRow(db, purchase.id).status, purchaseRow(db, purchase.id).reversed_cents], ["reversed", 500]);
       const membership = db.raw.prepare("SELECT state,resolution FROM spotlight_memberships WHERE purchase_id=?").get(purchase.id) as any;
       assert.deepEqual([membership.state, membership.resolution], ["revoked", "disputed"]);

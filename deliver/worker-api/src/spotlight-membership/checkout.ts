@@ -111,6 +111,17 @@ export async function createSpotlightCheckout(env: Env, profileId: string, produ
   if (!purchase) throw new Error("spotlight_purchase_missing_after_claim");
   const product = getSpotlightProduct(purchase.product);
   const requestId = purchase.checkout_create_origin ?? `bzs-create-${purchase.id}`;
+  const rawOrigin = (env.PUBLIC_ORIGIN || "https://www.boztik.com").trim().replace(/\/+$/, "");
+  let returnOrigin: URL;
+  try { returnOrigin = new URL(rawOrigin); } catch {
+    throw new HttpError(500, "invalid_public_origin", "Configured PUBLIC_ORIGIN is invalid.");
+  }
+  if ((cfg.env === "live" && returnOrigin.protocol !== "https:") ||
+      (returnOrigin.protocol !== "https:" && returnOrigin.protocol !== "http:") ||
+      returnOrigin.username || returnOrigin.password) {
+    throw new HttpError(500, "invalid_public_origin", "Configured PUBLIC_ORIGIN is invalid for checkout redirects.");
+  }
+  const returnBase = `${returnOrigin.origin}/spotlight/payment.html`;
   const payload = {
     intent: "CAPTURE",
     purchase_units: [{
@@ -122,8 +133,8 @@ export async function createSpotlightCheckout(env: Env, profileId: string, produ
     }],
     payment_source: { paypal: { experience_context: {
       brand_name: "Boztik Spotlight", user_action: "PAY_NOW", shipping_preference: "NO_SHIPPING", landing_page: "LOGIN",
-      return_url: `https://www.boztik.com/spotlight/payment.html?p=${encodeURIComponent(purchase.id)}`,
-      cancel_url: `https://www.boztik.com/spotlight/payment.html?p=${encodeURIComponent(purchase.id)}&cancelled=1`,
+      return_url: `${returnBase}?p=${encodeURIComponent(purchase.id)}`,
+      cancel_url: `${returnBase}?p=${encodeURIComponent(purchase.id)}&cancelled=1`,
     } } },
   };
 

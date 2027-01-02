@@ -285,15 +285,76 @@ export async function fetchProfileBySlug(slug) {
 }
 
 /**
- * Contract stub for missing central promotional campaign endpoint.
- * Never returns invented campaigns. Only displays server-approved active campaigns once wired.
+ * Fetches the centrally managed active promotional campaign and adapts the backend
+ * contract (`title`, `body`, `image_url`, `starts_at`, `ends_at`, `profile`) to the
+ * frontend popup contract. Never trusts client state for eligibility.
  */
 export async function fetchActivePromotionalCampaign() {
+  const res = await fetchJson(`${SPOTLIGHT_API_BASE}/campaigns/active`, {
+    method: "GET",
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+  });
+  if (res.status === 404 || res.status === 405 || res.status === 501 || res.status === 0) {
+    return {
+      ok: true,
+      available: false,
+      endpoint: SPOTLIGHT_ENDPOINT_STATUS.campaignActive.path,
+      campaign: null,
+    };
+  }
+  if (!res.ok || !res.data || typeof res.data !== "object") {
+    return {
+      ok: false,
+      available: true,
+      endpoint: SPOTLIGHT_ENDPOINT_STATUS.campaignActive.path,
+      campaign: null,
+      status: res.status,
+    };
+  }
+  const raw = res.data.campaign;
+  if (!raw || typeof raw !== "object") {
+    return { ok: true, available: true, endpoint: SPOTLIGHT_ENDPOINT_STATUS.campaignActive.path, campaign: null };
+  }
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const startsAt = Number(raw.starts_at);
+  const endsAt = Number(raw.ends_at);
+  if (
+    typeof raw.id !== "string" || !SAFE_ID_PATTERN.test(raw.id) ||
+    !Number.isFinite(startsAt) || !Number.isFinite(endsAt) ||
+    startsAt > nowSeconds || endsAt <= nowSeconds
+  ) {
+    return { ok: true, available: true, endpoint: SPOTLIGHT_ENDPOINT_STATUS.campaignActive.path, campaign: null };
+  }
+  const profile = raw.profile && typeof raw.profile === "object" ? raw.profile : null;
+  const profileSlug = typeof profile?.slug === "string" && SLUG_PATTERN.test(profile.slug) ? profile.slug : "";
+  const profileName = typeof profile?.display_name === "string" ? profile.display_name.trim() : "";
+  const imageUrl = typeof raw.image_url === "string" ? safeSpotlightImageUrl(raw.image_url) : "";
+  const ctaUrl = profileSlug
+    ? `/spotlight/profile.html?slug=${encodeURIComponent(profileSlug)}&src=premium_campaign`
+    : "/spotlight/";
   return {
     ok: true,
-    available: false,
+    available: true,
     endpoint: SPOTLIGHT_ENDPOINT_STATUS.campaignActive.path,
-    campaign: null,
+    campaign: {
+      id: raw.id,
+      status: "approved",
+      active: true,
+      headline: typeof raw.title === "string" ? raw.title.trim() : profileName || "Featured Creator",
+      supportingCopy: typeof raw.body === "string" ? raw.body.trim() : "",
+      imageUrl,
+      startsAt,
+      endsAt,
+      profileId: typeof profile?.id === "string" ? profile.id : null,
+      profileSlug,
+      profileName,
+      categoryLabel: "Premium Spotlight",
+      ctaLabel: "View profile",
+      ctaUrl,
+    },
   };
 }
 
@@ -356,40 +417,104 @@ export async function fetchMembershipPurchaseStatus(purchaseId, token) {
 }
 
 /**
- * Contract stub for missing Creator of the Week FIFO queue status endpoint.
- * When live, MUST use POST with `{ token }` in the body, `credentials: "omit"`, and `no-referrer`.
+ * Fetches the owner's Creator of the Week FIFO queue status.
+ * Sends the owner token in the JSON POST body; never exposes tokens in URLs.
  */
-export async function fetchOwnerWeeklyQueueStatus() {
+export async function fetchOwnerWeeklyQueueStatus(token) {
+  if (!OWNER_TOKEN_PATTERN.test(String(token || ""))) {
+    return { ok: false, available: true, application: null, status: 400 };
+  }
+  const res = await fetchJson(`${SPOTLIGHT_API_BASE}/owner/weekly-status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+  });
+  if (res.status === 404 || res.status === 405 || res.status === 501 || res.status === 0) {
+    return {
+      ok: true,
+      available: false,
+      endpoint: SPOTLIGHT_ENDPOINT_STATUS.weeklyQueueStatus.path,
+      application: null,
+    };
+  }
   return {
-    ok: true,
-    available: false,
+    ok: res.ok && res.data?.ok === true,
+    available: true,
     endpoint: SPOTLIGHT_ENDPOINT_STATUS.weeklyQueueStatus.path,
-    application: null,
+    application: res.data?.application ?? null,
+    status: res.status,
   };
 }
 
 /**
- * Contract stub for missing owner profile edit-draft endpoint.
+ * Submits a profile edit draft for admin review.
  * Published public profile content is never overwritten by pending edits.
  */
-export async function submitOwnerProfileEditDraft() {
+export async function submitOwnerProfileEditDraft({ token, draft } = {}) {
+  if (!OWNER_TOKEN_PATTERN.test(String(token || "")) || !draft || typeof draft !== "object" || Array.isArray(draft)) {
+    return { ok: false, available: true, error: "Invalid profile edit draft request.", status: 400 };
+  }
+  const res = await fetchJson(`${SPOTLIGHT_API_BASE}/owner/edit-draft`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, draft }),
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+  });
+  if (res.status === 404 || res.status === 405 || res.status === 501 || res.status === 0) {
+    return {
+      ok: false,
+      available: false,
+      endpoint: SPOTLIGHT_ENDPOINT_STATUS.ownerProfileEditDraft.path,
+      error: "Self-service profile edit review is not enabled yet.",
+    };
+  }
   return {
-    ok: false,
-    available: false,
+    ok: res.ok && res.data?.ok === true,
+    available: true,
     endpoint: SPOTLIGHT_ENDPOINT_STATUS.ownerProfileEditDraft.path,
-    error: "Self-service profile edit review is not enabled yet.",
+    draft: res.data?.draft ?? null,
+    error: res.ok ? undefined : (res.data?.message || "Could not submit profile edit draft."),
+    status: res.status,
   };
 }
 
 /**
- * Contract stub for missing owner purchase history list endpoint.
- * When live, MUST use POST with `{ token }` in the body, `credentials: "omit"`, and `no-referrer`.
+ * Fetches the authenticated owner's Spotlight purchase history.
+ * Sends the owner token in the JSON POST body; never exposes tokens in URLs.
  */
-export async function fetchOwnerPurchaseHistory() {
+export async function fetchOwnerPurchaseHistory(token) {
+  if (!OWNER_TOKEN_PATTERN.test(String(token || ""))) {
+    return { ok: false, available: true, purchases: [], status: 400 };
+  }
+  const res = await fetchJson(`${SPOTLIGHT_API_BASE}/owner/purchases`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+  });
+  if (res.status === 404 || res.status === 405 || res.status === 501 || res.status === 0) {
+    return {
+      ok: true,
+      available: false,
+      endpoint: SPOTLIGHT_ENDPOINT_STATUS.ownerPurchases.path,
+      purchases: [],
+    };
+  }
   return {
-    ok: true,
-    available: false,
+    ok: res.ok && res.data?.ok === true,
+    available: true,
     endpoint: SPOTLIGHT_ENDPOINT_STATUS.ownerPurchases.path,
-    purchases: [],
+    purchases: Array.isArray(res.data?.purchases) ? res.data.purchases : [],
+    status: res.status,
   };
 }
