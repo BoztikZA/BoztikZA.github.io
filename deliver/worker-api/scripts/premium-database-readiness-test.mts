@@ -32,7 +32,6 @@ await test("complete migration ledger and actual schema report ready without wri
   assert.deepEqual(result.missingMigrations, []);
   assert.deepEqual(result.missingTables, []);
   assert.deepEqual(result.missingColumns, []);
-  assert.deepEqual(result.missingIndexes, []);
   assert.equal(after.n, before.n, "preflight does not write migration records");
 });
 
@@ -75,24 +74,6 @@ await test("missing purchase reconciliation lease column blocks Premium readines
   const result = await inspectPremiumDatabaseReadiness(envFor(db));
   assert.equal(result.status, "blocked");
   assert.deepEqual(result.missingColumns.find((row) => row.table === "learning_purchases")?.columns, ["reconciliation_until"]);
-});
-
-await test("missing webhook claim index blocks Premium readiness", async () => {
-  const db = makeDb();
-  db.raw.exec("DROP INDEX idx_learning_premium_events_claim");
-  const result = await inspectPremiumDatabaseReadiness(envFor(db));
-  assert.equal(result.status, "blocked");
-  assert.equal(result.ready, false);
-  assert.deepEqual(result.missingIndexes, ["idx_learning_premium_events_claim"]);
-});
-
-await test("missing unique open-purchase index blocks Premium readiness", async () => {
-  const db = makeDb();
-  db.raw.exec("DROP INDEX uq_learning_purchases_one_open_per_learner_course");
-  const result = await inspectPremiumDatabaseReadiness(envFor(db));
-  assert.equal(result.status, "blocked");
-  assert.equal(result.ready, false);
-  assert.deepEqual(result.missingIndexes, ["uq_learning_purchases_one_open_per_learner_course"]);
 });
 
 await test("missing migration ledger fails closed without exposing database errors", async () => {

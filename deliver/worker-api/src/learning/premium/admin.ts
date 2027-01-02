@@ -15,7 +15,6 @@ import { MAX_PERSONALIZED_WORKBOOK_BYTES } from "./workbook-pdf";
 import { inspectPremiumStorageReadiness, inventorySupabaseWorkbookOrphans, migratePublishedWorkbookToSupabase, PREMIUM_WORKBOOK_BUCKET, putPremiumAddendumToSupabase, putPremiumWorkbookToSupabase, restorePublishedWorkbookToR2 } from "./storage";
 import { inspectPremiumContentStorageReadiness } from "./supabase-content-storage";
 import { inspectPremiumDatabaseReadiness } from "./database-readiness";
-import { inspectPremiumReleaseReadiness } from "./release-readiness";
 import { BoundedStreamError, readBoundedStream } from "./bounded-stream";
 
 /** The single place that decides whether an admin may perform a Premium action. Today: any signed-in admin. */
@@ -245,9 +244,6 @@ export async function handlePremiumAdmin(request: Request, seg: string[], env: E
 
   if (a === "storage-readiness" && !b && method === "GET") return json({ ok: true, readiness: await inspectPremiumStorageReadiness(env) });
   if (a === "content-storage-readiness" && !b && method === "GET") return json({ ok: true, readiness: await inspectPremiumContentStorageReadiness(env) });
-  if (a === "release-readiness" && !b && method === "GET") {
-    return json({ ok: true, readiness: await inspectPremiumReleaseReadiness(env) });
-  }
   if (a === "database-readiness" && !b && method === "GET") {
     const readiness = await inspectPremiumDatabaseReadiness(env);
     return json({ ok: true, readiness });

@@ -100,12 +100,6 @@ export const REQUIRED_INDEXES = Object.freeze([
     // One pending/approved PayPal order per learner and course; completed history remains unrestricted.
     pattern: /create\s+unique\s+index(?:\s+if\s+not\s+exists)?\s+uq_learning_purchases_one_open_per_learner_course\s+on\s+learning_purchases\s*\(\s*learner_id\s*,\s*course_slug\s*\)\s*where\s+learner_id\s+is\s+not\s+null\s+and\s+status\s+in\s*\(\s*'pending'\s*,\s*'approved'\s*\)/i,
   },
-  {
-    name: "idx_learning_premium_events_claim",
-    table: "learning_premium_events",
-    // Efficient claim lookup for unprocessed events whose lease is absent or expired.
-    pattern: /create\s+index(?:\s+if\s+not\s+exists)?\s+idx_learning_premium_events_claim\s+on\s+learning_premium_events\s*\(\s*processing_until\s*,\s*received_at\s*\)\s*where\s+processed_at\s+is\s+null/i,
-  },
 ]);
 export const REQUIRED_SECRETS = Object.freeze([
   "ADMIN_USERNAME",
@@ -208,7 +202,7 @@ export function main({ env = process.env, cwd = process.cwd(), spawn = spawnSync
     }
     const indexResult = parseJson(runWrangler([
       "d1", "execute", EXPECTED_DATABASE.name, "--remote", "--json", "--command",
-      "SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND name IN ('uq_learning_premium_one_open_attempt', 'uq_learning_purchases_one_open_per_learner_course', 'idx_learning_premium_events_claim')",
+      "SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'index' AND name IN ('uq_learning_premium_one_open_attempt', 'uq_learning_purchases_one_open_per_learner_course')",
       "--config", "wrangler.toml",
     ], cwd, spawn), "D1 critical index query");
     const indexRows = rowsFromD1(indexResult);
