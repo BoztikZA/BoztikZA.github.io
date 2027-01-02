@@ -124,7 +124,6 @@ export async function processSpotlightWeeklyQueue(env: Env, at = nowSec()) {
       WHERE w.status IN ('published','archived') AND a.state='scheduled'`,
   ).all<any>();
   for (const feature of published.results || []) {
-    try { await premiumProfileFacts(env, feature.profile_id, at); } catch { continue; }
     const cooldownUntil = at + YEAR;
     const result = await env.DB.prepare(
       "UPDATE spotlight_weekly_applications SET state='completed',scheduled_week=NULL,cooldown_until=?,queue_position=NULL,updated_at=? WHERE id=? AND state='scheduled'",
