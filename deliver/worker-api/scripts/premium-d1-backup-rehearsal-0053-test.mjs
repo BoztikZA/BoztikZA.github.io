@@ -18,12 +18,15 @@ const pendingNames = [
   "0055_learning_premium_purchase_claims.sql",
   "0056_learning_premium_checkout_recovery.sql",
 ];
-const independentNames = ["0057_spotlight_membership.sql"];
+const independentNames = [
+  "0057_spotlight_membership.sql",
+  "0058_spotlight_backend_completion.sql",
+];
 
 assert.deepEqual(
   postBaselineNames,
   [...pendingNames, ...independentNames],
-  "Premium migrations 0054–0056 must remain separate from Spotlight migration 0057"
+  "Premium migrations 0054–0056 must remain separate from Spotlight migrations 0057–0058"
 );
 
 const appliedNames = [...baselineNames];
@@ -105,7 +108,7 @@ try {
   for (const name of names) {
     copyFileSync(join(MIGRATIONS, name), join(unexpectedMigrationDir, name));
   }
-  writeFileSync(join(unexpectedMigrationDir, "0058_unexpected_migration.sql"), "-- unexpected migration\n");
+  writeFileSync(join(unexpectedMigrationDir, "0059_unexpected_migration.sql"), "-- unexpected migration\n");
   assert.throws(
     () => rehearsePremiumMigrationsFrom0053(backupPath, unexpectedMigrationDir),
     /unexpected migration\(s\) after Premium baseline 0053/

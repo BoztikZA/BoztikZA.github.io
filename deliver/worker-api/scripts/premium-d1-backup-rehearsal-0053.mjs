@@ -24,6 +24,7 @@ const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
 const PENDING_MIGRATIONS = REQUIRED_MIGRATIONS.slice(-3);
 const INDEPENDENT_MIGRATIONS = Object.freeze([
   "0057_spotlight_membership.sql",
+  "0058_spotlight_backend_completion.sql",
 ]);
 
 function fail(message) { throw new Error(message); }
