@@ -203,7 +203,8 @@ export async function handleSpotlightMembershipPublic(request: Request, seg: str
       state: membership.state, activatedAt: membership.activated_at, expiresAt: membership.expires_at,
     } : null }, 200, { "Cache-Control": "no-store" });
   }
-  if (request.method === "POST" && seg[0] === "receipt" && seg.length === 2) {
+  if (seg[0] === "receipt" && seg.length === 2) {
+    if (request.method !== "POST") throw new HttpError(405, "method_not_allowed", "Method not allowed.");
     const receiptId = seg[1];
     if (!receiptId) return null;
     assertSameSiteOrigin(request, env); requireJson(request);
