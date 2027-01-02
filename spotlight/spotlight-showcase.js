@@ -100,14 +100,18 @@ function buildPremiumCard(profile) {
   return card;
 }
 
+/**
+ * Strictly returns only published, non-suspended, currently active Premium profiles.
+ * Never falls back to Featured ($2) or Free profiles.
+ */
+export function filterPremiumShowcaseProfiles(profiles, nowSeconds = Math.floor(Date.now() / 1000)) {
+  if (!Array.isArray(profiles)) return [];
+  return profiles.filter((p) => isPremiumEligible(p, nowSeconds));
+}
+
 async function mountFeaturedCreators(host) {
   const result = await fetchFeaturedProfiles();
-  const profiles = result.profiles || [];
-  // Prefer verified Premium profiles; if the live backend does not yet return separate tier metadata,
-  // display currently featured profiles honestly with their actual Featured badge.
-  const premiumOnly = profiles.filter((p) => normalizeTier(p) === "premium");
-  const showcaseList = premiumOnly.length > 0 ? premiumOnly : profiles;
-  const showingPremium = premiumOnly.length > 0;
+  const showcaseList = filterPremiumShowcaseProfiles(result.profiles || []);
 
   host.replaceChildren();
   const section = el("div", "sp-premium-showcase");
@@ -115,14 +119,12 @@ async function mountFeaturedCreators(host) {
   const head = el("div", "sp-premium-showcase__head");
   const intro = el("div");
   intro.append(
-    el("p", "sp-premium-showcase__kicker", showingPremium ? "PREMIUM SHOWCASE" : "SPOTLIGHT FEATURED CREATORS"),
+    el("p", "sp-premium-showcase__kicker", "PREMIUM SHOWCASE"),
     el("h3", "sp-premium-showcase__title", "Spotlight Featured Creators"),
     el(
       "p",
       "sp-premium-showcase__sub",
-      showingPremium
-        ? "Explore active Premium members reviewed and published on Boztik Spotlight. Up to four profiles appear at once."
-        : "Explore currently featured, human-reviewed creators and independent businesses on Boztik Spotlight."
+      "Explore active Premium members reviewed and published on Boztik Spotlight. Up to four eligible profiles appear at once."
     )
   );
   head.append(intro);
@@ -136,10 +138,10 @@ async function mountFeaturedCreators(host) {
   const controls = el("div", "sp-premium-showcase__controls");
   const prevBtn = el("button", "sp-carousel-btn", "←");
   prevBtn.type = "button";
-  prevBtn.setAttribute("aria-label", "Previous featured creators");
+  prevBtn.setAttribute("aria-label", "Previous Premium creators");
   const nextBtn = el("button", "sp-carousel-btn", "→");
   nextBtn.type = "button";
-  nextBtn.setAttribute("aria-label", "Next featured creators");
+  nextBtn.setAttribute("aria-label", "Next Premium creators");
   if (pages > 1) {
     controls.append(prevBtn, nextBtn);
     head.append(controls);
@@ -150,11 +152,11 @@ async function mountFeaturedCreators(host) {
     const empty = el("div", "sp-premium-showcase__empty");
     const copy = el("div");
     copy.append(
-      el("h4", "", "No featured showcase profiles are active right now."),
+      el("h4", "", "No Premium members are showcased right now."),
       el(
         "p",
         "",
-        "Boztik only displays real, reviewed profiles here. Browse the public directory or apply for Featured or Premium placement when you are ready."
+        "Only active, approved Premium members appear in this showcase. Browse the public directory to discover Featured and Free creators, or explore membership options."
       )
     );
     const actions = el("div", "sp-premium-showcase__actions");

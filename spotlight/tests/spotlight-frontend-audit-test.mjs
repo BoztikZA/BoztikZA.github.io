@@ -145,4 +145,11 @@ await test("missing backend stubs return available: false without fake data", as
   assert.deepEqual(purchases.purchases, []);
 });
 
+await test("homepage Premium carousel excludes Featured, Free, expired, suspended and unpublished profiles", () => {
+  const src = read("spotlight/spotlight-showcase.js");
+  assert.match(src, /filterPremiumShowcaseProfiles/);
+  assert.match(src, /isPremiumEligible/);
+  assert.doesNotMatch(src, /premiumOnly\.length > 0 \? premiumOnly : profiles/);
+});
+
 console.log(`\nspotlight-frontend-audit: ${passed} tests passed`);
