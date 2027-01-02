@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
-import { readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const d1Root = fileURLToPath(new URL("../.wrangler/state/v3/d1/", import.meta.url));
+if (!existsSync(d1Root)) {
+  // This script inspects a developer's already-applied local Wrangler D1 database.
+  // GitHub Actions intentionally has no persisted local .wrangler state; migration
+  // structure and behavior are covered by the isolated migration regression suites.
+  console.log("  skip  local D1 inspection (no Wrangler .wrangler/state/v3/d1 database in this environment)");
+} else {
 const roots = readdirSync(d1Root);
 let dbPath: string | null = null;
 for (const entry of roots) {
@@ -52,3 +58,4 @@ const migrationNames = latest.map(row => row.name);
 console.log("  ok  local D1 migration ledger contains 0058_spotlight_backend_completion.sql");
 console.log("  ok  local D1 contains all 0058 tables and required uniqueness indexes");
 console.log("  migration tail:", migrationNames.slice(0, 5).join(", "));
+}
