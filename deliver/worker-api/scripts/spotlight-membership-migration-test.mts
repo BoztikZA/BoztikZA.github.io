@@ -22,7 +22,7 @@ const DAY = 86400;
 const mk = (id: string, extra: Record<string, unknown> = {}) => {
   const row: Record<string, unknown> = {
     id, slug: "slug-" + id, display_name: "Profile " + id, tagline: "tag", description: "A description that is long enough.",
-    category: "creator", contact_email: id + "@example.test", social_links: "{\\"instagram\\":\\"https://instagram.com/x\\"}", status: "published",
+    category: "creator", contact_email: id + "@example.test", social_links: "{\"instagram\":\"https://instagram.com/x\"}", status: "published",
     application_status: "published", created_at: t - 20 * DAY, updated_at: t - 5 * DAY, published_at: t - 20 * DAY,
     listing_expires_at: t + 10 * DAY, owner_token_hash: "hash" + id, featured_until: null, ...extra,
   };
@@ -105,11 +105,11 @@ test("foreign-key and integrity checks are clean", () => {
 });
 test("the migration file itself contains no statement that can touch existing data", () => {
   const sql = readFileSync(new URL(FILE, dir), "utf8").replace(/--.*$/gm, "");
-  assert.doesNotMatch(sql, /\\bALTER\\s+TABLE\\b/i);
-  assert.doesNotMatch(sql, /\\bUPDATE\\b/i);
-  assert.doesNotMatch(sql, /\\bDELETE\\b/i);
-  assert.doesNotMatch(sql, /\\bDROP\\b/i);
-  for (const m of sql.matchAll(/\\bINSERT\\s+(?:OR\\s+\\w+\\s+)?INTO\\s+(\\w+)/gi)) assert.equal(m[1], "spotlight_counters");
+  assert.doesNotMatch(sql, /\bALTER\s+TABLE\b/i);
+  assert.doesNotMatch(sql, /\bUPDATE\b/i);
+  assert.doesNotMatch(sql, /\bDELETE\b/i);
+  assert.doesNotMatch(sql, /\bDROP\b/i);
+  for (const m of sql.matchAll(/\bINSERT\s+(?:OR\s+\w+\s+)?INTO\s+(\w+)/gi)) assert.equal(m[1], "spotlight_counters");
 });
 test("rollback SQL removes only the new tables and leaves every existing object and row as it was", () => {
   db.exec(readFileSync(new URL("../docs/spotlight-membership-0057-rollback.sql", import.meta.url), "utf8"));
