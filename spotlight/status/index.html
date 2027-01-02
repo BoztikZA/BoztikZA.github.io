@@ -45,6 +45,7 @@
       <ul id="sp-perf-sources" class="sp-perf-sources"></ul>
       <p class="sp-perf-note">Numbers come from real visits to your public profile and the Featured page. Admin previews and automated traffic are excluded. Completed plays are only available for YouTube videos.</p>
     </section>
+    <section id="sp-member-panel" class="sp-member-panel" aria-label="Membership, editing and promotion" hidden></section>
     <p class="sp-status-help">Lost your link? Email <a href="mailto:boztiktech@gmail.com?subject=Spotlight%20application%20status">boztiktech@gmail.com</a> with your profile name.</p>
   </main>
   <footer class="sp-footer"><a href="../../index.html">BOZTIK</a>
@@ -58,6 +59,18 @@
     <a href="../../guides.html">Guides</a>
     <a href="../../contact.html">Contact</a>
   </nav><a href="../../privacy.html">Privacy</a><a href="../../terms.html">Terms</a></footer>
+  <style>
+    .sp-member-panel{margin:28px 0;padding:24px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:#0d1215}
+    .sp-member-lead{color:#a8b5b0;font-size:.92rem;line-height:1.55;margin:6px 0 18px}
+    .sp-member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .sp-member-card{padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:8px}
+    .sp-member-card h3{margin:0;font-size:1rem;color:#f3f6f4}
+    .sp-member-card p{margin:0;font-size:.86rem;line-height:1.5;color:#b7c2be}
+    .sp-member-note{font-size:.78rem!important;color:#8f9e98!important}
+    .sp-member-card .sp-button{margin-top:auto;align-self:flex-start}
+    @media(max-width:700px){.sp-member-grid{grid-template-columns:1fr}}
+  </style>
   <script type="module" src="./status.js?v=3"></script>
+  <script type="module" src="./membership-panel.js?v=1"></script>
 </body>
 </html>
