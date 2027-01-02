@@ -1,0 +1,291 @@
+/* Boztik Spotlight v3 — Redesign Layer (Hero, Discovery Polish, Membership Tiers, Disclosures) */
+:root {
+  --sp3-bg: #080b0d;
+  --sp3-surface: #0e1316;
+  --sp3-surface-2: #12181c;
+  --sp3-border: rgba(255, 255, 255, 0.09);
+  --sp3-border-strong: rgba(142, 255, 61, 0.42);
+  --sp3-accent: #8eff3d;
+  --sp3-text: #f4f7f5;
+  --sp3-muted: #9aa7a2;
+  --sp3-radius: 18px;
+}
+
+/* Hero refinement */
+.sp-hero--v3 {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(56px, 8vw, 96px) 0 clamp(44px, 6vw, 72px);
+  background:
+    radial-gradient(ellipse 55% 65% at 85% 28%, rgba(142, 255, 61, 0.11), transparent 64%),
+    linear-gradient(180deg, #0b1012 0%, #080b0d 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sp-hero--v3 .sp-kicker {
+  margin-bottom: 18px;
+  letter-spacing: 0.16em;
+  font-size: 0.72rem;
+}
+
+.sp-hero--v3 h1 {
+  max-width: 15ch;
+  font: 800 clamp(2.25rem, 5.2vw, 4.1rem)/1.03 "Plus Jakarta Sans", Inter, sans-serif;
+  letter-spacing: -0.04em;
+  color: var(--sp3-text);
+  margin: 0 0 20px;
+}
+
+.sp-hero--v3 .sp-intro {
+  max-width: 62ch;
+  font: 400 clamp(1rem, 1.45vw, 1.12rem)/1.65 Inter, system-ui, sans-serif;
+  color: #b7c2be;
+}
+
+.sp-hero-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 32px;
+  max-width: 780px;
+}
+
+.sp-hero-highlights div {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sp-hero-highlights strong {
+  display: block;
+  font: 700 0.88rem/1.25 "Plus Jakarta Sans", Inter, sans-serif;
+  color: var(--sp3-text);
+  margin-bottom: 4px;
+}
+
+.sp-hero-highlights span {
+  font: 400 0.8rem/1.4 Inter, system-ui, sans-serif;
+  color: var(--sp3-muted);
+}
+
+/* Breadcrumbs */
+.sp-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  font: 500 0.8rem/1.2 Inter, system-ui, sans-serif;
+  color: var(--sp3-muted);
+}
+
+.sp-breadcrumb a {
+  color: #c2ccc8;
+  text-decoration: none;
+}
+
+.sp-breadcrumb a:hover {
+  color: var(--sp3-accent);
+}
+
+/* Discovery toolbar polish */
+.sp-toolbar {
+  border-radius: 16px;
+  background: rgba(14, 19, 22, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 14px;
+}
+
+.sp-search input:focus-visible,
+.sp-filters button:focus-visible {
+  outline: 2px solid var(--sp3-accent);
+  outline-offset: 2px;
+}
+
+/* Membership comparison section */
+.sp-memberships {
+  margin: 64px auto 48px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sp-memberships__head {
+  max-width: 68ch;
+  margin-bottom: 30px;
+}
+
+.sp-memberships__head h2 {
+  margin: 10px 0 12px;
+  font: 800 clamp(1.7rem, 3vw, 2.5rem)/1.08 "Plus Jakarta Sans", Inter, sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--sp3-text);
+}
+
+.sp-memberships__head p {
+  margin: 0;
+  font: 400 0.98rem/1.62 Inter, system-ui, sans-serif;
+  color: var(--sp3-muted);
+}
+
+.sp-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.sp-tier-card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border-radius: 20px;
+  background: var(--sp3-surface);
+  border: 1px solid var(--sp3-border);
+  position: relative;
+  transition: border-color 0.22s ease, transform 0.22s ease;
+}
+
+.sp-tier-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.sp-tier-card--featured {
+  background: linear-gradient(180deg, #11181c 0%, #0d1215 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.sp-tier-card--premium {
+  background:
+    radial-gradient(ellipse 80% 55% at 100% 0%, rgba(142, 255, 61, 0.1), transparent 60%),
+    linear-gradient(180deg, #111914 0%, #0b100d 100%);
+  border-color: var(--sp3-border-strong);
+}
+
+.sp-tier-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sp-tier-card__name {
+  margin: 0;
+  font: 800 1.25rem/1.15 "Plus Jakarta Sans", Inter, sans-serif;
+  color: var(--sp3-text);
+}
+
+.sp-tier-card__pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 700 0.65rem/1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sp3-accent);
+  border: 1px solid rgba(142, 255, 61, 0.45);
+  background: rgba(142, 255, 61, 0.08);
+}
+
+.sp-tier-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.sp-tier-card__price strong {
+  font: 800 2.15rem/1 "Plus Jakarta Sans", Inter, sans-serif;
+  letter-spacing: -0.04em;
+  color: var(--sp3-text);
+}
+
+.sp-tier-card__price span {
+  font: 500 0.85rem/1.2 Inter, system-ui, sans-serif;
+  color: var(--sp3-muted);
+}
+
+.sp-tier-card__term {
+  margin: 0 0 16px;
+  font: 600 0.76rem/1.3 Inter, system-ui, sans-serif;
+  color: #b7c2be;
+}
+
+.sp-tier-card__summary {
+  margin: 0 0 18px;
+  font: 400 0.9rem/1.55 Inter, system-ui, sans-serif;
+  color: var(--sp3-muted);
+}
+
+.sp-tier-card__list {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  flex: 1;
+}
+
+.sp-tier-card__list li {
+  position: relative;
+  padding-left: 22px;
+  font: 400 0.88rem/1.45 Inter, system-ui, sans-serif;
+  color: #d6deda;
+}
+
+.sp-tier-card__list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--sp3-accent);
+  font-weight: 800;
+}
+
+.sp-tier-card__cta {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+.sp-memberships__notes {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+
+.sp-memberships__notes p {
+  margin: 0;
+  font: 400 0.82rem/1.55 Inter, system-ui, sans-serif;
+  color: var(--sp3-muted);
+}
+
+.sp-memberships__notes strong {
+  color: #e4ebe8;
+}
+
+@media (max-width: 960px) {
+  .sp-tiers-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-memberships__notes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .sp-hero-highlights {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-tier-card {
+    transition: none;
+  }
+}

@@ -1,0 +1,119 @@
+/**
+ * Boztik Spotlight — Owner Dashboard Membership, Edit Review & Campaign Status Panel.
+ *
+ * Strictly truthful & safe:
+ *  - Never exposes owner tokens or sensitive fields in URLs, DOM, or console.
+ *  - Never simulates successful payments, approvals, receipts, or queue dates.
+ *  - Uses clean, customer-facing copy with no internal engineering references.
+ *  - Clearly explains the edit-review rule: pending edits go back to admin review
+ *    while the last approved public version remains live.
+ */
+import {
+  SPOTLIGHT_DISCLOSURE,
+  SPOTLIGHT_MEMBERSHIP_CATALOGUE,
+  fetchOwnerPurchaseHistory,
+  fetchOwnerWeeklyQueueStatus,
+} from "../services/spotlight-api.js";
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+async function mountMembershipPanel(host) {
+  if (!host) return;
+  const [purchasesRes, queueRes] = await Promise.all([
+    fetchOwnerPurchaseHistory(),
+    fetchOwnerWeeklyQueueStatus(),
+  ]);
+
+  host.replaceChildren();
+
+  const header = el("div");
+  header.append(
+    el("h2", "", "Membership, editing & promotion"),
+    el(
+      "p",
+      "sp-member-lead",
+      "Review Spotlight membership options, how profile edits are handled, and the availability of billing and promotional tracking."
+    )
+  );
+  host.append(header);
+
+  const grid = el("div", "sp-member-grid");
+
+  // 1. Membership & renewal options
+  const tierCard = el("article", "sp-member-card");
+  tierCard.append(el("h3", "", "Membership options"));
+  tierCard.append(
+    el(
+      "p",
+      "",
+      `Featured (${SPOTLIGHT_MEMBERSHIP_CATALOGUE.featured.priceLabel} USD / 30 days) and Premium (${SPOTLIGHT_MEMBERSHIP_CATALOGUE.premium.priceLabel} USD / 30 days) are one-time purchases with no automatic renewal.`
+    )
+  );
+  tierCard.append(el("p", "sp-member-note", SPOTLIGHT_DISCLOSURE.termStart));
+  const tierLink = el("a", "sp-button sp-button-outline", "Compare memberships ↗");
+  tierLink.href = "../#memberships";
+  tierCard.append(tierLink);
+  grid.append(tierCard);
+
+  // 2. Profile editing & moderation rule
+  const editCard = el("article", "sp-member-card");
+  editCard.append(el("h3", "", "Editing a published profile"));
+  editCard.append(
+    el(
+      "p",
+      "",
+      "Self-service profile and gallery editing is not yet enabled on this page. To request an update right now, reply to your confirmation email."
+    )
+  );
+  editCard.append(
+    el(
+      "p",
+      "sp-member-note",
+      "When editing is enabled, updates return to admin review while your last approved public version stays live and unchanged."
+    )
+  );
+  grid.append(editCard);
+
+  // 3. Purchase history & receipts
+  const billingCard = el("article", "sp-member-card");
+  billingCard.append(el("h3", "", "Purchases & receipts"));
+  billingCard.append(
+    el(
+      "p",
+      "",
+      purchasesRes.available
+        ? "Your verified purchases are listed below."
+        : "Online membership purchases and receipt downloads are not yet open. Once enabled, owner-verified receipts will appear here."
+    )
+  );
+  billingCard.append(el("p", "sp-member-note", SPOTLIGHT_DISCLOSURE.noMidTermUpgrade));
+  grid.append(billingCard);
+
+  // 4. Promotional campaign & Creator of the Week status
+  const promoCard = el("article", "sp-member-card");
+  promoCard.append(el("h3", "", "Campaigns & Creator of the Week"));
+  promoCard.append(
+    el(
+      "p",
+      "",
+      queueRes.available
+        ? "Live queue status loaded."
+        : "Promotional popup campaign tracking and live Creator of the Week queue status are not yet connected to this dashboard."
+    )
+  );
+  const weeklyLink = el("a", "sp-button sp-button-outline", "View Creator of the Week rules ↗");
+  weeklyLink.href = "../weekly/";
+  promoCard.append(weeklyLink);
+  grid.append(promoCard);
+
+  host.append(grid);
+  host.hidden = false;
+}
+
+const host = document.getElementById("sp-member-panel");
+if (host) mountMembershipPanel(host);
