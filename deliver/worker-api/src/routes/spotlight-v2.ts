@@ -94,15 +94,19 @@ export async function handleSpotlightV2Public(request: Request, seg: string[], e
     checkPublicRate(request, env, "spotlight-featured", 2);
     const at = nowSec();
     const rows = await env.DB.prepare(
-      `SELECT p.*, m.tier AS membership_tier, m.state AS membership_state,
-              m.activated_at AS membership_activated_at, m.expires_at AS membership_expires_at
+      `SELECT p.id,p.slug,p.display_name,p.tagline,p.description,p.category,p.website_url,
+              p.social_links,p.download_links,p.song_metadata,p.video_metadata,p.image_key,
+              p.status,p.featured_until,p.created_at,p.listing_expires_at,p.featured_source,
+              p.featured_started_at,p.featured_order,
+              m.tier AS membership_tier,m.state AS membership_state,
+              m.activated_at AS membership_activated_at,m.expires_at AS membership_expires_at
          FROM spotlight_profiles p
          LEFT JOIN spotlight_memberships m
            ON m.profile_id=p.id AND m.state='active'
         WHERE p.status='published'
           AND (p.listing_expires_at IS NULL OR p.listing_expires_at>?)
           AND p.featured_until>?`,
-    ).bind(at).all<any>();
+    ).bind(at, at).all<any>();
     const eligible = (rows.results || []).filter(row => effectiveTier(
       row.membership_tier ? {
         tier: row.membership_tier,
