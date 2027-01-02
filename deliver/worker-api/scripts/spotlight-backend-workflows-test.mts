@@ -193,6 +193,42 @@ const invalidGalleryUpload = await handleSpotlightPublic(
 );
 assert.equal(invalidGalleryUpload.status, 415);
 
+// Regression tests: completion runs before eligibility pausing, so published/archived features
+// complete with cooldown even if membership expired; reprocessing is idempotent.
+insertProfile("dddddddddddddddddddd","creator-d","owner-d");
+insertProfile("eeeeeeeeeeeeeeeeeeee","creator-e","owner-e");
+raw.prepare("INSERT INTO spotlight_memberships(id,profile_id,purchase_id,tier,state,term_days,activated_at,expires_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
+  .run("membership-d","dddddddddddddddddddd","purchase-d","premium","active",30,NOW-1000,NOW+30*86_400,NOW,NOW);
+raw.prepare("INSERT INTO spotlight_memberships(id,profile_id,purchase_id,tier,state,term_days,activated_at,expires_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
+  .run("membership-e","eeeeeeeeeeeeeeeeeeee","purchase-e","premium","active",30,NOW-1000,NOW+30*86_400,NOW,NOW);
+const appD = await approveWeeklyApplication(env, "dddddddddddddddddddd", "admin:test", NOW);
+const appE = await approveWeeklyApplication(env, "eeeeeeeeeeeeeeeeeeee", "admin:test", NOW);
+await scheduleWeeklyApplication(env, appD.id, "2027-01-11", NOW);
+await scheduleWeeklyApplication(env, appE.id, "2027-01-18", NOW);
+// Simulate published (D) and archived (E) weekly features whose memberships expired before queue processing.
+raw.prepare("INSERT INTO spotlight_weekly(id,week_start,category,profile_id,display_name,tagline,headline,intro,article,slug,status,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+  .run("weekly-d","2027-01-11","creator","dddddddddddddddddddd","Creator dddd","Tagline","Headline","Intro","[]","creator-d-2027-01-11","published","admin:test",NOW,NOW);
+raw.prepare("INSERT INTO spotlight_weekly(id,week_start,category,profile_id,display_name,tagline,headline,intro,article,slug,status,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+  .run("weekly-e","2027-01-18","creator","eeeeeeeeeeeeeeeeeeee","Creator eeee","Tagline","Headline","Intro","[]","creator-e-2027-01-18","archived","admin:test",NOW,NOW);
+raw.prepare("UPDATE spotlight_memberships SET expires_at=? WHERE profile_id IN (?,?)").run(NOW-1, "dddddddddddddddddddd", "eeeeeeeeeeeeeeeeeeee");
+const completeReport1 = await processSpotlightWeeklyQueue(env, NOW);
+assert.equal(completeReport1.completed, 2);
+assert.equal(completeReport1.paused, 0);
+const doneD = raw.prepare("SELECT state,cooldown_until,queue_position FROM spotlight_weekly_applications WHERE id=?").get(appD.id) as any;
+const doneE = raw.prepare("SELECT state,cooldown_until,queue_position FROM spotlight_weekly_applications WHERE id=?").get(appE.id) as any;
+assert.equal(doneD.state, "completed");
+assert.equal(doneD.queue_position, null);
+assert.equal(doneD.cooldown_until, NOW + 365 * 86_400);
+assert.equal(doneE.state, "completed");
+assert.equal(doneE.queue_position, null);
+assert.equal(doneE.cooldown_until, NOW + 365 * 86_400);
+// Reprocessing must be idempotent and not duplicate pause/completion counts or alter cooldown.
+const completeReport2 = await processSpotlightWeeklyQueue(env, NOW + 60);
+assert.equal(completeReport2.completed, 0);
+assert.equal(completeReport2.paused, 0);
+const doneD2 = raw.prepare("SELECT cooldown_until FROM spotlight_weekly_applications WHERE id=?").get(appD.id) as any;
+assert.equal(doneD2.cooldown_until, doneD.cooldown_until);
+
 console.log("  ok  FIFO approval, scheduling, cancellation and expiry recheck");
 console.log("  ok  duplicate weekly slot prevention");
 console.log("  ok  active campaign public response");

@@ -98,25 +98,8 @@ export interface WeeklyQueueReport { paused: number; completed: number }
 
 export async function processSpotlightWeeklyQueue(env: Env, at = nowSec()) {
   const report: WeeklyQueueReport = { paused: 0, completed: 0 };
-  const active = await env.DB.prepare(
-    "SELECT * FROM spotlight_weekly_applications WHERE state IN ('queued','approved','scheduled','paused')",
-  ).all<any>();
-  for (const application of active.results || []) {
-    try {
-      await premiumProfileFacts(env, application.profile_id, at);
-    } catch {
-      const result = await env.DB.prepare(
-        "UPDATE spotlight_weekly_applications SET state='paused',queue_position=NULL,updated_at=? WHERE id=? AND state IN ('queued','approved','scheduled','paused')",
-      ).bind(at, application.id).run();
-      if ((result.meta.changes || 0) === 1) {
-        report.paused++;
-        await env.DB.prepare(
-          "INSERT INTO spotlight_membership_events(id,at,profile_id,membership_id,purchase_id,actor,action,reason) VALUES(NULL,?,?,?,?,?,?,?)",
-        ).bind(at, application.profile_id, null, null, "system:weekly", "weekly_eligibility_paused", "Premium membership expired or profile became ineligible").run();
-      }
-    }
-  }
-  await recomputeQueue(env, at);
+  // 1. Complete applications whose scheduled feature has already been published or archived
+  //    BEFORE pausing ineligible applications, so a post-publication expiry cannot pause a winner.
   const published = await env.DB.prepare(
     `SELECT w.week_start,w.ends_at,a.id,a.profile_id
        FROM spotlight_weekly w
@@ -129,6 +112,25 @@ export async function processSpotlightWeeklyQueue(env: Env, at = nowSec()) {
       "UPDATE spotlight_weekly_applications SET state='completed',scheduled_week=NULL,cooldown_until=?,queue_position=NULL,updated_at=? WHERE id=? AND state='scheduled'",
     ).bind(cooldownUntil, at, feature.id).run();
     if ((result.meta.changes || 0) === 1) report.completed++;
+  }
+  // 2. Pause queued, approved, and not-yet-published scheduled applications when no longer eligible.
+  const active = await env.DB.prepare(
+    "SELECT * FROM spotlight_weekly_applications WHERE state IN ('queued','approved','scheduled')",
+  ).all<any>();
+  for (const application of active.results || []) {
+    try {
+      await premiumProfileFacts(env, application.profile_id, at);
+    } catch {
+      const result = await env.DB.prepare(
+        "UPDATE spotlight_weekly_applications SET state='paused',queue_position=NULL,updated_at=? WHERE id=? AND state IN ('queued','approved','scheduled')",
+      ).bind(at, application.id).run();
+      if ((result.meta.changes || 0) === 1) {
+        report.paused++;
+        await env.DB.prepare(
+          "INSERT INTO spotlight_membership_events(id,at,profile_id,membership_id,purchase_id,actor,action,reason) VALUES(NULL,?,?,?,?,?,?,?)",
+        ).bind(at, application.profile_id, null, null, "system:weekly", "weekly_eligibility_paused", "Premium membership expired or profile became ineligible").run();
+      }
+    }
   }
   await recomputeQueue(env, at);
   return report;
