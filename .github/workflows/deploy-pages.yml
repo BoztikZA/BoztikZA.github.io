@@ -413,7 +413,7 @@ jobs:
           # Verify the two API-backed public discovery pages were actually published,
           # not merely that the homepage and AdSense files are reachable.
           fetch_page 'https://www.boztik.com/spotlight/' "$tmp_dir/spotlight.html" 'https://www.boztik.com/spotlight/'
-          grep -Fq 'Boztik Spotlight — Free Business Directory for Independents' "$tmp_dir/spotlight.html"
+          grep -Fq 'Boztik Spotlight — Discover Creators, Freelancers &amp; Independent Businesses' "$tmp_dir/spotlight.html"
           # Keep this assertion aligned with the current public page copy. The
           # previous "FREE BUSINESS DIRECTORY" text was removed during the
           # 30-day listing redesign, causing every Pages deployment to fail
