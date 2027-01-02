@@ -33,7 +33,12 @@ export default {
 
     let response: Response;
     try {
-      if (path === `${API}/spotlight/paypal/webhook` && request.method === "POST") {
+      if (path === "/sitemap-spotlight.xml" && request.method === "GET") {
+        response = await handleSpotlightPublic(request, "sitemap-spotlight.xml", env, ctx);
+      } else if (/^\/spotlight\/p\/[a-z0-9-]+\/?$/.test(path) && request.method === "GET") {
+        const slug = path.replace(/^\/spotlight\/p\/|\/$/g, "");
+        response = await handleSpotlightPublic(request, `p/${slug}`, env, ctx);
+      } else if (path === `${API}/spotlight/paypal/webhook` && request.method === "POST") {
         response = json({ ok: true, ...(await handleSpotlightPaypalWebhook(env, request)) });
       } else if (path === `${API}/health` || path === "/health") {
         response = json({ status: "ok", service: "boztik-deliver-api", buildSha: workerBuildSha(env), time: new Date().toISOString() });

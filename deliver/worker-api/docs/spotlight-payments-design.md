@@ -1,9 +1,9 @@
 # Spotlight payments (Phase 2): design for PayPal Sandbox checkout, webhooks, reconciliation and entitlement
 
-Status: **design only. No code for this phase exists yet.** Written against `main` at 9f94d95 by reading `src/learning/paypal.ts`, `src/learning/premium/purchases.ts`, `src/learning/routes.ts` and `src/scheduled.ts`. Implementation is deferred to the local environment where Semgrep Guardian works (every file below marked *modify* is an existing file).
+Status: **foundation implemented and under security review; not a production release.** This document records the original design; the approved decisions in `spotlight-decisions-2026-12-31.md` supersede section 2. The implementation defaults to Sandbox, requires an additional explicit flag for Live mode, and must not be treated as production-ready.
 
 ## 1. Principles (from the brief)
-- Sandbox only. No live credentials, no live transactions, no production secret or configuration change.
+- Sandbox by default. Live mode requires an additional explicit Spotlight flag; this work adds no live credentials, performs no live transactions and changes no production configuration.
 - Prices, product codes and the 30-day term come only from `catalogue.ts`. The browser sends a product code at most.
 - A browser return URL or query string never grants anything. Only a PayPal-verified capture does.
 - Verified payment and admin publication approval are separate states (already modelled: `spotlight_purchases.status` versus `spotlight_memberships.state`).
@@ -21,13 +21,10 @@ Not reusable:
 2. Extract the transport into a neutral `src/paypal/transport.ts` used by both. Cleanest long-term, but it moves code Learning Premium depends on, which is a regression risk for a payment path in production. Not recommended inside this PR.
 3. Duplicate the transport. Rejected: two copies of signature verification drift apart.
 
-## 3. Shared webhook endpoint with an ownership dispatcher
-PayPal webhooks are registered per URL and verified with that webhook's ID. The existing URL is `POST /api/learning/paypal/webhook` with `PAYPAL_WEBHOOK_ID`. Using it means **no new PayPal webhook registration and no new secret** (a separate endpoint would need a second webhook ID secret, which is a production configuration change not authorised now).
+## 3. Separate Spotlight webhook endpoint
+The shared Learning endpoint/dispatcher below was an original proposal and was not implemented. Spotlight uses `POST /api/spotlight/paypal/webhook`, independently verifies the raw signed body, claims its own event IDs, and reconciles only Spotlight purchases. `src/learning/paypal.ts` and the existing Learning Premium payment path are not modified.
 
-- `handlePaypalWebhook(env, request, premium?)` accepts one `PremiumWebhookHook {owns, handle}` and verifies the signature before dispatching.
-- Plan: add a neutral composite in a new file (for example `src/paypal-webhook-dispatch.ts`) that tries Premium first, then Spotlight, and change the single call in `src/learning/routes.ts` (line 135) to pass the composite. `paypal.ts` itself is unchanged. If neither owns the event the existing Learning-contribution path runs exactly as today.
-- Ownership: Premium owns an event if its `custom_id` starts with `BZP-` or its order ID is in `learning_purchases`. Spotlight owns an event if the `custom_id` starts with `BZS-` or its order ID is in `spotlight_purchases`. The two prefixes cannot overlap, and the composite checks Premium first, so a Premium event is never routed to Spotlight and Learning behaviour is unchanged. Required test: a `BZP-` event is never claimed by Spotlight and a `BZS-` event is never claimed by Premium.
-- The webhook must keep processing when the Spotlight kill switch is off. Verified money is never dropped because new sales were paused (this mirrors how Premium and contributions already behave).
+The Spotlight kill switch controls new checkouts only. Signature verification and processing of existing Spotlight payments remain enabled when new sales are paused.
 
 ## 4. Purchase lifecycle (mirrors the hardened Premium flow)
 References: `BZS-XXXX-XXXX-XXXX`, generated server-side, sent to PayPal as both `custom_id` and `invoice_id`, UNIQUE in the table.
@@ -36,15 +33,15 @@ References: `BZS-XXXX-XXXX-XXXX`, generated server-side, sent to PayPal as both 
    - Kill switch and sandbox/live guard (section 7); catalogue lookup (`getSpotlightProduct`); profile exists and is eligible to buy (published, not suspended); no live membership and no open purchase for the profile.
    - **Insert the purchase row first** (`pending`, catalogue price, `paypal_env`), with a unique partial index so a profile cannot hold two open checkouts.
    - Claim a short create lease, then call `POST /v2/checkout/orders` with `intent: CAPTURE`, a deterministic payload (reference, amount, currency, description, return/cancel URLs) and `PayPal-Request-Id: bzs-create-<purchase id>` so a retry cannot create a second order.
-   - Any ambiguous outcome (timeout, non-2xx, unparsable body, missing id) records `create_outcome_unknown` and tells the customer to retry the same checkout, never to start another. Retries stop before PayPal's six-hour idempotency retention expires (then `review`).
+   - Any ambiguous outcome (timeout, non-2xx, unreadable body) records `create_outcome_unknown` and permits retrying the same checkout with the same PayPal request ID. Retries stop before PayPal's six-hour idempotency retention expires (then `review`); unresolved `review` purchases continue blocking a new checkout.
    - Save the order ID only if the row has no different order ID; otherwise `review` / `paypal_order_id_mismatch`. The approval link must be on a `PAYPAL_HOSTS` host or the purchase goes to `review`.
 2. **Customer approves at PayPal**, returns to a Spotlight status page. That page only calls a read endpoint that triggers reconciliation; it grants nothing itself.
 3. **Webhook / return-page / cron / admin all call one function**, `reconcileSpotlightPurchase(purchaseId)`:
-   - Takes a token-fenced reconciliation lease so concurrent callers serialise.
-   - Re-queries the order from PayPal (never trusts the webhook body). If `APPROVED` it captures with `PayPal-Request-Id: bzs-capture-<purchase id>`.
+   - Takes a token-fenced reconciliation lease so concurrent callers serialise; every state commit verifies the current, unexpired token.
+   - Re-queries the order from PayPal (never trusts the webhook body). If `APPROVED` it captures with `PayPal-Request-Id: bzs-capture-<purchase id>`; if `COMPLETED`, it verifies the existing capture instead of capturing again, recovering a lost capture response.
    - Marks `completed` only when a capture is `COMPLETED`, `custom_id` equals the reference, currency is USD and the captured amount equals **both** the stored amount and the catalogue price for the stored product. Any mismatch, unknown status or second capture goes to `review` with a machine-readable note. Money is never auto-refunded by code.
-   - Refunds, partial refunds and reversals update `refunded_cents` / `reversed_cents` and status; the receipt view reflects them without rewriting history.
-4. **On first transition to `completed`, one batch:** purchase `completed` + `completed_at`, membership row created in `awaiting_review` (UNIQUE `purchase_id`, and the partial unique index on live memberships blocks a second live one), receipt issued (`issueReceipt`, idempotent), audit events written.
+   - Full refunds revoke paid entitlements; partial or unverifiable refunds revoke benefits and enter refund review; reversals and disputes revoke the entitlement. The receipt view reflects payment changes without rewriting receipt facts.
+4. **On first transition to `completed`, one batch:** purchase `completed` + `completed_at`, membership row created in `awaiting_review` (UNIQUE `purchase_id`, and the partial unique index on live memberships blocks a second live one), and membership history written. The receipt is issued idempotently after that transaction; scheduled reconciliation retries a missing receipt.
    - If a live membership already exists (a duplicate payment that raced the checks), the purchase is held in `review` with `duplicate_payment` and flagged for refund. It never creates a second entitlement.
 5. **Admin approval** (separate, Command Centre): approve sets the membership `active`, `activated_at = now`, `expires_at = membershipExpiry(activated_at)`, and publishes the profile in the same atomic batch, so the 30-day term starts at approval. Reject sets `rejected` with `resolution = 'refund_due'`, visible to the customer with a plain-language next step. Refunds themselves are issued in the PayPal dashboard by Clint (no automated refunds).
 6. **Expiry:** a cron step flips `active` to `expired` when `expires_at <= now`. `effectiveTier` already treats an overdue row as Free before the job runs, so a late cron cannot extend a benefit. Profile and history are preserved; the customer may repurchase.
@@ -61,11 +58,8 @@ References: `BZS-XXXX-XXXX-XXXX`, generated server-side, sent to PayPal as both 
 | Amount / currency / product tampering | Catalogue price re-derived server-side at create and at verification |
 | Forged webhook | `verifySignature` before any dispatch; 401 on failure |
 
-## 6. Schema gaps found in the unreleased 0057 (fix before release)
-Premium's #614 added hardening that Spotlight does not yet have. Because 0057 is unreleased, amend it in place rather than adding `ALTER` migrations (D1 `ADD COLUMN` is not re-runnable):
-- `spotlight_purchases`: add `reconciliation_token`, `reconciliation_until` (reconciliation lease), `checkout_create_token`, `checkout_create_until`, `checkout_create_origin` (create lease and origin snapshot).
-- Add a unique partial index `ON spotlight_purchases(profile_id) WHERE status IN ('pending','approved')` (one open checkout per profile).
-- Update `spotlight-membership-migration-test.mts` expectations accordingly. Note: this changes the file hash that any reviewed release digest covers; do it before the digest is computed.
+## 6. Migration 0057 review
+Migration 0057 is additive and has not been applied remotely. It defines the checkout and reconciliation lease fields, unique PayPal order/capture and purchase/receipt constraints, and a unique partial index that blocks a second pending, approved, or unresolved-review checkout for one profile. The migration test exercises existing-profile preservation, reapplication and rollback on an in-memory database.
 
 ## 7. Configuration and the kill switch
 - `SPOTLIGHT_PAYMENTS_ENABLED === "1"` is required to create **new** checkouts. Absent or any other value means off (default off). It is a Worker variable only; the code never reads it for webhooks, reconciliation, receipts or admin actions.
@@ -74,12 +68,11 @@ Premium's #614 added hardening that Spotlight does not yet have. Because 0057 is
 - Turning the switch off leaves Learning payments completely untouched (different flag, different tables, different code path) and keeps verified Spotlight payments processing.
 - The `Env` type gets the two optional flags (*modify* `src/types.ts`).
 
-## 8. Files
-New (all under `src/spotlight-membership/` unless stated): `paypal-transport.ts` (adapter), `config.ts`, `checkout.ts`, `reconcile.ts`, `webhook.ts` (hook), `activation.ts` (approve / reject / expire), `routes.ts`; `src/paypal-webhook-dispatch.ts`; tests `scripts/spotlight-payments-test.mts` (mock PayPal `fetch`, no network).
-Modify (need Semgrep): `src/types.ts`, `src/learning/routes.ts` (one line), `src/scheduled.ts` (reconcile + expiry steps in their own try/catch, after Premium's), the Spotlight router that mounts the new routes, `package.json`, `migrations/0057_spotlight_membership.sql` (section 6), the isolation test (section 2).
+## 8. Implementation files
+Spotlight implementation modules are under `src/spotlight-membership/`; `src/index.ts` and `src/routes/spotlight.ts` mount the endpoint, and `src/scheduled.ts` runs reconciliation, receipt recovery and expiry. The one Learning transport exception is `paypal-transport.ts`. Fake-PayPal payment tests and the exact-import isolation test are `scripts/spotlight-payments-test.mts` and `scripts/spotlight-payments-isolation-test.mts`. No Learning Premium implementation file is changed.
 
-## 9. Test plan (mock PayPal; sandbox semantics; never a real call)
-Config (default off, live guard, kill switch leaves webhooks running); checkout (price from catalogue regardless of body, unknown product, no live membership/open checkout, ambiguous create outcomes and same-checkout retry, order-ID mismatch, bad approval host); webhook (forged signature 401, duplicate event, concurrent distinct events for one purchase, ownership matrix BZP/BZS, unknown order); reconciliation (capture, partial / full refund, reversal, amount / currency / custom_id mismatch to review, pending capture, delayed webhook recovered by cron, return-page read does not grant); entitlement (completed creates `awaiting_review` and a receipt, never an active membership; approve starts the clock at approval; reject records `refund_due`; expiry; duplicate payment held in review); regression (the full existing `npm test`, Learning Premium and contribution webhooks unchanged).
+## 9. Focused tests
+All payment tests use a deterministic clock and fake PayPal responses; none use live PayPal. Coverage includes signature and payload rejection, duplicate and recoverable webhook claims, retry/crash recovery, concurrent claims, stale leases, create/capture response loss, exact order/reference/amount/currency checks, refunds/reversals/disputes, receipt idempotency, membership approval/rejection/expiry/repurchase, and the Learning import boundary.
 
 ## 10. Open questions for Clint
 1. Isolation-test option in section 2 (recommended: the single narrow adapter).

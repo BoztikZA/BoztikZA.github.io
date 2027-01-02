@@ -21,20 +21,20 @@ export interface ReceiptRow {
 
 interface PurchaseRow {
   id: string; profile_id: string; product: string; amount_cents: number; currency: string;
-  paypal_capture_id: string | null; status: string; completed_at: number | null;
+  paypal_capture_id: string | null; status: string; completed_at: number | null; note: string | null;
 }
-
-const VERIFIED_STATUSES = new Set(["completed", "partially_refunded", "refunded", "reversed"]);
 
 export async function issueReceipt(env: Db, purchaseId: string, now: number = Math.floor(Date.now() / 1000)): Promise<ReceiptRow> {
   const readReceipt = () => env.DB.prepare("SELECT * FROM spotlight_receipts WHERE purchase_id = ?1").bind(purchaseId).first<ReceiptRow>();
   const existing = await readReceipt();
   if (existing) return existing;
 
-  const purchase = await env.DB.prepare("SELECT id, profile_id, product, amount_cents, currency, paypal_capture_id, status, completed_at FROM spotlight_purchases WHERE id = ?1")
+  const purchase = await env.DB.prepare("SELECT id, profile_id, product, amount_cents, currency, paypal_capture_id, status, completed_at, note FROM spotlight_purchases WHERE id = ?1")
     .bind(purchaseId).first<PurchaseRow>();
   if (!purchase) throw new HttpError(404, "purchase_not_found", "Purchase not found.");
-  if (purchase.completed_at == null || !VERIFIED_STATUSES.has(purchase.status)) {
+  const verified = purchase.status === "completed" ||
+    (purchase.status === "review" && purchase.note === "duplicate_payment" && purchase.paypal_capture_id != null);
+  if (purchase.completed_at == null || !verified || !purchase.paypal_capture_id) {
     throw new HttpError(409, "payment_not_verified", "A receipt is issued only after PayPal has confirmed the payment.");
   }
   // Defence in depth: the verified amount must be the catalogue price for the product. Anything else is a bug or tampering.

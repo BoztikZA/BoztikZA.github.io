@@ -83,6 +83,17 @@ export async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionC
       try { await reconcileSpotlightPurchase(env, purchase.id, now); }
       catch (error) { console.error("Spotlight purchase reconcile failed", { purchaseId: purchase.id, error: String(error) }); }
     }
+    const missingReceipts = await env.DB.prepare(
+      `SELECT p.id FROM spotlight_purchases p
+        WHERE p.status IN ('completed','review') AND p.completed_at IS NOT NULL AND p.paypal_capture_id IS NOT NULL
+          AND (p.status='completed' OR p.note='duplicate_payment')
+          AND NOT EXISTS (SELECT 1 FROM spotlight_receipts r WHERE r.purchase_id=p.id)
+        LIMIT 50`,
+    ).all<{ id: string }>();
+    for (const purchase of missingReceipts.results ?? []) {
+      try { await reconcileSpotlightPurchase(env, purchase.id, now); }
+      catch (error) { console.error("Spotlight receipt recovery failed", { purchaseId: purchase.id, error: String(error) }); }
+    }
     const expired = await expireSpotlightMemberships(env, now);
     if (expired) console.log("spotlight memberships expired", JSON.stringify({ expired }));
   } catch (error) { console.error("Spotlight reconciliation maintenance failed", error); }

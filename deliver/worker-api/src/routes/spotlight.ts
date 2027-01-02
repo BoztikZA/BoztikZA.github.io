@@ -23,6 +23,7 @@ import { MAX_FEATURED_SLOTS, activeFeatured, addFeatured } from "../lib/spotligh
 import { handleSpotlightV2Admin, handleSpotlightV2Public } from "./spotlight-v2";
 import { assertSameSiteOrigin, checkPublicRate, error, json, readJson, requireJson, segments, wrap } from "./util";
 import { handleSpotlightMembershipPublic, handleSpotlightMembershipAdmin } from "../spotlight-membership/routes";
+import { effectiveTier } from "../spotlight-membership/eligibility";
 
 const CATEGORIES = new Set(["small-business","youtube","twitch","gaming","photography","design","music","creator","freelance","other"]);
 const SPOTLIGHT_TERM_SECONDS = 30 * 24 * 60 * 60;
@@ -192,6 +193,18 @@ function publicSong(song: SpotifyMedia | null): Omit<SpotifyMedia, "verified"> |
 /** Exported for tests: the second layer of defence behind the `status='published'` SQL filters. */
 export function publicDto(row: any, gallery: any[] = [], options: DtoOptions = {}) {
   const imageUrl = row.image_key && row.status === "published" ? publicImageUrl(row.id) : null;
+  const at = now();
+  const membership = row.membership_tier ? {
+    tier: row.membership_tier,
+    state: row.membership_state,
+    activatedAt: row.membership_activated_at,
+    expiresAt: row.membership_expires_at,
+  } : null;
+  const tier = effectiveTier(membership, {
+    published: row.status === "published",
+    listingExpiresAt: row.listing_expires_at ?? null,
+    suspended: row.status === "archived",
+  }, at);
   // Media is only playable/visible once the profile has been approved and published. Admin views opt in.
   const mediaVisible = options.moderator === true || row.status === "published";
   const song = mediaVisible ? normalizeSong(row.song_metadata) : null;
@@ -212,6 +225,9 @@ export function publicDto(row: any, gallery: any[] = [], options: DtoOptions = {
     featured: Number(row.featured_until || 0) > now(), featured_until: Number(row.featured_until || 0) > now() ? row.featured_until : null,
     featured_open_ended: false,
     created_at: row.created_at,
+    effective_tier: tier,
+    membership_expiry: tier === "free" ? null : (row.membership_expires_at ?? null),
+    publication_status: row.status,
   };
 }
 
