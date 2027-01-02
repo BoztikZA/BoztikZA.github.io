@@ -8,6 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 const dir = new URL("../migrations/", import.meta.url);
 const files = readdirSync(dir).filter((n) => n.endsWith(".sql")).sort();
 const FILE = "0057_spotlight_membership.sql";
+const COMPLETION_FILE = "0058_spotlight_backend_completion.sql";
 const NEW_TABLES = ["spotlight_counters", "spotlight_customers", "spotlight_purchases", "spotlight_memberships", "spotlight_membership_events", "spotlight_receipts", "spotlight_paypal_events"];
 let passed = 0;
 const test = (name: string, fn: () => void) => { fn(); passed += 1; console.log("  ok  " + name); };
@@ -21,7 +22,7 @@ const DAY = 86400;
 const mk = (id: string, extra: Record<string, unknown> = {}) => {
   const row: Record<string, unknown> = {
     id, slug: "slug-" + id, display_name: "Profile " + id, tagline: "tag", description: "A description that is long enough.",
-    category: "creator", contact_email: id + "@example.test", social_links: "{\"instagram\":\"https://instagram.com/x\"}", status: "published",
+    category: "creator", contact_email: id + "@example.test", social_links: "{\\"instagram\\":\\"https://instagram.com/x\\"}", status: "published",
     application_status: "published", created_at: t - 20 * DAY, updated_at: t - 5 * DAY, published_at: t - 20 * DAY,
     listing_expires_at: t + 10 * DAY, owner_token_hash: "hash" + id, featured_until: null, ...extra,
   };
@@ -52,8 +53,10 @@ console.log("Migration " + FILE + " on a database holding existing Spotlight and
 
 db.exec(readFileSync(new URL(FILE, dir), "utf8"));
 
-test("0057 is the newest migration and follows 0054 or later without renumbering existing files", () => {
-  assert.equal(files.at(-1), FILE);
+test("0057 remains present in sequence before backend completion migration 0058", () => {
+  assert.ok(files.includes(FILE), FILE + " must remain in the migration history");
+  assert.ok(files.includes(COMPLETION_FILE), COMPLETION_FILE + " must remain in the migration history");
+  assert.ok(files.indexOf(COMPLETION_FILE) > files.indexOf(FILE), "0058 must follow 0057 without renumbering either migration");
   assert.ok(files.includes("0054_learning_premium_webhook_claims.sql"));
 });
 test("it creates exactly the seven new tables", () => {
@@ -102,11 +105,11 @@ test("foreign-key and integrity checks are clean", () => {
 });
 test("the migration file itself contains no statement that can touch existing data", () => {
   const sql = readFileSync(new URL(FILE, dir), "utf8").replace(/--.*$/gm, "");
-  assert.doesNotMatch(sql, /\bALTER\s+TABLE\b/i);
-  assert.doesNotMatch(sql, /\bUPDATE\b/i);
-  assert.doesNotMatch(sql, /\bDELETE\b/i);
-  assert.doesNotMatch(sql, /\bDROP\b/i);
-  for (const m of sql.matchAll(/\bINSERT\s+(?:OR\s+\w+\s+)?INTO\s+(\w+)/gi)) assert.equal(m[1], "spotlight_counters");
+  assert.doesNotMatch(sql, /\\bALTER\\s+TABLE\\b/i);
+  assert.doesNotMatch(sql, /\\bUPDATE\\b/i);
+  assert.doesNotMatch(sql, /\\bDELETE\\b/i);
+  assert.doesNotMatch(sql, /\\bDROP\\b/i);
+  for (const m of sql.matchAll(/\\bINSERT\\s+(?:OR\\s+\\w+\\s+)?INTO\\s+(\\w+)/gi)) assert.equal(m[1], "spotlight_counters");
 });
 test("rollback SQL removes only the new tables and leaves every existing object and row as it was", () => {
   db.exec(readFileSync(new URL("../docs/spotlight-membership-0057-rollback.sql", import.meta.url), "utf8"));
